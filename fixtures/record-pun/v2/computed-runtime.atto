@@ -1,3 +1,5 @@
-pub fnc main(): int {
-    val String foo="xyz"; const Record r=.{[foo]=1}; return 42;
+fnc build(String foo): int {
+    const Record r = .{[foo] = 1};
+    return 42;
 }
+pub fnc main(): int { return build("xyz"); }
