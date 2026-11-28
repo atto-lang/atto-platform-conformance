@@ -248,3 +248,80 @@ function checkLoanTransferModel() {
 test('bounded lexical loan and cross-domain ownership authority',()=>{
   assert.deepEqual(checkLoanTransferModel(),{"states":4116,"accepted":66740,"denied":756460,"mutants":4});
 });
+
+// Exhaustive bounded reference deep-copy graph isomorphism: three nodes,
+// two ordered optional edges per node, every root. Includes self cycles,
+// mutual cycles and repeated reachability. This does not execute any compiler
+// or prove arbitrary graph size, allocation failure or concurrent copying.
+function verifyCyclicCopyModel(){
+  const check=(v,msg)=>{if(!v)throw Error(msg)};
+  const N=3, choices=N+1, graphs=choices**(N*2);
+  let cases=0,visited=0,cycles=0,aliased=0;
+  const killed=new Set();
+  function clone(nodes,root,mutant=""){
+    const out=[],memo=new Map(),pending=[];
+    function allocate(i){
+      if(i===-1)return -1;
+      if(memo.has(i))return mutant==="forget-alias"?-1:memo.get(i);
+      const j=out.length;memo.set(i,j);
+      out.push({value:nodes[i].value,edges:[]});pending.push([i,j]);return j;
+    }
+    const r=allocate(root);
+    for(let k=0;k<pending.length;k++){
+      const [i,j]=pending[k];
+      out[j].edges=nodes[i].edges.map(e=>allocate(e));
+    }
+    if(mutant==="reuse-root")out[r]=nodes[root];
+    if(mutant==="swap-slots")out[r].edges.reverse();
+    return {nodes:out,root:r};
+  }
+  function verify(src,root,dst){
+    const todo=[[root,dst.root]],fwd=new Map(),rev=new Map(),old=new Set(src);
+    for(let k=0;k<todo.length;k++){
+      const [a,b]=todo[k];
+      check(a>=0&&b>=0&&a<src.length&&b<dst.nodes.length,"edge range");
+      if(fwd.has(a)){check(fwd.get(a)===b,"alias topology");continue;}
+      check(!rev.has(b),"noninjective clone");
+      const x=src[a],y=dst.nodes[b];
+      check(!old.has(y)&&x.edges!==y.edges,"shared mutable storage");
+      check(x.value===y.value&&x.edges.length===y.edges.length,"payload or arity");
+      fwd.set(a,b);rev.set(b,a);
+      for(let i=0;i<x.edges.length;i++){
+        const p=x.edges[i],q=y.edges[i];
+        check((p===-1)===(q===-1),"null edge mismatch");
+        if(p!==-1)todo.push([p,q]);
+      }
+    }
+    check(fwd.size===dst.nodes.length,"extra unreachable clones");
+    check(new Set(dst.nodes).size===dst.nodes.length,"duplicate destination objects");
+    return fwd.size;
+  }
+  function features(nodes,root){
+    const reached=new Set(),active=new Set();let cycle=false,alias=false;
+    function visit(i){if(i===-1)return;if(active.has(i))cycle=true;if(reached.has(i)){alias=true;return;}reached.add(i);active.add(i);for(const j of nodes[i].edges)visit(j);active.delete(i);}
+    visit(root);return [cycle,alias];
+  }
+  for(let code=0;code<graphs;code++){
+    let n=code;
+    const nodes=Array.from({length:N},(_,i)=>({value:i,edges:Array.from({length:2},()=>{const e=n%choices-1;n=Math.floor(n/choices);return e;})}));
+    for(let root=0;root<N;root++){
+      const before=JSON.stringify(nodes);
+      const dst=clone(nodes,root);
+      visited+=verify(nodes,root,dst);
+      const [cycle,alias]=features(nodes,root);cycles+=Number(cycle);aliased+=Number(alias);
+      dst.nodes[dst.root].value=99;dst.nodes[dst.root].edges[0]=-1;
+      check(JSON.stringify(nodes)===before,"clone mutation changes source");
+      for(const m of ["forget-alias","reuse-root","swap-slots"]){
+        if(killed.has(m))continue;
+        try{verify(nodes,root,clone(nodes,root,m));}catch(e){if(!["edge range","alias topology","noninjective clone","shared mutable storage","payload or arity","null edge mismatch","extra unreachable clones","duplicate destination objects"].includes(e.message))throw e;killed.add(m);}
+      }
+      cases++;
+    }
+  }
+  check(killed.size===3,"mutation detection");
+  return {graphs,cases,visited,cyclicCases:cycles,repeatedReachability:aliased,mutants:killed.size};
+}
+
+test('bounded deep-copy graph bijection with cycles and aliases',()=>{
+  assert.deepEqual(verifyCyclicCopyModel(),{"graphs":4096,"cases":12288,"visited":26400,"cyclicCases":11136,"repeatedReachability":11298,"mutants":3});
+});
