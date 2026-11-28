@@ -152,3 +152,99 @@ function checkCopyGraphModel() {
 test('bounded copy graph ownership and mutation-sensitive invariants',()=>{
   assert.deepEqual(checkCopyGraphModel(),{"states":261,"accepted":3180,"denied":3867,"mutants":3});
 });
+
+// Complement the graph model with explicit live loan and holder identities.
+// This is a candidate conservative projection of atomic ownership transfer,
+// not a proof of actor mailbox scheduling, loan epochs or compiled guests.
+function checkLoanTransferModel() {
+  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+  // One mutable descendant, five named root/reader slots, two domains.
+  // Transfer is atomic and conservative: unique, unloaned ownership only.
+  // Read releases are slot-identity based; no ticket generations or mailbox.
+  const N=5, bit=i=>1<<i, has=(mask,i)=>Boolean(mask&bit(i));
+  const count=mask=>{let n=0;for(let i=0;i<N;i++)n+=Number(has(mask,i));return n;};
+  const actions=[];
+  for(let d=0;d<2;d++){
+    for(let i=0;i<N;i++){
+      for(const op of ["drop","exclusive","endExclusive","write","writeExclusive","endRead","transfer"])actions.push([op,d,i]);
+      for(let j=0;j<N;j++){
+        actions.push(["read",d,i,j]);
+        if(i!==j)for(const op of ["shallow","move"])actions.push([op,d,i,j]);
+      }
+    }
+  }
+  // State: holders mask, live reader mask, exclusive holder (-1 = none),
+  // actor domain, scalar value. Reader slots represent live lexical loans.
+  const start=[1,0,-1,0,0], key=s=>s.join(",");
+  function step(s,[op,d,i,j],mutant=""){
+    let [h,r,x,domain,v]=s;
+    if(d!==domain&&mutant!=="wrong-domain")return null;
+    const owner=has(h,i),free=x===-1,unique=h===bit(i);
+    switch(op){
+      case "shallow":if(!owner||has(h,j)||!free)return null;h|=bit(j);break;
+      case "drop":if(!owner||!free)return null;h&=~bit(i);break;
+      case "read":if(!owner||has(r,j)||!free)return null;r|=bit(j);break;
+      case "endRead":if(!has(r,i))return null;r&=~bit(i);break;
+      case "exclusive":if(!unique||r!==0||!free)return null;x=i;break;
+      case "endExclusive":if(x!==i)return null;x=-1;break;
+      case "write":if(!unique||(r!==0&&mutant!=="ignore-readers")||!free)return null;v^=1;break;
+      case "writeExclusive":if(x!==i)return null;v^=1;break;
+      case "move":if(!unique||has(h,j)||r!==0||!free)return null;h=bit(j);break;
+      case "transfer":if(!owner||(!unique&&mutant!=="shared-transfer")||r!==0||(!free&&mutant!=="exclusive-transfer"))return null;domain=1-domain;break;
+      default:throw Error("unknown operation");
+    }
+    return [h,r,x,domain,v];
+  }
+  function verify(s,a,t){
+    const [h,r,x,d,v]=s,[op,caller,i,j]=a;
+    const root=has(h,i),empty=x===-1,unloaned=r===0&&empty,sole=root&&count(h)===1;
+    let admissible=false;
+    if(caller===d){
+      switch(op){
+        case "shallow":admissible=root&&empty&&!has(h,j);break;
+        case "drop":admissible=root&&empty;break;
+        case "read":admissible=root&&empty&&!has(r,j);break;
+        case "endRead":admissible=has(r,i);break;
+        case "exclusive":case "write":case "transfer":admissible=sole&&unloaned;break;
+        case "endExclusive":case "writeExclusive":admissible=x===i;break;
+        case "move":admissible=sole&&unloaned&&!has(h,j);break;
+      }
+    }
+    assert(Boolean(t)===admissible,"admission "+op);
+    if(!t)return;
+    const [nh,nr,nx,nd,nv]=t;
+    assert(nx===-1||(count(nh)===1&&has(nh,nx)&&nr===0),"exclusive invariant");
+    assert(nd===d||op==="transfer","unrelated domain change");
+    assert(nv===v||op==="write"||op==="writeExclusive","unrelated byte change");
+    assert(nv===(["write","writeExclusive"].includes(op)?1-v:v),"value preservation");
+    assert(nd===(op==="transfer"?1-d:d),"domain transition");
+    assert(nh===(op==="shallow"?h+bit(j):op==="drop"?h-bit(i):op==="move"?bit(j):h),"holder conservation");
+    assert(nr===(op==="read"?r+bit(j):op==="endRead"?r-bit(i):r),"reader conservation");
+    assert(nx===(op==="exclusive"?i:op==="endExclusive"?-1:x),"exclusive conservation");
+    if(op==="transfer")assert(count(nh)===1&&nr===0&&nx===-1,"transfer retained foreign authority");
+    if(op==="write")assert(count(h)===1&&r===0&&x===-1,"plain write under loan");
+  }
+  const queue=[start],seen=new Set([key(start)]),killed=new Set();
+  const mutants=["wrong-domain","ignore-readers","shared-transfer","exclusive-transfer"];
+  let accepted=0,denied=0;
+  for(let k=0;k<queue.length;k++){
+    const s=queue[k];
+    for(const a of actions){
+      const t=step(s,a);verify(s,a,t);
+      if(!t)denied++;else{
+        accepted++;
+        const id=key(t);if(!seen.has(id)){seen.add(id);queue.push(t);}
+      }
+      for(const m of mutants){
+        if(killed.has(m))continue;
+        try{verify(s,a,step(s,a,m));}catch(e){if(!e.message.startsWith("admission "))throw e;killed.add(m);}
+      }
+    }
+  }
+  assert(killed.size===mutants.length,"mutation coverage");
+  return {states:seen.size,accepted,denied,mutants:killed.size};
+}
+
+test('bounded lexical loan and cross-domain ownership authority',()=>{
+  assert.deepEqual(checkLoanTransferModel(),{"states":4116,"accepted":66740,"denied":756460,"mutants":4});
+});
