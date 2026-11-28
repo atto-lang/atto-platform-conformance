@@ -1,0 +1,89 @@
+{
+  "schema": "scalar-colon-switch-candidate-v1",
+  "status": "proposal_not_executed",
+  "evidence_scope": "Design candidates only. Do not classify the owner probe as either compiler-positive or negative until the callable contract is resolved. Other targets require positioned diagnostic and no artifact or executed guest exit result. No backend parity claimed.",
+  "cases": [
+    {
+      "id": "owner-exact-design-probe",
+      "source": "const (fnc(int) => bool) f = 5 |> |int v| -> switch over \n      case 7, 8: \n           return true;\n       case v < 5:\n          return false;\n       default:\n          return true;\nend;\n\nconst result: bool = f();",
+      "status": "design_pending",
+      "reason": "eager pipeline vs unary annotation/nullary call and nested subject elision unresolved"
+    },
+    {
+      "id": "colon-dispatch-7",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "expected_exit": 42
+    },
+    {
+      "id": "colon-dispatch-8",
+      "source": "pub fnc main(): int { const int v = 8; switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "expected_exit": 42
+    },
+    {
+      "id": "colon-dispatch-4",
+      "source": "pub fnc main(): int { const int v = 4; switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "expected_exit": 17
+    },
+    {
+      "id": "colon-dispatch-5",
+      "source": "pub fnc main(): int { const int v = 5; switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "expected_exit": 23
+    },
+    {
+      "id": "predicate-before-literal",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case v >= 5: return 42; case 7: return 17; default: return 23; end; return 99; }",
+      "expected_exit": 42
+    },
+    {
+      "id": "no-fallthrough",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7, 8: {} default: return 17; end; return 99; }",
+      "expected_exit": 99
+    },
+    {
+      "id": "duplicate-literal",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7, 7: return 42; default: return 0; end; return 99; }",
+      "reject": "duplicate"
+    },
+    {
+      "id": "mixed-label-types",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7, true: return 42; default: return 0; end; return 99; }",
+      "reject": "type"
+    },
+    {
+      "id": "mixed-predicate-list",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7, v < 5: return 42; default: return 0; end; return 99; }",
+      "reject": "label"
+    },
+    {
+      "id": "default-not-final",
+      "source": "pub fnc main(): int { const int v = 7; switch v over default: return 0; case 7: return 42; end; return 99; }",
+      "reject": "default"
+    },
+    {
+      "id": "duplicate-default",
+      "source": "pub fnc main(): int { const int v = 7; switch v over default: return 0; default: return 42; end; return 99; }",
+      "reject": "default"
+    },
+    {
+      "id": "mixed-delimiters",
+      "source": "pub fnc main(): int { const int v = 7; switch v over case 7: return 42; default -> { return 0; } end; return 99; }",
+      "reject": "syntax"
+    },
+    {
+      "id": "unary-nullary-call",
+      "source": "pub fnc main(): int { const (fnc(int) => int) f = |int v| -> v; return f(); }",
+      "reject": "arity"
+    }
+  ],
+  "backend_status": {
+    "atto-source.java": "not_executed",
+    "atto-source.llvm": "not_executed",
+    "atto-source.rs": "not_executed",
+    "atto-source.net": "not_executed",
+    "atto-source.wasm": "not_executed",
+    "atto-source.js": "not_executed",
+    "atto-source.forge": "not_executed",
+    "atto-source.cranelift": "not_executed",
+    "atto-source.atto": "not_executed"
+  }
+}
