@@ -325,3 +325,62 @@ function verifyCyclicCopyModel(){
 test('bounded deep-copy graph bijection with cycles and aliases',()=>{
   assert.deepEqual(verifyCyclicCopyModel(),{"graphs":4096,"cases":12288,"visited":26400,"cyclicCases":11136,"repeatedReachability":11298,"mutants":3});
 });
+
+// Bounded sequential reference transaction, not compiler/runtime evidence.
+// Enumerates every fault site in each rooted three-node/two-edge graph.
+// No concurrent observer, throwing destructor, allocator reuse or nested transaction.
+function checkCopyRollback(){
+ const check=(x,m)=>{if(!x)throw Error(m)};
+ const N=3,limit=(N+1)**(N*2);
+ let cases=0,success=0,failed=0,allocated=0;const mutants=["publish-early","leak-on-failure","drop-old-on-failure"];const killed=new Set();
+ // Transactional destination with prior value and private allocation journal.
+ // Faults happen before each allocation, edge fixup or commit.
+ function run(graph,root,fault,mutant=""){
+  const old={tag:"old",value:42},source=JSON.stringify(graph);
+  const slot={value:old};const live=new Set([old]),journal=[],memo=new Map(),work=[];
+  let events=0,committed=false,aborted=false;
+  const tick=()=>{if(events++===fault)throw new Error("injected allocation/fixup failure")};
+  function alloc(i){
+   if(i===-1)return null;
+   if(memo.has(i))return memo.get(i);
+   tick();const dst={value:i,edges:[]};live.add(dst);journal.push(dst);memo.set(i,dst);work.push([i,dst]);
+   if(mutant==="publish-early"&&i===root)slot.value=dst;
+   return dst;
+  }
+  try{
+   const result=alloc(root);
+   for(let k=0;k<work.length;k++){const [i,dst]=work[k];for(const e of graph[i]){tick();dst.edges.push(alloc(e));}}
+   tick();slot.value=result;live.delete(old);committed=true;
+  }catch(e){
+   if(e.message!=="injected allocation/fixup failure")throw e;
+   aborted=true;
+   for(const dst of journal)if(mutant!=="leak-on-failure")live.delete(dst);
+   if(mutant==="drop-old-on-failure")live.delete(old);
+  }
+  check(JSON.stringify(graph)===source,"source changed");
+  if(aborted){check(!committed&&slot.value===old&&live.size===1&&live.has(old),"rollback violation");}
+  else{
+   check(committed&&!live.has(old)&&live.has(slot.value)&&live.size===memo.size,"publication violation");
+   const seen=new Set(),todo=[slot.value];
+   for(let k=0;k<todo.length;k++){const x=todo[k];if(seen.has(x))continue;seen.add(x);check(live.has(x)&&x.edges.length===2,"incomplete published graph");for(const e of x.edges)if(e!==null)todo.push(e);}
+   check(seen.size===live.size,"unreachable live allocation");
+  }
+  return {committed,events,allocations:journal.length};
+ }
+ for(let code=0;code<limit;code++){
+  let q=code;const g=Array.from({length:N},()=>Array.from({length:2},()=>{const x=q%(N+1)-1;q=Math.floor(q/(N+1));return x;}));
+  for(let root=0;root<N;root++){
+   const baseline=run(g,root,-1);check(baseline.committed,"baseline failed");success++;cases++;
+   for(let f=0;f<baseline.events;f++){
+    const r=run(g,root,f);check(!r.committed,"fault did not abort");failed++;cases++;allocated+=r.allocations;
+    for(const m of mutants){if(killed.has(m))continue;try{run(g,root,f,m);}catch(e){if(e.message!=="rollback violation")throw e;killed.add(m);}}
+   }
+  }
+ }
+ check(killed.size===mutants.length,"mutation coverage");
+ return {graphs:limit,cases,success,failed,rolledBackAllocations:allocated,mutants:killed.size};
+}
+
+test('bounded deep-copy publication and failure-atomic rollback',()=>{
+  assert.deepEqual(checkCopyRollback(),{"graphs":4096,"cases":103776,"success":12288,"failed":91488,"rolledBackAllocations":147360,"mutants":3});
+});
