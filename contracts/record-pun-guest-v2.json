@@ -1,8 +1,8 @@
 {
   "schema": "atto.record-pun-guest-v2",
-  "authority": "atto-spec #339 candidate; stable brace/dotted subset only",
+  "authority": "atto-spec #329 and #339; stable brace/dot subset and explicit computed-key amendment; all target-only",
   "status": "TARGET_NOT_EXECUTED",
-  "notes": "Grouped (:v), normalized (:,v), raw labels and Map-to-Record conversion intentionally deferred. Semantic negatives require matched positive control and precise diagnostic, not unsupported fallback. Actual guest runner must observe main result 42, negative no artifact, exact source tree.",
+  "notes": "Explicit dotted and marked Record computed keys must resolve pure initialized constexpr strings; normalized labels satisfy identifier domain. Untyped {} defaults to empty Map. Legacy (:v) migration and Map-to-Record conversion deferred. Semantic negatives require matched controls and diagnostic mapping; no unsupported fallback as pass. Exact guest exit 42 and no-artifact negatives required.",
   "vectors": [
     {
       "id": "dot-pun",
@@ -279,10 +279,9 @@
     {
       "id": "empty-untyped",
       "path": "fixtures/record-pun/v2/empty-untyped.atto",
-      "kind": "reject",
+      "kind": "accept",
       "expected": {
-        "diagnostic_family": "ambiguous-empty",
-        "no_artifact": true
+        "exit": 42
       },
       "backends": {
         "java": "NOT_EXECUTED",
@@ -294,7 +293,7 @@
         "forge": "NOT_EXECUTED",
         "cranelift": "NOT_EXECUTED"
       },
-      "git_blob_sha": "e6517489872dccf8355cf3a307870e108efd0cb8"
+      "git_blob_sha": "c8e78cb0fd0c0b8c8c7f5fb10bff5a6021e35f30"
     },
     {
       "id": "readonly-nested",
@@ -315,6 +314,298 @@
         "cranelift": "NOT_EXECUTED"
       },
       "git_blob_sha": "e8db20ae26c375443c01f2dbbcb2fa3721e26efa"
+    },
+    {
+      "id": "computed-binding",
+      "path": "fixtures/record-pun/v2/computed-binding.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "e445962ebcde8cc605cfa934fd0d0c812b4bdfdb"
+    },
+    {
+      "id": "interpolated-binding",
+      "path": "fixtures/record-pun/v2/interpolated-binding.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "8611aa131b13b93b84d760539b59db6cf56532d1"
+    },
+    {
+      "id": "computed-concat",
+      "path": "fixtures/record-pun/v2/computed-concat.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "8882daa7db570d45ddad9d57dcc9271f9e2bf791"
+    },
+    {
+      "id": "computed-normalized",
+      "path": "fixtures/record-pun/v2/computed-normalized.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "cd2e699c8e89364bb5179c7b9e1530d05b8a9b7e"
+    },
+    {
+      "id": "interpolated-normalized",
+      "path": "fixtures/record-pun/v2/interpolated-normalized.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "fe1440d003bf9b28a64bb48b9bde685b432158bd"
+    },
+    {
+      "id": "quoted-backtick",
+      "path": "fixtures/record-pun/v2/quoted-backtick.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "d2dd94b641498938917e4d3a78b750e1bc83137d"
+    },
+    {
+      "id": "computed-nested",
+      "path": "fixtures/record-pun/v2/computed-nested.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "3629537b9f105397fbb42d9ff0974a8ec48a6653"
+    },
+    {
+      "id": "computed-case-distinct",
+      "path": "fixtures/record-pun/v2/computed-case-distinct.atto",
+      "kind": "accept",
+      "expected": {
+        "exit": 42
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "129c9aecea61ed41b6251a995452f1d4d26b2490"
+    },
+    {
+      "id": "computed-duplicate",
+      "path": "fixtures/record-pun/v2/computed-duplicate.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "duplicate-field",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "fac14ba592ed01bb68a9b7abb99f0779915535a6"
+    },
+    {
+      "id": "interpolated-duplicate",
+      "path": "fixtures/record-pun/v2/interpolated-duplicate.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "duplicate-field",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "db8e7e2cd84d6a04e42e991069b4dcdc3ac043a7"
+    },
+    {
+      "id": "computed-wrong-domain",
+      "path": "fixtures/record-pun/v2/computed-wrong-domain.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "record-key-domain",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "94d769cc457efc767b3cf14135693aa9554f8ff9"
+    },
+    {
+      "id": "computed-nonstring",
+      "path": "fixtures/record-pun/v2/computed-nonstring.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "record-key-type",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "b330865f2c89c7592262f7512b495b26cc1ce1b9"
+    },
+    {
+      "id": "computed-unbound",
+      "path": "fixtures/record-pun/v2/computed-unbound.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "unresolved-binding",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "c8cbb8af756b2c4ef32fcad74751ed11988a31c3"
+    },
+    {
+      "id": "computed-arrow",
+      "path": "fixtures/record-pun/v2/computed-arrow.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "literal-kind",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "1fc57dcd56dceeeb28a5210837bd093dd56ddfc9"
+    },
+    {
+      "id": "computed-runtime",
+      "path": "fixtures/record-pun/v2/computed-runtime.atto",
+      "kind": "reject",
+      "expected": {
+        "diagnostic_family": "constexpr-key",
+        "no_artifact": true
+      },
+      "backends": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED"
+      },
+      "git_blob_sha": "98b6d9f3517a192e7b24a89db4285708517480ac"
     }
   ]
 }

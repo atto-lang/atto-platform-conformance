@@ -1,0 +1,3 @@
+pub fnc main(): int {
+    val String foo="xyz"; const Record r=.{[foo]=1}; return 42;
+}
