@@ -1,7 +1,7 @@
 {
   "schema": "scalar-colon-switch-candidate-v1",
   "status": "proposal_not_executed",
-  "evidence_scope": "Design candidates only. Do not classify the owner probe as either compiler-positive or negative until the callable contract is resolved. Other targets require positioned diagnostic and no artifact or executed guest exit result. No backend parity claimed. Owner-approved imperative forms are do/end or outer braces; zero-GC/full-AOT evidence requires emitted artifact inspection, allocation measurement and native execution independently.",
+  "evidence_scope": "Design candidates only. Do not classify the owner probe as either compiler-positive or negative until the callable contract is resolved. Other targets require positioned diagnostic and no artifact or executed guest exit result. No backend parity claimed. Owner-approved imperative forms are do/end or outer braces; zero-GC/full-AOT evidence requires emitted artifact inspection, allocation measurement and native execution independently. Positive all-return switch fixtures omit unreachable trailing returns. Focused external compiler receipts are not exact shared-corpus row execution; backend_status remains not_executed. Owner's callable design probe stays design_pending.",
   "cases": [
     {
       "id": "owner-exact-design-probe",
@@ -11,27 +11,27 @@
     },
     {
       "id": "colon-dispatch-7",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; }",
       "expected_exit": 42
     },
     {
       "id": "colon-dispatch-8",
-      "source": "pub fnc main(): int { const int v = 8; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 8; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; }",
       "expected_exit": 42
     },
     {
       "id": "colon-dispatch-4",
-      "source": "pub fnc main(): int { const int v = 4; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 4; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; }",
       "expected_exit": 17
     },
     {
       "id": "colon-dispatch-5",
-      "source": "pub fnc main(): int { const int v = 5; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 5; do switch v over case 7, 8: return 42; case v < 5: return 17; default: return 23; end; }",
       "expected_exit": 23
     },
     {
       "id": "predicate-before-literal",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case v >= 5: return 42; case 7: return 17; default: return 23; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case v >= 5: return 42; case 7: return 17; default: return 23; end; }",
       "expected_exit": 42
     },
     {
@@ -41,32 +41,32 @@
     },
     {
       "id": "duplicate-literal",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, 7: return 42; default: return 0; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, 7: return 42; default: return 0; end; }",
       "reject": "duplicate"
     },
     {
       "id": "mixed-label-types",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, true: return 42; default: return 0; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, true: return 42; default: return 0; end; }",
       "reject": "type"
     },
     {
       "id": "mixed-predicate-list",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, v < 5: return 42; default: return 0; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7, v < 5: return 42; default: return 0; end; }",
       "reject": "label"
     },
     {
       "id": "default-not-final",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over default: return 0; case 7: return 42; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over default: return 0; case 7: return 42; end; }",
       "reject": "default"
     },
     {
       "id": "duplicate-default",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over default: return 0; default: return 42; end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over default: return 0; default: return 42; end; }",
       "reject": "default"
     },
     {
       "id": "mixed-delimiters",
-      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7: return 42; default -> { return 0; } end; return 99; }",
+      "source": "pub fnc main(): int { const int v = 7; do switch v over case 7: return 42; default -> { return 0; } end; }",
       "reject": "syntax"
     },
     {
