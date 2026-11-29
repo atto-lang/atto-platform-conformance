@@ -81,3 +81,22 @@ actor transfer ownership identity, cancellation/retirement interleavings and
 a refinement map from emitted compiler lifecycle events to model transitions.
 A mutation detection receipt measures sensitivity to modeled defects; it is not
 a proof that all implementation defects are detected.
+
+## Incarnation and native ABI witnesses (v3)
+
+Run `node formal/callable-incarnation-retirement-model.mjs`. The finite
+model covers two independent callable slots with up to two incarnations
+per slot. Only previously issued completion tickets may be replayed.
+Executed result: 289 reachable states, 578 legal transitions, 4624 rejected
+action attempts and five out of five injected rule violations detected.
+Stale-generation mutation requires actual slot reuse; wrong-slot mutation
+requires two issued tickets. This is sequential interleaving safety, not a
+proof of memory ordering, unbounded progress or production runtime code.
+
+Native companion atto-source.llvm#1195 supplies handwritten LLVM IR and a
+C harness with a reproducible Linux x86_64 runner. Five local configurations
+passed, each with 30001 invocations and zero wrapped allocator calls during
+the invocation phase, plus a positive allocation-interception control.
+This is HOST_REFERENCE_ONLY, not Atto compiler lowering evidence. No
+backend qualification cell changes status. The next refinement obligation
+is a compiler-produced native guest plus allocation and lifecycle receipts.
