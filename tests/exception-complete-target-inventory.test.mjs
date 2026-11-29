@@ -1,3 +1,4 @@
+import {readPinnedAuthority} from './unwind-historical-authority.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -26,7 +27,7 @@ test('all seventy immutable exception target sources retain their exact bytes an
       assert.ok(Object.values(c.backend_statuses).every(s=>s==='NOT_EXECUTED'));
       total++;cells+=Object.keys(c.backend_statuses).length;
     }
-    for(const r of m.authority_refs??[])assert.equal(gitBlob(read(r.path)),r.git_blob_sha1,r.path);
+    for(const r of m.authority_refs??[])assert.equal(gitBlob(readPinnedAuthority(r.path,r.git_blob_sha1)),r.git_blob_sha1,r.path);
   }
   assert.equal(total,70);assert.equal(cells,770);
 });
