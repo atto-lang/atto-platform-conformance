@@ -64,14 +64,14 @@ def canonical(declarations, edges):
     return tuple(sorted(names)), tuple(sorted(result))
 
 
-def cranelift(doc, source, unit):
-    identity(doc, source, unit, "atto-source.cranelift", "atto-index-checked-direct-calls-v1")
+def cranelift(doc, source, unit, producer="atto-source.cranelift"):
+    identity(doc, source, unit, producer, "atto-index-checked-direct-calls-v1")
     need(doc.get("dependency_complete") is False, "scope must remain incomplete")
     return canonical(doc["declarations"], doc["direct_calls"])
 
 
-def net(doc, source, unit):
-    identity(doc, source, unit, "atto-source.net", "atto-index-scalar-cfg-v1")
+def net(doc, source, unit, producer="atto-source.net"):
+    identity(doc, source, unit, producer, "atto-index-scalar-cfg-v1")
     need(doc.get("scope") == "normal-flow-scalar-ssa", "scope")
     functions = doc["functions"]
     names = {}
@@ -145,7 +145,7 @@ def run(argv):
     return p.stdout
 
 
-def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
+def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None, llvm_exe=None, js_cli=None):
     fixtures = [
         ("chain", "fnc increment(int x): int { return x + 1; } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(increment(10)); }",
          ["increment/1", "twice/1", "main/0"], [["main/0", "increment/1"], ["main/0", "twice/1"]]),
@@ -156,6 +156,8 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
         ("isolated", "fnc main(): int { return 42; }", ["main/0"], []),
     ]
     four = rust_exe is not None
+    six = llvm_exe is not None
+    need(bool(llvm_exe) == bool(js_cli) and (not six or four), "six requires four existing producers plus LLVM and JS")
     projections = 0
     pair_count = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -179,6 +181,12 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
                 graphs["rs"] = bundle(decode(c), data, unit, "atto-source.rs")
                 graphs["java"] = bundle(decode(d), data, unit, "atto-source.java")
                 receipts.update(rs=hashlib.sha256(c).hexdigest(), java=hashlib.sha256(d).hexdigest())
+            if six:
+                e = run([llvm_exe, "--index-cfg-v1", str(path), unit])
+                j = run(["node", js_cli, "--index-call-graph-v1", str(path), unit])
+                graphs["llvm"] = net(decode(e), data, unit, "atto-source.llvm")
+                graphs["js"] = cranelift(decode(j), data, unit, "atto-source.js")
+                receipts.update(llvm=hashlib.sha256(e).hexdigest(), js=hashlib.sha256(j).hexdigest())
             need(all(g == expected for g in graphs.values()), "independent expected graph mismatch " + name)
             for left, right in itertools.combinations(graphs, 2):
                 need(graphs[left] == graphs[right], "pair mismatch " + name)
@@ -204,7 +212,7 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
         else:
             need(not a.stdout and b"forward typed helper call" in a.stderr, "unexpected NET failure")
             print("FORWARD_REFERENCE_PROFILE net=unsupported cranelift=accepted", flush=True)
-    count = 4 if four else 2
+    count = 6 if six else 4 if four else 2
     need(projections == len(fixtures) * count and pair_count == len(fixtures) * count * (count - 1) // 2, "incomplete parity")
     print(f"CALL_GRAPH_LEDGER fixtures={len(fixtures)} producer_projections={projections} pairs={pair_count} dependency_complete=false", flush=True)
 
@@ -216,10 +224,15 @@ if __name__ == "__main__":
     p.add_argument("--rust")
     p.add_argument("--java-cp")
     p.add_argument("--java-exe", default="java")
+    p.add_argument("--llvm")
+    p.add_argument("--js-cli")
     args = p.parse_args()
     model()
-    if args.net or args.cranelift or args.rust or args.java_cp:
+    if any((args.net, args.cranelift, args.rust, args.java_cp, args.llvm, args.js_cli)):
         need(args.net and args.cranelift, "NET and Cranelift required")
         need(bool(args.rust) == bool(args.java_cp), "Rust and Java must be supplied together")
+        need(bool(args.llvm) == bool(args.js_cli) and (not args.llvm or args.rust), "LLVM and JS require the four-producer profile")
         actual(str(pathlib.Path(args.net).resolve()), str(pathlib.Path(args.cranelift).resolve()),
-               str(pathlib.Path(args.rust).resolve()) if args.rust else None, args.java_cp, args.java_exe)
+               str(pathlib.Path(args.rust).resolve()) if args.rust else None, args.java_cp, args.java_exe,
+               str(pathlib.Path(args.llvm).resolve()) if args.llvm else None,
+               str(pathlib.Path(args.js_cli).resolve()) if args.js_cli else None)
