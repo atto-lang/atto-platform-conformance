@@ -450,6 +450,13 @@
       "expected": "reject",
       "obligation": "strict checked adapter rejects legacy events throughout bounded typed inventory, not only reached guest paths; independent evidence binds complete event inventory to source, MIR and runtime",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S63",
+      "source_or_scenario": "full-width active and issued ownership/reader identity lanes at capacity and final release",
+      "expected": "runtime",
+      "obligation": "prove active identity subset of issued, no within-generation identity reuse, peer lane unaffected by mint/release, exclusive finalization only after both active lanes empty; actual backend metadata and weak-memory behavior independently validated",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
