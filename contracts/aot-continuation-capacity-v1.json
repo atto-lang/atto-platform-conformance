@@ -95,6 +95,26 @@
       "backend_refinement": "NOT_PROVEN",
       "zero_gc": "NOT_VERIFIED",
       "full_aot": "NOT_VERIFIED"
+    },
+    "smt": {
+      "source": "verification/formal/frame-layout-domain.smt2",
+      "git_blob": "a436dfa84fee8d857bd35c460f8cdcf6729380b1",
+      "execution": "LOCAL_LIBZ3",
+      "expected": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat"
+      ],
+      "actual": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat"
+      ],
+      "scope": "Integer arithmetic lemmas conditional on checked admission and quotient/remainder relation. Does not prove padding computation, machine-code refinement or allocator behavior."
     }
   }
 }
