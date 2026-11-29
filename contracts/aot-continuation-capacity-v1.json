@@ -1,0 +1,44 @@
+{
+  "schema": "atto.aot-continuation-capacity.v1",
+  "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+  "scope": "Two actors, two fixed continuation slots each; explicit cleanup before slot recycling and abstract reclamation. No claims about external I/O, leases, identity reuse, actual allocation or native code.",
+  "obligations": [
+    "Fixed declared capacity; deterministic admission at exhaustion",
+    "At most one running quantum per actor in this bounded model",
+    "Suspension retains a frame; resume does not allocate an additional slot",
+    "Revocation forbids new work; running quantum retains its frame until cleanup",
+    "Every live frame follows explicit cleanup before recycling",
+    "Reclaim only when all frame slots are free; actual backend also requires all external obligations quiescent",
+    "Other actor's state unchanged by a local transition"
+  ],
+  "progress": "Existential rank-decreasing path after revoke; eventual retirement requires fair progress and terminating cleanup. Not a temporal liveness proof.",
+  "reference": {
+    "git_blob": "b0ca00974998586afa5b6b39459a6c1438304758",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 1089,
+    "transitions": 30492,
+    "conditional_progress_checks": 528,
+    "trace_controls": 5,
+    "mutation_controls": 5
+  },
+  "backend_status": {
+    "java": "NOT_VERIFIED",
+    "llvm": "NOT_VERIFIED",
+    "rs": "NOT_VERIFIED",
+    "forge": "NOT_VERIFIED",
+    "cranelift": "NOT_VERIFIED",
+    "wasm": "NOT_VERIFIED",
+    "js": "NOT_VERIFIED",
+    "net": "NOT_VERIFIED",
+    "hdl": "NOT_VERIFIED"
+  },
+  "required_backend_evidence": [
+    "Exact source commit and tree; generated artifact digest",
+    "Compiled guest trace and executed assertions",
+    "Frame layout and slot capacity",
+    "Allocation counts with setup separated from steady state",
+    "Cleanup and resource accounting; no physical arena release before all external obligations clear"
+  ],
+  "full_aot": "NOT_VERIFIED",
+  "zero_gc": "NOT_VERIFIED"
+}
