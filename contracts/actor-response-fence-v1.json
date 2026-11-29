@@ -267,5 +267,42 @@
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
     },
     "backend_refinement": "NOT_PROVEN"
+  },
+  "completion_cleanup_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "Logical grant revocation and owner sealing before fallible transport detach; physical pins drain independently. Adapter assumes trusted scheduler seal succeeds; external port cleanup may fail.",
+    "required_scenarios": [
+      {
+        "id": "detach_throws",
+        "expect": "No retained logical grants or old-generation admission; keep physical owner until last pin."
+      },
+      {
+        "id": "bind_add_or_start_fails",
+        "expect": "Rollback binding; stale callback inert; later retry permitted."
+      },
+      {
+        "id": "reentrant_close_during_bind",
+        "expect": "No successful live binding after terminal closure."
+      },
+      {
+        "id": "reentrant_reservation_quota",
+        "expect": "Revalidate quota and closure after callback validation; cancel excess scheduler ticket."
+      }
+    ],
+    "reference": {
+      "subject": "reference_model",
+      "states": 30,
+      "transitions": 240,
+      "trace_controls": 5,
+      "mutation_controls": 3,
+      "backend_execution": "NOT_EXECUTED",
+      "execution": "ADAPTED_V8_REFERENCE_MODEL_ONLY"
+    },
+    "js_candidate": {
+      "pr": 359,
+      "head": "9521d1a8bd33bd19464ff02e8c36d581efc094f8",
+      "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
+    },
+    "backend_refinement": "NOT_PROVEN"
   }
 }
