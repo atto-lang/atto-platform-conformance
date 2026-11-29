@@ -21,7 +21,7 @@ test('execution-context unwind registry enumerates all eleven active backends',(
 
 test('complete source-free positive/negative semantics without invented guest passes',()=>{
   const cases=registry.cases;
-  assert.ok(cases.length >= 43);
+  assert.ok(cases.length >= 51);
   assert.equal(registry.extended_spec_candidate,'https://github.com/atto-lang/atto-spec/pull/245');
   assert.equal(new Set(cases.map(x=>x.id)).size,cases.length);
   for(const x of cases){
@@ -64,7 +64,7 @@ test('local JS host model is explicitly segregated from transpiled guest evidenc
 
 test('candidate guest source blobs are exact and not execution receipts',()=>{
   const fixtures=registry.candidate_guest_fixtures;
-  assert.equal(fixtures.length,7);
+  assert.equal(fixtures.length,15);
   assert.equal(new Set(fixtures.map(f=>f.path)).size,fixtures.length);
   for(const f of fixtures){
     assert.match(f.path,/^fixtures\/execution-context-unwind-v1\/[a-z-]+\.atto$/);
@@ -215,4 +215,24 @@ test('NativeAOT candidate pins the same owned fixtures and scoped managed alloca
  assert.match(net.compiler_head,/^[a-f0-9]{40}$/);assert.match(net.compiler_tree,/^[a-f0-9]{40}$/);
  assert.match(net.job,/^https:\/\/github\.com\/ores-dummy-org-ruby-graal-1\/atto-ci\/actions\/runs\/\d+\/job\/\d+$/);
  assert.equal(registry.cases.find(c=>c.id===f.case_id).backend_statuses['atto-source.net'],'not_executed');
+});
+
+
+test('prefix-only registration fixtures preserve distinct lexical context authority',()=>{
+  const ids=["pipeline-prefix-bare-defer","pipeline-prefix-bare-recover","pipeline-postfix-defer","pipeline-postfix-recover","pipeline-postfix-chained","pipeline-postfix-initializer","pipeline-postfix-return","pipeline-postfix-argument"];
+  for(const id of ids){
+    const c=registry.cases.find(x=>x.id===id);
+    const f=registry.candidate_guest_fixtures.find(x=>x.case_id===id);
+    assert.ok(c && f, id);
+    const source=readFileSync(new URL('../'+f.path, import.meta.url),'utf8');
+    if(id.includes('postfix')) {
+      assert.match(source,/\|>\s*(?:defer|recover)\b/);
+      assert.equal(c.group,'compile-reject');
+      assert.equal(f.expected.kind,'compile-reject');
+    } else {
+      assert.match(source,/\b(?:defer|recover)\s+[^\n]+\|>\s*\|/);
+      assert.equal(f.expected.kind,'return');
+    }
+    assert.ok(Object.values(c.backend_statuses).every(x=>x==='not_executed'));
+  }
 });

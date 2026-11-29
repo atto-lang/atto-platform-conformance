@@ -1110,6 +1110,191 @@
         "atto-source.rs": "not_executed",
         "atto-source.wasm": "not_executed"
       }
+    },
+    {
+      "id": "pipeline-prefix-bare-defer",
+      "group": "normal",
+      "expected_trace": [
+        "seed",
+        "body",
+        "5"
+      ],
+      "reason": "Bare prefix defer captures once and executes only at containing-function exit.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-prefix-bare-recover",
+      "group": "recovery",
+      "expected_trace": [
+        "5",
+        "original"
+      ],
+      "reason": "Bare prefix recover registers in the containing context, after successful capture evaluation.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-defer",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "A pipeline stage cannot implicitly install a defer in its containing function.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-recover",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "A pipeline stage cannot implicitly install a recovery callback in its containing function.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-chained",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "A preceding ordinary pipeline stage cannot authorize subsequent cleanup registration.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-initializer",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "An initializer cannot install cleanup via a retracted pipeline stage.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-return",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "Returning a pipeline expression does not convey cleanup registration authority.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-postfix-argument",
+      "group": "compile-reject",
+      "expected_trace": [
+        "compile",
+        "reject_before_emission"
+      ],
+      "reason": "Nested call argument cannot register recovery in the caller or callee.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
     }
   ],
   "extended_spec_candidate": "https://github.com/atto-lang/atto-spec/pull/245",
@@ -1178,6 +1363,74 @@
       "case_id": "pipeline-arity-rejection",
       "path": "fixtures/execution-context-unwind-v1/pipeline-reject-arity.atto",
       "git_blob_sha": "e2faa1a2d281f4acd93b405b282b189b0625c946",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-prefix-bare-defer",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-prefix-bare-defer.atto",
+      "git_blob_sha": "bd8b92972f3350e506ece1fcdf2ac73bec4abe66",
+      "expected": {
+        "kind": "return",
+        "value": 42,
+        "stdout": "seed\nbody\n5\n"
+      }
+    },
+    {
+      "case_id": "pipeline-prefix-bare-recover",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-prefix-bare-recover.atto",
+      "git_blob_sha": "1bb0b2d864540c5b2da0c5b1f53dacbf74a32f66",
+      "expected": {
+        "kind": "return",
+        "value": 42,
+        "stdout": "5\noriginal\n"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-defer",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-defer.atto",
+      "git_blob_sha": "ce173533e708b065eb5e74fe488d68e089613af5",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-recover",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-recover.atto",
+      "git_blob_sha": "b6a41b00b3c8c5613945471caefd95bceb95ca47",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-chained",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-chained.atto",
+      "git_blob_sha": "47b1674e5075addb3a4a7aa9af76b9897875b608",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-initializer",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-initializer.atto",
+      "git_blob_sha": "a9655437d423c65bc493bc04c708bc4d7740406a",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-return",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-return.atto",
+      "git_blob_sha": "aea7a170d05e75c19ea23f264dff038c46c15ceb",
+      "expected": {
+        "kind": "compile-reject"
+      }
+    },
+    {
+      "case_id": "pipeline-postfix-argument",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-argument.atto",
+      "git_blob_sha": "fa67d9a111a4ba21aa621245b2a1e9102fa548c7",
       "expected": {
         "kind": "compile-reject"
       }
