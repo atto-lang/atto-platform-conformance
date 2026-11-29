@@ -70,5 +70,31 @@
       "backend_refinement": "NOT_PROVEN",
       "allocation_measurement": "NOT_EXECUTED"
     }
+  },
+  "full_32bit_address_domain": {
+    "status": "REFERENCE_ARITHMETIC_ONLY",
+    "source": "bin/aot-frame-layout-4g-v1.c",
+    "git_blob": "8871f40395b7211dfc9a74972fa978beecb17936",
+    "design": "32-bit byte offsets; 64-bit exclusive limit, stride and end. A region may end at 2^32 while every byte address remains <= UINT32_MAX. This extends rather than changes the earlier restricted reference.",
+    "restrictions": [
+      "Positive header and slot count; count and alignment represented in uint32_t",
+      "Power-of-two offset alignment; actual backing-pointer alignment is a separate obligation",
+      "No actual arena allocation, native guest, or host address-space qualification"
+    ],
+    "evidence": {
+      "subject": "reference_arithmetic",
+      "architecture": "x86_64-linux-gnu",
+      "cases_per_run": 2488448,
+      "accepted_per_run": 28979,
+      "rejected_per_run": 2459469,
+      "full_4g_end_per_run": 325,
+      "executions": [
+        "GCC C11 optimized strict warnings",
+        "Clang 17 C11 ASan+UBSan strict warnings"
+      ],
+      "backend_refinement": "NOT_PROVEN",
+      "zero_gc": "NOT_VERIFIED",
+      "full_aot": "NOT_VERIFIED"
+    }
   }
 }
