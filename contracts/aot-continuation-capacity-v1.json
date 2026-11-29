@@ -557,5 +557,52 @@
     ],
     "scope": "GNU-compatible linker wrapped references from linked objects, not calls internal to shared libraries, initialization or exception paths. No full compiler CMake or guest execution.",
     "full_backend": "NOT_EXECUTED"
+  },
+  "generation_status_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-generation-status-v1.mjs",
+    "git_blob": "efcc76e8e049c9ed7cdf62f1a176df5f7b1a30b9",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 102,
+    "transitions": 1020,
+    "advance_status_counts": {
+      "stale_generation": 264,
+      "advanced": 24,
+      "closed": 180,
+      "execution_retained": 30,
+      "generation_exhausted": 12
+    },
+    "trace_controls": 5,
+    "mutation_controls": 4,
+    "assumptions": [
+      "atomic transitions",
+      "three usable generations",
+      "two continuation credits",
+      "at most four accepted registrations"
+    ],
+    "scope": "Bounded status precedence and conservation model, not native refinement or unconditional liveness.",
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "generation_status_host_evidence": {
+    "subject": "EXACT_SHARED_HOST_COMPONENT_ONLY",
+    "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46323332711",
+    "carrier_tree": "f2371bcb6df44281ac2a36c06131fc6137ce41d7",
+    "header_blob": "833ce8ce3e7fef0564544ca8eea50d455b12e672",
+    "test_blob": "2161bee035cb08e7cae9ba57faf649d534268e06",
+    "source_heads": [
+      "86bda612833b7cc64b40bbc382665e1b7671edbf",
+      "c51c085aa216c77b9a0524ce1a92129f8d8b0462"
+    ],
+    "matrix": [
+      "GCC O2",
+      "Clang ASan/UBSan",
+      "GCC TSan"
+    ],
+    "sequential_rounds": 3000000,
+    "concurrent_rounds": 300000,
+    "generation_exhaustion_checks": 300000,
+    "measured_allocation_calls": 0,
+    "scope": "Ordinary and aligned C++ new and five linker-wrapped C allocator symbols. Shared library internals, initialization and compatibility exception path excluded.",
+    "full_backend": "NOT_EXECUTED"
   }
 }
