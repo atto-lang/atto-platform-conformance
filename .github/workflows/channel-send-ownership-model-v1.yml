@@ -15,6 +15,7 @@ on:
       - 'tests/channel-send-paired-settlement-v1.mjs'
       - 'tests/channel-typed-outcome-refinement-v1.mjs'
       - 'tests/channel-escrow-fifo-interleavings-v1.mjs'
+      - 'tests/channel-send-escrow-reuse-v1.mjs'
       - 'tests/channel-cooperative-progress-v1.mjs'
       - 'tests/channel-send-handle-mask-v1.mjs'
       - 'tests/channel_shared_atomic.cpp'
@@ -56,6 +57,7 @@ jobs:
           node tests/channel-send-paired-settlement-v1.mjs
           node tests/channel-typed-outcome-refinement-v1.mjs
           node tests/channel-escrow-fifo-interleavings-v1.mjs
+          node tests/channel-send-escrow-reuse-v1.mjs
           node tests/channel-cooperative-progress-v1.mjs
           node tests/channel-send-handle-mask-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
