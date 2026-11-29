@@ -5,6 +5,7 @@ on:
       - 'bin/aot-continuation-capacity-v1.mjs'
       - 'bin/aot-frame-layout-v1.c'
       - 'bin/aot-frame-layout-4g-v1.c'
+      - 'verification/formal/frame-layout-domain.smt2'
       - 'contracts/aot-continuation-capacity-v1.json'
       - '.github/workflows/aot-continuation-capacity-v1.yml'
   workflow_dispatch:
@@ -44,3 +45,14 @@ jobs:
           "$RUNNER_TEMP/frame-layout-4g"
           clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Werror -pedantic bin/aot-frame-layout-4g-v1.c -o "$RUNNER_TEMP/frame-layout-4g-sanitized"
           "$RUNNER_TEMP/frame-layout-4g-sanitized"
+      - name: Check integer arithmetic lemmas
+        run: |
+          set -euo pipefail
+          if ! command -v z3 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y z3
+          fi
+          z3 --version
+          z3 verification/formal/frame-layout-domain.smt2 > "$RUNNER_TEMP/frame-proof.actual"
+          printf '%s\n' unsat unsat unsat unsat sat > "$RUNNER_TEMP/frame-proof.expected"
+          diff -u "$RUNNER_TEMP/frame-proof.expected" "$RUNNER_TEMP/frame-proof.actual"
