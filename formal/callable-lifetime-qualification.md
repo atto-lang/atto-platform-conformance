@@ -118,3 +118,21 @@ intended native execution targets and nine no-IR rejection cases. It is
 unexecuted; syntax admission, helper identity and emitted IR remain subject
 to actual compiler qualification. Formatter #116 merged with exact-head
 5/5 lambda source-fidelity tests; this does not promote any compiler cell.
+
+## Full-width arithmetic SMT obligations (v5)
+
+Run `z3 formal/checked-callable-i64.smt2`. Six counterexample queries must
+return UNSAT, followed by three mutation controls returning SAT. UNKNOWN,
+timeouts, missing results or extra results do not qualify. Executed locally
+using the installed Z3 shared library with the exact committed SMT-LIB blob.
+Addition, subtraction and unary negation use a signed 65-bit exact reference
+and 64-bit sign-based overflow checks. This is full operand-width coverage,
+not a proof of production compiler translation or unbounded expressions.
+Multiplication is covered only by the earlier bounded expression model.
+
+The same seven varied-result closed scalar cases are authored in LLVM #1198,
+Rust #895 and Java #2142: outputs 0, 17, 29, 65, 19, 31 and 11. LLVM uses
+immediate invocation and Rust/Java use local direct callable bindings. These
+are aligned semantic witnesses, not identical source or binary receipts.
+Compiler execution remains NOT_EXECUTED until exact-head guest logs exist.
+Java #2142 is a non-destructive restack of #2141 on updated #2134.
