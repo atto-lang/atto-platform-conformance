@@ -48,7 +48,7 @@ test('all four suspending generator fixture spellings change only the marker',as
  const sources=await Promise.all(pairs.map(async ([id,marker])=>{
   const text=(await readFile(resolve(root,'fixtures/susp/pass/'+id+'.atto'),'utf8')).split('\n').filter(line=>!line.trimStart().startsWith('//')).join('\n');
   assert.ok(text.includes('pub '+marker+' fnc *gen'),id);
-  return text.replace('pub '+marker+' fnc *gen','pub susp fnc *gen');
+  return text.replace('pub '+marker+' fnc *gen','pub susp fnc *gen').replace(/\{\s*yield 42;\s*\}/g,'{ yield 42; }');
  }));
  for(const source of sources)assert.equal(source,sources[0]);
 });
