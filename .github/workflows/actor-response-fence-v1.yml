@@ -8,6 +8,7 @@ on:
       - 'bin/actor-physical-retirement-v1.mjs'
       - 'bin/actor-owner-seal-v1.mjs'
       - 'bin/actor-completion-cleanup-v1.mjs'
+      - 'bin/actor-lifecycle-composition-v1.mjs'
       - 'bin/actor-delivery-gate-v1.mjs'
       - 'bin/actor-delivery-phase-v1.mjs'
       - '.github/workflows/actor-response-fence-v1.yml'
@@ -40,3 +41,4 @@ jobs:
           node bin/actor-physical-retirement-v1.mjs
           node bin/actor-owner-seal-v1.mjs
           node bin/actor-completion-cleanup-v1.mjs
+          node bin/actor-lifecycle-composition-v1.mjs
