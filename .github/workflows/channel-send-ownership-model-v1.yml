@@ -1,0 +1,30 @@
+name: Channel send ownership reference models (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'contracts/channel-send-ownership-v1.json'
+      - 'tests/channel-send-ownership-model-v1.mjs'
+      - 'tests/channel-send-order-v1.mjs'
+      - '.github/workflows/channel-send-ownership-model-v1.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact head and execute host-only reference models
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --version
+          node tests/channel-send-ownership-model-v1.mjs
+          node tests/channel-send-order-v1.mjs
+          echo 'CHANNEL_SEND_MODEL=PASS'
+          echo 'CHANNEL_SEND_GUEST=NOT_EXECUTED'
