@@ -1,0 +1,61 @@
+# Callable lifecycle reference model and backend qualification contract
+
+Run `node formal/callable-lifetime-model.mjs` (no dependencies).
+This is an independent finite-state model, not a compiler implementation.
+The two modeled capture slots represent initialized environment obligations:
+cleanup of a borrowed capture retires its slot/loan, not the borrowed referent.
+The model is exhaustive only for its finite abstract state space; it abstracts
+capture registration order, mutable loans, nested environments, concurrency,
+arena reclamation and allocator failure. The model's conservative suspension
+and transfer guards are candidate restrictions, not new language syntax or
+a ruling that every safe borrowed suspension must be rejected.
+
+## Required executable backend witnesses
+
+| ID | Scenario | Observable obligation |
+| --- | --- | --- |
+| C01 | Capture-free direct invocation | correct result; zero environment allocation |
+| C02 | Immutable scalar capture, nonescaping | result preserved; zero heap environment allocations |
+| C03 | Borrowed stack closure | valid invocation while owner live |
+| C04 | Borrowed stack closure escapes scope | compile-time lifetime rejection; no emitted artifact |
+| C05 | Move owned callable | exactly one active owner; moved-from use rejected |
+| C06 | Two captures, second initialization fails | only initialized owned captures cleaned; no leaked environment |
+| C07 | Normal destruction | each initialized owned capture dropped exactly once |
+| C08 | Context arena closure | invocation within context; no use after context retirement |
+| C09 | Suspend/resume owning callable | environment live throughout suspension; no premature drop |
+| C10 | Cancellation while suspended | cleanup exactly once after continuation retirement |
+| C11 | Outstanding loan at destruction | reject or defer destruction according to checked semantics |
+| C12 | Borrowed cross-actor transfer | reject unless independently justified by the language's transfer rules |
+| C13 | Native AOT indirect invocation | correct result via precompiled target; no runtime compilation |
+| C14 | Static ReturnOf | exact result carrier and qualifiers preserved; no evaluation |
+| C15 | Nullary vs Unit parameter | different signatures and arity checks |
+| C16 | Equivalent result annotations | same typed signature; equivalent runtime behavior |
+
+## Qualification lanes
+
+Track independently for atto-source.java, .llvm, .rs, .net, .forge,
+.cranelift, .wasm, .js, and .hdl. Every cell is NOT_EXECUTED in this PR.
+HDL requires an independently defined synthesizable profile; unsupported
+cells are not passes. JS semantic qualification does not imply host-engine
+zero-GC. JVM/native-image execution does not by itself certify zero-GC.
+Wasm guest execution is not evidence of native machine-code AOT.
+
+Evidence for each applicable cell must bind the source commit and tree,
+compiler artifact digest, target/ABI/optimization profile, fixture digest,
+actual compiler and executable exit, expected output/diagnostic, and
+allocation/destruction observations when applicable. A missing receipt,
+unsupported capability, cancelled run or model-only result cannot mark a
+compiler cell passed. No allocation inference from absence of Wasm imports.
+Native AOT must additionally demonstrate linked executable execution and
+absence of runtime code generation for the admitted profile.
+
+Source stays within approved repository/runner boundaries. No private source
+mirroring without an authorized destination and repository-policy admission.
+
+## Next proof work
+
+Add ordered cleanup traces, distinct immutable/exclusive loans, nested captures,
+actor transfer ownership identity, cancellation/retirement interleavings and
+a refinement map from emitted compiler lifecycle events to model transitions.
+A mutation detection receipt measures sensitivity to modeled defects; it is not
+a proof that all implementation defects are detected.
