@@ -29,8 +29,61 @@ def nonfinite(value):
 
 
 def decode(raw):
-    return json.loads(raw.decode("utf-8", errors="strict"),
-                      object_pairs_hook=unique, parse_constant=nonfinite)
+    need(len(raw) <= 16 * 1024 * 1024, "JSON byte budget")
+    doc = json.loads(raw.decode("utf-8", errors="strict"),
+                     object_pairs_hook=unique, parse_constant=nonfinite,
+                     parse_float=nonfinite)
+    # json.loads accepts escaped lone UTF-16 surrogates. Validate all decoded
+    # string keys and values, including fields outside the graph projection.
+    pending = [doc]
+    while pending:
+        value = pending.pop()
+        if type(value) is str:
+            value.encode("utf-8", errors="strict")
+        elif type(value) is list:
+            pending.extend(value)
+        elif type(value) is dict:
+            pending.extend(value.keys())
+            pending.extend(value.values())
+    return doc
+
+
+def decoder_model():
+    cases = rejected = accepted = 0
+    # Every escaped UTF-16 code unit in both key and value positions.
+    for code in range(65536):
+        escaped = ("\\u%04x" % code).encode("ascii")
+        for raw in (b'{"' + escaped + b'":0}', b'{"x":"' + escaped + b'"}'):
+            invalid = 0xD800 <= code <= 0xDFFF
+            try:
+                decode(raw)
+            except ValueError:
+                need(invalid, "valid scalar rejected")
+                rejected += 1
+            else:
+                need(not invalid, "lone surrogate accepted")
+                accepted += 1
+            cases += 1
+    for raw in (b'{"x":"\\ud800\\udc00"}', b'{"\\udbff\\udfff":0}',
+                b'{"x":[0,-1,18446744073709551615,true,null]}'):
+        decode(raw)
+        accepted += 1
+        cases += 1
+    for raw in (b'{"x":1,"x":2}', b'{"x":1,"\\u0078":2}',
+                b'{"x":NaN}', b'{"x":Infinity}', b'{"x":-Infinity}',
+                b'{"x":1e999}', b'{"x":0.0}', b'{"x":1e0}',
+                b'{"x":["\\ud800"]}', b'{"x":"\xff"}',
+                b' ' * (16 * 1024 * 1024 + 1)):
+        try:
+            decode(raw)
+        except ValueError:
+            rejected += 1
+        else:
+            raise AssertionError("invalid JSON accepted")
+        cases += 1
+    need((cases, accepted, rejected) == (131086, 126979, 4107),
+         "incomplete strict decoder model")
+    print(f"CALL_GRAPH_JSON cases={cases} accepted={accepted} rejected={rejected}", flush=True)
 
 
 def identity(doc, source, unit, producer, schema):
@@ -227,6 +280,7 @@ if __name__ == "__main__":
     p.add_argument("--llvm")
     p.add_argument("--js-cli")
     args = p.parse_args()
+    decoder_model()
     model()
     if any((args.net, args.cranelift, args.rust, args.java_cp, args.llvm, args.js_cli)):
         need(args.net and args.cranelift, "NET and Cranelift required")
