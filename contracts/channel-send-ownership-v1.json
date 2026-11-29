@@ -387,6 +387,34 @@
       "expected": "runtime",
       "obligation": "generation and handle validation linearized with mutation; actual contextual allocator and payload lifetime must be verified",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S54",
+      "source_or_scenario": "standalone typed send lowering witness on both written directions",
+      "expected": "runtime",
+      "obligation": "source/prepare/ticket/recovery identities distinct and actual operand evaluation order witnessed; no register before successful evaluation and prepare",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S55",
+      "source_or_scenario": "pending retry, cancellation, full/closed, failed endpoint evaluation and cleanup CFG",
+      "expected": "runtime",
+      "obligation": "all feasible runtime edges covered; retry preserves prepared payload; rejection recover/dispose once, no admission abort before registration",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S56",
+      "source_or_scenario": "take! send followed by later use and ordinary call before take! send",
+      "expected": "conditional",
+      "obligation": "compiler ownership traversal matches lexical effect order; no native emission for use after take; legal earlier observations preserved",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S57",
+      "source_or_scenario": "static select write candidate with outer move hidden by branch-state restoration",
+      "expected": "conditional",
+      "obligation": "selected-only proof or fail-closed diagnostic; branch restoration does not undo runtime ownership effects",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
