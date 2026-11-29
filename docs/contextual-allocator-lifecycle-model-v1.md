@@ -26,3 +26,18 @@ generation and owner, checked quota, exact rollback, and actual allocation
 instrumentation. The shared contextual fixture corpus #710 and existing
 allocation receipt gate remain independent. All allocator-backed compiler
 profiles NOT_EXECUTED; do not label these results zero-GC/AOT certification.
+
+## Two-handle interleavings
+
+Run `node tests/contextual-allocator-interleaving-model-v1.mjs`.
+Two distinct borrowed handles, two transactions, two fields each, quota three
+units, each reservation one or two units. Explore suspension/resume, cancellation,
+retirement, drop and generation exhaustion as atomic interleaving transitions.
+881 reachable states, 3,856 admitted transitions, 21,693 denied transitions;
+654 states have overlapping reservations, 110 retirement states each admit a
+cleanup schedule to close. Ten injected mutants detected. Conditional progress
+means existence of a drain schedule, not starvation freedom or a proof of
+real atomic synchronization. Retirement atomically fences active transactions
+and transitions them to rollback; a real concurrent runtime must implement
+that linearization and prove equivalent cleanup, no use-after-free, and safe
+handling of delayed continuations. No compiler or runtime guest execution.
