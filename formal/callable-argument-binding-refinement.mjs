@@ -28,6 +28,31 @@ const report = (function checkArgumentBinding(){
   for(const [m,c] of mutations)if(c===null&&!eq(expected,lower(order,args,m)))mutations.set(m,{order,args,expected,actual:lower(order,args,m)});
  }
  if([...mutations.values()].some(c=>c===null))throw Error("undetected mutation");
- return {cases,successes,traps,mutations:[...mutations].map(([rule,counterexample])=>({rule,counterexample}))};
+ // Independently enumerate malformed binding descriptors. Admission must
+ // be complete before any modeled argument evaluation takes place.
+ function admit(n,order){
+  if(order.length!==n)return false;
+  const seen=new Set();
+  for(const slot of order){
+   if(!Number.isInteger(slot)||slot<0||slot>=n||seen.has(slot))return false;
+   seen.add(slot);
+  }
+  return true;
+ }
+ let descriptors=0,validDescriptors=0,invalidDescriptors=0;
+ for(let n=0;n<=4;n++){
+  const alphabet=Array.from({length:n+2},(_,i)=>i-1);
+  const enumerate=(prefix,length)=>{
+   if(prefix.length===length){
+    const expected=length===n&&Array.from({length:n},(_,i)=>i).every(i=>prefix.filter(v=>v===i).length===1);
+    if(admit(n,prefix)!==expected)throw Error("binding admission mismatch");
+    descriptors++;if(expected)validDescriptors++;else invalidDescriptors++;
+    return;
+   }
+   for(const slot of alphabet)enumerate([...prefix,slot],length);
+  };
+  for(let length=0;length<=n+1;length++)enumerate([],length);
+ }
+ return {cases,successes,traps,descriptors,validDescriptors,invalidDescriptors,mutations:[...mutations].map(([rule,counterexample])=>({rule,counterexample}))};
 })();
 console.log(JSON.stringify(report,null,2));
