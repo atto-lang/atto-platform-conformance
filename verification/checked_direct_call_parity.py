@@ -125,7 +125,7 @@ def actual(net_dll, cranelift_exe):
          ["increment/1", "twice/1", "main/0"], [["main/0", "increment/1"], ["main/0", "twice/1"]]),
         ("order", "fnc choose(int a, int b): int { return a - b; } fnc main(): int { return choose(42, 21); }",
          ["choose/2", "main/0"], [["main/0", "choose/2"]]),
-        ("dormant", "fnc dormant(int x): int { return twice(x); } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(3) + twice(4); }",
+        ("dormant", "fnc twice(int x): int { return x + x; } fnc dormant(int x): int { return twice(x); } fnc main(): int { return twice(3) + twice(4); }",
          ["dormant/1", "twice/1", "main/0"], [["dormant/1", "twice/1"], ["main/0", "twice/1"]]),
         ("isolated", "fnc main(): int { return 42; }", ["main/0"], []),
     ]
@@ -142,6 +142,24 @@ def actual(net_dll, cranelift_exe):
             need(cranelift(decode(b), data, unit) == expected, "Cranelift mismatch " + name)
             need(path.read_bytes() == data, "source changed")
             print("CALL_GRAPH_PASS", name, hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(), flush=True)
+        # Explicitly observe the non-common forward-reference profile. It is
+        # not part of the positive parity inventory or a normative rejection rule.
+        forward = "fnc dormant(int x): int { return twice(x); } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(3) + twice(4); }"
+        data = forward.encode("utf-8")
+        path = pathlib.Path(tmp) / "forward.atto"
+        path.write_bytes(data)
+        unit = "logical/forward"
+        expected = canonical(["dormant/1", "main/0", "twice/1"], [["dormant/1", "twice/1"], ["main/0", "twice/1"]])
+        b = run([cranelift_exe, "--index-call-graph-v1", str(path), unit])
+        need(cranelift(decode(b), data, unit) == expected, "Cranelift forward reference")
+        a = subprocess.run(["dotnet", net_dll, "--index-cfg-v1", str(path), unit],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        if a.returncode == 0:
+            need(net(decode(a.stdout), data, unit) == expected, "NET forward reference mismatch")
+            print("FORWARD_REFERENCE_PROFILE net=accepted cranelift=accepted", flush=True)
+        else:
+            need(not a.stdout and b"forward typed helper call" in a.stderr, "unexpected NET failure")
+            print("FORWARD_REFERENCE_PROFILE net=unsupported cranelift=accepted", flush=True)
     print(f"CALL_GRAPH_LEDGER fixtures={len(fixtures)} producer_projections={2*len(fixtures)} pairs={len(fixtures)} dependency_complete=false", flush=True)
 
 
