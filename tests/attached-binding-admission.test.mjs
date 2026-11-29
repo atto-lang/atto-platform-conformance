@@ -14,5 +14,10 @@ test('reject partial duplicate malformed and mixed oracle cases',()=>{
     c=>c.required_cases[0].expected_exit=1.5,
     c=>c.required_cases[0].kind='skip',
     c=>c.candidate_head='main',
+    c=>c.required_cases[0].expected_exit=0,
+    c=>c.required_cases[2].expected_error='E_TYPE',
+    c=>{delete c.required_cases[0].expected_exit;c.required_cases[0].kind='fail';c.required_cases[0].expected_error='E_TYPE';},
+    c=>c.required_cases[0].source_blob=[c.required_cases[0].source_blob],
+    c=>c.candidate_head=[c.candidate_head],
   ]){const bad=JSON.parse(JSON.stringify(contract));mutate(bad);assert.throws(()=>validateAttachedContract(bad));}
 });
