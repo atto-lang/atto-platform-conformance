@@ -9,11 +9,12 @@ const api = (function translationValidator() {
   const pairType="\\{\\s*i64,\\s*i1\\s*\\}";
   const fail=m=>{throw Error(m)};
   function literal(s){const n=BigInt(s);if(n<min||n>max)fail("literal out of range");return ["lit",String(n)];}
-  function term(e){
+  function term(e,depth=0,budget={remaining:511}){
+    if(depth>64||--budget.remaining<0)fail("source AST limit");
     if(!Array.isArray(e))fail("invalid source AST");
     if(e[0]==="lit"&&e.length===2&&typeof e[1]==="string"&&/^-?(0|[1-9][0-9]*)$/.test(e[1]))return literal(e[1]);
-    if(e[0]==="neg"&&e.length===2)return ["sub",literal("0"),term(e[1])];
-    if(["add","sub","mul"].includes(e[0])&&e.length===3)return [e[0],term(e[1]),term(e[2])];
+    if(e[0]==="neg"&&e.length===2)return ["sub",literal("0"),term(e[1],depth+1,budget)];
+    if(["add","sub","mul"].includes(e[0])&&e.length===3)return [e[0],term(e[1],depth+1,budget),term(e[2],depth+1,budget)];
     fail("unsupported source AST");
   }
   function validate(ir,name,expected){
@@ -31,7 +32,7 @@ const api = (function translationValidator() {
       else {if(!current)fail("explicit entry required");current.push(line);}
     }
     if(!blocks.size)fail("empty helper");
-    const visited=new Set(),defs=new Map(),ops=[];let label=blocks.keys().next().value;
+    const visited=new Set(),defs=new Map(),ops=[],sizes=new WeakMap();let label=blocks.keys().next().value;
     const set=(n,v)=>{if(defs.has(n))fail("duplicate SSA definition");defs.set(n,v);};
     const get=n=>{if(n.startsWith("%")){if(!defs.has(n))fail("undefined SSA operand");return defs.get(n);}return literal(n);};
     const scalar=n=>{const v=get(n);if(!Array.isArray(v))fail("non-scalar operand");return v;};
@@ -49,7 +50,10 @@ const api = (function translationValidator() {
       if(body.length!==4)fail("unsupported instruction sequence");
       const c=body[0].match(callRe),x=body[1].match(extractRe),y=body[2].match(extractRe),b=body[3].match(brRe);
       if(!c||!x||!y||!b||x[2]!==c[1]||y[2]!==c[1]||x[3]!=="0"||y[3]!=="1"||b[1]!==y[1])fail("checked intrinsic/extract/guard mismatch");
-      const op=[c[2],scalar(c[3]),scalar(c[4])];
+      const left=scalar(c[3]),right=scalar(c[4]);
+      const size=1+(sizes.get(left)??1)+(sizes.get(right)??1);
+      if(size>511)fail("expanded IR expression limit");
+      const op=[c[2],left,right];sizes.set(op,size);
       set(c[1],{pair:true});set(x[1],op);set(y[1],{overflow:true});ops.push(op);
       const trap=blocks.get(b[2]);
       if(b[2]===b[3]||visited.has(b[2])||!trap||trap.length!==2||trap[0]!=="call void @llvm.trap()"||trap[1]!=="unreachable")fail("overflow must trap");
