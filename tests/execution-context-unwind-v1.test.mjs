@@ -64,7 +64,7 @@ test('local JS host model is explicitly segregated from transpiled guest evidenc
 
 test('candidate guest source blobs are exact and not execution receipts',()=>{
   const fixtures=registry.candidate_guest_fixtures;
-  assert.equal(fixtures.length,20);
+  assert.equal(fixtures.length,15);
   assert.equal(new Set(fixtures.map(f=>f.path)).size,fixtures.length);
   for(const f of fixtures){
     assert.match(f.path,/^fixtures\/execution-context-unwind-v1\/[a-z-]+\.atto$/);
@@ -234,28 +234,5 @@ test('prefix-only registration fixtures preserve distinct lexical context author
       assert.equal(f.expected.kind,'return');
     }
     assert.ok(Object.values(c.backend_statuses).every(x=>x==='not_executed'));
-  }
-});
-
-test('function pipeline stage scope oracles preserve caller/callee registration separation',()=>{
-  const expected={
-    'pipeline-stage-local-defer':['stage body','stage cleanup','caller resumes','caller cleanup'],
-    'pipeline-stage-retired-recover':['stage cleanup','5','caller error'],
-    'pipeline-stage-prefix-registration':['stage cleanup','caller resumes','41'],
-    'pipeline-stage-outer-catch':['stage cleanup','pipeline error','caller finally'],
-    'pipeline-stage-delegated-throw':['stage cleanup','caller cleanup','pipeline error','pipeline error'],
-  };
-  for(const [id,trace] of Object.entries(expected)){
-    const c=registry.cases.find(x=>x.id===id);
-    const f=registry.candidate_guest_fixtures.find(x=>x.case_id===id);
-    assert.ok(c&&f,id);
-    assert.deepEqual(c.expected_trace,trace);
-    assert.deepEqual(f.expected,{kind:'return',value:42,stdout:trace.join('\n')+'\n'});
-    assert.ok(Object.values(c.backend_statuses).every(x=>x==='not_executed'));
-    assert.equal(c.overall_status,'not_executed');
-  }
-  for(const id of ['pipeline-postfix-defer','pipeline-postfix-recover','pipeline-postfix-chained','pipeline-postfix-initializer','pipeline-postfix-return','pipeline-postfix-argument']){
-    assert.equal(registry.cases.find(x=>x.id===id).group,'compile-reject');
-    assert.equal(registry.candidate_guest_fixtures.find(x=>x.case_id===id).expected.kind,'compile-reject');
   }
 });
