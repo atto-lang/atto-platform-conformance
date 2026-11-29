@@ -1,0 +1,28 @@
+name: Inline Tuple bounded model (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'tests/inline-tuple-call-v*-model.mjs'
+      - 'tests/inline-tuple-call-v2-bounded-model.mjs'
+      - 'conformance/inline-tuple-call-v1.json'
+      - '.github/workflows/inline-tuple-bounded-model.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Exact head and bounded reference models (not guest execution)
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          git log -1 --format='%H %T'
+          node tests/inline-tuple-call-v1-model.mjs
+          node tests/inline-tuple-call-v2-bounded-model.mjs
