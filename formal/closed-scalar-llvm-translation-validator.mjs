@@ -117,8 +117,27 @@ ok:
       ["duplicate-ssa",nested.replace("%p2 = call","%p = call")]
     ];
     const rejected=mutants.map(([nameOfMutation,code])=>{try{validate(code,name,nameOfMutation==="duplicate-ssa"?["sub",["lit","100"],["sub",["lit","70"],["lit","1"]]]:expected);return {mutation:nameOfMutation,ok:false};}catch(e){return {mutation:nameOfMutation,ok:true,reason:e.message};}});
+    // Ensure expanded DAG terms cannot exhaust the verifier.
+    let deep=["lit","1"];
+    for(let i=0;i<70;i++)deep=["neg",deep];
+    const tiny="define private i64 @f() {\nentry:\nret i64 1\n}";
+    const limitChecks=[];
+    try {validate(tiny,"f",deep);fail("depth accepted");}
+    catch(e){if(e.message!=="source AST limit")throw e;limitChecks.push("source AST depth");}
+    let dag="define private i64 @f() {\nentry:\n",operand="1";
+    for(let i=0;i<10;i++){
+      dag+="%p"+i+" = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 "+operand+", i64 "+operand+")\n";
+      dag+="%v"+i+" = extractvalue { i64, i1 } %p"+i+", 0\n";
+      dag+="%o"+i+" = extractvalue { i64, i1 } %p"+i+", 1\n";
+      dag+="br i1 %o"+i+", label %trap"+i+", label %next"+i+"\n";
+      dag+="trap"+i+":\ncall void @llvm.trap()\nunreachable\nnext"+i+":\n";
+      operand="%v"+i;
+    }
+    dag+="ret i64 "+operand+"\n}";
+    try {validate(dag,"f",["lit","1"]);fail("expanded DAG accepted");}
+    catch(e){if(e.message!=="expanded IR expression limit")throw e;limitChecks.push("expanded IR DAG");}
     if(rejected.some(x=>!x.ok))fail("mutation escaped");
-    return {positive:valid.length,rejected:rejected.length,valid,mutations:rejected};
+    return {positive:valid.length,rejected:rejected.length,valid,mutations:rejected,limitChecks};
   }
   return {validate,selfTest};
 })();
