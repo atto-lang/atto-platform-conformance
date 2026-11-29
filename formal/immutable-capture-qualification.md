@@ -73,3 +73,25 @@ explicit E_CAPTURE rejection witnesses while its closed-callable profile
 does not yet admit capture lowering. Do not treat a rejection as positive
 semantic parity. Other backend cells remain NOT_EXECUTED. No source
 export approval or runner evidence is inferred.
+
+## Immutable capture translation gate
+
+LLVM #1207 repaired a corrupted test heredoc and now uses the exact
+`formal/immutable-capture-llvm-verifier.mjs` blob
+3804af3262cd92352744725520e3ff8b485df686. Independent self-test:
+one accepted handwritten reference and twelve rejected injected defects.
+The verifier compares the complete restricted guest/helper trace against
+fixture-owned expected initializers, ordered source slot reads, argument
+binding, checked intrinsics and overflow successors, slot lifetimes, and
+returns. It requires explicit known slot names, lifetime intrinsic spellings,
+unoptimized CFG shape, and well-formed LLVM IR verified separately. It is
+not a whole-module or machine-code proof. All eight positive compiler
+fixtures are wired to this verifier, but actual compiler IR execution remains
+NOT_EXECUTED. Unexpected valid compiler output must be reviewed, not silently
+accepted or skipped.
+
+Rust #902 extends existing scalar capture source provenance for val
+callables while const and explicitly typed closed callables remain capture-free.
+Independent provenance model: 69888 comparisons, 1272 admitted, 68616 denied,
+four mutation controls and two resource checks. Actual Rust build and guest
+execution remain unobserved. No private source export authorization granted.
