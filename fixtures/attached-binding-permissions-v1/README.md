@@ -1,0 +1,3 @@
+# Shared attached-value binding permissions corpus
+
+Ten identical source programs. Six executed positive cases and four diagnostic-specific rejects through the independent JS compiler and adapted emitted guest function bodies. The Rust expectations are authored only and are not receipts; two let-replacement cases intentionally mark an unsupported gap instead of relaxing the common target. Other six lanes unverified. The compiler must not claim general class ownership or native execution. Exact target source must be consumed by each lane; reject must distinguish type/permission diagnostics from parse failure where certified. No private source export.
