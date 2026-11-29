@@ -185,6 +185,81 @@
       "expect": {
         "kind": "compile-error"
       }
+    },
+    {
+      "id": "multiple-tuples-positional",
+      "source": "pub fnc foo(Tuple[int,int] a, Tuple[int,int] b): int { return a[0]*1000+a[1]*100+b[0]*10+b[1]; } pub fnc main(): int { return foo(.(1,2),.(3,4)); }",
+      "expect": {
+        "kind": "return",
+        "value": 1234
+      }
+    },
+    {
+      "id": "multiple-tuples-reordered",
+      "source": "pub fnc foo(Tuple[int,int] a, Tuple[int,int] b): int { return a[0]*1000+a[1]*100+b[0]*10+b[1]; } pub fnc main(): int { return foo(b=.(3,4),a=.(1,2)); }",
+      "expect": {
+        "kind": "return",
+        "value": 1234
+      }
+    },
+    {
+      "id": "multiple-tuples-mixed",
+      "source": "pub fnc foo(Tuple[int,int] a, Tuple[int,int] b): int { return a[0]*1000+a[1]*100+b[0]*10+b[1]; } pub fnc main(): int { return foo(.(1,2),b=.(3,4)); }",
+      "expect": {
+        "kind": "return",
+        "value": 1234
+      }
+    },
+    {
+      "id": "tuple-expressions",
+      "source": "pub fnc foo(Tuple[int,int] a): int { return a[0]+a[1]; } pub fnc main(): int { return foo(a=.(10+2,5*6)); }",
+      "expect": {
+        "kind": "return",
+        "value": 42
+      }
+    },
+    {
+      "id": "tuple-result-as-argument",
+      "source": "pub fnc make(): Tuple[int,int] { return .(12,30); } pub fnc foo(Tuple[int,int] a): int { return a[0]+a[1]; } pub fnc main(): int { return foo(a=make()); }",
+      "expect": {
+        "kind": "return",
+        "value": 42
+      }
+    },
+    {
+      "id": "tuple-nested-wrong-arity",
+      "source": "pub fnc foo(Tuple[int,Tuple[int,int]] a): int { return a[0]; } pub fnc main(): int { return foo(a=.(1,.(2))); }",
+      "expect": {
+        "kind": "compile-error"
+      }
+    },
+    {
+      "id": "tuple-nested-record-substitution",
+      "source": "pub fnc foo(Tuple[int,Tuple[]] a): int { return a[0]; } pub fnc main(): int { return foo(a=.(1,(:))); }",
+      "expect": {
+        "kind": "compile-error"
+      }
+    },
+    {
+      "id": "two-tuples-not-spread",
+      "source": "pub fnc foo(Tuple[int,int] a, Tuple[int,int] b): int { return a[0]+b[0]; } pub fnc main(): int { return foo(.(1,2,3,4)); }",
+      "expect": {
+        "kind": "compile-error"
+      }
+    },
+    {
+      "id": "singleton-no-implicit-unbox",
+      "source": "pub fnc foo(int a): int { return a; } pub fnc main(): int { return foo(a=.(42)); }",
+      "expect": {
+        "kind": "compile-error"
+      }
+    },
+    {
+      "id": "nested-duplicate-formal",
+      "source": "pub fnc foo(Tuple[int,Tuple[int,int]] a): int { return a[0]; } pub fnc main(): int { return foo(a=.(1,.(2,3)),a=.(4,.(5,6))); }",
+      "expect": {
+        "kind": "compile-error"
+      }
     }
   ]
 }
