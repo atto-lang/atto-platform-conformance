@@ -182,5 +182,41 @@
       "allocator_measurement_scope",
       "execution_subject"
     ]
+  },
+  "status_admission_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "candidates": [
+      "https://github.com/atto-lang/atto-source.llvm/pull/1224",
+      "https://github.com/atto-lang/atto-source.forge/pull/430"
+    ],
+    "proof": {
+      "source": "verification/formal/continuation-admission-credit.smt2",
+      "git_blob": "8027621c6ca75afc3a8e0bd7d2f71d9d3c4053dd",
+      "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+      "expected": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ],
+      "actual": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ]
+    },
+    "scope": "Abstract linear integer accounting only; assumes valid pending/running/free counts. Not a C++ refinement, lifetime, concurrency or allocation proof.",
+    "backend_execution": "NOT_VERIFIED"
   }
 }
