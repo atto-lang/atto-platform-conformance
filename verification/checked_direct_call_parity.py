@@ -10,6 +10,7 @@ import pathlib
 import subprocess
 import tempfile
 from checked_pair_inventory import qualify_inventory
+from checked_json_depth import check_container_depth
 
 
 def need(ok, message):
@@ -31,7 +32,9 @@ def nonfinite(value):
 
 def decode(raw):
     need(len(raw) <= 16 * 1024 * 1024, "JSON byte budget")
-    doc = json.loads(raw.decode("utf-8", errors="strict"),
+    decoded = raw.decode("utf-8", errors="strict")
+    check_container_depth(decoded)
+    doc = json.loads(decoded,
                      object_pairs_hook=unique, parse_constant=nonfinite,
                      parse_float=nonfinite)
     # json.loads accepts escaped lone UTF-16 surrogates. Validate all decoded

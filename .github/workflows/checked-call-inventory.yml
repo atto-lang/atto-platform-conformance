@@ -4,12 +4,16 @@ on:
     paths:
       - 'verification/checked_direct_call_parity.py'
       - 'verification/checked_pair_inventory.*'
+      - 'verification/checked_json_depth.py'
+      - 'verification/test_checked_json_depth.py'
       - 'verification/test_checked_pair_*.py'
       - '.github/workflows/checked-call-inventory.yml'
   pull_request:
     paths:
       - 'verification/checked_direct_call_parity.py'
       - 'verification/checked_pair_inventory.*'
+      - 'verification/checked_json_depth.py'
+      - 'verification/test_checked_json_depth.py'
       - 'verification/test_checked_pair_*.py'
       - '.github/workflows/checked-call-inventory.yml'
 permissions:
@@ -25,6 +29,8 @@ jobs:
       - name: Execute finite graph and implementation checks
         run: |
           set -euo pipefail
+          python3 -B verification/test_checked_json_depth.py
+          python3 -B -O verification/test_checked_json_depth.py
           python3 -B verification/checked_direct_call_parity.py
           python3 -B -O verification/checked_direct_call_parity.py
           python3 -B verification/test_checked_pair_inventory.py
