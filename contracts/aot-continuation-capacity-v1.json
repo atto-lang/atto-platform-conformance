@@ -604,5 +604,88 @@
     "measured_allocation_calls": 0,
     "scope": "Ordinary and aligned C++ new and five linker-wrapped C allocator symbols. Shared library internals, initialization and compatibility exception path excluded.",
     "full_backend": "NOT_EXECUTED"
+  },
+  "execution_ownership_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-execution-ownership-v1.mjs",
+    "git_blob": "e34a753243cd9690b56d772b8a2016c162206bf1",
+    "scope": "Two fences, two single-use execution loans per fence, three movable handles, atomic issue/move/release/close operations. Moving into an occupied handle retires its prior loan. Logical close does not retire live loans.",
+    "reference": {
+      "states": 1216,
+      "edges": 31616,
+      "closedWithLoans": 720,
+      "failure": null
+    },
+    "mutation_controls": [
+      {
+        "mutation": "leak-destination",
+        "states": 2,
+        "edges": 36,
+        "failure": "unique physical owner/accounting",
+        "trace": [
+          [
+            "issue",
+            0,
+            1
+          ],
+          [
+            "move",
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "mutation": "duplicate-source",
+        "states": 2,
+        "edges": 29,
+        "failure": "unique physical owner/accounting",
+        "trace": [
+          [
+            "issue",
+            0,
+            1
+          ],
+          [
+            "move",
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "mutation": "early-reclaim",
+        "states": 2,
+        "edges": 51,
+        "failure": "unique physical owner/accounting",
+        "trace": [
+          [
+            "issue",
+            0,
+            1
+          ],
+          [
+            "close",
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "backend_refinement": "NOT_PROVEN",
+    "candidates": [
+      {
+        "backend": "llvm",
+        "pr": 1224,
+        "commit": "377535bc9ea6866ac35bc33485dc988fb19a64fa"
+      },
+      {
+        "backend": "forge",
+        "pr": 430,
+        "commit": "b8719e0c2414f0c6b40b7a71a754b077945124c6"
+      }
+    ],
+    "limitations": "No actual native concurrency, allocation, repeated issuance, guest or scheduler qualification; .NET/Rust/Cranelift need equivalent ownership behavior, not necessarily identical handle representation."
   }
 }
