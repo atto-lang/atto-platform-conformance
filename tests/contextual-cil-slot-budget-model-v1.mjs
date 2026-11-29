@@ -59,3 +59,5 @@ function verify(){
   return {baseline,mutants,direct,admitted};
 }
 console.log(JSON.stringify(verify(),null,2));
+
+import './contextual-java-slot-budget-model-v1.mjs';
