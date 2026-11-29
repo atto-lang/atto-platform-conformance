@@ -218,21 +218,29 @@ test('NativeAOT candidate pins the same owned fixtures and scoped managed alloca
 });
 
 
-test('prefix-only registration fixtures preserve distinct lexical context authority',()=>{
-  const ids=["pipeline-prefix-bare-defer","pipeline-prefix-bare-recover","pipeline-postfix-defer","pipeline-postfix-recover","pipeline-postfix-chained","pipeline-postfix-initializer","pipeline-postfix-return","pipeline-postfix-argument"];
-  for(const id of ids){
+test('direct input-first registration is a statement alias, never a nested value stage',()=>{
+  const pairs=[
+    ['pipeline-prefix-bare-defer','pipeline-postfix-defer'],
+    ['pipeline-prefix-bare-recover','pipeline-postfix-recover'],
+  ];
+  for(const [prefix,alias] of pairs){
+    const a=registry.cases.find(x=>x.id===prefix);
+    const b=registry.cases.find(x=>x.id===alias);
+    const f=registry.candidate_guest_fixtures.find(x=>x.case_id===prefix);
+    const g=registry.candidate_guest_fixtures.find(x=>x.case_id===alias);
+    assert.ok(a&&b&&f&&g);
+    assert.equal(g.expected.kind,'return');
+    assert.deepEqual(g.expected,f.expected);
+    assert.deepEqual(b.expected_trace,a.expected_trace);
+    assert.match(readFileSync(new URL('../'+g.path,import.meta.url),'utf8'),/\|>\s*(?:defer|recover)\b/);
+    assert.ok(Object.values(b.backend_statuses).every(x=>x==='not_executed'));
+  }
+  for(const id of ['pipeline-postfix-chained','pipeline-postfix-initializer','pipeline-postfix-return','pipeline-postfix-argument']){
     const c=registry.cases.find(x=>x.id===id);
     const f=registry.candidate_guest_fixtures.find(x=>x.case_id===id);
-    assert.ok(c && f, id);
-    const source=readFileSync(new URL('../'+f.path, import.meta.url),'utf8');
-    if(id.includes('postfix')) {
-      assert.match(source,/\|>\s*(?:defer|recover)\b/);
-      assert.equal(c.group,'compile-reject');
-      assert.equal(f.expected.kind,'compile-reject');
-    } else {
-      assert.match(source,/\b(?:defer|recover)\s+[^\n]+\|>\s*\|/);
-      assert.equal(f.expected.kind,'return');
-    }
+    assert.ok(c&&f,id);
+    assert.equal(c.group,'compile-reject');
+    assert.equal(f.expected.kind,'compile-reject');
     assert.ok(Object.values(c.backend_statuses).every(x=>x==='not_executed'));
   }
 });
