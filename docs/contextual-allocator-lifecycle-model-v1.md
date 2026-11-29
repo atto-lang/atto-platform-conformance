@@ -41,3 +41,7 @@ real atomic synchronization. Retirement atomically fences active transactions
 and transitions them to rollback; a real concurrent runtime must implement
 that linearization and prove equivalent cleanup, no use-after-free, and safe
 handling of delayed continuations. No compiler or runtime guest execution.
+
+## Capture order finite oracle
+
+The capture-order oracle enumerates every permutation of 1–8 named context fields and every first-fault position in the context and two ordinary argument evaluations, including no fault. Separate direct and stored lowerings are checked against the lexical prefix and schema-slot oracle. 46,233 permutations, 501,578 cases; all four injected mutations detected (canonical-order evaluation, ordinary-first evaluation, repeated binding, and wrong slot assignment). Host model only; not compiler or guest evidence. The interleaving model imports the oracle so the existing pinned host-model gate executes it.
