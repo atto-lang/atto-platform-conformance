@@ -39,3 +39,37 @@ Native reference source blob 1e48f2f3c18226b448a39ec97163852ea6954339 was
 recompiled and rerun in all five local configurations; 1000 triples and
 2000 invocations per configuration, 520 overflow outcomes per configuration,
 zero wrapped allocations, positive allocator control passed. HOST_REFERENCE_ONLY.
+
+## Capture layout and terminal scalar lifting (2026-11-29)
+
+`node formal/scalar-capture-layout-refinement.mjs` enumerates 1,396,736
+bounded lexical reference/layout cases: 439,256 admitted, 957,480 denied,
+six mutation controls. It checks first-use capture order, deduplication,
+parameter shadowing, initialization and immutability against an independent
+lookup oracle. This is per-reference eligibility, not the stricter
+whole-function profile or general closure proof.
+
+LLVM #1207 is the stacked production candidate, with captures preceding
+explicit arguments in the private helper ABI. The hardened parser requires
+a straight-line terminal scalar call and eligible already-initialized locals;
+capture initializer traversal is bounded across all locals. No new stored,
+escaping, mutable or borrowed closure semantics are qualified. The native
+harness checks the helper signature and caller's capture-slot provenance
+in addition to execution. Handwritten two-capture IR accepted by the
+isolated textual checker, six local mutations rejected (swapped/duplicate
+capture, missing/double store, wrong slot, discarded result); Clang O0/O2
+reference returned 17. This does not establish CFG dominance, checked
+arithmetic lowering or actual production IR shape. The production script
+and actual compiler guest runs remain NOT_EXECUTED.
+
+Repeated exact-blob native immutable-capture C reference: Clang/GCC O0/O2
+and Clang ASan/UBSan all pass, 10,000 calls total, zero wrapped allocations
+in the armed regions. HOST_REFERENCE_ONLY.
+
+Cross-backend status: LLVM #1207 candidate implements the restricted
+terminal scalar lift; Java #2142 latest head has eight corresponding
+source/guest witnesses but no executed qualification; Rust #895 adds
+explicit E_CAPTURE rejection witnesses while its closed-callable profile
+does not yet admit capture lowering. Do not treat a rejection as positive
+semantic parity. Other backend cells remain NOT_EXECUTED. No source
+export approval or runner evidence is inferred.
