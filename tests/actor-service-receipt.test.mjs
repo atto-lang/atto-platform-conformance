@@ -6,7 +6,10 @@ import {test} from 'node:test';
 import {verifyActorServiceReceipt} from '../bin/verify-actor-service-receipt.mjs';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const contract = JSON.parse(fs.readFileSync(path.resolve(directory, '../contracts/actor-service-v1.json'), 'utf8'));
+// Historical v1 synthetic shape controls only. Do not use this snapshot to
+// admit current receipts or to replace the current contract in production.
+const contract = JSON.parse(fs.readFileSync(path.resolve(directory, '../contracts/history/actor-service-v1-2a845353f587b87fe1d6f3b839f8aeea5a70d8e9.json'), 'utf8'));
+const currentContract = JSON.parse(fs.readFileSync(path.resolve(directory, '../contracts/actor-service-v1.json'), 'utf8'));
 const hex40 = 'a'.repeat(40), hex64 = 'b'.repeat(64);
 
 // Synthetic data tests the validator only. It is NEVER a claimed GitHub run.
@@ -35,6 +38,15 @@ const fails = (name, change, profile='actor-core') => test(`reject ${name}`, () 
   const outcome=check(r);
   assert.equal(outcome.ok,false, `${name} wrongly passed`);
   assert.ok(outcome.errors.length > 0);
+});
+
+test('current changed registry remains rejected by immutable v1 receipt gate',()=>{
+  for (const profile of Object.keys(currentContract.profiles)) {
+    assert.deepEqual(check(synthetic(profile), currentContract), {
+      ok:false, errors:['v1 contract registry or assertions were modified']
+    });
+  }
+  assert.notDeepEqual(currentContract.cases['hostile-tenant-contained'],contract.cases['hostile-tenant-contained']);
 });
 
 for (const profile of Object.keys(contract.profiles))
