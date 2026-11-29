@@ -304,5 +304,38 @@
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
     },
     "backend_refinement": "NOT_PROVEN"
+  },
+  "lifecycle_composition_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "One actor identity, two incarnations, one queue slot, one active handler, one live external pin, at most two attempted sends and two lease tickets per incarnation. Logical notice and physical retirement are distinct; this candidate models replacement only after physical retirement.",
+    "required_scenarios": [
+      {
+        "id": "logical_notice_with_external_pin",
+        "expect": "Logical notice may precede release of external lifetime authority; no physical reclamation while a pin is live."
+      },
+      {
+        "id": "physical_reclamation_and_restart",
+        "expect": "Retire, settle handlers, release pin, successfully scrub and reclaim before replacement admission."
+      },
+      {
+        "id": "stale_lease_ticket",
+        "expect": "Both prior-incarnation and same-incarnation superseded lease tickets are inert."
+      },
+      {
+        "id": "stale_invocation_ticket",
+        "expect": "Both prior-incarnation and same-incarnation completed invocation tickets are inert."
+      }
+    ],
+    "reference": {
+      "git_blob": "aa74195ef68762ea0c604db3aa7520d688c110f8",
+      "execution": "LOCAL_EXECUTED_NODE_22_16_0",
+      "states": 312,
+      "transitions": 760,
+      "existential_drain_checks": 226,
+      "mutation_controls": 10,
+      "backend_execution": "NOT_EXECUTED"
+    },
+    "limitations": "Existential drain reachability, not universal liveness or fairness. Atomic abstract steps; no memory-model, actual scrub, full queue, native AOT or compiler-refinement claim. Each backend must map logical notification and physical release to its actual versioned contract.",
+    "backend_refinement": "NOT_PROVEN"
   }
 }
