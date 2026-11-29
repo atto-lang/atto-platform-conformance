@@ -68,7 +68,11 @@
     "retained_lease_count",
     "physical_owner_count",
     "retirement_ready",
-    "arena_release_count"
+    "arena_release_count",
+    "owner_generation",
+    "logical_seal_status",
+    "queued_credit_refund_count",
+    "restart_generation"
   ],
   "notes": [
     "Host-side adapter checks cannot certify native or compiled Atto guest behavior.",
@@ -219,6 +223,47 @@
     "js_candidate": {
       "pr": 359,
       "head": "dde6ccda50eff3a39fd61bae527df4025746ec56",
+      "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
+    },
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "owner_seal_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "Per-owner retirement while scheduler remains live. Logical seal purges old work immediately; physical pins retain identity until last release; a new generation requires a strictly newer epoch.",
+    "required_scenarios": [
+      {
+        "id": "seal_with_live_leases",
+        "expect": "Retirement accepted; all old-generation DATA, CONTROL, suspension, completion and retain admissions denied."
+      },
+      {
+        "id": "seal_refunds_queued_credit",
+        "expect": "Queued and staged work removed, peer can continue while old owner remains pinned."
+      },
+      {
+        "id": "independent_retiring_owners",
+        "expect": "Each owner drains independently, including a running quantum plus separate pinned owner."
+      },
+      {
+        "id": "restart_after_final_pin",
+        "expect": "No same-epoch reuse; strictly newer epoch only after owner identity removed."
+      },
+      {
+        "id": "fault_after_seal",
+        "expect": "Closed scheduler never reopens owner even after final physical release."
+      }
+    ],
+    "reference": {
+      "subject": "reference_model",
+      "states": 36,
+      "transitions": 288,
+      "trace_controls": 5,
+      "mutation_controls": 3,
+      "backend_execution": "NOT_EXECUTED",
+      "execution": "ADAPTED_V8_REFERENCE_MODEL_ONLY"
+    },
+    "js_candidate": {
+      "pr": 359,
+      "head": "f002fdd7d2ceb03871468972ed12806c52c48137",
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
     },
     "backend_refinement": "NOT_PROVEN"
