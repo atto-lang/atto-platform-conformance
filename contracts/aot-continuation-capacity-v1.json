@@ -731,5 +731,31 @@
     "measured_external_calls": 0,
     "scope": "Bounded local resource and caller-managed lifetime; resource deallocation notification does not establish physical arena reclamation. Ordinary/aligned C++ and five linker-wrapped C symbols measured, not shared library internals or compatibility/failure exception paths. No production actor integration or complete compiler build.",
     "full_backend": "NOT_EXECUTED"
+  },
+  "split_heap_metadata_lifetime_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-split-heap-metadata-lifetime-v1.mjs",
+    "git_blob": "31acca2e28ad603eea591ee95dcf950801b575f5",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 43,
+    "transitions": 559,
+    "split_lifetime_states": 4,
+    "blocked_payload_retirement": 33,
+    "blocked_metadata_release": 41,
+    "trace_controls": 5,
+    "mutation_controls": 5,
+    "scope": "One owner, execution, turn, borrow and up to two weak handles; atomic explicit orchestration. Payload retirement requires logical closure and drained execution, turn and borrow; metadata requires no owner, execution or weak handles. No native refinement or unconditional liveness proof.",
+    "backend_refinement": "NOT_PROVEN",
+    "native_candidates": {
+      "status": "NOT_EXECUTED",
+      "source_heads": [
+        "dc828d8a11ef74285c872c778a3cfa7806352573",
+        "5d2840a56c755f6062dee27197bec802bb4e43e6"
+      ],
+      "shared_fixture_blob": "5b24d0be7ba4c676195a40f7b0368e3927829bb9",
+      "carrier_tree": "45acb685ce1c7d03c31f8b6e53fff8fc2867732f",
+      "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46324463754",
+      "reason": "Both attempts reported four failed jobs with no runner steps. No native test results."
+    }
   }
 }
