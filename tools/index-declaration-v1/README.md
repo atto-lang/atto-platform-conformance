@@ -1,0 +1,5 @@
+# Independent declaration projection gate
+
+A public, small oracle complementary to AttoIndex #37/#42. It compares exact source and declared compiler facts to independently specified function/parameter rows. It does not use private AttoIndex code, does not validate all fact kinds, and does not replace native admission, pairwise comparison or guest parity.
+
+Run `python3 -m unittest discover -s tools/index-declaration-v1 -v` (also with `-O`). Generate fixture bytes using `python3 tools/index-declaration-v1/index_declaration_projection_v1.py source CASE`; run the actual compiler at a pinned revision; check output using `verify PRODUCER CASE UNIT SOURCE FACTS`. Cases: main_literal, main_arithmetic, int_order. Receipt records source, output and projection digests. Require actual compiler exit success and independently pinned tree/build for any hosted qualification. Header/rows alone are not provenance. The checker deliberately ignores nondeclaration body records and cannot establish their validity or completeness. No guest instrumentation or runtime dependency.
