@@ -384,3 +384,97 @@ function checkCopyRollback(){
 test('bounded deep-copy publication and failure-atomic rollback',()=>{
   assert.deepEqual(checkCopyRollback(),{"graphs":4096,"cases":103776,"success":12288,"failed":91488,"rolledBackAllocations":147360,"mutants":3});
 });
+
+// Candidate bounded linearized reference model: two independently identified
+// arena incarnations, each with one modeled allocation, two loan slots and
+// three non-recycling receipt IDs. Shared and exclusive loans refer to the
+// same allocation within an incarnation. The issuer identity is assumed
+// authenticated; no proof of actual token representation, memory ordering,
+// cancellation, or compiled guest execution. Counts are model-only.
+function verifyReceiptComposition(){
+  const fail=m=>{throw Error(m)};
+  const max=3, empty=()=>[0,1,0,0,0,0]; // phase, next, receipt/mode per slot; 1 shared, 2 exclusive
+  const actions=[];
+  for(let target=0;target<2;target++)for(let issuer=0;issuer<2;issuer++){
+    for(let slot=0;slot<2;slot++){
+      for(let mode=1;mode<=2;mode++)actions.push({target,issuer,slot,mode,op:"acquire"});
+      for(let ticket=0;ticket<=max+1;ticket++)actions.push({target,issuer,slot,ticket,op:"release"});
+    }
+    for(const op of ["retire","destroy"])actions.push({target,issuer,op});
+  }
+  function step(s,a,mutant=""){
+    const {target,issuer,slot,op}=a;
+    const x=s[target], [phase,next,r0,m0,r1,m1]=x, i=2+slot*2;
+    if(issuer!==target&&mutant!=="ignore-domain")return null;
+    const y=x.slice();
+    if(op==="acquire"){
+      if(phase!==0||x[i]!==0||next>max&&mutant!=="wrap-counter")return null;
+      if(mutant!=="ignore-exclusive"&&(m0===2||m1===2||a.mode===2&&(r0!==0||r1!==0)))return null;
+      y[i]=next>max?1:next;y[i+1]=a.mode;y[1]=next>max?2:next+1;
+    }else if(op==="release"){
+      if(phase===2||x[i]===0||a.ticket!==x[i]&&mutant!=="ignore-receipt")return null;
+      y[i]=y[i+1]=0;
+    }else if(op==="retire"){
+      if(phase!==0)return null;y[0]=1;
+    }else{
+      if(phase!==1||(r0!==0||r1!==0)&&mutant!=="destroy-with-loan")return null;y[0]=2;
+    }
+    const out=s.slice();out[target]=y;return out;
+  }
+  function oracle(s,a){
+    if(a.target!==a.issuer)return false;
+    const [phase,next,...raw]=s[a.target];
+    const live=[{id:raw[0],mode:raw[1]},{id:raw[2],mode:raw[3]}].filter(x=>x.id>0);
+    const selected=raw[2*a.slot];
+    switch(a.op){
+      case "acquire":return phase===0&&next<=max&&selected===0&&
+        (a.mode===1?live.every(x=>x.mode===1):live.length===0);
+      case "release":return phase!==2&&selected>0&&selected===a.ticket;
+      case "retire":return phase===0;
+      case "destroy":return phase===1&&live.length===0;
+    }
+    fail("unknown operation");
+  }
+  function invariant(x){
+    const [p,n,a,am,b,bm]=x;
+    if(!(p>=0&&p<=2&&n>=1&&n<=max+1&&a>=0&&a<n&&b>=0&&b<n&&
+      (a===0?am===0:am===1||am===2)&&(b===0?bm===0:bm===1||bm===2)&&
+      (!a||!b||a!==b)&&(!(a&&b)||am===1&&bm===1)&&(p!==2||!a&&!b)))fail("state invariant");
+  }
+  const initial=[empty(),empty()], key=s=>JSON.stringify(s), seen=new Set([key(initial)]), queue=[initial];
+  const mutants=["ignore-domain","ignore-receipt","ignore-exclusive","destroy-with-loan","wrap-counter"],killed=new Set();
+  let accepted=0,denied=0,cross=0,replay=0,coexisting=0,exclusive=0;
+  for(let k=0;k<queue.length;k++){
+    const s=queue[k];s.forEach(invariant);
+    for(const a of actions){
+      const next=step(s,a), expected=oracle(s,a);
+      if(Boolean(next)!==expected)fail("admission mismatch");
+      if(!next){
+        denied++;
+        if(a.target!==a.issuer)cross++;
+        if(a.op==="release"&&a.target===a.issuer&&a.ticket>0&&a.ticket<s[a.target][1]&&s[a.target][2+a.slot*2]!==a.ticket)replay++;
+      }else{
+        accepted++;
+        const x=s[a.target],y=next[a.target],i=2+a.slot*2;
+        if(key(next[1-a.target])!==key(s[1-a.target]))fail("cross-incarnation mutation");
+        invariant(y);
+        if(a.op==="acquire"){
+          if(y[i]!==x[1]||y[i+1]!==a.mode||y[1]!==x[1]+1||y[0]!==x[0])fail("issuance");
+          if(a.mode===1&&x[2+(1-a.slot)*2])coexisting++;
+          if(a.mode===2)exclusive++;
+        }
+        if(a.op==="release"&&(y[i]!==0||y[i+1]!==0||y[1]!==x[1]||y[0]!==x[0]))fail("release");
+        if((a.op==="acquire"||a.op==="release")&&(y[2+(1-a.slot)*2]!==x[2+(1-a.slot)*2]||y[3+(1-a.slot)*2]!==x[3+(1-a.slot)*2]))fail("other loan changed");
+        if((a.op==="retire"||a.op==="destroy")&&(y[0]!==x[0]+1||key(y.slice(1))!==key(x.slice(1))))fail("lifecycle");
+        const id=key(next);if(!seen.has(id)){seen.add(id);queue.push(next);}
+      }
+      for(const m of mutants)if(!killed.has(m)&&Boolean(step(s,a,m))!==expected)killed.add(m);
+    }
+  }
+  if(killed.size!==mutants.length||!cross||!replay||!coexisting||!exclusive)fail("insufficient coverage");
+  return {states:seen.size,actionsPerState:actions.length,accepted,denied,crossIncarnationDenials:cross,replayedOrWrongSlotDenials:replay,coexistingSharedAcquisitions:coexisting,exclusiveAcquisitions:exclusive,mutants:killed.size};
+}
+
+test('bounded receipt identity, exclusive admission and cross-incarnation retirement',()=>{
+  assert.deepEqual(verifyReceiptComposition(),{"states":3600,"actionsPerState":64,"accepted":13200,"denied":217200,"crossIncarnationDenials":115200,"replayedOrWrongSlotDenials":24000,"coexistingSharedAcquisitions":720,"exclusiveAcquisitions":720,"mutants":5});
+});
