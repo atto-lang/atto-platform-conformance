@@ -436,6 +436,13 @@
       "expected": "runtime",
       "obligation": "the emitted settlement matches the typed endpoint result and rejection cause; no source resurrection or unregistered ticket settlement",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S61",
+      "source_or_scenario": "two pending sends with mismatched prepared owner and admission ticket",
+      "expected": "reject",
+      "obligation": "verify owner/ticket association before commit or abort; mismatched settlement cannot alter either owner, pending association or recipient state; no unregistered cleanup ticket",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
