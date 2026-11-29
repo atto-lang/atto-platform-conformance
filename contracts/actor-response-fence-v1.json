@@ -65,5 +65,46 @@
     "Host-side adapter checks cannot certify native or compiled Atto guest behavior.",
     "Terminal logical receipt does not authorize arena release; physical quiescence is separate.",
     "Zero-step/no-runner results are NOT_EXECUTED."
-  ]
+  ],
+  "delivery_gate_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "One host-side admitted receipt; reserve, dispatch, settle are separate phases. Observation of public readiness cannot acquire scheduling or settlement authority. Ignore or fail closed on pre-dispatch response; never resolve as successful.",
+    "required_scenarios": [
+      {
+        "id": "public_observer_no_authority",
+        "expect": "Readiness observer or callback cannot settle receipt or suppress dispatch."
+      },
+      {
+        "id": "pre_dispatch_result",
+        "expect": "Cannot settle as successful; reject or revoke according to transport policy."
+      },
+      {
+        "id": "close_before_dispatch",
+        "expect": "Zero posts, exactly one revocation, zero retained credit."
+      },
+      {
+        "id": "synchronous_post_failure",
+        "expect": "Exactly one failure, zero retained credit."
+      },
+      {
+        "id": "duplicate_result",
+        "expect": "At most one settlement and one credit refund."
+      }
+    ],
+    "reference": {
+      "git_blob": "04fcbbea8b0b7a1906037d17bcf0074535034b52",
+      "states": 14,
+      "transitions": 112,
+      "trace_controls": 5,
+      "mutation_controls": 4,
+      "execution": "LOCAL_EXECUTED_NODE_22_16_0"
+    },
+    "js_candidate": {
+      "pr": 359,
+      "head": "cddb1e49581c3ebc06aa642a43372a1c4fcd0a4e",
+      "evidence": "ADAPTED_HOST_COMPONENT_ONLY",
+      "limitations": "Public Promise species reentrancy path closed; arbitrary injected pre-dispatch transport response is a separate open qualification case."
+    },
+    "backend_refinement": "NOT_PROVEN"
+  }
 }

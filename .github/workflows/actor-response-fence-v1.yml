@@ -4,6 +4,7 @@ on:
     paths:
       - 'contracts/actor-response-fence-v1.json'
       - 'bin/actor-response-fence-v1.mjs'
+      - 'bin/actor-delivery-gate-v1.mjs'
       - '.github/workflows/actor-response-fence-v1.yml'
   workflow_dispatch:
 permissions:
@@ -28,3 +29,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git rev-parse 'HEAD^{tree}'
           node bin/actor-response-fence-v1.mjs
+          node bin/actor-delivery-gate-v1.mjs
