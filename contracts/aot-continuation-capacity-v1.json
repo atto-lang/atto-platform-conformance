@@ -505,5 +505,57 @@
     "shared_header_git_blob": "4b99a5df560f8de8b0439228c84e80415c73ab4b",
     "backend_refinement": "NOT_PROVEN",
     "limitations": "Not native 64-bit exhaustion, C++ memory model, physical resource retirement or allocation evidence."
+  },
+  "external_lease_identity_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-external-lease-identity-v1.mjs",
+    "git_blob": "e5cb8bc7c4016e4e4dee996fdede68cf99778a96",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 240,
+    "transitions": 4080,
+    "denied_release_transitions": 2640,
+    "reclaimed_states": 20,
+    "trace_controls": 4,
+    "mutation_controls": 4,
+    "assumptions": [
+      "serialized atomic transitions",
+      "two reusable lease slots",
+      "two actor generations",
+      "three unique token identities per generation",
+      "explicit release"
+    ],
+    "scope": "Reference identity and receipt conservation only; not runtime implementation, physical memory, or unbounded liveness proof.",
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "linked_c_allocator_host_evidence": {
+    "subject": "EXACT_SHARED_HOST_COMPONENT_ONLY",
+    "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46322830202",
+    "carrier_tree": "a887c739b300b6646bcbd0f7392b4a2ff2dcdb88",
+    "header_blob": "4b99a5df560f8de8b0439228c84e80415c73ab4b",
+    "test_blob": "d9d05dd322ea49d91b2d92ddc7224f8e1a3c40bb",
+    "source_heads": [
+      "c17075a4555deaf5a7754fc0f5d184db286bd71c",
+      "aaf3049b3a5449e9acf0cf71650983134c412167"
+    ],
+    "matrix": [
+      "GCC O2",
+      "Clang ASan/UBSan",
+      "GCC TSan"
+    ],
+    "sequential_rounds": 3000000,
+    "concurrent_rounds": 300000,
+    "ordinary_new_calls": 0,
+    "aligned_new_calls": 0,
+    "wrapped_c_calls": 0,
+    "positive_controls": 15,
+    "wrapped_symbols": [
+      "malloc",
+      "calloc",
+      "realloc",
+      "aligned_alloc",
+      "posix_memalign"
+    ],
+    "scope": "GNU-compatible linker wrapped references from linked objects, not calls internal to shared libraries, initialization or exception paths. No full compiler CMake or guest execution.",
+    "full_backend": "NOT_EXECUTED"
   }
 }
