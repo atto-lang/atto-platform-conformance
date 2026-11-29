@@ -195,3 +195,46 @@ six more native boundary fixtures added (12 intended O0/O2 executions).
 Rust #895 adds six matching full-width guest i64 results, NOT OS exit
 statuses. Actual backend execution remains pending. No private source
 export or new backend admission is implied.
+
+## Quotient multiplication guard (v8)
+
+The signed-width w-bit algorithm handles a=0 separately and a=-1 with
+an explicit minimum-value check. For all remaining a, division of the
+wrapped signed product r by a is defined. Let p=a*b be the exact product,
+and M=2^w. Then r-p is a multiple of M. If truncating r/a equals b,
+Euclidean-style signed division gives r=a*b+rem with |rem|<|a|<M.
+Consequently rem=r-p is a multiple of M with magnitude below M, so rem=0.
+Thus the quotient check accepts exactly representable products; conversely
+an in-range exact product has quotient b. The special cases avoid divide
+by zero and minimum/-1 overflow. This argument assumes mathematical signed
+truncating division and correct modular multiplication, not verified
+translation of compiler-emitted Wasm instructions.
+
+Run `node formal/checked-mul-quotient-reference.mjs`: 349520 exhaustive
+reduced-width operand pairs (width 2 through 9), 60225 deterministic i64
+samples, including 40100 overflowing and 20125 valid i64 products; all
+three mutation controls detected. Full-width sampling is not exhaustive.
+
+Independent freestanding C/Wasm reference, executed locally:
+```sh
+for o in 0 2; do
+  clang --target=wasm32 -O"$o" -nostdlib -Wall -Wextra -Werror \\
+    -Wl,--no-entry -Wl,--export=checked_mul -Wl,--export=read_failure \\
+    formal/checked_mul_quotient_reference.c -o "/tmp/atto-mul-O$o.wasm"
+done
+node formal/checked_mul_quotient_wasm.mjs /tmp/atto-mul-O0.wasm /tmp/atto-mul-O2.wasm
+```
+Both configurations passed 60225 executions, 40100 expected traps and
+20125 exact values each, with no imports. Initial optimized build required
+an unavailable compiler-rt __multi3; volatile modular product prevents
+that optimization in this reference only. Initial repeated-trap harness
+exposed Clang's linear-memory C stack not unwinding; corrected harness
+retires each trapped instance. Neither issue is established in Atto's
+compiler/runtime. No zero-GC, memoryless or native AOT certification.
+Both committed C/JS blobs match exact locally tested bytes.
+
+Rust #895 and Forge #413 share sixteen operand pairs (nine values and
+seven overflow cases). Rust typed direct lambdas use panic_code=1 and
+Wasm RuntimeError. Forge named callable host and native effect ABI uses
+65537 with zero payload; no lambda syntax parity is claimed. Actual
+compiler guest qualification remains NOT_EXECUTED.
