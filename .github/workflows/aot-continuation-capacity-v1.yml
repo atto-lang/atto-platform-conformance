@@ -1,0 +1,30 @@
+name: AOT continuation capacity reference
+on:
+  pull_request:
+    paths:
+      - 'bin/aot-continuation-capacity-v1.mjs'
+      - 'contracts/aot-continuation-capacity-v1.json'
+      - '.github/workflows/aot-continuation-capacity-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run bounded reference model only
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse 'HEAD^{tree}'
+          node bin/aot-continuation-capacity-v1.mjs
