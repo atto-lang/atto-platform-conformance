@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'bin/aot-continuation-capacity-v1.mjs'
+      - 'bin/aot-frame-layout-v1.c'
       - 'contracts/aot-continuation-capacity-v1.json'
       - '.github/workflows/aot-continuation-capacity-v1.yml'
   workflow_dispatch:
@@ -28,3 +29,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git rev-parse 'HEAD^{tree}'
           node bin/aot-continuation-capacity-v1.mjs
+      - name: Native C reference arithmetic only
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic bin/aot-frame-layout-v1.c -o "$RUNNER_TEMP/frame-layout"
+          "$RUNNER_TEMP/frame-layout"
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Werror -pedantic bin/aot-frame-layout-v1.c -o "$RUNNER_TEMP/frame-layout-sanitized"
+          "$RUNNER_TEMP/frame-layout-sanitized"
