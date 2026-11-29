@@ -1,5 +1,6 @@
 // HOST_ONLY: two-slot move-only escrow and fixed FIFO reference.
 // Mutex linearization, not a nonparking production actor implementation.
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cassert>
@@ -124,14 +125,40 @@ void deterministic(){
      {Payload p(a,5);assert(c.prepare(0,p).first==Status::exhausted&&p.audit);assert(c.prepare(2,p).first==Status::invalid&&p.audit);}
      complete(a,4);assert(a.born[5]==1&&a.dead[5]==1&&a.moved[5]==0);}
 }
+// Independent sequential history oracle: accept a concurrent observation only
+// if one of all 24 orders of the four overlapping calls explains its results
+// AND the exact observed FIFO owner sequence, respecting recorded call precedence.
+struct Stamp { unsigned begin=0,end=0; };
+bool linearizable(Status sx,Status sy,Status ca,const std::array<unsigned,2>& actual,
+                  const std::array<Stamp,4>& stamps={}){
+    std::array<unsigned,4> order{0,1,2,3};
+    do{
+        std::array<unsigned,4> position{};for(unsigned i=0;i<4;i++)position[order[i]]=i;
+        bool respects=true;for(unsigned i=0;i<4;i++)for(unsigned j=0;j<4;j++)
+            if(stamps[i].end&&stamps[j].begin&&stamps[i].end<stamps[j].begin&&position[i]>position[j])respects=false;
+        if(!respects)continue;
+        std::array<bool,2> pending{true,true};std::array<unsigned,2> fifo{};unsigned count=0;
+        std::array<Status,3> result{Status::invalid,Status::invalid,Status::invalid};
+        for(unsigned op:order){
+            if(op<2){result[op]=pending[op]?Status::ok:Status::stale;
+                if(pending[op]){pending[op]=false;fifo[count++]=op+1;}}
+            else if(op==2){if(pending[0]){pending[0]=false;result[2]=Status::ok;}}
+            else pending={false,false};
+        }
+        if(result==std::array{sx,sy,ca}&&fifo==actual)return true;
+    }while(std::next_permutation(order.begin(),order.end()));
+    return false;
+}
 void races(){
     for(unsigned i=0;i<200;i++){
         Audit a;Channel c;auto x=prepare(c,a,0,1),y=prepare(c,a,1,2);
         for(auto t:{x,y}){assert(c.reg(t)==Status::ok);assert(c.begin(t,0)==Status::ok);}
         std::atomic<bool> go{false};Status sx=Status::invalid,sy=Status::invalid,ca=Status::invalid;
         auto wait=[&]{while(!go)std::this_thread::yield();};
-        std::thread one([&]{wait();sx=c.finish(x,0);});std::thread two([&]{wait();sy=c.finish(y,0);});
-        std::thread cancel([&]{wait();ca=c.cancel(x);});std::thread close([&]{wait();c.close();});
+        std::atomic<unsigned> seq{0};std::array<Stamp,4> stamps{};
+        auto call=[&](unsigned i,auto operation){wait();stamps[i].begin=++seq;operation();stamps[i].end=++seq;};
+        std::thread one([&]{call(0,[&]{sx=c.finish(x,0);});});std::thread two([&]{call(1,[&]{sy=c.finish(y,0);});});
+        std::thread cancel([&]{call(2,[&]{ca=c.cancel(x);});});std::thread close([&]{call(3,[&]{c.close();});});
         go=true;one.join();two.join();cancel.join();close.join();
         if(sx==Status::ok)assert(ca==Status::invalid);else assert(sx==Status::stale);
         assert(sy==Status::ok||sy==Status::stale);
@@ -142,8 +169,10 @@ void races(){
             else mask|=1u<<id;
             assert(c.retire(t)==Status::ok);
         }
-        while(c.read(out)==Status::some){assert(mask&(1u<<out->id));mask&=~(1u<<out->id);out.reset();}
+        std::array<unsigned,2> observed{};unsigned count=0;
+        while(c.read(out)==Status::some){assert(mask&(1u<<out->id));mask&=~(1u<<out->id);assert(count<observed.size());observed[count++]=out->id;out.reset();}
+        assert(linearizable(sx,sy,ca,observed,stamps));
         assert(mask==0);assert(c.read(out)==Status::eof);complete(a,2);
     }
 }
-int main(){deterministic();races();std::puts("OWNED_ESCROW_LIFETIME_PASS deterministic=3 four_thread_trials=200 HOST_ONLY");}
+int main(){assert(linearizable(Status::ok,Status::ok,Status::invalid,{1,2}));assert(!linearizable(Status::ok,Status::ok,Status::ok,{1,2}));assert(!linearizable(Status::ok,Status::stale,Status::invalid,{2,0}));assert(!linearizable(Status::stale,Status::stale,Status::invalid,{1,0}));assert(!linearizable(Status::ok,Status::ok,Status::invalid,{1,2},{{{3,4},{1,2},{5,6},{7,8}}}));deterministic();races();std::puts("OWNED_ESCROW_LIFETIME_PASS deterministic=3 four_thread_trials=200 HOST_ONLY");}
