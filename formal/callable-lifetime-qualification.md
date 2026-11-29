@@ -136,3 +136,36 @@ immediate invocation and Rust/Java use local direct callable bindings. These
 are aligned semantic witnesses, not identical source or binary receipts.
 Compiler execution remains NOT_EXECUTED until exact-head guest logs exist.
 Java #2142 is a non-destructive restack of #2141 on updated #2134.
+
+## Full-width multiply and restricted LLVM translation validation (v6)
+
+Run `z3 formal/checked-mul-i64.smt2`. Three UNSAT proof obligations and
+three SAT mutation controls were executed locally against the exact Git
+blob. The low 64 bits of a sign-extended 128-bit product equal modular
+64-bit multiplication; the signed fit predicate on an arbitrary 128-bit
+product is equivalent to the signed i64 range and ensures exact result
+preservation. Signed i64 times signed i64 fits in signed i128 since its
+absolute product is at most 2^126. This establishes the decomposition,
+not a proof of an independently implemented multiplication algorithm.
+
+Run `node formal/closed-scalar-llvm-translation-validator.mjs` for three
+accepted handwritten reference helpers, eleven rejected mutations and
+ two resource-limit controls (source AST depth and expanded SSA DAG).
+With arguments module.ll, helper name, and expected AST JSON, the validator
+requires one private/internal nullary i64 helper, an exact checked-intrinsic
+postorder expression sequence, matching extractvalue operands, overflow
+branches to llvm.trap/unreachable, and the correct full-width return term.
+Unsupported formatting, optimizations, attributes on instructions,
+additional instructions or CFG shapes fail closed. It assumes well-formed
+LLVM IR; Clang/LLVM validation is still required. This is not a full IR
+parser, entrypoint/callsite verifier, module integrity check, or proof of
+machine code or arbitrary optimization. The exact source AST is supplied
+by the fixture rather than extracted from compiler HIR.
+
+Identical validator blob is integrated into the LLVM #1198 candidate
+native guest harness for seven shared varied-result cases before O0/O2
+native linkage. Node is now an explicit prerequisite for this dedicated
+candidate test. Actual compiler-generated IR has not yet been validated;
+helper symbol spelling, constant folding and metadata compatibility are
+pending qualification. The LLVM PR also has a merge conflict at the
+previously inspected head. No compiler status is promoted by this work.
