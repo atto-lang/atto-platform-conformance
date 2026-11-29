@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--compiler", required=True, type=Path)
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--corpus-blob", required=True)
+    parser.add_argument("--direct-ir", action="store_true")
     args = parser.parse_args()
     raw = args.corpus.read_bytes()
     require(git_blob(raw) == args.corpus_blob, "corpus blob mismatch")
@@ -58,8 +59,11 @@ def main():
                 "invalid stream oracle")
     compiler = args.compiler.resolve(strict=True)
     require(compiler.is_file() and os.access(compiler, os.X_OK), "compiler unavailable")
-    drivers = {name: shutil.which(name) for name in ("g++", "clang++")}
-    require(all(drivers.values()), "both GCC and Clang required")
+    names = ("clang",) if args.direct_ir else ("g++", "clang++")
+    drivers = {name: shutil.which(name) for name in names}
+    require(all(drivers.values()), "required native drivers unavailable")
+    if args.direct_ir:
+        require(shutil.which("llvm-as") and shutil.which("opt"), "LLVM verifier unavailable")
     count = 0
     for case in cases:
         name = case["id"]
@@ -68,20 +72,26 @@ def main():
         with tempfile.TemporaryDirectory(prefix="atto-corpus-") as tmp:
             work = Path(tmp)
             src = work / "guest.atto"
-            cpp = work / "guest.cpp"
+            cpp = work / ("guest.ll" if args.direct_ir else "guest.cpp")
             exe = work / "guest"
             src.write_bytes(source)
-            emitted = run([str(compiler), "--local-scalar-channel-v1", str(src)], work)
+            mode = "--local-scalar-channel-ir-v1" if args.direct_ir else "--local-scalar-channel-v1"
+            emitted = run([str(compiler), mode, str(src)], work)
             require(emitted.returncode == 0 and emitted.stdout and not emitted.stderr,
                     f"{name}: compiler exit={emitted.returncode} stderr={emitted.stderr!r}")
             cpp.write_bytes(emitted.stdout)
+            if args.direct_ir:
+                assembled = run(["llvm-as", str(cpp), "-o", str(work / "guest.bc")], work)
+                require(assembled.returncode == 0, f"{name}: {assembled.stderr!r}")
+                verified = run(["opt", "-passes=verify", "-disable-output", str(work / "guest.bc")], work)
+                require(verified.returncode == 0, f"{name}: {verified.stderr!r}")
             for driver, path in drivers.items():
                 for opt in ("-O0", "-O2"):
                     exe.unlink(missing_ok=True)
-                    built = run([path, "-std=c++17", opt, "-Wall", "-Wextra", "-Werror",
-                                 "-pedantic", "-fsanitize=address,undefined",
-                                 "-fno-omit-frame-pointer", "-no-pie", str(cpp),
-                                 "-o", str(exe)], work)
+                    flags = ["-Wno-override-module"] if args.direct_ir else [
+                        "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                        "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-no-pie"]
+                    built = run([path, opt, *flags, str(cpp), "-o", str(exe)], work)
                     require(built.returncode == 0 and exe.is_file(),
                             f"{name}/{driver}/{opt}: native build {built.stderr!r}")
                     observed = run([str(exe)], work, env={
@@ -97,8 +107,9 @@ def main():
                                       "driver": driver, "optimization": opt,
                                       "exit": observed.returncode, "stdout": observed.stdout.decode(),
                                       "stderr": observed.stderr.decode()}, sort_keys=True), flush=True)
-    require(count == 80, "incomplete execution matrix")
-    print(f"LOCAL_SCALAR_SHARED_CORPUS_PASS cases={len(cases)} executions={count} blob={args.corpus_blob}")
+    require(count == (40 if args.direct_ir else 80), "incomplete execution matrix")
+    marker = "LOCAL_SCALAR_DIRECT_IR_CORPUS_PASS" if args.direct_ir else "LOCAL_SCALAR_SHARED_CORPUS_PASS"
+    print(f"{marker} cases={len(cases)} executions={count} blob={args.corpus_blob}")
 
 
 if __name__ == "__main__":
