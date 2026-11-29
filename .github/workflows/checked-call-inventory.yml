@@ -4,7 +4,7 @@ on:
     paths:
       - 'verification/checked_direct_call_parity.py'
       - 'verification/checked_pair_inventory.*'
-      - 'verification/checked_json_depth.py'
+      - 'verification/checked_json_depth.*'
       - 'verification/test_checked_json_depth.py'
       - 'verification/test_checked_pair_*.py'
       - '.github/workflows/checked-call-inventory.yml'
@@ -12,7 +12,7 @@ on:
     paths:
       - 'verification/checked_direct_call_parity.py'
       - 'verification/checked_pair_inventory.*'
-      - 'verification/checked_json_depth.py'
+      - 'verification/checked_json_depth.*'
       - 'verification/test_checked_json_depth.py'
       - 'verification/test_checked_pair_*.py'
       - '.github/workflows/checked-call-inventory.yml'
@@ -46,3 +46,5 @@ jobs:
           sudo apt-get install -y z3
           z3 -smt2 verification/checked_pair_inventory.smt2 > "$RUNNER_TEMP/checked-pair-smt.txt"
           printf '%s\n' unsat unsat unsat unsat sat sat sat | diff - "$RUNNER_TEMP/checked-pair-smt.txt"
+          z3 -smt2 verification/checked_json_depth.smt2 > "$RUNNER_TEMP/checked-json-depth-smt.txt"
+          printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/checked-json-depth-smt.txt"
