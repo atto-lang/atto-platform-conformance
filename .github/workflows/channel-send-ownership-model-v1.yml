@@ -9,6 +9,7 @@ on:
       - 'tests/channel-send-select-v1.mjs'
       - 'tests/channel-send-shared-lifetime-v1.mjs'
       - 'tests/channel-send-generation-v1.mjs'
+      - 'tests/channel-select-move-observer-v1.mjs'
       - 'tests/channel_shared_atomic.cpp'
       - 'tests/channel_shared_generation.cpp'
       - '.github/workflows/channel-send-ownership-model-v1.yml'
@@ -36,6 +37,7 @@ jobs:
           node tests/channel-send-select-v1.mjs
           node tests/channel-send-shared-lifetime-v1.mjs
           node tests/channel-send-generation-v1.mjs
+          node tests/channel-select-move-observer-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
           echo 'CHANNEL_SEND_GUEST=NOT_EXECUTED'
       - name: Execute native atomic lifetime reference under sanitizers (HOST_ONLY)
