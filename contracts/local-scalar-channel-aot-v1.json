@@ -417,5 +417,26 @@
     "compiler_header_blob": "c292db7622f4cfdc93f7a385ece5f43ab9e83b99",
     "suite_blob": "b56d18cd4c74992713779d8ec9358305e12c3b36",
     "scope": "Standalone exact-header experimental emitter driver; twelve literal cases, GCC/Clang O0/O2 ASan+UBSan, 48 successful guest executions and four no-emission negatives per compiler. No production CLI or other backend claim."
+  },
+  "integrated_restricted_evidence": {
+    "repository": "atto-lang/atto-source.llvm",
+    "pr": 1206,
+    "head": "245493122aea8264e3ac51485ab00a144cf70afd",
+    "root_tree": "d8fe1980263c6602da60735217b823a55955e64a",
+    "carrier_repository": "ores-dummy-org-3/atto-ci",
+    "carrier_head": "d14c4351e24ed07b2349594075cd1e085dccbe43",
+    "run_id": 46304094247,
+    "job_id": 141475386638,
+    "runner_id": 1000000295,
+    "executed_steps": 6,
+    "passed_ctest_targets": [
+      "native_local_scalar_channel_aot_profile",
+      "native_local_scalar_channel_signed_fifo_matrix",
+      "native_local_scalar_channel_typed_attempts",
+      "native_local_scalar_channel_literal_direction",
+      "local_scalar_channel_ring_smt",
+      "local_scalar_channel_payload_smt"
+    ],
+    "scope": "Exact public-source tree verified; actual oreslang-llvmc built against LLVM 18.1.3. Restricted C++ emitter CLI tests passed, including GCC/Clang O0/O2 sanitizers and SMT checks. No direct LLVM IR, scheduler, canonical checker or general channel ABI proof. Per-case ledger remains NOT_EXECUTED until a shared-corpus runner independently executes and reports those exact source bytes."
   }
 }
