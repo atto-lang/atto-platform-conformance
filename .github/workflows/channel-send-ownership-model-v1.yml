@@ -18,6 +18,7 @@ on:
       - 'tests/channel-send-escrow-reuse-v1.mjs'
       - 'tests/channel-notification-ownership-v1.mjs'
       - 'tests/channel-waiter-age-order-v1.mjs'
+      - 'tests/channel-batch-write-refinement-v1.mjs'
       - 'tests/channel_send_escrow_reuse_atomic.cpp'
       - 'tests/channel_owned_escrow_lifetime.cpp'
       - 'tests/channel-cooperative-progress-v1.mjs'
@@ -64,6 +65,7 @@ jobs:
           node tests/channel-send-escrow-reuse-v1.mjs
           node tests/channel-notification-ownership-v1.mjs
           node tests/channel-waiter-age-order-v1.mjs
+          node tests/channel-batch-write-refinement-v1.mjs
           node tests/channel-cooperative-progress-v1.mjs
           node tests/channel-send-handle-mask-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
