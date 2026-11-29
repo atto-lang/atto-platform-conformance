@@ -4,6 +4,7 @@ on:
     paths:
       - 'bin/aot-continuation-capacity-v1.mjs'
       - 'bin/continuation-admission-contention-v1.mjs'
+      - 'bin/continuation-external-credit-retirement-v1.mjs'
       - 'bin/aot-continuation-resource-drain-v1.mjs'
       - 'bin/aot-frame-layout-v1.c'
       - 'bin/aot-frame-layout-4g-v1.c'
@@ -36,6 +37,7 @@ jobs:
           git rev-parse 'HEAD^{tree}'
           node bin/aot-continuation-capacity-v1.mjs
           node bin/continuation-admission-contention-v1.mjs
+          node bin/continuation-external-credit-retirement-v1.mjs
           node bin/aot-continuation-resource-drain-v1.mjs
       - name: Native C reference arithmetic only
         run: |
