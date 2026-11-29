@@ -64,7 +64,7 @@ test('local JS host model is explicitly segregated from transpiled guest evidenc
 
 test('candidate guest source blobs are exact and not execution receipts',()=>{
   const fixtures=registry.candidate_guest_fixtures;
-  assert.equal(fixtures.length,18);
+  assert.equal(fixtures.length,20);
   assert.equal(new Set(fixtures.map(f=>f.path)).size,fixtures.length);
   for(const f of fixtures){
     assert.match(f.path,/^fixtures\/execution-context-unwind-v1\/[a-z-]+\.atto$/);
@@ -242,6 +242,8 @@ test('function pipeline stage scope oracles preserve caller/callee registration 
     'pipeline-stage-local-defer':['stage body','stage cleanup','caller resumes','caller cleanup'],
     'pipeline-stage-retired-recover':['stage cleanup','5','caller error'],
     'pipeline-stage-prefix-registration':['stage cleanup','caller resumes','41'],
+    'pipeline-stage-outer-catch':['stage cleanup','pipeline error','caller finally'],
+    'pipeline-stage-delegated-throw':['stage cleanup','caller cleanup','pipeline error','pipeline error'],
   };
   for(const [id,trace] of Object.entries(expected)){
     const c=registry.cases.find(x=>x.id===id);
