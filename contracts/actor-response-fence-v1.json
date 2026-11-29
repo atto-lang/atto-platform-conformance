@@ -105,7 +105,7 @@
     },
     "js_candidate": {
       "pr": 359,
-      "head": "04e9b2f42e573d350b014d371c0cd46e0b89ae20",
+      "head": "1a5446d36ff88945686319265d2cbbbd8a8538d3",
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY",
       "limitations": "Pre-dispatch injected result now revokes session in candidate; native qualification pending."
     },
@@ -138,6 +138,42 @@
       "trace_controls": 5,
       "mutation_controls": 3,
       "execution": "LOCAL_EXECUTED_NODE"
+    },
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "transport_lookup_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "Single reserved receipt; resolving a transport capability is not invoking it. Revalidate terminal state and exact receipt after any effectful lookup, before granting handoff authority.",
+    "required_scenarios": [
+      {
+        "id": "result_during_transport_lookup",
+        "expect": "Revoke; zero handoff invocations, zero retained credit."
+      },
+      {
+        "id": "close_during_transport_lookup",
+        "expect": "Zero handoff invocations and exactly one terminal settlement."
+      },
+      {
+        "id": "failed_transport_lookup",
+        "expect": "Throw or noncallable capability settles failure and refunds exactly once."
+      },
+      {
+        "id": "synchronous_result_after_invocation",
+        "expect": "Legitimate result allowed once invocation begins."
+      }
+    ],
+    "reference": {
+      "git_blob": "747d25775ad21a6b435fd661e788a2bf6a5f98f9",
+      "states": 9,
+      "transitions": 81,
+      "trace_controls": 6,
+      "mutation_controls": 3,
+      "execution": "LOCAL_EXECUTED_NODE_22_16_0"
+    },
+    "js_candidate": {
+      "pr": 359,
+      "head": "1a5446d36ff88945686319265d2cbbbd8a8538d3",
+      "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
     },
     "backend_refinement": "NOT_PROVEN"
   }
