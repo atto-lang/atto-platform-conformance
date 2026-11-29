@@ -17,6 +17,7 @@ on:
       - 'tests/channel_shared_destructor.cpp'
       - 'tests/channel_shared_atomic_destructor.cpp'
       - 'tests/channel-send-destructor-v1.mjs'
+      - 'tests/channel-send-destructor-cas-v1.mjs'
       - '.github/workflows/channel-send-ownership-model-v1.yml'
 permissions:
   contents: read
@@ -43,6 +44,7 @@ jobs:
           node tests/channel-send-shared-lifetime-v1.mjs
           node tests/channel-send-generation-v1.mjs
           node tests/channel-send-destructor-v1.mjs
+          node tests/channel-send-destructor-cas-v1.mjs
           node tests/channel-select-move-observer-v1.mjs
           node tests/channel-send-cfg-v1.mjs
           node tests/channel-send-coverage-v1.mjs
