@@ -422,6 +422,20 @@
       "expected": "reject",
       "obligation": "checker and emitter agree on complete lexical action inventory; malformed records fail before native emission; source correspondence and guest execution independently verified",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S59",
+      "source_or_scenario": "immediate and waiting send outcome coverage in actual lowered CFG",
+      "expected": "runtime",
+      "obligation": "every feasible full/closed/cancellation/commit/retry outcome has exactly one corresponding edge under the chosen endpoint contract; omitted feasible edges and duplicate settlement fail",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S60",
+      "source_or_scenario": "recovery or disposal of rejected prepared owner under checked endpoint policy",
+      "expected": "runtime",
+      "obligation": "the emitted settlement matches the typed endpoint result and rejection cause; no source resurrection or unregistered ticket settlement",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
