@@ -1,1 +1,6 @@
-pub fnc main(): int { 5 |> defer |int x| -> || -> {}; return 0; }
+fnc seed(): int { stdio.println("seed"); return 5; }
+pub fnc main(): int {
+    seed() |> defer |int x| -> || -> { stdio.println(x); };
+    stdio.println("body");
+    return 42;
+}
