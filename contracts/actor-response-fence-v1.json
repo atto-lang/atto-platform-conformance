@@ -1,0 +1,69 @@
+{
+  "schema": "atto.actor-response-fence.v1",
+  "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+  "extends": "contracts/actor-trace-v2.json",
+  "scope": "One already-admitted unary request; synchronous ownership materialization and error-formatting reentrancy; receipt terminality, not physical worker quiescence.",
+  "candidate": "https://github.com/atto-lang/atto-source.js/pull/359",
+  "required_scenarios": [
+    {
+      "id": "recursive_claim_or_done_during_copy",
+      "expect": "Both rejected; copy failure leaves receipt unclaimed and retryable."
+    },
+    {
+      "id": "revoke_during_copy",
+      "expect": "Late copy success cannot claim the receipt."
+    },
+    {
+      "id": "revoke_during_error_format",
+      "expect": "No late failure or success result after terminal revocation."
+    },
+    {
+      "id": "successful_single_reply",
+      "expect": "Exactly one owned response after done, duplicates inert."
+    },
+    {
+      "id": "failed_single_reply",
+      "expect": "Exactly one failure; later success inert."
+    }
+  ],
+  "native_mapping": "Use deterministic fault injection at equivalent copy/ownership-transfer, callback, cancellation and error-formatting boundaries. If a reentrant path is structurally impossible, submit checked unreachability evidence instead of marking the case passed.",
+  "evidence": {
+    "reference_model": "LOCAL_EXECUTED",
+    "states": 18,
+    "transitions": 144,
+    "trace_controls": 5,
+    "mutation_controls": 3,
+    "model_git_blob": "2c6c0f18016c062629c9fe926b2d56107b325508",
+    "compiled_guest_execution": "NOT_EXECUTED",
+    "backend_refinement": "NOT_PROVEN",
+    "full_aot": "NOT_VERIFIED",
+    "zero_gc": "NOT_VERIFIED"
+  },
+  "backend_status": {
+    "java": "NOT_VERIFIED",
+    "llvm": "NOT_VERIFIED",
+    "wasm": "NOT_VERIFIED",
+    "net": "NOT_VERIFIED",
+    "forge": "NOT_VERIFIED",
+    "rs": "NOT_VERIFIED",
+    "js": "NOT_VERIFIED",
+    "cranelift": "NOT_VERIFIED",
+    "hdl": "NOT_VERIFIED"
+  },
+  "required_receipt_fields": [
+    "backend",
+    "source_commit",
+    "source_tree",
+    "artifact_digest",
+    "subject",
+    "case_id",
+    "actual_terminal_outcome",
+    "settlement_count",
+    "executed_steps"
+  ],
+  "notes": [
+    "Host-side adapter checks cannot certify native or compiled Atto guest behavior.",
+    "Terminal logical receipt does not authorize arena release; physical quiescence is separate.",
+    "Zero-step/no-runner results are NOT_EXECUTED."
+  ]
+}
