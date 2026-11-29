@@ -11,7 +11,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -31,7 +31,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -51,7 +51,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -71,7 +71,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -91,7 +91,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -111,7 +111,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -131,7 +131,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -151,7 +151,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -171,7 +171,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -191,7 +191,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -211,7 +211,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -231,7 +231,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -251,7 +251,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -271,7 +271,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -291,7 +291,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -311,7 +311,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -331,7 +331,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -351,7 +351,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -371,7 +371,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -391,7 +391,7 @@
         "stderr": ""
       },
       "backend_status": {
-        "llvm-integrated": "NOT_EXECUTED",
+        "llvm-integrated": "PASS_RESTRICTED_PROFILE",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
         "net": "NOT_EXECUTED",
@@ -438,5 +438,54 @@
       "local_scalar_channel_payload_smt"
     ],
     "scope": "Exact public-source tree verified; actual oreslang-llvmc built against LLVM 18.1.3. Restricted C++ emitter CLI tests passed, including GCC/Clang O0/O2 sanitizers and SMT checks. No direct LLVM IR, scheduler, canonical checker or general channel ABI proof. Per-case ledger remains NOT_EXECUTED until a shared-corpus runner independently executes and reports those exact source bytes."
+  },
+  "shared_corpus_execution_receipt": {
+    "backend": "llvm-integrated",
+    "source_head": "245493122aea8264e3ac51485ab00a144cf70afd",
+    "source_tree": "d8fe1980263c6602da60735217b823a55955e64a",
+    "tested_conformance_head": "a8e665d7f7d053dcac5df1b670b7f311c1b789a2",
+    "tested_conformance_tree": "49a5fbc59c8efaee3a5e2a6f6ee6176112385f0a",
+    "tested_corpus_blob": "220681651822a7f783d0438fe907b16bafa64ef7",
+    "carrier_repository": "ores-dummy-org-3/atto-ci",
+    "carrier_head": "740ce49eb5073457188a987e2c581954f851206b",
+    "run_id": 46304771526,
+    "job_id": 141477489729,
+    "runner_id": 1000000355,
+    "steps": 6,
+    "cases": 20,
+    "executions": 80,
+    "configurations": [
+      "g++/-O0",
+      "g++/-O2",
+      "clang++/-O0",
+      "clang++/-O2"
+    ],
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "source_sha256_by_id": {
+      "typed-prefix": "7e215aedddf6b61a91ac3ca3693336c4773e2339d60117b96932d3cca54d983f",
+      "typed-declaration": "82345a350f0d98c343f508bcb7c8ca23687c27c18e190457aac570a73448d3d8",
+      "typed-name-first": "46c2607a6f0ab1fa1c615bb8f6442acf739252c413b8ffa4486c02194664621c",
+      "typed-source-first": "e2c639e060986edd67ddce77caf8761723b2ddc4068f9e6f15809eace197c4b7",
+      "explicit-read": "3e0d3a4a9887ffa3e79ca3d972aa505b6608a712a5979d7ac254cda9b8a639e1",
+      "signed-min": "11cced112e9e0530d85b17914aeac421a8395b0a3c248cce084e86522d3aebe9",
+      "signed-max": "4b61f6654f437577d442ffa6c08a5eaa8ae74d1c9517d8b6bb8792cb2cf05924",
+      "closed-eof": "5bdb86b6078e393929c4f320c0023179b243b9873b063ce66ff320fcf42596c6",
+      "literal-min-forward": "519fac46baabff61d2ef71209e998665d65d41ff480521f9827d0d7e0fb43d50",
+      "literal-min-reverse": "68697d77e955e1121853ca1dd0e427b2f1e45cae061dbf516cf7d0f1dbaa3024",
+      "literal-min-copy-forward": "2d13b159b831035ecd05f93b2560db4bbe32f1a7554ca90b613362353bf56184",
+      "literal-min-copy-reverse": "869e8060260fcf80c63525f1c68000fdfd2d3f48bb6e6b762b997404f1000b8d",
+      "literal-max-forward": "31fe00b0472655cb4ee115441f33157aaef3db8b2789996496d1d9392d96ca87",
+      "literal-max-reverse": "0b18adaf304d6b1cab34fb9fb4438b8cdb18488187c553a825e3447de53428de",
+      "literal-max-copy-forward": "c5e03893848cc66813834b978435df850a6252d2071ccda4250d40c2a1b1bc65",
+      "literal-max-copy-reverse": "2f44f43b2921133555f30bbcefd8260b23423cf541258d1ffe9aa965b0cec35b",
+      "literal-zero-forward": "d60028e816cc553706dd1ccfe3c1cc05b01ad865ce797c26a78a33c07a7dee8b",
+      "literal-zero-reverse": "f2db4ead472376fddc43a0ca29e76018ea33b8c66bd34bb9313c6106ad59244d",
+      "literal-zero-copy-forward": "1bf43733adf43aecbb2919a3a04ed0f85b9f537146593eb55b7b3cabe325a375",
+      "literal-zero-copy-reverse": "8c28ad505385765f87b7879bd13c214499d8ea288272081e94d5070400646f43"
+    },
+    "scope": "PASS_RESTRICTED_PROFILE means exact registered source compiled by the real --local-scalar-channel-v1 CLI C++ emitter and native guest matched exit/stdout/stderr in all four configurations. Not direct LLVM IR, general ownership or runtime scheduler certification. All other backends remain NOT_EXECUTED."
   }
 }
