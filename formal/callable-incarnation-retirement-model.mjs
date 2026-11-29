@@ -1,7 +1,7 @@
 // Two reusable abstract callable slots, two incarnations each.
 // Finite sequential interleaving model, not production runtime evidence.
 const report = (function checkIncarnations() {
-  const actions=["create","park","cancel","retire","drop","deliver0","deliver1","deliver2"];
+  const actions=["create","park","cancel","retire","drop","deliver1","deliver2"];
   const start={gen:0,phase:"empty",pins:0,retired:0,delivered:0};
   function step(s,a,mut){
     const t={...s};
@@ -27,11 +27,14 @@ const report = (function checkIncarnations() {
   function explore(mut){
     const initial={a:start,b:start}, queue=[{s:initial,path:[]}],seen=new Set([JSON.stringify(initial)]);let accepted=0,rejected=0;
     for(let i=0;i<queue.length;i++){const {s,path}=queue[i];for(const dst of ["a","b"])for(const src of ["a","b"])for(const action of actions){
-      if(!action.startsWith("deliver")&&src!==dst)continue;
-      // Completion ticket identifies slot and generation. Nonlocal tickets
-      // must not dispatch even when numeric generation matches.
+      const delivery=action.startsWith("deliver");
+      if(!delivery&&src!==dst)continue;
+      // Only actually issued tickets can be replayed: previous generations
+      // parked before retirement; the current one issued at first park.
+      const g=delivery?Number(action.slice(-1)):0;
+      if(delivery&&(g>s[src].gen||(g===s[src].gen&&s[src].phase==="live"))){rejected++;continue;}
       let t=null;
-      if(src===dst||action.startsWith("deliver")&&mut==="wrong-slot")t=step(s[dst],action,mut);
+      if(src===dst||delivery&&mut==="wrong-slot")t=step(s[dst],action,mut);
       if(!t){rejected++;continue;}
       accepted++;const bad=src!==dst?"slot identity":invariant(s[dst],t,action);
       const trace=[...path,{dst,src,action}];if(bad)return {bad,trace,states:seen.size,accepted,rejected};
