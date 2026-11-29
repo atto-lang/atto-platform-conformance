@@ -43,3 +43,5 @@ function verify(){
  return {permutations,cases,violations};
 }
 console.log(JSON.stringify(verify(),null,2));
+
+import './contextual-checked-dag-refinement-model-v1.mjs';
