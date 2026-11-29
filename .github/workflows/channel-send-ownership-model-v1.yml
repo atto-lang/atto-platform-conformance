@@ -5,6 +5,7 @@ on:
       - 'contracts/channel-send-ownership-v1.json'
       - 'tests/channel-send-ownership-model-v1.mjs'
       - 'tests/channel-send-order-v1.mjs'
+      - 'tests/channel-send-contention-v1.mjs'
       - '.github/workflows/channel-send-ownership-model-v1.yml'
 permissions:
   contents: read
@@ -26,5 +27,6 @@ jobs:
           node --version
           node tests/channel-send-ownership-model-v1.mjs
           node tests/channel-send-order-v1.mjs
+          node tests/channel-send-contention-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
           echo 'CHANNEL_SEND_GUEST=NOT_EXECUTED'
