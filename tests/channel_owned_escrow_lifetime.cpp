@@ -33,7 +33,8 @@ struct Payload {
     }
 };
 enum class Status { ok, busy, exhausted, stale, invalid, full, closed, empty, eof, some };
-struct Ticket { unsigned slot, generation; };
+class Channel;
+struct Ticket { const Channel* channel=nullptr; unsigned slot=0, generation=0; };
 class Channel {
     enum Phase { vacant, prepared, pending, rejected, destroying, settled };
     struct Slot { unsigned generation=0, issued=0, active=0;Phase phase=vacant;std::optional<Payload> payload; };
@@ -43,7 +44,7 @@ class Channel {
     unsigned head=0,count=0;
     bool closed=false;
     Slot* lookup(Ticket t){
-        if(t.slot>=slots.size())return nullptr;
+        if(t.channel!=this||t.slot>=slots.size())return nullptr;
         auto& s=slots[t.slot];return s.generation==t.generation&&s.phase!=vacant?&s:nullptr;
     }
 public:
@@ -55,7 +56,7 @@ public:
         if(s.phase!=vacant)return {Status::busy,{}};
         if(s.generation==3)return {Status::exhausted,{}};
         assert(!s.payload);s.payload.emplace(std::move(p));++s.generation;s.phase=prepared;s.issued=s.active=0;
-        return {Status::ok,{slot,s.generation}};
+        return {Status::ok,{this,slot,s.generation}};
     }
     Status reg(Ticket t){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
         if(s->phase!=prepared)return Status::invalid;
@@ -115,6 +116,13 @@ void deterministic(){
      a.resume=true;destroy.join();assert(a.dead[1]==1);assert(c.retire(t)==Status::ok);
      auto [s,u]=c.prepare(0,other);assert(s==Status::ok&&!other.audit);assert(c.reg(u)==Status::ok);assert(c.cancel(u)==Status::ok);
      assert(c.recover(u,out)==Status::ok&&out->id==2);assert(c.retire(u)==Status::ok);assert(a.dead[2]==0);out.reset();complete(a,2);}
+    {Audit a;Channel c,other;auto x=prepare(c,a,0,1),y=prepare(other,a,0,2);
+     assert(c.reg(y)==Status::stale&&other.reg(x)==Status::stale);
+     assert(c.reg(x)==Status::ok&&other.reg(y)==Status::ok);
+     for(auto [ch,t]:{std::pair{&c,x},std::pair{&other,y}}){assert(ch->cancel(t)==Status::ok);assert(ch->dispose(t)==Status::ok);assert(ch->retire(t)==Status::ok);}
+     for(unsigned id=3;id<=4;id++){auto t=prepare(c,a,0,id);assert(c.reg(t)==Status::ok);assert(c.cancel(t)==Status::ok);assert(c.dispose(t)==Status::ok);assert(c.retire(t)==Status::ok);}
+     {Payload p(a,5);assert(c.prepare(0,p).first==Status::exhausted&&p.audit);assert(c.prepare(2,p).first==Status::invalid&&p.audit);}
+     complete(a,4);assert(a.born[5]==1&&a.dead[5]==1&&a.moved[5]==0);}
 }
 void races(){
     for(unsigned i=0;i<200;i++){
@@ -138,4 +146,4 @@ void races(){
         assert(mask==0);assert(c.read(out)==Status::eof);complete(a,2);
     }
 }
-int main(){deterministic();races();std::puts("OWNED_ESCROW_LIFETIME_PASS deterministic=2 four_thread_trials=200 HOST_ONLY");}
+int main(){deterministic();races();std::puts("OWNED_ESCROW_LIFETIME_PASS deterministic=3 four_thread_trials=200 HOST_ONLY");}
