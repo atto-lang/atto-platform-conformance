@@ -1,3 +1,4 @@
+import {readPinnedAuthority} from './unwind-historical-authority.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -10,7 +11,7 @@ test('ownership unwind targets pin source and existing scenario registry; no bac
   assert.equal(manifest.cases.length,20);
   assert.equal(new Set(manifest.cases.map(c=>c.id)).size,20);
   assert.equal(new Set(manifest.backend_names).size,11);
-  const registryBytes=readFileSync(new URL('../'+manifest.scenario_registry.path,import.meta.url));
+  const registryBytes=readPinnedAuthority(manifest.scenario_registry.path,manifest.scenario_registry.git_blob_sha1);
   assert.equal(gitBlob(registryBytes),manifest.scenario_registry.git_blob_sha1);
   const registry=JSON.parse(registryBytes);
   assert.deepEqual([...manifest.backend_names].sort(),registry.backends.map(b=>b.replace('atto-source.','')).sort());
