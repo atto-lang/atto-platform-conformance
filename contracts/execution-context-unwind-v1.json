@@ -1160,12 +1160,13 @@
     },
     {
       "id": "pipeline-postfix-defer",
-      "group": "compile-reject",
+      "group": "normal",
       "expected_trace": [
-        "compile",
-        "reject_before_emission"
+        "seed",
+        "body",
+        "5"
       ],
-      "reason": "A pipeline stage cannot implicitly install a defer in its containing function.",
+      "reason": "Direct input-first defer is a statement alias: capture once, then execute at lexical scope exit.",
       "overall_status": "not_executed",
       "backend_statuses": {
         "atto-source.atto": "not_executed",
@@ -1183,12 +1184,12 @@
     },
     {
       "id": "pipeline-postfix-recover",
-      "group": "compile-reject",
+      "group": "recovery",
       "expected_trace": [
-        "compile",
-        "reject_before_emission"
+        "5",
+        "original"
       ],
-      "reason": "A pipeline stage cannot implicitly install a recovery callback in its containing function.",
+      "reason": "Direct input-first recover uses the same lexical registration and delayed recovery as keyword-first.",
       "overall_status": "not_executed",
       "backend_statuses": {
         "atto-source.atto": "not_executed",
@@ -1234,7 +1235,7 @@
         "compile",
         "reject_before_emission"
       ],
-      "reason": "An initializer cannot install cleanup via a retracted pipeline stage.",
+      "reason": "An initializer cannot register cleanup through an input-first value stage.",
       "overall_status": "not_executed",
       "backend_statuses": {
         "atto-source.atto": "not_executed",
@@ -1390,17 +1391,21 @@
     {
       "case_id": "pipeline-postfix-defer",
       "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-defer.atto",
-      "git_blob_sha": "ce173533e708b065eb5e74fe488d68e089613af5",
+      "git_blob_sha": "cfa945df4c850499c665c7335e2e97e85d3f2f93",
       "expected": {
-        "kind": "compile-reject"
+        "kind": "return",
+        "value": 42,
+        "stdout": "seed\nbody\n5\n"
       }
     },
     {
       "case_id": "pipeline-postfix-recover",
       "path": "fixtures/execution-context-unwind-v1/pipeline-postfix-recover.atto",
-      "git_blob_sha": "b6a41b00b3c8c5613945471caefd95bceb95ca47",
+      "git_blob_sha": "f8284342b78a3f2e81e3ff18aa7b1d2342cac524",
       "expected": {
-        "kind": "compile-reject"
+        "kind": "return",
+        "value": 42,
+        "stdout": "5\noriginal\n"
       }
     },
     {
