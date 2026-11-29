@@ -22,7 +22,7 @@ const api = (function callBoundaryVerifier(){
  const call=(l,n)=>l?.match(new RegExp("^("+ssa+") = call i64 @"+symbol(n)+"\\(\\)$"));
  function validate(ir,guest,helper){
   if(new Set(["main",guest,helper]).size!==3)fail("distinct identities required");
-  const g=body(ir,guest,"i64","internal ");
+  const g=body(ir,guest,"i64","(?:internal |dso_local )?");
   if(g.length!==2)fail("guest caller shape");
   const c=call(g[0],helper);
   if(!c||g[1]!=="ret i64 "+c[1])fail("guest must return exact helper result");
@@ -67,7 +67,8 @@ entry:
   ret i32 %status
 }`;
   const withAnd=ir.replace("  %n = trunc","  %ok2 = and i1 %ok, true\n  %n = trunc").replace("select i1 %ok,","select i1 %ok2,");
-  const positives=[validate(ir,"guest","helper"),validate(withAnd,"guest","helper")];
+  const external=ir.replace("define internal i64 @guest()","define i64 @guest() !atto.source.routine_id.v1 !0");
+  const positives=[validate(ir,"guest","helper"),validate(withAnd,"guest","helper"),validate(external,"guest","helper")];
   const mutants=[
    ["wrong-target",ir.replace("call i64 @helper()","call i64 @other()")],
    ["unused-return",ir.replace("ret i64 %x","ret i64 42")],
