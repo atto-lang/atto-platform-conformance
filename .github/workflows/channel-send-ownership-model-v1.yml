@@ -12,6 +12,7 @@ on:
       - 'tests/channel-select-move-observer-v1.mjs'
       - 'tests/channel-send-cfg-v1.mjs'
       - 'tests/channel-send-coverage-v1.mjs'
+      - 'tests/channel-send-paired-settlement-v1.mjs'
       - 'tests/channel_shared_atomic.cpp'
       - 'tests/channel_shared_generation.cpp'
       - 'tests/channel_shared_destructor.cpp'
@@ -48,6 +49,7 @@ jobs:
           node tests/channel-select-move-observer-v1.mjs
           node tests/channel-send-cfg-v1.mjs
           node tests/channel-send-coverage-v1.mjs
+          node tests/channel-send-paired-settlement-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
           echo 'CHANNEL_SEND_GUEST=NOT_EXECUTED'
       - name: Execute native atomic lifetime reference under sanitizers (HOST_ONLY)
