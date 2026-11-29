@@ -116,5 +116,71 @@
       ],
       "scope": "Integer arithmetic lemmas conditional on checked admission and quotient/remainder relation. Does not prove padding computation, machine-code refinement or allocator behavior."
     }
+  },
+  "external_resource_drain": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/aot-continuation-resource-drain-v1.mjs",
+    "git_blob": "cb2a187769c8eb2785405f8652cbc395871b7044",
+    "domain": "One actor, two continuation slots, one I/O obligation and up to two borrows per slot. Single running quantum.",
+    "obligations": [
+      "Revocation prohibits new admissions and obligations",
+      "A retained obligation prevents slot recycling",
+      "Logical revocation is not physical completion",
+      "Resource completion is separate from frame cleanup",
+      "Reclamation requires all modeled slots free and all modeled external obligations discharged"
+    ],
+    "assumptions": [
+      "Release events stand for completed external obligations, not merely cancellation requests",
+      "Borrow policy and actual ownership are backend obligations; this model only counts outstanding obligations",
+      "No fairness, generation reuse, real I/O or allocator implementation is modeled"
+    ],
+    "rank": "2 per ready/running/parked slot, 1 per cleanup slot, 0 per free slot, plus outstanding I/O and borrow obligations; after revocation nonincreasing, a decreasing transition exists in every nonquiescent revoked state",
+    "evidence": {
+      "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+      "states": 582,
+      "transitions": 12804,
+      "conditional_progress_checks": 133,
+      "trace_controls": 5,
+      "mutation_controls": 5,
+      "backend_execution": "NOT_EXECUTED",
+      "backend_refinement": "NOT_PROVEN"
+    },
+    "integration_candidates": [
+      {
+        "backend": "llvm",
+        "pr": "https://github.com/atto-lang/atto-source.llvm/pull/1192",
+        "scope": "carrier-integrated I/O PARK and wake-ticket retirement; obtain real completion/cancellation and cleanup receipts"
+      },
+      {
+        "backend": "llvm",
+        "pr": "https://github.com/atto-lang/atto-source.llvm/pull/722",
+        "scope": "actor frame lowering and frame ownership; reconcile current main before qualification"
+      },
+      {
+        "backend": "forge",
+        "pr": "https://github.com/atto-lang/atto-source.forge/pull/423",
+        "scope": "ordinary C++ allocation counter host regression; not whole-runtime allocation evidence"
+      },
+      {
+        "backend": "forge",
+        "pr": "https://github.com/atto-lang/atto-source.forge/pull/166",
+        "scope": "actor-owned heap and frame integration; reconcile current main before qualification"
+      }
+    ],
+    "required_receipt_fields": [
+      "backend",
+      "source_commit",
+      "source_tree",
+      "artifact_digest",
+      "case_id",
+      "executed_steps",
+      "frame_slots_in_use",
+      "outstanding_io",
+      "outstanding_borrows",
+      "cleanup_count",
+      "arena_release_count",
+      "allocator_measurement_scope",
+      "execution_subject"
+    ]
   }
 }
