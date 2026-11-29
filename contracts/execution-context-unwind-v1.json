@@ -1368,6 +1368,55 @@
         "atto-source.rs": "not_executed",
         "atto-source.wasm": "not_executed"
       }
+    },
+    {
+      "id": "pipeline-stage-outer-catch",
+      "group": "throw",
+      "expected_trace": [
+        "stage cleanup",
+        "pipeline error",
+        "caller finally"
+      ],
+      "reason": "An ordinary outer catch takes precedence over an invoked pipeline stage recovery handler.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
+    },
+    {
+      "id": "pipeline-stage-delegated-throw",
+      "group": "throw",
+      "expected_trace": [
+        "stage cleanup",
+        "caller cleanup",
+        "pipeline error",
+        "pipeline error"
+      ],
+      "reason": "An unhandled throw runs deferred cleanup before LIFO recovery; delegation retains the original error.",
+      "overall_status": "not_executed",
+      "backend_statuses": {
+        "atto-source.atto": "not_executed",
+        "atto-source.cranelift": "not_executed",
+        "atto-source.forge": "not_executed",
+        "atto-source.hdl": "not_executed",
+        "atto-source.java": "not_executed",
+        "atto-source.js": "not_executed",
+        "atto-source.llvm": "not_executed",
+        "atto-source.net": "not_executed",
+        "atto-source.realtime": "not_executed",
+        "atto-source.rs": "not_executed",
+        "atto-source.wasm": "not_executed"
+      }
     }
   ],
   "extended_spec_candidate": "https://github.com/atto-lang/atto-spec/pull/245",
@@ -1536,6 +1585,26 @@
         "kind": "return",
         "value": 42,
         "stdout": "stage cleanup\ncaller resumes\n41\n"
+      }
+    },
+    {
+      "case_id": "pipeline-stage-outer-catch",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-stage-outer-catch.atto",
+      "git_blob_sha": "f40278ad4ec1885492d6424e39885a6b2d72e41b",
+      "expected": {
+        "kind": "return",
+        "value": 42,
+        "stdout": "stage cleanup\npipeline error\ncaller finally\n"
+      }
+    },
+    {
+      "case_id": "pipeline-stage-delegated-throw",
+      "path": "fixtures/execution-context-unwind-v1/pipeline-stage-delegated-throw.atto",
+      "git_blob_sha": "788aa540359f56a2cbc5c7a7eecfd05632a5e010",
+      "expected": {
+        "kind": "return",
+        "value": 42,
+        "stdout": "stage cleanup\ncaller cleanup\npipeline error\npipeline error\n"
       }
     }
   ],
