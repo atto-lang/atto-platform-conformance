@@ -169,3 +169,29 @@ candidate test. Actual compiler-generated IR has not yet been validated;
 helper symbol spelling, constant folding and metadata compatibility are
 pending qualification. The LLVM PR also has a merge conflict at the
 previously inspected head. No compiler status is promoted by this work.
+
+## Scalar call chain and native process status (v7)
+
+Run `z3 formal/native-exit-status-i64.smt2`: four UNSAT obligations and
+three SAT mutation controls executed locally, exact Git blob verified.
+For every i64 value, an unsigned <=255 test is equivalent to signed
+membership in [0,255]. Invalid values map to process status 1 before
+OS truncation; valid values retain identity. This covers only a scalar
+entrypoint without runtime cleanup failure, not arbitrary guest semantics.
+Run `python3 formal/native-exit-status-reference.py` with Clang on Linux
+x86_64: nine handwritten IR cases at O0/O2, 18/18 native host executions
+passed. Exact tested script blob verified; HOST_REFERENCE_ONLY.
+
+Run `node formal/closed-scalar-llvm-call-boundary-validator.mjs`:
+three accepted synthetic call chains and eleven rejected mutations.
+The separate helper validator is still required. The caller validator
+requires the selected guest to invoke exactly the selected nullary helper
+and return its i64 value, and the scalar C entrypoint to invoke that guest,
+check its full-width range, truncate and select the correct status. It
+assumes well-formed LLVM IR; unsupported shape fails closed. It neither
+verifies all module definitions nor proves optimized machine code.
+Identical validator blob integrated in LLVM #1198 for seven shared cases;
+six more native boundary fixtures added (12 intended O0/O2 executions).
+Rust #895 adds six matching full-width guest i64 results, NOT OS exit
+statuses. Actual backend execution remains pending. No private source
+export or new backend admission is implied.
