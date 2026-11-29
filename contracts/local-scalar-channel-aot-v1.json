@@ -1,0 +1,173 @@
+{
+  "schema": "atto.local-scalar-channel-aot.v1",
+  "scope": "Candidate shared closed-world local ready-only scalar guest source corpus. Not the complete channel ABI or scheduler contract. No general backend certification.",
+  "cases": [
+    {
+      "id": "typed-prefix",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; val Result<Option<int>, IoError> a = << c; return a.unwrap().unwrap(); }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "typed-declaration",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; val Result<Option<int>, IoError> a << c; return a.unwrap().unwrap(); }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "typed-name-first",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; val a: Result<Option<int>, IoError> << c; return a.unwrap().unwrap(); }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "typed-source-first",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; c >> val a: Result<Option<int>, IoError>; return a.unwrap().unwrap(); }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "explicit-read",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; val a = readch c; return a.unwrap().unwrap(); }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "signed-min",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; val int low = -9223372036854775808; copy! low >> c; val a << c; return a.unwrap().unwrap() == low ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "signed-max",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; val int high = 9223372036854775807; c << copy! high; val a << c; return a.unwrap().unwrap() == high ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "closed-eof",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(2); val int x = 42; x >> c; c.close(); val a = << c; val b << c; return b.unwrap().is_none() ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    }
+  ],
+  "restricted_local_evidence": {
+    "repository": "atto-lang/atto-source.llvm",
+    "pr": 1206,
+    "compiler_header_blob": "de36c9e379055ddafbbfc8aaf63127349bd47000",
+    "suite_blob": "372b1a01f4c14fb092937ec6874f7858dd8de1e5",
+    "scope": "Standalone driver of restricted profile, not integrated CLI. All eight cases occur in the 22-positive local suite; the full suite passed GCC/Clang O0/O2 with ASan/UBSan."
+  }
+}
