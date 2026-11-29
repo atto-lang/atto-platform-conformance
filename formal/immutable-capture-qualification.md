@@ -11,3 +11,31 @@ Evidence classes must not be combined into a compiler pass.
 * LLVM #1205 stacks on typed #1203 and admits only bounded closed positional checked i64 expressions. Existing backend lowers arguments in source order. Six new source fixtures at O0/O2; corresponding Rust #895 and Java #2142 guest cases authored. All actual compiler runs remain NOT_EXECUTED. Computed caller IR translation validation and actual first-trap invocation behavior remain pending.
 
 Production immutable-capture admission must establish the exact lexical binding, immutable scalar value, initialization before capture, correct evaluation time, absence of escape and suspension, and disjoint ownership/borrow requirements before scalar lifting. Do not infer any of these from the host reference. No private source export is authorized by this qualification.
+
+## Production scalar-lifting candidate
+
+LLVM #1207 (stacked on #1205) admits a restricted whole terminal immediate
+call in a straight-line scalar main. Prior initialized locals must all be
+immutable scalar i64, with bounded pure arithmetic initializer trees and
+no ownership or suspension effects. Explicit parameter names shadow outer
+bindings. Only actually read captures become hidden value parameters, in
+first-use order, before the ordinary positional arguments. Maximum eight
+total ABI slots. No environment pointer, stored callable or escaping
+closure is admitted by this slice. The normal type/ownership/codegen passes
+remain required. Eight positive fixtures x O0/O2 and eight rejections are
+authored; exact compiler head execution remains NOT_EXECUTED. Signature
+checks and allocation-symbol scanning do not prove physical heap behavior.
+Java #2142 has eight analogous JVM result witnesses; Rust #895 retains the
+existing E_CAPTURE denial and is not yet capture-capable in this profile.
+
+`node formal/immutable-capture-binding-refinement.mjs` enumerates 983040
+four-name, four-read cases, varying parameter masks, eligible outer capture
+masks and initialized masks. 301440 admitted, 681600 denied. Four mutations
+(first-use sorting, duplicate captures, ignoring shadowing, ignoring
+initialization) detected. The model does not establish production lexical
+scope extraction or native machine-code behavior.
+
+Native reference source blob 1e48f2f3c18226b448a39ec97163852ea6954339 was
+recompiled and rerun in all five local configurations; 1000 triples and
+2000 invocations per configuration, 520 overflow outcomes per configuration,
+zero wrapped allocations, positive allocator control passed. HOST_REFERENCE_ONLY.
