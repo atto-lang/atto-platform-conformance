@@ -4,6 +4,9 @@ on:
     paths:
       - 'tests/inline-tuple-call-v*-model.mjs'
       - 'tests/inline-tuple-call-v2-bounded-model.mjs'
+      - 'tests/inline-tuple-call-v3-smt.mjs'
+      - 'tests/inline-tuple-call-v4-layout.smt2'
+      - 'tests/verify-inline-tuple-smt.sh'
       - 'conformance/inline-tuple-call-v1.json'
       - '.github/workflows/inline-tuple-bounded-model.yml'
 permissions:
@@ -26,3 +29,9 @@ jobs:
           git log -1 --format='%H %T'
           node tests/inline-tuple-call-v1-model.mjs
           node tests/inline-tuple-call-v2-bounded-model.mjs
+      - name: Verify symbolic binding and flattened layout (HOST_ONLY)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          bash tests/verify-inline-tuple-smt.sh
