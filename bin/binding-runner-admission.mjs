@@ -19,7 +19,15 @@ export function requireNormalExit(run) {
   if (run.error) throw run.error;
   if (run.signal || !Number.isInteger(run.status)) throw new Error('compiler did not exit normally');
 }
-export function hasDiagnostic(stderr, code) {
-  // Do not mistake E_CONST_OVERFLOW for E_CONST or a larger identifier for the code.
-  return (stderr || '').split(/[^A-Za-z0-9_]+/).includes(code);
+// Match the Rust attoc single-source CLI's exact diagnostic record, not a token in prose.
+export function hasDiagnostic(stderr,code,source) {
+  if(typeof stderr!=="string" || typeof source!=="string" || !source || /[\r\n]/.test(source))return false;
+  const lines=stderr.trimEnd().split(/\r?\n/);
+  if(lines.length!==1 || !lines[0].startsWith(source+": "))return false;
+  const match=/^([1-9][0-9]*):([1-9][0-9]*): (E_[A-Z0-9_]+): (.+)$/.exec(lines[0].slice(source.length+2));
+  return match!==null && match[3]===code;
+}
+export function requireCompileRejection(run,code,source) {
+  if(run.error || run.signal || run.status!==1 || !hasDiagnostic(run.stderr,code,source))
+    throw Error("expected one source-positioned compile diagnostic and exit 1");
 }

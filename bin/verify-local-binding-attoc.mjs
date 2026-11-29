@@ -2,7 +2,7 @@
 // This adapter is only for compatible CLIs, not an assertion that every backend
 // has identical flags. Run with: ATTOC=/absolute/path/to/attoc node bin/verify-local-binding-attoc.mjs
 import assert from 'node:assert/strict';
-import { validateCases, requireNormalExit, hasDiagnostic } from './binding-runner-admission.mjs';
+import { validateCases, requireNormalExit, requireCompileRejection } from './binding-runner-admission.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,9 +28,7 @@ try {
     const run = spawnSync(compiler, [source, '-o', artifact], { encoding: 'utf8', timeout: 30_000 });
     requireNormalExit(run);
     if (item.kind === 'fail') {
-      assert.notEqual(run.status, 0, item.id + ' unexpectedly compiled');
-      assert.ok(hasDiagnostic(run.stderr, item.expected_error),
-        item.id + ' expected ' + item.expected_error + ': ' + run.stderr);
+      requireCompileRejection(run, item.expected_error, source);
       assert.ok(!fs.existsSync(artifact), item.id + ' produced a Wasm artifact after rejection');
     } else {
       assert.equal(run.status, 0, item.id + ': ' + run.stderr);
