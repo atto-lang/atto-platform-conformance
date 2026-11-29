@@ -71,11 +71,26 @@ function checkedSendCfgV1() {
       }
       return n;
     }
+    // This fixture profile deliberately models every alternative, including
+    // both rejection settlements. A production proof may prune an alternative
+    // only with a separate checked infeasibility/endpoint-contract witness.
+    function requiredOps(s) {
+      if(s.outcome==="evaluation_error")return s.phase==="prepared"?["dispose"]:["exit"];
+      if(s.outcome==="accepted")return ["exit"];
+      if(s.outcome==="rejected")return s.phase==="rejected"?["dispose","recover"]:["exit"];
+      if(s.phase==="pending")return ["commit","reject","retry"];
+      if(s.phase==="prepared")return s.endpoint?["register"]:["endpoint","endpoint_error"];
+      if(s.payload)return ["prepare","prepare_error"];
+      return direction==="sink_first"&&!s.endpoint?["endpoint","endpoint_error"]:["payload","payload_error"];
+    }
     for(let i=0;i<q.length;i++){
       const [id,s]=q[i];const k=id+JSON.stringify(s);
       if(seen.has(k))continue;seen.add(k);reachable.add(id);
       if(seen.size>1024)fail("state budget");
       const node=map.get(id);if(!node||!node.edges.length)fail("unsettled leaf");
+      const actual=node.edges.map(edge=>edge.op).sort();
+      const expected=requiredOps(s).sort();
+      if(JSON.stringify(actual)!==JSON.stringify(expected))fail("incomplete or duplicate profile alternatives at "+id);
       for(const edge of node.edges){
         transitions++;const n=apply(s,edge);
         if(n===null){if(edge.to!==undefined)fail("exit successor");terminals++;}
@@ -122,7 +137,12 @@ function checkedSendCfgV1() {
     ["skip_cleanup",p=>p.nodes.find(n=>n.id==="cleanup_unregistered").edges[0]={op:"exit",outcome:"evaluation_error",sourceLive:false}],
     ["wrong_action",p=>p.nodes.find(n=>n.id==="prepare").edges[0].action="value_copy"],
     ["unreachable",p=>p.nodes.push({id:"unused",edges:[{op:"exit",outcome:"accepted",sourceLive:false}]})],
-    ["unsettled_leaf",p=>p.nodes.find(n=>n.id==="pending").edges=[]]
+    ["unsettled_leaf",p=>p.nodes.find(n=>n.id==="pending").edges=[]],
+    ["omit_retry",p=>p.nodes.find(n=>n.id==="pending").edges.shift()],
+    ["omit_payload_failure",p=>p.nodes.find(n=>n.id==="entry").edges.pop()],
+    ["omit_prepare_failure",p=>p.nodes.find(n=>n.id==="prepare").edges.pop()],
+    ["duplicate_commit",p=>{const n=p.nodes.find(n=>n.id==="pending");n.edges.push({...n.edges[1]})}],
+    ["duplicate_recovery",p=>{const n=p.nodes.find(n=>n.id==="rejected");n.edges.push({...n.edges[0]})}]
   ];
   for(const [name,mutate] of faults){const p=fixture("value_first","take");mutate(p);let rejected=false;try{verify(p)}catch{rejected=true}if(!rejected)fail("missed mutation "+name);}
   return {positiveCfgs:positives,states,transitions,terminalEdges:terminals,negativeDetected:faults.length,scope:"restricted standalone event-CFG checker; no source/type/graph proof, actual runtime, liveness or AOT claim"};
