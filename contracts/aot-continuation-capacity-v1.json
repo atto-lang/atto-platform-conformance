@@ -328,5 +328,182 @@
     "ordinary_new_calls": 0,
     "aligned_new_calls": 0,
     "full_backend": "NOT_EXECUTED"
+  },
+  "identity_exhaustion_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-identity-exhaustion-v1.mjs",
+    "git_blob": "ffe7b192210899ced6f88dd1e8d18fb785765747",
+    "scope": "Two pending/executing credits; three usable ticket IDs and three generations, serialized atomic transitions; retains stale ticket identities.",
+    "evidence": {
+      "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+      "states": 438,
+      "transitions": 6534,
+      "identity_exhausted_states": 313,
+      "closed_with_live_loan_states": 97,
+      "failure": null,
+      "mutation_controls": 6
+    },
+    "counterexamples": {
+      "ignore-running": {
+        "states": 15,
+        "transitions": 136,
+        "failure": "status mismatch",
+        "trace": [
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "claim",
+            1,
+            "claimed"
+          ],
+          [
+            "register",
+            1,
+            "accepted",
+            "capacity"
+          ]
+        ]
+      },
+      "wrap": {
+        "states": 33,
+        "transitions": 341,
+        "failure": "status mismatch",
+        "trace": [
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "advance",
+            1,
+            "advanced"
+          ],
+          [
+            "register",
+            2,
+            "accepted"
+          ],
+          [
+            "register",
+            2,
+            "accepted",
+            "identity"
+          ]
+        ]
+      },
+      "wrong-precedence": {
+        "states": 2,
+        "transitions": 10,
+        "failure": "status mismatch",
+        "trace": [
+          [
+            "close",
+            0,
+            "closed_now"
+          ],
+          [
+            "register",
+            2,
+            "stale",
+            "closed"
+          ]
+        ]
+      },
+      "stale-ticket": {
+        "states": 20,
+        "transitions": 204,
+        "failure": "status mismatch",
+        "trace": [
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "advance",
+            1,
+            "advanced"
+          ],
+          [
+            "register",
+            2,
+            "accepted"
+          ],
+          [
+            "claim",
+            1,
+            "claimed",
+            "denied"
+          ]
+        ]
+      },
+      "advance-live": {
+        "states": 8,
+        "transitions": 69,
+        "failure": "status mismatch",
+        "trace": [
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "claim",
+            1,
+            "claimed"
+          ],
+          [
+            "advance",
+            1,
+            "advanced",
+            "denied"
+          ]
+        ]
+      },
+      "drop-loan": {
+        "states": 8,
+        "transitions": 65,
+        "failure": "physical loan lost",
+        "trace": [
+          [
+            "register",
+            1,
+            "accepted"
+          ],
+          [
+            "claim",
+            1,
+            "claimed"
+          ],
+          [
+            "close",
+            0,
+            "closed_now",
+            "closed_now"
+          ]
+        ]
+      }
+    },
+    "candidates": [
+      "https://github.com/atto-lang/atto-source.llvm/pull/1224",
+      "https://github.com/atto-lang/atto-source.forge/pull/430"
+    ],
+    "shared_header_git_blob": "4b99a5df560f8de8b0439228c84e80415c73ab4b",
+    "backend_refinement": "NOT_PROVEN",
+    "limitations": "Not native 64-bit exhaustion, C++ memory model, physical resource retirement or allocation evidence."
   }
 }
