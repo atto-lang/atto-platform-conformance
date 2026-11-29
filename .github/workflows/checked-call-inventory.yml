@@ -31,6 +31,8 @@ jobs:
           python3 -B -O verification/test_checked_pair_inventory.py
           python3 -B verification/test_checked_pair_refinement.py
           python3 -B -O verification/test_checked_pair_refinement.py
+          python3 -B verification/test_checked_pair_cross_product.py
+          python3 -B -O verification/test_checked_pair_cross_product.py
       - name: Verify exact SMT outcomes
         run: |
           set -euo pipefail
