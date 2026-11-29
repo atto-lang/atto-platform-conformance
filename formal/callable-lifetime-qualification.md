@@ -100,3 +100,21 @@ the invocation phase, plus a positive allocation-interception control.
 This is HOST_REFERENCE_ONLY, not Atto compiler lowering evidence. No
 backend qualification cell changes status. The next refinement obligation
 is a compiler-produced native guest plus allocation and lifecycle receipts.
+
+## Closed scalar callable refinement (v4)
+
+Run `node formal/closed-scalar-callable-refinement.mjs`.
+The independent reference compares recursive checked signed-i64 semantics
+with a postorder stack instruction model for literals, negation, addition,
+subtraction and multiplication. Exhaustive over expression trees of height
+at most two and nine chosen boundary literals: 204633 expressions, 78455
+value outcomes, 126178 overflow outcomes; three of three single-rule
+mutations detected (reversed subtraction, wrapping, discarded return).
+This is neither an unbounded arithmetic theorem nor production codegen.
+
+LLVM candidate atto-source.llvm#1198 lowers a bounded closed immediate
+nullary expression to a private checked Function/Call helper, with 26
+intended native execution targets and nine no-IR rejection cases. It is
+unexecuted; syntax admission, helper identity and emitted IR remain subject
+to actual compiler qualification. Formatter #116 merged with exact-head
+5/5 lambda source-fidelity tests; this does not promote any compiler cell.
