@@ -2,7 +2,7 @@
   "schema": "atto.actor-response-fence.v1",
   "status": "PROPOSED_REFERENCE_MODEL_ONLY",
   "extends": "contracts/actor-trace-v2.json",
-  "scope": "One already-admitted unary request; synchronous ownership materialization and error-formatting reentrancy; receipt terminality, not physical worker quiescence.",
+  "scope": "One already-admitted unary request; synchronous ownership materialization and error-formatting reentrancy; receipt terminality, not physical worker quiescence. Includes reservation versus transport handoff and ambiguous result publication; no distributed exactly-once delivery claim.",
   "candidate": "https://github.com/atto-lang/atto-source.js/pull/359",
   "required_scenarios": [
     {
@@ -59,7 +59,11 @@
     "case_id",
     "actual_terminal_outcome",
     "settlement_count",
-    "executed_steps"
+    "executed_steps",
+    "reservation_count",
+    "transport_handoff_count",
+    "result_publication_attempt_count",
+    "physical_quiescence_status"
   ],
   "notes": [
     "Host-side adapter checks cannot certify native or compiled Atto guest behavior.",
@@ -101,9 +105,39 @@
     },
     "js_candidate": {
       "pr": 359,
-      "head": "cddb1e49581c3ebc06aa642a43372a1c4fcd0a4e",
+      "head": "04e9b2f42e573d350b014d371c0cd46e0b89ae20",
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY",
-      "limitations": "Public Promise species reentrancy path closed; arbitrary injected pre-dispatch transport response is a separate open qualification case."
+      "limitations": "Pre-dispatch injected result now revokes session in candidate; native qualification pending."
+    },
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "publication_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "required_scenarios": [
+      {
+        "id": "synchronous_handoff_response",
+        "expect": "Legitimate synchronous result settles once after handoff begins."
+      },
+      {
+        "id": "ambiguous_result_post",
+        "expect": "After one publication attempt throws, revoke; never send contradictory second result; already settled receipt remains settled."
+      },
+      {
+        "id": "failed_handler_stale_authority",
+        "expect": "Handler authority revoked before error inspection, no late respond/done."
+      },
+      {
+        "id": "invalid_protocol_short_circuit",
+        "expect": "Invalid protocol never inspects subsequent fields."
+      }
+    ],
+    "reference": {
+      "git_blob": "8201ac9929a9788936a18a8cbb19cb7161ec1da8",
+      "states": 36,
+      "transitions": 324,
+      "trace_controls": 5,
+      "mutation_controls": 3,
+      "execution": "LOCAL_EXECUTED_NODE"
     },
     "backend_refinement": "NOT_PROVEN"
   }
