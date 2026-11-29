@@ -161,6 +161,246 @@
         "js": "NOT_EXECUTED",
         "hdl": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "literal-min-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); -9223372036854775808 >> c; val r = << c; return r.unwrap().unwrap() == -9223372036854775808 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-min-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << -9223372036854775808; val r = << c; return r.unwrap().unwrap() == -9223372036854775808 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-min-copy-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); copy! -9223372036854775808 >> c; val r = << c; return r.unwrap().unwrap() == -9223372036854775808 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-min-copy-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << copy! -9223372036854775808; val r = << c; return r.unwrap().unwrap() == -9223372036854775808 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-max-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); 9223372036854775807 >> c; val r = << c; return r.unwrap().unwrap() == 9223372036854775807 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-max-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << 9223372036854775807; val r = << c; return r.unwrap().unwrap() == 9223372036854775807 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-max-copy-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); copy! 9223372036854775807 >> c; val r = << c; return r.unwrap().unwrap() == 9223372036854775807 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-max-copy-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << copy! 9223372036854775807; val r = << c; return r.unwrap().unwrap() == 9223372036854775807 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-zero-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); -0 >> c; val r = << c; return r.unwrap().unwrap() == -0 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-zero-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << -0; val r = << c; return r.unwrap().unwrap() == -0 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-zero-copy-forward",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); copy! -0 >> c; val r = << c; return r.unwrap().unwrap() == -0 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "literal-zero-copy-reverse",
+      "source": "pub suspends fnc main(): int using io, suspend { val Channel<int> c = Channel.new<int>(1); c << copy! -0; val r = << c; return r.unwrap().unwrap() == -0 ? 42 : 1; }\n",
+      "expected": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "backend_status": {
+        "llvm-integrated": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED"
+      }
     }
   ],
   "restricted_local_evidence": {
@@ -169,5 +409,13 @@
     "compiler_header_blob": "de36c9e379055ddafbbfc8aaf63127349bd47000",
     "suite_blob": "372b1a01f4c14fb092937ec6874f7858dd8de1e5",
     "scope": "Standalone driver of restricted profile, not integrated CLI. All eight cases occur in the 22-positive local suite; the full suite passed GCC/Clang O0/O2 with ASan/UBSan."
+  },
+  "literal_direction_restricted_evidence": {
+    "repository": "atto-lang/atto-source.llvm",
+    "pr": 1206,
+    "head": "245493122aea8264e3ac51485ab00a144cf70afd",
+    "compiler_header_blob": "c292db7622f4cfdc93f7a385ece5f43ab9e83b99",
+    "suite_blob": "b56d18cd4c74992713779d8ec9358305e12c3b36",
+    "scope": "Standalone exact-header experimental emitter driver; twelve literal cases, GCC/Clang O0/O2 ASan+UBSan, 48 successful guest executions and four no-emission negatives per compiler. No production CLI or other backend claim."
   }
 }
