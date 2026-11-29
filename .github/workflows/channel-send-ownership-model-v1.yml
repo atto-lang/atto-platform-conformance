@@ -7,6 +7,7 @@ on:
       - 'tests/channel-send-order-v1.mjs'
       - 'tests/channel-send-contention-v1.mjs'
       - 'tests/channel-send-select-v1.mjs'
+      - 'tests/channel-send-shared-lifetime-v1.mjs'
       - '.github/workflows/channel-send-ownership-model-v1.yml'
 permissions:
   contents: read
@@ -30,5 +31,6 @@ jobs:
           node tests/channel-send-order-v1.mjs
           node tests/channel-send-contention-v1.mjs
           node tests/channel-send-select-v1.mjs
+          node tests/channel-send-shared-lifetime-v1.mjs
           echo 'CHANNEL_SEND_MODEL=PASS'
           echo 'CHANNEL_SEND_GUEST=NOT_EXECUTED'
