@@ -245,5 +245,47 @@
     },
     "backend_refinement": "NOT_PROVEN",
     "full_guest": "NOT_EXECUTED"
+  },
+  "scalar_call_frame_extension": {
+    "status": "REFERENCE_ARITHMETIC_ONLY",
+    "scope": "Java long/bool continuation profile: nonnegative signed 32-bit local and operand counts, widened 64-bit sum, at most 4096 cells, 28-byte header, 9-byte cells. Other backends may have different layouts.",
+    "candidates": [
+      "https://github.com/atto-lang/atto-source.java/pull/1480",
+      "https://github.com/atto-lang/atto-source.java/pull/1503"
+    ],
+    "proof": {
+      "source": "verification/formal/scalar-call-frame-bounds.smt2",
+      "git_blob": "17c3f61db6313deb4c7f1844a6d34186e37b031f",
+      "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+      "expected": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "unsat",
+        "unsat"
+      ],
+      "actual": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "unsat",
+        "unsat"
+      ],
+      "obligations": [
+        "admitted size bounds",
+        "signed int narrowing",
+        "subtraction-first guard equivalence",
+        "maximum frame nonvacuity",
+        "former narrow addition mutation counterexample",
+        "cell interval containment",
+        "disjoint ordered cell intervals"
+      ]
+    },
+    "limitations": "Bitvector admission plus integer interval lemmas; not a machine-code refinement, allocator or scheduler proof. Other backends must separately establish their layout constants and refinement.",
+    "backend_refinement": "NOT_PROVEN"
   }
 }

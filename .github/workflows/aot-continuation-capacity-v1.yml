@@ -9,6 +9,7 @@ on:
       - 'bin/aot-frame-layout-4g-v1.c'
       - 'verification/formal/frame-layout-domain.smt2'
       - 'verification/formal/continuation-admission-credit.smt2'
+      - 'verification/formal/scalar-call-frame-bounds.smt2'
       - 'contracts/aot-continuation-capacity-v1.json'
       - '.github/workflows/aot-continuation-capacity-v1.yml'
   workflow_dispatch:
@@ -64,3 +65,7 @@ jobs:
           z3 verification/formal/continuation-admission-credit.smt2 > "$RUNNER_TEMP/admission-proof.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/admission-proof.expected"
           diff -u "$RUNNER_TEMP/admission-proof.expected" "$RUNNER_TEMP/admission-proof.actual"
+          test "$(git hash-object verification/formal/scalar-call-frame-bounds.smt2)" = "17c3f61db6313deb4c7f1844a6d34186e37b031f"
+          z3 verification/formal/scalar-call-frame-bounds.smt2 > "$RUNNER_TEMP/scalar-frame-proof.actual"
+          printf '%s\n' unsat unsat unsat sat sat unsat unsat > "$RUNNER_TEMP/scalar-frame-proof.expected"
+          diff -u "$RUNNER_TEMP/scalar-frame-proof.expected" "$RUNNER_TEMP/scalar-frame-proof.actual"
