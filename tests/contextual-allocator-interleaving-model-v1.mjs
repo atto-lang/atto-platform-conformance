@@ -81,3 +81,6 @@ function run(){
  return {baseline,mutants};
 }
 console.log(JSON.stringify(run(),null,2));
+
+// Run the independent capture-order oracle under the same host-only gate.
+import './contextual-capture-order-model-v1.mjs';
