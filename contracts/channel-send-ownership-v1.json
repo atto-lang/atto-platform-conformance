@@ -352,6 +352,41 @@
       "expected": "runtime",
       "obligation": "prove no graph copy and no mandatory managed heap or tracing collection; contextual allocation and deterministic release independently instrumented",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S49",
+      "source_or_scenario": "reuse shared storage slot after last strong handle and reader lease",
+      "expected": "runtime",
+      "obligation": "monotonic incarnation identity; no stale generation read, revoke, release, or weak upgrade",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S50",
+      "source_or_scenario": "duplicate release of one shared handle while another remains live",
+      "expected": "runtime",
+      "obligation": "unique affine handle identity prevents decrement of another owner's retain",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S51",
+      "source_or_scenario": "reader lease ends after all strong handles are released",
+      "expected": "runtime",
+      "obligation": "no revival and no slot reuse until last active lease releases; real payload reclamation once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S52",
+      "source_or_scenario": "generation and per-generation handle identity exhaustion",
+      "expected": "runtime",
+      "obligation": "no wrap or ABA; bounded resource failure or proven safe retirement",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S53",
+      "source_or_scenario": "native release/read/recycle contention at O0/O2",
+      "expected": "runtime",
+      "obligation": "generation and handle validation linearized with mutation; actual contextual allocator and payload lifetime must be verified",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
