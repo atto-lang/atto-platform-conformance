@@ -1,0 +1,141 @@
+// HOST_ONLY: two-slot move-only escrow and fixed FIFO reference.
+// Mutex linearization, not a nonparking production actor implementation.
+#include <array>
+#include <atomic>
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <mutex>
+#include <optional>
+#include <thread>
+#include <tuple>
+#include <utility>
+#ifdef NDEBUG
+#error Assertions must be enabled
+#endif
+struct Audit {
+    std::array<std::atomic<unsigned>, 8> born{}, dead{}, moved{};
+    std::atomic<unsigned> pause_id{0};
+    std::atomic<bool> entered{false}, resume{false};
+};
+struct Payload {
+    Audit* audit;
+    unsigned id;
+    Payload(Audit& a, unsigned i):audit(&a),id(i) { assert(i>0&&i<8);assert(++a.born[i]==1); }
+    Payload(const Payload&)=delete;
+    Payload& operator=(const Payload&)=delete;
+    Payload(Payload&& p) noexcept:audit(std::exchange(p.audit,nullptr)),id(p.id) { assert(audit);++audit->moved[id]; }
+    Payload& operator=(Payload&&)=delete;
+    ~Payload(){
+        if(!audit)return;
+        if(audit->pause_id==id){audit->entered=true;while(!audit->resume)std::this_thread::yield();}
+        assert(++audit->dead[id]==1);
+    }
+};
+enum class Status { ok, busy, exhausted, stale, invalid, full, closed, empty, eof, some };
+struct Ticket { unsigned slot, generation; };
+class Channel {
+    enum Phase { vacant, prepared, pending, rejected, destroying, settled };
+    struct Slot { unsigned generation=0, issued=0, active=0;Phase phase=vacant;std::optional<Payload> payload; };
+    std::mutex mu;
+    std::array<Slot,2> slots;
+    std::array<std::optional<Payload>,2> queue;
+    unsigned head=0,count=0;
+    bool closed=false;
+    Slot* lookup(Ticket t){
+        if(t.slot>=slots.size())return nullptr;
+        auto& s=slots[t.slot];return s.generation==t.generation&&s.phase!=vacant?&s:nullptr;
+    }
+public:
+    ~Channel(){for(auto& s:slots)assert(s.phase==vacant);assert(count==0);}
+    std::pair<Status,Ticket> prepare(unsigned slot,Payload& p){
+        std::lock_guard l(mu);assert(p.audit);
+        if(slot>=slots.size())return {Status::invalid,{}};
+        auto& s=slots[slot];
+        if(s.phase!=vacant)return {Status::busy,{}};
+        if(s.generation==3)return {Status::exhausted,{}};
+        assert(!s.payload);s.payload.emplace(std::move(p));++s.generation;s.phase=prepared;s.issued=s.active=0;
+        return {Status::ok,{slot,s.generation}};
+    }
+    Status reg(Ticket t){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+        if(s->phase!=prepared)return Status::invalid;
+        s->phase=closed?rejected:pending;return closed?Status::closed:Status::ok;}
+    Status begin(Ticket t,unsigned bit){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+        if(bit>=2||s->phase!=pending||(s->issued&(1u<<bit)))return Status::invalid;
+        s->issued|=1u<<bit;s->active|=1u<<bit;return Status::ok;}
+    Status finish(Ticket t,unsigned bit){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+        if(bit>=2)return Status::invalid;
+        if(!(s->active&(1u<<bit)))return Status::stale;
+        s->active&=~(1u<<bit);if(s->phase!=pending)return Status::stale;
+        if(count==queue.size())return Status::full;
+        auto& dest=queue[(head+count)%queue.size()];assert(!dest&&s->payload);
+        dest.emplace(std::move(*s->payload));s->payload.reset();++count;s->phase=settled;return Status::ok;}
+    Status cancel(Ticket t){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+        if(s->phase!=pending)return Status::invalid;
+        s->phase=rejected;return Status::ok;}
+    void close(){std::lock_guard l(mu);closed=true;for(auto& s:slots)if(s.phase==pending)s.phase=rejected;}
+    Status read(std::optional<Payload>& out){std::lock_guard l(mu);assert(!out);
+        if(!count)return closed?Status::eof:Status::empty;
+        auto& src=queue[head];assert(src);out.emplace(std::move(*src));src.reset();head=(head+1)%queue.size();--count;return Status::some;}
+    Status recover(Ticket t,std::optional<Payload>& out){std::lock_guard l(mu);assert(!out);auto s=lookup(t);if(!s)return Status::stale;
+        if(s->phase!=rejected)return Status::invalid;
+        assert(s->payload);out.emplace(std::move(*s->payload));s->payload.reset();s->phase=settled;return Status::ok;}
+    Status dispose(Ticket t){
+        std::optional<Payload> local;
+        {std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+         if(s->phase!=rejected)return Status::invalid;
+         s->phase=destroying;assert(s->payload);local.emplace(std::move(*s->payload));s->payload.reset();}
+        local.reset(); // Actual destructor outside the lock; phase still destroying.
+        {std::lock_guard l(mu);auto s=lookup(t);assert(s&&s->phase==destroying);s->phase=settled;}
+        return Status::ok;
+    }
+    Status retire(Ticket t){std::lock_guard l(mu);auto s=lookup(t);if(!s)return Status::stale;
+        if(s->phase!=settled||s->active)return Status::busy;
+        assert(!s->payload);s->phase=vacant;s->issued=0;return Status::ok;}
+};
+Ticket prepare(Channel& c,Audit& a,unsigned slot,unsigned id){Payload p(a,id);auto [s,t]=c.prepare(slot,p);assert(s==Status::ok&&!p.audit);return t;}
+void complete(Audit& a,unsigned n){for(unsigned id=1;id<=n;id++){assert(a.born[id]==1&&a.dead[id]==1&&a.moved[id]>0);}}
+void deterministic(){
+    {Audit a;Channel c;auto x=prepare(c,a,0,1),y=prepare(c,a,1,2);
+     for(auto t:{x,y}){assert(c.reg(t)==Status::ok);assert(c.begin(t,0)==Status::ok);}
+     assert(c.begin(x,1)==Status::ok);assert(c.finish(x,0)==Status::ok);assert(c.retire(x)==Status::busy);
+     assert(c.finish(x,1)==Status::stale);assert(c.retire(x)==Status::ok);
+     auto z=prepare(c,a,0,3);assert(c.reg(z)==Status::ok);assert(c.begin(z,0)==Status::ok);
+     assert(c.finish(x,0)==Status::stale);assert(c.finish(y,0)==Status::ok);assert(c.finish(z,0)==Status::full);
+     assert(c.begin(z,0)==Status::invalid);assert(c.retire(y)==Status::ok);assert(a.dead[1]==0&&a.dead[2]==0&&a.dead[3]==0);
+     std::optional<Payload> out;assert(c.read(out)==Status::some&&out->id==1);out.reset();
+     assert(c.begin(z,1)==Status::ok);assert(c.finish(z,1)==Status::ok);assert(c.retire(z)==Status::ok);
+     c.close();assert(c.read(out)==Status::some&&out->id==2);out.reset();assert(c.read(out)==Status::some&&out->id==3);out.reset();assert(c.read(out)==Status::eof);complete(a,3);}
+    {Audit a;Channel c;auto t=prepare(c,a,0,1);assert(c.reg(t)==Status::ok);assert(c.begin(t,0)==Status::ok);
+     assert(c.cancel(t)==Status::ok);a.pause_id=1;std::thread destroy([&]{assert(c.dispose(t)==Status::ok);});
+     while(!a.entered)std::this_thread::yield();
+     assert(c.retire(t)==Status::busy);std::optional<Payload> out;assert(c.recover(t,out)==Status::invalid&&!out);
+     assert(c.dispose(t)==Status::invalid);assert(c.finish(t,0)==Status::stale);assert(c.retire(t)==Status::busy);
+     Payload other(a,2);auto blocked=c.prepare(0,other);assert(blocked.first==Status::busy&&other.audit);assert(a.dead[1]==0);
+     a.resume=true;destroy.join();assert(a.dead[1]==1);assert(c.retire(t)==Status::ok);
+     auto [s,u]=c.prepare(0,other);assert(s==Status::ok&&!other.audit);assert(c.reg(u)==Status::ok);assert(c.cancel(u)==Status::ok);
+     assert(c.recover(u,out)==Status::ok&&out->id==2);assert(c.retire(u)==Status::ok);assert(a.dead[2]==0);out.reset();complete(a,2);}
+}
+void races(){
+    for(unsigned i=0;i<200;i++){
+        Audit a;Channel c;auto x=prepare(c,a,0,1),y=prepare(c,a,1,2);
+        for(auto t:{x,y}){assert(c.reg(t)==Status::ok);assert(c.begin(t,0)==Status::ok);}
+        std::atomic<bool> go{false};Status sx=Status::invalid,sy=Status::invalid,ca=Status::invalid;
+        auto wait=[&]{while(!go)std::this_thread::yield();};
+        std::thread one([&]{wait();sx=c.finish(x,0);});std::thread two([&]{wait();sy=c.finish(y,0);});
+        std::thread cancel([&]{wait();ca=c.cancel(x);});std::thread close([&]{wait();c.close();});
+        go=true;one.join();two.join();cancel.join();close.join();
+        if(sx==Status::ok)assert(ca==Status::invalid);else assert(sx==Status::stale);
+        assert(sy==Status::ok||sy==Status::stale);
+        std::optional<Payload> out;
+        unsigned mask=0;
+        for(auto [t,s,id]:{std::tuple{x,sx,1u},std::tuple{y,sy,2u}}){
+            if(s==Status::stale){assert(c.recover(t,out)==Status::ok&&out->id==id);out.reset();}
+            else mask|=1u<<id;
+            assert(c.retire(t)==Status::ok);
+        }
+        while(c.read(out)==Status::some){assert(mask&(1u<<out->id));mask&=~(1u<<out->id);out.reset();}
+        assert(mask==0);assert(c.read(out)==Status::eof);complete(a,2);
+    }
+}
+int main(){deterministic();races();std::puts("OWNED_ESCROW_LIFETIME_PASS deterministic=2 four_thread_trials=200 HOST_ONLY");}
