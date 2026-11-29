@@ -52,6 +52,28 @@ absence of runtime code generation for the admitted profile.
 Source stays within approved repository/runner boundaries. No private source
 mirroring without an authorized destination and repository-policy admission.
 
+## Ordered retirement model (v2)
+
+Run `node formal/callable-ordered-retirement-model.mjs`. Independently
+explores three initialized slots in all registration orders, two shared loans,
+one exclusive loan, one ownership move and the interleavings of invocation,
+suspension, resume, cancellation request and retirement. Assumes reverse
+registration-order cleanup as a proposed profile contract pending language
+specification confirmation. This is an abstract sequential interleaving
+model, not a proof of atomics, memory ordering, thread scheduling, fairness
+or unbounded progress.
+
+Executed in a JavaScript environment before commit: 231 reachable states,
+320 legal and 4300 rejected action attempts, 9/9 single-rule mutations
+detected, 12/12 fixed abstract trace expectations matched. The model treats
+cancellation as a cleanup request, not proof that a running or parked
+continuation has retired. The replay harness is tested only against synthetic
+traces; no compiler emits or consumes these events yet.
+
+Java companion: atto-source.java#2141 adds a non-vacuous Task carrier
+projection test with direct typed controls and bidirectional use of the
+projected type. Actual JUnit and native AOT execution remain pending.
+
 ## Next proof work
 
 Add ordered cleanup traces, distinct immutable/exclusive loans, nested captures,
