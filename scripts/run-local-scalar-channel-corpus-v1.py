@@ -43,9 +43,11 @@ def main():
     raw = args.corpus.read_bytes()
     require(git_blob(raw) == args.corpus_blob, "corpus blob mismatch")
     corpus = json.loads(raw, object_pairs_hook=unique_object)
-    require(corpus["schema"] == "atto.local-scalar-channel-aot.v1", "schema mismatch")
+    schema_counts = {"atto.local-scalar-channel-aot.v1": 20,
+                     "atto.local-scalar-channel-nominal-match.v1": 37}
+    require(corpus["schema"] in schema_counts, "schema mismatch")
     cases = corpus["cases"]
-    require(len(cases) == 20, "unexpected corpus size")
+    require(len(cases) == schema_counts[corpus["schema"]], "unexpected corpus size")
     ids = set()
     for case in cases:
         name = case["id"]
@@ -107,7 +109,7 @@ def main():
                                       "driver": driver, "optimization": opt,
                                       "exit": observed.returncode, "stdout": observed.stdout.decode(),
                                       "stderr": observed.stderr.decode()}, sort_keys=True), flush=True)
-    require(count == (40 if args.direct_ir else 80), "incomplete execution matrix")
+    require(count == len(cases) * len(drivers) * 2, "incomplete execution matrix")
     marker = "LOCAL_SCALAR_DIRECT_IR_CORPUS_PASS" if args.direct_ir else "LOCAL_SCALAR_SHARED_CORPUS_PASS"
     print(f"{marker} cases={len(cases)} executions={count} blob={args.corpus_blob}")
 
