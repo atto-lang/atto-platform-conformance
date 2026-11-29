@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "status": "TARGET_NOT_EXECUTED",
+  "note": "Illustrative source fragments use a typed compatible endpoint and contextual fixtures; not standalone compilable programs. Conditional cases require both positive and negative witnesses. Abstract model separate from actual guest execution.",
+  "targets": [
+    "java-jvm",
+    "java-native-image",
+    "llvm-native",
+    "net-nativeaot",
+    "forge",
+    "rs",
+    "wasm",
+    "js",
+    "cranelift",
+    "atto",
+    "hdl",
+    "realtime"
+  ],
+  "cases": [
+    {
+      "id": "S01",
+      "source_or_scenario": "const string x = \"foo\"; x >> ch; use(x);",
+      "expected": "accept",
+      "obligation": "static immutable storage; no source consumption",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S02",
+      "source_or_scenario": "ch << x; use(x);",
+      "expected": "accept",
+      "obligation": "same checked send IR as S01",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S03",
+      "source_or_scenario": "x >> ch;",
+      "expected": "reject",
+      "obligation": "unique non-Copy mutable payload without explicit action",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S04",
+      "source_or_scenario": "take! x >> ch; use(x);",
+      "expected": "reject",
+      "obligation": "use after move",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S05",
+      "source_or_scenario": "ch << take! x;",
+      "expected": "accept",
+      "obligation": "unique transfer, no conflicting loan",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S06",
+      "source_or_scenario": "borrow! x >> ch;",
+      "expected": "reject",
+      "obligation": "ordinary channel cannot retain scoped loan",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S07",
+      "source_or_scenario": "ch << borrow! mut x;",
+      "expected": "reject",
+      "obligation": "ordinary channel cannot retain mutable loan",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S08",
+      "source_or_scenario": "take! x >> ch;",
+      "expected": "reject",
+      "obligation": "active conflicting loan",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S09",
+      "source_or_scenario": "val s = share! x; s >> ch; s >> other;",
+      "expected": "accept",
+      "obligation": "frozen shared handle retained twice",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S10",
+      "source_or_scenario": "val s = share! x; mutate(x);",
+      "expected": "reject",
+      "obligation": "old writable authority invalidated",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S11",
+      "source_or_scenario": "copy! x >> ch;",
+      "expected": "conditional",
+      "obligation": "independent outer slots, safe retained immutable identities",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S12",
+      "source_or_scenario": "copy!! x >> ch;",
+      "expected": "conditional",
+      "obligation": "deep copy with budget, topology and payload proof",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S13",
+      "source_or_scenario": "try writech ch, take! x",
+      "expected": "accept",
+      "obligation": "Full/Closed return original identity; old place stays moved",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S14",
+      "source_or_scenario": "cancel before admission",
+      "expected": "runtime",
+      "obligation": "no publish; recover owned payload or lifecycle dispose exactly once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S15",
+      "source_or_scenario": "commit before cancel",
+      "expected": "runtime",
+      "obligation": "no rollback, double delivery or disposal",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S16",
+      "source_or_scenario": "losing select send arm with take! x",
+      "expected": "runtime",
+      "obligation": "reservation released; no move committed",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S17",
+      "source_or_scenario": "stale completion after actor restart",
+      "expected": "runtime",
+      "obligation": "no publication or stale local write",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S18",
+      "source_or_scenario": "send stack-backed string descriptor",
+      "expected": "conditional",
+      "obligation": "valid lifetime or permitted owned storage required",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S19",
+      "source_or_scenario": "send cross-domain shared handle",
+      "expected": "conditional",
+      "obligation": "independent domain proof required",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S20",
+      "source_or_scenario": "integer shift and nested generic closers",
+      "expected": "accept",
+      "obligation": "no I/O reinterpretation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S21",
+      "source_or_scenario": "side-effecting payload and endpoint operands in both directions",
+      "expected": "runtime",
+      "obligation": "once each in written order",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S22",
+      "source_or_scenario": "read into val string via prefix and binder forms",
+      "expected": "conditional",
+      "obligation": "actual checked result type must match; exact-once init",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S23",
+      "source_or_scenario": "read into runtime const",
+      "expected": "reject",
+      "obligation": "E_CONST_EFFECT under current spec",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S24",
+      "source_or_scenario": "send immediate scalar/static string",
+      "expected": "runtime",
+      "obligation": "no mandatory boxing, Future or guest heap allocation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S25",
+      "source_or_scenario": "pending send and receive with actor frame teardown",
+      "expected": "runtime",
+      "obligation": "logical owner storage reclaimed; no physical carrier pointers",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S26",
+      "source_or_scenario": "ordinary send of forbidden capability",
+      "expected": "reject",
+      "obligation": "copy/share/take do not launder endpoint payload restrictions",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
