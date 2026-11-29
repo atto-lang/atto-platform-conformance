@@ -5,6 +5,7 @@ on:
       - 'contracts/actor-response-fence-v1.json'
       - 'bin/actor-response-fence-v1.mjs'
       - 'bin/actor-transport-lookup-v1.mjs'
+      - 'bin/actor-physical-retirement-v1.mjs'
       - 'bin/actor-delivery-gate-v1.mjs'
       - 'bin/actor-delivery-phase-v1.mjs'
       - '.github/workflows/actor-response-fence-v1.yml'
@@ -34,3 +35,4 @@ jobs:
           node bin/actor-delivery-gate-v1.mjs
           node bin/actor-delivery-phase-v1.mjs
           node bin/actor-transport-lookup-v1.mjs
+          node bin/actor-physical-retirement-v1.mjs

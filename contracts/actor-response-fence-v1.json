@@ -63,7 +63,12 @@
     "reservation_count",
     "transport_handoff_count",
     "result_publication_attempt_count",
-    "physical_quiescence_status"
+    "physical_quiescence_status",
+    "running_quantum_count",
+    "retained_lease_count",
+    "physical_owner_count",
+    "retirement_ready",
+    "arena_release_count"
   ],
   "notes": [
     "Host-side adapter checks cannot certify native or compiled Atto guest behavior.",
@@ -173,6 +178,47 @@
     "js_candidate": {
       "pr": 359,
       "head": "1a5446d36ff88945686319265d2cbbbd8a8538d3",
+      "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
+    },
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "physical_retirement_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "scope": "Retain physical owner identities through logical scheduler fault/closure until all active quanta and explicit continuation leases release. Reclamation requires separate backend-specific physical memory evidence.",
+    "required_scenarios": [
+      {
+        "id": "fault_while_multiple_owners_retained",
+        "expect": "No pinned owner identity removed; independent final lease release removes only its owner."
+      },
+      {
+        "id": "fault_during_quantum",
+        "expect": "Running owner remains present through error observation and unwind."
+      },
+      {
+        "id": "last_pin_release",
+        "expect": "Retirement-ready only after terminal closure and zero running quanta, owners and leases."
+      },
+      {
+        "id": "no_reactivation_after_fault",
+        "expect": "No new generation, dispatch or retained lease after closure."
+      },
+      {
+        "id": "ordinary_close_with_live_lease",
+        "expect": "Close cannot claim readiness with live lease."
+      }
+    ],
+    "reference": {
+      "subject": "reference_model",
+      "states": 54,
+      "transitions": 486,
+      "trace_controls": 5,
+      "mutation_controls": 3,
+      "backend_execution": "NOT_EXECUTED",
+      "execution": "ADAPTED_V8_REFERENCE_MODEL_ONLY"
+    },
+    "js_candidate": {
+      "pr": 359,
+      "head": "dde6ccda50eff3a39fd61bae527df4025746ec56",
       "evidence": "ADAPTED_HOST_COMPONENT_ONLY"
     },
     "backend_refinement": "NOT_PROVEN"
