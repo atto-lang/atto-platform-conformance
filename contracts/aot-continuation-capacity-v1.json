@@ -40,5 +40,35 @@
     "Cleanup and resource accounting; no physical arena release before all external obligations clear"
   ],
   "full_aot": "NOT_VERIFIED",
-  "zero_gc": "NOT_VERIFIED"
+  "zero_gc": "NOT_VERIFIED",
+  "frame_layout_extension": {
+    "status": "REFERENCE_ARITHMETIC_ONLY",
+    "source": "bin/aot-frame-layout-v1.c",
+    "git_blob": "6df593b05d4595a8f49cc55c96f549badb6ac29a",
+    "domain": "Unsigned 32-bit byte offsets; exclusive limit <= UINT32_MAX; positive header and slot count; power-of-two alignment and aligned base. Zero payload allowed. Does not establish absolute pointer alignment or 4GiB exclusive limit.",
+    "obligations": [
+      "Reject malformed or over-capacity inputs without changing output",
+      "Stride is positive and aligned",
+      "All accepted slots fit in the declared region without arithmetic overflow",
+      "No overlap between distinct slots in the same region"
+    ],
+    "arithmetic_argument": [
+      "With A=limit-base, check header<=A and payload<=A-header before summing raw.",
+      "For power-of-two alignment, pad=(-raw) mod alignment; check pad<=A-raw before summing stride.",
+      "Check count<=floor(A/stride) before multiplication; count*stride<=A, so base+count*stride<=limit.",
+      "For consecutive slot indices, half-open intervals [base+i*stride,base+(i+1)*stride) are disjoint by positive stride."
+    ],
+    "evidence": {
+      "execution": "LOCAL_NATIVE_C_REFERENCE_ONLY",
+      "cases_per_run": 14399705,
+      "accepted_per_run": 253958,
+      "rejected_per_run": 14145747,
+      "runs": [
+        "GCC C11 optimized strict warnings",
+        "Clang C11 ASan+UBSan strict warnings"
+      ],
+      "backend_refinement": "NOT_PROVEN",
+      "allocation_measurement": "NOT_EXECUTED"
+    }
+  }
 }
