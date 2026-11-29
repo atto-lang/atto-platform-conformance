@@ -25,4 +25,5 @@ jobs:
           test "$(git write-tree)" = "$(git rev-parse 'HEAD^{tree}')"
           echo "HEAD=$EXPECTED_HEAD TREE=$(git rev-parse 'HEAD^{tree}')"
           node tests/contextual-cil-slot-budget-model-v1.mjs
+          node tests/contextual-java-slot-budget-model-v1.mjs
           echo 'HOST_REFERENCE_ONLY; COMPILER_GUEST=NOT_EXECUTED'
