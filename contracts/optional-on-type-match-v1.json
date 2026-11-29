@@ -282,6 +282,36 @@
       "id": "pattern-category-single-as-array",
       "source": "const Pattern p = on 1; pub fnc main(): int { return match 1 over in p -> 42, on _ -> 0 end; }",
       "reject": "type"
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-int",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return match 7 over in ps -> 42 end; }",
+      "exit_or_return": 42
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-literal",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return match 5 over in ps -> 42 end; }",
+      "exit_or_return": 42
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-guard",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return match 5 over in ps when false -> 0, on _ -> 42 end; }",
+      "exit_or_return": 42
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-type-only",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return match 5 over is in ps -> 42 end; }",
+      "reject": "type"
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-escape",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return ps; }",
+      "reject": "compile-time"
+    },
+    {
+      "id": "pattern-owner-exact-mixed-array-impossible",
+      "source": "const Pattern[] ps = [on 5, is int]; pub fnc main(): int { return match true over in ps -> 42, on _ -> 0 end; }",
+      "reject": "unreachable"
     }
   ],
   "backend_status": {

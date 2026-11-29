@@ -3,10 +3,12 @@ on:
   pull_request:
     paths:
       - 'tests/contextual-allocator-*-model-v1.mjs'
+      - 'tests/contextual-capture-order-model-v1.mjs'
       - '.github/workflows/contextual-allocator-model-v1.yml'
   push:
     paths:
       - 'tests/contextual-allocator-*-model-v1.mjs'
+      - 'tests/contextual-capture-order-model-v1.mjs'
       - '.github/workflows/contextual-allocator-model-v1.yml'
   workflow_dispatch:
 permissions:
@@ -31,4 +33,5 @@ jobs:
           node --version
           node tests/contextual-allocator-lifecycle-model-v1.mjs
           node tests/contextual-allocator-interleaving-model-v1.mjs
+          node tests/contextual-capture-order-model-v1.mjs
           echo 'HOST_REFERENCE_ONLY; COMPILER_GUEST=NOT_EXECUTED'
