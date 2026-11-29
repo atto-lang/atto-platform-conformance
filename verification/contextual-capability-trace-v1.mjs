@@ -3,6 +3,7 @@ export function verifyTrace(trace, contract) {
   // One actor-local allocator, fixed typed layout, one generation. No implicit
   // authority acquisition. A receipt is valid only for the recorded events;
   // trace provenance and instrumentation completeness are separate obligations.
+  if(!contract||typeof contract!=="object")return {ok:false,index:-1,reason:"contract"};
   const {owner,arena,generation,region,quota,size,alignment,fields}=contract;
   const integer=x=>Number.isSafeInteger(x)&&x>=0;
   const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
@@ -20,7 +21,7 @@ export function verifyTrace(trace, contract) {
   let charged=0,reserved=0,released=0,published=0,mode="open";
   for(let i=0;i<trace.length;i++){
     const e=trace[i];
-    if(!e||typeof e!=="object"||!Object.hasOwn(shape,e.op)||
+    if(!e||typeof e!=="object"||typeof e.op!=="string"||!Object.hasOwn(shape,e.op)||
        Object.keys(e).sort().join(",")!==["op",...shape[e.op]].sort().join(","))return deny(i,"event shape");
     const s=storage.get(e.storage);
     switch(e.op){
@@ -67,7 +68,7 @@ export function verifyTrace(trace, contract) {
   if(mode!=="closed"||factories.size||charged||reserved!==released)return deny(trace.length,"incomplete trace");
   return {ok:true,reserved,released,published};
 }
-function selfTest(){
+export function selfTest(){
  const contract={owner:"actorA",arena:"heapA",generation:7,region:"r0",quota:32,size:16,alignment:8,fields:3};
  const bind=factory=>({op:"bind",factory,owner:contract.owner,arena:contract.arena,generation:contract.generation,region:contract.region});
  const reserve=(factory,storage)=>({op:"reserve",factory,storage,arena:contract.arena,size:16,alignment:8});
@@ -105,4 +106,3 @@ function selfTest(){
  if(outcomes.some(x=>x.ok))throw Error(JSON.stringify(outcomes));
  return {accepted:valid.length,rejected:bad.length,outcomes};
 }
-console.log(JSON.stringify(selfTest(),null,2));
