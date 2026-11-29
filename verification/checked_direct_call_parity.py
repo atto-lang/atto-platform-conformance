@@ -90,6 +90,32 @@ def net(doc, source, unit):
     return canonical(list(names.values()), [list(e) for e in sorted(edges)])
 
 
+def bundle(doc, source, unit, producer):
+    need(doc["schema"] == "atto-index-dependency-evidence-v1" and
+         doc["unit"] == unit and doc["source_sha256"] == hashlib.sha256(source).hexdigest() and
+         doc["dependency_complete"] is False, "bundle identity")
+    raw = doc["facts_jsonl"].encode("utf-8", errors="strict")
+    need(len(raw) <= 16 * 1024 * 1024 and hashlib.sha256(raw).hexdigest() == doc["facts_sha256"], "embedded fact digest")
+    rows = [decode(line) for line in raw.splitlines()]
+    need(bool(rows), "empty fact stream")
+    h = rows[0]
+    need(h["kind"] == "unit" and h["schema"] == "atto-index-facts-v1" and
+         h["compiler"] == producer and h["unit"] == unit and
+         h["source_sha256"] == hashlib.sha256(source).hexdigest() and
+         h["outcome"] == "accepted" and h.get("diagnostic") is None, "fact identity")
+    need(all(r["kind"] != "unit" for r in rows[1:]), "duplicate unit")
+    funcs = [r for r in rows[1:] if r["kind"] == "function"]
+    need(all(r["owner"] == "top" and r["coverage"] == "full" and not r["gaps"] and
+             r.get("rejected") is None and key(r["qname"], r["arity"]) == r["id"] for r in funcs), "non-full function profile")
+    nodes = [r["id"] for r in funcs]
+    calls = [r for r in rows[1:] if r["kind"] == "call"]
+    need(all(r["certainty"] == "EXACT" and r["call_kind"] == "call" and
+             r["fn"] in nodes and r["callee"] in nodes for r in calls), "unresolved fact call")
+    graph = canonical(nodes, [list(e) for e in sorted(set((r["fn"], r["callee"]) for r in calls))])
+    need(canonical(doc["declarations"], doc["direct_calls"]) == graph, "bundle disagrees with facts")
+    return graph
+
+
 def model():
     nodes = ["main/0", "a/1", "b/1"]
     pairs = list(itertools.product(nodes, repeat=2))
@@ -119,7 +145,7 @@ def run(argv):
     return p.stdout
 
 
-def actual(net_dll, cranelift_exe):
+def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
     fixtures = [
         ("chain", "fnc increment(int x): int { return x + 1; } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(increment(10)); }",
          ["increment/1", "twice/1", "main/0"], [["main/0", "increment/1"], ["main/0", "twice/1"]]),
@@ -129,6 +155,9 @@ def actual(net_dll, cranelift_exe):
          ["dormant/1", "twice/1", "main/0"], [["dormant/1", "twice/1"], ["main/0", "twice/1"]]),
         ("isolated", "fnc main(): int { return 42; }", ["main/0"], []),
     ]
+    four = rust_exe is not None
+    projections = 0
+    pair_count = 0
     with tempfile.TemporaryDirectory() as tmp:
         for name, source, declarations, edges in fixtures:
             data = source.encode("utf-8")
@@ -140,8 +169,23 @@ def actual(net_dll, cranelift_exe):
             expected = canonical(declarations, edges)
             need(net(decode(a), data, unit) == expected, "NET mismatch " + name)
             need(cranelift(decode(b), data, unit) == expected, "Cranelift mismatch " + name)
+            graphs = {"net": net(decode(a), data, unit), "cranelift": cranelift(decode(b), data, unit)}
+            receipts = {"net": hashlib.sha256(a).hexdigest(), "cranelift": hashlib.sha256(b).hexdigest()}
+            if four:
+                out = pathlib.Path(tmp) / (name + ".json")
+                run([rust_exe, "--check", str(path), "--index", str(out), "--index-unit", unit, "--index-dependency-evidence"])
+                c = out.read_bytes()
+                d = run([java_exe, "-cp", java_cp, "dev.oreslang.launcher.OresMain", "--index-dependency-evidence-v1", str(path), unit])
+                graphs["rs"] = bundle(decode(c), data, unit, "atto-source.rs")
+                graphs["java"] = bundle(decode(d), data, unit, "atto-source.java")
+                receipts.update(rs=hashlib.sha256(c).hexdigest(), java=hashlib.sha256(d).hexdigest())
+            need(all(g == expected for g in graphs.values()), "independent expected graph mismatch " + name)
+            for left, right in itertools.combinations(graphs, 2):
+                need(graphs[left] == graphs[right], "pair mismatch " + name)
+                pair_count += 1
+            projections += len(graphs)
             need(path.read_bytes() == data, "source changed")
-            print("CALL_GRAPH_PASS", name, hashlib.sha256(a).hexdigest(), hashlib.sha256(b).hexdigest(), flush=True)
+            print("CALL_GRAPH_PASS", name, json.dumps(receipts, sort_keys=True), flush=True)
         # Explicitly observe the non-common forward-reference profile. It is
         # not part of the positive parity inventory or a normative rejection rule.
         forward = "fnc dormant(int x): int { return twice(x); } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(3) + twice(4); }"
@@ -160,15 +204,22 @@ def actual(net_dll, cranelift_exe):
         else:
             need(not a.stdout and b"forward typed helper call" in a.stderr, "unexpected NET failure")
             print("FORWARD_REFERENCE_PROFILE net=unsupported cranelift=accepted", flush=True)
-    print(f"CALL_GRAPH_LEDGER fixtures={len(fixtures)} producer_projections={2*len(fixtures)} pairs={len(fixtures)} dependency_complete=false", flush=True)
+    count = 4 if four else 2
+    need(projections == len(fixtures) * count and pair_count == len(fixtures) * count * (count - 1) // 2, "incomplete parity")
+    print(f"CALL_GRAPH_LEDGER fixtures={len(fixtures)} producer_projections={projections} pairs={pair_count} dependency_complete=false", flush=True)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--net")
     p.add_argument("--cranelift")
+    p.add_argument("--rust")
+    p.add_argument("--java-cp")
+    p.add_argument("--java-exe", default="java")
     args = p.parse_args()
     model()
-    if args.net or args.cranelift:
-        need(args.net and args.cranelift, "both compilers required")
-        actual(str(pathlib.Path(args.net).resolve()), str(pathlib.Path(args.cranelift).resolve()))
+    if args.net or args.cranelift or args.rust or args.java_cp:
+        need(args.net and args.cranelift, "NET and Cranelift required")
+        need(bool(args.rust) == bool(args.java_cp), "Rust and Java must be supplied together")
+        actual(str(pathlib.Path(args.net).resolve()), str(pathlib.Path(args.cranelift).resolve()),
+               str(pathlib.Path(args.rust).resolve()) if args.rust else None, args.java_cp, args.java_exe)
