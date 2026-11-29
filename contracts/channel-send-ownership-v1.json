@@ -310,6 +310,48 @@
       "expected": "conditional",
       "obligation": "parser/formatter retains existing grammar and does not reclassify operators by token text alone",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S43",
+      "source_or_scenario": "two compatible channels retain one frozen region; original sender drops ordinary shared handle",
+      "expected": "runtime",
+      "obligation": "both admitted handles remain usable; no payload cloning; lifetime follows strong ownership rather than sender variable",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S44",
+      "source_or_scenario": "shared send rejected or cancelled before admission",
+      "expected": "runtime",
+      "obligation": "release exactly the pending strong retain; source and other admitted handles stay valid",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S45",
+      "source_or_scenario": "shared send admission followed by receiver transfer and release",
+      "expected": "runtime",
+      "obligation": "queue-to-receiver handoff transfers existing retain without extra retain or premature release",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S46",
+      "source_or_scenario": "last strong owner releases shared payload",
+      "expected": "runtime",
+      "obligation": "payload storage reclaimed once; weak handles cannot keep payload alive or revive it",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S47",
+      "source_or_scenario": "explicit revocable-region retirement while queued or retained",
+      "expected": "conditional",
+      "obligation": "logical admission/read revoked; retained storage remains live until all strong handles and active read leases retire; distinguish independent share from revocable profile",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S48",
+      "source_or_scenario": "static immutable string and shared handle optimized native send",
+      "expected": "runtime",
+      "obligation": "prove no graph copy and no mandatory managed heap or tracing collection; contextual allocation and deterministic release independently instrumented",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
