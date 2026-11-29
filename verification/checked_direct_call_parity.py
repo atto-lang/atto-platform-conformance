@@ -9,6 +9,7 @@ import json
 import pathlib
 import subprocess
 import tempfile
+from checked_pair_inventory import qualify_inventory
 
 
 def need(ok, message):
@@ -240,10 +241,9 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None, l
                 graphs["llvm"] = net(decode(e), data, unit, "atto-source.llvm")
                 graphs["js"] = cranelift(decode(j), data, unit, "atto-source.js")
                 receipts.update(llvm=hashlib.sha256(e).hexdigest(), js=hashlib.sha256(j).hexdigest())
-            need(all(g == expected for g in graphs.values()), "independent expected graph mismatch " + name)
-            for left, right in itertools.combinations(graphs, 2):
-                need(graphs[left] == graphs[right], "pair mismatch " + name)
-                pair_count += 1
+            profile = 6 if six else 4 if four else 2
+            pairs = qualify_inventory(profile, expected, graphs, receipts)
+            pair_count += len(pairs)
             projections += len(graphs)
             need(path.read_bytes() == data, "source changed")
             print("CALL_GRAPH_PASS", name, json.dumps(receipts, sort_keys=True), flush=True)
