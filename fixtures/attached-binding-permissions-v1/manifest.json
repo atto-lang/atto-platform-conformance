@@ -3,7 +3,7 @@
   "scope": "ordinary closed attached value structs; no reference ownership, native AOT or general class parity",
   "js_execution": "Exact retrieved compiler sources in V8 with module syntax adapted and UTF-8 length shim; not native Node ESM or full CI",
   "js_head": "6ab99d364767168b2817dee760b9a25f3d6e2063",
-  "rust_candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+  "rust_candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
   "cases": [
     {
       "id": "fixed-read",
@@ -19,7 +19,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": 42
         },
         "java": {
@@ -56,7 +56,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": 42
         },
         "java": {
@@ -93,7 +93,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": "E_BORROW_MUT_REQUIRED"
         },
         "java": {
@@ -130,7 +130,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": "E_BORROW_MUT_REQUIRED"
         },
         "java": {
@@ -167,7 +167,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": 42
         },
         "java": {
@@ -204,7 +204,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": 4241
         },
         "java": {
@@ -241,7 +241,7 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
           "expected": "E_BORROW_MUT_REQUIRED"
         },
         "java": {
@@ -278,8 +278,8 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
-          "expected": "REJECT_NOT_DIAGNOSTIC_CERTIFIED"
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
+          "expected": "E_IMMUTABLE"
         },
         "java": {
           "status": "NOT_VERIFIED"
@@ -315,8 +315,8 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
-          "expected": "UNSUPPORTED_GAP"
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
+          "expected": 42
         },
         "java": {
           "status": "NOT_VERIFIED"
@@ -352,8 +352,8 @@
         },
         "rs": {
           "status": "AUTHORED_NOT_EXECUTED",
-          "candidate_head": "c3e9746d12efcb88a429fe68389f43474f866486",
-          "expected": "UNSUPPORTED_GAP"
+          "candidate_head": "4c7b3cb4ea04b70383f5269970726144de9cf26d",
+          "expected": 42
         },
         "java": {
           "status": "NOT_VERIFIED"
