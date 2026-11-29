@@ -415,6 +415,13 @@
       "expected": "conditional",
       "obligation": "selected-only proof or fail-closed diagnostic; branch restoration does not undo runtime ownership effects",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S58",
+      "source_or_scenario": "compiler send inventory and ordered action records: missing, duplicated, out-of-range, null payload, ambiguous offsets",
+      "expected": "reject",
+      "obligation": "checker and emitter agree on complete lexical action inventory; malformed records fail before native emission; source correspondence and guest execution independently verified",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
