@@ -95,3 +95,24 @@ callables while const and explicitly typed closed callables remain capture-free.
 Independent provenance model: 69888 comparisons, 1272 admitted, 68616 denied,
 four mutation controls and two resource checks. Actual Rust build and guest
 execution remain unobserved. No private source export authorization granted.
+
+## Rust definition-time snapshot and computed argument slice
+
+`node formal/scalar-capture-snapshot-refinement.mjs`: 411771 bounded traces
+through nested name shadowing, scope exit and repeated calls, 117900 invalid
+scope traces, 293871 valid traces with 746451 modeled invocation results.
+Three mutation controls detected (call-time lookup, shadow-driven snapshot
+change, consumption on first call). This is a model of immutable scalar
+snapshots only; no production borrow or runtime closure proof.
+
+Rust #902 restores/extends the existing inferred val direct-call capture
+profile, including initialized const source values and checked computed
+integer expressions. Const callable declarations and explicitly typed closed
+callables retain their existing no-capture gate. The candidate additionally
+infers capturing-val argument types from bounded closed arithmetic without
+evaluation, and adds four actual compiler guest targets. The guest gate
+rejects all memory/table sections, including unexported ones. A local Node
+reference test accepted a handwritten memoryless module returning 42n and
+rejected valid modules with unexported memory or table. This verifies the
+section restriction only, not the actual compiler artifacts. Rust build and
+actual guest execution are still NOT_EXECUTED. No private export authorized.
