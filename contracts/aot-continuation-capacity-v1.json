@@ -287,5 +287,46 @@
     },
     "limitations": "Bitvector admission plus integer interval lemmas; not a machine-code refinement, allocator or scheduler proof. Other backends must separately establish their layout constants and refinement.",
     "backend_refinement": "NOT_PROVEN"
+  },
+  "external_credit_retirement_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-external-credit-retirement-v1.mjs",
+    "git_blob": "5bbccadcac8b12ed38cdc665e566f9ec30a73045",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 79,
+    "transitions": 632,
+    "conditional_progress_checks": 27,
+    "trace_controls": 5,
+    "mutation_controls": 4,
+    "assumptions": [
+      "atomic transitions",
+      "two continuation credits",
+      "two external credits",
+      "at most three successful admissions",
+      "explicit external release and execution finish"
+    ],
+    "scope": "Aggregate reference accounting, not per-lease identity, physical memory, scheduling fairness, or native refinement.",
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "aligned_allocation_host_evidence": {
+    "subject": "EXACT_SHARED_HOST_COMPONENT_ONLY",
+    "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46319013074",
+    "carrier_tree": "27a229c93c336b443de532e86a9271fb07e9a817",
+    "header_blob": "4b99a5df560f8de8b0439228c84e80415c73ab4b",
+    "test_blob": "405ff6e8e2af6d581d369a91b2f98a2cf8284799",
+    "source_heads": [
+      "1f9d526d07ed3d3ed23b95955ed83294329f62be",
+      "cf91ccd742bcf5697f03f63f03dd434d8ef83c2a"
+    ],
+    "matrix": [
+      "GCC O2",
+      "Clang ASan/UBSan",
+      "GCC TSan"
+    ],
+    "sequential_rounds": 3000000,
+    "concurrent_rounds": 300000,
+    "ordinary_new_calls": 0,
+    "aligned_new_calls": 0,
+    "full_backend": "NOT_EXECUTED"
   }
 }
