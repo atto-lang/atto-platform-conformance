@@ -443,6 +443,13 @@
       "expected": "reject",
       "obligation": "verify owner/ticket association before commit or abort; mismatched settlement cannot alter either owner, pending association or recipient state; no unregistered cleanup ticket",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S62",
+      "source_or_scenario": "backend claims paired send verification while inventory contains legacy direct-send or ticket-only settlement",
+      "expected": "reject",
+      "obligation": "strict checked adapter rejects legacy events throughout bounded typed inventory, not only reached guest paths; independent evidence binds complete event inventory to source, MIR and runtime",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
