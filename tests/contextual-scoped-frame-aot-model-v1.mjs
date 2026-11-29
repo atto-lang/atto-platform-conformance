@@ -2,7 +2,7 @@
 function verify(){
  const faults=["none","bind","arg","body"], mutations=["wrong_slot","alias_rebind","outer_local_read","early_output","skip_unused_capture"];let cases=0,permutations=0;const violations=Object.fromEntries(mutations.map(x=>[x,0]));
  // Canonical slot identities are symbolic values. Test reuse after source changes
- // and two distinct frames, with faults injected at each transaction phase.
+ // and an isolated callee frame, with faults injected at each transaction phase.
  function visit(order,n){
   if(order.length<n){for(let i=0;i<n;i++)if(!order.includes(i))visit([...order,i],n);return;}
   permutations++;
