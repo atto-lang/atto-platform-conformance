@@ -218,5 +218,32 @@
     },
     "scope": "Abstract linear integer accounting only; assumes valid pending/running/free counts. Not a C++ refinement, lifetime, concurrency or allocation proof.",
     "backend_execution": "NOT_VERIFIED"
+  },
+  "admission_contention_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-admission-contention-v1.mjs",
+    "git_blob": "cbd7172bbdfdf795357e7e2e46afa6df2838f601",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 43,
+    "transitions": 258,
+    "trace_controls": 5,
+    "mutation_controls": 4,
+    "assumptions": [
+      "one retained execution",
+      "two single-attempt producers",
+      "atomic transitions",
+      "logical close clears pending tickets but retains execution credit"
+    ],
+    "host_candidate_evidence": {
+      "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46318574076",
+      "subject": "exact shared host component",
+      "source_heads": [
+        "d376525599bb9759b114300c116334ad7040b064",
+        "d17509acb1d9189b4ac1cff4070e771daa0a426b"
+      ],
+      "test_blob": "2d2af9b95eb14238206e6c39de1aadd0d4d19a23"
+    },
+    "backend_refinement": "NOT_PROVEN",
+    "full_guest": "NOT_EXECUTED"
   }
 }
