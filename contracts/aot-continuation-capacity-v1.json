@@ -687,5 +687,49 @@
       }
     ],
     "limitations": "No actual native concurrency, allocation, repeated issuance, guest or scheduler qualification; .NET/Rust/Cranelift need equivalent ownership behavior, not necessarily identical handle representation."
+  },
+  "allocator_lifetime_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/continuation-allocator-lifetime-v1.mjs",
+    "git_blob": "0a6662493c5dd0bc08cc08659d6cb227498d13b6",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 22,
+    "transitions": 198,
+    "denied_storage_release_transitions": 20,
+    "conditional_drain_checks": 6,
+    "trace_controls": 5,
+    "mutation_controls": 4,
+    "assumptions": [
+      "atomic operations",
+      "one owner",
+      "at most one modeled execution",
+      "up to two weak handles",
+      "resource release modeled as explicit event"
+    ],
+    "scope": "Aggregate strong/weak storage-lifetime accounting only, not individual ticket identity, native allocator concurrency or complete C++ refinement.",
+    "backend_refinement": "NOT_PROVEN"
+  },
+  "allocator_storage_host_evidence": {
+    "subject": "EXACT_SHARED_HOST_COMPONENT_ONLY",
+    "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46323661640",
+    "carrier_tree": "ddc2b7e64297f5888512eb8b2a611f4590245620",
+    "header_blob": "bcebf672c7c7c1bdc2a9dff5b96b51179c7f0ec5",
+    "test_blob": "59df062c656bdcaebf04a648772c076c0a06d6e8",
+    "source_heads": [
+      "6268fbed7264396193f9d24e095b8a202d842695",
+      "fd30409b644cab47bdbd749020991cc9aea14b40"
+    ],
+    "matrix": [
+      "GCC O2",
+      "Clang ASan/UBSan",
+      "GCC TSan"
+    ],
+    "construction_retirement_rounds": 3000,
+    "resource_allocations": 3000,
+    "resource_deallocations": 3000,
+    "requested_bytes": 504000,
+    "measured_external_calls": 0,
+    "scope": "Bounded local resource and caller-managed lifetime; resource deallocation notification does not establish physical arena reclamation. Ordinary/aligned C++ and five linker-wrapped C symbols measured, not shared library internals or compatibility/failure exception paths. No production actor integration or complete compiler build.",
+    "full_backend": "NOT_EXECUTED"
   }
 }
