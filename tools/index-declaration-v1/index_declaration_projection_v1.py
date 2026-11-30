@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 MAX_BYTES = 16 * 1024 * 1024
-PRODUCERS = ('rs', 'java', 'llvm', 'js', 'net')
+PRODUCERS = ('rs', 'java', 'llvm', 'js', 'net', 'cranelift', 'forge')
 CASES = {
     'main_literal': ('fnc main(): int { return 42; }\n', [['function','main/0','main',0,'top','int',False]]),
     'main_arithmetic': ('fnc main(): int { return (2 + 3) * 4; }\n', [['function','main/0','main',0,'top','int',False]]),
