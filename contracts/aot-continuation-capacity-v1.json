@@ -831,5 +831,75 @@
       "compiled_guest": "NOT_EXECUTED",
       "scope": "Compiler-generated scalar frame and host orchestration candidate; no source actor heap lowering or I/O qualification."
     }
+  },
+  "control_loop_wait_lifecycle_extension": {
+    "status": "REFERENCE_ONLY",
+    "bounded_model": {
+      "source": "bin/control-loop-wait-lifecycle-v1.mjs",
+      "blob": "578011549225a3051479e4cc61c729c83449a23a",
+      "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+      "states": 32,
+      "transitions": 384,
+      "trace_controls": 6,
+      "scope": "One abstract wait, atomic transitions; no OS poller, native memory-model, per-identity refinement, or fairness proof."
+    },
+    "inductive_model": {
+      "source": "verification/formal/control-loop-credit-v1.smt2",
+      "blob": "408787c6b42a01a1a822b61d0fd271dc926e69ff",
+      "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+      "expected": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat"
+      ],
+      "actual": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat"
+      ],
+      "scope": "Aggregate unbounded mathematical integer accounting, atomic transitions. No machine integer or native scheduler refinement, physical heap leases or fairness proof."
+    },
+    "reviewed_dependencies": [
+      {
+        "repo": "atto-lang/atto-source.llvm",
+        "pr": 1192,
+        "head": "4e2b190ee8790ff71c6918fc90acc16805dbe246",
+        "status": "OPEN_READY_NO_SUBMITTED_REVIEWS",
+        "host_fixture": "tests/native_actor_scheduler_io_test.c",
+        "host_fixture_blob": "229c1dd8f10098a26ae9db824c7658e646b1d651",
+        "contract": "contracts/v1/CONTROL_LOOP_V1.md",
+        "contract_blob": "cc91b7b56dc4c96e765e9616d4cedade08b8e05f",
+        "material_execution": "NOT_ESTABLISHED_IN_THIS_AUDIT"
+      },
+      {
+        "repo": "atto-lang/atto-source.llvm",
+        "pr": 1149,
+        "status": "MERGED_TIMER_PHASE"
+      },
+      {
+        "repo": "atto-lang/atto-source.llvm",
+        "pr": 486,
+        "status": "OPEN_NARROW_SOURCE_READABLE_NOT_QUALIFIED"
+      },
+      {
+        "repo": "atto-lang/atto-source.forge",
+        "pr": 146,
+        "status": "MERGED_HOST_REFERENCE_ONLY"
+      }
+    ],
+    "backend_execution": "NOT_VERIFIED",
+    "qualification_plan": "Reuse existing native I/O PARK and timer host tests before any L1 source actor sleep or socket-read guest; then verify actual resource retirement. Do not treat host references or this proof as compiled guest parity."
   }
 }
