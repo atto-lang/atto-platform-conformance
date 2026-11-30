@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {deriveMemoryLayouts,verifyMemoryIr} from './typed_memory_ir_scalar_product_v1.mjs';
+const defs=[{id:'inner',fields:[{name:'flag',type:'bool'},{name:'value',type:'i64'}]},
+{id:'outer',fields:[{name:'tag',type:'u16'},{name:'payload',type:'inner'},{name:'tail',type:'i32'}]}];
+const paths=[['tag'],['payload','flag'],['payload','value'],['tail']];
+const op=(op,fields={})=>({op,...fields});
+const store=(op)=>({op,store:'s'});
+const field=(op,path)=>({op,store:'s',path});
+const start=[op('alloc',{store:'s',type:'outer'}),store('begin')];
+const init=paths.map(p=>field('init',p));
+const destroy=[store('destroy_begin'),...paths.toReversed().map(p=>field('drop_field',p)),store('destroy_end')];
+const end=[...destroy,store('free')];
+const make=(blocks)=>({version:'atto.memory-ir.scalar-product.v1',actor:'a',types:structuredClone(defs),entry:'entry',blocks});
+const block=(id,ops,next=[])=>({id,ops,next});
+const success=[...start,...init,store('commit'),op('slot',{slot:'p',type:'outer'}),op('bind',{slot:'p',store:'s'}),op('copy_field',{slot:'p',path:['payload','value']}),op('detach',{slot:'p'}),op('end_slot',{slot:'p'}),...end];
+const reject=p=>assert.throws(()=>verifyMemoryIr(p),/E_MEMORY_IR|E_TYPED_POINTER_CFG/);
+test('nested layout derives offsets and tail padding from existing ABI scalar widths',()=>{
+ const l=deriveMemoryLayouts(defs).get('outer');
+ assert.equal(l.size,32n);assert.equal(l.align,8n);
+ assert.deepEqual(l.leaves.map(f=>f.offset),[0n,8n,16n,24n]);
+ const result=verifyMemoryIr(make([block('entry',success)]));
+ assert.equal(result.projections[0].offset,16);assert.equal(result.projections[0].scalar,'i64');
+});
+test('every partially initialized prefix has a reverse rollback and separate success path',()=>{
+ for(let n=0;n<=paths.length;n++){
+   const p=make([block('entry',[...start,...init.slice(0,n)],['success','failure']),
+      block('success',[...init.slice(n),store('commit'),...end]),
+      block('failure',[...paths.slice(0,n).toReversed().map(p=>field('rollback_field',p)),store('abort'),store('free')])]);
+   assert.equal(verifyMemoryIr(p).exits,2);
+   if(n>0){p.blocks[2].ops.shift();reject(p);}
+ }
+});
+test('reject incorrect layout, stale authority, forged projection and missing destruction',()=>{
+ for(const mutate of [
+   p=>p.types[0].fields.push({name:'cycle',type:'outer'}),
+   p=>p.types[0].fields.push({name:'raw',type:'ref32'}),
+   p=>p.types[0].fields.push({name:'flag',type:'i64'}),
+   p=>p.blocks[0].ops[0].size=32,
+   p=>p.blocks[0].ops.find(o=>o.op==='copy_field').path=['payload'],
+   p=>p.blocks[0].ops.find(o=>o.op==='copy_field').offset=16,
+   p=>p.blocks[0].ops.find(o=>o.op==='slot').type='inner',
+   p=>p.blocks[0].ops.splice(p.blocks[0].ops.findIndex(o=>o.op==='detach'),1),
+   p=>p.blocks[0].ops.splice(p.blocks[0].ops.findIndex(o=>o.op==='drop_field'),1),
+   p=>p.blocks[0].ops.find(o=>o.op==='drop_field').path=['tag'],
+   p=>p.blocks[0].ops.find(o=>o.op==='init').path=['tail'],
+   p=>p.blocks[0].ops.find(o=>o.op==='bind').actor='foreign',
+   p=>p.blocks[0].ops.push(store('free')),
+   p=>p.blocks[0].ops.push({op:'escape',slot:'p'}),
+   p=>p.blocks[0].next=['entry'],
+ ]){
+   const p=make([block('entry',structuredClone(success))]);mutate(p);reject(p);
+ }
+});
+test('joins preserve initialized field identities and reject unequal branch state',()=>{
+ const p=make([block('entry',start,['a','b']),block('a',init,['join']),block('b',init,['join']),block('join',[store('commit'),...end])]);
+ assert.equal(verifyMemoryIr(p).blocks,4);
+ p.blocks[2].ops=init.slice(0,3);reject(p);
+});
+test('reconstruction uses same storage and rejects an old bound slot',()=>{
+ const cycle=success.slice(1,-1);
+ const good=make([block('entry',[...success.slice(0,-1),...cycle.filter(o=>o.op!=='slot'&&o.op!=='end_slot'&&o.op!=='bind'&&o.op!=='copy_field'&&o.op!=='detach'),store('free')])]);
+ assert.equal(verifyMemoryIr(good).exits,1);
+ const bad=make([block('entry',structuredClone(success))]);bad.blocks[0].ops.splice(bad.blocks[0].ops.findIndex(o=>o.op==='detach'),2);reject(bad);
+});
