@@ -17,6 +17,7 @@ on:
       - 'verification/formal/frame-layout-domain.smt2'
       - 'verification/formal/continuation-admission-credit.smt2'
       - 'verification/formal/scalar-call-frame-bounds.smt2'
+      - 'verification/formal/split-retirement-inductive.smt2'
       - 'contracts/aot-continuation-capacity-v1.json'
       - '.github/workflows/aot-continuation-capacity-v1.yml'
   workflow_dispatch:
@@ -85,3 +86,7 @@ jobs:
           z3 verification/formal/scalar-call-frame-bounds.smt2 > "$RUNNER_TEMP/scalar-frame-proof.actual"
           printf '%s\n' unsat unsat unsat sat sat unsat unsat > "$RUNNER_TEMP/scalar-frame-proof.expected"
           diff -u "$RUNNER_TEMP/scalar-frame-proof.expected" "$RUNNER_TEMP/scalar-frame-proof.actual"
+          test "$(git hash-object verification/formal/split-retirement-inductive.smt2)" = "aa52ac66c8207c618447de972bb7dc02621fc2f1"
+          z3 verification/formal/split-retirement-inductive.smt2 > "$RUNNER_TEMP/retirement-proof.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/retirement-proof.expected"
+          diff -u "$RUNNER_TEMP/retirement-proof.expected" "$RUNNER_TEMP/retirement-proof.actual"
