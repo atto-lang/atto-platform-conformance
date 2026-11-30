@@ -1,7 +1,7 @@
 // Candidate shared typed memory IR, restricted to inline scalar products.
 // Trusted structured compiler fixtures, not a hostile JSON parser or allocator.
 import {TYPES, alignUp} from '../verification/data-layout-abi-v1.mjs';
-import {verifyTypedPointerCfg} from './typed_pointer_cfg_v1.mjs';
+import {verifyTypedPointerCfgWithWitnesses} from './typed_pointer_cfg_v1.mjs';
 const fail=m=>{throw new Error('E_MEMORY_IR: '+m);};
 const need=(b,m)=>{if(!b)fail(m);};
 const ident=x=>typeof x==='string'&&/^[a-z][a-z0-9_]{0,63}$/.test(x);
@@ -116,7 +116,7 @@ export function verifyMemoryIr(program){
           ops.push({op:o.op,store:o.store,field:leaf(layout,o.path)});break;
         case 'copy_field':{
           const sl=slots.get(o.slot),i=leaf(sl,o.path),l=sl.leaves[i];
-          projected.push(Object.freeze({block:b.id,sourceOperation,loweredOperation:ops.length,type:sl.id,path:l.path,offset:Number(l.offset),scalar:l.type}));
+          projected.push(Object.freeze({block:b.id,sourceOperation,loweredOperation:ops.length,slot:o.slot,type:sl.id,path:l.path,offset:Number(l.offset),scalar:l.type,size:Number(TYPES[l.type].size),align:Number(TYPES[l.type].align)}));
           ops.push({op:'copy_read',slot:o.slot});break;
         }
         default:ops.push({...o});
@@ -127,9 +127,21 @@ export function verifyMemoryIr(program){
   });
   // Existing lifecycle replay independently checks live/empty/retired state,
   // exact CFG joins, generations, initialization/rollback and slot provenance.
-  const summary=verifyTypedPointerCfg({actor:program.actor,entry:program.entry,blocks:lowered,
+  const {blocks:verifiedBlocks,exits,reads}=verifyTypedPointerCfgWithWitnesses({actor:program.actor,entry:program.entry,blocks:lowered,
     types:[...layouts.values()].map(l=>({id:l.id,size:Number(l.size),align:Number(l.align),fields:l.leaves.length,copy:true}))});
-  return {profile:program.version,...summary,layouts:[...layouts.values()].map(l=>({
-    id:l.id,size:Number(l.size),align:Number(l.align),leaves:l.leaves.map(f=>({...f,offset:Number(f.offset)}))
-  })),projections:projected};
+  const bySite=new Map(reads.map(r=>[r.block+':'+r.operation,r]));
+  need(bySite.size===reads.length&&reads.length===projected.length,'projection receipt mismatch');
+  const projections=projected.map(p=>{
+    const site=p.block+':'+p.loweredOperation;
+    const witness=bySite.get(site);
+    need(witness&&witness.slot===p.slot&&witness.type===p.type,'projection authority mismatch');
+    bySite.delete(site);
+    const layout=stores.get(witness.store);
+    need(layout&&layout.id===p.type&&p.offset%p.align===0&&p.size<=Number(layout.size)-p.offset,'projection geometry mismatch');
+    return Object.freeze({...p,store:witness.store,generation:witness.generation});
+  });
+  need(bySite.size===0,'unmatched lifecycle reads');
+  return Object.freeze({profile:program.version,blocks:verifiedBlocks,exits,layouts:Object.freeze([...layouts.values()].map(l=>Object.freeze({
+    id:l.id,size:Number(l.size),align:Number(l.align),leaves:Object.freeze(l.leaves.map(f=>Object.freeze({...f,offset:Number(f.offset)})))
+  }))),projections:Object.freeze(projections)});
 }
