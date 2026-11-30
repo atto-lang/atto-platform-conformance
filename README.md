@@ -26,6 +26,10 @@ The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [s
 
 [Ten candidate `.atto` fixtures](fixtures/markers-brands-v1/manifest.json) pin source blobs for nominal and cross-nominal same-brand admission, wrong-brand and missing-marker negatives, anonymous shapes, `structural`/`~` aliases, integer complement and distinct class instances. [Source integrity tests](tests/markers-brands-v1-source.test.mjs) check paired controls, exact bytes and fail-closed evidence labels; run `node --test tests/markers-brands-v1-source.test.mjs`. The syntax remains provisional under [spec #273](https://github.com/atto-lang/atto-spec/pull/273). A compiler that merely rejects the new syntax has not passed a semantic negative. All eleven profiles remain NOT_EXECUTED; no compiler or guest parity is implied.
 
+## Design-pattern guest candidates v1 (NOT_EXECUTED on new backends)
+
+[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins eight byte-identical public playground pattern inputs that previously executed on the pinned browser compiler in [run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077). The host-only source-integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`. The historical receipt is not a fresh compiler or AOT qualification: all nine backend lanes remain NOT_EXECUTED. Each backend must independently compile these exact blobs with an authenticated compiler tree, execute the resulting guest and compare the return and stdout; retain native AOT and allocation evidence separately. These examples include bounded synchronous models rather than full concurrent or distributed behavior.
+
 ## Purpose
 
 Execute portable language fixtures and record target-specific results.

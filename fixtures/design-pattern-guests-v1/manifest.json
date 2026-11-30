@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "atto-design-pattern-guests-v1",
+  "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
+  "source": {
+    "repository": "atto-lang/atto-lang.github.io",
+    "commit": "abc63b78d8a6e2eb0a6fc35acfd5070ed5433f0a",
+    "workflowRun": 46350788077,
+    "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
+    "scope": "Historical pinned browser guests returned expected values; does not qualify fresh compiler source trees or native AOT."
+  },
+  "backendResults": {
+    "java-graalvm": "NOT_EXECUTED",
+    "rs-native": "NOT_EXECUTED",
+    "rs-wasm": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "net-nativeaot": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED"
+  },
+  "cases": [
+    {
+      "id": "command",
+      "path": "command.atto",
+      "blob": "cb4071c4960de9eed38fce3b3f17c6afdc85ebb1",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "interpreter",
+      "path": "interpreter.atto",
+      "blob": "b1a277cb7b08ec29ec30af7f2f7bf5cbc7795875",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "function-composition",
+      "path": "function-composition.atto",
+      "blob": "0e1a4c10c4335b222a250e8029b8fab59de1a792",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "fold",
+      "path": "fold.atto",
+      "blob": "1216277056cd0e22cefae8df402d5e6b85d584f9",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "data-pipeline",
+      "path": "data-pipeline.atto",
+      "blob": "da2e181f47361685450c3ad9ebe039003b15a786",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "regulator",
+      "path": "regulator.atto",
+      "blob": "4eec0552223525ddc37bdca2f1cf401e11939231",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "event-sourcing",
+      "path": "event-sourcing.atto",
+      "blob": "3e85b4ee04ee899d2baacc6ddcc7004474b6b49a",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "retry",
+      "path": "retry.atto",
+      "blob": "941dad446e824232969bc7048581502b973454ab",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
