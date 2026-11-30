@@ -12,6 +12,7 @@ on:
       - 'bin/continuation-allocator-lifetime-v1.mjs'
       - 'bin/continuation-split-heap-metadata-lifetime-v1.mjs'
       - 'bin/control-loop-wait-lifecycle-v1.mjs'
+      - 'bin/nio-await-handoff-retirement-v1.mjs'
       - 'bin/aot-continuation-resource-drain-v1.mjs'
       - 'bin/aot-frame-layout-v1.c'
       - 'bin/aot-frame-layout-4g-v1.c'
@@ -58,6 +59,8 @@ jobs:
           node bin/continuation-split-heap-metadata-lifetime-v1.mjs
           test "$(git hash-object bin/control-loop-wait-lifecycle-v1.mjs)" = "578011549225a3051479e4cc61c729c83449a23a"
           node bin/control-loop-wait-lifecycle-v1.mjs
+          test "$(git hash-object bin/nio-await-handoff-retirement-v1.mjs)" = "47c786698e35d7d21ff37e842a528a1635c5b08c"
+          node bin/nio-await-handoff-retirement-v1.mjs
           node bin/aot-continuation-resource-drain-v1.mjs
       - name: Native C reference arithmetic only
         run: |
