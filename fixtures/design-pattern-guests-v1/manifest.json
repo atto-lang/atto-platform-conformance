@@ -7,7 +7,8 @@
     "commit": "abc63b78d8a6e2eb0a6fc35acfd5070ed5433f0a",
     "workflowRun": 46350788077,
     "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
-    "scope": "Historical pinned browser guests returned expected values; does not qualify fresh compiler source trees or native AOT."
+    "scope": "Historical pinned browser guests returned expected values; does not qualify fresh compiler source trees or native AOT.",
+    "tree": "d2e72f719bc4fc0916059e41a09ec0153ca7f6a5"
   },
   "backendResults": {
     "java-graalvm": "NOT_EXECUTED",

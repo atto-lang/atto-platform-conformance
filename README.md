@@ -28,7 +28,7 @@ The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [s
 
 ## Design-pattern guest candidates v1 (NOT_EXECUTED on new backends)
 
-[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins eight byte-identical public playground pattern inputs that previously executed on the pinned browser compiler in [run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077). The host-only source-integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`. The historical receipt is not a fresh compiler or AOT qualification: all nine backend lanes remain NOT_EXECUTED. Each backend must independently compile these exact blobs with an authenticated compiler tree, execute the resulting guest and compare the return and stdout; retain native AOT and allocation evidence separately. These examples include bounded synchronous models rather than full concurrent or distributed behavior.
+[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins all 36 byte-identical public playground pattern inputs that previously executed on the pinned browser compiler in [run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077). The host-only source-integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`. The historical receipt is not a fresh compiler or AOT qualification: all nine backend lanes remain NOT_EXECUTED. Each backend must independently compile these exact blobs with an authenticated compiler tree, execute the resulting guest and compare the return and stdout; retain native AOT and allocation evidence separately. These examples include bounded synchronous models rather than full concurrent or distributed behavior.
 
 ## Purpose
 

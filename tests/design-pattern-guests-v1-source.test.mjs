@@ -11,6 +11,7 @@ test('design-pattern inputs pin the exact historically executed browser source b
   assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,36);
   assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
+  assert.equal(manifest.source.tree,'d2e72f719bc4fc0916059e41a09ec0153ca7f6a5');
   assert.match(manifest.source.compilerSha256,/^[0-9a-f]{64}$/);
   for (const c of manifest.cases) {
     assert.match(c.id,/^[a-z0-9-]+$/);
