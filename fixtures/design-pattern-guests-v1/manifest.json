@@ -108,6 +108,160 @@
         "stdout": ""
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "singleton",
+      "path": "singleton.atto",
+      "blob": "05cf3f8d56aa3cb762700f41eb55f0c749459ffd",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "adapter",
+      "path": "adapter.atto",
+      "blob": "d34b86e892675a8fd8039d9acd6d1bbac65f53a1",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "decorator",
+      "path": "decorator.atto",
+      "blob": "d8cb26983238ffc53332c4a28712403629564853",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "facade",
+      "path": "facade.atto",
+      "blob": "f12d9fbd3426a9e5e3a61d81d4e4c340f86a7bb7",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "proxy",
+      "path": "proxy.atto",
+      "blob": "5e9b3a5cd7148f519c366b16ad7b8cdfb85ae7e4",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "chain-of-responsibility",
+      "path": "chain-of-responsibility.atto",
+      "blob": "3713d308faf4acbeb1c8cd010e4861df8534c017",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "mediator",
+      "path": "mediator.atto",
+      "blob": "01f28c6037a1185416a81f2653dd8071d575695b",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "state",
+      "path": "state.atto",
+      "blob": "d45763f7904ace6383f7a7254c416358cd96e63e",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "template-method",
+      "path": "template-method.atto",
+      "blob": "61d624e49ff1c6039f8ce7d997307c273bee34f7",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "unfold",
+      "path": "unfold.atto",
+      "blob": "529c185f6e5453b73c8e1929f528ad3809d995a9",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "memoization",
+      "path": "memoization.atto",
+      "blob": "2dac2dfdab34056173151916f06800606ec17928",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "logging-aspect",
+      "path": "logging-aspect.atto",
+      "blob": "66d5598b6e5edfb13d3fcf061484aa6ca0b1386e",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": "begin\nend\n"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "transaction-aspect",
+      "path": "transaction-aspect.atto",
+      "blob": "c4a64cadb7be8f155ece895b0201afaae5fada41",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "authorization-aspect",
+      "path": "authorization-aspect.atto",
+      "blob": "fd5914569df063166296bb2bc7d588101efa91cf",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
     }
   ]
 }

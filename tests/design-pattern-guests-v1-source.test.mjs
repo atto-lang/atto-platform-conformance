@@ -7,8 +7,8 @@ const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8')
 const blob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 test('design-pattern inputs pin the exact historically executed browser source blobs', () => {
   assert.equal(manifest.schemaVersion,1);
-  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry"]);
-  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,8);
+  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect"]);
+  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,22);
   assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
   assert.match(manifest.source.compilerSha256,/^[0-9a-f]{64}$/);
@@ -16,7 +16,7 @@ test('design-pattern inputs pin the exact historically executed browser source b
     assert.match(c.id,/^[a-z0-9-]+$/);
     assert.equal(c.path,c.id+'.atto');
     assert.equal(blob(readFileSync(new URL(c.path,root))),c.blob,c.id);
-    assert.deepEqual(c.expected,{kind:'value',value:'42',stdout:''});
+    assert.deepEqual(c.expected,{kind:'value',value:'42',stdout:c.id==='logging-aspect'?'begin\nend\n':''});
     assert.equal(c.status,'NOT_EXECUTED');
   }
 });
