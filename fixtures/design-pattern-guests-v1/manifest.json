@@ -262,6 +262,160 @@
         "stdout": ""
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "spectator",
+      "path": "spectator.atto",
+      "blob": "5b1af5ac8f09608905f7bafe68e9e046031e7bc4",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "patch",
+      "path": "patch.atto",
+      "blob": "411f7d849f94c8d541e36655dee1131d71100bb9",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "extension",
+      "path": "extension.atto",
+      "blob": "48c9421f0295d43cd8849970e7e0c2c752f7100b",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "heterarchical-design",
+      "path": "heterarchical-design.atto",
+      "blob": "e6e53bddff740ef0e7d53dbf70df081059240763",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "caching-aspect",
+      "path": "caching-aspect.atto",
+      "blob": "7d4027cc76a502fa3e2405b75bb8dd00707ae52b",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "repository",
+      "path": "repository.atto",
+      "blob": "d19d90b08f5eaa5cfe3e647765c16089b978f4a1",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "unit-of-work",
+      "path": "unit-of-work.atto",
+      "blob": "771532a9e803b3fc61529cc1568f1200f4406a2a",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "cqrs",
+      "path": "cqrs.atto",
+      "blob": "5a4e7abf7e95b450c6bf382ee7aa282c6fb89d57",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "saga",
+      "path": "saga.atto",
+      "blob": "3a259a0227928621364a6da88c943ef91f9f9a1b",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "publish-subscribe",
+      "path": "publish-subscribe.atto",
+      "blob": "82b90f254e1bd62d39de6cb48af2b832151de029",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "producer-consumer",
+      "path": "producer-consumer.atto",
+      "blob": "dead3e5565f7d3aa7a6d3596fd1c73044acd1814",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "supervision",
+      "path": "supervision.atto",
+      "blob": "a086079af7608d7e707cf5f26c8231065fb787db",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "backpressure",
+      "path": "backpressure.atto",
+      "blob": "259fe469df9c935ca61f831df812f847741b6547",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "circuit-breaker",
+      "path": "circuit-breaker.atto",
+      "blob": "05b61e968cf41a6852ac772ea953c32cee17a8e5",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED"
     }
   ]
 }
