@@ -757,5 +757,37 @@
       "run": "https://github.com/drone-mngr/atto-ci/actions/runs/46324463754",
       "reason": "Both attempts reported four failed jobs with no runner steps. No native test results."
     }
+  },
+  "split_retirement_inductive_extension": {
+    "status": "ABSTRACT_INDUCTIVE_SAFETY_ONLY",
+    "source": "verification/formal/split-retirement-inductive.smt2",
+    "git_blob": "aa52ac66c8207c618447de972bb7dc02621fc2f1",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "QF_LIA, arbitrary nonnegative aggregate counts, atomic abstract actions. Inductive base and preservation, denial stuttering, closure seals physical admission, independent storage release, decreasing physical drain rank and existence of a drain choice. No per-handle identity or machine integer refinement, actual scheduling fairness, physical allocator or compiler lowering proof.",
+    "backend_refinement": "NOT_PROVEN"
   }
 }
