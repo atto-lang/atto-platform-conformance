@@ -63,3 +63,10 @@ test('reconstruction uses same storage and rejects an old bound slot',()=>{
  assert.equal(verifyMemoryIr(good).exits,1);
  const bad=make([block('entry',structuredClone(success))]);bad.blocks[0].ops.splice(bad.blocks[0].ops.findIndex(o=>o.op==='detach'),2);reject(bad);
 });
+
+test('cached declarations cannot bypass nested field path limit',()=>{
+ const d=[{id:'t0',fields:[{name:'f',type:'i64'}]}];
+ for(let i=1;i<17;i++)d.push({id:'t'+i,fields:[{name:'f',type:'t'+(i-1)}]});
+ assert.throws(()=>deriveMemoryLayouts(d),/E_MEMORY_IR/);
+ assert.throws(()=>deriveMemoryLayouts(d.toReversed()),/E_MEMORY_IR/);
+});

@@ -36,7 +36,7 @@ export function deriveMemoryLayouts(declarations){
       const child=scalars.has(f.type)?{...TYPES[f.type],leaves:[{path:[],type:f.type,offset:0n}]}:resolve(f.type,depth+1);
       const offset=alignUp(size,child.align);
       for(const l of child.leaves){
-        need(leaves.length<32,'flattened leaf budget');
+        need(leaves.length<32&&l.path.length<16,'flattened leaf or nesting budget');
         leaves.push(Object.freeze({path:Object.freeze([f.name,...l.path]),type:l.type,offset:offset+l.offset}));
       }
       size=offset+child.size;
@@ -94,7 +94,7 @@ export function verifyMemoryIr(program){
   const lowered=program.blocks.map(b=>{
     const ops=[];
     let dropping=null,index=-1;
-    for(const o of b.ops){
+    for(const [sourceOperation,o] of b.ops.entries()){
       const layout=stores.get(o.store);
       // A destruction plan is atomic in v1 only after explicit reverse logical
       // leaf cleanup in one block. No calls or new capabilities within it.
@@ -116,7 +116,7 @@ export function verifyMemoryIr(program){
           ops.push({op:o.op,store:o.store,field:leaf(layout,o.path)});break;
         case 'copy_field':{
           const sl=slots.get(o.slot),i=leaf(sl,o.path),l=sl.leaves[i];
-          projected.push(Object.freeze({block:b.id,operation:ops.length,type:sl.id,path:l.path,offset:Number(l.offset),scalar:l.type}));
+          projected.push(Object.freeze({block:b.id,sourceOperation,loweredOperation:ops.length,type:sl.id,path:l.path,offset:Number(l.offset),scalar:l.type}));
           ops.push({op:'copy_read',slot:o.slot});break;
         }
         default:ops.push({...o});
