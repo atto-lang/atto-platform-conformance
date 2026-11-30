@@ -789,5 +789,47 @@
     ],
     "scope": "QF_LIA, arbitrary nonnegative aggregate counts, atomic abstract actions. Inductive base and preservation, denial stuttering, closure seals physical admission, independent storage release, decreasing physical drain rank and existence of a drain choice. No per-handle identity or machine integer refinement, actual scheduling fairness, physical allocator or compiler lowering proof.",
     "backend_refinement": "NOT_PROVEN"
+  },
+  "carrier_retirement_ack_extension": {
+    "status": "ABSTRACT_INDUCTIVE_SAFETY_ONLY",
+    "source": "verification/formal/carrier-retirement-ack.smt2",
+    "git_blob": "c725fc3053e9de2833a60a22221c20f79f21fbf1",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Atomic single-slice handshake, arbitrary initial nonnegative external loan and weak counts, no new acquisitions in modeled drain. Checks cleanup/ack/join ordering, external credit retention, payload and metadata separation. Not native refinement, memory ordering or liveness proof.",
+    "native_candidate": {
+      "repo": "atto-lang/atto-source.llvm",
+      "pr": 1224,
+      "head": "7c910340c3a3c87d4f00a235e0a455de6551c29d",
+      "fixture_blob": "3a151693adbc1b02172e9bfd30c1e2ef970b6c3c",
+      "driver_blob": "6af07230c7df4b45b67dadbfa01f70b44f25284b",
+      "driver_test_blob": "2797ef9bcefa15cf2645e27af06ea38ae064becc",
+      "driver_controls": "LOCAL_EXACT_BLOBS_8_PASS_MOCKED_SUBPROCESSES",
+      "compiled_guest": "NOT_EXECUTED",
+      "scope": "Compiler-generated scalar frame and host orchestration candidate; no source actor heap lowering or I/O qualification."
+    }
   }
 }
