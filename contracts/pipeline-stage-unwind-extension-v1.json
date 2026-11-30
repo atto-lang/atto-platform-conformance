@@ -172,13 +172,13 @@
       "group": "exception",
       "expected_trace": [
         "stage cleanup",
-        "caller cleanup",
         "7",
         "stage failure",
+        "caller cleanup",
         "42",
         "stage failure"
       ],
-      "reason": "Recovery captures remain distinct and live after deferred cleanup; raise bypasses ordinary catch and delegates the unchanged failure.",
+      "reason": "Raise bypasses ordinary catches; clean up the stage before its recovery, then unwind the caller only upon delegation, retaining the original failure and separate captures.",
       "overall_status": "not_executed",
       "backend_statuses": {
         "atto-source.atto": "not_executed",
@@ -288,7 +288,7 @@
       "expected": {
         "kind": "return",
         "value": 42,
-        "stdout": "stage cleanup\ncaller cleanup\n7\nstage failure\n42\nstage failure\n"
+        "stdout": "stage cleanup\n7\nstage failure\ncaller cleanup\n42\nstage failure\n"
       }
     },
     {
