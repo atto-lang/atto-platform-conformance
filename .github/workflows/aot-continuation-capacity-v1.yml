@@ -18,6 +18,7 @@ on:
       - 'verification/formal/continuation-admission-credit.smt2'
       - 'verification/formal/scalar-call-frame-bounds.smt2'
       - 'verification/formal/split-retirement-inductive.smt2'
+      - 'verification/formal/carrier-retirement-ack.smt2'
       - 'contracts/aot-continuation-capacity-v1.json'
       - '.github/workflows/aot-continuation-capacity-v1.yml'
   workflow_dispatch:
@@ -90,3 +91,7 @@ jobs:
           z3 verification/formal/split-retirement-inductive.smt2 > "$RUNNER_TEMP/retirement-proof.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/retirement-proof.expected"
           diff -u "$RUNNER_TEMP/retirement-proof.expected" "$RUNNER_TEMP/retirement-proof.actual"
+          test "$(git hash-object verification/formal/carrier-retirement-ack.smt2)" = "c725fc3053e9de2833a60a22221c20f79f21fbf1"
+          z3 verification/formal/carrier-retirement-ack.smt2 > "$RUNNER_TEMP/carrier-retirement.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/carrier-retirement.expected"
+          diff -u "$RUNNER_TEMP/carrier-retirement.expected" "$RUNNER_TEMP/carrier-retirement.actual"
