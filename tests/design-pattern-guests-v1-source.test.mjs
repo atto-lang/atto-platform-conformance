@@ -23,7 +23,18 @@ test('design-pattern inputs pin the exact historically executed browser source b
 });
 test('historical browser receipt never certifies a fresh backend or AOT build', () => {
   assert.equal(manifest.status,'CANDIDATE_SOURCE_NOT_EXECUTED');
-  assert.deepEqual(Object.keys(manifest.backendResults),['java-graalvm','rs-native','rs-wasm','llvm','wasm','net-nativeaot','forge','cranelift','js']);
+  assert.deepEqual(Object.keys(manifest.backendResults),['java-graalvm','rs-native','rs-wasm','llvm','wasm','net-nativeaot','forge','cranelift','js','atto','hdl','realtime']);
   for(const value of Object.values(manifest.backendResults)) assert.equal(value,'NOT_EXECUTED');
   assert.match(manifest.source.scope,/does not qualify fresh compiler source trees or native AOT/);
+});
+
+test('single-byte source mutations cannot satisfy the historical blob oracle', () => {
+  for (const c of manifest.cases) {
+    const bytes = readFileSync(new URL(c.path,root));
+    assert.notEqual(blob(Buffer.concat([bytes,Buffer.from(' ')])),c.blob);
+    assert.notEqual(blob(Buffer.concat([Buffer.from('// changed\n'),bytes])),c.blob);
+  }
+  assert.equal(manifest.source.workflowRun,46350788077);
+  assert.equal(manifest.source.commit,'abc63b78d8a6e2eb0a6fc35acfd5070ed5433f0a');
+  assert.equal(manifest.source.compilerSha256,'8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887');
 });

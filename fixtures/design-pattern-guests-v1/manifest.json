@@ -19,7 +19,10 @@
     "net-nativeaot": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
     "cranelift": "NOT_EXECUTED",
-    "js": "NOT_EXECUTED"
+    "js": "NOT_EXECUTED",
+    "atto": "NOT_EXECUTED",
+    "hdl": "NOT_EXECUTED",
+    "realtime": "NOT_EXECUTED"
   },
   "cases": [
     {
