@@ -901,5 +901,27 @@
     ],
     "backend_execution": "NOT_VERIFIED",
     "qualification_plan": "Reuse existing native I/O PARK and timer host tests before any L1 source actor sleep or socket-read guest; then verify actual resource retirement. Do not treat host references or this proof as compiled guest parity."
+  },
+  "nio_await_handoff_retirement_extension": {
+    "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+    "source": "bin/nio-await-handoff-retirement-v1.mjs",
+    "git_blob": "47c786698e35d7d21ff37e842a528a1635c5b08c",
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 2704,
+    "transitions": 70304,
+    "peer_checks": 70304,
+    "trace_controls": 6,
+    "mutation_controls": 4,
+    "scope": "Two actors, one await per actor, atomic abstract actions. Separate I/O resource and scheduler wake escrow credits, terminal outcomes, STOP, transfer, resource release, publication, abort, dispatch, finish. Not native locking, OS readiness, multiple concurrent awaits or liveness proof.",
+    "backend_refinement": "NOT_PROVEN",
+    "native_candidate": {
+      "repo": "atto-lang/atto-source.llvm",
+      "pr": 1224,
+      "head": "567f77c36a82611a425e7f0161d9b57e8128e653",
+      "test_blob": "e5a45cbb406914c56779d9eaabdb7af2981ea96f",
+      "path": "tests/native_vm_nio_lifecycle_test.c",
+      "scope": "Host VM NIO lifecycle, not compiled guest; STOP before terminal delivery, READY delivered before STOP, CANCELLED delivered before STOP, all before transfer.",
+      "execution": "NOT_EXECUTED"
+    }
   }
 }
