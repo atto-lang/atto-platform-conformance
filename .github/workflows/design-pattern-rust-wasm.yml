@@ -6,6 +6,7 @@ on:
       - 'fixtures/design-pattern-guests-v1/**'
       - 'tests/design-pattern-rust-wasm.mjs'
       - 'tests/design-pattern-wasm-guest.mjs'
+      - 'tests/design-pattern-wasm-guest.test.mjs'
       - '.github/workflows/design-pattern-rust-wasm.yml'
 permissions:
   contents: read
@@ -44,5 +45,5 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain)"
-          node --test tests/design-pattern-guests-v1-source.test.mjs
+          node --test tests/design-pattern-guests-v1-source.test.mjs tests/design-pattern-wasm-guest.test.mjs
           ATTO_COMPILER_REPO="$RUNNER_TEMP/pattern-compiler" node tests/design-pattern-rust-wasm.mjs
