@@ -420,6 +420,110 @@
         "stdout": ""
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "prototype",
+      "path": "prototype.atto",
+      "blob": "dc826da7aee10cd19866ed34697dc8cf1ed3ec94",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "flyweight",
+      "path": "flyweight.atto",
+      "blob": "da5088690ed18a4b3279e387f30ac0ed90e7ef84",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "iterator",
+      "path": "iterator.atto",
+      "blob": "3460a7a238004ebc320593849672a43bc5848dfd",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "functor",
+      "path": "functor.atto",
+      "blob": "0d4470d776acd88d86c0fb13b9825a4357e6d450",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "applicative",
+      "path": "applicative.atto",
+      "blob": "641abf30501dd448cb1f63dc6b86d527199d830d",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "monad",
+      "path": "monad.atto",
+      "blob": "512164729c553fc21443b26023abafa260c2adf0",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "separate-code-data",
+      "path": "separate-code-data.atto",
+      "blob": "ede9849e6f954260699b3f3ced842f9814e6606a",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "schema-as-data",
+      "path": "schema-as-data.atto",
+      "blob": "be06097295d7d45d31abbd148d3b64002521cc12",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "additionalSource"
     }
-  ]
+  ],
+  "additionalSource": {
+    "repository": "atto-lang/atto-lang.github.io",
+    "commit": "eb6b89d1d8637126e7c5ea6322c900087d64f9a2",
+    "tree": "c0b29a1678f4d87199df0672a4c847d81e70d367",
+    "workflowRun": 46537588661,
+    "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
+    "scope": "Historical additional pinned browser guest executions only; no fresh backend or native AOT qualification."
+  }
 }

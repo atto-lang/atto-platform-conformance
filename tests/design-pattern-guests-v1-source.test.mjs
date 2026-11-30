@@ -7,8 +7,8 @@ const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8')
 const blob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 test('design-pattern inputs pin the exact historically executed browser source blobs', () => {
   assert.equal(manifest.schemaVersion,1);
-  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker"]);
-  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,36);
+  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data"]);
+  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,44);
   assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
   assert.equal(manifest.source.tree,'d2e72f719bc4fc0916059e41a09ec0153ca7f6a5');
@@ -37,4 +37,15 @@ test('single-byte source mutations cannot satisfy the historical blob oracle', (
   assert.equal(manifest.source.workflowRun,46350788077);
   assert.equal(manifest.source.commit,'abc63b78d8a6e2eb0a6fc35acfd5070ed5433f0a');
   assert.equal(manifest.source.compilerSha256,'8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887');
+});
+
+test('additional cases are separately bound to the executed intermediate browser head', () => {
+  assert.deepEqual(manifest.cases.filter(c=>c.sourceReceipt==='additionalSource').map(c=>c.id),["prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data"]);
+  assert.equal(manifest.cases.filter(c=>!c.sourceReceipt).length,36);
+  assert.ok(manifest.cases.every(c=>c.sourceReceipt===undefined||c.sourceReceipt==='additionalSource'));
+  assert.equal(manifest.additionalSource.commit,'eb6b89d1d8637126e7c5ea6322c900087d64f9a2');
+  assert.equal(manifest.additionalSource.tree,'c0b29a1678f4d87199df0672a4c847d81e70d367');
+  assert.equal(manifest.additionalSource.workflowRun,46537588661);
+  assert.equal(manifest.additionalSource.compilerSha256,manifest.source.compilerSha256);
+  assert.match(manifest.additionalSource.scope,/no fresh backend or native AOT qualification/);
 });
