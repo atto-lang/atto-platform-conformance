@@ -3,8 +3,8 @@ import {verifyInvalidationCertificate} from './invalidation-certificate.mjs';
 // Expected context MUST come independently from the consumer's trusted snapshot.
 // Digests are identity fields; this checker does not authenticate or recompute them.
 const keys=['schema','producer','profile','oldSource','newSource','compiler','config','nodes','oldEdges','newEdges','seeds'];
-const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
-const id=x=>typeof x==='string'&&x.length<=256&&/^[A-Za-z0-9_.:/@-]+$/.test(x);
+const hash=x=>typeof x==='string'&&x.length===64&&!/[^0-9a-f]/.test(x);
+const id=x=>typeof x==='string'&&x.length>0&&x.length<=256&&!/[^A-Za-z0-9_.:/@-]/.test(x);
 function record(x,ks){
     return x!==null&&typeof x==='object'&&!Array.isArray(x)&&
         (Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null)&&
