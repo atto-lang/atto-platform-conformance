@@ -214,6 +214,33 @@
       "execution_step": "Execute Forge native lifecycle",
       "observed_marker": "VRTL_NATIVE_LIFECYCLE fixture_checks=13 matrix_cases=36 nested_checks=4 negative=9 failures=0",
       "result": "HISTORICAL_TARGETED_PASS"
+    },
+    {
+      "backend": "cranelift",
+      "repository": "atto-lang/atto-source.cranelift",
+      "repository_id": 1448702554,
+      "pr": 312,
+      "source_commit": "d4918b59b94732d3f4beb03d36f8cd94c9d87495",
+      "source_tree": "b123a099537ea50a3d4183f6f2102d8d07938440",
+      "source_blob_count": 583,
+      "fixture_path": "tests/vrtl-lifecycle/lifecycle.atto",
+      "fixture_blob": "b2e900250142f1d2b0a05d503427c1da5e1d5aec",
+      "execution_profile": "linked_native_aot",
+      "carrier_repository": "ores-data-platform/atto-ci",
+      "carrier_repository_id": 1459286271,
+      "carrier_commit": "691f5bb58f9b7f345ceca90c13c56e1f1167cff5",
+      "carrier_workflow_blob": "9693a6893932fd97e98545283880eecec0ad1820",
+      "carrier_workflow_path": ".github/workflows/probe.yml",
+      "transport": "anonymous_public_git_fetch",
+      "run_id": 46544069759,
+      "job_id": 142290027320,
+      "runner_id": 1000001674,
+      "attempt": 1,
+      "successful_steps": 5,
+      "execution_step": "Execute Cranelift linked AOT lifecycle",
+      "observed_marker": "VRTL_CRANELIFT_AOT name=fixture result=42 objects=3 stack_kib=256",
+      "test_summary": "3 passed; 0 failed; 0 ignored; 167 filtered out",
+      "result": "HISTORICAL_TARGETED_PASS"
     }
   ]
 }
