@@ -265,5 +265,59 @@
       "host shared-component only, no full scheduler or compiler build",
       "linker wrapped symbols only"
     ]
+  },
+  "scheduler_timer_storage_lifetime": {
+    "source": "verification/formal/scheduler-timer-storage-lifetime.smt2",
+    "blob": "68d18e83dc8d8ada02c31f81e480d8b09f0a65b8",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Serialized abstract scheduler configuration, retained credits, physical join/destruction and borrowed lease; no native pthread or pointer refinement. Retire is abstract seal, independent of subsequent settlements.",
+    "native_candidate": {
+      "repo": "atto-lang/atto-source.llvm",
+      "pr": 1251,
+      "head": "66863eac7ecb0ee57901b70b5d0de2ae181515d5",
+      "scheduler_c": "c776990dac5a1dd6f6607409eeb4f0685661fe02",
+      "scheduler_h": "c15bfc2f45af26abf35b524b753bd120e9417a3d",
+      "test": "5894977f79ff0422d3bd9055f33d03bf957ef3e3",
+      "scheduler_execution": "NOT_EXECUTED",
+      "component_regression": {
+        "local": [
+          "GCC O2",
+          "Clang ASan/UBSan"
+        ],
+        "borrowed_cycles_per_config": 10000,
+        "lifecycle_cycles_per_config": 100000,
+        "noalloc_cycles_per_config": 10000,
+        "exact_source_blobs_verified": 6,
+        "scope": "Shared wheel only; not scheduler build."
+      }
+    }
   }
 }
