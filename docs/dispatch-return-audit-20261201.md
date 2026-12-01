@@ -22,3 +22,11 @@ All 8 safety obligations returned UNSAT: base, inductive preservation, single co
 ## Remaining acceptance work
 
 Extract and hash exact shared guest fixtures, run compiler-specific adapters, require expected result/diagnostic, exact source/compiler/tree/toolchain receipt, actual runner steps and guest execution. Do not translate a rejected positive into a semantic negative pass. Keep the mixed nesting proposal discriminator pending. Formal refinement must connect runtime linearization and ownership/cleanup edges to the abstract transition relation.
+
+## Lexical target induction and Rust companion
+
+A separate source-free SMT-LIB model, tests/dispatch-return-target-induction-v1.smt2 (Git blob c48e459b5c9262011fd1bbd895dc961f8c105d63), was executed against local libz3 4.13.3.0 using Z3_eval_smtlib2_string. The uploaded blob matches git hash-object on the executed file. Six safety obligations were UNSAT and three invalid-target controls SAT. The invariant states that the selected target has a nonzero declared type and every intervening frame is transparent; root construction and frame-push preservation prove nearest-target uniqueness at arbitrary lexical depth. The cleanup-range and type assertions check this abstract representation only; they do not prove concrete pop/unwind implementation, CFG refinement, cancellation or allocation freedom. Mixed nested regions remain a proposal, not a separate accepted language decision.
+
+Rust #988 ports the conservative braced return-match value proof to current main (src/parser.rs original blob c71b4a29c644001e918852cde484c259ffe6f903). The pre-existing guard proof was terminal-only and did not fence earlier escaping transfers or require a valued return. The new helper is limited to straight-line prefixes, cleanup registration and provable terminal valued return/block/complete conditional. Two authored compiler test methods include five negative and four positive emission candidates. Do not count them as executed until exact-head runner receipts arrive. No backend evidence status has been promoted.
+
+Java #2200 and spec #435 replayed onto newer main using expected-head leases, preserving their complete five- and six-file patches. Prior CI heads cannot qualify these replacements. Source export allowlists for Java, LLVM and Rust remain empty. No source mirror was performed.
