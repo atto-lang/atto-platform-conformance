@@ -1,0 +1,42 @@
+{
+  "contract": "timer-io-settlement-v1",
+  "status": "PROPOSED_REFERENCE_MODEL_ONLY",
+  "source": "bin/timer-io-settlement-v1.mjs",
+  "git_blob": "abaf6d188c19f9b4e60f2efd42aacd8330eb7382",
+  "evidence": {
+    "execution": "LOCAL_V8_TOOL_ISOLATE_FUNCTION",
+    "states": 246,
+    "transitions": 3444,
+    "blockedDone": 92,
+    "drainChecks": 92,
+    "trace_controls": 6,
+    "mutation_controls": 4
+  },
+  "scope": [
+    "one continuation",
+    "one I/O source",
+    "one timer source",
+    "atomic abstract actions",
+    "explicit terminal acknowledgements",
+    "conditional drain choice, not fairness"
+  ],
+  "required": [
+    "at most one settlement winner",
+    "no new callback after closure",
+    "already-running callback retains execution credit until finish",
+    "both source credits survive logical stop until terminal acknowledgement",
+    "physical DONE requires all credits returned"
+  ],
+  "backend_refinement": "NOT_PROVEN",
+  "backend_status": {
+    "llvm": "NOT_VERIFIED",
+    "forge": "NOT_VERIFIED",
+    "java": "NOT_VERIFIED",
+    "rust": "NOT_VERIFIED",
+    "cranelift": "NOT_VERIFIED",
+    "wasm": "NOT_VERIFIED",
+    "net": "NOT_VERIFIED",
+    "js": "NOT_VERIFIED",
+    "hdl": "APPLICABILITY_UNREVIEWED"
+  }
+}
