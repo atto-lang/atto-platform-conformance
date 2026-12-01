@@ -44,3 +44,11 @@ test("unsupported tuning fails closed",()=>assert.throws(()=>a([["scheduler-quan
 test("ceiling is enforced",()=>assert.throws(()=>a([["scheduler-threads","5"]],cap),RangeError));
 test("missing ceiling is not unlimited",()=>assert.throws(()=>a([["scheduler-threads","1"]],{...cap,ceilings:{}}),RangeError));
 test("admitted request preserves normalized mode",()=>assert.deepEqual(a([["scheduler-mode","3"],["scheduler-threads","4"]],cap),{mode:"work-stealing","scheduler-threads":4}));
+
+test("deterministic alias supplies safe required defaults",()=>assert.deepEqual(n([["scheduler-mode","11"]]),{mode:"deterministic","scheduler-threads":1,clock:"virtual"}));
+const deterministic = {modes:["deterministic"],clocks:["virtual"],options:["scheduler-mode","scheduler-threads","clock-mode"],ceilings:{"scheduler-threads":1}};
+test("derived defaults require capability admission",()=>assert.deepEqual(a([["scheduler-mode","11"]],deterministic),{mode:"deterministic","scheduler-threads":1,clock:"virtual"}));
+test("derived virtual clock cannot be ignored",()=>assert.throws(()=>a([["scheduler-mode","11"]],{...deterministic,clocks:[]}),RangeError));
+test("derived carrier limit cannot be ignored",()=>assert.throws(()=>a([["scheduler-mode","11"]],{...deterministic,options:["scheduler-mode","clock-mode"]}),RangeError));
+test("derived carrier ceiling cannot be ignored",()=>assert.throws(()=>a([["scheduler-mode","11"]],{...deterministic,ceilings:{}}),RangeError));
+test("rational scale is immutable",()=>assert.throws(()=>{n([["clock-mode","accelerated"],["time-scale","1/2"]]).scale.numerator="2"},TypeError));
