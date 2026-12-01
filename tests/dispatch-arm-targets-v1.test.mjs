@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+
+test("dispatch source candidates remain unexecuted and classified", () => {
+    const registry = JSON.parse(readFileSync(new URL("../contracts/dispatch-arm-targets-v1.json", import.meta.url), "utf8"));
+    assert.equal(registry.status, "not_executed");
+    assert.equal(Object.keys(registry.backend_evidence).length, 11);
+    assert.ok(Object.values(registry.backend_evidence).every(v => v === "not_executed"));
+    assert.equal(new Set(registry.cases.map(c => c.id)).size, registry.cases.length);
+    const count = {positive: 0, negative: 0, pending: 0};
+    for (const c of registry.cases) {
+        assert.match(c.id, /^[a-z0-9-]+$/);
+        assert.ok(c.source.endsWith("\n"));
+        assert.match(c.source, /main\(\)/);
+        const flags = [Object.hasOwn(c.expect, "exit"), Object.hasOwn(c.expect, "reject"), Object.hasOwn(c.expect, "proposal_pending")];
+        assert.equal(flags.filter(Boolean).length, 1, c.id);
+        if (flags[0]) {
+            assert.ok(Number.isSafeInteger(c.expect.exit), c.id);
+            count.positive++;
+        } else if (flags[1]) {
+            assert.equal(typeof c.expect.reject, "string", c.id);
+            assert.ok(c.expect.reject.length > 0, c.id);
+            count.negative++;
+        } else {
+            assert.ok(c.expect.proposal_pending.transparent_do);
+            assert.ok(c.expect.proposal_pending.force_callable);
+            count.pending++;
+        }
+    }
+    assert.deepEqual(count, {positive:23, negative:14, pending:1});
+});
+
+test("bounded lexical target and cleanup differential model detects all four mutations", () => {
+    const model = new URL("./dispatch-return-target-model-v1.mjs", import.meta.url);
+    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    assert.equal(output.checked, 597870);
+    assert.equal(output.accepted + output.rejected, output.checked);
+    assert.equal(output.maxNestedRegions, 5);
+    assert.deepEqual(output.mutationCounts, {
+        "do-local": 133965,
+        "skip-value": 205593,
+        "reverse-cleanup": 88572,
+        "caller-cleanup": 195195
+    });
+});
