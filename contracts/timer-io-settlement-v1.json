@@ -68,5 +68,78 @@
       "sat"
     ],
     "scope": "Arbitrary nonnegative aggregate counts under atomic actions, source ACK authorization assumed. No individual identity, native memory-order or scheduler fairness proof."
+  },
+  "timer_component_host_evidence": {
+    "scope": "Exact existing timer-wheel components; local Linux x86-64, not full compiler tree or guest, not dual-source settlement runtime refinement.",
+    "driver": {
+      "path": "bin/timer-wheel-host-parity.py",
+      "blob": "246187d505555840eeb89f3075aac491d5ebc2ee"
+    },
+    "llvm": {
+      "head": "a0a5f649fe3ff5cf7b2e736495f70091ba954f5a",
+      "blobs": {
+        "NativeTimerWheel.c": "63868d8dd42e2410a2b9eed73e9cad1ab5f77392",
+        "NativeTimerWheel.h": "47b79d6633563ac969e8c99f20c5c99527054f0e",
+        "NativeTimerWheelImpl.inc": "ce5b38352e76e63f66e31ad5519439af57c4a586",
+        "native_timer_wheel_noalloc_test.c": "d8d745c399c9f6eaa345561cd7bb8d5af80d9816"
+      }
+    },
+    "java": {
+      "head": "da996dba9d4448f42c80190d86030123673761ae",
+      "blob": "811845367c388200f59241c7189466b1f44f4b73",
+      "jdk": "OpenJDK 21.0.12.1"
+    },
+    "configurations": [
+      "GCC 14.2 optimized + Java",
+      "Clang 17 ASan/UBSan + Java"
+    ],
+    "per_configuration": {
+      "operations": 100010,
+      "accepted": 12133,
+      "cancelled": 100,
+      "emitted": 12033,
+      "denied": 27655,
+      "output_mismatches": 0,
+      "final_live": 0
+    },
+    "llvm_allocation_probe": {
+      "cycles_per_configuration": 10000,
+      "configurations": 2,
+      "post_init_wrapped_allocations": 0,
+      "post_init_wrapped_frees": 0
+    },
+    "limits": [
+      "Java and native common nonnegative signed clock domain only",
+      "fixed capacity 8 for differential driver",
+      "single owner serial execution",
+      "independent ledger checks counts, eligibility and lower bound, not independent exact tie-order oracle",
+      "no Java allocation measurement",
+      "linker wrappers cannot observe shared-library-internal allocations",
+      "no compiled guest or runtime scheduler proof"
+    ]
+  },
+  "common_clock_arithmetic": {
+    "source": "verification/formal/timer-common-clock.smt2",
+    "blob": "666115eaf745d492fa8fd7beda6920258d2cca58",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Abstract integer bounds with quotient/remainder, chosen boundary at or below expiry tick and due predicate assumed. No wheel placement or machine-code refinement."
   }
 }
