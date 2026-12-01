@@ -2639,6 +2639,955 @@
           }
         ]
       }
+    },
+    {
+      "profile": "cranelift-jit",
+      "run_id": 46555937516,
+      "job_id": 142330862963,
+      "runner_id": 1000000694,
+      "job_conclusion": "failure",
+      "executed_step_count": 5,
+      "receipt": {
+        "schema": "atto.patterns.cranelift-receipt.v1",
+        "backend": "cranelift",
+        "mode": "jit",
+        "compiler_head": "52279d14ba20508fdaa7b4cdc3d9c422c19a23f5",
+        "compiler_tree": "42d3aa7250b40427d06a5eeb30f25e3b76718ace",
+        "compiler_sha256": "843246409f78eb667fff40c93a77f091516453a805efe0b256c0cb4ac090c901",
+        "driver_sha256": "5d22c843d60d4f1586ff382d601014dd3f3113734dc732548b8f7ed289081c71",
+        "fixture_head": "004f70dd60efc773081ba03ddb4e5aab44c751f9",
+        "fixture_tree": "6ad0aefd51ef336f3642d6029300a441fdce728f",
+        "negative_control": "REJECTED_NO_OUTPUT",
+        "positive_control": "GUEST_MATCH",
+        "matched": 4,
+        "rows": [
+          {
+            "id": "command",
+            "source_blob": "cb4071c4960de9eed38fce3b3f17c6afdc85ebb1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "interpreter",
+            "source_blob": "b1a277cb7b08ec29ec30af7f2f7bf5cbc7795875",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "function-composition",
+            "source_blob": "0e1a4c10c4335b222a250e8029b8fab59de1a792",
+            "status": "GUEST_MATCH",
+            "actual": {
+              "value": "42",
+              "stdout": ""
+            },
+            "ir_sha256": "976293e30bcd6d486b75d26445d9e0c61959548fa537422b887511ffd415ea8f"
+          },
+          {
+            "id": "fold",
+            "source_blob": "1216277056cd0e22cefae8df402d5e6b85d584f9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "data-pipeline",
+            "source_blob": "da2e181f47361685450c3ad9ebe039003b15a786",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "regulator",
+            "source_blob": "4eec0552223525ddc37bdca2f1cf401e11939231",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "event-sourcing",
+            "source_blob": "3e85b4ee04ee899d2baacc6ddcc7004474b6b49a",
+            "status": "GUEST_MATCH",
+            "actual": {
+              "value": "42",
+              "stdout": ""
+            },
+            "ir_sha256": "39f3e7db252a19f25a0ceca8718f49d4910c309685be27124d668de45a5ff323"
+          },
+          {
+            "id": "retry",
+            "source_blob": "941dad446e824232969bc7048581502b973454ab",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "singleton",
+            "source_blob": "05cf3f8d56aa3cb762700f41eb55f0c749459ffd",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "adapter",
+            "source_blob": "d34b86e892675a8fd8039d9acd6d1bbac65f53a1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "decorator",
+            "source_blob": "d8cb26983238ffc53332c4a28712403629564853",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "facade",
+            "source_blob": "f12d9fbd3426a9e5e3a61d81d4e4c340f86a7bb7",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "proxy",
+            "source_blob": "5e9b3a5cd7148f519c366b16ad7b8cdfb85ae7e4",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "chain-of-responsibility",
+            "source_blob": "3713d308faf4acbeb1c8cd010e4861df8534c017",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "mediator",
+            "source_blob": "01f28c6037a1185416a81f2653dd8071d575695b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "state",
+            "source_blob": "d45763f7904ace6383f7a7254c416358cd96e63e",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "template-method",
+            "source_blob": "61d624e49ff1c6039f8ce7d997307c273bee34f7",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "unfold",
+            "source_blob": "529c185f6e5453b73c8e1929f528ad3809d995a9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "memoization",
+            "source_blob": "2dac2dfdab34056173151916f06800606ec17928",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "logging-aspect",
+            "source_blob": "66d5598b6e5edfb13d3fcf061484aa6ca0b1386e",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "transaction-aspect",
+            "source_blob": "c4a64cadb7be8f155ece895b0201afaae5fada41",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "authorization-aspect",
+            "source_blob": "fd5914569df063166296bb2bc7d588101efa91cf",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "spectator",
+            "source_blob": "5b1af5ac8f09608905f7bafe68e9e046031e7bc4",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "patch",
+            "source_blob": "411f7d849f94c8d541e36655dee1131d71100bb9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "extension",
+            "source_blob": "48c9421f0295d43cd8849970e7e0c2c752f7100b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "heterarchical-design",
+            "source_blob": "e6e53bddff740ef0e7d53dbf70df081059240763",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "caching-aspect",
+            "source_blob": "7d4027cc76a502fa3e2405b75bb8dd00707ae52b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "repository",
+            "source_blob": "d19d90b08f5eaa5cfe3e647765c16089b978f4a1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "unit-of-work",
+            "source_blob": "771532a9e803b3fc61529cc1568f1200f4406a2a",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "cqrs",
+            "source_blob": "5a4e7abf7e95b450c6bf382ee7aa282c6fb89d57",
+            "status": "GUEST_MATCH",
+            "actual": {
+              "value": "42",
+              "stdout": ""
+            },
+            "ir_sha256": "976293e30bcd6d486b75d26445d9e0c61959548fa537422b887511ffd415ea8f"
+          },
+          {
+            "id": "saga",
+            "source_blob": "3a259a0227928621364a6da88c943ef91f9f9a1b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "publish-subscribe",
+            "source_blob": "82b90f254e1bd62d39de6cb48af2b832151de029",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "producer-consumer",
+            "source_blob": "dead3e5565f7d3aa7a6d3596fd1c73044acd1814",
+            "status": "GUEST_MATCH",
+            "actual": {
+              "value": "42",
+              "stdout": ""
+            },
+            "ir_sha256": "81a7f7fe617e1bed2b3cf7b33492c4650c73ebe7af6d19622dcafb7687f0bbe3"
+          },
+          {
+            "id": "supervision",
+            "source_blob": "a086079af7608d7e707cf5f26c8231065fb787db",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "backpressure",
+            "source_blob": "259fe469df9c935ca61f831df812f847741b6547",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "circuit-breaker",
+            "source_blob": "05b61e968cf41a6852ac772ea953c32cee17a8e5",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "prototype",
+            "source_blob": "dc826da7aee10cd19866ed34697dc8cf1ed3ec94",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "flyweight",
+            "source_blob": "da5088690ed18a4b3279e387f30ac0ed90e7ef84",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "iterator",
+            "source_blob": "3460a7a238004ebc320593849672a43bc5848dfd",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "functor",
+            "source_blob": "0d4470d776acd88d86c0fb13b9825a4357e6d450",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "applicative",
+            "source_blob": "641abf30501dd448cb1f63dc6b86d527199d830d",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "monad",
+            "source_blob": "512164729c553fc21443b26023abafa260c2adf0",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "separate-code-data",
+            "source_blob": "ede9849e6f954260699b3f3ced842f9814e6606a",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "schema-as-data",
+            "source_blob": "be06097295d7d45d31abbd148d3b64002521cc12",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "closure",
+            "source_blob": "3cfbb2a8e41ae25397659525f7f8517476f5cae5",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "array-of-structs",
+            "source_blob": "acb3cf9c34ba43b83b150a663238856e3ec96ac6",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "struct-of-arrays",
+            "source_blob": "9341ad00c117cb32100810a65a97fcc7abac7c53",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "array-of-struct-of-arrays",
+            "source_blob": "fba5fd698c8b380b1fef82a1407fc81373941adb",
+            "status": "COMPILER_REJECTED"
+          }
+        ]
+      }
+    },
+    {
+      "profile": "cranelift-object-aot",
+      "run_id": 46555937516,
+      "job_id": 142330863241,
+      "runner_id": 1000000695,
+      "job_conclusion": "failure",
+      "executed_step_count": 5,
+      "receipt": {
+        "schema": "atto.patterns.cranelift-receipt.v1",
+        "backend": "cranelift",
+        "mode": "object-aot",
+        "compiler_head": "52279d14ba20508fdaa7b4cdc3d9c422c19a23f5",
+        "compiler_tree": "42d3aa7250b40427d06a5eeb30f25e3b76718ace",
+        "compiler_sha256": "46618e9fe6adf717a223bece857d1f138841d9b9d9f8debee5f20e944c80a771",
+        "driver_sha256": "5d22c843d60d4f1586ff382d601014dd3f3113734dc732548b8f7ed289081c71",
+        "fixture_head": "004f70dd60efc773081ba03ddb4e5aab44c751f9",
+        "fixture_tree": "6ad0aefd51ef336f3642d6029300a441fdce728f",
+        "negative_control": "REJECTED_NO_OUTPUT",
+        "positive_control": "GUEST_MATCH",
+        "matched": 4,
+        "rows": [
+          {
+            "id": "command",
+            "source_blob": "cb4071c4960de9eed38fce3b3f17c6afdc85ebb1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "interpreter",
+            "source_blob": "b1a277cb7b08ec29ec30af7f2f7bf5cbc7795875",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "function-composition",
+            "source_blob": "0e1a4c10c4335b222a250e8029b8fab59de1a792",
+            "status": "GUEST_MATCH",
+            "results": [
+              {
+                "opt": "O0",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "b57abd0fc539925bcf6ea4c142bf55931e7bed16101e8dcd6afec337ec343f78"
+              },
+              {
+                "opt": "O2",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "bab32a477f51b455662415e566db643803320f0a714128bcfa2c9d98d163297c"
+              }
+            ],
+            "object_sha256": "f5ff810b7524d363e5a18786ab7aa965aa7ccac9ccfe3ea1c04a551bd101c97b"
+          },
+          {
+            "id": "fold",
+            "source_blob": "1216277056cd0e22cefae8df402d5e6b85d584f9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "data-pipeline",
+            "source_blob": "da2e181f47361685450c3ad9ebe039003b15a786",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "regulator",
+            "source_blob": "4eec0552223525ddc37bdca2f1cf401e11939231",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "event-sourcing",
+            "source_blob": "3e85b4ee04ee899d2baacc6ddcc7004474b6b49a",
+            "status": "GUEST_MATCH",
+            "results": [
+              {
+                "opt": "O0",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "c53a6bbc1d651013d25ff199b9296218da32d2595149a2f3492ba2c4ce8ab095"
+              },
+              {
+                "opt": "O2",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "ad5b0a4171611f49bd7124bde0879f4aea212a7de7095964d98c3154341c51e5"
+              }
+            ],
+            "object_sha256": "cacfa15e8dd083f47310564de88f2e6735e06f4ee948196d39e6da83e60f59af"
+          },
+          {
+            "id": "retry",
+            "source_blob": "941dad446e824232969bc7048581502b973454ab",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "singleton",
+            "source_blob": "05cf3f8d56aa3cb762700f41eb55f0c749459ffd",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "adapter",
+            "source_blob": "d34b86e892675a8fd8039d9acd6d1bbac65f53a1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "decorator",
+            "source_blob": "d8cb26983238ffc53332c4a28712403629564853",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "facade",
+            "source_blob": "f12d9fbd3426a9e5e3a61d81d4e4c340f86a7bb7",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "proxy",
+            "source_blob": "5e9b3a5cd7148f519c366b16ad7b8cdfb85ae7e4",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "chain-of-responsibility",
+            "source_blob": "3713d308faf4acbeb1c8cd010e4861df8534c017",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "mediator",
+            "source_blob": "01f28c6037a1185416a81f2653dd8071d575695b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "state",
+            "source_blob": "d45763f7904ace6383f7a7254c416358cd96e63e",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "template-method",
+            "source_blob": "61d624e49ff1c6039f8ce7d997307c273bee34f7",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "unfold",
+            "source_blob": "529c185f6e5453b73c8e1929f528ad3809d995a9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "memoization",
+            "source_blob": "2dac2dfdab34056173151916f06800606ec17928",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "logging-aspect",
+            "source_blob": "66d5598b6e5edfb13d3fcf061484aa6ca0b1386e",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "transaction-aspect",
+            "source_blob": "c4a64cadb7be8f155ece895b0201afaae5fada41",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "authorization-aspect",
+            "source_blob": "fd5914569df063166296bb2bc7d588101efa91cf",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "spectator",
+            "source_blob": "5b1af5ac8f09608905f7bafe68e9e046031e7bc4",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "patch",
+            "source_blob": "411f7d849f94c8d541e36655dee1131d71100bb9",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "extension",
+            "source_blob": "48c9421f0295d43cd8849970e7e0c2c752f7100b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "heterarchical-design",
+            "source_blob": "e6e53bddff740ef0e7d53dbf70df081059240763",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "caching-aspect",
+            "source_blob": "7d4027cc76a502fa3e2405b75bb8dd00707ae52b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "repository",
+            "source_blob": "d19d90b08f5eaa5cfe3e647765c16089b978f4a1",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "unit-of-work",
+            "source_blob": "771532a9e803b3fc61529cc1568f1200f4406a2a",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "cqrs",
+            "source_blob": "5a4e7abf7e95b450c6bf382ee7aa282c6fb89d57",
+            "status": "GUEST_MATCH",
+            "results": [
+              {
+                "opt": "O0",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "b57abd0fc539925bcf6ea4c142bf55931e7bed16101e8dcd6afec337ec343f78"
+              },
+              {
+                "opt": "O2",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "bab32a477f51b455662415e566db643803320f0a714128bcfa2c9d98d163297c"
+              }
+            ],
+            "object_sha256": "f5ff810b7524d363e5a18786ab7aa965aa7ccac9ccfe3ea1c04a551bd101c97b"
+          },
+          {
+            "id": "saga",
+            "source_blob": "3a259a0227928621364a6da88c943ef91f9f9a1b",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "publish-subscribe",
+            "source_blob": "82b90f254e1bd62d39de6cb48af2b832151de029",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "producer-consumer",
+            "source_blob": "dead3e5565f7d3aa7a6d3596fd1c73044acd1814",
+            "status": "GUEST_MATCH",
+            "results": [
+              {
+                "opt": "O0",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "9792bc16d71996819f60495c2e3b7d19bdce3eb578d218b302eaf50beaa105e7"
+              },
+              {
+                "opt": "O2",
+                "actual": {
+                  "value": "42",
+                  "stdout": ""
+                },
+                "native_sha256": "1922adaa8dc398bfa454c4a9077e3890bb3114356fca24dc990ef31171483203"
+              }
+            ],
+            "object_sha256": "58b4986aa187d0d051ecbacbdea38a26e786c10333af12f967a70260c6bcb7cc"
+          },
+          {
+            "id": "supervision",
+            "source_blob": "a086079af7608d7e707cf5f26c8231065fb787db",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "backpressure",
+            "source_blob": "259fe469df9c935ca61f831df812f847741b6547",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "circuit-breaker",
+            "source_blob": "05b61e968cf41a6852ac772ea953c32cee17a8e5",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "prototype",
+            "source_blob": "dc826da7aee10cd19866ed34697dc8cf1ed3ec94",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "flyweight",
+            "source_blob": "da5088690ed18a4b3279e387f30ac0ed90e7ef84",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "iterator",
+            "source_blob": "3460a7a238004ebc320593849672a43bc5848dfd",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "functor",
+            "source_blob": "0d4470d776acd88d86c0fb13b9825a4357e6d450",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "applicative",
+            "source_blob": "641abf30501dd448cb1f63dc6b86d527199d830d",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "monad",
+            "source_blob": "512164729c553fc21443b26023abafa260c2adf0",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "separate-code-data",
+            "source_blob": "ede9849e6f954260699b3f3ced842f9814e6606a",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "schema-as-data",
+            "source_blob": "be06097295d7d45d31abbd148d3b64002521cc12",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "closure",
+            "source_blob": "3cfbb2a8e41ae25397659525f7f8517476f5cae5",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "array-of-structs",
+            "source_blob": "acb3cf9c34ba43b83b150a663238856e3ec96ac6",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "struct-of-arrays",
+            "source_blob": "9341ad00c117cb32100810a65a97fcc7abac7c53",
+            "status": "COMPILER_REJECTED"
+          },
+          {
+            "id": "array-of-struct-of-arrays",
+            "source_blob": "fba5fd698c8b380b1fef82a1407fc81373941adb",
+            "status": "COMPILER_REJECTED"
+          }
+        ]
+      }
+    },
+    {
+      "profile": "java-jvm-strict-standalone",
+      "run_id": 46557005068,
+      "job_id": 142334503240,
+      "runner_id": 1000000700,
+      "job_conclusion": "failure",
+      "executed_step_count": 7,
+      "receipt": {
+        "schema": "atto.patterns.java-launcher-receipt.v1",
+        "backend": "java-graalvm",
+        "mode": "jvm-strict-standalone",
+        "launcher_build_info": {
+          "build_mode": "jvm",
+          "default_execution_mode": "jit",
+          "managed_reference_mode": "jvm_managed",
+          "guest_execution": "runtime-selected",
+          "full_guest_aot_proven": false,
+          "zero_guest_tracing_gc_proven": false,
+          "zero_process_gc_proven": false
+        },
+        "guest_native_aot": "NOT_PROVEN",
+        "result_channel": "bounded-exit-status-42",
+        "compiler_head": "4a903ce757007a3fb15dee2c33bcc3329c3e40e1",
+        "compiler_tree": "38ecd5315e6a99123746f548c2ada4009c61ddc1",
+        "launcher_fingerprint_sha256": "7ce88896572937125126e57922ac7383f4dc3157c6e04fe191928ecbbc7399e1",
+        "fixture_head": "4fe30a6c1eaf8ab55b866b4d456b9179ba54ca3d",
+        "fixture_tree": "e32c1dd52f5f6eb6dbcd856fa6e5de1500e97d73",
+        "negative_control": "SOURCE_REJECTED",
+        "exit_range_control": "REJECTED_298",
+        "positive_control": "GUEST_MATCH",
+        "matched": 25,
+        "rows": [
+          {
+            "id": "command",
+            "source_blob": "cb4071c4960de9eed38fce3b3f17c6afdc85ebb1",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "interpreter",
+            "source_blob": "b1a277cb7b08ec29ec30af7f2f7bf5cbc7795875",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "function-composition",
+            "source_blob": "0e1a4c10c4335b222a250e8029b8fab59de1a792",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "fold",
+            "source_blob": "1216277056cd0e22cefae8df402d5e6b85d584f9",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "data-pipeline",
+            "source_blob": "da2e181f47361685450c3ad9ebe039003b15a786",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "regulator",
+            "source_blob": "4eec0552223525ddc37bdca2f1cf401e11939231",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "event-sourcing",
+            "source_blob": "3e85b4ee04ee899d2baacc6ddcc7004474b6b49a",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "retry",
+            "source_blob": "941dad446e824232969bc7048581502b973454ab",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "singleton",
+            "source_blob": "05cf3f8d56aa3cb762700f41eb55f0c749459ffd",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "adapter",
+            "source_blob": "d34b86e892675a8fd8039d9acd6d1bbac65f53a1",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "decorator",
+            "source_blob": "d8cb26983238ffc53332c4a28712403629564853",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "facade",
+            "source_blob": "f12d9fbd3426a9e5e3a61d81d4e4c340f86a7bb7",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "proxy",
+            "source_blob": "5e9b3a5cd7148f519c366b16ad7b8cdfb85ae7e4",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "chain-of-responsibility",
+            "source_blob": "3713d308faf4acbeb1c8cd010e4861df8534c017",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "mediator",
+            "source_blob": "01f28c6037a1185416a81f2653dd8071d575695b",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "state",
+            "source_blob": "d45763f7904ace6383f7a7254c416358cd96e63e",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "template-method",
+            "source_blob": "61d624e49ff1c6039f8ce7d997307c273bee34f7",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "unfold",
+            "source_blob": "529c185f6e5453b73c8e1929f528ad3809d995a9",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "memoization",
+            "source_blob": "2dac2dfdab34056173151916f06800606ec17928",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "logging-aspect",
+            "source_blob": "66d5598b6e5edfb13d3fcf061484aa6ca0b1386e",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": "begin\nend\n"
+          },
+          {
+            "id": "transaction-aspect",
+            "source_blob": "c4a64cadb7be8f155ece895b0201afaae5fada41",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "authorization-aspect",
+            "source_blob": "fd5914569df063166296bb2bc7d588101efa91cf",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "spectator",
+            "source_blob": "5b1af5ac8f09608905f7bafe68e9e046031e7bc4",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "patch",
+            "source_blob": "411f7d849f94c8d541e36655dee1131d71100bb9",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "extension",
+            "source_blob": "48c9421f0295d43cd8849970e7e0c2c752f7100b",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "heterarchical-design",
+            "source_blob": "e6e53bddff740ef0e7d53dbf70df081059240763",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "caching-aspect",
+            "source_blob": "7d4027cc76a502fa3e2405b75bb8dd00707ae52b",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "repository",
+            "source_blob": "d19d90b08f5eaa5cfe3e647765c16089b978f4a1",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "unit-of-work",
+            "source_blob": "771532a9e803b3fc61529cc1568f1200f4406a2a",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "cqrs",
+            "source_blob": "5a4e7abf7e95b450c6bf382ee7aa282c6fb89d57",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "saga",
+            "source_blob": "3a259a0227928621364a6da88c943ef91f9f9a1b",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "publish-subscribe",
+            "source_blob": "82b90f254e1bd62d39de6cb48af2b832151de029",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "producer-consumer",
+            "source_blob": "dead3e5565f7d3aa7a6d3596fd1c73044acd1814",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "supervision",
+            "source_blob": "a086079af7608d7e707cf5f26c8231065fb787db",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "backpressure",
+            "source_blob": "259fe469df9c935ca61f831df812f847741b6547",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "circuit-breaker",
+            "source_blob": "05b61e968cf41a6852ac772ea953c32cee17a8e5",
+            "status": "GUEST_MATCH",
+            "actual_exit": 42,
+            "stdout": ""
+          },
+          {
+            "id": "prototype",
+            "source_blob": "dc826da7aee10cd19866ed34697dc8cf1ed3ec94",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "flyweight",
+            "source_blob": "da5088690ed18a4b3279e387f30ac0ed90e7ef84",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "iterator",
+            "source_blob": "3460a7a238004ebc320593849672a43bc5848dfd",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "functor",
+            "source_blob": "0d4470d776acd88d86c0fb13b9825a4357e6d450",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "applicative",
+            "source_blob": "641abf30501dd448cb1f63dc6b86d527199d830d",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "monad",
+            "source_blob": "512164729c553fc21443b26023abafa260c2adf0",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "separate-code-data",
+            "source_blob": "ede9849e6f954260699b3f3ced842f9814e6606a",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "schema-as-data",
+            "source_blob": "be06097295d7d45d31abbd148d3b64002521cc12",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "closure",
+            "source_blob": "3cfbb2a8e41ae25397659525f7f8517476f5cae5",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "array-of-structs",
+            "source_blob": "acb3cf9c34ba43b83b150a663238856e3ec96ac6",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "struct-of-arrays",
+            "source_blob": "9341ad00c117cb32100810a65a97fcc7abac7c53",
+            "status": "SOURCE_CHECK_REJECTED"
+          },
+          {
+            "id": "array-of-struct-of-arrays",
+            "source_blob": "fba5fd698c8b380b1fef82a1407fc81373941adb",
+            "status": "SOURCE_CHECK_REJECTED"
+          }
+        ]
+      }
     }
   ]
 }

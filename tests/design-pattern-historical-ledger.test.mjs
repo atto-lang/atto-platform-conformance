@@ -5,9 +5,9 @@ const manifest=JSON.parse(readFileSync(new URL('../fixtures/design-pattern-guest
 const ledger=JSON.parse(readFileSync(new URL('../evidence/design-patterns/historical-execution-ledger.json',import.meta.url)));
 test('historical receipts bind fixture bytes and outputs without promoting fresh status',()=>{
  assert.equal(ledger.schema,'atto.design-pattern-historical-execution-ledger.v1');
- assert.equal(ledger.profiles.length,6);
- assert.equal(new Set(ledger.profiles.map(p=>p.profile)).size,6);
- assert.deepEqual(ledger.profiles.map(p=>p.receipt.matched),[48,25,21,20,15,6]);
+ assert.equal(ledger.profiles.length,9);
+ assert.equal(new Set(ledger.profiles.map(p=>p.profile)).size,9);
+ assert.deepEqual(ledger.profiles.map(p=>p.receipt.matched),[48,25,21,20,15,6,4,4,25]);
  for(const p of ledger.profiles){
   const r=p.receipt;
   assert.ok(p.runner_id>0&&p.executed_step_count>0);
@@ -31,4 +31,11 @@ test('historical receipts bind fixture bytes and outputs without promoting fresh
  }
  assert.deepEqual(manifest.cases.filter((c,i)=>ledger.profiles.every(p=>p.receipt.rows[i].status==='GUEST_MATCH')).map(c=>c.id),['function-composition','event-sourcing','cqrs','producer-consumer']);
  assert.ok(manifest.cases.every(c=>c.status==='NOT_EXECUTED'),'do not promote current status from historical ledger');
+});
+
+test('Java strict and legacy profile union is historical only',()=>{
+ const legacy=ledger.profiles.find(p=>p.profile==='java-jvm').receipt;
+ const strict=ledger.profiles.find(p=>p.profile==='java-jvm-strict-standalone').receipt;
+ assert.equal(manifest.cases.filter((c,i)=>legacy.rows[i].status==='GUEST_MATCH'||strict.rows[i].status==='GUEST_MATCH').length,39);
+ assert.equal(manifest.cases.filter((c,i)=>legacy.rows[i].status!=='GUEST_MATCH'&&strict.rows[i].status==='GUEST_MATCH').length,18);
 });
