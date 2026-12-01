@@ -36,7 +36,8 @@ function check(d) {
   const alternate = {
     net: {id:1448702222,pr:462,profile:'dotnet_native_aot',path:'contracts/atto-parity-v1/vrtl_lifecycle.atto',carrier:'e38d7e8e38f8faabfc477bd5352d0a19f9ee84ab',workflow:'3fc675e0aac7d5d711fbc872b498f9b113e46aa5',run:46543598988},
     llvm: {id:1448700962,pr:1228,profile:'native_aot_o0_o2',path:'tests/vrtl-lifecycle/lifecycle.atto',carrier:'691f5bb58f9b7f345ceca90c13c56e1f1167cff5',workflow:'9693a6893932fd97e98545283880eecec0ad1820',run:46544069759},
-    forge: {id:1448701874,pr:439,profile:'native_aot',path:'fixtures/vrtl-lifecycle/lifecycle.atto',carrier:'691f5bb58f9b7f345ceca90c13c56e1f1167cff5',workflow:'9693a6893932fd97e98545283880eecec0ad1820',run:46544069759}
+    forge: {id:1448701874,pr:439,profile:'native_aot',path:'fixtures/vrtl-lifecycle/lifecycle.atto',carrier:'691f5bb58f9b7f345ceca90c13c56e1f1167cff5',workflow:'9693a6893932fd97e98545283880eecec0ad1820',run:46544069759},
+    cranelift: {id:1448702554,pr:312,profile:'linked_native_aot',path:'tests/vrtl-lifecycle/lifecycle.atto',carrier:'691f5bb58f9b7f345ceca90c13c56e1f1167cff5',workflow:'9693a6893932fd97e98545283880eecec0ad1820',run:46544069759}
   };
   assert.deepEqual(d.alternate_public_observations.map(o=>o.backend).sort(),Object.keys(alternate).sort());
   for(const o of d.alternate_public_observations) {
@@ -62,7 +63,12 @@ function check(d) {
     assert.ok(o.successful_steps>=5);
     assert.ok(!jobs.has(o.job_id)); jobs.add(o.job_id);
     assert.ok(o.execution_step.length>0);
-    assert.match(o.observed_marker,/fixture_checks=13 matrix_cases=36 .*failures=0$|fixture_checks=13 matrix_cases=36 failures=0$/);
+    if(o.backend==='cranelift') {
+      assert.equal(o.observed_marker,'VRTL_CRANELIFT_AOT name=fixture result=42 objects=3 stack_kib=256');
+      assert.equal(o.test_summary,'3 passed; 0 failed; 0 ignored; 167 filtered out');
+    } else {
+      assert.match(o.observed_marker,/fixture_checks=13 matrix_cases=36 .*failures=0$|fixture_checks=13 matrix_cases=36 failures=0$/);
+    }
     assert.equal(o.result,'HISTORICAL_TARGETED_PASS');
   }
 }
@@ -96,3 +102,5 @@ for (const [name,mutate] of [
   ['alternate .NET JIT substitution',o=>o.execution_profile='jit'],
   ['alternate fixture drift',o=>o.fixture_blob='0'.repeat(40)]
 ]) test('reject '+name,()=>{const d=structuredClone(data);mutate(d.alternate_public_observations[0]);assert.throws(()=>check(d));});
+test('reject alternate Cranelift JIT substitution',()=>{const d=structuredClone(data);d.alternate_public_observations.find(o=>o.backend==='cranelift').execution_profile='jit';assert.throws(()=>check(d));});
+test('reject alternate Cranelift test summary inflation',()=>{const d=structuredClone(data);d.alternate_public_observations.find(o=>o.backend==='cranelift').test_summary='170 passed';assert.throws(()=>check(d));});
