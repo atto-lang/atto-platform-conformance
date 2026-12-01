@@ -38,3 +38,4 @@ jobs:
           echo "MODEL_TREE=$(git rev-parse HEAD^{tree})"
           node formal/pattern-layout-i64-v1/check.mjs
           node formal/pattern-layout-i64-v1/invalidation-certificate.test.mjs
+          node formal/pattern-layout-i64-v1/bound-invalidation.test.mjs
