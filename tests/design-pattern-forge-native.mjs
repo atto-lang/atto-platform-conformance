@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const manifest=JSON.parse(readFileSync(join(root,'fixtures/design-pattern-guests-v1/manifest.json'),'utf8'));
-const pin={head:'830018d85320d1c1893c7327fbf6ea11ff341602',tree:'57039e57b187aee32a9704b5009615974bdade27'};
+const pin={head:'44a1f3f53755f46ad609f5571c4df6ce8af3edf0',tree:'9b7d54468f20c198e38548bbeab7840d8f1f95df'};
 assert.equal(process.platform,'linux');
 assert.equal(process.arch,'x64');
 assert.ok(process.env.ATTO_COMPILER_REPO,'ATTO_COMPILER_REPO is required');
