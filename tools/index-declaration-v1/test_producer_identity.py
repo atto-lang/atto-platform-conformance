@@ -6,6 +6,9 @@ EXPECTED = ('rs', 'java', 'llvm', 'js', 'net', 'cranelift', 'forge')
 
 class ProducerIdentity(unittest.TestCase):
     def test_exact_seven_producer_matrix(self):
+        import index_scalar_body_projection_v1 as body
+        self.assertEqual(tuple(CASES), ('main_literal', 'main_arithmetic', 'int_order'))
+        self.assertNotIn(body.CASE, CASES)
         self.assertEqual(PRODUCERS, EXPECTED)
         accepted = rejected = 0
         for case, (text, expected_rows) in CASES.items():
