@@ -23,3 +23,20 @@ const output = execFileSync(solver, ["-smt2", path], {encoding:"utf8", timeout:3
 assert.deepEqual(output.trim().split(/\r?\n/).map(s => s.trim()), expected);
 console.log(output);
 console.log("DISPATCH_SELECT_INDUCTION: 8 UNSAT safety obligations; 4 SAT negative controls; ABSTRACT_ONLY");
+
+const lexicalPath = fileURLToPath(new URL("./dispatch-return-target-induction-v1.smt2", import.meta.url));
+const lexicalExpected = [
+    "base", "unsat",
+    "push-preservation", "unsat",
+    "nearest-target-unique", "unsat",
+    "no-cleanup-below-target", "unsat",
+    "cleanup-count-positive", "unsat",
+    "type-mismatch-rejected", "unsat",
+    "mutation-transparent-target", "sat",
+    "mutation-skip-typed-target", "sat",
+    "mutation-wrong-type", "sat",
+];
+const lexicalOutput = execFileSync(solver, ["-smt2", lexicalPath], {encoding:"utf8", timeout:30000});
+assert.deepEqual(lexicalOutput.trim().split(/\r?\n/).map(s => s.trim()), lexicalExpected);
+console.log(lexicalOutput);
+console.log("DISPATCH_RETURN_TARGET_INDUCTION: 6 UNSAT safety obligations; 3 SAT negative controls; ABSTRACT_ONLY");
