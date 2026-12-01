@@ -68,3 +68,55 @@ test('all four suspending generator fixtures differ only in effect spelling',asy
   }
   assert.match(registry.evidence_rule,/Zero-step workflows are NOT_EXECUTED/);
 });
+
+function validateInventory(r) {
+ const need=(ok,message)=>{if(!ok)throw new Error(message)};
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const backends=['rs-browser','java','llvm','net','wasm-independent','forge','cranelift','js','hdl','atto','realtime'];
+ const cases={
+ await_short:['pass','guest_jspsi'],await_long:['pass','guest_jspsi'],class_and_type_parse:['pass','frontend_parse'],generator_effect_parse:['pass','frontend_parse'],generator_long_effect_parse:['pass','frontend_parse'],await_unmarked:['fail','compile','E_EFFECT'],pure_susp:['fail','compile','E_PURE'],duplicate_marker:['fail','parse','E_UNSUPPORTED'],direct_suspend_lambda:['fail','compile','E_UNSUPPORTED'],not_a_callable_type:['fail','parse','E_TYPE'],await_hourglass:['pass','guest_jspsi'],await_partial:['pass','guest_jspsi'],unicode_class_and_type_parse:['pass','frontend_parse'],generator_hourglass_parse:['pass','frontend_parse'],generator_partial_parse:['pass','frontend_parse'],duplicate_symbol_markers:['fail','parse','E_UNSUPPORTED'],duplicate_mixed_marker:['fail','parse','E_UNSUPPORTED'],pure_hourglass:['fail','compile','E_PURE'],pure_partial:['fail','compile','E_PURE'],lookalike_triangle:['fail','parse'],unicode_trivia_and_word_boundary:['pass','frontend_parse']};
+ need(r.schema==='atto.susp-effect-alias.v1'&&r.version===1&&r.canonical==='susp','registry identity');
+ need(eq(r.aliases,['susp','suspends','⧖','∂']),'alias inventory');
+ need(eq(r.forbidden_aliases,['#','▽']),'forbidden aliases');
+ need(r.status==='FOUR_ALIAS_CONTRACT_CANDIDATE_NOT_EXECUTED','registry status');
+ need(eq(Object.keys(r.backend_status).sort(),backends.sort()),'backend inventory');
+ need(Object.values(r.backend_status).every(s=>s==='NOT_EXECUTED'),'backend evidence promotion');
+ need(eq(r.required_cases.map(c=>c.id).sort(),Object.keys(cases).sort()),'case inventory');
+ for(const c of r.required_cases){
+ const [kind,stage,diagnostic]=cases[c.id];
+ need(c.kind===kind&&c.stage===stage,'case classification: '+c.id);
+ need(c.path===`fixtures/susp/${kind}/${c.id}.atto`,'case path: '+c.id);
+ need(c.expected_error===diagnostic,'case diagnostic: '+c.id);
+ if(c.id==='lookalike_triangle')need(typeof c.note==='string'&&c.note.includes('positioned lexical or syntax diagnostic; no guest artifact'),'lookalike diagnostic');
+ if(stage==='guest_jspsi')need(c.expected_result===42,'guest result: '+c.id);
+ }
+ return r.required_cases.length;
+}
+
+test('exact suspension fixture and backend inventory', () => {
+  assert.equal(validateInventory(registry),21);
+});
+
+test('inventory rejects missing, substituted and falsely promoted evidence', () => {
+  const mutations = [
+    ["missing backend", r=>delete r.backend_status.llvm, "backend inventory"],
+    ["extra backend", r=>r.backend_status.other='NOT_EXECUTED', "backend inventory"],
+    ["false promotion", r=>r.backend_status.java='PASS', "backend evidence promotion"],
+    ["wrong alias", r=>r.aliases[2]='▽', "alias inventory"],
+    ["missing forbidden alias", r=>r.forbidden_aliases.pop(), "forbidden aliases"],
+    ["missing case", r=>r.required_cases.pop(), "case inventory"],
+    ["duplicate case", r=>r.required_cases[0]=JSON.parse(JSON.stringify(r.required_cases[1])), "case inventory"],
+    ["substituted case", r=>r.required_cases[0].id='substitute', "case inventory"],
+    ["wrong stage", r=>r.required_cases[0].stage='parse', "case classification"],
+    ["wrong path", r=>r.required_cases[0].path='fixtures/susp/pass/await_long.atto', "case path"],
+    ["wrong diagnostic", r=>r.required_cases.find(c=>c.id==='pure_susp').expected_error='E_EFFECT', "case diagnostic"],
+    ["missing lookalike diagnostic", r=>delete r.required_cases.find(c=>c.id==='lookalike_triangle').note, "lookalike diagnostic"],
+    ["wrong guest result", r=>r.required_cases[0].expected_result=41, "guest result"],
+    ["false registry promotion", r=>r.status='PASS', "registry status"],
+  ];
+  for (const [name,mutate,expected] of mutations) {
+    const r=JSON.parse(JSON.stringify(registry));
+    mutate(r);
+    assert.throws(()=>validateInventory(r), error=>error.message.startsWith(expected),name);
+  }
+});
