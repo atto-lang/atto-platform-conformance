@@ -1,4 +1,4 @@
-// Abstract, source-free transition refinement.
+// Abstract, source-free command-complete transition refinement.
 function cancellationRefinement(){
  const ops=['borrow','release','suspend','requestCancel','endLoans','drop','finish','restart','wake:1:1','wake:1:2','wake:2:1','wake:2:2'];
  const init={epoch:1,serial:0,phase:'running',origin:null,loan:false,owned:true,held:true,drops:0};
@@ -8,15 +8,19 @@ function cancellationRefinement(){
   if(s.phase==='closing')return {epoch:s.epoch,serial:s.serial,phase:s.origin,held:true};
   return {epoch:s.epoch,serial:s.serial,phase:s.phase,held:s.held};
  }
- function abstract(a,op){
-  if(op==='suspend'&&a.phase==='running'&&a.serial<2)return {...a,phase:'pending',serial:a.serial+1};
-  if(op.startsWith('wake:')&&a.phase==='pending'&&op===`wake:${a.epoch}:${a.serial}`)return {...a,phase:'running'};
-  if(op==='finish'&&['running','pending'].includes(a.phase))return {...a,phase:'cancelled',held:false};
-  if(op==='restart'&&a.phase==='cancelled'&&a.epoch<2)return {epoch:a.epoch+1,serial:0,phase:'running',held:true};
+ // Expected observable transition depends on pre-state and command, never on
+ // whether the concrete implementation actually changed its projection.
+ function expectedProjection(s,op){
+  const a=project(s);
+  if(s.phase==='running'&&s.serial<2&&op==='suspend')return {...a,phase:'pending',serial:a.serial+1};
+  if(s.phase==='pending'&&op===`wake:${s.epoch}:${s.serial}`)return {...a,phase:'running'};
+  if(s.phase==='closing'&&!s.owned&&!s.loan&&op==='finish')return {...a,phase:'cancelled',held:false};
+  if(s.phase==='cancelled'&&s.epoch<2&&op==='restart')return {epoch:a.epoch+1,serial:0,phase:'running',held:true};
   return a;
  }
  function step(s,op,m){
   const t={...s};
+  if(m===`omit:${op}`||(m==='omit:wake'&&op.startsWith('wake:')))return t;
   switch(op){
    case 'borrow':if(s.phase==='running'&&!s.loan)t.loan=true;break;
    case 'release':if(s.phase==='running'&&s.loan)t.loan=false;break;
@@ -51,21 +55,27 @@ function cancellationRefinement(){
   if(['running','pending'].includes(s.phase))assert(s.owned&&s.drops===0,'active incarnation owns resource');
   assert(s.phase==='closing' ? ['running','pending'].includes(s.origin):s.origin===null,'closing origin valid');
  }
+ function checkInternal(s,t,op){
+  if(op==='borrow')assert(eq(t,{...s,loan:s.phase==='running'?true:s.loan}),'borrow command postcondition');
+  if(op==='release')assert(eq(t,{...s,loan:s.phase==='running'?false:s.loan}),'release command postcondition');
+  if(op==='requestCancel')assert(eq(t,['running','pending'].includes(s.phase)?{...s,origin:s.phase,phase:'closing'}:s),'cancellation request postcondition');
+  if(op==='endLoans')assert(eq(t,{...s,loan:s.phase==='closing'?false:s.loan}),'end-loans command postcondition');
+  if(op==='drop')assert(eq(t,s.phase==='closing'&&!s.loan&&s.owned?{...s,owned:false,drops:s.drops+1}:s),'drop command postcondition');
+  if(s.phase==='closing'&&op.startsWith('wake:'))assert(eq(t,s),'wake after cancellation request is inert');
+  if(s.phase==='cancelled'&&op!=='restart')assert(eq(s,t),'terminal incarnation absorbs events');
+ }
  function explore(m){
   const seen=new Set(),q=[{s:init,trace:[]}];let states=0,edges=0,stutters=0,linearized=0;
   while(q.length){
    const {s,trace}=q.shift(),key=JSON.stringify(s);
    if(seen.has(key))continue;seen.add(key);states++;
-   try{check(s);}catch(e){throw Error(e.message+' trace='+trace.join(','));}
    for(const op of ops){
     const t=step(s,op,m),a=project(s),b=project(t);edges++;
     try{
-     check(t);
-     if(s.phase==='closing'&&op.startsWith('wake:'))assert(eq(t,s),'wake after cancellation request is inert');
-     if(!eq(a,b)){assert(eq(abstract(a,op),b),'abstract refinement mismatch');linearized++;}
-     else stutters++;
-     if(op==='finish'&&s.phase==='closing'&&(!s.owned&&!s.loan))assert(t.phase==='cancelled','completed cleanup can publish');
-     if(s.phase==='cancelled'&&op!=='restart')assert(eq(s,t),'terminal incarnation absorbs events');
+     check(s);check(t);
+     checkInternal(s,t,op);
+     assert(eq(expectedProjection(s,op),b),'command-complete abstract refinement mismatch');
+     if(!eq(a,b))linearized++;else stutters++;
     }catch(e){throw Error(e.message+' trace='+[...trace,op].join(','));}
     if(!seen.has(JSON.stringify(t)))q.push({s:t,trace:[...trace,op]});
    }
@@ -73,10 +83,13 @@ function cancellationRefinement(){
   return {states,edges,stutters,linearized};
  }
  const result=explore(null),counterexamples={};
- for(const m of ['earlyTurnRelease','dropLiveLoan','duplicateDrop','finishBeforeDrop','earlyRestart','wakeClosing','ignoreEpoch','ignoreSerial']){
+ for(const m of ['earlyTurnRelease','dropLiveLoan','duplicateDrop','finishBeforeDrop','earlyRestart','wakeClosing','ignoreEpoch','ignoreSerial','omit:borrow','omit:release','omit:suspend','omit:requestCancel','omit:endLoans','omit:drop','omit:finish','omit:restart','omit:wake']){
   try{explore(m)}catch(e){counterexamples[m]=e.message}
   assert(Object.hasOwn(counterexamples,m),'undetected mutant '+m);
  }
- return {scope:'finite abstract cancellation cleanup refinement; two incarnations, two suspension tickets per incarnation, one admitted loan; no scheduler liveness or implementation proof',...result,counterexamples};
+ return {scope:'finite command-complete abstract cancellation refinement; two incarnations, two suspension tickets per incarnation, one admitted loan; no scheduler liveness or implementation proof',...result,counterexamples};
 }
-console.log(JSON.stringify(cancellationRefinement(),null,2));
+const result=cancellationRefinement();
+const expected={"scope":"finite command-complete abstract cancellation refinement; two incarnations, two suspension tickets per incarnation, one admitted loan; no scheduler liveness or implementation proof","states":56,"edges":672,"stutters":643,"linearized":29,"counterexamples":{"earlyTurnRelease":"turn retained until cleanup publication trace=requestCancel","dropLiveLoan":"no destruction under a live loan trace=borrow,requestCancel,drop","duplicateDrop":"exactly one drop per incarnation trace=requestCancel,drop,drop","finishBeforeDrop":"terminal cleanup complete trace=requestCancel,finish","earlyRestart":"command-complete abstract refinement mismatch trace=requestCancel,restart","wakeClosing":"wake after cancellation request is inert trace=suspend,requestCancel,wake:1:1","ignoreEpoch":"command-complete abstract refinement mismatch trace=suspend,wake:2:1","ignoreSerial":"command-complete abstract refinement mismatch trace=suspend,wake:1:2","omit:borrow":"borrow command postcondition trace=borrow","omit:release":"release command postcondition trace=borrow,release","omit:suspend":"command-complete abstract refinement mismatch trace=suspend","omit:requestCancel":"cancellation request postcondition trace=requestCancel","omit:endLoans":"end-loans command postcondition trace=borrow,requestCancel,endLoans","omit:drop":"drop command postcondition trace=requestCancel,drop","omit:finish":"command-complete abstract refinement mismatch trace=requestCancel,drop,finish","omit:restart":"command-complete abstract refinement mismatch trace=requestCancel,drop,finish,restart","omit:wake":"command-complete abstract refinement mismatch trace=suspend,wake:1:1"}};
+if(JSON.stringify(result)!==JSON.stringify(expected))throw Error('coverage or mutation drift');
+console.log(JSON.stringify(result,null,2));
