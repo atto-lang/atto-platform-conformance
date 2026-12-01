@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../evidence/vrtl-lifecycle-historical-v1.json', import.meta.url), 'utf8'));
 const sha = /^[0-9a-f]{40}$/;
-const profiles = {rs:'wasm_guest',llvm:'native_aot_o0_o2',forge:'native_aot',java:'jvm_guest'};
-const expectedIds = {rs:1448702852,llvm:1448700962,forge:1448701874,java:1448697198};
+const profiles = {rs:'wasm_guest',llvm:'native_aot_o0_o2',forge:'native_aot',java:'jvm_guest',js:'generated_esm',cranelift:'linked_native_aot'};
+const expectedIds = {rs:1448702852,llvm:1448700962,forge:1448701874,java:1448697198,js:1448703338,cranelift:1448702554};
 const all = ['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'];
 const positive = n => Number.isSafeInteger(n) && n > 0;
 function check(d) {
@@ -32,7 +32,7 @@ function check(d) {
     assert.match(o.fixture_path,/^(tests|fixtures)\/vrtl-lifecycle\/lifecycle\.atto$/);
   }
 }
-test('four historical observations, eleven source roles, no qualification',()=>check(data));
+test('six historical observations, eleven source roles, no qualification',()=>check(data));
 for(const [name, mutate] of [
   ['missing runner',d=>d.observations[0].runner_id=0],
   ['zero steps',d=>d.observations[0].executed_steps=0],
@@ -47,3 +47,5 @@ for(const [name, mutate] of [
   ['symbolic commit',d=>d.observations[0].source_commit='main'],
   ['duplicated job',d=>d.observations[0].job_id=d.observations[1].job_id]
 ]) test('reject '+name,()=>{const d=structuredClone(data);mutate(d);assert.throws(()=>check(d));});
+test('reject Cranelift JIT substitution for linked AOT',()=>{const d=structuredClone(data);d.observations.find(o=>o.backend==='cranelift').execution_profile='jit';assert.throws(()=>check(d));});
+test('reject generated JS as native AOT',()=>{const d=structuredClone(data);d.observations.find(o=>o.backend==='js').execution_profile='native_aot';assert.throws(()=>check(d));});
