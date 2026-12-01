@@ -45,3 +45,12 @@ test("bounded lexical target and cleanup differential model detects all four mut
         "caller-cleanup": 195195
     });
 });
+
+test("bounded selection lifecycle preserves commit and cleanup with four mutation controls", () => {
+    const model = new URL("./dispatch-select-return-lifecycle-model-v1.mjs", import.meta.url);
+    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    assert.deepEqual(output.none, {transitions:335922, violations:0, states:8});
+    for (const mutant of ["double-commit", "undo-commit", "stale-resume", "double-cleanup"]) {
+        assert.ok(output[mutant].violations > 0, mutant);
+    }
+});
