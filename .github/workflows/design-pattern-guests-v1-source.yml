@@ -46,4 +46,4 @@ jobs:
             test "$(git hash-object "$path")" = "$(git rev-parse "HEAD:$path")"
           done
           node --test tests/design-pattern-guests-v1-source.test.mjs
-          echo "SOURCE_ONLY_CASES=49 GUEST_EXECUTIONS=0 TREE=$(git rev-parse 'HEAD^{tree}')"
+          echo "SOURCE_ONLY_CASES=51 GUEST_EXECUTIONS=0 TREE=$(git rev-parse 'HEAD^{tree}')"

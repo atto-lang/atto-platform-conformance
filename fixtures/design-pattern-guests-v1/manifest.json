@@ -576,6 +576,30 @@
       },
       "status": "NOT_EXECUTED",
       "sourceReceipt": "layoutSource"
+    },
+    {
+      "id": "builder",
+      "path": "builder.atto",
+      "blob": "0f0f1672260b79a0a10341c5aa8f23366cc8af50",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "ownershipSource"
+    },
+    {
+      "id": "memento",
+      "path": "memento.atto",
+      "blob": "bc5bc1e44d7500c712c15045bc005ce659801c66",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "ownershipSource"
     }
   ],
   "additionalSource": {
@@ -601,5 +625,13 @@
     "workflowRun": 46541771819,
     "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
     "scope": "Historical pinned browser partial application and bounded layout execution only; no fresh backend or native AOT qualification."
+  },
+  "ownershipSource": {
+    "repository": "atto-lang/atto-lang.github.io",
+    "commit": "c55f7bf5f525f1a82c6a1e53020bd3592bd3c979",
+    "tree": "e6c74b96d37b2ef391e27286864b561f9470a35f",
+    "workflowRun": 46543762173,
+    "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
+    "scope": "Historical browser guest execution with lexical exclusive loans; no fresh backend, native AOT, or GC claim."
   }
 }
