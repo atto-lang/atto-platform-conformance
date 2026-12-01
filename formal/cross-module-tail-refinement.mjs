@@ -16,12 +16,12 @@ function tailRefinement(){
   }
   return {status:go(0)?"ok":"type",trace};
  }
- function candidate(chain,edges,actual,mutation="none"){
+ function candidate(chain,edges,actual,mutation="none",recordTrace=true){
   if(mutation!=="unchecked-link"&&!validate(chain,edges))return {status:"link",trace:[],peak:0};
   const trace=[],frames=[];
   let peak=1;
   for(let i=0;i<chain.length;i++){
-   trace.push("enter:"+i);
+   if(recordTrace)trace.push("enter:"+i);
    const next=chain[i+1];
    // Only erase a caller return check when identical to the next return check;
    // keep an observable cleanup or a distinct type contract.
@@ -36,7 +36,7 @@ function tailRefinement(){
   while(frames.length){
    const i=frames.pop();
    if(ok)ok=actual===chain[i].type;
-   if(chain[i].cleanup)trace.push("cleanup:"+i);
+   if(recordTrace&&chain[i].cleanup)trace.push("cleanup:"+i);
   }
   return {status:ok?"ok":"type",trace,peak};
  }
@@ -67,17 +67,16 @@ function tailRefinement(){
  }
  for(let n=1;n<=5;n++)enumerate([],n);
  const depth=1000000;
- // Induction on legal tail transfers: one active frame, no barriers.
- // This count is a model, not an observed compiler stack measurement.
- let current=0,live=1,peak=1,mutant=1;
- for(let i=0;i<depth;i++){
-  current=1-current;
-  peak=Math.max(peak,live);
-  mutant++;
- }
- assert(current===0&&peak===1&&mutant===1000001,"deep model");
- if(mutant>1)killed.add("retain-all");
+ // Exercise the same candidate evaluator and frame-retention mutation.
+ // Inputs are prebuilt host model data, not guest frames or memory measurements.
+ const chain=Array(depth+1).fill({type:0,cleanup:false});
+ const edges=Array(depth).fill(0);
+ const deep=candidate(chain,edges,0,"none",false);
+ const mutant=candidate(chain,edges,0,"retain-all",false);
+ assert(deep.status==="ok"&&deep.peak===1,"deep frame bound");
+ assert(mutant.status==="ok"&&mutant.peak===depth+1,"retention control");
+ killed.add("retain-all");
  assert(killed.size===4,"mutation controls");
- return {cases,valid,invalid,depth,peak,mutations:[...killed].sort()};
+ return {cases,valid,invalid,depth,peak:deep.peak,mutantPeak:mutant.peak,mutations:[...killed].sort()};
 }
 console.log(JSON.stringify(tailRefinement()));
