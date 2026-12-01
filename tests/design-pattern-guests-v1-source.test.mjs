@@ -7,8 +7,8 @@ const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8')
 const blob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 test('design-pattern inputs pin the exact historically executed browser source blobs', () => {
   assert.equal(manifest.schemaVersion,1);
-  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data","closure"]);
-  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,45);
+  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data","closure","currying","array-of-structs","struct-of-arrays","array-of-struct-of-arrays"]);
+  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,49);
   assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
   assert.equal(manifest.source.tree,'d2e72f719bc4fc0916059e41a09ec0153ca7f6a5');
@@ -42,7 +42,7 @@ test('single-byte source mutations cannot satisfy the historical blob oracle', (
 test('additional cases are separately bound to the executed intermediate browser head', () => {
   assert.deepEqual(manifest.cases.filter(c=>c.sourceReceipt==='additionalSource').map(c=>c.id),["prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data"]);
   assert.equal(manifest.cases.filter(c=>!c.sourceReceipt).length,36);
-  assert.ok(manifest.cases.every(c=>c.sourceReceipt===undefined||c.sourceReceipt==='additionalSource'||c.sourceReceipt==='closureSource'));
+  assert.ok(manifest.cases.every(c=>c.sourceReceipt===undefined||c.sourceReceipt==='additionalSource'||c.sourceReceipt==='closureSource'||c.sourceReceipt==='layoutSource'));
   assert.equal(manifest.additionalSource.commit,'eb6b89d1d8637126e7c5ea6322c900087d64f9a2');
   assert.equal(manifest.additionalSource.tree,'c0b29a1678f4d87199df0672a4c847d81e70d367');
   assert.equal(manifest.additionalSource.workflowRun,46537588661);
@@ -57,4 +57,12 @@ test('closure pins separately executed browser source and receipt', () => {
   assert.equal(manifest.closureSource.workflowRun,46539216806);
   assert.equal(manifest.closureSource.compilerSha256,manifest.source.compilerSha256);
   assert.equal(manifest.cases.find(c=>c.id==='closure').blob,'856e8423705e11788fda26011fa02aaf96bde301');
+});
+
+test('four layout and partial application sources pin their own historical receipt', () => {
+  assert.deepEqual(manifest.cases.filter(c=>c.sourceReceipt==='layoutSource').map(c=>c.id),["currying","array-of-structs","struct-of-arrays","array-of-struct-of-arrays"]);
+  assert.equal(manifest.layoutSource.commit,'46c902817b1ec0d8f51a26977f63c76fa22901d2');
+  assert.equal(manifest.layoutSource.tree,'680c4811f5b0f5e615bd932f55788ce2908e1316');
+  assert.equal(manifest.layoutSource.workflowRun,46541771819);
+  assert.equal(manifest.layoutSource.compilerSha256,manifest.source.compilerSha256);
 });
