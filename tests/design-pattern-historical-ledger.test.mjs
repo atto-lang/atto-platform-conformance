@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const manifest=JSON.parse(readFileSync(new URL('../fixtures/design-pattern-guests-v1/manifest.json',import.meta.url)));
-const ledger=JSON.parse(readFileSync(new URL('../fixtures/design-pattern-guests-v1/historical-execution-ledger.json',import.meta.url)));
+const ledger=JSON.parse(readFileSync(new URL('../evidence/design-patterns/historical-execution-ledger.json',import.meta.url)));
 test('historical receipts bind fixture bytes and outputs without promoting fresh status',()=>{
  assert.equal(ledger.schema,'atto.design-pattern-historical-execution-ledger.v1');
  assert.equal(ledger.profiles.length,6);
