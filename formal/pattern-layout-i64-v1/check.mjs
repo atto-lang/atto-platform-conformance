@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+const root=new URL('./',import.meta.url);
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const expected={"layout":["aos_bounds","soa_bounds","aosoa_bounds","aos_distinct","soa_distinct","aosoa_distinct","aosoa_write_preserves_other_cell","aosoa_write_read_same","padding_not_logical","byte_address_fits_i64","mutant_wrong_block_stride","mutant_padding_admission","mutant_unpadded_allocation"],"arith":["add_fault_equivalence","sub_fault_equivalence","neg_fault_equivalence","add_success_exact","sub_success_exact","neg_success_exact","mutant_wrapping_add","mutant_wrapping_sub","mutant_wrapping_neg"]};
+const fixtures={'array-of-structs':'148dfbda13884320dfb963a666e65863bfe0974e','struct-of-arrays':'7ca19a0c42eaca4fec5643e16697939efc0f66ed','array-of-struct-of-arrays':'fba5fd698c8b380b1fef82a1407fc81373941adb'};
+for(const [id,sha] of Object.entries(fixtures)){
+  const b=readFileSync(new URL('../../fixtures/design-pattern-guests-v1/'+id+'.atto',root));
+  assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,id);
+}
+const results=[];
+const run=(args)=>spawnSync('z3',args,{encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
+function check(p){assert.equal(p.error,undefined);assert.equal(p.signal,null);assert.equal(p.status,0,p.stderr);assert.equal(p.stderr,'');return p.stdout.trim();}
+const version=check(run(['--version']));
+for(const [name,labels] of Object.entries(expected)){
+ const path=fileURLToPath(new URL(name+'.smt2',root));const b=readFileSync(path);
+ const actual=check(run(['-smt2',path])).split(/\r?\n/);
+ const oracle=labels.flatMap(x=>[x,x.startsWith('mutant_')?'sat':'unsat']);
+ assert.deepEqual(actual,oracle,name+' exact solver result');
+ results.push({model:name,sha256:hash(b),obligations:labels.map((label,i)=>({label,result:actual[i*2+1]}))});
+}
+console.log(JSON.stringify({schema:'atto.patterns.layout-i64-model-proof.v1',scope:'symbolic model only; no compiler refinement or GC certification',solver:version,fixture_blobs:fixtures,results},null,2));
