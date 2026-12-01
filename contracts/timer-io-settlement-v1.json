@@ -319,5 +319,63 @@
         "scope": "Shared wheel only; not scheduler build."
       }
     }
+  },
+  "timer_handle_bitvector": {
+    "source": "verification/formal/timer-handle-bitvector.smt2",
+    "blob": "ed1bbbecef4cfca154004a45ed9e7a874d06f89f",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Exact unsigned 32/64-bit encoding, valid nonzero generation and index below INT32_MAX; excludes cross-wheel identity and reinitialization; no pointer or compiler refinement."
+  },
+  "timer_record_refinement": {
+    "status": "LOCAL_BOUNDED_NATIVE_REPLAY",
+    "test_blob": "7dc379da51d9d83cc348ab1159f9df566f117eb9",
+    "engine_blobs": [
+      "150fd48fc92bec2af9a8dcb0bf5ff6e4f65ba035",
+      "96bc0f92de2a48b51caa40d3e360517d16a1486c",
+      "63868d8dd42e2410a2b9eed73e9cad1ab5f77392"
+    ],
+    "llvm": {
+      "pr": 1251,
+      "head": "ed30f2272585ba2bc55da4a6878d850e970d0f96"
+    },
+    "forge": {
+      "pr": 456,
+      "head": "fea10ff9257369ef3537e19ba5f74549c7fd57e5"
+    },
+    "configs": [
+      "GCC O2",
+      "Clang ASan/UBSan"
+    ],
+    "per_config": {
+      "capacity": 2,
+      "event_choices": 9,
+      "max_depth": 6,
+      "transitions": 597870,
+      "leaves": 531441,
+      "generation_boundary_cases": 2
+    },
+    "scope": "All bounded event sequences, independent eligibility/count/identity ledger, concrete list partition, occupancy bits and link consistency, generation exhaustion seeded at UINT32_MAX-1 for cancellation and expiry. No exact FIFO independent oracle, arbitrary capacity, native scheduler execution or unbounded proof. Same shared engine, not independently executed compiler trees."
   }
 }
