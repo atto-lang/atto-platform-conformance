@@ -46,8 +46,8 @@ function treeDigest(dir){
   return hash(JSON.stringify(files));
 }
 verify();
-assert.equal(manifest.cases.length,49);
-assert.equal(new Set(manifest.cases.map(c=>c.id)).size,49);
+assert.equal(manifest.cases.length,51);
+assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 const scratch=mkdtempSync(join(tmpdir(),'atto-java-patterns-'));
 const rows=[];
 try{
@@ -120,8 +120,8 @@ try{
   }
   verify();
   assert.equal(fingerprint(),digest,'launcher/dependency fingerprint changed');
-  assert.equal(rows.length,49);
+  assert.equal(rows.length,51);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.java-launcher-receipt.v1',backend:'java-graalvm',mode,guest_native_aot:'NOT_PROVEN',result_channel:'bounded-exit-status-42',compiler_head:pin.head,compiler_tree:pin.tree,launcher_fingerprint_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'SOURCE_REJECTED',positive_control:'GUEST_MATCH',matched,rows},null,2));
-  if(matched!==49)process.exitCode=1;
+  if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}

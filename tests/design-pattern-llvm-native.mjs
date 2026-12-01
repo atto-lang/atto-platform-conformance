@@ -31,8 +31,8 @@ function verifyCompiler(){
 }
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-assert.equal(manifest.cases.length,49);
-assert.equal(new Set(manifest.cases.map(c=>c.id)).size,49);
+assert.equal(manifest.cases.length,51);
+assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 assert.equal(git(root,'status','--porcelain','--untracked-files=all'),'','dirty corpus checkout');
 verifyCompiler();
 const scratch=mkdtempSync(join(tmpdir(),'atto-llvm-patterns-'));
@@ -127,8 +127,8 @@ try{
   verifyCompiler();
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
   assert.equal(hash(readFileSync(driver)),driverDigest,'entry driver changed');
-  assert.equal(rows.length,49);
+  assert.equal(rows.length,51);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.llvm-native-receipt.v1',backend:'llvm',target:'linux-x86_64-scalar-entry-with-scoped-string-runtime',optimization_modes:['O0','O2'],compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,driver_sha256:driverDigest,string_runtime_source_sha256:runtimeSha,string_runtime_object_sha256:runtimeObjectSha,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_IR',positive_control:'GUEST_MATCH',matched,rows},null,2));
-  if(matched!==49)process.exitCode=1;
+  if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
