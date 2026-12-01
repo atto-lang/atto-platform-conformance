@@ -141,5 +141,58 @@
       "sat"
     ],
     "scope": "Abstract integer bounds with quotient/remainder, chosen boundary at or below expiry tick and due predicate assumed. No wheel placement or machine-code refinement."
+  },
+  "timer_slot_retirement": {
+    "source": "verification/formal/timer-slot-retirement.smt2",
+    "blob": "62180f93ab258ff4c7a9976cf3901e8f819ccb9d",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Atomic aggregate free/live/retired counters and selected generation, not per-record implementation refinement."
+  },
+  "timer_lifecycle_host_evidence": {
+    "test_blob": "d2bb6b939df1da7268afbf83f679f385d0511262",
+    "llvm": {
+      "pr": 1245,
+      "head": "92747dc87b67d50fbd58f3463a268d41fcf26413"
+    },
+    "forge": {
+      "pr": 454,
+      "head": "88c30eb62d562bb2ef5b4fcc41ed7d7fc14800c7"
+    },
+    "source_blobs": [
+      "63868d8dd42e2410a2b9eed73e9cad1ab5f77392",
+      "47b79d6633563ac969e8c99f20c5c99527054f0e",
+      "ce5b38352e76e63f66e31ad5519439af57c4a586"
+    ],
+    "local_configurations": [
+      "GCC O2",
+      "Clang ASan/UBSan"
+    ],
+    "cycles_per_configuration": 100000,
+    "fault_points_per_configuration": 6,
+    "post_init_wrapped_calloc_free": 0,
+    "final_live_allocations": 0,
+    "scope": "Same shared native source executed locally, not independent compiler builds. Forge opt-in host port not production scheduler."
   }
 }
