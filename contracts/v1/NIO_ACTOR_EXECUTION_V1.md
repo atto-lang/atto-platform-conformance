@@ -33,15 +33,38 @@ A backend that implements Future-to-await or an equivalent suspension bridge MUS
 
 A backend without this capability MUST reject the unsupported source/runtime surface rather than emulate successful parity with blocking behavior.
 
-## 4. Per-actor physical turns
+## 4. Per-actor receive admission and physical turns
+
+Decision D4 (accepted 2026-11-29; atto-spec `proposals/control-loop-owner-decisions-v1.md`, aligned with atto-spec#151 and actor scheduling policy v1) governs this section.
 
 Three limits are distinct and MUST NOT be conflated:
 
-- logically outstanding message lifetimes, including suspended messages;
-- actor-local simultaneous physical DATA turns;
+- logically live receive invocations of one actor, including suspended ones (the **receive limit**);
+- simultaneously executing physical carrier turns of one actor (`max_parallelism`);
 - ActorGroup aggregate physical turns across multiple actors.
 
-The canonical source API is:
+Ordinary actors and serial actors differ:
+
+| | Ordinary actor (default) | `define serial actor` |
+|---|---|---|
+| Live DATA receives | Ordinary actors are reentrant by default: several, bounded by the receive limit, each on its own logical stack | exactly one, including while it is suspended |
+| DATA B while receive A is suspended | B is admitted on a distinct stack | B stays queued until A retires |
+| Wake of a suspended receive | resumes that invocation's own stack | resumes the one live receive; never starts a second receive |
+| Physical carriers at once | at most `max_parallelism` (default: the pool's eligible carrier count) | at most one carrier at a time; `max_parallelism != 1` is rejected |
+| Non-receive methods and child Tasks | independently admitted on their own stacks, counted against `max_parallelism` | may interleave on the actor's one carrier while the receive is suspended, never simultaneously on another carrier |
+
+Rules:
+
+1. A backend MUST NOT admit concurrent ordinary-actor receives before it can prove independent per-invocation frames, owned/Sendable message data, safe immutable sharing, exclusive mutable-state access through checked loans, cancellation/finalizer/lifecycle quiescence, and backend runtime thread safety.
+2. A backend that admits only one live receive per actor MUST report capability `receive_concurrency = 1` and MUST fail the ordinary-actor case "B is admitted while A is suspended". It MUST NOT claim parity or silently treat ordinary actors as serial.
+3. Receive limit and `max_parallelism` are upper bounds, not guarantees of resident or dedicated threads. A suspended receive consumes no carrier.
+4. A host-only credit primitive is not authority to execute source actors concurrently.
+5. A live mutable actor-state loan MUST NOT cross await/select/suspension, for serial and ordinary actors alike. Contention must suspend/requeue rather than park a physical carrier. Serial execution is mutual exclusion of turns; it does not replace state loans.
+6. Unknown policy values, duplicate declarations/annotations, numeric substitutes, `max_parallelism != 1` on a serial actor, or unsupported actor execution MUST fail closed.
+
+### Retired default: `MaxActorThreads`
+
+The earlier canonical enum
 
 ```oreslang
 define enum MaxActorThreads as
@@ -51,14 +74,7 @@ define enum MaxActorThreads as
 end
 ```
 
-Rules:
-
-1. `LOW` is the default and means at most one physically executing DATA turn in a single actor.
-2. `MEDIUM` and `HIGH` are upper bounds, not guarantees of resident or dedicated threads.
-3. A backend MUST reject `MEDIUM`/`HIGH` before executable lowering until it can prove independent per-turn frames, owned/Sendable message data, safe immutable sharing, exclusive mutable-state access, cancellation/finalizer/lifecycle quiescence, and backend runtime thread safety.
-4. A host-only 1..3 credit primitive is not authority to execute source actors concurrently.
-5. A live mutable actor-state loan MUST NOT cross await/select/suspension. Contention must suspend/requeue rather than park a physical carrier.
-6. Unknown enum members, ordinal substitutions, duplicate declarations/annotations, literal numeric substitutes, or unsupported actor execution MUST fail closed.
+is **retired as a default-setting enum** by decision D4. `LOW` is no longer the default for ordinary actors. A backend that still accepts these spellings may treat them only as a fixed upper bound on `max_parallelism` (`Fixed(1..3)`), never as a change to the receive limit, a serial declaration, or a guarantee of dedicated threads.
 
 ## 5. Shutdown, retirement, and ownership
 
