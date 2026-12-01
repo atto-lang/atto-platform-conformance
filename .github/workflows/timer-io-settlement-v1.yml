@@ -7,6 +7,7 @@ on:
       - 'verification/formal/timer-io-credit-inductive.smt2'
       - 'verification/formal/timer-common-clock.smt2'
       - 'verification/formal/timer-slot-retirement.smt2'
+      - 'verification/formal/timer-storage-ownership.smt2'
       - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
   push:
@@ -17,6 +18,7 @@ on:
       - 'verification/formal/timer-io-credit-inductive.smt2'
       - 'verification/formal/timer-common-clock.smt2'
       - 'verification/formal/timer-slot-retirement.smt2'
+      - 'verification/formal/timer-storage-ownership.smt2'
       - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
 permissions:
@@ -56,3 +58,7 @@ jobs:
           z3 verification/formal/timer-slot-retirement.smt2 > "$RUNNER_TEMP/slots.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/slots.expected"
           diff -u "$RUNNER_TEMP/slots.expected" "$RUNNER_TEMP/slots.actual"
+          test "$(git hash-object verification/formal/timer-storage-ownership.smt2)" = 011f03ad6335f3a275fa1181ec61a39f965b7a40
+          z3 verification/formal/timer-storage-ownership.smt2 > "$RUNNER_TEMP/storage.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/storage.expected"
+          diff -u "$RUNNER_TEMP/storage.expected" "$RUNNER_TEMP/storage.actual"
