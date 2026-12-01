@@ -331,6 +331,46 @@
           }
         }
       }
+    },
+    {
+      "id": "return-match-direct-block",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  return match 1 over\n    on 1 -> { return 42; }\n    on _ -> { return 7; }\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "return-match-fallthrough-cannot-reach-tail",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  return match 1 over\n    on 1 -> {}\n    on _ -> { return 7; }\n  end;\n  return 99;\n}\n",
+      "expect": {
+        "reject": "missing-arm-result"
+      }
+    },
+    {
+      "id": "return-match-void-cannot-reach-tail",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  return match 1 over\n    on 1 -> { return; }\n    on _ -> { return 7; }\n  end;\n  return 99;\n}\n",
+      "expect": {
+        "reject": "missing-arm-result"
+      }
+    },
+    {
+      "id": "return-match-cross-region-break",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  loop {\n    return match 1 over\n      on 1 -> { break; return 7; }\n      on _ -> { return 8; }\n    end;\n  }\n  return 99;\n}\n",
+      "expect": {
+        "reject": "cross-result-region-loop-transfer"
+      }
+    },
+    {
+      "id": "do-match-fallthrough-tail-distinguishes-return-match",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on 1 -> {}\n    on _ -> { return 7; }\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "exit": 42
+      }
     }
   ]
 }
