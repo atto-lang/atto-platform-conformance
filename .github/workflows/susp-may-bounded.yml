@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/susp-may-bounded.mjs'
+      - 'formal/susp-effect-optimization.mjs'
       - '.github/workflows/susp-may-bounded.yml'
   workflow_dispatch:
 permissions:
@@ -24,9 +25,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           git log -1 --format='%H %T'
           git hash-object formal/susp-may-bounded.mjs
+          git hash-object formal/susp-effect-optimization.mjs
           test -z "$(git status --porcelain)"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
       - name: Exhaustive bounded transition exploration and counterexample controls
         run: node formal/susp-may-bounded.mjs
+      - name: Verify static effect before optimization and dynamic trace preservation
+        run: node formal/susp-effect-optimization.mjs
