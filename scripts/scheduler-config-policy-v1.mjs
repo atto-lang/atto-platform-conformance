@@ -27,7 +27,7 @@ function scale(text) {
   let a = uint(parts[0], 1n, max), b = uint(parts[1] ?? "1", 1n, max);
   let x = a, y = b;
   while (y) [x, y] = [y, x % y];
-  return { numerator: String(a / x), denominator: String(b / x) };
+  return Object.freeze({ numerator: String(a / x), denominator: String(b / x) });
 }
 function choice(value, choices) {
   if (!choices.includes(value)) fail("unknown policy value");
@@ -61,6 +61,11 @@ export function normalizeSchedule(entries) {
       (config["scheduler-threads"] !== undefined && config["scheduler-threads"] !== 1 ||
        config.clock !== undefined && !["virtual", "step", "event-driven", "replay"].includes(config.clock)))
     fail("initial deterministic profile requires one carrier and a controlled clock");
+  // Defaults are enforceable requirements, not a silent fallback to the host clock.
+  if (config.mode === "deterministic") {
+    config["scheduler-threads"] ??= 1;
+    config.clock ??= "virtual";
+  }
   if (config.maxCatchUp !== undefined && config.backlog !== "catch-up")
     fail("catch-up cap requires catch-up policy");
   if (config.backlog === "catch-up" && config.maxCatchUp === undefined)
@@ -79,7 +84,12 @@ export function admitSchedule(entries, capabilities) {
     fail("scheduler mode unsupported");
   if (cfg.clock !== undefined && !capabilities.clocks.includes(cfg.clock))
     fail("clock mode unsupported");
-  for (const [name] of entries) {
+  const requiredOptions = new Set(entries.map(([name]) => name));
+  if (cfg.mode === "deterministic") {
+    requiredOptions.add("scheduler-threads");
+    requiredOptions.add("clock-mode");
+  }
+  for (const name of requiredOptions) {
     if (!capabilities.options.includes(name)) fail("runtime option unsupported");
   }
   for (const name of positive) {
