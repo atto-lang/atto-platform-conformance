@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "contract": "dispatch-arm-targets-v1",
+  "authority": "https://github.com/atto-lang/atto-spec/issues/433",
+  "status": "not_executed",
+  "note": "Inline complete candidate source vectors; extract unchanged as .atto for independent compiler runs. Default-only select is a candidate admission profile; rejection of syntax alone cannot pass a semantic negative. Explicit select<T> is separately gated. Pending rows are discriminators, not assertions of either policy. No compiler run.",
+  "backend_evidence": {
+    "java": "not_executed",
+    "rs": "not_executed",
+    "llvm": "not_executed",
+    "forge": "not_executed",
+    "wasm": "not_executed",
+    "net": "not_executed",
+    "cranelift": "not_executed",
+    "js": "not_executed",
+    "atto": "not_executed",
+    "hdl": "not_executed",
+    "realtime": "not_executed"
+  },
+  "cases": [
+    {
+      "id": "match-assigned-return",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> { return 7; }\n    on _ -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "match-assigned-caret",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> { ^ 7; }\n    on _ -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "match-direct-expression",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> 7,\n    on _ -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "match-outer-type-diff",
+      "form": "match",
+      "source": "pub fnc check(): bool {\n  const int x = match 1 over\n    on 1 -> { return 7; }\n    on _ -> 8,\n  end;\n  return x eq 7;\n}\npub fnc main(): int { return if check() then 42 else 0 fi; }\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "match-missing-result",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> { const int n = 7; }\n    on _ -> 8,\n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "missing-arm-result"
+      }
+    },
+    {
+      "id": "match-wrong-result-type",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> { return true; }\n    on _ -> 8,\n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "incompatible-arm-result"
+      }
+    },
+    {
+      "id": "match-non-exhaustive",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  const int x = match 1 over\n    on 1 -> 7,\n    \n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "non-exhaustive-value"
+      }
+    },
+    {
+      "id": "switch-assigned-return",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> { return 7; }\n    default -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "switch-assigned-caret",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> { ^ 7; }\n    default -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "switch-direct-expression",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> 7,\n    default -> 8,\n  end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "switch-outer-type-diff",
+      "form": "switch",
+      "source": "pub fnc check(): bool {\n  const int x = switch 1 over\n    case 1 -> { return 7; }\n    default -> 8,\n  end;\n  return x eq 7;\n}\npub fnc main(): int { return if check() then 42 else 0 fi; }\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "switch-missing-result",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> { const int n = 7; }\n    default -> 8,\n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "missing-arm-result"
+      }
+    },
+    {
+      "id": "switch-wrong-result-type",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> { return true; }\n    default -> 8,\n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "incompatible-arm-result"
+      }
+    },
+    {
+      "id": "switch-non-exhaustive",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  const int x = switch 1 over\n    case 1 -> 7,\n    \n  end;\n  return x;\n}\n",
+      "expect": {
+        "reject": "non-exhaustive-value"
+      }
+    },
+    {
+      "id": "do-switch-callable-return",
+      "form": "do switch",
+      "source": "pub fnc main(): int {\n  do switch 1 over\n    case 1: return 42;\n    default: return 7;\n  end;\n  return 99;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "do-switch-fallthrough-tail",
+      "form": "do switch",
+      "source": "pub fnc main(): int {\n  let int n = 0;\n  do switch 1 over\n    case 1: set n = 42;\n    default: set n = 99;\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "do-match-normal",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  let int n = 0;\n  do match 1 over\n    on 1 -> { set n = 42; }\n    on _ -> { set n = 99; }\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "do-match-policy-discriminator",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on 1 -> { return 7; }\n    on _ -> {}\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "decision_pending": {
+          "void_arm": {
+            "reject": "nonvoid-procedural-arm-return"
+          },
+          "callable": {
+            "exit": 7
+          }
+        }
+      }
+    },
+    {
+      "id": "do-match-void-policy-discriminator",
+      "form": "do match",
+      "source": "fnc f(): void {\n  do match 1 over\n    on 1 -> { return; }\n    on _ -> {}\n  end;\n  stdio.println(42);\n}\npub fnc main(): int { f(); return 0; }\n",
+      "expect": {
+        "decision_pending": {
+          "void_arm": {
+            "stdout": "42\n"
+          },
+          "callable": {
+            "stdout": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "select-future-default",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: -> 7 };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "select-await-default",
+      "form": "await select",
+      "source": "pub susp fnc main(): int {\n  const int x = await select over default: -> 7 end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "select-no-implicit-await",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const int x = select { default: -> 7 };\n  return x;\n}\n",
+      "expect": {
+        "reject": "Future-to-value"
+      }
+    },
+    {
+      "id": "select-nb-rejected",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> x = nb select { default: -> 7 };\n  return await x;\n}\n",
+      "expect": {
+        "reject": "deprecated-nb-value-spelling"
+      }
+    },
+    {
+      "id": "do-select-normal",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  let int n = 0;\n  do select { default: -> { set n = 42; } }\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "do-select-policy-discriminator",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  do select { default: -> { return 7; } }\n  return 42;\n}\n",
+      "expect": {
+        "decision_pending": {
+          "void_arm": {
+            "reject": "nonvoid-procedural-arm-return"
+          },
+          "callable": {
+            "exit": 7
+          }
+        }
+      }
+    }
+  ]
+}
