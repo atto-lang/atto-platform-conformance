@@ -194,5 +194,76 @@
     "post_init_wrapped_calloc_free": 0,
     "final_live_allocations": 0,
     "scope": "Same shared native source executed locally, not independent compiler builds. Forge opt-in host port not production scheduler."
+  },
+  "timer_storage_ownership": {
+    "source": "verification/formal/timer-storage-ownership.smt2",
+    "blob": "011f03ad6335f3a275fa1181ec61a39f965b7a40",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Abstract atomic ownership accounting; fresh/destroyed init only, no proof of pointer validity, disjointness, backing lifetime, allocator or concrete C refinement."
+  },
+  "caller_storage_host_evidence": {
+    "llvm": {
+      "pr": 1246,
+      "head": "0e6b94aa876d569811e83d5db77b9538e4434fa9"
+    },
+    "forge": {
+      "pr": 456,
+      "head": "69b0c0829c72f82de40b60bd912ab660f26d2325"
+    },
+    "blobs": {
+      "header": "150fd48fc92bec2af9a8dcb0bf5ff6e4f65ba035",
+      "implementation": "96bc0f92de2a48b51caa40d3e360517d16a1486c",
+      "test": "f690f7a202ee9f45409a2ef1be2a1862e84cbf12"
+    },
+    "local": [
+      "GCC O2",
+      "Clang ASan/UBSan"
+    ],
+    "per_config": {
+      "borrowed_cycles": 10000,
+      "invalid_descriptors": 4,
+      "borrowed_wrapped_calloc_free": 0,
+      "owned_allocations": 6,
+      "owned_frees": 6,
+      "lifecycle_cycles": 100000,
+      "noalloc_cycles": 10000,
+      "init_fault_points": 6
+    },
+    "differential": {
+      "config": "GCC O2 and Java",
+      "operations": 100010,
+      "output_mismatches": 0
+    },
+    "limits": [
+      "struct layout changed; all consumers require rebuild",
+      "initial sanitizer mixed-header failure corrected by compiling all tests against same header",
+      "borrowed buffers correctly sized aligned disjoint writable and outlive wheel; no handles across reinitialization",
+      "host shared-component only, no full scheduler or compiler build",
+      "linker wrapped symbols only"
+    ]
   }
 }
