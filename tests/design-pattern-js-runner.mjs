@@ -19,7 +19,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 function verify(){assert.equal(git(repo,'rev-parse','HEAD'),pin.head);assert.equal(git(repo,'rev-parse','HEAD^{tree}'),pin.tree);assert.equal(git(repo,'status','--porcelain','--untracked-files=all'),'');}
 verify();assert.equal(git(root,'status','--porcelain','--untracked-files=all'),'');
-assert.equal(manifest.cases.length,45);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,45);
+assert.equal(manifest.cases.length,49);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,49);
 const scratch=mkdtempSync(join(tmpdir(),'atto-js-patterns-'));
 const driver=join(root,'tests/design-pattern-js-driver.mjs');
 const rows=[];
@@ -47,8 +47,8 @@ try{
     try{const actual=invoke(output);rows.push({id:c.id,source_blob:c.blob,esm_sha256:sha(emitted),expected,actual,status:JSON.stringify(actual)===JSON.stringify(expected)?'GUEST_MATCH':'GUEST_MISMATCH'});}
     catch(e){rows.push({id:c.id,source_blob:c.blob,esm_sha256:sha(emitted),status:'GUEST_FAILED',diagnostic:String(e.message)});}
   }
-  verify();assert.equal(rows.length,45);
+  verify();assert.equal(rows.length,49);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.js-esm-receipt.v1',backend:'js',compiler_head:pin.head,compiler_tree:pin.tree,compiler_entry_sha256:sha(readFileSync(join(repo,'src/program-v2.mjs'))),fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),node:process.version,positive_control:'GUEST_MATCH',negative_control:'REJECTED_NO_ARTIFACT',matched,rows},null,2));
-  if(matched!==45)process.exitCode=1;
+  if(matched!==49)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
