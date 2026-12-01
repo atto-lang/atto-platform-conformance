@@ -45,14 +45,15 @@ try{
     const result=checked(command(process.execPath,['--max-old-space-size=128',join(root,'tests/design-pattern-wasm-guest.mjs'),output],scratch,10000),'guest execution');
     return JSON.parse(result);
   }
-  // Negative control: immutable local rebinding must reject and emit no artifact.
+  // Pinned legacy compiler fixture tests/fixtures/fail/01-val-reassign.atto.
+  // Deliberately exercise semantic immutability, not newer set grammar.
   const bad=join(scratch,'immutable-rebind.atto'), badOut=join(scratch,'immutable-rebind.wasm');
-  writeFileSync(bad,'pub fnc main(): int { const x = 1; set x = 42; return x; }');
+  writeFileSync(bad,'pub fnc main(): int { val x = 7; x = 8; return x; }');
   const rejected=compile(bad,badOut);
   assert.equal(rejected.error,undefined);
   assert.equal(rejected.signal,null);
   assert.equal(rejected.status,1,'invalid source must be a compiler rejection');
-  assert.match(rejected.stderr,/E_IMMUTABLE|E_REBIND_CONST/);
+  assert.match(rejected.stderr,/E_IMMUTABLE/);
   assert.equal(existsSync(badOut),false,'invalid source emitted guest');
   // Positive control also checks compiler recovery.
   const good=join(scratch,'control.atto'), goodOut=join(scratch,'control.wasm');
