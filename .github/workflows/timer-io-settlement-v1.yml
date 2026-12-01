@@ -6,6 +6,7 @@ on:
       - 'contracts/timer-io-settlement-v1.json'
       - 'verification/formal/timer-io-credit-inductive.smt2'
       - 'verification/formal/timer-common-clock.smt2'
+      - 'verification/formal/timer-slot-retirement.smt2'
       - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
   push:
@@ -15,6 +16,7 @@ on:
       - 'contracts/timer-io-settlement-v1.json'
       - 'verification/formal/timer-io-credit-inductive.smt2'
       - 'verification/formal/timer-common-clock.smt2'
+      - 'verification/formal/timer-slot-retirement.smt2'
       - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
 permissions:
@@ -50,3 +52,7 @@ jobs:
           z3 verification/formal/timer-common-clock.smt2 > "$RUNNER_TEMP/clock.actual"
           printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/clock.expected"
           diff -u "$RUNNER_TEMP/clock.expected" "$RUNNER_TEMP/clock.actual"
+          test "$(git hash-object verification/formal/timer-slot-retirement.smt2)" = 62180f93ab258ff4c7a9976cf3901e8f819ccb9d
+          z3 verification/formal/timer-slot-retirement.smt2 > "$RUNNER_TEMP/slots.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/slots.expected"
+          diff -u "$RUNNER_TEMP/slots.expected" "$RUNNER_TEMP/slots.actual"
