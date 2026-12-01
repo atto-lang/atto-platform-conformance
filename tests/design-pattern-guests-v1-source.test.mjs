@@ -9,7 +9,7 @@ test('design-pattern inputs pin the exact historically executed browser source b
   assert.equal(manifest.schemaVersion,1);
   assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data","closure","currying","array-of-structs","struct-of-arrays","array-of-struct-of-arrays","builder","memento"]);
   assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,51);
-  assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
+  assert.deepEqual(readdirSync(root).sort(),['manifest.json','historical-execution-index.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
   assert.equal(manifest.source.tree,'d2e72f719bc4fc0916059e41a09ec0153ca7f6a5');
   assert.match(manifest.source.compilerSha256,/^[0-9a-f]{64}$/);
