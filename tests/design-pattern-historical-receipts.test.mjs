@@ -5,8 +5,8 @@ const read=name=>JSON.parse(readFileSync(new URL('../fixtures/design-pattern-gue
 const manifest=read('manifest.json'),index=read('historical-execution-index.json');
 test('historical receipt index is bound to exact case blobs and does not promote current profiles',()=>{
   assert.equal(index.schema,'atto.patterns.historical-execution-index.v1');
-  assert.equal(index.profiles.length,7);
-  assert.deepEqual(index.profiles.map(p=>p.profile),["rs-wasm","llvm","java-jvm","forge","js","net-coreclr","net-nativeaot"]);
+  assert.equal(index.profiles.length,8);
+  assert.deepEqual(index.profiles.map(p=>p.profile),["rs-wasm","llvm","java-jvm","forge","js","net-coreclr","net-nativeaot","cranelift-object"]);
   assert.ok(Object.values(manifest.backendResults).every(s=>s==='NOT_EXECUTED'));
   for(const p of index.profiles){
     for(const field of ['compiler_head','compiler_tree','fixture_head','fixture_tree'])assert.match(p[field],/^[0-9a-f]{40}$/);
