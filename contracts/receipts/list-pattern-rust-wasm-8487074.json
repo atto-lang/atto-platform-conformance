@@ -129,5 +129,27 @@
     "Overflow and negative totals are not per-fixture portable receipts.",
     "Not evidence of current PR head, merged main, general List ABI, typed fragments or any independent backend.",
     "No changes to prospective registry status."
-  ]
+  ],
+  "follow_up": {
+    "merged_pr": {
+      "repo": "atto-lang/atto-source.rs",
+      "pr": 415,
+      "merge_commit": "605a431adc4de836be051f973b29f07c8dedc0b5"
+    },
+    "latest_source_head": {
+      "head": "15f1bc197e3f669bf86e6983536a03e404f11fad",
+      "tree": "94cc03ea0826485ef242993bc803b6dad0905247",
+      "workflow_run": 46565628308,
+      "job_id": 142363706213,
+      "anchor_matrix": {
+        "cases": 2178,
+        "matched": 1226,
+        "fallback": 952,
+        "mismatches": 0
+      },
+      "source_verified": true,
+      "compiled_guest_executed": true
+    },
+    "caveat": "The PR was merged after exact-head guest verification. This does not mean the merge commit itself or other backend implementations were re-run; a main-branch post-merge CI receipt remains separate."
+  }
 }
