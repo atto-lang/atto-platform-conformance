@@ -4,12 +4,14 @@ on:
     paths:
       - 'bin/timer-io-settlement-v1.mjs'
       - 'contracts/timer-io-settlement-v1.json'
+      - 'verification/formal/timer-io-credit-inductive.smt2'
       - '.github/workflows/timer-io-settlement-v1.yml'
   push:
     branches: [main, 'verify/dual-source-settlement-20261130']
     paths:
       - 'bin/timer-io-settlement-v1.mjs'
       - 'contracts/timer-io-settlement-v1.json'
+      - 'verification/formal/timer-io-credit-inductive.smt2'
       - '.github/workflows/timer-io-settlement-v1.yml'
 permissions:
   contents: read
@@ -29,3 +31,14 @@ jobs:
           node bin/timer-io-settlement-v1.mjs > "$RUNNER_TEMP/model.json"
           cat "$RUNNER_TEMP/model.json"
           node -e 'const a=require(process.argv[1]); for(const [k,v] of Object.entries({states:246,transitions:3444,blockedDone:92,drainChecks:92,trace_controls:6,mutation_controls:4,backend_refinement:"NOT_PROVEN"})) if(a[k]!==v) throw Error(k)' "$RUNNER_TEMP/model.json"
+      - name: Verify inductive accounting proof
+        run: |
+          set -euo pipefail
+          if ! command -v z3 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y z3
+          fi
+          test "$(git hash-object verification/formal/timer-io-credit-inductive.smt2)" = 8e13ecaa7bccaa63a172f0cf9fe6c2c7d7454c24
+          z3 verification/formal/timer-io-credit-inductive.smt2 > "$RUNNER_TEMP/proof.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/proof.expected"
+          diff -u "$RUNNER_TEMP/proof.expected" "$RUNNER_TEMP/proof.actual"
