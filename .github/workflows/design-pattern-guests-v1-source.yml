@@ -4,6 +4,7 @@ on:
     paths:
       - 'fixtures/design-pattern-guests-v1/**'
       - 'tests/design-pattern-guests-v1-source.test.mjs'
+      - 'tests/design-pattern-historical-receipts.test.mjs'
       - '.github/workflows/design-pattern-guests-v1-source.yml'
   workflow_dispatch:
 permissions:
@@ -45,5 +46,5 @@ jobs:
           for path in fixtures/design-pattern-guests-v1/* tests/design-pattern-guests-v1-source.test.mjs; do
             test "$(git hash-object "$path")" = "$(git rev-parse "HEAD:$path")"
           done
-          node --test tests/design-pattern-guests-v1-source.test.mjs
+          node --test tests/design-pattern-guests-v1-source.test.mjs tests/design-pattern-historical-receipts.test.mjs
           echo "SOURCE_ONLY_CASES=51 GUEST_EXECUTIONS=0 TREE=$(git rev-parse 'HEAD^{tree}')"

@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>JSON.parse(readFileSync(new URL('../fixtures/design-pattern-guests-v1/'+name,import.meta.url),'utf8'));
+const manifest=read('manifest.json'),index=read('historical-execution-index.json');
+test('historical receipt index is bound to exact case blobs and does not promote current profiles',()=>{
+  assert.equal(index.schema,'atto.patterns.historical-execution-index.v1');
+  assert.equal(index.profiles.length,7);
+  assert.deepEqual(index.profiles.map(p=>p.profile),["rs-wasm","llvm","java-jvm","forge","js","net-coreclr","net-nativeaot"]);
+  assert.ok(Object.values(manifest.backendResults).every(s=>s==='NOT_EXECUTED'));
+  for(const p of index.profiles){
+    for(const field of ['compiler_head','compiler_tree','fixture_head','fixture_tree'])assert.match(p[field],/^[0-9a-f]{40}$/);
+    assert.ok(Number.isSafeInteger(p.workflow_run)&&p.workflow_run>0);
+    assert.ok(Number.isSafeInteger(p.job_id)&&p.job_id>0);
+    assert.equal(p.rows.length,p.profile==='forge'?49:51);
+    assert.equal(new Set(p.rows.map(r=>r.id)).size,p.rows.length);
+    for(const r of p.rows){assert.equal(r.source_blob,manifest.cases.find(c=>c.id===r.id)?.blob);assert.ok(['GUEST_MATCH','COMPILER_REJECTED','SOURCE_CHECK_REJECTED'].includes(r.status));}
+    assert.equal(p.matched,p.rows.filter(r=>r.status==='GUEST_MATCH').length);
+  }
+});
+test('common parity is computed by case and exact blob, not aggregate counts',()=>{
+ const common=index.profiles[0].rows.filter(r=>r.status==='GUEST_MATCH'&&index.profiles.every(p=>p.rows.some(x=>x.id===r.id&&x.source_blob===r.source_blob&&x.status==='GUEST_MATCH'))).map(r=>r.id);
+ assert.deepEqual(common,index.common_matches);
+ assert.deepEqual(common,["function-composition","event-sourcing","cqrs","producer-consumer"]);
+});
