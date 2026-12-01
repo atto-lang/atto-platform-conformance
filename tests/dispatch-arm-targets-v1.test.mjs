@@ -29,7 +29,7 @@ test("dispatch source candidates remain unexecuted and classified", () => {
             count.pending++;
         }
     }
-    assert.deepEqual(count, {positive:23, negative:14, pending:1});
+    assert.deepEqual(count, {positive:25, negative:17, pending:1});
 });
 
 test("bounded lexical target and cleanup differential model detects all four mutations", () => {
