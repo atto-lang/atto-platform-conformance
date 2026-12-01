@@ -516,6 +516,18 @@
       },
       "status": "NOT_EXECUTED",
       "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "closure",
+      "path": "closure.atto",
+      "blob": "856e8423705e11788fda26011fa02aaf96bde301",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "closureSource"
     }
   ],
   "additionalSource": {
@@ -525,5 +537,13 @@
     "workflowRun": 46537588661,
     "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
     "scope": "Historical additional pinned browser guest executions only; no fresh backend or native AOT qualification."
+  },
+  "closureSource": {
+    "repository": "atto-lang/atto-lang.github.io",
+    "commit": "353b3da152929bf5108697337ee6e8105a5b7242",
+    "tree": "7c4798d2c6605df69f1bb387f048c35ae3261f0d",
+    "workflowRun": 46539216806,
+    "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
+    "scope": "Historical pinned browser closure guest only; not fresh backend or native AOT qualification."
   }
 }
