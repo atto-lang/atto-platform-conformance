@@ -41,9 +41,9 @@ def bounded(path):
     return value
 
 
-def verify(producer, case, unit, source, facts):
-    require(producer in PRODUCERS and case in CASES, 'unknown producer or fixture')
-    expected_source, expected_rows = CASES[case]
+def verify(producer, case, unit, source, facts, *, cases=CASES):
+    require(producer in PRODUCERS and case in cases, 'unknown producer or fixture')
+    expected_source, expected_rows = cases[case]
     require(source == expected_source.encode('utf-8'), 'fixture bytes differ')
     require(0 < len(facts) <= MAX_BYTES, 'empty or oversized facts')
     records = [json.loads(line, object_pairs_hook=strict_pairs, parse_constant=reject_constant) for line in facts.decode('utf-8', 'strict').split('\n') if line.strip()]
