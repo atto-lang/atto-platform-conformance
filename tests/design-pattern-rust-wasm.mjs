@@ -29,8 +29,8 @@ function verifyCompiler(){
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 verifyCompiler();
-assert.equal(manifest.cases.length,44);
-assert.equal(new Set(manifest.cases.map(c=>c.id)).size,44);
+assert.equal(manifest.cases.length,45);
+assert.equal(new Set(manifest.cases.map(c=>c.id)).size,45);
 const scratch=mkdtempSync(join(tmpdir(),'atto-pattern-guests-'));
 const rows=[];
 try{
@@ -92,8 +92,8 @@ try{
   }
   verifyCompiler();
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
-  assert.equal(rows.length,44);
+  assert.equal(rows.length,45);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',positive_control:'GUEST_MATCH',matched,rows},null,2));
-  if(matched!==44)process.exitCode=1;
+  if(matched!==45)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
