@@ -4,11 +4,13 @@ on:
     paths:
       - 'verification/formal/bounded-positive-quotient-*-v1.smt2'
       - 'verification/formal/check-bounded-positive-quotient-v1.mjs'
+      - 'verification/formal/check-bounded-positive-quotient-v1.test.mjs'
       - '.github/workflows/bounded-positive-quotient-proof.yml'
   push:
     paths:
       - 'verification/formal/bounded-positive-quotient-*-v1.smt2'
       - 'verification/formal/check-bounded-positive-quotient-v1.mjs'
+      - 'verification/formal/check-bounded-positive-quotient-v1.test.mjs'
       - '.github/workflows/bounded-positive-quotient-proof.yml'
   workflow_dispatch:
 permissions:
@@ -35,6 +37,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
+      - name: Test replay rejection paths with fixture solver (not proof evidence)
+        run: node --test verification/formal/check-bounded-positive-quotient-v1.test.mjs
       - name: Install distribution solver and record identity
         shell: bash
         run: |
