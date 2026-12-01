@@ -3,7 +3,7 @@
   "contract": "dispatch-arm-targets-v1",
   "authority": "https://github.com/atto-lang/atto-spec/issues/433",
   "status": "not_executed",
-  "note": "Inline complete candidate source vectors; extract unchanged as .atto for independent compiler runs. Default-only select is a candidate admission profile; rejection of syntax alone cannot pass a semantic negative. Explicit select<T> is separately gated. Pending rows are discriminators, not assertions of either policy. No compiler run.",
+  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run.",
   "backend_evidence": {
     "java": "not_executed",
     "rs": "not_executed",
@@ -155,33 +155,20 @@
       }
     },
     {
-      "id": "do-match-policy-discriminator",
+      "id": "do-match-callable-return",
       "form": "do match",
       "source": "pub fnc main(): int {\n  do match 1 over\n    on 1 -> { return 7; }\n    on _ -> {}\n  end;\n  return 42;\n}\n",
       "expect": {
-        "decision_pending": {
-          "void_arm": {
-            "reject": "nonvoid-procedural-arm-return"
-          },
-          "callable": {
-            "exit": 7
-          }
-        }
+        "exit": 7
       }
     },
     {
-      "id": "do-match-void-policy-discriminator",
+      "id": "do-match-void-callable-return",
       "form": "do match",
       "source": "fnc f(): void {\n  do match 1 over\n    on 1 -> { return; }\n    on _ -> {}\n  end;\n  stdio.println(42);\n}\npub fnc main(): int { f(); return 0; }\n",
       "expect": {
-        "decision_pending": {
-          "void_arm": {
-            "stdout": "42\n"
-          },
-          "callable": {
-            "stdout": ""
-          }
-        }
+        "exit": 0,
+        "stdout": ""
       }
     },
     {
@@ -225,15 +212,121 @@
       }
     },
     {
-      "id": "do-select-policy-discriminator",
+      "id": "do-select-callable-return",
       "form": "do select",
       "source": "pub susp fnc main(): int {\n  do select { default: -> { return 7; } }\n  return 42;\n}\n",
       "expect": {
-        "decision_pending": {
-          "void_arm": {
-            "reject": "nonvoid-procedural-arm-return"
+        "exit": 7
+      }
+    },
+    {
+      "id": "do-match-wrong-callable-type",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on _ -> { return true; }\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "reject": "incompatible-callable-return"
+      }
+    },
+    {
+      "id": "do-match-bare-return-nonvoid",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on _ -> { return; }\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "reject": "missing-callable-return-value"
+      }
+    },
+    {
+      "id": "do-match-caret-callable-return",
+      "form": "do match",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on _ -> { ^ 7; }\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "exit": 7
+      }
+    },
+    {
+      "id": "do-switch-wrong-callable-type",
+      "form": "do switch",
+      "source": "pub fnc main(): int {\n  do switch 1 over\n    default: return true;\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "reject": "incompatible-callable-return"
+      }
+    },
+    {
+      "id": "do-switch-bare-return-nonvoid",
+      "form": "do switch",
+      "source": "pub fnc main(): int {\n  do switch 1 over\n    default: return;\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "reject": "missing-callable-return-value"
+      }
+    },
+    {
+      "id": "do-switch-caret-callable-return",
+      "form": "do switch",
+      "source": "pub fnc main(): int {\n  do switch 1 over\n    default: ^ 7;\n  end;\n  return 42;\n}\n",
+      "expect": {
+        "exit": 7
+      }
+    },
+    {
+      "id": "do-switch-void-callable-return",
+      "form": "do switch",
+      "source": "fnc f(): void {\n  do switch 1 over\n    default: return;\n  end;\n  stdio.println(99);\n}\npub fnc main(): int { f(); return 42; }\n",
+      "expect": {
+        "exit": 42,
+        "stdout": ""
+      }
+    },
+    {
+      "id": "do-select-wrong-callable-type",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  do select {\n    default: -> { return true; }\n  }\n  return 42;\n}\n",
+      "expect": {
+        "reject": "incompatible-callable-return"
+      }
+    },
+    {
+      "id": "do-select-bare-return-nonvoid",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  do select {\n    default: -> { return; }\n  }\n  return 42;\n}\n",
+      "expect": {
+        "reject": "missing-callable-return-value"
+      }
+    },
+    {
+      "id": "do-select-caret-callable-return",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  do select {\n    default: -> { ^ 7; }\n  }\n  return 42;\n}\n",
+      "expect": {
+        "exit": 7
+      }
+    },
+    {
+      "id": "do-select-void-callable-return",
+      "form": "do select",
+      "source": "susp fnc f(): void {\n  do select {\n    default: -> { return; }\n  }\n  stdio.println(99);\n}\npub susp fnc main(): int { f(); return 42; }\n",
+      "expect": {
+        "exit": 42,
+        "stdout": ""
+      }
+    },
+    {
+      "id": "value-match-inside-do-match",
+      "form": "nested",
+      "source": "pub fnc main(): int {\n  do match 1 over\n    on _ -> {\n      const int v = match 1 over on _ -> { return 7; } end;\n      return v + 35;\n    }\n  end;\n  return 99;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "do-match-inside-value-match",
+      "form": "nested",
+      "source": "pub fnc main(): int {\n  const int v = match 1 over\n    on _ -> {\n      do match 1 over on _ -> { return 7; } end;\n      return 99;\n    }\n  end;\n  return v + 35;\n}\n",
+      "expect": {
+        "proposal_pending": {
+          "transparent_do": {
+            "exit": 42
           },
-          "callable": {
+          "force_callable": {
             "exit": 7
           }
         }
