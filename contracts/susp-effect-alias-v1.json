@@ -2,7 +2,7 @@
   "schema": "atto.susp-effect-alias.v1",
   "version": 1,
   "status": "FOUR_ALIAS_CONTRACT_CANDIDATE_NOT_EXECUTED",
-  "normative_spec": "atto-lang/atto-spec:language/susp-effect-shorthand-v1.md (candidate update PR #284)",
+  "normative_spec": "atto-lang/atto-spec:language/susp-effect-shorthand-v1.md (merged PRs #284 and #427)",
   "canonical": "susp",
   "aliases": [
     "susp",
@@ -14,7 +14,7 @@
     "#",
     "▽"
   ],
-  "effect_identity": "All four spellings are identical suspension effects; susp fnc(T)->R is distinct from plain fnc(T)->R. Duplicate spellings must reject.",
+  "effect_identity": "All four spellings are identical may-suspend effects (zero or more explicit suspensions); susp fnc(T)->R is distinct from plain fnc(T)->R. Duplicate spellings must reject.",
   "required_cases": [
     {
       "id": "await_short",
@@ -22,7 +22,8 @@
       "stage": "guest_jspsi",
       "path": "fixtures/susp/pass/await_short.atto",
       "expected_result": 42,
-      "expected_yields_min": 1
+      "expected_explicit_suspensions_min": 0,
+      "note": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation."
     },
     {
       "id": "await_long",
@@ -30,7 +31,8 @@
       "stage": "guest_jspsi",
       "path": "fixtures/susp/pass/await_long.atto",
       "expected_result": 42,
-      "expected_yields_min": 1
+      "expected_explicit_suspensions_min": 0,
+      "note": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation."
     },
     {
       "id": "class_and_type_parse",
@@ -94,7 +96,8 @@
       "stage": "guest_jspsi",
       "path": "fixtures/susp/pass/await_hourglass.atto",
       "expected_result": 42,
-      "expected_yields_min": 1
+      "expected_explicit_suspensions_min": 0,
+      "note": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation."
     },
     {
       "id": "await_partial",
@@ -102,7 +105,8 @@
       "stage": "guest_jspsi",
       "path": "fixtures/susp/pass/await_partial.atto",
       "expected_result": 42,
-      "expected_yields_min": 1
+      "expected_explicit_suspensions_min": 0,
+      "note": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation."
     },
     {
       "id": "unicode_class_and_type_parse",
@@ -158,7 +162,15 @@
       "kind": "fail",
       "stage": "parse",
       "path": "fixtures/susp/fail/lookalike_triangle.atto",
-      "note": "Reject with a positioned lexical or syntax diagnostic; no guest artifact."
+      "note": "Reject with a positioned lexical or syntax diagnostic; no guest artifact.",
+      "expected_diagnostic": {
+        "categories": [
+          "lexical",
+          "syntax"
+        ],
+        "positioned": true,
+        "no_guest_artifact": true
+      }
     },
     {
       "id": "unicode_trivia_and_word_boundary",
