@@ -47,12 +47,14 @@ try{
   }
   // Negative control: immutable local rebinding must reject and emit no artifact.
   const bad=join(scratch,'immutable-rebind.atto'), badOut=join(scratch,'immutable-rebind.wasm');
-  writeFileSync(bad,'pub fnc main(): int { const x = 1; set x = 42; return x; }');
+  const negativeBytes=readFileSync(join(repo,'tests/fixtures/fail/01-val-reassign.atto'));
+  assert.equal(blob(negativeBytes),'59e2273d0c97caf739d05a125b450e9f7a013e82','pinned negative fixture drift');
+  writeFileSync(bad,negativeBytes,{flag:'wx'});
   const rejected=compile(bad,badOut);
   assert.equal(rejected.error,undefined);
   assert.equal(rejected.signal,null);
   assert.equal(rejected.status,1,'invalid source must be a compiler rejection');
-  assert.match(rejected.stderr,/E_IMMUTABLE|E_REBIND_CONST/);
+  assert.match(rejected.stderr,/\bE_IMMUTABLE\b/);
   assert.equal(existsSync(badOut),false,'invalid source emitted guest');
   // Positive control also checks compiler recovery.
   const good=join(scratch,'control.atto'), goodOut=join(scratch,'control.wasm');
@@ -94,6 +96,6 @@ try{
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
   assert.equal(rows.length,48);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
-  console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',positive_control:'GUEST_MATCH',matched,rows},null,2));
+  console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',negative_source_blob:'59e2273d0c97caf739d05a125b450e9f7a013e82',positive_control:'GUEST_MATCH',matched,rows},null,2));
   if(matched!==48)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
