@@ -38,5 +38,35 @@
     "net": "NOT_VERIFIED",
     "js": "NOT_VERIFIED",
     "hdl": "APPLICABILITY_UNREVIEWED"
+  },
+  "inductive_aggregate": {
+    "source": "verification/formal/timer-io-credit-inductive.smt2",
+    "git_blob": "8e13ecaa7bccaa63a172f0cf9fe6c2c7d7454c24",
+    "execution": "LOCAL_LIBZ3_EXACT_BLOB",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "actual": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Arbitrary nonnegative aggregate counts under atomic actions, source ACK authorization assumed. No individual identity, native memory-order or scheduler fairness proof."
   }
 }
