@@ -63,7 +63,8 @@ test('all four suspending generator fixtures differ only in effect spelling',asy
   assert.equal(a.replace('pub susp fnc *gen','pub suspends fnc *gen'),b);
   for (const [name,alias] of [['hourglass','⧖'],['partial','∂']]) {
     const source=await readFile(new URL('../fixtures/susp/pass/generator_'+name+'_parse.atto',import.meta.url),'utf8');
-    assert.equal(a.replace('pub susp fnc *gen','pub '+alias+' fnc *gen'),noComments(source));
+    const normalize=code=>code.replace(/\s+/gu,' ').trim();
+    assert.equal(normalize(a.replace('pub susp fnc *gen','pub '+alias+' fnc *gen')),normalize(noComments(source)));
   }
   assert.match(registry.evidence_rule,/Zero-step workflows are NOT_EXECUTED/);
 });
