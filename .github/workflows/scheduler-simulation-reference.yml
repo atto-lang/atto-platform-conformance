@@ -10,6 +10,8 @@ on:
       - 'verification/formal/simulation-edf-v1.smt2'
       - 'verification/formal/scheduler-budget-lifecycle-v1.mjs'
       - 'tests/scheduler-budget-lifecycle-v1.test.mjs'
+      - 'verification/formal/scheduler-multi-actor-v1.mjs'
+      - 'tests/scheduler-multi-actor-v1.test.mjs'
       - '.github/workflows/scheduler-simulation-reference.yml'
   push:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - 'verification/formal/simulation-edf-v1.smt2'
       - 'verification/formal/scheduler-budget-lifecycle-v1.mjs'
       - 'tests/scheduler-budget-lifecycle-v1.test.mjs'
+      - 'verification/formal/scheduler-multi-actor-v1.mjs'
+      - 'tests/scheduler-multi-actor-v1.test.mjs'
       - '.github/workflows/scheduler-simulation-reference.yml'
 permissions:
   contents: read
@@ -38,7 +42,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run source-free scheduler reference tests (NOT guest parity)
-        run: node --test tests/simulation-time-policy-v1.test.mjs tests/scheduler-config-policy-v1.test.mjs tests/scheduler-budget-lifecycle-v1.test.mjs
+        run: node --test tests/simulation-time-policy-v1.test.mjs tests/scheduler-config-policy-v1.test.mjs tests/scheduler-budget-lifecycle-v1.test.mjs tests/scheduler-multi-actor-v1.test.mjs
   formal-model:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
