@@ -516,6 +516,54 @@
       },
       "status": "NOT_EXECUTED",
       "sourceReceipt": "additionalSource"
+    },
+    {
+      "id": "closure",
+      "path": "closure.atto",
+      "blob": "3cfbb2a8e41ae25397659525f7f8517476f5cae5",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "layoutClosureSource"
+    },
+    {
+      "id": "array-of-structs",
+      "path": "array-of-structs.atto",
+      "blob": "acb3cf9c34ba43b83b150a663238856e3ec96ac6",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "layoutClosureSource"
+    },
+    {
+      "id": "struct-of-arrays",
+      "path": "struct-of-arrays.atto",
+      "blob": "9341ad00c117cb32100810a65a97fcc7abac7c53",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "layoutClosureSource"
+    },
+    {
+      "id": "array-of-struct-of-arrays",
+      "path": "array-of-struct-of-arrays.atto",
+      "blob": "fba5fd698c8b380b1fef82a1407fc81373941adb",
+      "expected": {
+        "kind": "value",
+        "value": "42",
+        "stdout": ""
+      },
+      "status": "NOT_EXECUTED",
+      "sourceReceipt": "layoutClosureSource"
     }
   ],
   "additionalSource": {
@@ -525,5 +573,13 @@
     "workflowRun": 46537588661,
     "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
     "scope": "Historical additional pinned browser guest executions only; no fresh backend or native AOT qualification."
+  },
+  "layoutClosureSource": {
+    "repository": "atto-lang/atto-lang.github.io",
+    "commit": "f6f3d1d51a8302cadca2015d4fc634c2b0cf217e",
+    "tree": "199539894055d69dedf7a7b6e0c1b3cd837b7d2d",
+    "workflowRun": 46541260878,
+    "compilerSha256": "8511ffb428c21a21b63fec0f091d449b9c4880180e23a7b2978318a5610fc887",
+    "scope": "Historical browser guest matches only; no fresh backend or native AOT qualification."
   }
 }

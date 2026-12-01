@@ -7,8 +7,8 @@ const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8')
 const blob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 test('design-pattern inputs pin the exact historically executed browser source blobs', () => {
   assert.equal(manifest.schemaVersion,1);
-  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data"]);
-  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,44);
+  assert.deepEqual(manifest.cases.map(c=>c.id),["command","interpreter","function-composition","fold","data-pipeline","regulator","event-sourcing","retry","singleton","adapter","decorator","facade","proxy","chain-of-responsibility","mediator","state","template-method","unfold","memoization","logging-aspect","transaction-aspect","authorization-aspect","spectator","patch","extension","heterarchical-design","caching-aspect","repository","unit-of-work","cqrs","saga","publish-subscribe","producer-consumer","supervision","backpressure","circuit-breaker","prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data","closure","array-of-structs","struct-of-arrays","array-of-struct-of-arrays"]);
+  assert.equal(new Set(manifest.cases.map(c=>c.blob)).size,48);
   assert.deepEqual(readdirSync(root).sort(),['manifest.json',...manifest.cases.map(c=>c.path)].sort());
   assert.match(manifest.source.commit,/^[0-9a-f]{40}$/);
   assert.equal(manifest.source.tree,'d2e72f719bc4fc0916059e41a09ec0153ca7f6a5');
@@ -42,10 +42,18 @@ test('single-byte source mutations cannot satisfy the historical blob oracle', (
 test('additional cases are separately bound to the executed intermediate browser head', () => {
   assert.deepEqual(manifest.cases.filter(c=>c.sourceReceipt==='additionalSource').map(c=>c.id),["prototype","flyweight","iterator","functor","applicative","monad","separate-code-data","schema-as-data"]);
   assert.equal(manifest.cases.filter(c=>!c.sourceReceipt).length,36);
-  assert.ok(manifest.cases.every(c=>c.sourceReceipt===undefined||c.sourceReceipt==='additionalSource'));
+  assert.ok(manifest.cases.every(c=>c.sourceReceipt===undefined||c.sourceReceipt==='additionalSource'||c.sourceReceipt==='layoutClosureSource'));
   assert.equal(manifest.additionalSource.commit,'eb6b89d1d8637126e7c5ea6322c900087d64f9a2');
   assert.equal(manifest.additionalSource.tree,'c0b29a1678f4d87199df0672a4c847d81e70d367');
   assert.equal(manifest.additionalSource.workflowRun,46537588661);
   assert.equal(manifest.additionalSource.compilerSha256,manifest.source.compilerSha256);
   assert.match(manifest.additionalSource.scope,/no fresh backend or native AOT qualification/);
+});
+
+test('four repaired candidates have independent historical browser provenance', () => {
+  assert.deepEqual(manifest.cases.filter(c=>c.sourceReceipt==='layoutClosureSource').map(c=>c.id),["closure","array-of-structs","struct-of-arrays","array-of-struct-of-arrays"]);
+  assert.equal(manifest.layoutClosureSource.commit,'f6f3d1d51a8302cadca2015d4fc634c2b0cf217e');
+  assert.equal(manifest.layoutClosureSource.tree,'199539894055d69dedf7a7b6e0c1b3cd837b7d2d');
+  assert.equal(manifest.layoutClosureSource.workflowRun,46541260878);
+  assert.equal(manifest.layoutClosureSource.compilerSha256,manifest.source.compilerSha256);
 });
