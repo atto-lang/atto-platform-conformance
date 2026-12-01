@@ -5,6 +5,8 @@ on:
       - 'bin/timer-io-settlement-v1.mjs'
       - 'contracts/timer-io-settlement-v1.json'
       - 'verification/formal/timer-io-credit-inductive.smt2'
+      - 'verification/formal/timer-common-clock.smt2'
+      - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
   push:
     branches: [main, 'verify/dual-source-settlement-20261130']
@@ -12,6 +14,8 @@ on:
       - 'bin/timer-io-settlement-v1.mjs'
       - 'contracts/timer-io-settlement-v1.json'
       - 'verification/formal/timer-io-credit-inductive.smt2'
+      - 'verification/formal/timer-common-clock.smt2'
+      - 'bin/timer-wheel-host-parity.py'
       - '.github/workflows/timer-io-settlement-v1.yml'
 permissions:
   contents: read
@@ -42,3 +46,7 @@ jobs:
           z3 verification/formal/timer-io-credit-inductive.smt2 > "$RUNNER_TEMP/proof.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/proof.expected"
           diff -u "$RUNNER_TEMP/proof.expected" "$RUNNER_TEMP/proof.actual"
+          test "$(git hash-object verification/formal/timer-common-clock.smt2)" = 666115eaf745d492fa8fd7beda6920258d2cca58
+          z3 verification/formal/timer-common-clock.smt2 > "$RUNNER_TEMP/clock.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/clock.expected"
+          diff -u "$RUNNER_TEMP/clock.expected" "$RUNNER_TEMP/clock.actual"
