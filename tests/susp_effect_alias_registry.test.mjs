@@ -120,3 +120,41 @@ test('inventory rejects missing, substituted and falsely promoted evidence', () 
     assert.throws(()=>validateInventory(r), error=>error.message.startsWith(expected),name);
   }
 });
+
+function checkMaySuspend(r) {
+  const need=(condition,message)=>{if(!condition)throw Error(message)};
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  need(r.normative_spec.includes('merged PRs #284 and #427'),'normative provenance');
+  need(r.effect_identity.includes('zero or more explicit suspensions'),'may-suspend semantics');
+  const ready=r.required_cases.filter(c=>c.stage==='guest_jspsi');
+  need(eq(ready.map(c=>c.id).sort(),['await_hourglass','await_long','await_partial','await_short']),'ready fixture inventory');
+  for(const c of ready){
+    need(c.expected_result===42,'ready result: '+c.id);
+    need(c.expected_explicit_suspensions_min===0,'ready minimum: '+c.id);
+    need(!Object.hasOwn(c,'expected_yields_min'),'obsolete physical yield: '+c.id);
+    need(c.note.includes('does not certify pending/resume behavior or zero allocation'),'ready evidence scope: '+c.id);
+  }
+  const look=r.required_cases.find(c=>c.id==='lookalike_triangle');
+  need(look.expected_diagnostic?.positioned===true&&look.expected_diagnostic?.no_guest_artifact===true&&eq(look.expected_diagnostic?.categories,['lexical','syntax']),'lookalike rejection oracle');
+  return ready.length;
+}
+
+test('all four ready-operation fixtures obey may-suspend semantics',()=>assert.equal(checkMaySuspend(registry),4));
+
+test('may-suspend oracles reject stale mandatory yield and unsupported claims',()=>{
+  const mutations=[
+    ["mandatory yield", r=>r.required_cases.find(c=>c.id==='await_short').expected_yields_min=1, "obsolete physical yield"],
+    ["must suspend", r=>r.required_cases.find(c=>c.id==='await_long').expected_explicit_suspensions_min=1, "ready minimum"],
+    ["wrong result", r=>r.required_cases.find(c=>c.id==='await_partial').expected_result=41, "ready result"],
+    ["missing evidence limitation", r=>r.required_cases.find(c=>c.id==='await_hourglass').note='verified pending', "ready evidence scope"],
+    ["lookalike artifact", r=>r.required_cases.find(c=>c.id==='lookalike_triangle').expected_diagnostic.no_guest_artifact=false, "lookalike rejection oracle"],
+    ["unpositioned lookalike", r=>r.required_cases.find(c=>c.id==='lookalike_triangle').expected_diagnostic.positioned=false, "lookalike rejection oracle"],
+    ["wrong provenance", r=>r.normative_spec='draft', "normative provenance"],
+    ["must-suspend effect", r=>r.effect_identity='must suspend', "may-suspend semantics"],
+  ];
+  for(const [name,mutate,expected] of mutations){
+    const r=JSON.parse(JSON.stringify(registry));
+    mutate(r);
+    assert.throws(()=>checkMaySuspend(r),error=>error.message.startsWith(expected),name);
+  }
+});
