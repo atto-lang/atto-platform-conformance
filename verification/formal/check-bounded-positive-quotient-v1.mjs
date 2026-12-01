@@ -10,6 +10,7 @@ const proofs = [
   ['bounded-positive-quotient-step-invariants-v1.smt2', '17412af95ac98a353793aeb52a9fde03dfe4d859', seven],
   ['bounded-positive-quotient-loop-bounds-v1.smt2', '3c7234891e867e72c9da9deca0b03a5d3c66f6c7', seven],
   ['bounded-positive-quotient-composition-v1.smt2', 'cc03659f1006e8fd5856312682dfdda9077c629d', ['sat','unsat','unsat','unsat','sat','unsat','unsat']],
+  ['bounded-positive-quotient-quic-varint-v1.smt2', 'c936ce08df7081252321358626d2ca14d507e13e', [1,2,4,8].flatMap(w => ['sat', ...Array(w+1).fill('unsat')])],
 ];
 let checked = 0;
 for (const [file, expectedBlob, expected] of proofs) {
@@ -29,5 +30,5 @@ for (const [file, expectedBlob, expected] of proofs) {
   checked += expected.length;
   console.log(`${file}: ${expected.length} expected solver results`);
 }
-assert.equal(checked, 21);
-console.log('PASS: 19 UNSAT obligations and 2 SAT controls; mathematical model only');
+assert.equal(checked, 44);
+console.log('PASS: 38 UNSAT obligations and 6 SAT controls; mathematical model only');
