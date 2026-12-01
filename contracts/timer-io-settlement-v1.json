@@ -306,7 +306,7 @@
       "scheduler_c": "c776990dac5a1dd6f6607409eeb4f0685661fe02",
       "scheduler_h": "c15bfc2f45af26abf35b524b753bd120e9417a3d",
       "test": "5894977f79ff0422d3bd9055f33d03bf957ef3e3",
-      "scheduler_execution": "NOT_EXECUTED",
+      "scheduler_execution": "EXECUTED_EXACT_COMPONENT_SEPARATE_RECEIPT",
       "component_regression": {
         "local": [
           "GCC O2",
@@ -317,6 +317,37 @@
         "noalloc_cycles_per_config": 10000,
         "exact_source_blobs_verified": 6,
         "scope": "Shared wheel only; not scheduler build."
+      },
+      "executed_scheduler_receipt": {
+        "status": "EXECUTED_EXACT_NATIVE_COMPONENT",
+        "source_head": "ed30f2272585ba2bc55da4a6878d850e970d0f96",
+        "carrier_repo": "discrete-event-systems-test/atto-ci",
+        "carrier_head": "712202b55a33da6a9df49dc2738f97201c2c7cc5",
+        "carrier_tree": "be31ce3fa4a6cb86b1bb137794471bf14ec3e83a",
+        "run": "https://github.com/discrete-event-systems-test/atto-ci/actions/runs/46569691500",
+        "exact_source_blobs": 8,
+        "jobs": [
+          {
+            "id": 142377446117,
+            "config": "GCC O2",
+            "successful_steps": 5,
+            "owned_worst_late_ms": 0.15,
+            "borrowed_worst_late_ms": 0.23
+          },
+          {
+            "id": 142377446272,
+            "config": "Clang ASan/UBSan",
+            "successful_steps": 5,
+            "owned_worst_late_ms": 0.11,
+            "borrowed_worst_late_ms": 0.09
+          }
+        ],
+        "receipts": [
+          "NATIVE_SCHEDULER_TIMER_STORAGE_PASS mode=owned",
+          "NATIVE_SCHEDULER_TIMER_STORAGE_PASS mode=borrowed",
+          "NATIVE_SCHEDULER_TIMERS_PASS"
+        ],
+        "scope": "Exact eight-source native scheduler composition only. 512 concurrent timers per mode/configuration; observed lateness not guarantee. No full compiler tree, compiled guest, Forge scheduler or allocation measurement."
       }
     }
   },
