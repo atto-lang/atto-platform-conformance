@@ -1,5 +1,6 @@
 // Real native LLVM compiler -> IR -> object -> native executable.
-// Only scalar entrypoint ABI. No interpreter fallback or zero-GC claim.
+// Runtime-free full-width ABI plus explicit string/stdio OS wrapper route.
+// No interpreter fallback or zero-GC claim.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -66,6 +67,35 @@ try{
     assert.match(ret,/^-?(0|[1-9][0-9]*)\n$/,'invalid entry result');
     return {actual:{value:ret.trim(),stdout:p.stdout},native_sha256:nativeDigest};
   }
+  // Preserve the compiler's own OS wrapper, including region begin/end and
+  // range-checked 0..255 exit status, for the explicitly admitted string ABI.
+  // This is not the full-width observer used for runtime-free cases.
+  const stringRuntime=join(repo,'src/main/cpp/oreslang/runtime/NativeStringRegion.c');
+  const stringRuntimeDigest=hash(readFileSync(stringRuntime));
+  function runStringWrapper(id,ir,opt){
+    assert.match(ir,/^define\s+i32\s+@main\(\)/m);
+    assert.match(ir,/@ores_string_region_begin\(/);
+    assert.match(ir,/@ores_string_region_end\(/);
+    const imports=[...ir.matchAll(/^declare\b[^\n]*?@([A-Za-z0-9_.]+)\(/gm)].map(m=>m[1]);
+    assert.ok(imports.every(name=>name.startsWith('llvm.')||[
+      'ores_string_region_begin','ores_string_region_end','ores_string_literal',
+      'ores_string_print','ores_string_panic_flush','ores_string_concat',
+      'ores_string_equal','ores_string_from_i64','ores_string_from_bool',
+      'ores_string_contains_literal'
+    ].includes(name)),'runtime imports outside explicit string ABI');
+    const input=join(scratch,id+'.ll'),binary=join(scratch,id+'.bin');
+    writeFileSync(input,ir,{flag:'wx'});
+    checked(command(clang,['-'+opt,'-x','ir',input,'-x','c','-std=c11',stringRuntime,'-pthread','-o',binary],scratch,60000),'string runtime native link');
+    assert.ok(lstatSync(binary).isFile());
+    const bytes=readFileSync(binary);
+    assert.equal(bytes.subarray(0,4).toString('hex'),'7f454c46','not ELF');
+    const p=command(binary,[],scratch,10000);
+    assert.equal(p.error,undefined,'native wrapper process error');
+    assert.equal(p.signal,null,'native wrapper terminated');
+    assert.ok(Number.isInteger(p.status));
+    assert.equal(p.stderr,'','unexpected guest stderr');
+    return {actual:{value:String(p.status),stdout:p.stdout},native_sha256:hash(bytes),result_channel:'checked-os-exit-0-255',runtime_sha256:stringRuntimeDigest};
+  }
   const bad=join(scratch,'negative.atto');
   writeFileSync(bad,'pub fnc main(): int { return missing_pattern_symbol; }');
   const neg=compile(bad);
@@ -79,6 +109,12 @@ try{
   const control=checked(compile(good),'positive control');
   assert.deepEqual(linkRun('positive-control-O0',control,'O0').actual,{value:'42',stdout:''});
   assert.deepEqual(linkRun('positive-control-O2',control,'O2').actual,{value:'42',stdout:''});
+  const range=join(scratch,'string-range-control.atto');
+  writeFileSync(range,'pub fnc main(): int { stdio.println("range"); return 298; }');
+  const rangeIR=checked(compile(range),'string exit-range control compile');
+  for(const opt of ['O0','O2']){
+    assert.deepEqual(runStringWrapper('string-range-control-'+opt,rangeIR,opt).actual,{value:'1',stdout:'range\n'});
+  }
   for(const c of manifest.cases){
     assert.match(c.id,/^[a-z0-9-]+$/);
     assert.equal(c.path,c.id+'.atto');
@@ -102,7 +138,13 @@ try{
     assert.equal(checked(compile(local),c.id+': repeat compile'),asm,c.id+': nondeterministic IR');
     const expected={value:c.expected.value,stdout:c.expected.stdout};
     try {
-      const results=['O0','O2'].map(opt=>({opt,...linkRun(c.id+'-'+opt,asm,opt)}));
+      const results=['O0','O2'].map(opt=>{
+        if(c.id==='logging-aspect'){
+          assert.equal(expected.value,'42','string wrapper scope requires bounded exit oracle');
+          return {opt,...runStringWrapper(c.id+'-'+opt,asm,opt)};
+        }
+        return {opt,result_channel:'full-i64-observer',...linkRun(c.id+'-'+opt,asm,opt)};
+      });
       rows.push({id:c.id,source_blob:c.blob,ir_sha256:hash(asm),results,expected,status:results.every(result=>JSON.stringify(result.actual)===JSON.stringify(expected))?'GUEST_MATCH':'GUEST_MISMATCH'});
     } catch(e){
       rows.push({id:c.id,source_blob:c.blob,ir_sha256:hash(asm),status:'NATIVE_LINK_OR_GUEST_FAILED',diagnostic:String(e.message)});
@@ -112,8 +154,9 @@ try{
   verifyCompiler();
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
   assert.equal(hash(readFileSync(driver)),driverDigest,'entry driver changed');
+  assert.equal(hash(readFileSync(stringRuntime)),stringRuntimeDigest,'string runtime changed');
   assert.equal(rows.length,48);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
-  console.log(JSON.stringify({schema:'atto.patterns.llvm-native-receipt.v1',backend:'llvm',target:'linux-x86_64-runtime-free-entry',optimization_modes:['O0','O2'],compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,driver_sha256:driverDigest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_IR',positive_control:'GUEST_MATCH',matched,rows},null,2));
+  console.log(JSON.stringify({schema:'atto.patterns.llvm-native-receipt.v1',backend:'llvm',target:'linux-x86_64-scalar-and-string-wrapper',string_exit_range_control:'REJECTED_298_WITH_STDOUT',optimization_modes:['O0','O2'],compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,driver_sha256:driverDigest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_IR',positive_control:'GUEST_MATCH',matched,rows},null,2));
   if(matched!==48)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
