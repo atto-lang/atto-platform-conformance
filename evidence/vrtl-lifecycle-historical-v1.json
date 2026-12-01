@@ -80,6 +80,44 @@
       "execution_step": "Execute lifecycle source and reference matrix",
       "observed_marker": "VRTL_JVM_LIFECYCLE fixture_checks=13 matrix_cases=36 failures=0",
       "result": "HISTORICAL_TARGETED_PASS"
+    },
+    {
+      "backend": "js",
+      "repository": "atto-lang/atto-source.js",
+      "repository_id": 1448703338,
+      "pr": 409,
+      "source_commit": "61c65d2832bae6257709cf2a087f6fdbf3d06125",
+      "source_tree": "51d1d3ad1ef4f8eb96a2c7b49b4c18106587fb29",
+      "fixture_blob": "b2e900250142f1d2b0a05d503427c1da5e1d5aec",
+      "fixture_path": "tests/vrtl-lifecycle/lifecycle.atto",
+      "run_id": 46536580498,
+      "job_id": 142263987018,
+      "runner_id": 1000340249,
+      "attempt": 1,
+      "executed_steps": 6,
+      "execution_profile": "generated_esm",
+      "execution_step": "Execute generated ESM lifecycle guest and matrix",
+      "observed_marker": "VRTL_JS_GUEST matrix=36 failures=0",
+      "result": "HISTORICAL_TARGETED_PASS"
+    },
+    {
+      "backend": "cranelift",
+      "repository": "atto-lang/atto-source.cranelift",
+      "repository_id": 1448702554,
+      "pr": 312,
+      "source_commit": "11e477c0630b1982a87810717169e03205a73f80",
+      "source_tree": "432b4158a159b2c255ffe2ab7a94f312463270b3",
+      "fixture_blob": "b2e900250142f1d2b0a05d503427c1da5e1d5aec",
+      "fixture_path": "tests/vrtl-lifecycle/lifecycle.atto",
+      "run_id": 46538488379,
+      "job_id": 142270667765,
+      "runner_id": 1000340862,
+      "attempt": 1,
+      "executed_steps": 6,
+      "execution_profile": "linked_native_aot",
+      "execution_step": "Compile, link and execute lifecycle AOT objects",
+      "observed_marker": "VRTL_CRANELIFT_AOT name=fixture result=42 objects=3 stack_kib=256",
+      "result": "HISTORICAL_TARGETED_PASS"
     }
   ],
   "unqualified": [
@@ -94,9 +132,7 @@
   ],
   "unobserved_source_roles": [
     "atto",
-    "cranelift",
     "hdl",
-    "js",
     "net",
     "realtime",
     "wasm"
