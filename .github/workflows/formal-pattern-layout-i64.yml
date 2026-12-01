@@ -37,3 +37,4 @@ jobs:
           test -z "$(git status --porcelain)"
           echo "MODEL_TREE=$(git rev-parse HEAD^{tree})"
           node formal/pattern-layout-i64-v1/check.mjs
+          node formal/pattern-layout-i64-v1/invalidation-certificate.test.mjs
