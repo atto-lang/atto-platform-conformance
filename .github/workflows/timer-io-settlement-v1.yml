@@ -1,0 +1,31 @@
+name: Timer and IO settlement reference only
+on:
+  pull_request:
+    paths:
+      - 'bin/timer-io-settlement-v1.mjs'
+      - 'contracts/timer-io-settlement-v1.json'
+      - '.github/workflows/timer-io-settlement-v1.yml'
+  push:
+    branches: [main, 'verify/dual-source-settlement-20261130']
+    paths:
+      - 'bin/timer-io-settlement-v1.mjs'
+      - 'contracts/timer-io-settlement-v1.json'
+      - '.github/workflows/timer-io-settlement-v1.yml'
+permissions:
+  contents: read
+jobs:
+  reference-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact reference and expected results
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git hash-object bin/timer-io-settlement-v1.mjs)" = abaf6d188c19f9b4e60f2efd42aacd8330eb7382
+          node bin/timer-io-settlement-v1.mjs > "$RUNNER_TEMP/model.json"
+          cat "$RUNNER_TEMP/model.json"
+          node -e 'const a=require(process.argv[1]); for(const [k,v] of Object.entries({states:246,transitions:3444,blockedDone:92,drainChecks:92,trace_controls:6,mutation_controls:4,backend_refinement:"NOT_PROVEN"})) if(a[k]!==v) throw Error(k)' "$RUNNER_TEMP/model.json"
