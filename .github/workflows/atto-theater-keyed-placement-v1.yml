@@ -1,0 +1,29 @@
+name: Theater keyed placement target integrity (host only)
+on:
+  pull_request:
+    paths:
+      - 'contracts/atto-theater-keyed-placement-v1.json'
+      - 'tests/atto-theater-keyed-placement-v1.test.mjs'
+      - '.github/workflows/atto-theater-keyed-placement-v1.yml'
+permissions:
+  contents: read
+jobs:
+  target-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reject foreign head
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and target registry
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --test tests/atto-theater-keyed-placement-v1.test.mjs
+          echo 'TARGET_INTEGRITY_ONLY; compiled guest cells NOT_EXECUTED'
