@@ -7,6 +7,7 @@ on:
       - 'contracts/atto-theatre-module-targets-v1.json'
       - 'tests/atto-theatre-module-targets-v1.test.mjs'
       - 'tests/atto-theatre-actor-id-goldens.test.mjs'
+      - 'contracts/atto-theatre-oaid-v1-goldens.json'
       - 'reference/persistence-sidecar/identity.mjs'
       - 'docs/ACTOR_IDENTITY_V1.md'
       - 'tests/theatre-u64-reference.c'
