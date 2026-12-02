@@ -7,6 +7,7 @@ on:
       - 'formal/susp-resume-generation-fence-v1.smt2'
       - 'formal/susp-ticket-history-v1.mjs'
       - 'formal/susp-cleanup-drain-order.mjs'
+      - 'formal/susp-cleanup-progress-rank.smt2'
       - '.github/workflows/susp-may-bounded.yml'
   workflow_dispatch:
 permissions:
@@ -59,3 +60,13 @@ jobs:
 
       - name: Explore deferred cleanup drain and cancellation
         run: node formal/susp-cleanup-drain-order.mjs
+
+      - name: Prove conditional finite cleanup progress
+        shell: bash
+        run: |
+          set -euo pipefail
+          model=formal/susp-cleanup-progress-rank.smt2
+          test "$(git hash-object "$model")" = 14b18c3080cb8e7701451001c654e34debfbff55
+          result="$(timeout 30 z3 -smt2 "$model" | paste -sd ' ' -)"
+          test "$result" = 'unsat unsat unsat unsat unsat sat sat'
+          echo 'CLEANUP_RANK_ABSTRACT_PASS unsat=5 sat=2'
