@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/signed-remainder-boundary-v1.smt2'
       - 'formal/signed-remainder-boundary-exhaustive.mjs'
+      - 'formal/signed-remainder-i64-oracle.mjs'
       - '.github/workflows/signed-remainder-boundary-model.yml'
   workflow_dispatch:
 permissions:
@@ -34,4 +35,5 @@ jobs:
           printf '%s\n' "$results"
           test "$results" = "$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat)"
           node formal/signed-remainder-boundary-exhaustive.mjs
+          node formal/signed-remainder-i64-oracle.mjs
           echo MODEL_ONLY_NOT_COMPILER_REFINEMENT
