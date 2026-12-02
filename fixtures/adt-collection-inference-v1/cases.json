@@ -1,0 +1,275 @@
+[
+  {
+    "id": "record-reuse-accept",
+    "pair": "record-reuse",
+    "path": "fixtures/adt-collection-inference-v1/record-reuse-accept.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "record-reuse-reject",
+    "pair": "record-reuse",
+    "path": "fixtures/adt-collection-inference-v1/record-reuse-reject.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "wrong record field type",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "tuple-reuse-accept",
+    "pair": "tuple-reuse",
+    "path": "fixtures/adt-collection-inference-v1/tuple-reuse-accept.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "tuple-reuse-reject",
+    "pair": "tuple-reuse",
+    "path": "fixtures/adt-collection-inference-v1/tuple-reuse-reject.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "wrong ordered tuple element type",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "unit-tuple-distinction-accept",
+    "pair": "unit-tuple-distinction",
+    "path": "fixtures/adt-collection-inference-v1/unit-tuple-distinction-accept.atto",
+    "contract": "language/unit-tuple-record-v3.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "unit-tuple-distinction-reject",
+    "pair": "unit-tuple-distinction",
+    "path": "fixtures/adt-collection-inference-v1/unit-tuple-distinction-reject.atto",
+    "contract": "language/unit-tuple-record-v3.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "empty Tuple is not Unit",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "empty-record-distinction-accept",
+    "pair": "empty-record-distinction",
+    "path": "fixtures/adt-collection-inference-v1/empty-record-distinction-accept.atto",
+    "contract": "language/unit-tuple-record-v3.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "empty-record-distinction-reject",
+    "pair": "empty-record-distinction",
+    "path": "fixtures/adt-collection-inference-v1/empty-record-distinction-reject.atto",
+    "contract": "language/unit-tuple-record-v3.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "explicit Tuple is not Record",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "nested-option-presence-accept",
+    "pair": "nested-option-presence",
+    "path": "fixtures/adt-collection-inference-v1/nested-option-presence-accept.atto",
+    "contract": "spec/23-functors-and-nested-adts.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "nested-option-presence-reject",
+    "pair": "nested-option-presence",
+    "path": "fixtures/adt-collection-inference-v1/nested-option-presence-reject.atto",
+    "contract": "spec/23-functors-and-nested-adts.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "wrong nested payload type",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "map-option-result-accept",
+    "pair": "map-option-result",
+    "path": "fixtures/adt-collection-inference-v1/map-option-result-accept.atto",
+    "contract": "language/inline-collection-literals-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "map-option-result-reject",
+    "pair": "map-option-result",
+    "path": "fixtures/adt-collection-inference-v1/map-option-result-reject.atto",
+    "contract": "language/inline-collection-literals-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "wrong nested Map value type",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "array-bundle-accept",
+    "pair": "array-bundle",
+    "path": "fixtures/adt-collection-inference-v1/array-bundle-accept.atto",
+    "contract": "language/parametric-bundles-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "array-bundle-reject",
+    "pair": "array-bundle",
+    "path": "fixtures/adt-collection-inference-v1/array-bundle-reject.atto",
+    "contract": "language/parametric-bundles-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "fixed logical size mismatch",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "array-list-identity-accept",
+    "pair": "array-list-identity",
+    "path": "fixtures/adt-collection-inference-v1/array-list-identity-accept.atto",
+    "contract": "language/inline-collection-literals-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "array-list-identity-reject",
+    "pair": "array-list-identity",
+    "path": "fixtures/adt-collection-inference-v1/array-list-identity-reject.atto",
+    "contract": "language/inline-collection-literals-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "no implicit List to Array conversion",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "vector-persistence-accept",
+    "pair": "vector-persistence",
+    "path": "fixtures/adt-collection-inference-v1/vector-persistence-accept.atto",
+    "contract": "language/persistent-immutable-collections-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "vector-persistence-reject",
+    "pair": "vector-persistence",
+    "path": "fixtures/adt-collection-inference-v1/vector-persistence-reject.atto",
+    "contract": "language/persistent-immutable-collections-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "immutable Vector write",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "return-infer-accept",
+    "pair": "return-infer",
+    "path": "fixtures/adt-collection-inference-v1/return-infer-accept.atto",
+    "contract": "language/return-type-queries-and-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "return-infer-reject",
+    "pair": "return-infer",
+    "path": "fixtures/adt-collection-inference-v1/return-infer-reject.atto",
+    "contract": "language/return-type-queries-and-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "inferred return cannot coerce nested payload",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "infer-name-required-accept",
+    "pair": "infer-name-required",
+    "path": "fixtures/adt-collection-inference-v1/infer-name-required-accept.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "infer-name-required-reject",
+    "pair": "infer-name-required",
+    "path": "fixtures/adt-collection-inference-v1/infer-name-required-reject.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "bare generic infer forbidden",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "infer-duplicate-accept",
+    "pair": "infer-duplicate",
+    "path": "fixtures/adt-collection-inference-v1/infer-duplicate-accept.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "infer-duplicate-reject",
+    "pair": "infer-duplicate",
+    "path": "fixtures/adt-collection-inference-v1/infer-duplicate-reject.atto",
+    "contract": "language/named-aggregate-type-inference-v1.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "duplicate named type binder",
+      "requires_positive_control": true
+    }
+  },
+  {
+    "id": "result-flatten-accept",
+    "pair": "result-flatten",
+    "path": "fixtures/adt-collection-inference-v1/result-flatten-accept.atto",
+    "contract": "spec/23-functors-and-nested-adts.md",
+    "expect": {
+      "kind": "guest_main_i64",
+      "value": 42
+    }
+  },
+  {
+    "id": "result-flatten-reject",
+    "pair": "result-flatten",
+    "path": "fixtures/adt-collection-inference-v1/result-flatten-reject.atto",
+    "contract": "spec/23-functors-and-nested-adts.md",
+    "expect": {
+      "kind": "semantic_reject_no_artifact",
+      "reason": "flatten mismatched nominal error types",
+      "requires_positive_control": true
+    }
+  }
+]
