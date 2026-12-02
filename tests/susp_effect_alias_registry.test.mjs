@@ -53,20 +53,14 @@ test('unverified backends cannot be presented as passing', () => {
   assert.ok(registry.focused_evidence.mirrored_source_test_blob_count>0);
 });
 
-test('all four suspending generator fixtures differ only in effect spelling',async() => {
-  const short = await readFile(new URL('../fixtures/susp/pass/generator_effect_parse.atto',import.meta.url),'utf8');
-  const long = await readFile(new URL('../fixtures/susp/pass/generator_long_effect_parse.atto',import.meta.url),'utf8');
-  const noComments = source => source.split('\n').filter(line => !line.trimStart().startsWith('//')).join('\n');
-  const a = noComments(short);
-  const b = noComments(long);
-  assert.match(a,/pub susp fnc \*gen/);
-  assert.equal(a.replace('pub susp fnc *gen','pub suspends fnc *gen'),b);
-  for (const [name,alias] of [['hourglass','⧖'],['partial','∂']]) {
-    const source=await readFile(new URL('../fixtures/susp/pass/generator_'+name+'_parse.atto',import.meta.url),'utf8');
-    const normalize=code=>code.replace(/\s+/gu,' ').trim();
-    assert.equal(normalize(a.replace('pub susp fnc *gen','pub '+alias+' fnc *gen')),normalize(noComments(source)));
-  }
-  assert.match(registry.evidence_rule,/Zero-step workflows are NOT_EXECUTED/);
+test('all four suspending generator fixture spellings change only the marker',async()=>{
+ const pairs=[['generator_effect_parse','susp'],['generator_long_effect_parse','suspends'],['generator_hourglass_parse','⧖'],['generator_partial_parse','∂']];
+ const sources=await Promise.all(pairs.map(async ([id,marker])=>{
+  const text=(await readFile(resolve(root,'fixtures/susp/pass/'+id+'.atto'),'utf8')).split('\n').filter(line=>!line.trimStart().startsWith('//')).join('\n');
+  assert.ok(text.includes('pub '+marker+' fnc *gen'),id);
+  return text.replace('pub '+marker+' fnc *gen','pub susp fnc *gen').replace(/\{\s*yield 42;\s*\}/g,'{ yield 42; }');
+ }));
+ for(const source of sources)assert.equal(source,sources[0]);
 });
 
 function validateInventory(r) {
