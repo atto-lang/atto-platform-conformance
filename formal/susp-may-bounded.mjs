@@ -4,7 +4,7 @@ function verifyMaySuspend(){
   const aliases=['susp','suspends','⧖','∂'];
   const ops=['ready','pending','skipAwait','park'];
   const words=[[]];
-  for(let n=1;n<=3;n++)for(const w of words.filter(w=>w.length===n-1))for(const op of ops)words.push([...w,op]);
+  for(let n=1;n<=5;n++)for(const w of words.filter(w=>w.length===n-1))for(const op of ops)words.push([...w,op]);
   const initial=()=>({pc:0,phase:'running',owner:1,events:0,resumes:0,parks:0,cleanup:0,implicitAlloc:0,result:null});
   const admit=(marker,word,mutant)=>aliases.includes(marker)||(marker===null&&(mutant==='unmarked'||word.every(op=>op==='park')));
   function transitions(s,word,mutant){
@@ -26,7 +26,7 @@ function verifyMaySuspend(){
   }
   function checkState(s,word){
     const terminal=['done','cancelled'].includes(s.phase);
-    assert(s.owner===(terminal?0:1),'actor turn ownership');
+    assert(s.owner===(terminal?0:1),'logical invocation ownership');
     assert(s.cleanup===(terminal?1:0),'exactly once cleanup');
     assert(s.implicitAlloc===0,'no implicit Future/task allocation in abstract model');
     assert(s.pc>=0&&s.pc<=word.length,'bounded program counter');
@@ -75,6 +75,7 @@ function verifyMaySuspend(){
       if(aliases.includes(marker))assert(JSON.stringify(result)===JSON.stringify(reference),'alias transition parity');
     }
   }
+  assert(words.length===1365&&total.programs===9555&&total.states===92922&&total.edges===87456&&total.rejected===4089,'bounded enumeration coverage drift');
   const mutants={forcedYield:['ready'],implicitFuture:['ready'],releaseTurn:['pending'],countParking:['park'],doubleCleanup:[],unmarked:['skipAwait']};
   const counterexamples={};
   for(const [mutant,word] of Object.entries(mutants)){
@@ -82,7 +83,7 @@ function verifyMaySuspend(){
     catch(e){counterexamples[mutant]=e.message;}
     assert(Object.hasOwn(counterexamples,mutant),'mutation not detected: '+mutant);
   }
-  return {scope:'bounded abstract transition model; no compiler/runtime refinement or physical allocation proof',maxOperations:3,words:words.length,...total,counterexamples};
+  return {scope:'bounded abstract transition model; no compiler/runtime refinement or physical allocation proof',maxOperations:5,words:words.length,...total,counterexamples};
 }
 const result=verifyMaySuspend();
 console.log(JSON.stringify(result,null,2));
