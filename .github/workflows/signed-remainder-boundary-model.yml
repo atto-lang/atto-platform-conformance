@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/signed-remainder-boundary-v1.smt2'
       - 'formal/restoring-division-induction.smt2'
+      - 'formal/signed-division-sign-restoration.smt2'
       - 'formal/signed-remainder-boundary-exhaustive.mjs'
       - 'formal/signed-remainder-i64-oracle.mjs'
       - 'tests/checked-i64-independent-oracle.test.mjs'
@@ -43,4 +44,7 @@ jobs:
           induction="$(z3 -T:60 formal/restoring-division-induction.smt2)"
           printf '%s\n' "$induction"
           test "$induction" = "$(printf '%s\n' unsat unsat unsat unsat sat sat)"
+          signed="$(z3 -T:60 formal/signed-division-sign-restoration.smt2)"
+          printf '%s\n' "$signed"
+          test "$signed" = "$(printf '%s\n' unsat unsat unsat unsat unsat sat sat)"
           echo MODEL_ONLY_NOT_COMPILER_REFINEMENT
