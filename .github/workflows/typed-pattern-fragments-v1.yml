@@ -5,12 +5,18 @@ on:
       - 'contracts/typed-pattern-fragments-v1.json'
       - 'fixtures/typed-pattern-fragments/**'
       - 'tests/typed-pattern-fragments-v1-registry.test.mjs'
+      - 'contracts/receipts/list-pattern-rust-wasm-8487074.json'
+      - 'tests/list-pattern-historical-receipt.test.mjs'
+      - 'tests/typed-patterns-cross-backend-guests.mjs'
       - '.github/workflows/typed-pattern-fragments-v1.yml'
   push:
     paths:
       - 'contracts/typed-pattern-fragments-v1.json'
       - 'fixtures/typed-pattern-fragments/**'
       - 'tests/typed-pattern-fragments-v1-registry.test.mjs'
+      - 'contracts/receipts/list-pattern-rust-wasm-8487074.json'
+      - 'tests/list-pattern-historical-receipt.test.mjs'
+      - 'tests/typed-patterns-cross-backend-guests.mjs'
       - '.github/workflows/typed-pattern-fragments-v1.yml'
 permissions:
   contents: read
@@ -25,4 +31,5 @@ jobs:
       - name: Validate unexecuted source-only target registry
         run: |
           node --version
-          node --test tests/typed-pattern-fragments-v1-registry.test.mjs
+          node --test tests/typed-pattern-fragments-v1-registry.test.mjs tests/list-pattern-historical-receipt.test.mjs
+          node --check tests/typed-patterns-cross-backend-guests.mjs
