@@ -6,6 +6,7 @@ on:
       - 'formal/susp-effect-optimization.mjs'
       - 'formal/susp-resume-generation-fence-v1.smt2'
       - 'formal/susp-ticket-history-v1.mjs'
+      - 'formal/susp-cleanup-drain-order.mjs'
       - '.github/workflows/susp-may-bounded.yml'
   workflow_dispatch:
 permissions:
@@ -55,3 +56,6 @@ jobs:
           model=formal/susp-ticket-history-v1.mjs
           test "$(git hash-object "$model")" = 1f8f53a11ee2d0c4ee1dd49b4f9eebbe166a1709
           node "$model"
+
+      - name: Explore deferred cleanup drain and cancellation
+        run: node formal/susp-cleanup-drain-order.mjs
