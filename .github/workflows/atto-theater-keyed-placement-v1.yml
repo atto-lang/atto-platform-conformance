@@ -4,6 +4,8 @@ on:
     paths:
       - 'contracts/atto-theater-keyed-placement-v1.json'
       - 'tests/atto-theater-keyed-placement-v1.test.mjs'
+      - 'contracts/atto-theatre-module-targets-v1.json'
+      - 'tests/atto-theatre-module-targets-v1.test.mjs'
       - '.github/workflows/atto-theater-keyed-placement-v1.yml'
 permissions:
   contents: read
@@ -25,5 +27,5 @@ jobs:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          node --test tests/atto-theater-keyed-placement-v1.test.mjs
+          node --test tests/atto-theater-keyed-placement-v1.test.mjs tests/atto-theatre-module-targets-v1.test.mjs
           echo 'TARGET_INTEGRITY_ONLY; compiled guest cells NOT_EXECUTED'
