@@ -6,6 +6,8 @@ on:
       - 'tests/atto-theater-keyed-placement-v1.test.mjs'
       - 'contracts/atto-theatre-module-targets-v1.json'
       - 'tests/atto-theatre-module-targets-v1.test.mjs'
+      - 'tests/theatre-u64-reference.c'
+      - 'tests/TheatreU64.java'
       - '.github/workflows/atto-theater-keyed-placement-v1.yml'
 permissions:
   contents: read
@@ -28,4 +30,10 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           node --test tests/atto-theater-keyed-placement-v1.test.mjs tests/atto-theatre-module-targets-v1.test.mjs
-          echo 'TARGET_INTEGRITY_ONLY; compiled guest cells NOT_EXECUTED'
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined tests/theatre-u64-reference.c -o /tmp/theatre-u64-gcc
+          /tmp/theatre-u64-gcc
+          clang -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined,unsigned-integer-overflow tests/theatre-u64-reference.c -o /tmp/theatre-u64-clang
+          /tmp/theatre-u64-clang
+          javac -d /tmp tests/TheatreU64.java
+          java -cp /tmp TheatreU64
+          echo 'HOST_REFERENCE_ONLY; compiled Atto guest cells NOT_EXECUTED'
