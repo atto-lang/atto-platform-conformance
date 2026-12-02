@@ -73,6 +73,7 @@ function validateInventory(r) {
  need(eq(r.aliases,['susp','suspends','⧖','∂']),'alias inventory');
  need(eq(r.forbidden_aliases,['#','▽']),'forbidden aliases');
  need(r.status==='FOUR_ALIAS_CONTRACT_CANDIDATE_NOT_EXECUTED','registry status');
+ need(typeof r.evidence_rule==='string'&&r.evidence_rule.includes('Zero-step workflows are NOT_EXECUTED'),'evidence rule');
  need(eq(Object.keys(r.backend_status).sort(),backends.sort()),'backend inventory');
  need(Object.values(r.backend_status).every(s=>s==='NOT_EXECUTED'),'backend evidence promotion');
  need(eq(r.required_cases.map(c=>c.id).sort(),Object.keys(cases).sort()),'case inventory');
@@ -107,6 +108,7 @@ test('inventory rejects missing, substituted and falsely promoted evidence', () 
     ["missing lookalike diagnostic", r=>delete r.required_cases.find(c=>c.id==='lookalike_triangle').note, "lookalike diagnostic"],
     ["wrong guest result", r=>r.required_cases[0].expected_result=41, "guest result"],
     ["false registry promotion", r=>r.status='PASS', "registry status"],
+    ["missing zero-step rule", r=>delete r.evidence_rule, "evidence rule"],
   ];
   for (const [name,mutate,expected] of mutations) {
     const r=JSON.parse(JSON.stringify(registry));
