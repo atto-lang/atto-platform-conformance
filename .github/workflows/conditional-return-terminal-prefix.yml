@@ -1,0 +1,36 @@
+name: Conditional return symbolic terminal prefix
+on:
+  pull_request:
+    paths:
+      - 'formal/conditional-return-terminal-prefix.smt2'
+      - '.github/workflows/conditional-return-terminal-prefix.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact source and symbolic model
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          proof=formal/conditional-return-terminal-prefix.smt2
+          test "$(git hash-object "$proof")" = c9c4b15dc3437108588d80aeeb6a171ed2ba84ff
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          expected="$(mktemp)"
+          observed="$(mktemp)"
+          trap 'rm -f "$expected" "$observed"' EXIT
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$expected"
+          timeout 125s z3 -smt2 "$proof" > "$observed"
+          cat "$observed"
+          diff -u "$expected" "$observed"
+          echo 'CONDITIONAL_RETURN_PREFIX_MODEL_PASS obligations=6 mutations=5 bound=4 scope=abstract_control_flow_only'
