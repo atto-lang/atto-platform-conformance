@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {encode_actor_id, decode_actor_id, actor_id_hash, actor_ref_token, parse_actor_ref_token} from '../reference/persistence-sidecar/identity.mjs';
@@ -44,3 +45,29 @@ for(const [name,bytes] of [
  ['invalid UTF8',Buffer.from(prefix+'010001ff','hex')],
  ['noncanonical NFC wire',Buffer.from(prefix+'01000365cc81','hex')]
 ])test('reject '+name,()=>assert.throws(()=>decode_actor_id(bytes)));
+
+// Keep the original independent fixed goldens as a drift guard for the shared corpus.
+test('machine-readable OAID corpus matches independent goldens',()=>{
+ const m=JSON.parse(readFileSync(new URL('../contracts/atto-theatre-oaid-v1-goldens.json',import.meta.url),'utf8'));
+ assert.equal(m.schema,'atto.oaid-golden-vectors/1');
+ assert.equal(m.hash_domain,'ORESLANG_ACTOR_ID_V1\0');
+ assert.deepEqual(m.identity,{tenant:'tenant-a',namespace:'commerce',actor_type:'shopping_cart'});
+ assert.equal(m.vectors.length,rows.length);
+ function restore(k){
+  if(k.kind==='i64'||k.kind==='u64'){
+   assert.match(k.decimal,/^(0|-?[1-9][0-9]*)$/);
+   return {kind:k.kind,value:BigInt(k.decimal)};
+  }
+  if(k.kind==='compound')return {kind:k.kind,items:k.items.map(restore)};
+  return k;
+ }
+ for(let i=0;i<rows.length;i++){
+  const [name,key,suffix,hash]=rows[i], v=m.vectors[i];
+  assert.equal(v.id,name);
+  assert.deepEqual(restore(v.key),key);
+  assert.equal(v.canonical_hex,prefix+suffix);
+  assert.equal(v.sha256,hash);
+  assert.equal(encode_actor_id({...m.identity,key:restore(v.key)}).toString('hex'),v.canonical_hex);
+  assert.equal(actor_id_hash({...m.identity,key:restore(v.key)}),v.sha256);
+ }
+});
