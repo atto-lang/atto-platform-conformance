@@ -13,7 +13,8 @@ const optionalScanRoots = [".github/actions"];
 const DISABLED = "PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL";
 const disabledEntrypoints = new Map([
   ["bin/require-private-mirror.mjs", "requirePrivateMirror"],
-  ["bin/private-mirror-publish.mjs", "publishPrivateMirror"]
+  ["bin/private-mirror-publish.mjs", "publishPrivateMirror"],
+  ["bin/propose-private-ci-canary.mjs", "proposeCanary"]
 ]);
 
 function sourceFiles(dir, result=[]) {
@@ -77,7 +78,7 @@ test("all executable surfaces have zero direct Git object publishers",()=>{
     "lib/guest-aot-evidence-v1.mjs",
     "src/carrier-tree-triage.mjs"
   ]) assert.ok(scanned.has(path),"executable audit silently omitted "+path);
-  assert.equal(disabled,2,"both legacy publisher surfaces must be scanned");
+  assert.equal(disabled,3,"all three legacy private CI surfaces must be scanned");
   assert.ok(visited>=65,"executable surface enumeration unexpectedly shrunk");
 });
 
@@ -109,7 +110,7 @@ test("old publisher's name no longer grants a Git-write exemption",()=>{
     /unreviewed direct GitHub/);
 });
 
-test("both public module APIs must reject before any executable logic",()=>{
+test("all three public module APIs must reject before any executable logic",()=>{
   for(const [path,name] of disabledEntrypoints) {
     const src=readFileSync(join(root,path),"utf8");
     lockedExport(src,name);
@@ -145,9 +146,17 @@ test("deny-only publisher imports stay built-in-only",()=>{
   }
 });
 
+// Require the reviewed unconditional PR and dispatch triggers, plus main push.
+function assertIncidentTriggers(workflow) {
+  const blocks=workflow.match(/^on:\n(?:[ \t][^\n]*\n)*/gm) ?? [];
+  assert.equal(blocks.length,1,"one reviewed trigger block required");
+  const actual=blocks[0].split("\n").filter(line=>!line.trimStart().startsWith("#")).join("\n");
+  assert.equal(actual,"on:\n  pull_request:\n  push:\n    branches:\n      - main\n  workflow_dispatch:\n","unconditional PR trigger and reviewed main push/dispatch required");
+}
+
 test("the incident hold covers every PR and hard-fails external source before checkout",()=>{
   const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
-  assert.match(workflow,/on:\n(?:[^\n]*\n)*?  pull_request:\n  workflow_dispatch:/);
+  assertIncidentTriggers(workflow);
   assert.doesNotMatch(workflow,/^\s+paths:\s*$/m,"path-filtered security gates can be bypassed");
   assert.doesNotMatch(workflow,/^\s+if:\s+github\.event_name/m,
     "cross-repository PRs must fail instead of being skipped");
@@ -155,4 +164,16 @@ test("the incident hold covers every PR and hard-fails external source before ch
   const checkout=workflow.indexOf("uses: actions/checkout@");
   assert.ok(gate>=0 && checkout>gate,"deny before checkout");
   assert.match(workflow,/CROSS_REPOSITORY_SOURCE_CHECKOUT_FORBIDDEN/);
+});
+
+test("incident trigger checks reject narrowed PR scope and missing dispatch",()=>{
+  const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
+  assertIncidentTriggers(workflow);
+  for(const candidate of [
+    workflow.replace("  pull_request:\n","  pull_request:\n    branches: [main]\n"),
+    workflow.replace("  pull_request:\n","  pull_request:\n    types: [opened]\n"),
+    workflow.replace("  pull_request:\n","  pull_request:\n    paths: ['src/**']\n"),
+    workflow.replace("  pull_request:\n",""),
+    workflow.replace("  workflow_dispatch:\n",""),
+  ]) assert.throws(()=>assertIncidentTriggers(candidate));
 });
