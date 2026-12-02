@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'formal/conditional-return-terminal-prefix.smt2'
+      - 'formal/conditional-return-inductive-prefix.smt2'
+      - 'formal/conditional-return-proof-replay.mjs'
       - '.github/workflows/conditional-return-terminal-prefix.yml'
 permissions:
   contents: read
@@ -26,11 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends z3
           z3 --version
-          expected="$(mktemp)"
-          observed="$(mktemp)"
-          trap 'rm -f "$expected" "$observed"' EXIT
-          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$expected"
-          timeout 125s z3 -smt2 "$proof" > "$observed"
-          cat "$observed"
-          diff -u "$expected" "$observed"
-          echo 'CONDITIONAL_RETURN_PREFIX_MODEL_PASS obligations=6 mutations=5 bound=4 scope=abstract_control_flow_only'
+          test "$(git hash-object formal/conditional-return-inductive-prefix.smt2)" = e77973e8be050bc4e226745733c03be36513334e
+          test "$(git hash-object formal/conditional-return-proof-replay.mjs)" = 349fedb993cef051d2d6f04fade9581e517efe03
+          node --version
+          node formal/conditional-return-proof-replay.mjs formal
