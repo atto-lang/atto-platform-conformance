@@ -48,7 +48,7 @@ export function actor_storage_key_from_bytes(bytes) {
 export const actor_ref_token=id=>'oa1_'+encode_actor_id(id).toString('base64url');
 export function decode_actor_id(b){
   if(!Buffer.isBuffer(b)||b.length<5||b.length>1024||!b.subarray(0,5).equals(magic))fail('INVALID_ENCODING');
-  const decoder=new TextDecoder('utf-8',{fatal:true});let p=5;
+  const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});let p=5;
   function take(n){if(p+n>b.length)fail('TRUNCATED');const x=b.subarray(p,p+n);p+=n;return x;}
   function read_str(max){const n=take(2).readUInt16BE();let v;try{v=decoder.decode(take(n));}catch{fail('INVALID_UTF8');}str(v,max);return v;}
   function read_key(nested=false){
