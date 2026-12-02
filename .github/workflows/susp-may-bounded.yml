@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/susp-may-bounded.mjs'
       - 'formal/susp-effect-optimization.mjs'
+      - 'formal/susp-resume-generation-fence-v1.smt2'
       - '.github/workflows/susp-may-bounded.yml'
   workflow_dispatch:
 permissions:
@@ -34,3 +35,15 @@ jobs:
         run: node formal/susp-may-bounded.mjs
       - name: Verify static effect before optimization and dynamic trace preservation
         run: node formal/susp-effect-optimization.mjs
+      - name: Replay generation-fenced transition model
+        shell: bash
+        run: |
+          set -euo pipefail
+          model=formal/susp-resume-generation-fence-v1.smt2
+          test "$(git hash-object "$model")" = fd3481572ea93d762ad84c4507f784b477c84112
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          z3 --version
+          result="$(timeout 30 z3 -smt2 "$model" | paste -sd ' ' -)"
+          test "$result" = 'unsat unsat unsat unsat unsat sat sat sat'
+          echo "SUSP_FENCE_ABSTRACT_PASS unsat=5 sat=3"
