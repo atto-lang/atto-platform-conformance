@@ -8,6 +8,8 @@ on:
       - 'tests/atto-theatre-module-targets-v1.test.mjs'
       - 'tests/atto-theatre-actor-id-goldens.test.mjs'
       - 'contracts/atto-theatre-oaid-v1-goldens.json'
+      - 'contracts/atto-theatre-shard-index-v1-goldens.json'
+      - 'tests/atto-theatre-shard-index-v1.test.mjs'
       - 'reference/persistence-sidecar/identity.mjs'
       - 'docs/ACTOR_IDENTITY_V1.md'
       - 'tests/theatre-u64-reference.c'
@@ -33,7 +35,7 @@ jobs:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          node --test tests/atto-theater-keyed-placement-v1.test.mjs tests/atto-theatre-module-targets-v1.test.mjs tests/atto-theatre-actor-id-goldens.test.mjs
+          node --test tests/atto-theater-keyed-placement-v1.test.mjs tests/atto-theatre-module-targets-v1.test.mjs tests/atto-theatre-actor-id-goldens.test.mjs tests/atto-theatre-shard-index-v1.test.mjs
           gcc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined tests/theatre-u64-reference.c -o /tmp/theatre-u64-gcc
           /tmp/theatre-u64-gcc
           clang -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined,unsigned-integer-overflow tests/theatre-u64-reference.c -o /tmp/theatre-u64-clang
