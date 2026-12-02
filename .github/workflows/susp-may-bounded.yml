@@ -5,6 +5,7 @@ on:
       - 'formal/susp-may-bounded.mjs'
       - 'formal/susp-effect-optimization.mjs'
       - 'formal/susp-resume-generation-fence-v1.smt2'
+      - 'formal/susp-ticket-history-v1.mjs'
       - '.github/workflows/susp-may-bounded.yml'
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   model:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -47,3 +48,10 @@ jobs:
           result="$(timeout 30 z3 -smt2 "$model" | paste -sd ' ' -)"
           test "$result" = 'unsat unsat unsat unsat unsat sat sat sat'
           echo "SUSP_FENCE_ABSTRACT_PASS unsat=5 sat=3"
+      - name: Explore bounded ticket and generation histories
+        shell: bash
+        run: |
+          set -euo pipefail
+          model=formal/susp-ticket-history-v1.mjs
+          test "$(git hash-object "$model")" = 1f8f53a11ee2d0c4ee1dd49b4f9eebbe166a1709
+          node "$model"
