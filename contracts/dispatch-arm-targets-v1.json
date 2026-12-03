@@ -3,7 +3,7 @@
   "contract": "dispatch-arm-targets-v1",
   "authority": "https://github.com/atto-lang/atto-spec/issues/433",
   "status": "not_executed",
-  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence. Grouped default select placement uses the existing default: head followed by a result clause; these are candidate complete sources, not grammar admission evidence. A supported positive control in the same profile is required before a negative counts. Future payload annotations cannot flatten the carrier.",
+  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence. Grouped default select placement uses the existing default: head followed by a result clause; these are candidate complete sources, not grammar admission evidence. A supported positive control in the same profile is required before a negative counts. Future payload annotations cannot flatten the carrier. Scalar switch result annotations are additional target cases, not verified admission; negative cases require positive control and phase-specific diagnostics.",
   "backend_evidence": {
     "java": "not_executed",
     "rs": "not_executed",
@@ -600,6 +600,91 @@
       },
       "paired_control": "do-select-normal",
       "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-switch-colon",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 (: int) -> 42,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-fat",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 (=> int) -> 42,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-angle",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 -> <int> 42,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-postfix",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 -> 40 + 2 as <int>,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-postfix-block",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 -> { return 42; } as <int>,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-mismatch",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 (: int) -> true,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "reject": "arm-result-type-mismatch"
+      },
+      "paired_control": "result-switch-colon",
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-duplicate-annotation",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 (=> int) -> 42 as <int>,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "result-switch-fat",
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-duplicate-label",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 (: int) -> 42,\n    case 1 (: int) -> 0,\n    default -> 0\n  end;\n}\n",
+      "expect": {
+        "reject": "duplicate-switch-label"
+      },
+      "paired_control": "result-switch-colon",
+      "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "result-switch-missing-default",
+      "form": "switch",
+      "source": "pub fnc main(): int {\n  return switch 1 over\n    case 1 -> <int> 42\n  end;\n}\n",
+      "expect": {
+        "reject": "missing-default"
+      },
+      "paired_control": "result-switch-angle",
+      "profile": "scalar-switch-result-target-v1"
     }
   ]
 }
