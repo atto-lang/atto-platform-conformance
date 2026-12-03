@@ -24,6 +24,11 @@ export function assertScalarOverflowWitness(ir,entry) {
     if(body===undefined)throw Error('unknown scalar callee '+name);
     if(/\b(?:invoke|callbr|indirectbr|switch|sdiv|udiv|srem|urem|asm)\b/.test(body))
       throw Error('unreviewed scalar operation '+name);
+    // Branch targets are function-local; cross-function label references
+    // cannot be accepted as evidence even if a later LLVM verifier rejects.
+    const labels=new Set([...body.matchAll(/^\s*([-a-zA-Z$._0-9]+):/gm)].map(m=>'%'+m[1]));
+    for(const m of body.matchAll(/\blabel\s+(%[-a-zA-Z$._0-9]+)/g))
+      if(!labels.has(m[1]))throw Error('unknown local branch target '+name);
     const pairs=new Set([...body.matchAll(checked)].map(m=>m[1]));
     const flags=new Set([...body.matchAll(flag)].filter(m=>pairs.has(m[2])).map(m=>m[1]));
     const guards=[...body.matchAll(guard)];
