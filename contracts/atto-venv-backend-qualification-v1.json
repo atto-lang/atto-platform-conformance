@@ -1324,6 +1324,34 @@
           }
         ]
       }
-    ]
+    ],
+    "finalResult": {
+      "status": "EXECUTED_FAIL",
+      "job": 144683828179,
+      "failedTargets": [
+        "fixtures",
+        "lambda_hardening",
+        "lambda_stack_budget",
+        "scoped_using_timeout_gate",
+        "task_sync_admission",
+        "v2_scoped_resources",
+        "zero_arity_lambda_direct"
+      ],
+      "reportedTestSummaries": {
+        "harnesses": 217,
+        "passed": 1720,
+        "failed": 9,
+        "ignored": 4,
+        "scope": "entire job output, including diagnostic; excludes tests without summary due to abort"
+      },
+      "abortedTargets": [
+        "lambda_hardening",
+        "lambda_stack_budget",
+        "zero_arity_lambda_direct"
+      ],
+      "cause": "Linker completed; real assertion failures and stack overflow aborts surfaced. Do not waive; compare baseline and candidate under identical build configuration.",
+      "currentPRHeadAtInspection": "ffd9d638ae2a7979580998358751d46234216f5c",
+      "qualification": "Only pinned historical candidate, not newer PR head"
+    }
   }
 }
