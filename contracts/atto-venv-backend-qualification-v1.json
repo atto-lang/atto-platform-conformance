@@ -1421,5 +1421,90 @@
     "arenaAssertions": 56,
     "arenaDifferential": 352,
     "scope": "compiler-emitted ESM across scalar/heap32 storage and ArrayBuffer/Wasm.Memory host backing, not native guest allocation or host GC freedom"
+  },
+  "rustDifferentialRegression": {
+    "run": 47227934241,
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/100",
+    "lanes": [
+      {
+        "lane": "baseline",
+        "head": "c04c1923a48937b1a593b0824a50fd2195457f0c",
+        "tree": "22e2ee14f38868969e51a1c4ef618edca5cdaff9",
+        "job": 144687075966,
+        "results": {
+          "fixtures": "FAIL",
+          "lambda_hardening": "FAIL",
+          "lambda_stack_budget": "FAIL",
+          "scoped_using_timeout_gate": "FAIL",
+          "task_sync_admission": "FAIL",
+          "v2_scoped_resources": "FAIL",
+          "zero_arity_lambda_direct": "FAIL"
+        }
+      },
+      {
+        "lane": "candidate",
+        "head": "44598882ebf8d67040480420156dd3ad6a8a8647",
+        "tree": "921460b8abfdc150f1b484a06542c1cc79daf6b1",
+        "job": 144687075477,
+        "results": {
+          "fixtures": "FAIL",
+          "lambda_hardening": "PASS",
+          "lambda_stack_budget": "FAIL",
+          "scoped_using_timeout_gate": "PASS",
+          "task_sync_admission": "FAIL",
+          "v2_scoped_resources": "PASS",
+          "zero_arity_lambda_direct": "PASS"
+        }
+      },
+      {
+        "lane": "main",
+        "head": "da3cb3dc5eb8b45a662b64413b5c8fa42309a662",
+        "tree": "046762229df92bd2f6aa85e6a57104f884d6878c",
+        "job": 144687076023,
+        "results": {
+          "fixtures": "FAIL",
+          "lambda_hardening": "FAIL",
+          "lambda_stack_budget": "FAIL",
+          "scoped_using_timeout_gate": "FAIL",
+          "task_sync_admission": "FAIL",
+          "v2_scoped_resources": "FAIL",
+          "zero_arity_lambda_direct": "FAIL"
+        }
+      }
+    ],
+    "scope": "Identical commands and build settings, source-specific test inventories; all seven target failures inherited at sampled baseline and main, candidate improved four targets; no claim of same individual assertions across revisions or full current-head qualification"
+  },
+  "nestedLambdaDisambiguationExperiment": {
+    "status": "REVERTED_CONFLICTING_GRAMMAR_ALTERNATIVE",
+    "head": "5ca5436dd2fa109d9e4dd9a4cc118982821b4dc0",
+    "tree": "7cc043c27bedfe0894a03e4bf4b31e2a84275750",
+    "run": 47228205357,
+    "job": 144687993209,
+    "results": {
+      "lambda_hardening": "PASS",
+      "lambda_stack_budget": "FAIL",
+      "leading_lambda_result_heads": "PASS",
+      "lambda_syntax": "PASS",
+      "lambda_types": "PASS",
+      "zero_arity_lambda_direct": "PASS"
+    },
+    "reason": "New structural regression passed; concurrent explicit grouping contract forbids unparenthesized nested typed lambda head. Do not override that policy. Exact pre-experiment tree restored.",
+    "restoredHead": "cbb7e50f42ae41ac7c627edf2f42886f18f4cb3c",
+    "restoredTree": "003e30ff8abc3fa19c13e6e8c55b319d4740c048",
+    "restoredReplay": {
+      "run": 47228519724,
+      "job": 144689091055,
+      "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/102",
+      "status": "IN_PROGRESS"
+    },
+    "abstractAlternativeModel": {
+      "path": "formal/lambda-head-disambiguation-v1.smt2",
+      "blob": "f407dec7b898ce9c1ffcf3d485839101fc60dc21",
+      "sha256": "f98a390e0190091c5b4f68ba41fa7af7922e016d1c87f5aca3ecf22f9c79bc0c",
+      "solver": "Z3 4.13.3.0",
+      "unsat": 7,
+      "satControls": 3,
+      "scope": "Alternative grammar only; not accepted contract or implementation proof"
+    }
   }
 }
