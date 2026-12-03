@@ -3,7 +3,7 @@
   "contract": "dispatch-arm-targets-v1",
   "authority": "https://github.com/atto-lang/atto-spec/issues/433",
   "status": "not_executed",
-  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence. Grouped default select placement uses the existing default: head followed by a result clause; these are candidate complete sources, not grammar admission evidence. A supported positive control in the same profile is required before a negative counts. Future payload annotations cannot flatten the carrier. Scalar switch result annotations are additional target cases, not verified admission; negative cases require positive control and phase-specific diagnostics.",
+  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence. Grouped default select placement uses the existing default: head followed by a result clause; these are candidate complete sources, not grammar admission evidence. A supported positive control in the same profile is required before a negative counts. Future payload annotations cannot flatten the carrier. Scalar switch result annotations are additional target cases, not verified admission; negative cases require positive control and phase-specific diagnostics. Leading lambda result spellings follow owner-approved spec #458; complete scalar source targets, no execution evidence.",
   "backend_evidence": {
     "java": "not_executed",
     "rs": "not_executed",
@@ -685,6 +685,160 @@
       },
       "paired_control": "result-switch-angle",
       "profile": "scalar-switch-result-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> x * 2;\n  return f(21);\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-nullary",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> || -> 42;\n  return f();\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-block",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> { return x * 2; };\n  return f(21);\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-mismatch",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> true;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "lambda-result-type-mismatch"
+      },
+      "paired_control": "leading-lambda-angle",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-argument",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> x * 2;\n  return f(true);\n}\n",
+      "expect": {
+        "reject": "lambda-parameter-type-mismatch"
+      },
+      "paired_control": "leading-lambda-angle",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-duplicate",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| (: int) -> x * 2;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "leading-lambda-angle",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-tail-duplicate",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> x * 2 as <int>;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "leading-lambda-angle",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-angle-fallthrough",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = <int> |int x| -> {};\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "missing-lambda-result"
+      },
+      "paired_control": "leading-lambda-angle-block",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> x * 2;\n  return f(21);\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-nullary",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • || -> 42;\n  return f();\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-block",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> { return x * 2; };\n  return f(21);\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-mismatch",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> true;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "lambda-result-type-mismatch"
+      },
+      "paired_control": "leading-lambda-bullet",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-argument",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> x * 2;\n  return f(true);\n}\n",
+      "expect": {
+        "reject": "lambda-parameter-type-mismatch"
+      },
+      "paired_control": "leading-lambda-bullet",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-duplicate",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| (: int) -> x * 2;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "leading-lambda-bullet",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-tail-duplicate",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> x * 2 as <int>;\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "leading-lambda-bullet",
+      "profile": "leading-lambda-scalar-target-v1"
+    },
+    {
+      "id": "leading-lambda-bullet-fallthrough",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  const f = int • |int x| -> {};\n  return f(21);\n}\n",
+      "expect": {
+        "reject": "missing-lambda-result"
+      },
+      "paired_control": "leading-lambda-bullet-block",
+      "profile": "leading-lambda-scalar-target-v1"
     }
   ]
 }
