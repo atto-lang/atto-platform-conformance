@@ -172,5 +172,99 @@
     "atto-source.atto": "not_executed",
     "atto-source.realtime": "not_executed"
   },
-  "evidence_scope": "Exact head/tree and complete fixture bytes; positive source-compiled guest, rejection without artifact or checked runtime fault; record presence/read event counts, allocation counts and lifetime proof. No host substitution."
+  "evidence_scope": "Exact head/tree and complete fixture bytes; positive source-compiled guest, rejection without artifact or checked runtime fault; record presence/read event counts, allocation counts and lifetime proof. No host substitution.",
+  "executed_bounded_rust_subprofile": {
+    "scope": "Exact source programs reconstructed from the pinned Rust test generator, not full feature support. Five new has positives plus one legacy identifier control; ten expected diagnostic API rejections. Guard, nested and mutable root controls are current subset limitations, not global language rejections. Other backend profiles remain not_executed.",
+    "source_test": "https://github.com/atto-lang/atto-source.rs/blob/ba7e0f9d0db25005704934c5b0c8e1acc08491df/tests/has_closed_scalar_guest.rs",
+    "source_head": "ba7e0f9d0db25005704934c5b0c8e1acc08491df",
+    "source_tree": "e12ded506fe6f52b0a63a2b88feb69414001eea2",
+    "test_blob": "b55cff5d5cac768a313f2421c5ae43e20ac224d3",
+    "receipt": "https://github.com/gha-indie-worker-test/atto-ci/actions/runs/47195833034/job/144573542285",
+    "status": "focused_executed_pass_full_fixture_suite_failed",
+    "positives": [
+      {
+        "id": "has-static-presence",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has x -> 42 end; }",
+        "return": 42
+      },
+      {
+        "id": "has-presence-and-type",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: _, ready: is bool) -> 42 end; }",
+        "return": 42
+      },
+      {
+        "id": "has-conjunct-hit",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 42, ready: on true) -> 42, on _ -> 0 end; }",
+        "return": 42
+      },
+      {
+        "id": "has-first-conjunct-miss",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 41, ready: on true) -> 0, on _ -> 42 end; }",
+        "return": 42
+      },
+      {
+        "id": "has-second-conjunct-miss",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 42, ready: on false) -> 0, on _ -> 42 end; }",
+        "return": 42
+      },
+      {
+        "id": "legacy-has-identifier",
+        "source": "pub fnc main(): int { return match 42 over on has -> has end; }",
+        "return": 42
+      }
+    ],
+    "negatives": [
+      {
+        "id": "has-duplicate",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 42, x: _) -> 42, on _ -> 0 end; }",
+        "rust_reject": "E_DUPLICATE"
+      },
+      {
+        "id": "has-unknown",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has missing -> 42 end; }",
+        "rust_reject": "E_UNBOUND"
+      },
+      {
+        "id": "has-wrong-type",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: is bool) -> 42 end; }",
+        "rust_reject": "E_TYPE"
+      },
+      {
+        "id": "has-wrong-value-type",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on true) -> 42, on _ -> 0 end; }",
+        "rust_reject": "E_TYPE"
+      },
+      {
+        "id": "has-dead-fallback",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has x -> 42, on _ -> 0 end; }",
+        "rust_reject": "E_MATCH"
+      },
+      {
+        "id": "has-no-fallback",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 42) -> 42 end; }",
+        "rust_reject": "E_MATCH"
+      },
+      {
+        "id": "has-guard-deferred",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: on 42) when true -> 42, on _ -> 0 end; }",
+        "rust_reject": "E_UNSUPPORTED"
+      },
+      {
+        "id": "has-nested-deferred",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has (x: has y) -> 42, on _ -> 0 end; }",
+        "rust_reject": "E_UNSUPPORTED"
+      },
+      {
+        "id": "has-private",
+        "source": "define class Parcel as val int x = 42; pub val bool ready = true; end pub fnc main(): int { val p = new Parcel(); return match p over has x -> 42 end; }",
+        "rust_reject": "E_PRIVATE"
+      },
+      {
+        "id": "has-mutable-root-deferred",
+        "source": "define class Parcel as pub val int x = 42; pub val bool ready = true; end pub fnc main(): int { let p = new Parcel(); return match p over has x -> 42 end; }",
+        "rust_reject": "E_UNSUPPORTED"
+      }
+    ],
+    "other_backends": "not_executed"
+  }
 }
