@@ -85,18 +85,45 @@
         "url": "https://github.com/sagitta-stack/atto-ci/actions/runs/47176238783/job/144502753201"
       },
       "blob": "f9e70f260240e4e4834d986f157532b5c57946fc"
+    },
+    "llvm": {
+      "head": "921e6f1543e659ae579b21779ead893f6199d5d7",
+      "tree": "fd746cfd1047a070b4d256e192a1946fc3a1b4c5",
+      "route": "LLVM native full-width guest entry (adapted OS wrapper)",
+      "provenance": {
+        "repository": "sagitta-stack/atto-ci",
+        "runId": 47177845356,
+        "jobId": 144508534015,
+        "corpusHead": "f37604c59e2c5e5d81a180987b44d9034b23fe86",
+        "workflowHead": "edd79c0540e60ccc37cfbb449d51fe3a8d52b8ee",
+        "url": "https://github.com/sagitta-stack/atto-ci/actions/runs/47177845356/job/144508534015"
+      },
+      "blob": "8a7012ae83c07bd0abdd6b62cecf9c6957970b32"
+    },
+    "wasm": {
+      "head": "921e6f1543e659ae579b21779ead893f6199d5d7",
+      "tree": "fd746cfd1047a070b4d256e192a1946fc3a1b4c5",
+      "route": "LLVM frontend via standalone Wasm adapter",
+      "provenance": {
+        "repository": "sagitta-stack/atto-ci",
+        "runId": 47177845356,
+        "jobId": 144508534527,
+        "corpusHead": "f37604c59e2c5e5d81a180987b44d9034b23fe86",
+        "workflowHead": "edd79c0540e60ccc37cfbb449d51fe3a8d52b8ee",
+        "url": "https://github.com/sagitta-stack/atto-ci/actions/runs/47177845356/job/144508534527"
+      },
+      "blob": "632a8371891d123297fc9bd642abc632cf3244cf",
+      "wasmHead": "1d3c7b410a92566053c7cfa916749b09f05e74fa",
+      "wasmTree": "b383882e218897c4b00ec1a84ddcdc10d3f18e2a"
     }
   },
-  "pending": [
-    "llvm",
-    "wasm"
-  ],
+  "pending": [],
   "summary": {
-    "qualifiedRoutes": 6,
-    "matched": 144,
-    "returns": 72,
-    "traps": 36,
-    "rejections": 36,
+    "qualifiedRoutes": 8,
+    "matched": 192,
+    "returns": 96,
+    "traps": 48,
+    "rejections": 48,
     "totalTargets": 192
   },
   "scope": "Bounded scalar guest outcomes on pinned routes; not native AOT, general closure, or zero-GC certification. Pending routes have no qualified V2 receipt."
