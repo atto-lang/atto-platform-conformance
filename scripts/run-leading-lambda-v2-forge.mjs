@@ -1,5 +1,7 @@
 // Execute production Forge generated C++ at O0 and O2.
 import assert from 'node:assert/strict';
+import {auditNativeScalarImports} from './leading-lambda-v2-native-imports.mjs';
+const nativeAudit=process.env.ATTO_V2_NATIVE_IMPORT_AUDIT==='1';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -49,7 +51,14 @@ try{
       const artifactSha256=digest(readFileSync(cpp));
       for(const opt of ['0','2']){
         const exe=join(scratch,fixture.id+'-O'+opt);
-        success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),cpp,'-o',exe],120000);
+        let objectAudit;
+        if(nativeAudit){
+          const obj=exe+'.o';
+          success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),'-c',cpp,'-o',obj],120000);
+          const undefinedSymbols=auditNativeScalarImports(success('nm',['-u',obj]),'forge');
+          objectAudit={undefinedSymbols,objectSha256:digest(readFileSync(obj))};
+          success('c++',[obj,'-o',exe],120000);
+        }else success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),cpp,'-o',exe],120000);
         const guest=run(exe,[],10000);
         let outcome;
         if(guest.status===70){
@@ -63,13 +72,13 @@ try{
           outcome={compile:'accept',outcome:'return',value,artifactSha256};
         }
         if(observed)assert.deepEqual(outcome,observed,'optimization changed outcome');
-        observed=outcome;variants.push({optimization:opt,executableSha256:digest(readFileSync(exe))});
+        observed=outcome;variants.push({optimization:opt,executableSha256:digest(readFileSync(exe)),...(objectAudit??{})});
       }
     }
     const matches=Object.entries(pair.expected).every(([k,v])=>observed[k]===v);
     rows.push({id:fixture.id,sourceSha256:digest(fixture.source),expected:pair.expected,observed,variants,matches});
   }
   identity();
-  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-forge-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:'Forge generated native C++',rows,matches:rows.filter(r=>r.matches).length}));
+  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-forge-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:'Forge generated native C++',rows,matches:rows.filter(r=>r.matches).length,...(nativeAudit?{nativeImportAudit:'guest ELF undefined dependency inventory; host libraries not traced'}:{})}));
   if(rows.some(r=>!r.matches))process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
