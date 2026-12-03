@@ -65,3 +65,19 @@ test("bounded selection lifecycle preserves commit and cleanup with four mutatio
         assert.ok(output[mutant].violations > 0, mutant);
     }
 });
+
+
+test("abstract normalized result clauses preserve type, destination and select carrier", () => {
+    const model = new URL("./result-clause-normalization-model-v1.mjs", import.meta.url);
+    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    assert.deepEqual(output, {
+        checked: 3240, admitted: 471, rejected: 2769,
+        mutationCounts: {
+            "drop-declared-type": 432,
+            "allow-duplicate": 471,
+            "redirect-arm": 314,
+            "unwrap-future": 157,
+            "skip-fallthrough": 162
+        }
+    });
+});
