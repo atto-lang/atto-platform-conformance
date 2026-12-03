@@ -872,6 +872,121 @@
           "matches": true
         }
       ]
+    },
+    {
+      "backend": "wasm",
+      "head": "1d3c7b410a92566053c7cfa916749b09f05e74fa",
+      "tree": "b383882e218897c4b00ec1a84ddcdc10d3f18e2a",
+      "route": "LLVM-to-Wasm-to-Wasmtime precompiled native AOT (isolated development runner)",
+      "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47172709843/job/144490124251",
+      "matches": 14,
+      "compilerHead": "53573596de046311eac8d5a95d624043e3104ba6",
+      "compilerTree": "bb7e910ecb1ed70accf44231e00dde6218b47873",
+      "rows": [
+        {
+          "id": "wrapped-scalar",
+          "fixtureBlob": "950272fa4c351370f26e87f5cbb7f74373e2dfee",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-scalar",
+          "fixtureBlob": "6ca376ec559ffbecf7605b76a844d6c5e1f7f353",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-nullary",
+          "fixtureBlob": "4ec61e74ed4a204a951478f1bead1b5e02a42995",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-block",
+          "fixtureBlob": "b5313169164f6876e378eebcb46ccf0e2ad75ae2",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-capture",
+          "fixtureBlob": "a0500246abb6eee950714f264be8db6ef8d26d06",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-capture",
+          "fixtureBlob": "7df1cac888abf6bf42090b945791bdc1963adcc1",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-bare-head",
+          "fixtureBlob": "ed74253593a6edfc9e6f945582c8fb0d6163ef6f",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-bare-head",
+          "fixtureBlob": "a7c5591960a64407a739e71c112ea6ff15ee5996",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-duplicate-grouped",
+          "fixtureBlob": "085f45043d32233b65bd391edf620f4e30bedc30",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-duplicate-post-arrow",
+          "fixtureBlob": "61463dfb95150e61fac12b465973b6ff9c7c4b99",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-duplicate-trailing",
+          "fixtureBlob": "13066126ceee9f0c757a73087f077194eff255fd",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-wrong-result",
+          "fixtureBlob": "4a88e49dc62d4c87f0bad7125b4b92d7713030cc",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-wrong-result",
+          "fixtureBlob": "2b5bfac6ecdf2955a2571ceb3fed281c10a450a8",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-nonvoid-fallthrough",
+          "fixtureBlob": "50d6e70a4ef9881ba92c3c0b788bd2b0ed296763",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        }
+      ],
+      "nativeExecutions": 6,
+      "defaultAdmissionDenials": 6,
+      "compilerFreeRuntimeDependencyCheck": "PASS",
+      "nativeArtifactSha256": "f0087dcdbe496e807ff1f933c58de08ae720e6f7ace2ac88a065177244db5425",
+      "limitations": "All six fixed-result fixtures emitted the same native artifact digest; execution verified for each input, not six distinct machine-code shapes. Production authorization and general zero-GC not certified."
     }
   ],
   "knownGaps": [
@@ -886,6 +1001,16 @@
       "head": "f99f06935221d6eda548defad6c93d24653d8093",
       "matches": 8,
       "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47168774380/job/144476091933"
+    },
+    {
+      "backend": "js",
+      "head": "97534b7e8c33486a224acb8ba7b57d3770d46890",
+      "tree": "e219398d77adccdda76dd4c82e9a4cab424144a8",
+      "matches": 14,
+      "selectedTestsPassed": 102,
+      "selectedTestsFailed": 1,
+      "issue": "leading multiplication lost negative RHS sign; fixed on successor, rerun pending",
+      "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47172709843/job/144490123601"
     }
   ]
 }
