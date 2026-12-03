@@ -208,5 +208,81 @@
     "document memory-limit semantics including host versus guest allocation",
     "independent review"
   ],
-  "evidenceBoundary": "No backend enforcement or guest qualification is claimed. Fixture syntax and adapter implementation are separate work; a metadata/model receipt cannot fill a guest cell."
+  "evidenceBoundary": "No backend enforcement or guest qualification is claimed. Fixture syntax and adapter implementation are separate work; a metadata/model receipt cannot fill a guest cell.",
+  "diagnosticBoundary": {
+    "version": "atto-env-doctor-v1",
+    "metadataReady": "manifest, lock, registry verified and known schema",
+    "dataReady": "schema 3 and metadata ready and materialized data verified",
+    "cacheIndependence": true,
+    "publisherAuthenticity": "unverified",
+    "abiCompatibility": "unverified",
+    "backendEnforcement": "unverified",
+    "compilerExecution": "not-authorized",
+    "evidenceClass": "executed Rust diagnostic classifier and abstract SMT predicates only",
+    "carrierRun": 47207627735,
+    "modelBlob": "d1f1d0fce0ddc5ed7919237a4ad284c582979ee2",
+    "smtBlob": "053922c03c52e58c2208c62ff22807ee9d80a6c0"
+  },
+  "relatedBackendWork": [
+    {
+      "backend": "rs",
+      "pr": "https://github.com/atto-lang/atto-source.rs/pull/455",
+      "inspectedHead": "9b40edd07e78c69f541408ad41d7349f34725f1c",
+      "scope": "Browser private linear memory; not venv enforcement",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "java",
+      "pr": "https://github.com/atto-lang/atto-source.java/pull/2326",
+      "inspectedHead": "6c4a2cc4a40a9cb93fd88b7b978b0d483e5a8859",
+      "scope": "Reference quota proof; not compiled guest",
+      "mergeableAtInspection": true,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "llvm",
+      "pr": "https://github.com/atto-lang/atto-source.llvm/pull/742",
+      "inspectedHead": "5ca234e3637dd3c3c00093c8c78c63f898d470c9",
+      "scope": "Host-only native elastic arena; not compiled guest",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "forge",
+      "pr": "https://github.com/atto-lang/atto-source.forge/pull/166",
+      "inspectedHead": "99d77b22e20f322bd08f85f28223c358655b595d",
+      "scope": "Actor-owned heap and logical stack substrate",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "wasm",
+      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/139",
+      "inspectedHead": "faf022d9165c1a8e57372455968593c4bcce6479",
+      "scope": "Private actor memory and synchronous guest binding",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "net",
+      "pr": "https://github.com/atto-lang/atto-source.net/pull/166",
+      "inspectedHead": "8db14f534217150af6a9fcb978c06d832674099a",
+      "scope": "Actor frame-stack host substrate",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    },
+    {
+      "backend": "cranelift",
+      "disposition": "no matching open PR found in targeted memory/budget search; broader discovery required"
+    },
+    {
+      "backend": "js",
+      "pr": "https://github.com/atto-lang/atto-source.js/pull/88",
+      "inspectedHead": "e159c147b832efa43f3189b1d8d6523cf416d998",
+      "scope": "Compiler receipt audit; not venv enforcement",
+      "mergeableAtInspection": false,
+      "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
+    }
+  ]
 }
