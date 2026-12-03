@@ -39,10 +39,10 @@ try{
   const compiler=join(scratch,'forge_scalar');
   success('c++',['-std=c++20','-O2','-I'+join(checkout,'include'),join(checkout,'tools/forge_scalar.cpp'),'-o',compiler],300000);
   const compilerSha256=digest(readFileSync(compiler));
-  const driver=join(scratch,'alloc-driver.c');
-  if(allocAudit)writeFileSync(driver,"extern int atto_forge_guest_main(void);\nextern void atto_alloc_begin(void);\nextern unsigned atto_alloc_end(void);\nint main(void){atto_alloc_begin();int status=atto_forge_guest_main();if(atto_alloc_end()!=0)return 91;return status;}\n");
+  const driver=join(scratch,'alloc-driver.cpp');
+  if(allocAudit)writeFileSync(driver,"extern int atto_forge_guest_main(void);\nextern \"C\" void atto_alloc_begin(void);\nextern \"C\" unsigned atto_alloc_end(void);\nint main(void){atto_alloc_begin();int status=atto_forge_guest_main();if(atto_alloc_end()!=0)return 91;return status;}\n");
   const driverObject=join(scratch,'alloc-driver.o');
-  if(allocAudit)success('cc',['-std=c11','-c',driver,'-o',driverObject]);
+  if(allocAudit)success('c++',['-std=c++20','-Wall','-Wextra','-Werror','-c',driver,'-o',driverObject]);
   const rows=[];
   for(const pair of manifest.pairs)for(const fixture of pair.fixtures){
     assert.match(fixture.id,/^[a-z][a-z0-9-]*$/);
