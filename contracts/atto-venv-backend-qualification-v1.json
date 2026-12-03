@@ -1290,8 +1290,14 @@
         "sourceHead": "b700450addda516a347064184867cdd230fcfd24",
         "sourceTree": "003e30ff8abc3fa19c13e6e8c55b319d4740c048",
         "run": 47227871550,
-        "status": "IN_PROGRESS",
-        "scope": "Test-only disambiguation, preserve ordinary depth 8/9 boundary and explicit ambiguity rejection; parenthesized typed body deep rejection and shallow success."
+        "status": "FOCUSED_PASS_FULL_SUITE_FAIL",
+        "scope": "Test-only disambiguation, preserve ordinary depth 8/9 boundary and explicit ambiguity rejection; parenthesized typed body deep rejection and shallow success.",
+        "job": 144686870914,
+        "failedTargets": [
+          "fixtures",
+          "task_sync_admission"
+        ],
+        "observedStackAborts": 0
       }
     },
     "lambdaBudgetModel": {
@@ -1311,6 +1317,14 @@
         "sat"
       ],
       "scope": "abstract admission and restoration counters only; no parser refinement, resource bound in bytes or stack-safety claim"
+    },
+    "legacySwitchCandidate": {
+      "sourceHead": "a7778640355467e95ec11348183a54dbb481c783",
+      "sourceTree": "17c91678239e1bfa8feffa4837b79a649ea3a954",
+      "run": 47230032513,
+      "job": 144694375638,
+      "status": "FOCUSED_FAIL_FULL_SUITE_IN_PROGRESS",
+      "scope": "Existing #1001 narrow legacy switch rejection; #978 aggregate corpus diagnostics, unchanged expected fixture codes and positions. Task/sync expectations unresolved; merged spec #129 permits contextual migration, requires actual typed lowering."
     }
   },
   "epochReceiptProof": {
@@ -1931,5 +1945,62 @@
       }
     ],
     "scope": "All six restacked wire reference lanes passed and four actual selected guest lanes passed in run 47229828813. Additional Java/Wasm and Rust suites separately recorded. No independent approval, full production qualification or private source export."
+  },
+  "javaLlvmCollectionQualification": {
+    "run": 47229653814,
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/105",
+    "corpusHead": "b202082f1964fec74bd407b5dabb7b3c5eae09f8",
+    "lanes": [
+      {
+        "backend": "java",
+        "head": "47e933b56f8a0ddb458a3af1386bd40fa2f63729",
+        "tree": "fbc68d82eaaafceb06351856c7cd9c2a6c0ca64d",
+        "job": 144693061518,
+        "status": "FAIL",
+        "sharedCorpus": "PASS 24 executions, 4 positive, 20 rejected",
+        "arenaPolicyAssertions": 56,
+        "wrongOracle": 1,
+        "nativeArena": "5 errors missing JNI library",
+        "differential": "SKIPPED",
+        "scope": "Java runtime guest, not native AOT"
+      },
+      {
+        "backend": "llvm",
+        "head": "867f88834ccd4eb5497ef7a68959a45dd5bb9e80",
+        "tree": "e9a484eca754de6243b0f88d22aaf7e15d6f7997",
+        "job": 144693061115,
+        "status": "FAIL",
+        "hostDifferential": {
+          "optimized": 1150,
+          "sanitized": 1150,
+          "checksPerBuild": 17314
+        },
+        "compactAllocatorChecks": 1294,
+        "guest": "NOT_EXECUTED: harness used incompatible C++ CLI -o option",
+        "scope": "host allocator evidence only"
+      }
+    ],
+    "replay": {
+      "run": 47230216192,
+      "carrierCommit": "805416cbc11ba165efbedcd5e7e9807160688553",
+      "status": "IN_PROGRESS",
+      "scope": "Enable native Java profile and existing policy differential; use compiler-owned Rust atto-llvm guest CLI, preserve source/corpus identity."
+    }
+  },
+  "nativeCollectionSpanProof": {
+    "path": "formal/native-collection-span-v1.smt2",
+    "blob": "f63abb63981355a54eb8902154e85e9e7c941752",
+    "sha256": "f3477650a2017e421c623ee324dd95936b1eeb0c9fb3457fd5b10e49cb969b2c",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Abstract native differential span arithmetic over full signed i64 indices, u32 starts/lengths, cap <= UINT32_MAX, 8-byte aligned cells. No allocator ownership, compiler refinement or guest placement guarantee."
   }
 }
