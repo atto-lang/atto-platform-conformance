@@ -652,9 +652,9 @@
         "carrierRun": 47217860258,
         "carrierJob": 144652012062,
         "diagnosticTest": "PASS",
-        "validScalarGuest": "NOT_EXECUTED",
-        "illTypedGuest": "NOT_EXECUTED",
-        "scope": "actual delegated bridge diagnostic only; missing wasm-ld prevented initial guest build",
+        "validScalarGuest": "real native delegated LLVM -> matching Clang/LLD 22 -> Wasm guest main returned 42",
+        "illTypedGuest": "native frontend rejected bool return; no output or provenance sidecar",
+        "scope": "actual diagnostic and selected scalar guest only",
         "replayRun": 47218178626,
         "replayHistory": [
           {
@@ -666,10 +666,19 @@
           {
             "run": 47218691828,
             "job": 144654868161,
-            "status": "IN_PROGRESS_AT_INSPECTION",
-            "scope": "matching LLVM/Clang/linker 22; diagnostic passed, guest not yet confirmed"
+            "status": "PASS",
+            "scope": "matching LLVM/Clang/linker 22; diagnostic and scalar guest passed"
           }
-        ]
+        ],
+        "successfulReplay": {
+          "run": 47218691828,
+          "job": 144654868161,
+          "delegatedHead": "286a936daaeb64e29c985c71ede0e0c3179006c6",
+          "delegatedTree": "bd8ef57f36b83336e328ea98035bb94044d65363",
+          "compilerSha256": "072c1d0919d515d64bffcf52fb2eae07d6ca77c353e945c96d1a7d40770d4786",
+          "wasmSha256": "8af0fdebcbbe5c0c4f53f371c8ae81269b96d4fa8247462b642786288c8d7414",
+          "status": "PASS"
+        }
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
