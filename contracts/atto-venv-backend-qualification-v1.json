@@ -1262,5 +1262,68 @@
       "status": "IN_PROGRESS",
       "scope": "Preserve exactly two leading named-package declaration groups, existing v2 export/alias diagnostics; route closed file entry through same checked pipeline without file-loader invocation. Existing v2 tests retained; new linked entry positive/negative controls."
     }
+  },
+  "epochReceiptProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-epoch-receipt-v1.smt2",
+    "blob": "86fe9d394b2f97b5faefb071142fe17365be686e",
+    "sha256": "bb5a7a0101883d69a9ec4e3b5eb13952cd43efa6c2d5a9a8d9628a7624ddc886",
+    "solver": "Z3 4.13.3.0 C API",
+    "unsat": 8,
+    "satControls": 3,
+    "scope": "Every successful publication resets coverage including same identity; no stale epoch receipt counts; abstract serialized state, not real collector or guest evidence"
+  },
+  "rustFullSuiteLowResourceReplay": {
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/98",
+    "carrierHead": "ae529776ccbddc12889a23308ffdc5e3fb7b48d6",
+    "run": 47227001519,
+    "sourceHead": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
+    "sourceTree": "5d537118a93754b0663b022f9cc7de94a9ae54e1",
+    "priorFailure": "linker signal 7 before test suite; cause unconfirmed",
+    "options": "CARGO_INCREMENTAL=0, dev/test debug=0, two build jobs, separate target directory, --locked --offline --no-fail-fast",
+    "jobs": [
+      {
+        "job": 144683828179,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify immutable public source and shared corpus",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and execute native reference probe",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build and test actual Rust or LLVM compiler entry point",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build actual compiler and exercise diagnostic and guest",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Execute full Rust Cargo test suite with bounded build resources",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
   }
 }
