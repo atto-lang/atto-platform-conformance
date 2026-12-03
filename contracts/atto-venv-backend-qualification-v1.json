@@ -993,6 +993,36 @@
       "tree": "d25a0c438642eb18a6f529d4e9015537bde58fcb",
       "status": "NOT_EXECUTED",
       "scope": "revalidated materialized locked data and complete expected identity; no launch"
+    },
+    "processRecovery": {
+      "sourceHead": "f3473549c976da602dbe939696fadfc177905d61",
+      "sourceTree": "8f3d32a33e0dffa8d51c893f9e84fb56931dddb4",
+      "moduleBlob": "c4a1c657b0ee5e864b93ef59690757cbe0a5098b",
+      "carrierRun": 47220347803,
+      "carrierCommit": "e5b4a04cc5e601bda2eb01f9ddb694ff1b96257f",
+      "jobs": [
+        {
+          "os": "linux",
+          "id": 144660631816,
+          "status": "PASS",
+          "tests": 16
+        },
+        {
+          "os": "windows",
+          "id": 144660631853,
+          "status": "PASS",
+          "tests": 14
+        },
+        {
+          "os": "macos",
+          "id": 144660631321,
+          "status": "NOT_EXECUTED",
+          "steps": 0
+        }
+      ],
+      "executedInterruptionBoundaries": 16,
+      "executedIndependentProcessRounds": 64,
+      "scope": "abrupt subprocess exit without destructors; no simulated power loss; standalone module only"
     }
   },
   "generationJournalProof": {
