@@ -29,7 +29,18 @@ test("dispatch source candidates remain unexecuted and classified", () => {
             count.pending++;
         }
     }
-    assert.deepEqual(count, {positive:25, negative:17, pending:1});
+    assert.deepEqual(count, {positive:35, negative:23, pending:1});
+    const byId = new Map(registry.cases.map(c => [c.id, c]));
+    const paired = registry.cases.filter(c => c.paired_control);
+    assert.equal(paired.length, 6);
+    for (const c of paired) {
+        assert.ok(Object.hasOwn(c.expect, "reject"), c.id);
+        const control = byId.get(c.paired_control);
+        assert.ok(control, c.id + ": missing positive control");
+        assert.equal(control.expect.exit, 42, c.id);
+        assert.equal(control.form, c.form, c.id);
+        assert.notEqual(control.source, c.source, c.id);
+    }
 });
 
 test("bounded lexical target and cleanup differential model detects all four mutations", () => {
