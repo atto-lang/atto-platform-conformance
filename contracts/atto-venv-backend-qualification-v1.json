@@ -1105,22 +1105,92 @@
       {
         "backend": "rs",
         "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
-        "scope": "production arithmetic and actual Wasm Heap32 and arena policy guests",
-        "status": "PENDING"
+        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1",
+        "job": 144672171111,
+        "status": "ARITHMETIC_PASSED_STALE_INVENTORY_GATE_FAILED",
+        "arithmeticTests": 8,
+        "wideExtentCases": 184800,
+        "rawOffsetCases": 105600,
+        "strictPlacementCases": 86016,
+        "reason": "Original workflow expected five tests; current production module executes eight; subsequent guest steps not executed in this job"
       },
       {
         "backend": "rs",
         "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
-        "scope": "unfiltered Cargo suite, single job, no incremental and no test debug symbols",
-        "status": "PENDING"
+        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1",
+        "job": 144672170973,
+        "status": "FAIL",
+        "scope": "unfiltered cargo test --locked --offline; build completed, fixture tests executed and failed",
+        "failures": [
+          {
+            "fixture": "tests/fixtures/fail/1000-class-type-as-generic-value.atto",
+            "expected": "E_TYPE_NOT_VALUE",
+            "actual": "E_UNSUPPORTED (scalar generics mixed with nominal declarations need scope-aware resolution)"
+          },
+          {
+            "fixture": "tests/fixtures/pass/205-play-scoped-span.atto",
+            "expected": "compile",
+            "actual": "E_UNSUPPORTED (explicit package selector cannot use compiler-owned library resolution)"
+          }
+        ]
       },
       {
         "backend": "net",
         "head": "39c1d05ce305c6600069faf716a9db520971f8ec",
+        "tree": "ff0733e141dd17ba264a1542f7bed1ef0a8f2d15",
+        "job": 144672170370,
+        "status": "PASS",
         "scope": "compiled CIL sequence Heap32 and stack NativeAOT guests",
-        "status": "PENDING"
+        "closed": 24,
+        "external": 200,
+        "exhaustion": 12,
+        "admission": 24
+      },
+      {
+        "backend": "rs",
+        "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
+        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1",
+        "run": 47223967541,
+        "job": 144673227511,
+        "status": "PASS",
+        "scope": "corrected eight-test inventory; compiler-owned arithmetic, actual Wasm Heap32 guests and arena policy guests",
+        "arithmeticTests": 8,
+        "wideExtentCases": 184800,
+        "rawOffsetCases": 105600,
+        "strictPlacementCases": 86016,
+        "closed": 12,
+        "external": 100,
+        "exhaustion": 48,
+        "reentry": 4,
+        "poison": 2,
+        "admission": 13,
+        "arenaAssertions": 56,
+        "arenaDifferential": 352
+      },
+      {
+        "backend": "rs",
+        "head": "21caff1be38c546ea07b89d93806c270091b7616",
+        "tree": "61e00b310c651559fd48d62a79569a19e3f13931",
+        "run": 47224087033,
+        "job": 144673641911,
+        "status": "PASS",
+        "scope": "exact current workflow-only corrected source head; compiler-owned arithmetic and actual Wasm Heap32 and arena policy guests",
+        "arithmeticTests": 8,
+        "wideExtentCases": 184800,
+        "rawOffsetCases": 105600,
+        "strictPlacementCases": 86016,
+        "closed": 12,
+        "external": 100,
+        "exhaustion": 48,
+        "reentry": 4,
+        "poison": 2,
+        "admission": 13,
+        "arenaAssertions": 56,
+        "arenaDifferential": 352,
+        "fullSuite": "NOT_EXECUTED_ON_THIS_HEAD"
       }
     ],
-    "boundary": "Selected compiler-owned profile, not full authenticated venv adapter qualification."
+    "boundary": "Selected compiler-owned profiles, not full authenticated venv adapter qualification; current Rust full suite remains blocked by two observed fixture regressions on preceding code-identical head.",
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/96"
   }
 }
