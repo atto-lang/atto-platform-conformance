@@ -1,7 +1,7 @@
 // Bounded reference model only; no compiler or guest execution.
 function run() {
   const subset=(a,b)=>(a&~b)===0;
-  let checks=0, mutants={union:0,widen:0,unify:0,parent:0,wrongOrigin:0,siblings:0,childOutside:0};
+  let checks=0, mutants={union:0,widen:0,unify:0,parent:0,wrongOrigin:0,siblings:0,childOutside:0,readReadDenied:0,mixedOverlap:0,sharedUpgrade:0};
   function require(ok,msg){checks++;if(!ok)throw Error(msg)}
   const sets=Array.from({length:16},(_,i)=>i);
   for(const a of sets)for(const b of sets)for(const r of sets){
@@ -37,6 +37,27 @@ function run() {
     if(subset(a|b,p)&&!valid)mutants.siblings++;
     if(!(a&b)&&!valid)mutants.childOutside++;
   }
+  // Same-place sibling loans: overlapping shared readers are legal; an exclusive
+  // child excludes every other live child. Shared parent authority cannot mint a writer.
+  // This models region occupancy, not issuance order or field-sensitive disjointness.
+  for(const p of sets)for(const a of sets)for(const b of sets)
+    for(const parentWrite of [false,true])for(const aWrite of [false,true])for(const bWrite of [false,true]){
+      const contained=subset(a|b,p);
+      const authorized=parentWrite||!(aWrite&&a||bWrite&&b);
+      const compatible=!(a&b)||!(aWrite||bWrite);
+      const allowed=contained&&authorized&&compatible;
+      const valid=Array.from({length:4},(_,i)=>{
+        const bit=1<<i, liveA=!!(a&bit), liveB=!!(b&bit);
+        const readers=Number(liveA&&!aWrite)+Number(liveB&&!bWrite);
+        const writers=Number(liveA&&aWrite)+Number(liveB&&bWrite);
+        if(!(p&bit))return readers+writers===0;
+        return writers<=(parentWrite?1:0)&&(!writers||readers===0);
+      }).every(Boolean);
+      require(allowed===valid,"shared/exclusive sibling authority");
+      if(allowed&&(a&b)&&!aWrite&&!bWrite)mutants.readReadDenied++;
+      if(contained&&authorized&&!compatible)mutants.mixedOverlap++;
+      if(contained&&compatible&&!authorized)mutants.sharedUpgrade++;
+    }
   for(const k of Object.keys(mutants))require(mutants[k]>0,"no negative control "+k);
   return {points:4,checks,mutants};
 }
