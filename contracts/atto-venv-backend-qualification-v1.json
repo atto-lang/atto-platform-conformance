@@ -962,5 +962,55 @@
         "tree": "ff0733e141dd17ba264a1542f7bed1ef0a8f2d15"
       }
     ]
+  },
+  "generationJournal": {
+    "sourceHead": "28191dc8ed3aebfed0b2c0d71a356e284d191b38",
+    "sourceTree": "b75a99450caaf54edafd2dc41d47d6361024773b",
+    "moduleBlob": "7a5618ca353017ddea78d56ed01a376da55be4eb",
+    "carrierRun": 47219530383,
+    "jobs": [
+      {
+        "os": "linux",
+        "id": 144657792386,
+        "tests": 10
+      },
+      {
+        "os": "windows",
+        "id": 144657793068,
+        "tests": 8
+      },
+      {
+        "os": "macos",
+        "id": 144657793102,
+        "tests": 10
+      }
+    ],
+    "truncations": 864,
+    "contentionRounds": 384,
+    "scope": "standalone trusted-directory append-only journal; no directory fsync, power-loss, hostile writer or authentication guarantee",
+    "cliIntegration": {
+      "head": "156e29a8a87d60cedf2b48344242ed47fc241b79",
+      "tree": "d25a0c438642eb18a6f529d4e9015537bde58fcb",
+      "status": "NOT_EXECUTED",
+      "scope": "revalidated materialized locked data and complete expected identity; no launch"
+    }
+  },
+  "generationJournalProof": {
+    "path": "formal/venv-generation-journal-v1.smt2",
+    "blob": "8100d2fdfa23e1f824446dcfd984373a4870df22",
+    "sha256": "3c239ce0812ed6cab4890e09b09e5f561efda199f2f0cba244abe078bedcf3f4",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "scope": "symbolic transition assumes complete synced staging, immutable prefix and atomic no-replacement filesystem operation; not proof of actual storage durability or Rust refinement"
   }
 }
