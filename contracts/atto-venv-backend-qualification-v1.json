@@ -448,7 +448,9 @@
       "carrierRun": 47209664050,
       "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144623355730,
+      "referenceComparisons": 272
     },
     {
       "backend": "llvm",
@@ -457,61 +459,75 @@
       "carrierRun": 47209664050,
       "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144623355061,
+      "referenceComparisons": 544
     },
     {
       "backend": "rs",
       "pr": "https://github.com/atto-lang/atto-source.rs/pull/1116",
       "head": "a2d6ceef31bf6bdb2cf0f723d20a85ed03a171e3",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629341508,
+      "referenceComparisons": 544
     },
     {
       "backend": "cranelift",
       "pr": "https://github.com/atto-lang/atto-source.cranelift/pull/371",
       "head": "56063dc25bffbbffed5c54368e6d2ad218e4c252",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629341441,
+      "referenceComparisons": 544
     },
     {
       "backend": "js",
       "pr": "https://github.com/atto-lang/atto-source.js/pull/474",
       "head": "71134e7c31040380caa6c9725bcd3ada513942c5",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629340930,
+      "referenceComparisons": 272
     },
     {
       "backend": "wasm",
       "pr": "https://github.com/atto-lang/atto-source.wasm/pull/450",
       "head": "5cd896311a96b1adfb2175a157af0f75c780fe4b",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629341255,
+      "referenceComparisons": 272
     },
     {
       "backend": "forge",
       "pr": "https://github.com/atto-lang/atto-source.forge/pull/517",
       "head": "565f56bfed451b912a25bf2f4e2ed9db7ce3974d",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629341226,
+      "referenceComparisons": 544
     },
     {
       "backend": "net",
       "pr": "https://github.com/atto-lang/atto-source.net/pull/533",
       "head": "42915ce7c3a633dc66e93715e2d3a0d5933a8f94",
       "carrierRun": 47211366438,
-      "status": "PENDING_EXECUTION",
+      "status": "EXECUTED_REFERENCE_ONLY",
       "productionAdapter": false,
-      "guestQualification": false
+      "guestQualification": false,
+      "carrierJob": 144629341221,
+      "referenceComparisons": 272
     }
   ]
 }
