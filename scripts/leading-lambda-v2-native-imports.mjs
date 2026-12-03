@@ -5,6 +5,8 @@ export function auditNativeScalarImports(text,route){
   if(!['llvm','forge'].includes(route)||typeof text!=='string')throw Error('invalid object inventory');
   const allow=route==='llvm'?new Set():new Set([
     'printf','fprintf','fputs','fwrite','puts','stderr','exit',
+    // Fortified libc variants of the same reviewed output boundaries.
+    '__printf_chk','__fprintf_chk',
     // Keep distro stack hardening enabled; failure paths are host boundaries.
     '__gxx_personality_v0','_Unwind_Resume','__stack_chk_fail'
   ]);
