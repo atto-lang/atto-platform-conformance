@@ -1075,6 +1075,37 @@
         "sat"
       ],
       "scope": "Abstract sync and visibility predicate; not implementation refinement or physical persistence."
+    },
+    "syncedCli": {
+      "head": "5b2f886cb003a358f11aa9f363c8ef762114682f",
+      "tree": "4b85345f62ed17208f0f1f9188d4f9ef2c36e47c",
+      "status": "NOT_EXECUTED",
+      "sourceRun": 47225860678,
+      "exitCodes": {
+        "confirmed": 0,
+        "rejected": 2,
+        "visibleSyncUnconfirmed": 3
+      },
+      "scope": "CLI uses existing module; no physical persistence or execution authority; Windows rejects before mutation"
+    },
+    "syncedCliProof": {
+      "path": "formal/venv-cli-sync-receipt-v1.smt2",
+      "blob": "23932c0433d9bbb7b605c9559c164e6c2bdf7a5e",
+      "sha256": "fe73fdd7fd8a1d19e330ab917eeaea189662dc54aa9f85f324dbe57807071c68",
+      "solver": "Z3 4.13.3.0",
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat",
+        "sat"
+      ],
+      "scope": "Abstract result classifier, assumes correct verified/fresh atomic publication; not Rust refinement or filesystem proof"
     }
   },
   "generationJournalProof": {
@@ -1192,5 +1223,23 @@
     ],
     "boundary": "Selected compiler-owned profiles, not full authenticated venv adapter qualification; current Rust full suite remains blocked by two observed fixture regressions on preceding code-identical head.",
     "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/96"
+  },
+  "rustFixtureRecovery": {
+    "sourceHead": "b7fe34c988f223ef79b07007851898eea2340d9c",
+    "sourceTree": "2c726e5e6aa1c4648cc4674e3424c54b4036f35f",
+    "status": "IN_PROGRESS",
+    "sourcePR": "https://github.com/atto-lang/atto-source.rs/pull/1116",
+    "integratedFrom": "https://github.com/atto-lang/atto-source.rs/pull/984",
+    "overlap": [
+      "#979",
+      "#1015",
+      "#1000",
+      "#1068"
+    ],
+    "carrierRun": 47225980117,
+    "carrierJob": 144680279537,
+    "initialRun": 47225742891,
+    "initialRunStatus": "NOT_EXECUTED_ZERO_JOBS",
+    "scope": "Semantic port of restricted scoped import and diagnostic-only mixed nominal generic repair, adapted to one-slot projection using current multi-slot specializer; original fixtures unchanged; no full pass claim."
   }
 }
