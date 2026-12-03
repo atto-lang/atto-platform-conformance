@@ -864,5 +864,103 @@
         "tree": "b15aff38fefaefe94abf50399dc494847ea5d0dd"
       }
     ]
+  },
+  "atomicActivationProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-activation-cas-v1.smt2",
+    "blob": "380465efa9f260c700487ad990e6348c22aacda2",
+    "sha256": "b50b5e60564270ca3e880aab6c260eca155de31c9160c4dcab6a3200abac9807",
+    "solver": "Z3 4.13.3.0 C API",
+    "unsat": 9,
+    "satControls": 3,
+    "scope": "Abstract atomic generation-bound activation only; not production concurrent implementation, persistence, authentication or guest qualification"
+  },
+  "heap32IntegrationReplay": {
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/91",
+    "run": 47219892840,
+    "carrierHead": "d23f454f7ae7ea32f720e08b0fcfdc8214acec59",
+    "scope": "Public exact source and shared corpus; diagnostic and scalar guest; Rust full Cargo suite; not full .NET regression or budget enforcement",
+    "lanes": [
+      {
+        "backend": "rs",
+        "job": 144659035115,
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify immutable public source and shared corpus",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and execute native reference probe",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build and test actual Rust or LLVM compiler entry point",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Build actual compiler and exercise diagnostic and guest",
+            "status": "pending",
+            "conclusion": null
+          },
+          {
+            "name": "Execute full Rust Cargo test suite",
+            "status": "pending",
+            "conclusion": null
+          }
+        ],
+        "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
+        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1"
+      },
+      {
+        "backend": "net",
+        "job": 144659035539,
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify immutable public source and shared corpus",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and execute native reference probe",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Build and test actual Rust or LLVM compiler entry point",
+            "status": "pending",
+            "conclusion": null
+          },
+          {
+            "name": "Build actual compiler and exercise diagnostic and guest",
+            "status": "pending",
+            "conclusion": null
+          },
+          {
+            "name": "Execute full Rust Cargo test suite",
+            "status": "pending",
+            "conclusion": null
+          }
+        ],
+        "head": "39c1d05ce305c6600069faf716a9db520971f8ec",
+        "tree": "ff0733e141dd17ba264a1542f7bed1ef0a8f2d15"
+      }
+    ]
   }
 }
