@@ -394,5 +394,124 @@
       "sat"
     ],
     "boundary": "Universal bitvector arithmetic theorem under modeled checked additions; not compiler allocator refinement or guest enforcement."
-  }
+  },
+  "reportAdmissionProof": {
+    "path": "formal/venv-report-admission-v1.smt2",
+    "blob": "cb352748866d908fd882eed4a27070e39ef1b51f",
+    "sha256": "456d0f2d043564146a8d8310cc8d6785cc3058e84b49308da0759be1b37a5788",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "boundary": "Abstract bit mask of twelve field equalities and two capability flags; modeled launch predicate includes independent trust and enforcement. Neither demonstrates the actual enforcement nor grants authority."
+  },
+  "additionalWireParity": {
+    "sourceCommit": "05a98eda2205fe32a7fe36f1b9ecea58966f3a52",
+    "sourceTree": "02141f8c54c59c3619881055e8607cf860dc9c95",
+    "carrierRun": 47210798420,
+    "configurations": [
+      {
+        "name": "Rust 1.78 debug",
+        "job": 144627355066,
+        "cases": 272
+      },
+      {
+        "name": "Rust 1.78 optimized",
+        "job": 144627355066,
+        "cases": 272
+      },
+      {
+        "name": ".NET 8",
+        "job": 144627355428,
+        "cases": 272
+      },
+      {
+        "name": "Node",
+        "job": 144627355524,
+        "cases": 272
+      }
+    ],
+    "referenceOnly": true,
+    "guestQualification": false
+  },
+  "repositoryReferenceProbes": [
+    {
+      "backend": "java",
+      "pr": "https://github.com/atto-lang/atto-source.java/pull/2788",
+      "head": "67499574c911ad76d563500fe1de064ef7be30f4",
+      "carrierRun": 47209664050,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "llvm",
+      "pr": "https://github.com/atto-lang/atto-source.llvm/pull/1383",
+      "head": "54ccb8e8df6b01fa79d249aa2c15a1765c5e7477",
+      "carrierRun": 47209664050,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "rs",
+      "pr": "https://github.com/atto-lang/atto-source.rs/pull/1116",
+      "head": "a2d6ceef31bf6bdb2cf0f723d20a85ed03a171e3",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "cranelift",
+      "pr": "https://github.com/atto-lang/atto-source.cranelift/pull/371",
+      "head": "56063dc25bffbbffed5c54368e6d2ad218e4c252",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "js",
+      "pr": "https://github.com/atto-lang/atto-source.js/pull/474",
+      "head": "71134e7c31040380caa6c9725bcd3ada513942c5",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "wasm",
+      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/450",
+      "head": "5cd896311a96b1adfb2175a157af0f75c780fe4b",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "forge",
+      "pr": "https://github.com/atto-lang/atto-source.forge/pull/517",
+      "head": "565f56bfed451b912a25bf2f4e2ed9db7ce3974d",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "net",
+      "pr": "https://github.com/atto-lang/atto-source.net/pull/533",
+      "head": "42915ce7c3a633dc66e93715e2d3a0d5933a8f94",
+      "carrierRun": 47211366438,
+      "status": "PENDING_EXECUTION",
+      "productionAdapter": false,
+      "guestQualification": false
+    }
+  ]
 }
