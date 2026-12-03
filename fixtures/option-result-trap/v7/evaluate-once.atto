@@ -1,5 +1,5 @@
 fnc observed(bool present): Option<int> {
-  stdio.out.write("X");
+  stdio.stdout.write("X");
   if present do return Some(42); fi
   return None;
 }
