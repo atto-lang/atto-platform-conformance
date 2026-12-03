@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 
 test("dispatch source candidates remain unexecuted and classified", () => {
     const registry = JSON.parse(readFileSync(new URL("../contracts/dispatch-arm-targets-v1.json", import.meta.url), "utf8"));
@@ -64,7 +65,7 @@ test("dispatch source candidates remain unexecuted and classified", () => {
 
 test("bounded lexical target and cleanup differential model detects all four mutations", () => {
     const model = new URL("./dispatch-return-target-model-v1.mjs", import.meta.url);
-    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    const output = JSON.parse(execFileSync(process.execPath, [fileURLToPath(model)], {encoding:"utf8", timeout:60000}));
     assert.equal(output.checked, 597870);
     assert.equal(output.accepted + output.rejected, output.checked);
     assert.equal(output.maxNestedRegions, 5);
@@ -78,7 +79,7 @@ test("bounded lexical target and cleanup differential model detects all four mut
 
 test("bounded selection lifecycle preserves commit and cleanup with four mutation controls", () => {
     const model = new URL("./dispatch-select-return-lifecycle-model-v1.mjs", import.meta.url);
-    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    const output = JSON.parse(execFileSync(process.execPath, [fileURLToPath(model)], {encoding:"utf8", timeout:60000}));
     assert.deepEqual(output.none, {transitions:335922, violations:0, states:8});
     for (const mutant of ["double-commit", "undo-commit", "stale-resume", "double-cleanup"]) {
         assert.ok(output[mutant].violations > 0, mutant);
@@ -88,7 +89,7 @@ test("bounded selection lifecycle preserves commit and cleanup with four mutatio
 
 test("abstract normalized result clauses preserve type, destination and select carrier", () => {
     const model = new URL("./result-clause-normalization-model-v1.mjs", import.meta.url);
-    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    const output = JSON.parse(execFileSync(process.execPath, [fileURLToPath(model)], {encoding:"utf8", timeout:60000}));
     assert.deepEqual(output, {
         checked: 3240, admitted: 471, rejected: 2769,
         mutationCounts: {
@@ -104,7 +105,7 @@ test("abstract normalized result clauses preserve type, destination and select c
 
 test("homogeneous scalar multi-arm joins preserve result type, carrier and destination", () => {
     const model = new URL("./result-clause-join-model-v1.mjs", import.meta.url);
-    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    const output = JSON.parse(execFileSync(process.execPath, [fileURLToPath(model)], {encoding:"utf8", timeout:60000}));
     assert.deepEqual(output, {
         checked: 1301120, admitted: 2100, rejected: 1299020,
         outside: 11680, reversalChecks: 1301120,
