@@ -624,7 +624,16 @@
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
-    "allProductionAdapterCells": "NOT_EXECUTED"
+    "allProductionAdapterCells": "NOT_EXECUTED",
+    "forgeMergeObservation": {
+      "pr": 517,
+      "merged": true,
+      "head": "b522e092c72f88206beb8516f6c2d2e38d0a8e9b",
+      "mergeCommit": "4ccbfd7b1bf096d1db70a1d3e21891f639fbf590",
+      "previousQualifiedPilotHead": "cf71a057f1e465c8c913bdb372bc996e1242ced0",
+      "status": "MERGE_OBSERVED_CURRENT_HEAD_NOT_QUALIFIED_BY_PRIOR_PILOT",
+      "reason": "Five additional commits and 14 changed paths since executed pilot. Do not count earlier receipt as qualification of merged head."
+    }
   },
   "receiptBindingProof": {
     "path": "formal/venv-receipt-binding-v1.smt2",
@@ -659,5 +668,17 @@
       "sat"
     ],
     "boundary": "Abstract atomic compare-and-swap transition over u64 epoch and selected generation. Not a proof of filesystem durability, cryptographic authentication or production implementation."
+  },
+  "receiptCoverageProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-receipt-coverage-v1.smt2",
+    "blob": "62720917a20c509ecfc8f20a48615d6bdc97ff4d",
+    "sha256": "392c30e17cb9234ed5b8129df429f2642d663e829789dc77cdf63347e6936312",
+    "solver": "Z3 4.13.3.0 C API",
+    "unsat": 14,
+    "satControls": 3,
+    "cellCount": 112,
+    "scope": "fixed identity snapshot, index injectivity and range, exact backend/case, authenticated actual case evidence, nonzero steps, successful result, idempotent set union; not implementation or guest qualification",
+    "identityChange": "Recompute coverage from receipts against new selected identity; do not reuse stale bitmap"
   }
 }
