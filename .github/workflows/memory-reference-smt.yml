@@ -6,6 +6,8 @@ on:
       - 'formal/Handle32ReleaseTransitionV1.smt2'
       - 'formal/EscapeRetentionV1.smt2'
       - 'formal/SharedReturnRegionSafetyV1.smt2'
+      - 'formal/TemporalCleanupObligationInduction.smt2'
+      - 'formal/ActorLocalMailboxQuota.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
   push:
@@ -15,6 +17,8 @@ on:
       - 'formal/Handle32ReleaseTransitionV1.smt2'
       - 'formal/EscapeRetentionV1.smt2'
       - 'formal/SharedReturnRegionSafetyV1.smt2'
+      - 'formal/TemporalCleanupObligationInduction.smt2'
+      - 'formal/ActorLocalMailboxQuota.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
 permissions:
