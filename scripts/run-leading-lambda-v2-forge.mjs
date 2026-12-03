@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {auditNativeScalarImports} from './leading-lambda-v2-native-imports.mjs';
 const nativeAudit=process.env.ATTO_V2_NATIVE_IMPORT_AUDIT==='1';
+const allocAudit=process.env.ATTO_V2_ALLOC_WRAP==='1';
+assert(!allocAudit||nativeAudit,'allocation probe requires object audit');
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -31,9 +33,16 @@ const identity=()=>{
 identity();
 const scratch=mkdtempSync(join(tmpdir(),'atto-lambda-v2-forge-'));
 try{
+  const wrapObject=join(scratch,'alloc-wrap.o');
+  const wrapFlags=['malloc','calloc','realloc','aligned_alloc','posix_memalign','free','_Znwm','_Znam','_ZdlPv','_ZdaPv'].map(x=>'-Wl,--wrap='+x);
+  if(allocAudit)success('cc',['-std=c11','-O2','-Wall','-Wextra','-Werror','-c',join(root,'tests/leading_lambda_v2_alloc_wrap.c'),'-o',wrapObject]);
   const compiler=join(scratch,'forge_scalar');
   success('c++',['-std=c++20','-O2','-I'+join(checkout,'include'),join(checkout,'tools/forge_scalar.cpp'),'-o',compiler],300000);
   const compilerSha256=digest(readFileSync(compiler));
+  const driver=join(scratch,'alloc-driver.c');
+  if(allocAudit)writeFileSync(driver,"extern int atto_forge_guest_main(void);\nextern void atto_alloc_begin(void);\nextern unsigned atto_alloc_end(void);\nint main(void){atto_alloc_begin();int status=atto_forge_guest_main();if(atto_alloc_end()!=0)return 91;return status;}\n");
+  const driverObject=join(scratch,'alloc-driver.o');
+  if(allocAudit)success('cc',['-std=c11','-c',driver,'-o',driverObject]);
   const rows=[];
   for(const pair of manifest.pairs)for(const fixture of pair.fixtures){
     assert.match(fixture.id,/^[a-z][a-z0-9-]*$/);
@@ -54,10 +63,10 @@ try{
         let objectAudit;
         if(nativeAudit){
           const obj=exe+'.o';
-          success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),'-c',cpp,'-o',obj],120000);
+          success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),...(allocAudit?['-Dmain=atto_forge_guest_main']:[]),'-c',cpp,'-o',obj],120000);
           const undefinedSymbols=auditNativeScalarImports(success('nm',['-u',obj]),'forge');
           objectAudit={undefinedSymbols,objectSha256:digest(readFileSync(obj))};
-          success('c++',[obj,'-o',exe],120000);
+          success('c++',[obj,...(allocAudit?[driverObject,wrapObject,...wrapFlags]:[]),'-o',exe],120000);
         }else success('c++',['-std=c++20','-O'+opt,'-I'+join(checkout,'include'),cpp,'-o',exe],120000);
         const guest=run(exe,[],10000);
         let outcome;
@@ -72,13 +81,13 @@ try{
           outcome={compile:'accept',outcome:'return',value,artifactSha256};
         }
         if(observed)assert.deepEqual(outcome,observed,'optimization changed outcome');
-        observed=outcome;variants.push({optimization:opt,executableSha256:digest(readFileSync(exe)),...(objectAudit??{})});
+        observed=outcome;variants.push({optimization:opt,executableSha256:digest(readFileSync(exe)),...(objectAudit??{}),...(allocAudit?{wrappedAllocationAttempts:0}: {})});
       }
     }
     const matches=Object.entries(pair.expected).every(([k,v])=>observed[k]===v);
     rows.push({id:fixture.id,sourceSha256:digest(fixture.source),expected:pair.expected,observed,variants,matches});
   }
   identity();
-  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-forge-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:'Forge generated native C++',rows,matches:rows.filter(r=>r.matches).length,...(nativeAudit?{nativeImportAudit:'guest ELF undefined dependency inventory; host libraries not traced'}:{})}));
+  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-forge-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:'Forge generated native C++',rows,matches:rows.filter(r=>r.matches).length,...(nativeAudit?{nativeImportAudit:'guest ELF undefined dependency inventory; host libraries not traced'}:{}),...(allocAudit?{allocationProbe:'GNU link-wrap selected allocator/deallocator calls during guest entry; shared library internals not traced'}:{})}));
   if(rows.some(r=>!r.matches))process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
