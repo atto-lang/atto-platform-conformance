@@ -1,0 +1,212 @@
+{
+  "schema": "atto.venv-backend-qualification.v1",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "purpose": "Define shared evidence obligations for native Rust/Atto environment-manager adapters; not evidence that adapters exist.",
+  "relatedContracts": [
+    "contracts/atto-source-toolchain-parity-v2.json",
+    "contracts/actor-heap-stack-aot-v1.json"
+  ],
+  "qualificationPolicy": {
+    "schema1": "metadata preview only",
+    "schema2": "requested memory profile; do not launch until adapter is qualified",
+    "schema3": "locked artifact identity plus offline read-only preflight; do not claim materialization or execution",
+    "noPythonDependency": true,
+    "hdl": "APPLICABILITY_PENDING",
+    "referenceModelIsGuestEvidence": false
+  },
+  "cases": [
+    {
+      "id": "identity_match",
+      "expect": "accept exact locked source, artifact digest, host, target, runtime ABI and memory ABI; launch only after verified materialization and enforcement",
+      "kind": "positive"
+    },
+    {
+      "id": "artifact_digest_mismatch",
+      "expect": "reject before launch, preserve selected generation",
+      "kind": "negative"
+    },
+    {
+      "id": "runtime_abi_mismatch",
+      "expect": "reject before launch",
+      "kind": "negative"
+    },
+    {
+      "id": "memory_abi_mismatch",
+      "expect": "reject before launch",
+      "kind": "negative"
+    },
+    {
+      "id": "target_mismatch",
+      "expect": "reject before launch",
+      "kind": "negative"
+    },
+    {
+      "id": "stack_budget_exceeded",
+      "expect": "reject or specified guest budget failure, never silently exceed requested policy",
+      "kind": "guest"
+    },
+    {
+      "id": "continuation_budget_exceeded",
+      "expect": "reject or specified guest budget failure, never silently exceed requested policy",
+      "kind": "guest"
+    },
+    {
+      "id": "heap32_budget_exceeded",
+      "expect": "reject or specified guest budget failure, never silently exceed requested policy",
+      "kind": "guest"
+    },
+    {
+      "id": "offline_cache_miss",
+      "expect": "reject without download or activation",
+      "kind": "negative"
+    },
+    {
+      "id": "native_argument_and_exit",
+      "expect": "preserve native arguments and representable child exit status for valid environment",
+      "kind": "guest"
+    }
+  ],
+  "backends": [
+    {
+      "id": "rs",
+      "repo": "atto-lang/atto-source.rs",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "java",
+      "repo": "atto-lang/atto-source.java",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "llvm",
+      "repo": "atto-lang/atto-source.llvm",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "forge",
+      "repo": "atto-lang/atto-source.forge",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "wasm",
+      "repo": "atto-lang/atto-source.wasm",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "net",
+      "repo": "atto-lang/atto-source.net",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "cranelift",
+      "repo": "atto-lang/atto-source.cranelift",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "js",
+      "repo": "atto-lang/atto-source.js",
+      "cases": {
+        "identity_match": "NOT_EXECUTED",
+        "artifact_digest_mismatch": "NOT_EXECUTED",
+        "runtime_abi_mismatch": "NOT_EXECUTED",
+        "memory_abi_mismatch": "NOT_EXECUTED",
+        "target_mismatch": "NOT_EXECUTED",
+        "stack_budget_exceeded": "NOT_EXECUTED",
+        "continuation_budget_exceeded": "NOT_EXECUTED",
+        "heap32_budget_exceeded": "NOT_EXECUTED",
+        "offline_cache_miss": "NOT_EXECUTED",
+        "native_argument_and_exit": "NOT_EXECUTED"
+      }
+    }
+  ],
+  "receiptRequirements": [
+    "exact compiler source commit and tree",
+    "exact compiler artifact SHA256",
+    "exact environment lock digest and adapter version",
+    "host and target triple",
+    "runtime and memory ABI",
+    "executed job and nonzero test steps",
+    "actual emitted guest and exit/output for positive execution",
+    "negative cases verify no unauthorized launch or usable artifact",
+    "document memory-limit semantics including host versus guest allocation",
+    "independent review"
+  ],
+  "evidenceBoundary": "No backend enforcement or guest qualification is claimed. Fixture syntax and adapter implementation are separate work; a metadata/model receipt cannot fill a guest cell."
+}
