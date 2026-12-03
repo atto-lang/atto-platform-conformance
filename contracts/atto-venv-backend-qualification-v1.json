@@ -1515,5 +1515,421 @@
       "satControls": 3,
       "scope": "Alternative grammar only; not accepted contract or implementation proof"
     }
+  },
+  "mergePreservationProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-merge-preservation-v1.smt2",
+    "blob": "057e6e5ac1901a5dcc723cb725b207fc6612380e",
+    "sha256": "d9fff7f908d5fcc86ceff33010c4643f5917e25265ccf222e98234a72ab7f23d",
+    "solver": "Z3 4.13.3.0",
+    "unsat": 7,
+    "satControls": 3,
+    "scope": "Abstract per-path identity preservation, no semantic resolution or Git implementation proof"
+  },
+  "sixRestackedReplay": {
+    "status": "SCOPED_EXECUTION_ONLY",
+    "pins": [
+      {
+        "backend": "java",
+        "pr": 2788,
+        "head": "47e933b56f8a0ddb458a3af1386bd40fa2f63729",
+        "tree": "fbc68d82eaaafceb06351856c7cd9c2a6c0ca64d",
+        "entries": 5194
+      },
+      {
+        "backend": "llvm",
+        "pr": 1383,
+        "head": "867f88834ccd4eb5497ef7a68959a45dd5bb9e80",
+        "tree": "e9a484eca754de6243b0f88d22aaf7e15d6f7997",
+        "entries": 4486
+      },
+      {
+        "backend": "net",
+        "pr": 533,
+        "head": "e3c49475a0799090b05a9c15295eb4c3e085ac0b",
+        "tree": "1fc941a84cfac0157af654a46eb90f49ef3aae1b",
+        "entries": 2245
+      },
+      {
+        "backend": "wasm",
+        "pr": 450,
+        "head": "945338149ebeae3cc1ff9b16e2b8798795587a13",
+        "tree": "cac07345932054f2bd6b5830eb194530ec510893",
+        "entries": 1476
+      },
+      {
+        "backend": "js",
+        "pr": 474,
+        "head": "6de77d701986f71871c2bc90b567293294620a00",
+        "tree": "9577b434793903f5f4ff7243f46dfbfba7fad666",
+        "entries": 1171
+      },
+      {
+        "backend": "cranelift",
+        "pr": 371,
+        "head": "e81ea9a5f4e0838ab9841262d762e2e77fd54729",
+        "tree": "bfa59d8ef1bcb58f103da963175b24f09ff93011",
+        "entries": 713
+      }
+    ],
+    "carrierPRs": [
+      103,
+      104,
+      106
+    ],
+    "carrierHeads": [
+      "582915acc50417241f2f07a23c0059abbd34b941",
+      "86377f6804bc88d81dd4510e60816f93f0a3e0a9",
+      "01ed5c56856d3f284082cb1e559c186f4a1cbfb6"
+    ],
+    "rust": {
+      "head": "a7778640355467e95ec11348183a54dbb481c783",
+      "tree": "17c91678239e1bfa8feffa4837b79a649ea3a954"
+    },
+    "runs": [
+      {
+        "id": 47229828813,
+        "jobs": [
+          {
+            "job": 144693665316,
+            "name": "native (llvm, 867f88834ccd4eb5497ef7a68959a45dd5bb9e80, e9a484eca754de6243b0f88d22aaf7e15d6f7997)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144693665571,
+            "name": "native (java, 47e933b56f8a0ddb458a3af1386bd40fa2f63729, fbc68d82eaaafceb06351856c7cd9c2a6c0ca64d)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144693665589,
+            "name": "native (js, 6de77d701986f71871c2bc90b567293294620a00, 9577b434793903f5f4ff7243f46dfbfba7fad666)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144693665652,
+            "name": "native (net, e3c49475a0799090b05a9c15295eb4c3e085ac0b, 1fc941a84cfac0157af654a46eb90f49ef3aae1b)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144693665829,
+            "name": "native (cranelift, e81ea9a5f4e0838ab9841262d762e2e77fd54729, bfa59d8ef1bcb58f103da963175b24f09ff9...",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144693665842,
+            "name": "native (wasm, 945338149ebeae3cc1ff9b16e2b8798795587a13, cac07345932054f2bd6b5830eb194530ec510893)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "completed",
+                "conclusion": "skipped"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 47229991552,
+        "jobs": [
+          {
+            "job": 144694233594,
+            "name": "wasm",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Fetch and verify exact public Wasm and delegated LLVM sources",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Execute actual bridge diagnostic",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build pinned public delegated native LLVM compiler and run Wasm guest",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "job": 144694234209,
+            "name": "java",
+            "status": "in_progress",
+            "conclusion": null,
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Fetch and verify exact public Java source",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build Java launcher and execute diagnostic plus scalar guest",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run full default Maven test suite",
+                "status": "in_progress",
+                "conclusion": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 47230225476,
+        "jobs": [
+          {
+            "job": 144695040277,
+            "name": "native (rs, a7778640355467e95ec11348183a54dbb481c783, 17c91678239e1bfa8feffa4837b79a649ea3a954)",
+            "status": "in_progress",
+            "conclusion": null,
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Verify immutable public source and shared corpus",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Compile and execute native reference probe",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Build and test actual Rust or LLVM compiler entry point",
+                "status": "in_progress",
+                "conclusion": null
+              },
+              {
+                "name": "Build actual compiler and exercise diagnostic and guest",
+                "status": "pending",
+                "conclusion": null
+              },
+              {
+                "name": "Execute full Rust Cargo test suite with bounded build resources",
+                "status": "pending",
+                "conclusion": null
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "scope": "All six restacked wire reference lanes passed and four actual selected guest lanes passed in run 47229828813. Additional Java/Wasm and Rust suites separately recorded. No independent approval, full production qualification or private source export."
   }
 }
