@@ -26,6 +26,11 @@ function audit(manifest,inventory,receipts,manifestSha,sourceHash){
     need(r.schema==="leading-lambda-result-heads-v2-"+route+"-receipt","receipt schema");
     need(hex40(r.head)&&hex40(r.tree)&&r.head===pinned.head&&r.tree===pinned.tree&&r.route===pinned.route,"compiler route identity");
     need(r.manifestSha256===manifestSha,"receipt manifest identity");
+    if(route==="wasm"){
+      need(hex40(r.wasmHead)&&hex40(r.wasmTree)&&r.wasmHead===pinned.wasmHead&&r.wasmTree===pinned.wasmTree,"Wasm adapter identity");
+      if(inventory.routes.llvm)need(r.head===inventory.routes.llvm.head&&r.tree===inventory.routes.llvm.tree,"shared LLVM frontend identity");
+    }
+    if(route==="llvm")need(r.route==="LLVM native full-width guest entry (adapted OS wrapper)","native probe scope");
     const p=r.provenance;
     need(JSON.stringify(p)===JSON.stringify(pinned.provenance)&&p.repository==="sagitta-stack/atto-ci"&&hex40(p.corpusHead)&&hex40(p.workflowHead),"provenance identity");
     need(Number.isSafeInteger(p.runId)&&p.runId>0&&Number.isSafeInteger(p.jobId)&&p.jobId>0&&p.url===`https://github.com/${p.repository}/actions/runs/${p.runId}/job/${p.jobId}`,"job URL");
@@ -66,7 +71,7 @@ for(const route of Object.keys(inventory.routes)){
  receipts[route]={data:JSON.parse(bytes),blob:blob(bytes)};
 }
 const report=audit(manifest,inventory,receipts,hash(mb),hash);
-const mutations=[(i,r)=>i.pending.pop(),
+const mutations=[(i,r)=>{delete i.routes.js; delete r.js;},
 (i,r)=>i.pending.push("js"),
 (i,r)=>r.js.data.rows.pop(),
 (i,r)=>r.js.data.rows[0].sourceSha256="0".repeat(64),
@@ -77,7 +82,10 @@ const mutations=[(i,r)=>i.pending.pop(),
 (i,r)=>i.summary.matched++,
 (i,r)=>r.rs.blob="0".repeat(40),
 (i,r)=>r.cranelift.data.tree="0".repeat(40),
-(i,r)=>r.js.data.provenance.jobId=0];
+(i,r)=>r.js.data.provenance.jobId=0,
+(i,r)=>r.wasm.data.wasmTree="0".repeat(40),
+(i,r)=>{r.wasm.data.head=i.routes.wasm.head="0".repeat(40);},
+(i,r)=>{r.llvm.data.route=i.routes.llvm.route="unadapted native OS exit";}];
 let rejected=0;for(const mut of mutations){const i=JSON.parse(JSON.stringify(inventory)),r=JSON.parse(JSON.stringify(receipts));mut(i,r);try{audit(manifest,i,r,hash(mb),hash)}catch{rejected++;}}
 if(rejected!==mutations.length)throw Error('mutation escaped');
 console.log(JSON.stringify({report,mutationRejects:rejected,compilerExecution:false}));
