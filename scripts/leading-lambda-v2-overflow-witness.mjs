@@ -15,14 +15,20 @@ export function assertScalarOverflowWitness(ir,entry) {
   const flag=new RegExp('^\\s*('+id+')\\s*=\\s*extractvalue\\s+\\{\\s*i64,\\s*i1\\s*\\}\\s+('+id+'),\\s*1\\b','gm');
   const guard=new RegExp('^\\s*br\\s+i1\\s+('+id+'),\\s*label\\s+('+id+'),\\s*label\\s+('+id+')\\s*(?:;[^\\n]*)?$','gm');
   const trap=/^\s*(?:tail\s+)?call\s+void\s+@llvm\.trap\(\s*\)[^\n]*$/gm;
-  const call=new RegExp('\\bcall\\b[^\\n@]*@('+symbol+')\\(', 'g');
+  // Count only call opcodes, not %call SSA names, labels or comments.
+  const instructionPrefix='^[ \\t]*(?:'+id+'[ \\t]*=[ \\t]*)?';
+  const callOpcode=instructionPrefix+'(?:(?:tail|musttail|notail)[ \\t]+)?call[ \\t]+';
+  const call=new RegExp(callOpcode+'[^\\n@]*@('+symbol+')\\(', 'gm');
+  const anyCall=new RegExp(callOpcode,'gm');
   const seen=new Set();let checkedTraps=0;
   function visit(name){
     if(seen.has(name))return;
     seen.add(name);
-    const body=defs.get(name);
-    if(body===undefined)throw Error('unknown scalar callee '+name);
-    if(/\b(?:invoke|callbr|indirectbr|switch|sdiv|udiv|srem|urem|asm)\b/.test(body))
+    const raw=defs.get(name);
+    if(raw===undefined)throw Error('unknown scalar callee '+name);
+    // Preserve quoted symbol names while dropping actual IR comments.
+    const body=raw.replace(/"(?:\\.|[^"\\\n])*"|;[^\n]*/g,m=>m.startsWith(';')?'':m);
+    if(new RegExp(instructionPrefix+'(?:invoke|callbr|indirectbr|switch|sdiv|udiv|srem|urem)[ \\t]+','m').test(body)||/\\basm[ \\t]+/.test(body))
       throw Error('unreviewed scalar operation '+name);
     // Branch targets are function-local; cross-function label references
     // cannot be accepted as evidence even if a later LLVM verifier rejects.
@@ -48,7 +54,7 @@ export function assertScalarOverflowWitness(ir,entry) {
       visit(m[1]);
     }
     // Indirect calls cannot be hidden from the reachable callee inventory.
-    if((body.match(/\bcall\b/g)||[]).length!==[...body.matchAll(call)].length)
+    if([...body.matchAll(anyCall)].length!==[...body.matchAll(call)].length)
       throw Error('unclassified call '+name);
   }
   visit(entry);
