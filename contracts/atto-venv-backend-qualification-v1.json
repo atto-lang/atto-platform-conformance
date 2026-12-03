@@ -621,6 +621,32 @@
           47216219995
         ],
         "failureCause": "mistyped expected tree hash in carrier; corrected replay retained exact identity and cleanliness gates"
+      },
+      {
+        "backend": "java",
+        "pr": 2788,
+        "head": "5707abe1349da7bde3b8274128bf37fff289c362",
+        "tree": "cae1f30aa763954b79754c9791ba55bacb37280c",
+        "carrierRun": 47217860258,
+        "carrierJob": 144652012378,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "Java launcher guest exited 42; not native AOT",
+        "illTypedGuest": "--check rejected",
+        "jarSha256": "d9ef45ef175039934a4ccc807947f2db4402df964df1fb3c6f3f6821ed6a53ca",
+        "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "wasm",
+        "pr": 450,
+        "head": "a7e5d96e95eb99f0e24edd239b2e324003b140b9",
+        "tree": "d951f1660fe0f2cd260b5f80306deeddfc8fe3d4",
+        "carrierRun": 47217860258,
+        "carrierJob": 144652012062,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "NOT_EXECUTED",
+        "illTypedGuest": "NOT_EXECUTED",
+        "scope": "actual delegated bridge diagnostic only; missing wasm-ld prevented initial guest build",
+        "replayRun": 47218178626
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
@@ -680,5 +706,34 @@
     "cellCount": 112,
     "scope": "fixed identity snapshot, index injectivity and range, exact backend/case, authenticated actual case evidence, nonzero steps, successful result, idempotent set union; not implementation or guest qualification",
     "identityChange": "Recompute coverage from receipts against new selected identity; do not reuse stale bitmap"
+  },
+  "generationSelectionSubstrate": {
+    "sourceHead": "f2c5f49e23dc384623f4af1bd559816feda44546",
+    "sourceTree": "8a6f6915e40203a256b7096323ffb1cf423e15a4",
+    "moduleBlob": "d63dcf1c0ca361f1b926907bfb497ef1608bbec4",
+    "carrierRun": 47218068225,
+    "carrierJob": 144652713230,
+    "tests": "6/6 Rust 1.78 debug and optimized",
+    "transitionsPerBuild": 768,
+    "acceptedPerBuild": 39,
+    "contentionRoundsPerBuild": 128,
+    "scope": "process-local Mutex selection; structural digest validation only; no persistence or launch authority"
+  },
+  "generationSelectionProof": {
+    "path": "formal/generation-selection-refinement-v1.smt2",
+    "blob": "ec7259e0def0b0001d4b7263b509e3b039a12b2b",
+    "sha256": "0c44f6ee4c44fa09cd4a5295ab8db6b830f4dfbe7bee6a252066d4a76a3d9eac",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "scope": "Abstract complete tuple transition matching Rust predicate; not mechanized Rust refinement, cryptographic or filesystem proof"
   }
 }
