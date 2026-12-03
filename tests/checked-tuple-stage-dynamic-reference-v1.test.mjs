@@ -84,5 +84,7 @@ test('checked tuple stage: independent oracles agree and unsafe rewrites are det
   },
   "final_fit_after_multiply_overflow": 125
 });
-  console.log('ATTO_CHECKED_TUPLE_STAGE_REFERENCE_ONLY',createHash('sha256').update(rows,'ascii').digest('hex'),JSON.stringify(actual));
+  const digest=createHash('sha256').update(rows,'ascii').digest('hex');
+  assert.equal(digest,'fc10dc25f6c8fbaa2ebbd6eedc7ec0eafa70679cb94c5198847bb82782ed07bc');
+  console.log('ATTO_CHECKED_TUPLE_STAGE_REFERENCE_ONLY',digest,JSON.stringify(actual));
 });
