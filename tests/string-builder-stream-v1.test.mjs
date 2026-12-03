@@ -50,7 +50,7 @@ test('every scalar at every nonempty byte split',()=>{
       splits++;
     }
   }
-  assert.equal(splits,3276672);
+  assert.equal(splits,3270528);
 });
 test('malformed prefix is rejected immediately; retries preserve input and pending',()=>{
   for(const xs of [[0x80],[0xc0],[0xf5],[0xe0,0x9f],[0xed,0xa0],[0xf0,0x8f],[0xf4,0x90],[0xe2,0x41]]){
