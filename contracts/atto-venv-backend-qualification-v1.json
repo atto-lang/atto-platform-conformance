@@ -442,92 +442,152 @@
   },
   "repositoryReferenceProbes": [
     {
-      "backend": "java",
-      "pr": "https://github.com/atto-lang/atto-source.java/pull/2788",
-      "head": "67499574c911ad76d563500fe1de064ef7be30f4",
-      "carrierRun": 47209664050,
+      "backend": "rs",
+      "pr": "https://github.com/atto-lang/atto-source.rs/pull/1116",
+      "head": "83eaad39360a5c7183f14864efe01b5b99204546",
+      "tree": "2f4ef96256f170dd8261cb8f7c574e1fcf2e30d2",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637295553,
       "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 544,
       "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144623355730,
-      "referenceComparisons": 272
+      "guestQualification": false
     },
     {
       "backend": "llvm",
       "pr": "https://github.com/atto-lang/atto-source.llvm/pull/1383",
-      "head": "54ccb8e8df6b01fa79d249aa2c15a1765c5e7477",
-      "carrierRun": 47209664050,
+      "head": "286a936daaeb64e29c985c71ede0e0c3179006c6",
+      "tree": "bd8ef57f36b83336e328ea98035bb94044d65363",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294937,
       "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 544,
       "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144623355061,
-      "referenceComparisons": 544
+      "guestQualification": false
     },
     {
-      "backend": "rs",
-      "pr": "https://github.com/atto-lang/atto-source.rs/pull/1116",
-      "head": "a2d6ceef31bf6bdb2cf0f723d20a85ed03a171e3",
-      "carrierRun": 47211366438,
+      "backend": "java",
+      "pr": "https://github.com/atto-lang/atto-source.java/pull/2788",
+      "head": "e1c2e00ad71f005d2402b6afbcd6923eb39691f1",
+      "tree": "be36bc63410dd27c522e79244345069f6a74d051",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294817,
       "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 272,
       "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629341508,
-      "referenceComparisons": 544
+      "guestQualification": false
+    },
+    {
+      "backend": "forge",
+      "pr": "https://github.com/atto-lang/atto-source.forge/pull/517",
+      "head": "9f242f20274458d1fd7c46e1776129cb548f56d5",
+      "tree": "ebe2161ad28677dc4945016e51e7864a5ca5fa30",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294353,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 544,
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "wasm",
+      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/450",
+      "head": "f62111d66f2d843b41cd985c963af6f42c36e290",
+      "tree": "54ce2bf9f399f8a7af9ae37e023503fe544717b5",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637295541,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 272,
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "js",
+      "pr": "https://github.com/atto-lang/atto-source.js/pull/474",
+      "head": "eb77b2aff6b134f5830b65be2d13e282e5cc08a5",
+      "tree": "1b926a56cdb5aa8efa12f344daaee7195706acfd",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294825,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 272,
+      "productionAdapter": false,
+      "guestQualification": false
+    },
+    {
+      "backend": "net",
+      "pr": "https://github.com/atto-lang/atto-source.net/pull/533",
+      "head": "eee0e682e12e666811605ef1e1467b418c013b6a",
+      "tree": "379ea8e6ac9ca811c0f89759666e275112cb43c7",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294806,
+      "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 272,
+      "productionAdapter": false,
+      "guestQualification": false
     },
     {
       "backend": "cranelift",
       "pr": "https://github.com/atto-lang/atto-source.cranelift/pull/371",
       "head": "56063dc25bffbbffed5c54368e6d2ad218e4c252",
-      "carrierRun": 47211366438,
+      "tree": "90974db53d26b1e367e1019e59fbd6afaf0de8f5",
+      "carrierRun": 47213647675,
+      "carrierJob": 144637294989,
       "status": "EXECUTED_REFERENCE_ONLY",
+      "referenceComparisons": 544,
       "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629341441,
-      "referenceComparisons": 544
-    },
-    {
-      "backend": "js",
-      "pr": "https://github.com/atto-lang/atto-source.js/pull/474",
-      "head": "71134e7c31040380caa6c9725bcd3ada513942c5",
-      "carrierRun": 47211366438,
-      "status": "EXECUTED_REFERENCE_ONLY",
-      "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629340930,
-      "referenceComparisons": 272
-    },
-    {
-      "backend": "wasm",
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/450",
-      "head": "5cd896311a96b1adfb2175a157af0f75c780fe4b",
-      "carrierRun": 47211366438,
-      "status": "EXECUTED_REFERENCE_ONLY",
-      "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629341255,
-      "referenceComparisons": 272
-    },
-    {
-      "backend": "forge",
-      "pr": "https://github.com/atto-lang/atto-source.forge/pull/517",
-      "head": "565f56bfed451b912a25bf2f4e2ed9db7ce3974d",
-      "carrierRun": 47211366438,
-      "status": "EXECUTED_REFERENCE_ONLY",
-      "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629341226,
-      "referenceComparisons": 544
-    },
-    {
-      "backend": "net",
-      "pr": "https://github.com/atto-lang/atto-source.net/pull/533",
-      "head": "42915ce7c3a633dc66e93715e2d3a0d5933a8f94",
-      "carrierRun": 47211366438,
-      "status": "EXECUTED_REFERENCE_ONLY",
-      "productionAdapter": false,
-      "guestQualification": false,
-      "carrierJob": 144629341221,
-      "referenceComparisons": 272
+      "guestQualification": false
     }
-  ]
+  ],
+  "compilerFactsPilot": {
+    "schema": "atto-compiler-facts-v1",
+    "option": "--venv-compiler-facts-v1",
+    "scope": "actual compiler executable, diagnostic only",
+    "lanes": [
+      {
+        "backend": "rs",
+        "pr": 1116,
+        "head": "83eaad39360a5c7183f14864efe01b5b99204546",
+        "tree": "2f4ef96256f170dd8261cb8f7c574e1fcf2e30d2",
+        "carrierRun": 47213647675,
+        "carrierJob": 144637295553,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "Wasm main returned 42",
+        "illTypedGuest": "rejected; no artifact",
+        "compilerAndGuestSha256": "recorded in job output",
+        "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "llvm",
+        "pr": 1383,
+        "head": "286a936daaeb64e29c985c71ede0e0c3179006c6",
+        "tree": "bd8ef57f36b83336e328ea98035bb94044d65363",
+        "carrierRun": 47213647675,
+        "carrierJob": 144637294937,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "native exit 42",
+        "illTypedGuest": "rejected; no artifact",
+        "compilerAndGuestSha256": "recorded in job output",
+        "scope": "selected scalar guest only"
+      }
+    ],
+    "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
+    "allProductionAdapterCells": "NOT_EXECUTED"
+  },
+  "receiptBindingProof": {
+    "path": "formal/venv-receipt-binding-v1.smt2",
+    "blob": "761a708f91c737b58cd2f74332bbdb03f7aa43ea",
+    "sha256": "62a0fca9482dbdc3be78165d5b5a95188e02aa75e8bdf52f5121a86a24b46cee",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "boundary": "Abstract equality predicates and trusted evidence flags; no hash collision resistance, publisher trust, filesystem atomicity or production refinement proven."
+  }
 }
