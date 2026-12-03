@@ -355,5 +355,44 @@
       "windows"
     ],
     "evidenceBoundary": "Bounded header recognition is neither loadability nor ABI, publisher or OS attestation; ELF may describe non-Linux or shared-library data. No launch authority. Compare actual host independently, not guest target."
+  },
+  "wireParity": {
+    "status": "EXECUTED_REFERENCE_ONLY",
+    "sourceCommit": "fa1a0e50d611bfe47e628d2be07d0d9aaaf4b587",
+    "sourceTree": "80b4b5644bb6be319a77911411e0fff69d7c78d1",
+    "carrierRun": 47209048051,
+    "carrierJob": 144621198347,
+    "backends": 8,
+    "caseCount": 272,
+    "configurations": [
+      "GCC C++17",
+      "Clang C++17",
+      "Java 17 target"
+    ],
+    "perConfiguration": {
+      "matches": 8,
+      "mismatch": 112,
+      "invalid": 152
+    },
+    "referenceOnly": true,
+    "guestQualification": false,
+    "cppBlob": "6ad8698ec35c62786c05e74dfb80fea8354635d9",
+    "javaBlob": "25f53f32ee2515a4d31a0bfbfb64a48e0f76073d"
+  },
+  "budgetArithmeticProof": {
+    "path": "formal/venv-budget-u64-v1.smt2",
+    "blob": "83b7eeacaaa6351aa4feedc2cb7cfd84be518ce4",
+    "sha256": "386b5a72ee3d84cf335fbb0b5d6273f95f9556da1c7c77fbf94681c0f03e8049",
+    "solver": "Z3 4.13.3.0",
+    "execution": "local C++ host via installed libz3",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "boundary": "Universal bitvector arithmetic theorem under modeled checked additions; not compiler allocator refinement or guest enforcement."
   }
 }
