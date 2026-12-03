@@ -266,6 +266,69 @@
       "path": "fixtures/implicit-borrow/fail/canonical_formal_read_then_write_conflict.atto",
       "expected_error": "E_BORROW",
       "proof": "later exclusive loan must observe earlier implicit shared loan of the incoming mutable formal"
+    },
+    {
+      "id": "IB_P_16",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/generic_identity_two_types.atto",
+      "expected_exit": 42,
+      "proof": "GL-01: independently instantiate type and lifetime variables for two distinct types; distinguish returned owner values in call order."
+    },
+    {
+      "id": "IB_P_17",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/shared_lifetime_selector.atto",
+      "expected_exit": 42,
+      "proof": "GL-02: two input origins share a common lifetime; distinguish both branch origins with order-sensitive results."
+    },
+    {
+      "id": "IB_P_18",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/long_lifetime_binder_alias.atto",
+      "expected_exit": 42,
+      "proof": "GL-21: lifetime! is source-equivalent to lt! and retains the same result provenance."
+    },
+    {
+      "id": "IB_F_21",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_wrong_return_origin.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-05: independently quantified lifetime b cannot be widened to unrelated a."
+    },
+    {
+      "id": "IB_F_22",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_forged_static.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-07: arbitrary caller lifetime cannot be widened to verified static storage."
+    },
+    {
+      "id": "IB_F_23",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_duplicate_lifetime.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-20: duplicate binder names in the same scope are invalid."
+    },
+    {
+      "id": "IB_F_24",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_unbound_lifetime.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-20: named lifetime references resolve in their own namespace."
+    },
+    {
+      "id": "IB_F_25",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/rust_apostrophe_binder.atto",
+      "expected_error": "E_SYNTAX",
+      "proof": "GL-20: Rust apostrophe lifetime binders are rejected in generic declaration context."
+    },
+    {
+      "id": "IB_F_26",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/positional_lifetime_argument.atto",
+      "expected_error": "E_SYNTAX",
+      "proof": "GL-20: named lifetime arguments are required; positional lifetime arguments cannot be interpreted as type parameters."
     }
   ],
   "backend_status": {
