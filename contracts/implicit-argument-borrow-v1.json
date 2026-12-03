@@ -236,14 +236,14 @@
       "kind": "pass",
       "path": "fixtures/implicit-borrow/pass/generic_identity_two_types.atto",
       "expected_exit": 42,
-      "proof": "GL-01: independently instantiate type and lifetime variables for two distinct types; caller retains both owners."
+      "proof": "GL-01: independently instantiate type and lifetime variables for two distinct types; distinguish returned owner values in call order."
     },
     {
       "id": "IB_P_14",
       "kind": "pass",
       "path": "fixtures/implicit-borrow/pass/shared_lifetime_selector.atto",
       "expected_exit": 42,
-      "proof": "GL-02: two input origins share a common lifetime; observe both selection branches."
+      "proof": "GL-02: two input origins share a common lifetime; distinguish both branch origins with order-sensitive results."
     },
     {
       "id": "IB_P_15",
