@@ -332,3 +332,9 @@ payload flag. It is a finite source/reference oracle, not a concurrency
 proof, actual worker lifecycle test or compiled Atto guest run.
 The existing exact-head Rust workflow exercises the new tests in the
 same source file; guest statuses remain NOT_EXECUTED.
+
+The additional depth-twelve structural state exploration targets two full
+restarts, foreign and unauthenticated notices, stale sends/dispatches,
+and independently specified positive admission expectations (deny-all
+must fail). Equal states are deduplicated at each depth. Execution of
+this Rust test remains pending; no guest or scheduler proof is claimed.

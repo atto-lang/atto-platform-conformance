@@ -131,16 +131,16 @@ mod settlement_model {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Turn(u64, u64); // generation, turn id
 
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     enum Disposition { Queued, Running, Completed, Failed, Discarded }
 
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     enum Phase { Live, Pending, Retired }
 
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Notice { parent: u64, child: u64, turn: Turn }
 
-    #[derive(Clone, Debug, PartialEq, Eq)]
+    #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct Model {
         generation: u64,
         next: u64,
@@ -329,5 +329,79 @@ mod settlement_model {
         let mut count = 0;
         explore(Model::new(), 6, &mut count);
         assert_eq!(count, 1_000_000);
+    }
+
+    // Unlike the length-six path test, this reaches two complete restarts.
+    // Deduplicate structurally equal states at each depth, not across depths.
+    #[test]
+    fn deep_state_exploration_reaches_generation_three_and_checks_authority() {
+        use std::collections::BTreeSet;
+        let mut layer = BTreeSet::from([Model::new()]);
+        let mut max_generation = 1;
+        let mut transitions = 0usize;
+        for _ in 0..12 {
+            let mut next_layer = BTreeSet::new();
+            for m in &layer {
+                let g = m.generation;
+                let current = m.running.unwrap_or(Turn(g, 1));
+                let old = Turn(g.saturating_sub(1), current.1);
+                let n = notice(current);
+                let pending = m.pending.unwrap_or(n);
+                for action in 0..15 {
+                    let mut next = m.clone();
+                    let ok = match action {
+                        0 => next.send(g, 17, false),
+                        1 => next.send(g, 17, true),
+                        2 => next.send(g, 18, true),
+                        3 => next.send(old.0, 17, false),
+                        4 => next.start(),
+                        5 => next.complete(current),
+                        6 => next.complete(old),
+                        7 => next.panic(n, true),
+                        8 => next.panic(n, false),
+                        9 => next.panic(Notice { parent: 9, ..n }, true),
+                        10 => next.panic(Notice { child: 9, ..n }, true),
+                        11 => next.dispatch(pending, true),
+                        12 => next.dispatch(pending, false),
+                        13 => next.dispatch(notice(old), true),
+                        _ => next.restart(),
+                    };
+                    transitions += 1;
+                    // Independent expectations prevent a vacuous deny-all model.
+                    let expected = match action {
+                        0 | 1 => m.phase == Phase::Live && m.queue.len() < 2,
+                        4 => m.phase == Phase::Live && m.running.is_none() && !m.queue.is_empty(),
+                        5 | 7 => m.phase == Phase::Live && m.running == Some(current),
+                        11 => m.phase == Phase::Pending,
+                        14 => m.phase == Phase::Retired,
+                        _ => false,
+                    };
+                    assert_eq!(ok, expected, "action {action} at {m:?}");
+                    if !ok { assert_eq!(&next, m); }
+                    if ok && action <= 1 {
+                        assert_eq!(next.phase, Phase::Live);
+                        assert!(next.pending.is_none());
+                    }
+                    if let Some(n) = next.pending {
+                        assert_eq!(next.ledger.get(&n.turn), Some(&Disposition::Failed));
+                    }
+                    next.invariant();
+                    for (key, disposition) in &m.ledger {
+                        if matches!(disposition, Disposition::Completed |
+                            Disposition::Failed | Disposition::Discarded) {
+                            assert_eq!(next.ledger.get(key), Some(disposition));
+                        }
+                    }
+                    max_generation = max_generation.max(next.generation);
+                    next_layer.insert(next);
+                }
+            }
+            layer = next_layer;
+        }
+        assert_eq!(max_generation, 3);
+        assert!(layer.iter().any(|m| m.generation == 3 && m.running.is_some()));
+        assert!(transitions > 1_000);
+        println!("depth=12 transitions={transitions} final_states={} max_generation={max_generation}",
+            layer.len());
     }
 }
