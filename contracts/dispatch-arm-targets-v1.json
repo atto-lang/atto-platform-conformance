@@ -3,7 +3,7 @@
   "contract": "dispatch-arm-targets-v1",
   "authority": "https://github.com/atto-lang/atto-spec/issues/433",
   "status": "not_executed",
-  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run.",
+  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence.",
   "backend_evidence": {
     "java": "not_executed",
     "rs": "not_executed",
@@ -371,6 +371,140 @@
       "expect": {
         "exit": 42
       }
+    },
+    {
+      "id": "result-nullary-colon",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = || (: int) -> 42;\n  return f();\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-nullary-fat",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = || (=> int) -> 42;\n  return f();\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-unary-colon",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = |x| (: int) -> x + 1;\n  return f(41);\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-unary-fat",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = |x| (=> int) -> x + 1;\n  return f(41);\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-lambda-postfix",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = |x| -> x + 1 as <int>;\n  return f(41);\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-lambda-nested-ascription",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = |x| (: int) -> (x as <int>) + 1;\n  return f(41);\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-match-colon",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 (: int) -> 42,\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-match-fat",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 (=> int) -> 42,\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-match-angle",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 -> <int> 42,\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-match-postfix",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 -> 42 as <int>,\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "exit": 42
+      }
+    },
+    {
+      "id": "result-nullary-mismatch",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = || (: int) -> true;\n  return f();\n}\n",
+      "expect": {
+        "reject": "incompatible-lambda-result"
+      },
+      "paired_control": "result-nullary-colon"
+    },
+    {
+      "id": "result-nullary-malformed",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = || (=> ) -> 42;\n  return f();\n}\n",
+      "expect": {
+        "reject": "missing-result-type"
+      },
+      "paired_control": "result-nullary-fat"
+    },
+    {
+      "id": "result-nullary-duplicate",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = || (: int) -> <int> 42;\n  return f();\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "result-nullary-colon"
+    },
+    {
+      "id": "result-lambda-postfix-mismatch",
+      "form": "lambda",
+      "source": "pub fnc main(): int {\n  val f = |x| -> x + 1 as <bool>;\n  return f(41);\n}\n",
+      "expect": {
+        "reject": "incompatible-ascription"
+      },
+      "paired_control": "result-lambda-postfix"
+    },
+    {
+      "id": "result-match-mismatch",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 (: int) -> true,\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "reject": "incompatible-arm-result"
+      },
+      "paired_control": "result-match-colon"
+    },
+    {
+      "id": "result-match-fallthrough",
+      "form": "match",
+      "source": "pub fnc main(): int {\n  val n = match 1 over\n    on 1 (=> int) -> { val x = 42; },\n    on _ -> 0,\n  end;\n  return n;\n}\n",
+      "expect": {
+        "reject": "missing-arm-result"
+      },
+      "paired_control": "result-match-fat"
     }
   ]
 }
