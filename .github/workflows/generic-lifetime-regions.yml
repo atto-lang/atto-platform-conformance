@@ -20,4 +20,4 @@ jobs:
           set -euo pipefail
           actual="$(node formal/generic-lifetime-regions.mjs)"
           printf '%s\n' "$actual"
-          test "$actual" = '{"points":4,"checks":73989,"mutants":{"union":1776,"widen":1040,"unify":4160,"parent":369,"wrongOrigin":671}}'
+          test "$actual" = '{"points":4,"checks":78087,"mutants":{"union":1776,"widen":1040,"unify":4160,"parent":369,"wrongOrigin":671,"siblings":369,"childOutside":1040}}'
