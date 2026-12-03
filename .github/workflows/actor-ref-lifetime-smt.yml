@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - formal/ActorRefLifetimeV1.smt2
+      - formal/actor-ref-lifecycle-v1.mjs
       - .github/workflows/actor-ref-lifetime-smt.yml
   push:
     branches:
@@ -29,3 +30,8 @@ jobs:
           { for i in {1..15}; do echo unsat; done; for i in {1..9}; do echo sat; done; } > expected.txt
           diff -u expected.txt actual.txt
           cat actual.txt
+      - name: Explore bounded reference lifecycle and mutation controls
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/actor-ref-lifecycle-v1.mjs)" = b66cc6235e07016e333e4cf332326c4168a08d29
+          node formal/actor-ref-lifecycle-v1.mjs
