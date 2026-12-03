@@ -88,6 +88,56 @@
       "blob_sha": "4cbc27593c57a08df522ac2000e12fdb362a3946",
       "expected_stdout": "",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "DBG-03",
+      "name": "once-only.atto",
+      "outcome": "return",
+      "value": 42,
+      "records": [
+        {
+          "line": 3,
+          "column": 22,
+          "expression": "counter = counter + 1",
+          "value": "1"
+        }
+      ],
+      "blob_sha": "a02628f68d2446bac36b53654d4f596b9ddc72c1",
+      "expected_stdout": "",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "DBG-04",
+      "name": "ordered-effects.atto",
+      "outcome": "return",
+      "value": 42,
+      "records": [
+        {
+          "line": 3,
+          "column": 19,
+          "expression": "counter = counter + 1",
+          "value": "1"
+        },
+        {
+          "line": 4,
+          "column": 20,
+          "expression": "counter = counter + 1",
+          "value": "2"
+        }
+      ],
+      "blob_sha": "83a54317867d88156a21fc0f6c00aaab2b847bde",
+      "expected_stdout": "",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "DBG-06",
+      "name": "unselected-branch.atto",
+      "outcome": "return",
+      "value": 42,
+      "records": [],
+      "blob_sha": "dfdb6668b5624a8399617a6e21cb905770cc138b",
+      "expected_stdout": "",
+      "status": "NOT_EXECUTED"
     }
   ],
   "profiles": {
