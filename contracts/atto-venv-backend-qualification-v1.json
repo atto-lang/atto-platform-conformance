@@ -604,16 +604,27 @@
         "validScalarGuest": "scalar JIT result 42; not full AOT",
         "illTypedGuest": "rejected; no usable artifact",
         "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "forge",
+        "pr": 517,
+        "head": "cf71a057f1e465c8c913bdb372bc996e1242ced0",
+        "tree": "745eb3acae3bacb4037fec0f132cbc271516a33f",
+        "carrierRun": 47216334893,
+        "carrierJob": 144646713813,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "compiled assembly linked to native host; stdout 42",
+        "illTypedGuest": "rejected; no usable assembly",
+        "scope": "selected scalar guest only",
+        "earlierCheckoutFailures": [
+          47215975889,
+          47216219995
+        ],
+        "failureCause": "mistyped expected tree hash in carrier; corrected replay retained exact identity and cleanliness gates"
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
-    "allProductionAdapterCells": "NOT_EXECUTED",
-    "pendingForge": {
-      "head": "cf71a057f1e465c8c913bdb372bc996e1242ced0",
-      "tree": "745eb3acae3bacb4037fec0f132cbc271516a33f",
-      "status": "NOT_EXECUTED",
-      "reason": "first two carrier checkout gates rejected mistyped expected tree; corrected replay pending"
-    }
+    "allProductionAdapterCells": "NOT_EXECUTED"
   },
   "receiptBindingProof": {
     "path": "formal/venv-receipt-binding-v1.smt2",
