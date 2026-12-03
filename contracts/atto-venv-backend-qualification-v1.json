@@ -568,10 +568,52 @@
         "illTypedGuest": "rejected; no artifact",
         "compilerAndGuestSha256": "recorded in job output",
         "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "js",
+        "pr": 474,
+        "head": "d36c4752bff81e1c3471b14c42d21ef3b1d427dd",
+        "tree": "f3133b853473cbd2b1e51bff43386f8f72e03a57",
+        "carrierRun": 47215975889,
+        "carrierJob": 144645472267,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "emitted ESM main returned 42",
+        "illTypedGuest": "rejected; no usable artifact",
+        "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "net",
+        "pr": 533,
+        "head": "5b02afed351d299fe813d0f7e5e74dcbe1ed115f",
+        "tree": "c6039a0f9a14d22762a23bf4cd2bf654b1228ee8",
+        "carrierRun": 47215975889,
+        "carrierJob": 144645472002,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "emitted CIL guest called by managed host; exit 42; not NativeAOT",
+        "illTypedGuest": "rejected; no usable artifact",
+        "scope": "selected scalar guest only"
+      },
+      {
+        "backend": "cranelift",
+        "pr": 371,
+        "head": "75564776921fbaf1d97776818232de6e8e94102c",
+        "tree": "b15aff38fefaefe94abf50399dc494847ea5d0dd",
+        "carrierRun": 47215975889,
+        "carrierJob": 144645472450,
+        "diagnosticTest": "PASS",
+        "validScalarGuest": "scalar JIT result 42; not full AOT",
+        "illTypedGuest": "rejected; no usable artifact",
+        "scope": "selected scalar guest only"
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
-    "allProductionAdapterCells": "NOT_EXECUTED"
+    "allProductionAdapterCells": "NOT_EXECUTED",
+    "pendingForge": {
+      "head": "cf71a057f1e465c8c913bdb372bc996e1242ced0",
+      "tree": "745eb3acae3bacb4037fec0f132cbc271516a33f",
+      "status": "NOT_EXECUTED",
+      "reason": "first two carrier checkout gates rejected mistyped expected tree; corrected replay pending"
+    }
   },
   "receiptBindingProof": {
     "path": "formal/venv-receipt-binding-v1.smt2",
@@ -589,5 +631,22 @@
       "sat"
     ],
     "boundary": "Abstract equality predicates and trusted evidence flags; no hash collision resistance, publisher trust, filesystem atomicity or production refinement proven."
+  },
+  "generationPublicationProof": {
+    "path": "formal/venv-generation-publication-v1.smt2",
+    "blob": "a342b51406876e2c95973df32ed3c04475638315",
+    "sha256": "aad3c18a93bcfa3055c6bc42e86576c410d57712549b5220fb1b740fc23c7aaa",
+    "solver": "Z3 4.13.3.0",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "boundary": "Abstract atomic compare-and-swap transition over u64 epoch and selected generation. Not a proof of filesystem durability, cryptographic authentication or production implementation."
   }
 }
