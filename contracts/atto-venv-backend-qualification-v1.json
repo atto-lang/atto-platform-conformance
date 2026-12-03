@@ -1276,8 +1276,23 @@
       "sourceTree": "921460b8abfdc150f1b484a06542c1cc79daf6b1",
       "run": 47227358804,
       "job": 144685086196,
-      "status": "FOCUSED_FAIL_FULL_SUITE_IN_PROGRESS",
-      "scope": "conservative change from 32 to 8 nested lambda limit, shared ordinary/suspending gate; exact physical stack guarantee not established"
+      "status": "EXECUTED_FULL_SUITE_FAIL",
+      "scope": "conservative change from 32 to 8 nested lambda limit, shared ordinary/suspending gate; exact physical stack guarantee not established",
+      "observedStackAborts": 0,
+      "originalStackAbortRegressions": "All three original aborting cases completed normally",
+      "failedTargets": [
+        "fixtures",
+        "lambda_stack_budget",
+        "task_sync_admission"
+      ],
+      "newTestFailure": "New unparenthesized leading-annotation nested lambda positive test conflicts with existing duplicate-result-annotation grammar; no stack abort.",
+      "followup": {
+        "sourceHead": "b700450addda516a347064184867cdd230fcfd24",
+        "sourceTree": "003e30ff8abc3fa19c13e6e8c55b319d4740c048",
+        "run": 47227871550,
+        "status": "IN_PROGRESS",
+        "scope": "Test-only disambiguation, preserve ordinary depth 8/9 boundary and explicit ambiguity rejection; parenthesized typed body deep rejection and shallow success."
+      }
     },
     "lambdaBudgetModel": {
       "path": "formal/lambda-nesting-budget-v1.smt2",
