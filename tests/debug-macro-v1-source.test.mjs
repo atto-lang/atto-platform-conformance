@@ -31,7 +31,7 @@ function compareRejection(c, observation, positiveControlPassed) {
 test('unique source pins, profile status and invocation spans', () => {
   assert.equal(manifest.evidence, 'NOT_EXECUTED');
   assert.equal(cases.size, manifest.cases.length);
-  assert.equal(manifest.cases.length, 6);
+  assert.equal(manifest.cases.length, 9);
   assert.equal(new Set(manifest.cases.map(c => c.name)).size, cases.size);
   assert.equal(Object.keys(manifest.profiles).length, 12);
   for (const status of Object.values(manifest.profiles)) assert.equal(status, 'NOT_EXECUTED');
@@ -81,4 +81,18 @@ test('negative comparator refuses generic unsupported, artifacts and absent cont
     for (const patch of [{ diagnosticClass: 'unsupported_syntax' }, { artifactEmitted: true }, { executed: true }, { compiled: true }])
       assert.throws(() => compareRejection(c, { ...good, ...patch }, true));
   }
+});
+test('observable assignment count, effect order and untaken branches', () => {
+  const base = { compiled: true, executed: true, value: 42, stdout: '' };
+  const once = cases.get('DBG-03');
+  const ordered = cases.get('DBG-04');
+  const untaken = cases.get('DBG-06');
+  const onceTrace = '[once-only.atto:3:22] counter = counter + 1 = 1\n';
+  const orderedTrace = '[ordered-effects.atto:3:19] counter = counter + 1 = 1\n[ordered-effects.atto:4:20] counter = counter + 1 = 2\n';
+  compareGuest(once, { ...base, stderr: onceTrace });
+  compareGuest(ordered, { ...base, stderr: orderedTrace });
+  compareGuest(untaken, { ...base, stderr: '' });
+  assert.throws(() => compareGuest(once, { ...base, value: 84, stderr: onceTrace }));
+  assert.throws(() => compareGuest(ordered, { ...base, value: 52, stderr: orderedTrace }));
+  assert.throws(() => compareGuest(untaken, { ...base, stderr: '[unselected-branch.atto:2:18] 7 = 7\n' }));
 });
