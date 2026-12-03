@@ -2,7 +2,8 @@
 // operations vs widened two's-complement rules. Not production compiler execution.
 import assert from 'node:assert/strict';
 const MIN=-128,MAX=127;
-const ref=(n)=>n<MIN||n>MAX?null:n;
+// Signed Atto integers have no negative zero; JS Number does.
+const ref=(n)=>n<MIN||n>MAX?null:n===0?0:n;
 const narrow=(n)=>((n+128)&255)-128;
 const sign=(n)=>n<0;
 let pairs=0,operations=0,negations=0,mutants={wrapAdd:0,wrapSub:0,wrapMul:0,negMin:0};
