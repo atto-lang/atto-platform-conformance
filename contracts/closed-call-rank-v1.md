@@ -21,3 +21,7 @@ Every compiler adapter (Java, LLVM, .NET, Forge, Rust, Wasm, Cranelift, JS, HDL,
 ## Reproduction
 
 `node tests/closed-call-rank-v1-reference.mjs` executes an independent path-enumeration oracle against reverse-worklist ranks for every directed four-node graph, including self-loops and cyclic graphs, plus a 100000-node chain, duplicate-edge and invalid-index controls. `z3 -smt2 formal/ClosedCallRankV1.smt2` checks local arithmetic induction obligations. These obligations and the mathematical argument concern the abstract model, not implementation refinement.
+
+## Untrusted certificate boundary
+
+The reference rejects empty or sparse graph/rank arrays, missing and out-of-range targets, non-integer ranks and limits, and malformed graph elements before evaluating recurrence. Reference resource caps (100,000 functions, 1,000,000 edges) bound its own allocation; these are reference implementation limits, not language limits. Independently enumerate all 512 directed three-node graphs and all 27 candidate rank vectors at limit 3, checking verifier acceptance against the path oracle. Neither a producer-generated witness nor an editable receipt is trusted without validation. This is abstract witness validation; compiler extraction remains a separate obligation.
