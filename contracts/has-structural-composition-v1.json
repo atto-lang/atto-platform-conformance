@@ -1,0 +1,176 @@
+{
+  "schema": "atto.has-structural-composition.v1",
+  "status": "target-not-executed",
+  "spec": "https://github.com/atto-lang/atto-spec/pull/478",
+  "semantics": "Candidate syntax fragments and semantic obligations, not complete compilable guest programs. Elaborate each into typed source fixtures and independently validate grammar, diagnostics and actual guest execution. Do not infer existing syntax support from this registry.",
+  "cases": [
+    {
+      "id": "presence",
+      "fragment": "const Pattern p = has x;",
+      "oracle": "presence of accessible field including present None",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "presence-no-read",
+      "fragment": "has (x: _)",
+      "oracle": "no value projection for presence-only constraint",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "typed",
+      "fragment": "has (x: is int)",
+      "oracle": "resolved actual field type matches",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "value",
+      "fragment": "has (x: on 42)",
+      "oracle": "typed equality not host truthiness",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "conjunction",
+      "fragment": "has (x: is int, y: on true)",
+      "oracle": "both required fields satisfy constraints in source order",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "extra-field",
+      "fragment": "has (x: is int)",
+      "oracle": "additional accessible field y does not defeat open readonly shape",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "nested",
+      "fragment": "has (engine: has (ready: on true))",
+      "oracle": "immediate nested readonly composition",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "stored",
+      "fragment": "const Pattern[] ps = [has (x: on 5), has (y: is int)];",
+      "oracle": "contextual descriptor construction and reached index applied once",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "nominal-independent",
+      "fragment": "has (x: on 5)",
+      "oracle": "two unrelated closed types with separately validated field slots",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "none-distinct",
+      "fragment": "has (x: None)",
+      "oracle": "present None matches, admitted absent field does not",
+      "expect": "accept",
+      "status": "not_executed"
+    },
+    {
+      "id": "ordinary-overlap",
+      "fragment": "has x; has (x: is int)",
+      "oracle": "overlap proof rejects competing ordinary arms",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "duplicate",
+      "fragment": "has (x: on 5, x: on 7)",
+      "oracle": "duplicate label",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "empty",
+      "fragment": "has ()",
+      "oracle": "nonempty named constraints required",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "private",
+      "fragment": "has private_field",
+      "oracle": "inaccessible member rejected, not hidden as absence",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "getter",
+      "fragment": "has (computed: on 42)",
+      "oracle": "no observable getter or method invocation",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "stored-capture",
+      "fragment": "const Pattern p = has (x: Some(v));",
+      "oracle": "stored descriptor cannot inject lexical binding",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "sealed-state",
+      "fragment": "has (state: _)",
+      "oracle": "no actor state projection through structural syntax",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "unknown-field",
+      "fragment": "has (missing: _)",
+      "oracle": "unsupported or unknown static member diagnostic",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "map",
+      "fragment": "has (x: is int)",
+      "oracle": "dynamic Map key shape requires separate snapshot contract",
+      "expect": "reject",
+      "status": "not_executed"
+    },
+    {
+      "id": "invalid-owner",
+      "fragment": "has (x: on 5)",
+      "oracle": "invalid root or layout is checked fault, not ordinary miss",
+      "expect": "fault",
+      "status": "not_executed"
+    },
+    {
+      "id": "stale-ref",
+      "fragment": "has (x: on 5)",
+      "oracle": "expired borrow or wrong actor epoch must not be projected",
+      "expect": "fault",
+      "status": "not_executed"
+    },
+    {
+      "id": "skipped",
+      "fragment": "has (x: on 5, y: on 7)",
+      "oracle": "failed x prevents reaching y; no speculative read",
+      "expect": "accept",
+      "status": "not_executed"
+    }
+  ],
+  "backend_status": {
+    "atto-source.java": "not_executed",
+    "atto-source.llvm": "not_executed",
+    "atto-source.net": "not_executed",
+    "atto-source.wasm": "not_executed",
+    "atto-source.forge": "not_executed",
+    "atto-source.cranelift": "not_executed",
+    "atto-source.rs": "not_executed",
+    "atto-source.js": "not_executed",
+    "atto-source.hdl": "not_executed",
+    "atto-source.atto": "not_executed",
+    "atto-source.realtime": "not_executed"
+  },
+  "evidence_scope": "Exact head/tree and complete fixture bytes; positive source-compiled guest, rejection without artifact or checked runtime fault; record presence/read event counts, allocation counts and lifetime proof. No host substitution."
+}
