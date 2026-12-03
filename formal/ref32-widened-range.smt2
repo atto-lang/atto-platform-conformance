@@ -1,4 +1,5 @@
-; Ref32 spatial admission only. Offsets/widths are unsigned 32-bit.
+; Raw unsigned 32-bit byte-offset spatial admission (e.g. wasm32).
+; Not the scaled canonical Ref32 word encoding: see ref32-scaled-growth.smt2.
 ; Exclusive ends and arena capacity are 33-bit, allowing 2^32.
 ; Generation, domain, ownership and loan checks are separate prerequisites.
 (set-logic QF_BV)
