@@ -633,7 +633,16 @@
         "validScalarGuest": "Java launcher guest exited 42; not native AOT",
         "illTypedGuest": "--check rejected",
         "jarSha256": "d9ef45ef175039934a4ccc807947f2db4402df964df1fb3c6f3f6821ed6a53ca",
-        "scope": "selected scalar guest only"
+        "scope": "selected scalar guest only",
+        "restackedReplay": {
+          "head": "737400f526d7436b1bd09f4545079b0347d4f78d",
+          "tree": "7bf9bd31e2e6971db050d4349a46d91cbf8bcb3a",
+          "carrierRun": 47218600773,
+          "carrierJob": 144654547285,
+          "status": "PASS",
+          "jarSha256": "ba53f77b6a0de1a126fbc59dc88ef649f66209b32cd4d6582ce5dbfd05a2f2d7",
+          "scope": "selected diagnostic and scalar guest only"
+        }
       },
       {
         "backend": "wasm",
@@ -646,7 +655,21 @@
         "validScalarGuest": "NOT_EXECUTED",
         "illTypedGuest": "NOT_EXECUTED",
         "scope": "actual delegated bridge diagnostic only; missing wasm-ld prevented initial guest build",
-        "replayRun": 47218178626
+        "replayRun": 47218178626,
+        "replayHistory": [
+          {
+            "run": 47218178626,
+            "job": 144653079304,
+            "status": "FAIL",
+            "reason": "pinned real LLVM 22 compiler built, default Clang rejected newer IR attribute syntax"
+          },
+          {
+            "run": 47218691828,
+            "job": 144654868161,
+            "status": "IN_PROGRESS_AT_INSPECTION",
+            "scope": "matching LLVM/Clang/linker 22; diagnostic passed, guest not yet confirmed"
+          }
+        ]
       }
     ],
     "binding": "External receipt must independently bind source tree, actual compiler artifact and environment lock. Self-reported provenance and ABI/enforcement are unverified. No authority granted.",
