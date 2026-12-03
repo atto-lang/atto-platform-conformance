@@ -29,10 +29,10 @@ test("dispatch source candidates remain unexecuted and classified", () => {
             count.pending++;
         }
     }
-    assert.deepEqual(count, {positive:40, negative:28, pending:1});
+    assert.deepEqual(count, {positive:45, negative:32, pending:1});
     const byId = new Map(registry.cases.map(c => [c.id, c]));
     const paired = registry.cases.filter(c => c.paired_control);
-    assert.equal(paired.length, 11);
+    assert.equal(paired.length, 15);
     for (const c of paired) {
         assert.ok(Object.hasOwn(c.expect, "reject"), c.id);
         const control = byId.get(c.paired_control);
@@ -47,6 +47,12 @@ test("dispatch source candidates remain unexecuted and classified", () => {
     assert.equal(select.filter(c => c.paired_control).length, 5);
     assert.ok(select.some(c => c.expect.reject === "Future-to-value"));
     assert.ok(select.some(c => c.expect.reject === "value-result-clause-in-procedural-context"));
+    const switches = registry.cases.filter(c => c.profile === "scalar-switch-result-target-v1");
+    assert.equal(switches.length, 9);
+    assert.equal(switches.filter(c => Object.hasOwn(c.expect, "exit")).length, 5);
+    assert.equal(switches.filter(c => c.paired_control).length, 4);
+    assert.ok(switches.some(c => c.expect.reject === "duplicate-switch-label"));
+    assert.ok(switches.some(c => c.expect.reject === "missing-default"));
 });
 
 test("bounded lexical target and cleanup differential model detects all four mutations", () => {
