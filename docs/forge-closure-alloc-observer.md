@@ -10,3 +10,7 @@ interposed. No claim of physical stack frame size or heap elimination for dynami
 actor-persistent closures. Allocation count is not storage placement proof: require separate generated IR,
 stack/arena telemetry and lifetime checks for full certification. No sanitizer in this observer run;
 sanitizer and native AOT/architecture parity are separate gates.
+
+## LLVM and Cranelift native object routes
+
+The two companion scripts use the same observer and positive controls; the harness argument is the absolute tests directory. They require the exact shared manifest and per-fixture hashes and verify empty undefined-symbol tables on emitted guest objects. LLVM checks the emitted i32 main signature, compiles at O0/O2, renames only the exported main symbol with objcopy, and links with GCC/Clang. Cranelift checks the real scalar entry ABI and links emitted native objects with GCC/Clang. Both preserve semantic rejection tests. Prior carrier receipts: LLVM 24 linked guests, 8 denials and 2 controls (run 47200455912 job 144590321453); Cranelift 12 linked guests, 8 denials and 2 controls (run 47197545005 job 144579746683). All observed direct allocation calls were zero. The persisted scripts adapt only harness filenames and need fresh exact-file execution. No whole-process, physical stack or escaping-closure claim.
