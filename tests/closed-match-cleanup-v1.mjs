@@ -26,7 +26,7 @@ const run=(args)=>{
 const diagnostic={
  'rust-wasm':{nonexhaustive:/E_MATCH:.*non-exhaustive/i,'incompatible-type':/E_TYPE:/},
  javascript:{nonexhaustive:/scalar match requires exhaustive coverage/i,'incompatible-type':/boolean value cannot be used as non-bool/i},
- 'java-jvm':{nonexhaustive:/non-exhaustive match/i,'incompatible-type':/incompatible.*(?:bool|int)|(?:bool|int).*cannot flow|type mismatch|expected int.*bool/i}
+ 'java-jvm':{nonexhaustive:/non-exhaustive match/i,'incompatible-type':/value match arm has type INT but expected BOOL|value match arm has type BOOL but expected INT|incompatible.*(?:bool|int)|(?:bool|int).*cannot flow|type mismatch|expected int.*bool/i}
 };
 const dir=await mkdtemp(join(tmpdir(),'portable-match-'));
 let failures=0;
