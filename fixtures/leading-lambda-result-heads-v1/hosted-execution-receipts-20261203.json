@@ -987,6 +987,116 @@
       "compilerFreeRuntimeDependencyCheck": "PASS",
       "nativeArtifactSha256": "f0087dcdbe496e807ff1f933c58de08ae720e6f7ace2ac88a065177244db5425",
       "limitations": "All six fixed-result fixtures emitted the same native artifact digest; execution verified for each input, not six distinct machine-code shapes. Production authorization and general zero-GC not certified."
+    },
+    {
+      "backend": "js",
+      "head": "1afe8ea7207875723e88f0dfefc4287aa964aac3",
+      "tree": "84efe56ba38fe541c41ab5ab89c2c308727ce947",
+      "route": "generated Node ESM",
+      "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47173248654/job/144492063122",
+      "matches": 14,
+      "selectedTests": 104,
+      "rows": [
+        {
+          "id": "wrapped-scalar",
+          "fixtureBlob": "950272fa4c351370f26e87f5cbb7f74373e2dfee",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-scalar",
+          "fixtureBlob": "6ca376ec559ffbecf7605b76a844d6c5e1f7f353",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-nullary",
+          "fixtureBlob": "4ec61e74ed4a204a951478f1bead1b5e02a42995",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-block",
+          "fixtureBlob": "b5313169164f6876e378eebcb46ccf0e2ad75ae2",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-capture",
+          "fixtureBlob": "a0500246abb6eee950714f264be8db6ef8d26d06",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "bullet-capture",
+          "fixtureBlob": "7df1cac888abf6bf42090b945791bdc1963adcc1",
+          "outcome": "run",
+          "exit": 42,
+          "matches": true
+        },
+        {
+          "id": "wrapped-bare-head",
+          "fixtureBlob": "ed74253593a6edfc9e6f945582c8fb0d6163ef6f",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-bare-head",
+          "fixtureBlob": "a7c5591960a64407a739e71c112ea6ff15ee5996",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-duplicate-grouped",
+          "fixtureBlob": "085f45043d32233b65bd391edf620f4e30bedc30",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-duplicate-post-arrow",
+          "fixtureBlob": "61463dfb95150e61fac12b465973b6ff9c7c4b99",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-duplicate-trailing",
+          "fixtureBlob": "13066126ceee9f0c757a73087f077194eff255fd",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-wrong-result",
+          "fixtureBlob": "4a88e49dc62d4c87f0bad7125b4b92d7713030cc",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "bullet-wrong-result",
+          "fixtureBlob": "2b5bfac6ecdf2955a2571ceb3fed281c10a450a8",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        },
+        {
+          "id": "wrapped-nonvoid-fallthrough",
+          "fixtureBlob": "50d6e70a4ef9881ba92c3c0b788bd2b0ed296763",
+          "outcome": "reject",
+          "guestArtifact": false,
+          "matches": true
+        }
+      ],
+      "signedOperandRegression": "PASS"
     }
   ],
   "knownGaps": [
@@ -1010,7 +1120,12 @@
       "selectedTestsPassed": 102,
       "selectedTestsFailed": 1,
       "issue": "leading multiplication lost negative RHS sign; fixed on successor, rerun pending",
-      "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47172709843/job/144490123601"
+      "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47172709843/job/144490123601",
+      "successor": {
+        "head": "1afe8ea7207875723e88f0dfefc4287aa964aac3",
+        "result": "PASS",
+        "job": "https://github.com/sagitta-stack/atto-ci/actions/runs/47173248654/job/144492063122"
+      }
     }
   ]
 }
