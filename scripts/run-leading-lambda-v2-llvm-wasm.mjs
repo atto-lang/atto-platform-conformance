@@ -1,6 +1,8 @@
 // Native LLVM and standalone Wasm adapter V2 routes. The native probe
 // bypasses only the process exit-status wrapper, not guest arithmetic.
 import assert from 'node:assert/strict';
+import {auditNativeScalarImports} from './leading-lambda-v2-native-imports.mjs';
+const nativeAudit=process.env.ATTO_V2_NATIVE_IMPORT_AUDIT==='1';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -100,6 +102,7 @@ try{
         for(const opt of ['0','2']){
           const obj=join(scratch,fixture.id+'-O'+opt+'.o'),exe=join(scratch,fixture.id+'-O'+opt);
           success('clang',['-O'+opt,'-x','ir','-c',ll,'-o',obj],120000);
+          const undefinedSymbols=nativeAudit?auditNativeScalarImports(success('nm',['-u',obj]),'llvm'):undefined;
           success('clang',['-std=c11',driver,obj,'-o',exe],120000);
           const result=run(exe,[],10000);
           let outcome;
@@ -116,7 +119,7 @@ try{
           }
           if(observed)assert.deepEqual(outcome,observed,'optimization changed outcome');
           observed=outcome;
-          variants.push({optimization:opt,adaptedIrSha256:digest(adapted),objectSha256:digest(readFileSync(obj)),executableSha256:digest(readFileSync(exe))});
+          variants.push({optimization:opt,adaptedIrSha256:digest(adapted),objectSha256:digest(readFileSync(obj)),executableSha256:digest(readFileSync(exe)),...(nativeAudit?{undefinedSymbols}: {})});
         }
       }
     }
@@ -125,6 +128,6 @@ try{
   }
   identity(checkout,head,tree);
   if(adapter)identity(wasmCheckout,wasmHead,wasmTree);
-  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-'+route+'-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:route==='llvm'?'LLVM native full-width guest entry (adapted OS wrapper)':'LLVM frontend via standalone Wasm adapter',...(adapter?{wasmHead,wasmTree}:{}),rows,matches:rows.filter(r=>r.matches).length}));
+  console.log(JSON.stringify({schema:'leading-lambda-result-heads-v2-'+route+'-receipt',head,tree,compilerSha256,manifestSha256:digest(bytes),route:route==='llvm'?'LLVM native full-width guest entry (adapted OS wrapper)':'LLVM frontend via standalone Wasm adapter',...(adapter?{wasmHead,wasmTree}:{}),rows,matches:rows.filter(r=>r.matches).length,...(nativeAudit?{nativeImportAudit:'guest ELF undefined dependency inventory; host libraries not traced'}:{})}));
   if(rows.some(r=>!r.matches))process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
