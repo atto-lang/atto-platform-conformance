@@ -1323,8 +1323,20 @@
       "sourceTree": "17c91678239e1bfa8feffa4837b79a649ea3a954",
       "run": 47230032513,
       "job": 144694375638,
-      "status": "FOCUSED_FAIL_FULL_SUITE_IN_PROGRESS",
-      "scope": "Existing #1001 narrow legacy switch rejection; #978 aggregate corpus diagnostics, unchanged expected fixture codes and positions. Task/sync expectations unresolved; merged spec #129 permits contextual migration, requires actual typed lowering."
+      "status": "FAIL",
+      "scope": "Existing #1001 narrow legacy switch rejection; #978 aggregate corpus diagnostics, unchanged expected fixture codes and positions. Task/sync expectations unresolved; merged spec #129 permits contextual migration, requires actual typed lowering.",
+      "legacySwitch": "PASS original expected rejection and added controls",
+      "negativeCorpus": {
+        "total": 394,
+        "passed": 393,
+        "failed": 1,
+        "mismatch": "997-class-type-passed-as-value.atto: E_PRIVATE precedes E_TYPE_NOT_VALUE"
+      },
+      "failedTargets": [
+        "fixtures",
+        "task_sync_admission"
+      ],
+      "taskAdmission": "Three diagnostic/reservation disagreements remain; no accepted unsupported task bytes observed in failing assertions."
     }
   },
   "epochReceiptProof": {
@@ -1984,7 +1996,30 @@
       "run": 47230216192,
       "carrierCommit": "805416cbc11ba165efbedcd5e7e9807160688553",
       "status": "IN_PROGRESS",
-      "scope": "Enable native Java profile and existing policy differential; use compiler-owned Rust atto-llvm guest CLI, preserve source/corpus identity."
+      "scope": "Enable native Java profile and existing policy differential; use compiler-owned Rust atto-llvm guest CLI, preserve source/corpus identity.",
+      "lanes": [
+        {
+          "backend": "llvm",
+          "job": 144695010218,
+          "status": "PASS",
+          "hostDifferential": {
+            "optimized": 1150,
+            "sanitized": 1150,
+            "checksPerBuild": 17314
+          },
+          "compactAllocatorChecks": 1294,
+          "closedGuests": 12,
+          "externalGuests": 200,
+          "reservedSelectorDenials": 8,
+          "scope": "actual LLVM native collection guest profile plus separate host Heap32 allocator qualification; no guest Heap32 placement refinement"
+        },
+        {
+          "backend": "java",
+          "job": 144695009681,
+          "status": "IN_PROGRESS",
+          "scope": "Native JNI and full arena differential replay; prior shared guest corpus passed."
+        }
+      ]
     }
   },
   "nativeCollectionSpanProof": {
