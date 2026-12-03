@@ -1495,7 +1495,16 @@
       "run": 47228519724,
       "job": 144689091055,
       "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/102",
-      "status": "IN_PROGRESS"
+      "status": "EXECUTED_PASS_FOCUSED_ONLY",
+      "results": {
+        "lambda_hardening": "PASS",
+        "lambda_stack_budget": "PASS",
+        "leading_lambda_result_heads": "PASS",
+        "lambda_syntax": "PASS",
+        "lambda_types": "PASS",
+        "zero_arity_lambda_direct": "PASS"
+      },
+      "scope": "Six targeted harnesses, no full-suite or current-main qualification"
     },
     "abstractAlternativeModel": {
       "path": "formal/lambda-head-disambiguation-v1.smt2",
