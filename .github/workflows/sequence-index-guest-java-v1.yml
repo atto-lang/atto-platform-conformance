@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      JAVA_HEAD: 'e8c6f3c0479b18e03247c382347481fe8410caa8'
-      JAVA_TREE: 'cbae4fce2ae71b8b4499298900b3db01fc62d061'
+      JAVA_HEAD: 'e4fb3722b6892a24b5308aacacc5e0ce719f4e3a'
+      JAVA_TREE: '34bdfc75fc5c39c0211fa468e7589fb6044b4468'
       GIT_TERMINAL_PROMPT: '0'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
