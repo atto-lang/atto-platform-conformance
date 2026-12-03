@@ -14,14 +14,20 @@ test('NIO actor execution contract is normative and backend-neutral', async () =
     'VM-wide physical execution-carrier budget',
     'CONTROL/failure progress',
     'Future-to-await',
-    'LOW int = 1',
-    'MEDIUM int = 2',
-    'HIGH int = 3',
+    'Ordinary actors are reentrant by default',
+    'define serial actor',
+    'B stays queued until A retires',
+    'at most one carrier at a time',
+    'receive_concurrency = 1',
+    'retired as a default-setting enum',
     'before retiring the execution domain that owns its continuation',
     'A zero-step workflow proves neither pass nor fail'
   ]) {
     assert.ok(text.includes(required), `missing normative invariant: ${required}`);
   }
+
+  assert.equal(text.includes('`LOW` is the default'), false,
+    'MaxActorThreads.LOW must no longer be the ordinary-actor default (decision D4)');
 
   for (const implementationLeak of [
     'Current implementation classification',
