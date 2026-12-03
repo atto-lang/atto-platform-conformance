@@ -5,14 +5,14 @@ This is a diagnostic probe, not an authenticated receipt or promotion gate.
 """
 import argparse, hashlib, json, pathlib, subprocess, tempfile
 p=argparse.ArgumentParser()
-p.add_argument("--profile", choices=["java-jvm","javascript","rust-wasm","forge"], required=True)
+p.add_argument("--profile", choices=["java-jvm","javascript","rust-wasm-strict","rust-wasm","forge"], required=True)
 p.add_argument("--compiler", nargs="+", required=True)
 p.add_argument("--fixtures", type=pathlib.Path, required=True)
 a=p.parse_args()
 root=a.fixtures.resolve()
 manifest=json.loads((root/"manifest.json").read_text())
-assert manifest["format"]=="atto.nested-match-completion.v1-candidate"
-assert manifest["status"]=="AUTHORED_NOT_EXECUTED"
+if manifest["format"]!="atto.nested-match-completion.v1-candidate" or manifest["status"]!="AUTHORED_NOT_EXECUTED":
+    raise RuntimeError("unexpected fixture manifest identity or status")
 def run(cmd):
     try:
         r=subprocess.run(cmd,capture_output=True,timeout=30)
@@ -29,23 +29,28 @@ with tempfile.TemporaryDirectory() as d:
         blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
         if blob!=c["git_blob_sha1"]: raise RuntimeError("source blob mismatch")
         result={"profile":a.profile,"case":c["path"],"blob":blob,"expected":c["expected"]}
-        artifact=work/(src.stem+(".mjs" if a.profile=="javascript" else ".wasm" if a.profile=="rust-wasm" else ".s"))
+        artifact=work/(src.stem+(".mjs" if a.profile=="javascript" else ".wasm" if a.profile.startswith("rust-wasm") else ".s"))
         if a.profile=="java-jvm":
             check=run(a.compiler+["--strict-atto-standalone","--check",str(src)])
         elif a.profile=="javascript":
             check=run(a.compiler+["--program-v2",str(src),"--out="+str(artifact)])
-        elif a.profile=="rust-wasm":
-            check=run(a.compiler+["--verify=strict",str(src),"-o",str(artifact)])
+        elif a.profile.startswith("rust-wasm"):
+            # Strict verification is currently a quantity-only capability, not
+            # a substitute for the default actual compiler admission path.
+            mode=["--verify=strict"] if a.profile=="rust-wasm-strict" else []
+            check=run(a.compiler+mode+[str(src),"-o",str(artifact)])
         else:
             check=run(a.compiler+["emit-call-asm","x86_64",str(src)])
             if check["exit"]==0 and check["stdout"]: artifact.write_text(check["stdout"])
         result["compile"]=check
         result["artifact_published"]=artifact.is_file()
+        if artifact.is_file():
+            result["artifact_sha256"]=hashlib.sha256(artifact.read_bytes()).hexdigest()
         expected=c["expected"]
         if check["exit"] is None:
             result["status"]="TIMEOUT"
         elif check["exit"]!=0:
-            result["status"]="REJECTED_UNCLASSIFIED"
+            result["status"]="REJECTED_WITH_ARTIFACT" if artifact.exists() else "REJECTED_UNCLASSIFIED"
             if expected["kind"]=="compile_reject" and a.profile=="java-jvm":
                 err=check["stderr"]+check["stdout"]
                 wanted={
@@ -55,6 +60,8 @@ with tempfile.TemporaryDirectory() as d:
                 }[c["path"]]
                 if any(x in err for x in wanted) and not artifact.exists():
                     result["status"]="SEMANTIC_REJECTION_OBSERVED"
+        elif a.profile!="java-jvm" and not artifact.exists():
+            result["status"]="NO_ARTIFACT_AFTER_ADMISSION"
         elif expected["kind"]=="compile_reject":
             result["status"]="UNEXPECTED_ADMISSION"
         elif a.profile=="java-jvm":
