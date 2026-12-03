@@ -15,7 +15,9 @@ export function assertScalarOverflowWitness(ir,entry) {
   const flag=new RegExp('^\\s*('+id+')\\s*=\\s*extractvalue\\s+\\{\\s*i64,\\s*i1\\s*\\}\\s+('+id+'),\\s*1\\b','gm');
   const guard=new RegExp('^\\s*br\\s+i1\\s+('+id+'),\\s*label\\s+('+id+'),\\s*label\\s+('+id+')\\s*(?:;[^\\n]*)?$','gm');
   const trap=/^\s*(?:tail\s+)?call\s+void\s+@llvm\.trap\(\s*\)[^\n]*$/gm;
-  const call=new RegExp('\\bcall\\b[^\\n@]*@('+symbol+')\\(', 'g');
+  // Count instructions, not occurrences of 'call' in SSA names or comments.
+  const callInstruction=new RegExp('^\\s*(?:'+id+'\\s*=\\s*)?(?:(?:tail|musttail|notail)\\s+)?call\\b', 'gm');
+  const call=new RegExp(callInstruction.source+'[^\\n@]*@('+symbol+')\\(', 'gm');
   const seen=new Set();let checkedTraps=0;
   function visit(name){
     if(seen.has(name))return;
@@ -48,7 +50,7 @@ export function assertScalarOverflowWitness(ir,entry) {
       visit(m[1]);
     }
     // Indirect calls cannot be hidden from the reachable callee inventory.
-    if((body.match(/\bcall\b/g)||[]).length!==[...body.matchAll(call)].length)
+    if([...body.matchAll(callInstruction)].length!==[...body.matchAll(call)].length)
       throw Error('unclassified call '+name);
   }
   visit(entry);

@@ -12,3 +12,9 @@ s=>s.replace("@llvm.sadd.with.overflow.i64","@llvm.uadd.with.overflow.i64"),
 s=>s.replace("ret i64 %r","br label %add.trap")];
 for(const edit of edits)assert.throws(()=>assertScalarOverflowWitness(edit(good),'main'));
 console.log(JSON.stringify({positive:1,mutationsRejected:edits.length,scope:'synthetic IR witness, not compiler execution'}));
+
+// LLVM names SSA values %call, %call.1, etc. Neither those names nor
+// comments are call instructions; indirect call instructions still fail.
+const namedCall=good.replaceAll('%r','%call').replace('entry:\n  %call','entry:\n  ; call comment\n  %call');
+assert.deepEqual(assertScalarOverflowWitness(namedCall,'main'),{functions:2,checkedTraps:1});
+assert.throws(()=>assertScalarOverflowWitness(namedCall.replace('call i64 @"$atto_leading_scalar$0"(i64 42)','call i64 %target(i64 42)'),'main'));
