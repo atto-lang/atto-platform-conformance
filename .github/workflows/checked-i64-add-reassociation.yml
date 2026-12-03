@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/checked-i64-add-reassociation.smt2'
+      - 'formal/checked-i64-stage-times-ten.smt2'
       - 'tests/checked-i64-add-reassociation.test.mjs'
       - 'src/checked-i64-oracle.mjs'
       - '.github/workflows/checked-i64-add-reassociation.yml'
@@ -38,4 +39,8 @@ jobs:
           result="$(timeout 60s z3 -smt2 formal/checked-i64-add-reassociation.smt2)"
           printf '%s\n' "$result"
           test "$result" = "$(printf '%s\n' unsat unsat unsat unsat sat sat)"
+          test "$(git hash-object formal/checked-i64-stage-times-ten.smt2)" = addd730684f3f5c52aca87c1ddb847b356fab489
+          stage="$(timeout 60s z3 -smt2 formal/checked-i64-stage-times-ten.smt2)"
+          printf '%s\n' "$stage"
+          test "$stage" = "$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat sat sat)"
           echo PURE_ARITHMETIC_MODEL_ONLY_NOT_OPTIMIZER_REFINEMENT
