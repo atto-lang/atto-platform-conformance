@@ -1259,8 +1259,43 @@
       "sourceTree": "3e01f00b98d96c6aeb3461c3bfc2b8ccc2ee00a2",
       "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/97",
       "run": 47226610269,
-      "status": "IN_PROGRESS",
-      "scope": "Preserve exactly two leading named-package declaration groups, existing v2 export/alias diagnostics; route closed file entry through same checked pipeline without file-loader invocation. Existing v2 tests retained; new linked entry positive/negative controls."
+      "status": "FOCUSED_PASS_FULL_SUITE_FAIL",
+      "scope": "Preserve exactly two leading named-package declaration groups, existing v2 export/alias diagnostics; route closed file entry through same checked pipeline without file-loader invocation. Existing v2 tests retained; new linked entry positive/negative controls.",
+      "focusedTests": 10,
+      "originalFixtures": "2/2 passed",
+      "failedTargets": [
+        "fixtures",
+        "lambda_hardening",
+        "lambda_stack_budget",
+        "task_sync_admission",
+        "zero_arity_lambda_direct"
+      ]
+    },
+    "lambdaBudgetCandidate": {
+      "sourceHead": "44598882ebf8d67040480420156dd3ad6a8a8647",
+      "sourceTree": "921460b8abfdc150f1b484a06542c1cc79daf6b1",
+      "run": 47227358804,
+      "job": 144685086196,
+      "status": "FOCUSED_FAIL_FULL_SUITE_IN_PROGRESS",
+      "scope": "conservative change from 32 to 8 nested lambda limit, shared ordinary/suspending gate; exact physical stack guarantee not established"
+    },
+    "lambdaBudgetModel": {
+      "path": "formal/lambda-nesting-budget-v1.smt2",
+      "blob": "c26e57e3d4d5f3e3ef3eb3d9f817a89bf7b37e8f",
+      "sha256": "c56e2403f990ed50c231ce5d66e434bbe058025a5bcd96d7f2994b5388b48f5e",
+      "solver": "Z3 4.13.3.0",
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ],
+      "scope": "abstract admission and restoration counters only; no parser refinement, resource bound in bytes or stack-safety claim"
     }
   },
   "epochReceiptProof": {
@@ -1353,5 +1388,23 @@
       "currentPRHeadAtInspection": "ffd9d638ae2a7979580998358751d46234216f5c",
       "qualification": "Only pinned historical candidate, not newer PR head"
     }
+  },
+  "jsHeap32Qualification": {
+    "sourceHead": "7fe60b58140aeb6e27c5f17ccaa93b2a5b042be8",
+    "sourceTree": "628b833e961487307a836b6a606fefc2befe1a5d",
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/99",
+    "carrierRun": 47227475112,
+    "carrierJob": 144685491303,
+    "status": "PASS",
+    "closed": 48,
+    "external": 400,
+    "exhaustion": 24,
+    "permission": 24,
+    "exception": 8,
+    "rollback": 2,
+    "preflight": 8190,
+    "arenaAssertions": 56,
+    "arenaDifferential": 352,
+    "scope": "compiler-emitted ESM across scalar/heap32 storage and ArrayBuffer/Wasm.Memory host backing, not native guest allocation or host GC freedom"
   }
 }
