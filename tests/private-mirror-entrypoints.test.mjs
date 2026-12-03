@@ -145,9 +145,50 @@ test("deny-only publisher imports stay built-in-only",()=>{
   }
 });
 
+// A restricted, order-independent check of the incident workflow's event block.
+// No permissive YAML fallback: unknown/duplicate events or PR filters fail.
+function assertIncidentTriggers(workflow) {
+  const matches=[...workflow.matchAll(/^on:\n((?:[ \t]+[^\n]*\n|\n)*)/gm)];
+  assert.equal(matches.length,1,"one incident trigger block required");
+  const events=new Map();
+  let current;
+  for(const line of matches[0][1].split("\n")) {
+    if(/^\s*(?:#.*)?$/.test(line)) continue;
+    const event=/^  ([a-z_]+):[ \t]*$/.exec(line);
+    if(event) {
+      current=event[1];
+      assert.ok(!events.has(current),"duplicate incident event");
+      events.set(current,[]);
+    } else {
+      assert.ok(current && /^    \S|^      \S/.test(line),"unexpected incident event syntax");
+      events.get(current).push(line);
+    }
+  }
+  assert.deepEqual(events.get("pull_request"),[],"every PR must trigger the gate without filters");
+  assert.deepEqual(events.get("workflow_dispatch"),[],"manual incident gate required");
+  for(const [event,config] of events) {
+    if(event==="push") assert.deepEqual(config,["    branches:","      - main"]);
+    else assert.ok(["pull_request","workflow_dispatch"].includes(event),"unexpected incident event");
+  }
+}
+
+test("incident trigger audit accepts main push but rejects narrowed or missing PR gates",()=>{
+  const valid="on:\n  pull_request:\n  push:\n    branches:\n      - main\n  workflow_dispatch:\npermissions:\n  contents: read\n";
+  assertIncidentTriggers(valid);
+  assertIncidentTriggers(valid.replace("  pull_request:\n","").replace("  workflow_dispatch:\n","  workflow_dispatch:\n  pull_request:\n"));
+  for(const mutation of [
+    valid.replace("  pull_request:\n","  pull_request:\n    branches:\n      - main\n"),
+    valid.replace("  pull_request:\n","  pull_request:\n    paths-ignore:\n      - docs/**\n"),
+    valid.replace("  pull_request:\n",""),
+    valid.replace("  workflow_dispatch:\n",""),
+    valid.replace("  pull_request:\n","  pull_request:\n  pull_request:\n"),
+    valid.replace("  push:\n","  pull_request_target:\n  push:\n")
+  ]) assert.throws(()=>assertIncidentTriggers(mutation));
+});
+
 test("the incident hold covers every PR and hard-fails external source before checkout",()=>{
   const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
-  assert.match(workflow,/on:\n(?:[^\n]*\n)*?  pull_request:\n  workflow_dispatch:/);
+  assertIncidentTriggers(workflow);
   assert.doesNotMatch(workflow,/^\s+paths:\s*$/m,"path-filtered security gates can be bypassed");
   assert.doesNotMatch(workflow,/^\s+if:\s+github\.event_name/m,
     "cross-repository PRs must fail instead of being skipped");
