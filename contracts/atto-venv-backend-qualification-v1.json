@@ -1227,7 +1227,7 @@
   "rustFixtureRecovery": {
     "sourceHead": "b7fe34c988f223ef79b07007851898eea2340d9c",
     "sourceTree": "2c726e5e6aa1c4648cc4674e3424c54b4036f35f",
-    "status": "IN_PROGRESS",
+    "status": "FAIL",
     "sourcePR": "https://github.com/atto-lang/atto-source.rs/pull/1116",
     "integratedFrom": "https://github.com/atto-lang/atto-source.rs/pull/984",
     "overlap": [
@@ -1240,6 +1240,27 @@
     "carrierJob": 144680279537,
     "initialRun": 47225742891,
     "initialRunStatus": "NOT_EXECUTED_ZERO_JOBS",
-    "scope": "Semantic port of restricted scoped import and diagnostic-only mixed nominal generic repair, adapted to one-slot projection using current multi-slot specializer; original fixtures unchanged; no full pass claim."
+    "scope": "Semantic port of restricted scoped import and diagnostic-only mixed nominal generic repair, adapted to one-slot projection using current multi-slot specializer; original fixtures unchanged; no full pass claim.",
+    "genericDiagnostic": "PASS E_TYPE_NOT_VALUE at 7:25; no output artifact",
+    "positiveFixtureCorpus": "PASS in-memory",
+    "fileEntryScoped": "FAIL E_UNSUPPORTED",
+    "fullSuite": "FAIL",
+    "failedTargets": [
+      "fixtures",
+      "lambda_hardening",
+      "lambda_stack_budget",
+      "task_sync_admission",
+      "v2_scoped_resources",
+      "zero_arity_lambda_direct"
+    ],
+    "details": "Legacy match diagnostic mismatch; three stack overflow aborts; task/sync diagnostic and reserved word disagreements; scoped alias and invalid export diagnostic mismatches. No expectation changes.",
+    "followup": {
+      "sourceHead": "ffd9d638ae2a7979580998358751d46234216f5c",
+      "sourceTree": "3e01f00b98d96c6aeb3461c3bfc2b8ccc2ee00a2",
+      "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/97",
+      "run": 47226610269,
+      "status": "IN_PROGRESS",
+      "scope": "Preserve exactly two leading named-package declaration groups, existing v2 export/alias diagnostics; route closed file entry through same checked pipeline without file-loader invocation. Existing v2 tests retained; new linked entry positive/negative controls."
+    }
   }
 }
