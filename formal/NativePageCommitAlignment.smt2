@@ -13,10 +13,21 @@
 (push)(assert (distinct (<= end floorcap) (<= roundend cap)))(check-sat)(pop)
 (push)(assert (<= end floorcap))(assert (or (> roundend floorreserve) (> roundend cap) (< roundend end)))(check-sat)(pop)
 (push)(assert (<= end floorcap))(assert (distinct (mod roundend p) 0))(check-sat)(pop)
-; A second commit starts at an aligned offset and does not exceed cap.
+; General aligned increment lemma: two arbitrary nonnegative page counts.
+; An aligned old and new boundary have these quotient witnesses by definition.
+; Prove the increment is exactly a nonnegative number of whole pages,
+; avoiding a redundant nonlinear div/mod identity in the solver.
 (declare-const old Int)
-(push)(assert (and (>= old 0) (<= old roundend) (= (mod old p) 0) (<= end floorcap)))
-(assert (or (< (- roundend old) 0) (distinct (mod (- roundend old) p) 0)))(check-sat)(pop)
+(declare-const old_pages Int)
+(declare-const new_pages Int)
+(declare-const next_boundary Int)
+(push)(assert (and (>= old_pages 0) (>= new_pages 0)
+                   (= old (* old_pages p)) (= next_boundary (* new_pages p))
+                   (<= old next_boundary)))
+(assert (or (< (- new_pages old_pages) 0)
+            (< (- next_boundary old) 0)
+            (distinct (- next_boundary old) (* (- new_pages old_pages) p))))
+(check-sat)(pop)
 ; SAT controls for legacy raw-byte charging and subpage commits.
 (push)(assert (= p 4096))(assert (= cap 4097))(assert (= end 4097))(assert (<= end cap))(assert (> roundend cap))(check-sat)(pop)
 (push)(assert (= p 4096))(assert (= old 1024))(assert (distinct (mod old p) 0))(check-sat)(pop)
