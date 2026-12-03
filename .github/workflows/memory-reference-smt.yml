@@ -5,6 +5,7 @@ on:
       - 'formal/PromotionSettlementV1.smt2'
       - 'formal/Handle32ReleaseTransitionV1.smt2'
       - 'formal/EscapeRetentionV1.smt2'
+      - 'formal/SharedReturnRegionSafetyV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
   push:
@@ -13,6 +14,7 @@ on:
       - 'formal/PromotionSettlementV1.smt2'
       - 'formal/Handle32ReleaseTransitionV1.smt2'
       - 'formal/EscapeRetentionV1.smt2'
+      - 'formal/SharedReturnRegionSafetyV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
 permissions:
