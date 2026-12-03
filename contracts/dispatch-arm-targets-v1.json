@@ -3,7 +3,7 @@
   "contract": "dispatch-arm-targets-v1",
   "authority": "https://github.com/atto-lang/atto-spec/issues/433",
   "status": "not_executed",
-  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence.",
+  "note": "Complete inline candidate sources. Extract unchanged as .atto. December 1 uniform procedural callable-return policy supersedes November 23 arm-local void policy. Default-only select and explicit select<T>/block-value syntax remain separately gated. A syntax rejection is not a semantic negative pass. Mixed-nesting proposal rows are separate and must not qualify a backend until approved. No compiler run. Result-clause extension (atto-spec#458): paired controls must compile and execute before semantic rejection is credited. Select syntax/carrier variants remain target fragments pending exact head grammar. No new execution evidence. Grouped default select placement uses the existing default: head followed by a result clause; these are candidate complete sources, not grammar admission evidence. A supported positive control in the same profile is required before a negative counts. Future payload annotations cannot flatten the carrier.",
   "backend_evidence": {
     "java": "not_executed",
     "rs": "not_executed",
@@ -505,6 +505,101 @@
         "reject": "missing-arm-result"
       },
       "paired_control": "result-match-fat"
+    },
+    {
+      "id": "result-select-group-colon",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: (: int) -> 7 };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-group-fat",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: (=> int) -> 7 };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-leading-angle",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: -> <int> 7 };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-postfix",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: -> 7 as <int> };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-await-payload",
+      "form": "await select",
+      "source": "pub susp fnc main(): int {\n  const int x = await select over default: (=> int) -> 7 end;\n  return x + 35;\n}\n",
+      "expect": {
+        "exit": 42
+      },
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-mismatch",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: (: int) -> true };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "reject": "incompatible-arm-result"
+      },
+      "paired_control": "result-select-group-colon",
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-duplicate",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: (=> int) -> <int> 7 };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "reject": "duplicate-result-annotation"
+      },
+      "paired_control": "result-select-group-fat",
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-postfix-mismatch",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const Future<int> pending = select { default: -> true as <int> };\n  const int x = await pending;\n  return x + 35;\n}\n",
+      "expect": {
+        "reject": "incompatible-ascription"
+      },
+      "paired_control": "result-select-postfix",
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-no-implicit-await",
+      "form": "select",
+      "source": "pub susp fnc main(): int {\n  const int x = select { default: (: int) -> 7 };\n  return x + 35;\n}\n",
+      "expect": {
+        "reject": "Future-to-value"
+      },
+      "paired_control": "result-select-group-colon",
+      "profile": "select-default-head-result-target-v1"
+    },
+    {
+      "id": "result-select-procedural-clause",
+      "form": "do select",
+      "source": "pub susp fnc main(): int {\n  let int n = 0;\n  do select { default: (: int) -> { set n = 42; } }\n  return n;\n}\n",
+      "expect": {
+        "reject": "value-result-clause-in-procedural-context"
+      },
+      "paired_control": "do-select-normal",
+      "profile": "select-default-head-result-target-v1"
     }
   ]
 }
