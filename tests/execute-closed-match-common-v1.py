@@ -43,7 +43,7 @@ const value=instance.exports.main();
 if(typeof value!=='bigint'||instance.exports.panic_code.value!==0)throw Error('guest result or panic');
 process.stdout.write(JSON.stringify({value:String(value),stdout:output}));"""
 wanted={
- "java-jvm":{"nonexhaustive-inner.atto":("non-exhaustive","nonexhaustive"),"wrong-inner-result.atto":("ATTO_STRICT_INCOMPATIBLE","ATTO_STRICT_UNRESOLVED","type mismatch","expected int")},
+ "java-jvm":{"nonexhaustive-inner.atto":("non-exhaustive","nonexhaustive"),"wrong-inner-result.atto":("value match arm has type INT but expected BOOL")},
  "rust-wasm":{"nonexhaustive-inner.atto":("E_MATCH",),"wrong-inner-result.atto":("E_TYPE",)},
  "javascript":{"nonexhaustive-inner.atto":("exhaustive",),"wrong-inner-result.atto":("boolean value cannot be used as non-bool",)},
  "forge":{"wrong-inner-result.atto":("Boolean is not an int",)}
