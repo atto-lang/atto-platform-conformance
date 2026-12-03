@@ -758,5 +758,102 @@
       "sat"
     ],
     "scope": "Abstract complete tuple transition matching Rust predicate; not mechanized Rust refinement, cryptographic or filesystem proof"
+  },
+  "coverageGenerationProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-coverage-generation-v1.smt2",
+    "blob": "11cee73cf1166cf5c549fe0d3a265b75639c33ca",
+    "sha256": "f719b9b7282cc0e37c64fe246381522dcb929be9b7d68dfaa0173e2b2f648f84",
+    "solver": "Z3 4.13.3.0",
+    "unsat": 8,
+    "satControls": 3
+  },
+  "currentPublicReplay": {
+    "carrierPR": "https://github.com/gha-indie-worker-test/atto-ci/pull/90",
+    "carrierRun": 47218675005,
+    "carrierCommit": "3b71cadf73e84fb843fa952acec3131e57471279",
+    "scope": "Exact public checkout, pinned reference probes; selected scalar compiler guest tests for six lanes; Java and Wasm reference-only. No full production adapter, zero-GC or budget qualification.",
+    "lanes": [
+      {
+        "backend": "java",
+        "job": 144654808006,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": null,
+        "head": "737400f526d7436b1bd09f4545079b0347d4f78d",
+        "tree": "7bf9bd31e2e6971db050d4349a46d91cbf8bcb3a"
+      },
+      {
+        "backend": "wasm",
+        "job": 144654808562,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": null,
+        "head": "a7e5d96e95eb99f0e24edd239b2e324003b140b9",
+        "tree": "d951f1660fe0f2cd260b5f80306deeddfc8fe3d4"
+      },
+      {
+        "backend": "js",
+        "job": 144654808569,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "7fe60b58140aeb6e27c5f17ccaa93b2a5b042be8",
+        "tree": "628b833e961487307a836b6a606fefc2befe1a5d"
+      },
+      {
+        "backend": "llvm",
+        "job": 144654808585,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "286a936daaeb64e29c985c71ede0e0c3179006c6",
+        "tree": "bd8ef57f36b83336e328ea98035bb94044d65363"
+      },
+      {
+        "backend": "forge",
+        "job": 144654808610,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "b522e092c72f88206beb8516f6c2d2e38d0a8e9b",
+        "tree": "ce74fe9f3e641003468e6fcc8a20768e854952cb"
+      },
+      {
+        "backend": "rs",
+        "job": 144654808666,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "31ba6b5b4720272c2fddf5867a47038d60cd4664",
+        "tree": "5f6fd948cc0cb0306aea5dc78faf62a01a01c2f3"
+      },
+      {
+        "backend": "net",
+        "job": 144654808674,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "5b02afed351d299fe813d0f7e5e74dcbe1ed115f",
+        "tree": "c6039a0f9a14d22762a23bf4cd2bf654b1228ee8"
+      },
+      {
+        "backend": "cranelift",
+        "job": 144654808852,
+        "status": "completed",
+        "conclusion": "success",
+        "reference": "success",
+        "guest": "success",
+        "head": "75564776921fbaf1d97776818232de6e8e94102c",
+        "tree": "b15aff38fefaefe94abf50399dc494847ea5d0dd"
+      }
+    ]
   }
 }
