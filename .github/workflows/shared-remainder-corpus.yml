@@ -1,0 +1,39 @@
+name: Shared signed remainder corpus identity (source only)
+on:
+  pull_request:
+    paths:
+      - 'formal/shared-remainder-corpus.mjs'
+      - '.github/workflows/shared-remainder-corpus.yml'
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce qualified corpus and reject overwrites
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/shared-remainder-corpus.mjs)" = a2b9bf7a96a0f213094f1cf63a1ebfa398bd710e
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          node formal/shared-remainder-corpus.mjs "$RUNNER_TEMP/corpus"
+          node formal/shared-remainder-corpus.mjs "$RUNNER_TEMP/replay"
+          diff -r "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/replay"
+          if node formal/shared-remainder-corpus.mjs "$RUNNER_TEMP/corpus"; then
+            echo 'unexpected overwrite admission'; exit 1
+          fi
+          (cd "$RUNNER_TEMP/corpus"; sha256sum -c SHA256SUMS; test "$(sha256sum SHA256SUMS | cut -d' ' -f1)" = 960db893723d79d91d1814a43d77714c4285def1da0cf8271c02d233ec5b2d4b; test "$(sha256sum expected.tsv | cut -d' ' -f1)" = e0005d15b6533df2353445992528dbbb77267b7b1625c3b5c762e7ef7c513ae1)
+          git diff --exit-code HEAD --
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE_AFTER %H %T'
+          echo SOURCE_ONLY_CORPUS_IDENTITY_PASS
