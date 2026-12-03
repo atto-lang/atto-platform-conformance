@@ -93,3 +93,19 @@ test("abstract normalized result clauses preserve type, destination and select c
         }
     });
 });
+
+
+test("homogeneous scalar multi-arm joins preserve result type, carrier and destination", () => {
+    const model = new URL("./result-clause-join-model-v1.mjs", import.meta.url);
+    const output = JSON.parse(execFileSync(process.execPath, [model.pathname], {encoding:"utf8", timeout:60000}));
+    assert.deepEqual(output, {
+        checked: 1301120, admitted: 2100, rejected: 1299020,
+        outside: 11680, reversalChecks: 1301120,
+        mutationCounts: {
+            "skip-last":15480, "ignore-annotation":12900,
+            "ignore-duplicate":12900, "allow-fallthrough":5055,
+            "first-type-wins":83580, "unwrap-future":420,
+            "wrap-await":420, "unwrap-option":420, "redirect-return":2100
+        }
+    });
+});
