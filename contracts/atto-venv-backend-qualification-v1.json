@@ -1995,7 +1995,7 @@
     "replay": {
       "run": 47230216192,
       "carrierCommit": "805416cbc11ba165efbedcd5e7e9807160688553",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "scope": "Enable native Java profile and existing policy differential; use compiler-owned Rust atto-llvm guest CLI, preserve source/corpus identity.",
       "lanes": [
         {
@@ -2016,8 +2016,23 @@
         {
           "backend": "java",
           "job": 144695009681,
-          "status": "IN_PROGRESS",
-          "scope": "Native JNI and full arena differential replay; prior shared guest corpus passed."
+          "status": "PASS",
+          "scope": "Java runtime collection guests, JNI native arena and policy differential; not native AOT or guest Heap32 placement.",
+          "mavenFirst": {
+            "passed": 32,
+            "skipped": 1,
+            "failed": 0
+          },
+          "mavenDifferential": {
+            "passed": 2,
+            "skipped": 0,
+            "failed": 0
+          },
+          "nativeCompressed32Tests": 5,
+          "sharedCorpusExecutions": 24,
+          "arenaPolicyAssertions": 56,
+          "wrongOracle": 1,
+          "arenaDifferential": 352
         }
       ]
     }
