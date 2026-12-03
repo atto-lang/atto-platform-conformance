@@ -306,3 +306,29 @@ artifacts, negative no-artifact outcomes, real multi-tenant Worker execution
 and an authenticated supervisor CONTROL observation that cannot be emitted
 by application DATA or an untrusted actor. Missing/zero-step CI remains
 `NOT_EXECUTED`; keep draft and do not merge on source-only tests.
+
+
+## Stateful ADT CONTROL regression oracle (proposed, not guest evidence)
+
+The existing CONTROL Rust gate now also models a bounded DATA queue,
+one running turn, an independent pending terminal notice, single
+dispatch, and restart with reused numerical turn IDs. Its persistent
+ledger keys settlement by generation and turn. New regression targets:
+
+- a legitimate application variant named Panic may be admitted as DATA;
+  a different nominal family is denied (the older ACTOR-TYPED-10 target
+  must be interpreted as denying CONTROL promotion, not rejecting a valid
+  application string purely because of its spelling);
+- a full queue cannot suppress genuine host panic; the running turn
+  fails and queued turns are discarded once;
+- foreign or unauthenticated notices, duplicate dispatch, stale completion
+  and old-generation panic do not mutate the replacement actor;
+- one million bounded action sequences of length six check rejection
+  atomicity, immutable terminal dispositions and queue/ledger consistency.
+
+The model uses a boolean to represent the result of an independent host
+authority check. This is NOT a runtime security mechanism or a guest
+payload flag. It is a finite source/reference oracle, not a concurrency
+proof, actual worker lifecycle test or compiled Atto guest run.
+The existing exact-head Rust workflow exercises the new tests in the
+same source file; guest statuses remain NOT_EXECUTED.
