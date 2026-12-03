@@ -18,7 +18,7 @@ export function assertScalarOverflowWitness(ir,entry) {
   // Count only call opcodes, not %call SSA names, labels or comments.
   const instructionPrefix='^[ \\t]*(?:'+id+'[ \\t]*=[ \\t]*)?';
   const callOpcode=instructionPrefix+'(?:(?:tail|musttail|notail)[ \\t]+)?call[ \\t]+';
-  const call=new RegExp(callOpcode+'[^\\n@]*@('+symbol+')\\(', 'gm');
+  const call=new RegExp(callOpcode+'[^\\n@(]*@('+symbol+')\\(', 'gm');
   const anyCall=new RegExp(callOpcode,'gm');
   const seen=new Set();let checkedTraps=0;
   function visit(name){
@@ -28,7 +28,7 @@ export function assertScalarOverflowWitness(ir,entry) {
     if(raw===undefined)throw Error('unknown scalar callee '+name);
     // Preserve quoted symbol names while dropping actual IR comments.
     const body=raw.replace(/"(?:\\.|[^"\\\n])*"|;[^\n]*/g,m=>m.startsWith(';')?'':m);
-    if(new RegExp(instructionPrefix+'(?:invoke|callbr|indirectbr|switch|sdiv|udiv|srem|urem)[ \\t]+','m').test(body)||/\\basm[ \\t]+/.test(body))
+    if(new RegExp(instructionPrefix+'(?:invoke|callbr|indirectbr|switch|sdiv|udiv|srem|urem)[ \\t]+','m').test(body)||/\basm[ \t]+/.test(body))
       throw Error('unreviewed scalar operation '+name);
     // Branch targets are function-local; cross-function label references
     // cannot be accepted as evidence even if a later LLVM verifier rejects.
