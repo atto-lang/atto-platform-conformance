@@ -35,7 +35,8 @@
           "3"
         ]
       },
-      "jsCandidate": "LOCAL_GUEST_PASSED"
+      "jsCandidate": "LOCAL_GUEST_PASSED",
+      "forgeCandidate": "LOCAL_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-generic-descending",
@@ -52,7 +53,8 @@
           "-1"
         ]
       },
-      "jsCandidate": "LOCAL_GUEST_PASSED"
+      "jsCandidate": "LOCAL_GUEST_PASSED",
+      "forgeCandidate": "LOCAL_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-immutable-tuple-reject",
@@ -64,7 +66,20 @@
         "noArtifact": true,
         "positiveControl": "bounded-i64-static-ascending"
       },
-      "jsCandidate": "LOCAL_PROFILE_REJECTED"
+      "jsCandidate": "LOCAL_PROFILE_REJECTED",
+      "forgeCandidate": "LOCAL_PROFILE_REJECTED"
     }
-  ]
+  ],
+  "nativeCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.forge/pull/519",
+    "head": "8eb027b6848d5aeb9ef1a5cc5fe5d1504a5b826e",
+    "emitterBlob": "87b4d8002dfe88ba4f55685326b5b7ca91876a9b",
+    "driverBlob": "fdbf719d1bfd341ba99a97d582fa7d8eb7a45954",
+    "testBlob": "1d146bb599ba2faf5c563fe2cfe611ca23fa1d8b",
+    "toolchains": [
+      "GCC 14.2.0",
+      "Clang 17.0.0 ASan/UBSan (compiler harness only)"
+    ],
+    "scope": "Actual local compiled emitter-header driver, not whole CLI or hosted CI. Two shared positives individually assembled, linked and executed; negative source rejected with profile diagnostic and empty output. All full backend lanes stay NOT_EXECUTED."
+  }
 }
