@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "atto-bounded-i64-sort-v1",
+  "spec": "https://github.com/atto-lang/atto-spec/pull/484",
+  "provenance": "Bounded trusted-host JS compiler module and three exact fixture blobs executed locally with Node 22.16.0. Not full head checkout or hosted CI, native AOT, semantic negative diagnostic or general sorting. Profile-specific rejection not a portable reason-specific negative pass.",
+  "compiler": {
+    "pr": "https://github.com/atto-lang/atto-source.js/pull/475",
+    "head": "f773e201622f1c0b947b6fc55e0ed101685f24c6",
+    "moduleBlob": "4188c8ca54a145a20c8db621b5b81399093b3fe9",
+    "toolchain": "Node v22.16.0"
+  },
+  "backendResults": {
+    "java-graalvm": "NOT_EXECUTED",
+    "rs-wasm": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "net-nativeaot": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED"
+  },
+  "cases": [
+    {
+      "id": "bounded-i64-static-ascending",
+      "path": "bounded-i64-static-ascending.atto",
+      "blob": "511767f5b6be97278ffe634f4be7a478d93347a2",
+      "expected": {
+        "kind": "stdio_lines",
+        "status": 0,
+        "lines": [
+          "-1",
+          "-1",
+          "0",
+          "2",
+          "3"
+        ]
+      },
+      "jsCandidate": "LOCAL_GUEST_PASSED"
+    },
+    {
+      "id": "bounded-i64-generic-descending",
+      "path": "bounded-i64-generic-descending.atto",
+      "blob": "fb47cbdb4eabdf5c0238419b797eedcc74355b77",
+      "expected": {
+        "kind": "stdio_lines",
+        "status": 0,
+        "lines": [
+          "3",
+          "2",
+          "0",
+          "-1",
+          "-1"
+        ]
+      },
+      "jsCandidate": "LOCAL_GUEST_PASSED"
+    },
+    {
+      "id": "bounded-i64-immutable-tuple-reject",
+      "path": "bounded-i64-immutable-tuple-reject.atto",
+      "blob": "23b7bde38805261606e69a43999acc639b24b2e8",
+      "expected": {
+        "kind": "compile_reject",
+        "reason": "immutable_tuple",
+        "noArtifact": true,
+        "positiveControl": "bounded-i64-static-ascending"
+      },
+      "jsCandidate": "LOCAL_PROFILE_REJECTED"
+    }
+  ]
+}
