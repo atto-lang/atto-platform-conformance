@@ -35,4 +35,6 @@ run_model formal/PromotionSettlementV1.smt2 'unsat unsat unsat unsat unsat unsat
 run_model formal/Handle32ReleaseTransitionV1.smt2 'unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat'
 run_model formal/EscapeRetentionV1.smt2 'unsat unsat unsat unsat unsat unsat sat sat sat sat'
 run_model formal/SharedReturnRegionSafetyV1.smt2 'unsat unsat unsat unsat unsat sat sat sat sat'
-echo 'MEMORY_SMT_GATE_PASS obligations=24 controls=17 transcript_negatives=5'
+run_model formal/TemporalCleanupObligationInduction.smt2 'unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat'
+run_model formal/ActorLocalMailboxQuota.smt2 'unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat'
+echo 'MEMORY_SMT_GATE_PASS obligations=42 controls=26 transcript_negatives=5'
