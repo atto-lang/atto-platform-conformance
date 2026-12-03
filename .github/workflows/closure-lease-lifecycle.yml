@@ -23,6 +23,6 @@ jobs:
           set -euo pipefail
           git log -1 --format='%H %T'
           test "$(git hash-object formal/check-closure-lease-lifecycle-v1.mjs)" = 97c36dc5ade7462bcd77189fa28edc7701671452
-          test "$(git hash-object formal/check-closure-invocation-epoch-v1.mjs)" = 50d3a065287cb839afb6e80b16a05078576d7f03
+          test "$(git hash-object formal/check-closure-invocation-epoch-v1.mjs)" = 480f9b416b96362cf69872f31d1f86aaa0cdb8f8
           node formal/check-closure-lease-lifecycle-v1.mjs
           node formal/check-closure-invocation-epoch-v1.mjs
