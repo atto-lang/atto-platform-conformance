@@ -14,7 +14,9 @@ static void hit(void){
     ++attempts;
     /* No allocation, stdio, or normal exit hooks on the failure path. */
     static const char marker[]="ATTO_GUEST_ALLOC_ATTEMPT\n";
-    (void)write(2,marker,sizeof(marker)-1);
+    const ssize_t written=write(2,marker,sizeof(marker)-1);
+    /* A failed or short diagnostic is a distinct infrastructure failure. */
+    if(written!=(ssize_t)(sizeof(marker)-1))_exit(92);
     _exit(91);
   }
 }
