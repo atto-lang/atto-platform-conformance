@@ -9,7 +9,7 @@
   "qualificationPolicy": {
     "schema1": "metadata preview only",
     "schema2": "requested memory profile; do not launch until adapter is qualified",
-    "schema3": "locked artifact identity plus offline read-only preflight; do not claim materialization or execution",
+    "schema3": "locked artifact identity, offline read-only preflight and digest-verified data materialization only; no executable installation or launch claim",
     "noPythonDependency": true,
     "hdl": "APPLICABILITY_PENDING",
     "referenceModelIsGuestEvidence": false
@@ -64,6 +64,26 @@
       "id": "native_argument_and_exit",
       "expect": "preserve native arguments and representable child exit status for valid environment",
       "kind": "guest"
+    },
+    {
+      "id": "host_identity_mismatch",
+      "expect": "reject candidate whose independently observed host OS/architecture differs from the locked host; distinguish host from guest target and native from managed launchers",
+      "kind": "negative"
+    },
+    {
+      "id": "untrusted_report_match",
+      "expect": "even exact matching external identity and budget declarations do not establish authenticity, enforcement, or launch authority",
+      "kind": "negative"
+    },
+    {
+      "id": "materialization_identity_drift",
+      "expect": "a changed lock selects a different data generation; never silently select an old artifact or grant execution",
+      "kind": "negative"
+    },
+    {
+      "id": "guest_aot_zero_gc",
+      "expect": "execute emitted guest under a qualified AOT profile; separately measure guest allocations and host-managed memory, with no implicit managed guest allocation fallback",
+      "kind": "guest"
     }
   ],
   "backends": [
@@ -80,7 +100,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -96,7 +120,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -112,7 +140,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -128,7 +160,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -144,7 +180,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -160,7 +200,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -176,7 +220,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     },
     {
@@ -192,7 +240,11 @@
         "continuation_budget_exceeded": "NOT_EXECUTED",
         "heap32_budget_exceeded": "NOT_EXECUTED",
         "offline_cache_miss": "NOT_EXECUTED",
-        "native_argument_and_exit": "NOT_EXECUTED"
+        "native_argument_and_exit": "NOT_EXECUTED",
+        "host_identity_mismatch": "NOT_EXECUTED",
+        "untrusted_report_match": "NOT_EXECUTED",
+        "materialization_identity_drift": "NOT_EXECUTED",
+        "guest_aot_zero_gc": "NOT_EXECUTED"
       }
     }
   ],
@@ -206,7 +258,8 @@
     "actual emitted guest and exit/output for positive execution",
     "negative cases verify no unauthorized launch or usable artifact",
     "document memory-limit semantics including host versus guest allocation",
-    "independent review"
+    "independent review",
+    "independent native launcher or managed-payload kind and host compatibility evidence; header-only check is not executable qualification"
   ],
   "evidenceBoundary": "No backend enforcement or guest qualification is claimed. Fixture syntax and adapter implementation are separate work; a metadata/model receipt cannot fill a guest cell.",
   "diagnosticBoundary": {
@@ -284,5 +337,23 @@
       "mergeableAtInspection": false,
       "disposition": "related candidate; not evidence of this contract; inspect integration diff before adapter work"
     }
-  ]
+  ],
+  "nativeHeaderDiagnostic": {
+    "scope": "Optional for native launcher candidates only; managed payloads require distinct adapter qualification",
+    "candidateFormats": [
+      "ELF64 little-endian",
+      "PE32+",
+      "thin Mach-O64 little-endian"
+    ],
+    "architectures": [
+      "x86_64",
+      "aarch64"
+    ],
+    "hostFamilies": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "evidenceBoundary": "Bounded header recognition is neither loadability nor ABI, publisher or OS attestation; ELF may describe non-Linux or shared-library data. No launch authority. Compare actual host independently, not guest target."
+  }
 }
