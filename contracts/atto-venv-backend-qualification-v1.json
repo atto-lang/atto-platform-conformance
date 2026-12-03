@@ -884,8 +884,8 @@
       {
         "backend": "rs",
         "job": 144659035115,
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "failure",
         "steps": [
           {
             "name": "Set up job",
@@ -919,13 +919,16 @@
           }
         ],
         "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
-        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1"
+        "tree": "5d537118a93754b0663b022f9cc7de94a9ae54e1",
+        "fullSuite": "BUILD_FAILED_LINKER_BUS_ERROR",
+        "diagnosticAndScalar": "PASS",
+        "reason": "ld signal 7 while linking lambda_stack_budget and delimited_match_subject; no full-suite pass"
       },
       {
         "backend": "net",
         "job": 144659035539,
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "steps": [
           {
             "name": "Set up job",
@@ -959,7 +962,9 @@
           }
         ],
         "head": "39c1d05ce305c6600069faf716a9db520971f8ec",
-        "tree": "ff0733e141dd17ba264a1542f7bed1ef0a8f2d15"
+        "tree": "ff0733e141dd17ba264a1542f7bed1ef0a8f2d15",
+        "diagnosticAndScalar": "PASS",
+        "fullSuite": "NOT_EXECUTED"
       }
     ]
   },
@@ -1016,13 +1021,60 @@
         {
           "os": "macos",
           "id": 144660631321,
-          "status": "NOT_EXECUTED",
-          "steps": 0
+          "status": "PASS",
+          "steps": 5,
+          "tests": 16
         }
       ],
-      "executedInterruptionBoundaries": 16,
-      "executedIndependentProcessRounds": 64,
+      "executedInterruptionBoundaries": 24,
+      "executedIndependentProcessRounds": 96,
       "scope": "abrupt subprocess exit without destructors; no simulated power loss; standalone module only"
+    },
+    "directorySyncReceipt": {
+      "sourceHead": "4d9d32c86fecae3f8daedb94ea2e85d95f289021",
+      "sourceTree": "b1879cca80fbd2557a66eb3451876229d18ce1e2",
+      "moduleBlob": "16f0979f7a031581219431b16292e708627e4046",
+      "carrierRun": 47223221762,
+      "carrierCommit": "074712f31468c515372635df00d2c0b4000569d3",
+      "jobs": [
+        {
+          "os": "linux",
+          "id": 144670642030,
+          "tests": 22,
+          "directorySync": "PASS"
+        },
+        {
+          "os": "macos",
+          "id": 144670642122,
+          "tests": 22,
+          "directorySync": "PASS"
+        },
+        {
+          "os": "windows",
+          "id": 144670641520,
+          "tests": 16,
+          "directorySync": "UNSUPPORTED_REJECTED_WITHOUT_MUTATION"
+        }
+      ],
+      "scope": "Existing parent and journal directory preflight on Unix, final directory sync after visible link, explicit visible-unconfirmed outcome on final failure. No physical durability or CLI integration claim."
+    },
+    "directorySyncProof": {
+      "path": "formal/venv-sync-receipt-v1.smt2",
+      "blob": "080135b36b09a1e62d7b34eb5caccc5a6f786ce9",
+      "sha256": "912700ad8f857d91b1c2fba58a112f66adbdc0951a8472f03368f57f463b0566",
+      "solver": "Z3 4.13.3.0",
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ],
+      "scope": "Abstract sync and visibility predicate; not implementation refinement or physical persistence."
     }
   },
   "generationJournalProof": {
@@ -1042,5 +1094,33 @@
       "sat"
     ],
     "scope": "symbolic transition assumes complete synced staging, immutable prefix and atomic no-replacement filesystem operation; not proof of actual storage durability or Rust refinement"
+  },
+  "nativeHeap32QualificationReplay": {
+    "run": 47223663861,
+    "carrierCommit": "6f072fd46b2945e4466a3855f6f9ff0ca8f351b1",
+    "corpusHead": "b202082f1964fec74bd407b5dabb7b3c5eae09f8",
+    "corpusTree": "ab88a1bb08b867b75a768cd0a2db764a1773960c",
+    "manifestBlob": "0fa88805ab0d5a84046a2fee1d5dec70e7cb526e",
+    "lanes": [
+      {
+        "backend": "rs",
+        "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
+        "scope": "production arithmetic and actual Wasm Heap32 and arena policy guests",
+        "status": "PENDING"
+      },
+      {
+        "backend": "rs",
+        "head": "63b5656df4124730383daf74f0b2f47a64d0c7c5",
+        "scope": "unfiltered Cargo suite, single job, no incremental and no test debug symbols",
+        "status": "PENDING"
+      },
+      {
+        "backend": "net",
+        "head": "39c1d05ce305c6600069faf716a9db520971f8ec",
+        "scope": "compiled CIL sequence Heap32 and stack NativeAOT guests",
+        "status": "PENDING"
+      }
+    ],
+    "boundary": "Selected compiler-owned profile, not full authenticated venv adapter qualification."
   }
 }
