@@ -9,6 +9,8 @@ import json
 import pathlib
 import subprocess
 import tempfile
+from checked_pair_inventory import qualify_inventory
+from checked_json_depth import check_container_depth
 
 
 def need(ok, message):
@@ -29,8 +31,63 @@ def nonfinite(value):
 
 
 def decode(raw):
-    return json.loads(raw.decode("utf-8", errors="strict"),
-                      object_pairs_hook=unique, parse_constant=nonfinite)
+    need(len(raw) <= 16 * 1024 * 1024, "JSON byte budget")
+    decoded = raw.decode("utf-8", errors="strict")
+    check_container_depth(decoded)
+    doc = json.loads(decoded,
+                     object_pairs_hook=unique, parse_constant=nonfinite,
+                     parse_float=nonfinite)
+    # json.loads accepts escaped lone UTF-16 surrogates. Validate all decoded
+    # string keys and values, including fields outside the graph projection.
+    pending = [doc]
+    while pending:
+        value = pending.pop()
+        if type(value) is str:
+            value.encode("utf-8", errors="strict")
+        elif type(value) is list:
+            pending.extend(value)
+        elif type(value) is dict:
+            pending.extend(value.keys())
+            pending.extend(value.values())
+    return doc
+
+
+def decoder_model():
+    cases = rejected = accepted = 0
+    # Every escaped UTF-16 code unit in both key and value positions.
+    for code in range(65536):
+        escaped = ("\\u%04x" % code).encode("ascii")
+        for raw in (b'{"' + escaped + b'":0}', b'{"x":"' + escaped + b'"}'):
+            invalid = 0xD800 <= code <= 0xDFFF
+            try:
+                decode(raw)
+            except ValueError:
+                need(invalid, "valid scalar rejected")
+                rejected += 1
+            else:
+                need(not invalid, "lone surrogate accepted")
+                accepted += 1
+            cases += 1
+    for raw in (b'{"x":"\\ud800\\udc00"}', b'{"\\udbff\\udfff":0}',
+                b'{"x":[0,-1,18446744073709551615,true,null]}'):
+        decode(raw)
+        accepted += 1
+        cases += 1
+    for raw in (b'{"x":1,"x":2}', b'{"x":1,"\\u0078":2}',
+                b'{"x":NaN}', b'{"x":Infinity}', b'{"x":-Infinity}',
+                b'{"x":1e999}', b'{"x":0.0}', b'{"x":1e0}',
+                b'{"x":["\\ud800"]}', b'{"x":"\xff"}',
+                b' ' * (16 * 1024 * 1024 + 1)):
+        try:
+            decode(raw)
+        except ValueError:
+            rejected += 1
+        else:
+            raise AssertionError("invalid JSON accepted")
+        cases += 1
+    need((cases, accepted, rejected) == (131086, 126979, 4107),
+         "incomplete strict decoder model")
+    print(f"CALL_GRAPH_JSON cases={cases} accepted={accepted} rejected={rejected}", flush=True)
 
 
 def identity(doc, source, unit, producer, schema):
@@ -64,14 +121,14 @@ def canonical(declarations, edges):
     return tuple(sorted(names)), tuple(sorted(result))
 
 
-def cranelift(doc, source, unit):
-    identity(doc, source, unit, "atto-source.cranelift", "atto-index-checked-direct-calls-v1")
+def cranelift(doc, source, unit, producer="atto-source.cranelift"):
+    identity(doc, source, unit, producer, "atto-index-checked-direct-calls-v1")
     need(doc.get("dependency_complete") is False, "scope must remain incomplete")
     return canonical(doc["declarations"], doc["direct_calls"])
 
 
-def net(doc, source, unit):
-    identity(doc, source, unit, "atto-source.net", "atto-index-scalar-cfg-v1")
+def net(doc, source, unit, producer="atto-source.net"):
+    identity(doc, source, unit, producer, "atto-index-scalar-cfg-v1")
     need(doc.get("scope") == "normal-flow-scalar-ssa", "scope")
     functions = doc["functions"]
     names = {}
@@ -145,7 +202,7 @@ def run(argv):
     return p.stdout
 
 
-def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
+def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None, llvm_exe=None, js_cli=None):
     fixtures = [
         ("chain", "fnc increment(int x): int { return x + 1; } fnc twice(int x): int { return x + x; } fnc main(): int { return twice(increment(10)); }",
          ["increment/1", "twice/1", "main/0"], [["main/0", "increment/1"], ["main/0", "twice/1"]]),
@@ -156,6 +213,8 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
         ("isolated", "fnc main(): int { return 42; }", ["main/0"], []),
     ]
     four = rust_exe is not None
+    six = llvm_exe is not None
+    need(bool(llvm_exe) == bool(js_cli) and (not six or four), "six requires four existing producers plus LLVM and JS")
     projections = 0
     pair_count = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -179,10 +238,15 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
                 graphs["rs"] = bundle(decode(c), data, unit, "atto-source.rs")
                 graphs["java"] = bundle(decode(d), data, unit, "atto-source.java")
                 receipts.update(rs=hashlib.sha256(c).hexdigest(), java=hashlib.sha256(d).hexdigest())
-            need(all(g == expected for g in graphs.values()), "independent expected graph mismatch " + name)
-            for left, right in itertools.combinations(graphs, 2):
-                need(graphs[left] == graphs[right], "pair mismatch " + name)
-                pair_count += 1
+            if six:
+                e = run([llvm_exe, "--index-cfg-v1", str(path), unit])
+                j = run(["node", js_cli, "--index-call-graph-v1", str(path), unit])
+                graphs["llvm"] = net(decode(e), data, unit, "atto-source.llvm")
+                graphs["js"] = cranelift(decode(j), data, unit, "atto-source.js")
+                receipts.update(llvm=hashlib.sha256(e).hexdigest(), js=hashlib.sha256(j).hexdigest())
+            profile = 6 if six else 4 if four else 2
+            pairs = qualify_inventory(profile, expected, graphs, receipts)
+            pair_count += len(pairs)
             projections += len(graphs)
             need(path.read_bytes() == data, "source changed")
             print("CALL_GRAPH_PASS", name, json.dumps(receipts, sort_keys=True), flush=True)
@@ -204,7 +268,7 @@ def actual(net_dll, cranelift_exe, rust_exe=None, java_cp=None, java_exe=None):
         else:
             need(not a.stdout and b"forward typed helper call" in a.stderr, "unexpected NET failure")
             print("FORWARD_REFERENCE_PROFILE net=unsupported cranelift=accepted", flush=True)
-    count = 4 if four else 2
+    count = 6 if six else 4 if four else 2
     need(projections == len(fixtures) * count and pair_count == len(fixtures) * count * (count - 1) // 2, "incomplete parity")
     print(f"CALL_GRAPH_LEDGER fixtures={len(fixtures)} producer_projections={projections} pairs={pair_count} dependency_complete=false", flush=True)
 
@@ -216,10 +280,16 @@ if __name__ == "__main__":
     p.add_argument("--rust")
     p.add_argument("--java-cp")
     p.add_argument("--java-exe", default="java")
+    p.add_argument("--llvm")
+    p.add_argument("--js-cli")
     args = p.parse_args()
+    decoder_model()
     model()
-    if args.net or args.cranelift or args.rust or args.java_cp:
+    if any((args.net, args.cranelift, args.rust, args.java_cp, args.llvm, args.js_cli)):
         need(args.net and args.cranelift, "NET and Cranelift required")
         need(bool(args.rust) == bool(args.java_cp), "Rust and Java must be supplied together")
+        need(bool(args.llvm) == bool(args.js_cli) and (not args.llvm or args.rust), "LLVM and JS require the four-producer profile")
         actual(str(pathlib.Path(args.net).resolve()), str(pathlib.Path(args.cranelift).resolve()),
-               str(pathlib.Path(args.rust).resolve()) if args.rust else None, args.java_cp, args.java_exe)
+               str(pathlib.Path(args.rust).resolve()) if args.rust else None, args.java_cp, args.java_exe,
+               str(pathlib.Path(args.llvm).resolve()) if args.llvm else None,
+               str(pathlib.Path(args.js_cli).resolve()) if args.js_cli else None)
