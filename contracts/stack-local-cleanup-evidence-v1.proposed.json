@@ -468,6 +468,41 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL16",
+      "description": "transactional suspension registration fault after inline wake publication",
+      "requiredEvents": [
+        "retain_cleanup_context",
+        "arm_suspension",
+        "publish_inline_completion",
+        "arm_fault",
+        "revoke_queued_completion",
+        "drain_older_cleanup",
+        "publish_terminal",
+        "retire_generation",
+        "reject_stale_completion"
+      ],
+      "requiredObservations": [
+        "inline_completion_not_dispatched_during_arm",
+        "arm_fault_revokes_queued_completion",
+        "failed_arm_never_resumed",
+        "older_cleanup_settled",
+        "single_terminal_publication",
+        "retirement_after_credit_refund",
+        "old_generation_completion_denied",
+        "successful_arm_positive_control"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
