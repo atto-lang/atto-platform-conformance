@@ -32,11 +32,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
-          test "$(git hash-object formal/enum-case-loan-inductive.smt2)" = 655867cfdb9d49dfaa0bbed85d6eaba0163ed8bc
+          test "$(git hash-object formal/enum-case-loan-inductive.smt2)" = 92887de05bc0fbd4bf8a672990a6ab957eedbb5e
           test "$(git hash-object formal/enum-case-two-loans-reference.mjs)" = 5d0eebc2ea4e417d31d921e6524edabfaa87dd95
           timeout 60 z3 formal/enum-case-loan-inductive.smt2 > "$RUNNER_TEMP/enum.log"
           cat "$RUNNER_TEMP/enum.log"
-          { for i in {1..5}; do echo unsat; done; for i in {1..8}; do echo sat; done; } | diff - "$RUNNER_TEMP/enum.log"
+          { for i in {1..5}; do echo unsat; done; for i in {1..9}; do echo sat; done; } | diff - "$RUNNER_TEMP/enum.log"
           timeout 60 node formal/enum-case-two-loans-reference.mjs
           git diff --exit-code HEAD --
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
