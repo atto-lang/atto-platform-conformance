@@ -20,6 +20,7 @@
  (and (<= 0 d cap) (<= 0 b t quota) (<= 0 s 6)
       (<= 0 f) (<= 0 e 1) (<= 0 c cap)
       (= c (+ d f e (ite (= s 4) 1 0)))
+      (=> (<= s 2) (= f 0))
       (=> (or (= s 1) (= s 2)) (< d cap))
       (=> (and (distinct s 1) (distinct s 2)) (and (= b 0) (= t 0)))
       (=> (= s 5) (= e 1))
