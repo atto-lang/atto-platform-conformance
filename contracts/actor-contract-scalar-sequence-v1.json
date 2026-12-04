@@ -10,11 +10,12 @@
       "expect": "accept_metadata_only",
       "diagnosticClass": null,
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(): int { return 7; }"
       },
-      "javaMethod": "zeroAritySignatureMatches"
+      "javaMethod": "differentialScalarSignaturesThroughProductionParserAndWitness",
+      "expectedArity": 0
     },
     {
       "id": "ordered_three",
@@ -22,11 +23,12 @@
       "expect": "accept_metadata_only",
       "diagnosticClass": null,
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x, bool flag, int mut z): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y, bool enabled, int mut w): int { return y; }"
       },
-      "javaMethod": "everyOrderedParameterMustMatch"
+      "javaMethod": "everyOrderedParameterMustMatchBeyondTwoSlots",
+      "expectedArity": 3
     },
     {
       "id": "last_mutability",
@@ -34,11 +36,11 @@
       "expect": "reject",
       "diagnosticClass": "SIGNATURE_MISMATCH",
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x, bool flag, int mut z): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y, bool enabled, int w): int { return y; }"
       },
-      "javaMethod": "everyOrderedParameterMustMatch"
+      "javaMethod": "everyOrderedParameterMustMatchBeyondTwoSlots"
     },
     {
       "id": "middle_type",
@@ -46,11 +48,11 @@
       "expect": "reject",
       "diagnosticClass": "SIGNATURE_MISMATCH",
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x, bool flag, int mut z): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y, int enabled, int mut w): int { return y; }"
       },
-      "javaMethod": "everyOrderedParameterMustMatch"
+      "javaMethod": "everyOrderedParameterMustMatchBeyondTwoSlots"
     },
     {
       "id": "reordered",
@@ -58,11 +60,11 @@
       "expect": "reject",
       "diagnosticClass": "SIGNATURE_MISMATCH",
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x, bool flag, int mut z): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(bool enabled, int y, int mut w): int { return y; }"
       },
-      "javaMethod": "everyOrderedParameterMustMatch"
+      "javaMethod": "everyOrderedParameterMustMatchBeyondTwoSlots"
     },
     {
       "id": "missing_last",
@@ -70,11 +72,11 @@
       "expect": "reject",
       "diagnosticClass": "MISSING_ACTOR_CONTRACT_IMPLEMENTATION",
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x, bool flag, int mut z): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y, bool enabled): int { return y; }"
       },
-      "javaMethod": "everyOrderedParameterMustMatch"
+      "javaMethod": "everyOrderedParameterMustMatchBeyondTwoSlots"
     },
     {
       "id": "consuming_scalar",
@@ -82,7 +84,7 @@
       "expect": "reject",
       "diagnosticClass": "UNSUPPORTED_SCALAR_PARAMETER",
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(take! int x): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y): int { return y; }"
       },
@@ -94,11 +96,12 @@
       "expect": "accept_metadata_only",
       "diagnosticClass": null,
       "sourceUnits": {
-        "actor.atto": "use namespace billing; pub define actor Worker implements WorkerApi;",
+        "actor.atto": "use namespace billing; declare pub actor Worker implements WorkerApi;",
         "contract.atto": "use namespace billing; define pub contract WorkerApi for actor as mtd ping(int x): int; end",
         "method.atto": "use namespace billing; pub mtd (Worker self) ping(int y): int { return true; }"
       },
-      "javaMethod": "exactSignatureProofIsNotBodyChecking"
+      "javaMethod": "exactSignatureProofIsNotBodyChecking",
+      "expectedArity": 1
     }
   ],
   "backendTargets": [
@@ -171,12 +174,14 @@
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "notes": "These cases project executed JUnit source literals; no direct execution of this JSON matrix claimed."
+    "notes": "Historical JUnit projection passed on the legacy pub define actor spelling; current fixture uses declare pub actor and has not yet been executed as a direct matrix."
   },
   "promotionRequires": [
     "exact-matrix-blob-and-backend-head-tree",
     "nonzero-actual-test-execution",
     "all-case-results",
     "no-conversion-of-metadata-to-runtime-admission"
-  ]
+  ],
+  "sourceSyntax": "declare pub actor (current Atto Java main)",
+  "packageIdentity": "pkg"
 }
