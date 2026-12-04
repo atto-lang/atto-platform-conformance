@@ -168,17 +168,34 @@
   },
   "javaPrimitivesCandidate": {
     "pr": "https://github.com/atto-lang/atto-source.java/pull/2863",
-    "head": "f90f7311afaa6528bf0468758603a4a8fa5c0829",
-    "tree": "a6053b6eed17dc6df2c361dc72c2cdfa7ede457a",
-    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47262224208",
+    "head": "ad7af9a2638c233a25b8a26ccbd0a366aac539ce",
+    "tree": "d333314cfc55c0f2bc9dde4166de609d4c69256a",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47263730022",
+    "receiptStatus": "STEPFUL_HOSTED_PASS_PRIMITIVES_ONLY",
+    "scope": "16 guest-written compare-exchange executions through strict standalone linked Java runner. Not canonical sort API, shared fixture or Native Image qualification.",
+    "job": 144809193604,
+    "history": [
+      {
+        "head": "df396f296e6c0e6477018c65719eeab62af74b94",
+        "run": 47261972234,
+        "status": "EXECUTED_FAIL",
+        "reason": "Test used legacy parser for canonical braced Atto conditional; expected fi."
+      },
+      {
+        "head": "f90f7311afaa6528bf0468758603a4a8fa5c0829",
+        "run": 47262224208,
+        "status": "EXECUTED_FAIL",
+        "reason": "Direct Polyglot execution reparsed canonical source with legacy parser."
+      }
+    ]
+  },
+  "javaSortCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.java/pull/2873",
+    "head": "2c0bb94283d3c1817de1811a5c9bfc23301fca87",
+    "tree": "cf6ac9c76b7925e1f94336d760ce37ad4099f2da",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47264261186",
+    "job": 144810926765,
     "receiptStatus": "NOT_EXECUTED",
-    "scope": "Guest-written sorting readiness test; strict Atto parser corrected. Not sorting API, shared fixture or Native Image parity.",
-    "job": 144804180037,
-    "previous": {
-      "head": "df396f296e6c0e6477018c65719eeab62af74b94",
-      "run": 47261972234,
-      "status": "EXECUTED_FAIL",
-      "reason": "Test used legacy parser for canonical braced Atto conditional; expected fi."
-    }
+    "scope": "Direct sort()/sort_desc() on named owned mutable Array<int>, <=16 cells, no static Integer.sort or AOT claim. Exact-head execution pending."
   }
 }
