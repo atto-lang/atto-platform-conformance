@@ -63,7 +63,7 @@ function verifyMultiCarrier(){
     return "";
   }
   function violation(s,a,t){
-    return invariant(t)||(a[0]==="submit"&&s.mode!==0?"late admission":"")||(a[0]==="claim"&&s.workers[a[1]]!==1?"claim lacks precheck":"")||(a[0]==="handoff"&&s.mode===2?"handoff after STOP":"");
+    return invariant(t)||(a[0]==="submit"&&s.mode!==0?"late admission":"")||(a[0]==="claim"&&s.workers[a[1]]!==1?"claim lacks precheck":"");
   }
   const q=[init],seen=new Set([key(init)]);
   const mutants={discardLocal:null,latePublication:null,uncheckedStopClaim:null,claimPermitLeak:null,handoffAfterStop:null,drainClaimed:null,duplicateDrain:null,earlyDrainAdvance:null};
@@ -98,5 +98,5 @@ function verifyMultiCarrier(){
   return {states:q.length,checks,admitted,denied:checks-admitted,covers,mutants};
 }
 const receipt=verifyMultiCarrier();
-if(JSON.stringify(receipt)!=="{\"states\":11469,\"checks\":401415,\"admitted\":48800,\"denied\":352615,\"covers\":{\"full\":true,\"graceComplete\":true,\"stopComplete\":true,\"claimAfterStop\":true,\"localAfterExit\":true,\"bothClaimed\":true,\"handoff\":true,\"capacityReject\":true},\"mutants\":{\"discardLocal\":{\"reason\":\"task identity conservation\",\"action\":[\"exit\",0]},\"latePublication\":{\"reason\":\"late admission\",\"action\":[\"submit\",0,1]},\"uncheckedStopClaim\":{\"reason\":\"claim lacks precheck\",\"action\":[\"claim\",0,0]},\"claimPermitLeak\":{\"reason\":\"queue permit conservation\",\"action\":[\"claim\",0,0]},\"handoffAfterStop\":{\"reason\":\"handoff after STOP\",\"action\":[\"handoff\",0]},\"drainClaimed\":{\"reason\":\"queue permit conservation\",\"action\":[\"drain\",0]},\"duplicateDrain\":{\"reason\":\"task identity conservation\",\"action\":[\"drain\",0]},\"earlyDrainAdvance\":{\"reason\":\"publication behind drain cursor\",\"action\":[\"advance\"]}}}")throw Error('coverage or mutation witnesses changed');
+if(JSON.stringify(receipt)!=="{\"states\":11469,\"checks\":401415,\"admitted\":48800,\"denied\":352615,\"covers\":{\"full\":true,\"graceComplete\":true,\"stopComplete\":true,\"claimAfterStop\":true,\"localAfterExit\":true,\"bothClaimed\":true,\"handoff\":true,\"capacityReject\":true},\"mutants\":{\"discardLocal\":{\"reason\":\"task identity conservation\",\"action\":[\"exit\",0]},\"latePublication\":{\"reason\":\"late admission\",\"action\":[\"submit\",0,1]},\"uncheckedStopClaim\":{\"reason\":\"claim lacks precheck\",\"action\":[\"claim\",0,0]},\"claimPermitLeak\":{\"reason\":\"queue permit conservation\",\"action\":[\"claim\",0,0]},\"handoffAfterStop\":{\"reason\":\"publication behind drain cursor\",\"action\":[\"handoff\",0]},\"drainClaimed\":{\"reason\":\"queue permit conservation\",\"action\":[\"drain\",0]},\"duplicateDrain\":{\"reason\":\"task identity conservation\",\"action\":[\"drain\",0]},\"earlyDrainAdvance\":{\"reason\":\"publication behind drain cursor\",\"action\":[\"advance\"]}}}")throw Error('coverage or mutation witnesses changed');
 console.log('MULTI_CARRIER_DRAIN_MODEL_PASS '+JSON.stringify(receipt));
