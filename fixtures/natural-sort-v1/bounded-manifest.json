@@ -191,17 +191,36 @@
   },
   "javaSortCandidate": {
     "pr": "https://github.com/atto-lang/atto-source.java/pull/2873",
-    "head": "2c0bb94283d3c1817de1811a5c9bfc23301fca87",
-    "tree": "cf6ac9c76b7925e1f94336d760ce37ad4099f2da",
-    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47264261186",
-    "job": 144810926765,
-    "receiptStatus": "STEPFUL_HOSTED_PASS_INSTANCE_METHODS_ONLY",
-    "scope": "Five successful carrier steps, exact source tree, strict linked JVM guest path. 17 direct instance-method positive runs, seven static denials, one runtime size denial, 16 primitive regression guest runs. No shared exact fixtures, static Integer.sort, Java Native Image or full backend qualification.",
+    "head": "6b46169f1d7f95f50824ea4e6fd4c6e2d5790bc7",
+    "tree": "365c85f7276d08d52637500b41e7333670786bc3",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47365932963",
+    "job": 145155588274,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_INSTANCE_SCOPE",
+    "scope": "Exact advanced Java #2873 head; five successful steps, 17 strict linked JVM direct sort guests, seven static denials, one capacity denial, 16 primitive regression executions, four JUnit tests. Static Integer.sort, exact shared fixture and Native Image gates remain unqualified.",
     "formal": {
       "blob": "9adf81b92bfed632cb0383392e230b4c22af9613",
       "unsat": 5,
       "satControls": 2,
       "scope": "Writer-admission and slot-bound model only."
+    },
+    "priorReceipt": {
+      "head": "2c0bb94283d3c1817de1811a5c9bfc23301fca87",
+      "tree": "cf6ac9c76b7925e1f94336d760ce37ad4099f2da",
+      "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47264261186",
+      "job": 144810926765,
+      "receiptStatus": "STEPFUL_HOSTED_PASS_INSTANCE_METHODS_ONLY"
     }
+  },
+  "jsBooleanCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.js/pull/558",
+    "head": "17b9c5b86b1023b79377550b1d8ff704eb1eae79",
+    "tree": "49e4888a337fcabbbc1026517ade4e9d1deab0a9",
+    "compilerBlob": "3b0553e78ac0d9d3f84bff4e86a272ee31c883f2",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47366279439",
+    "job": 145156807377,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_BOOLEAN_SCOPE",
+    "scope": "Node 24.22.3 actual emitted scalar ESM; 1024 Boolean guest runs, 12 denials, six integer regression groups, including exhaustive binary network n<=16. Boolean Heap32 explicitly denied. Not full shared Boolean fixture or general backend parity.",
+    "formalBlob": "f0c45e80256c71b1412975ef00e338e25b196ab3",
+    "formalResults": "4 UNSAT, 2 SAT controls"
   }
 }
