@@ -10,7 +10,7 @@
 (declare-const k Int)
 (define-fun max64 () Int 18446744073709551615)
 (define-fun valid ((p Int)) Bool (and (<= 0 p) (< p N)))
-(define-fun inv ((u (Array Int Int)) Bool
+(define-fun inv ((u (Array Int Int))) Bool
  (forall ((p Int)) (=> (valid p) (and (<= 0 (select u p)) (<= (select u p) (select cap p)) (<= 0 (select cap p)) (<= (select cap p) max64)))))
 (define-fun nonempty () Bool (exists ((p Int)) (and (valid p) (select chosen p))))
 (define-fun amounts-valid () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (>= (select amount p) 0))))
