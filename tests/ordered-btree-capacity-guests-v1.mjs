@@ -19,9 +19,9 @@ function run(bin,args){
 }
 try{
  for(const [i,[n,t,expected]] of cases.entries()){
-   // The same complete guest source goes to both compilers. The helper arguments
-   // pass through ordinary checked scalar calls, not a host-side answer injection.
-   const source='fnc pool_nodes(int n, int t): int { return 1 + (n - 1) / (t - 1); }\npub fnc main(): int { return pool_nodes('+n+', '+t+'); }\n';
+   // Degree-specialized positive divisor avoids unsupported generic Rust division.
+   // Both compilers receive identical source and a runtime parameter n.
+   const source='fnc pool_nodes(int n): int { return 1 + (n - 1) / '+(t-1)+'; }\npub fnc main(): int { return pool_nodes('+n+'); }\n';
    const f=join(dir,'case'+i+'.atto'),w=join(dir,'case'+i+'.wasm');
    writeFileSync(f,source);
    const r=run(rust,[f,'-o',w]);assert.equal(r.status,0,r.stderr);
@@ -38,5 +38,12 @@ try{
  const f=join(dir,'bad.atto'),w=join(dir,'bad.wasm');writeFileSync(f,bad);
  const r=run(rust,[f,'-o',w]);assert.notEqual(r.status,0);assert.ok(!existsSync(w));
  assert.throws(()=>compileAttoScalarV1(bad));
- console.log('BTREE_CAPACITY_GUEST_PAIR_PASS cases='+cases.length+' guest_runs='+cases.length*2+' compile_rejects=2');
+ // Known producer divergence: the generic helper is rejected by the pinned Rust
+ // compiler even though its particular call has a nonzero divisor.
+ const generic='fnc pool_nodes(int n, int t): int { return 1 + (n - 1) / (t - 1); }\npub fnc main(): int { return pool_nodes(64, 6); }\n';
+ const gf=join(dir,'generic.atto'),gw=join(dir,'generic.wasm');writeFileSync(gf,generic);
+ const gr=run(rust,[gf,'-o',gw]);assert.notEqual(gr.status,0);assert.ok(!existsSync(gw));
+ assert.match(gr.stderr,/checked integer division requires a proven nonzero divisor/);
+ const gem=compileAttoScalarV1(generic);const gg=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(gem));assert.equal(gg.main(),13n);
+ console.log('BTREE_CAPACITY_GUEST_PAIR_PASS cases='+cases.length+' guest_runs='+cases.length*2+' compile_rejects=2 rust_generic_division_denial=1 js_generic_guest=1');
 }finally{rmSync(dir,{recursive:true,force:true});}
