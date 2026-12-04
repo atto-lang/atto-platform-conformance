@@ -5,7 +5,6 @@ HMAC-SHA-256 authenticates fixed-width canonical context. A verifier holding
 the shared key can forge messages, so this is not asymmetric authority proof.
 Keys are ephemeral test keys, never production credentials.
 """
-import hashlib
 import hmac
 import secrets
 import struct
@@ -104,10 +103,22 @@ def main():
             "missing MAC mutant not exposed")
     # Actual mutation: omit session check while retaining real MAC.
     peer=sign(key,RESPONSE,2,7,12,3,29)
-    parsed=decode(key,peer)
-    require(parsed is not None and parsed[1:3]==(2,7) and parsed[4]==3,
-            "wrong-session mutant setup")
-    require(not Receiver(key,2,7,11,3).receive(peer),"peer accepted")
+    class MissingSession(Receiver):
+        def receive(self,wire):
+            fields=decode(self.key,wire)
+            if fields is None or not self.pending:
+                return False
+            kind,epoch,authority,session,attempt,value=fields
+            if kind!=RESPONSE or (epoch,authority,attempt)!=(self.context[0],self.context[1],self.context[3]) or value<=self.last:
+                return False
+            self.last=value
+            self.pending=False
+            return True
+    ref=Receiver(key,2,7,11,3)
+    mutant=MissingSession(key,2,7,11,3)
+    require(not ref.receive(peer) and ref.pending and ref.last==0,"peer accepted")
+    require(mutant.receive(peer) and not mutant.pending and mutant.last==29,
+            "missing session mutant not exposed")
     print("PASS authenticated envelope:",len(valid)*8,"bit mutations;",
           len(valid),"truncations; wrong key/context/direction; replay; mutation controls")
 
