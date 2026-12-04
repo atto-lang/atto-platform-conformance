@@ -15,6 +15,9 @@
 (declare-const ticketIssuer Int)
 (declare-const authenticated Bool)
 (declare-const freshIssuer Int)
+(declare-const snapshotIssuer Int)
+(declare-const snapshotRev Int)
+(declare-const clear Bool)
 (assert (and (> cap 0) (> capacity 0) (>= issuer 0)))
 (define-fun inv ((r Int) (n Int) (c Bool)) Bool
   (and (<= 0 r cap) (<= 0 n capacity) (= c (= r cap))))
@@ -31,6 +34,8 @@
 (define-fun nc () Int (ite grant (+ count 1) (ite release (- count 1) count)))
 (define-fun ni () Int (ite rotate freshIssuer issuer))
 (define-fun nd () Bool (= nr cap))
+(define-fun admits ((id Int) (r Int) (c Bool)) Bool
+  (and clear (= snapshotIssuer id) (= snapshotRev r) (not c)))
 ; Initialization and inductive preservation.
 (push)
 (assert (not (inv 0 0 false)))
@@ -77,8 +82,17 @@
 ; A clear snapshot at terminal revision can never authorize new admission:
 ; require matching issuer, equal revision and open state.
 (push)
-(assert closed) (assert (= ticketIssuer issuer))
-(assert (and (= rev cap) (not closed)))
+(assert closed) (assert (admits issuer rev closed))
+(check-sat)
+(pop)
+; A snapshot from before sealing cannot authorize after sealing.
+(push)
+(assert seal) (assert (admits issuer rev closed)) (assert (admits ni nr nd))
+(check-sat)
+(pop)
+; Old issuer cannot authorize even if revision is reset to its prior value.
+(push)
+(assert rotate) (assert (= snapshotIssuer issuer)) (assert (admits ni nr nd))
 (check-sat)
 (pop)
 ; Witness: last open grant can be refused while a release is still possible.
@@ -107,12 +121,14 @@
 (pop)
 ; Mutant: reuse issuer and reset revision; an old zero snapshot matches again.
 (push)
-(assert closed) (assert (= count 0)) (assert (= ticketIssuer issuer))
-(assert (not rotate))
+(assert closed) (assert (= count 0)) (assert (= snapshotIssuer issuer))
+(assert (= snapshotRev 0)) (assert (admits issuer 0 false))
 (check-sat)
 (pop)
 ; Mutant: use only revision equality and omit closed-state check.
 (push)
-(assert closed) (assert (> count 0)) (assert (= rev cap))
+(assert closed) (assert (> count 0)) (assert clear)
+(assert (= snapshotIssuer issuer)) (assert (= snapshotRev rev))
+(assert (not (admits issuer rev closed)))
 (check-sat)
 (pop)
