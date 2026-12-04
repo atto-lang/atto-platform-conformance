@@ -11,7 +11,11 @@ test('exact parameter range corpus is distinct and scoped receipts do not promot
  assert.equal(d.cases.filter(c=>c.reject).length,14);
  assert.equal(Object.keys(d.backend_status).length,11);
  assert.ok(Object.values(d.backend_status).every(v=>v==='not_executed'));
- const [js,rs]=d.receipts;
+ const [js,rs,llvm,java]=d.receipts;
+ assert.deepEqual(d.receipts.map(x=>x.backend),['atto-source.js','atto-source.rs','atto-source.llvm','atto-source.java']);
+ for(const e of [llvm,java]) {assert.deepEqual(e.positive_ids,rs.positive_ids);assert.deepEqual(e.negative_ids,rs.negative_ids);}
+ assert.equal(llvm.source_relation,'byte-identical');
+ assert.equal(java.source_relation,'adapted semicolon arm syntax and JVM stdout harness');
  assert.equal(js.positive_ids.length,9);assert.equal(rs.positive_ids.length,8);
  assert.equal(js.negative_ids.length,14);assert.deepEqual(js.negative_ids,rs.negative_ids);
  assert.deepEqual(js.positive_ids.filter(id=>!rs.positive_ids.includes(id)),['js-lazy-division']);
