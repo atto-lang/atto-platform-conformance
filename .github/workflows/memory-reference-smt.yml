@@ -11,6 +11,8 @@ on:
       - 'formal/SharedReturnOriginMaskV1.smt2'
       - 'formal/PhysicalReplacementU64Refinement.smt2'
       - 'formal/BytePromotionPublicationV1.smt2'
+      - 'formal/EscapePlacementAdmissionV1.smt2'
+      - 'formal/PromotionStopLinearizationV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
   push:
@@ -25,6 +27,8 @@ on:
       - 'formal/SharedReturnOriginMaskV1.smt2'
       - 'formal/PhysicalReplacementU64Refinement.smt2'
       - 'formal/BytePromotionPublicationV1.smt2'
+      - 'formal/EscapePlacementAdmissionV1.smt2'
+      - 'formal/PromotionStopLinearizationV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
 permissions:
