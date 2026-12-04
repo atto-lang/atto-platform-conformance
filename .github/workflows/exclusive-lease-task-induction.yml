@@ -26,10 +26,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object formal/ExclusiveLeaseTaskInduction.smt2)" = 36a044428f4afee71ad07ee3f8a0c1c432f2adb5
-          z3 -smt2 formal/ExclusiveLeaseTaskInduction.smt2 | tee proof.out
+          test "$(git hash-object formal/ExclusiveLeaseTaskInduction.smt2)" = 818dec947dc8eaf9573f938a93345aa46cb55f20
+          timeout 60s z3 -smt2 formal/ExclusiveLeaseTaskInduction.smt2 2> "$RUNNER_TEMP/proof.stderr" | tee "$RUNNER_TEMP/proof.out"
+          test ! -s "$RUNNER_TEMP/proof.stderr"
           python3 - <<'PY'
           from pathlib import Path
+          import os
           labels = [
               "init UNSAT", "preservation UNSAT", "epoch monotonic UNSAT",
               "acquire increments UNSAT", "release before physical exit UNSAT",
@@ -41,7 +43,7 @@ jobs:
               "mutant done with lease SAT",
           ]
           expected = [line for label in labels for line in (label, label.split()[-1].lower())]
-          actual = Path("proof.out").read_text().splitlines()
+          actual = (Path(os.environ["RUNNER_TEMP"]) / "proof.out").read_text().splitlines()
           if actual != expected:
               raise SystemExit("unexpected solver transcript: " + repr(actual))
           print("EXCLUSIVE_LEASE_INDUCTION_PASS 8 UNSAT 8 SAT")
