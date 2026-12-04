@@ -28,5 +28,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           node --version
           node formal/actor-loan-ticket-quiescence-model.mjs
+          node formal/actor-loan-ticket-retirement-profiles.mjs
           node --test formal/actor-loan-ticket-observation-v1.test.mjs
           echo 'HOST_ABSTRACT_ONLY; BACKENDS=NOT_EXECUTED'
