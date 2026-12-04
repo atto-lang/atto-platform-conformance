@@ -11,8 +11,8 @@ const d=resolve(outDir);mkdirSync(d,{recursive:true});
 let chunks="a";for(let i=0;i<15;i++)chunks="chunk("+chunks+")";
 writeFileSync(join(d,"guest.atto"),"fnc chunk(int a): int { return a"+"+1".repeat(17)+"; }\n"+
  "pub fnc chain(int a): int { return "+chunks+"; }\n"+
- "fnc select(int a,int b,int s): int { if a eq b then return b-a; fi return s-b; }\n"+
- "pub fnc branch(int a,int b): int { return select(a,b,a+b); }\n"+
+ "fnc choose_branch(int a,int b,int s): int { if a eq b then return b-a; fi return s-b; }\n"+
+ "pub fnc branch(int a,int b): int { return choose_branch(a,b,a+b); }\n"+
  "pub fnc main(): int { return 42; }\n");
 const lit=s=>{assert(/^-?\d+$/.test(s));const n=BigInt(s);assert(n>=-(1n<<63n)&&n<(1n<<63n));return n===-(1n<<63n)?"long.MinValue":s+"L";};
 const rows=v.cases.map(c=>`    ( ${c.probe==="chain"?"true":"false"}, ${lit(c.inputs[0])}, ${lit(c.inputs[1]??"0")}, ${c.status===70?"true":"false"}, ${lit(c.out)} ),`).join("\n");
