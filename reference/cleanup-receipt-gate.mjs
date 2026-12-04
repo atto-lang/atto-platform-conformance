@@ -106,6 +106,18 @@ function validateCleanupReceipt(registry, expected, r){
     }
     if(a.record_count<2||a.record_count>1024||a.invoked_count===0||a.skipped_count===0||a.invoked_count+a.skipped_count!==a.record_count||a.invoke_work<a.invoked_count||a.skip_work<a.skipped_count||a.overhead_work===0||a.invoke_work+a.skip_work+a.overhead_work!==a.measured_work||a.measured_work>a.proved_work||a.proved_work>a.reserved_work||a.measured_scratch===0||a.measured_scratch>a.proved_scratch||a.proved_scratch>a.reserved_scratch)fail("whole unwind budget");
   }
+  if(r.caseId==="CL16"){
+    const a=r.armFault,b=expected.armFault;
+    if(!plain(a)||!plain(b))fail("arm fault identity");
+    for(const k of ["wake_trace_sha256","successful_arm_control_log_sha256","stale_completion_control_log_sha256"]){
+      if(!hash(b[k],64)||a[k]!==b[k])fail("arm fault identity");
+    }
+    if(new Set([a.wake_trace_sha256,a.successful_arm_control_log_sha256,a.stale_completion_control_log_sha256,r.execution_log_sha256]).size!==4)fail("arm fault identity");
+    for(const k of ["failed_arms","inline_completions","revoked_completions","failed_arm_resumes","terminal_publications","stale_completion_denials","final_retained_credits"]){
+      if(!count(a[k])||a[k]>0xffffffff||a[k]!==b[k])fail("arm fault accounting");
+    }
+    if(a.failed_arms===0||a.inline_completions===0||a.inline_completions>a.failed_arms||a.revoked_completions!==a.inline_completions||a.failed_arm_resumes!==0||a.terminal_publications!==a.failed_arms||a.stale_completion_denials<a.failed_arms||a.final_retained_credits!==0)fail("arm fault accounting");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -122,6 +134,7 @@ function testReceiptGate(registry){
     if(scenario.id==="CL13")e.drain={inventory_sha256:"a".repeat(64),rank_certificate_sha256:"b".repeat(64),progress_control_log_sha256:"c".repeat(64),initial_rank:15,internal_steps:12,final_rank:0,admitted_records:3,settled_records:3,faulted_records:1};
     if(scenario.id==="CL14")e.recursion={fuel_certificate_sha256:"a".repeat(64),work_certificate_sha256:"b".repeat(64),recursive_control_log_sha256:"c".repeat(64),actual_fuel:3,certified_fuel:4,measured_stack_bytes:64,proved_stack_bytes:80,reserved_stack_bytes:96,measured_work:12,proved_work:15,reserved_work:20};
     if(scenario.id==="CL15")e.wholeUnwind={inventory_sha256:"a".repeat(64),envelope_certificate_sha256:"b".repeat(64),stage_trace_sha256:"c".repeat(64),budget_control_log_sha256:"d".repeat(64),record_count:3,invoked_count:2,skipped_count:1,invoke_work:6,skip_work:3,overhead_work:4,measured_work:13,proved_work:16,reserved_work:20,measured_scratch:32,proved_scratch:40,reserved_scratch:48};
+    if(scenario.id==="CL16")e.armFault={wake_trace_sha256:"a".repeat(64),successful_arm_control_log_sha256:"b".repeat(64),stale_completion_control_log_sha256:"c".repeat(64),failed_arms:3,inline_completions:2,revoked_completions:2,failed_arm_resumes:0,terminal_publications:3,stale_completion_denials:6,final_retained_credits:0};
     e.events=[...scenario.requiredEvents];
     e.counters=Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0]));
     e.counters.host_managed_allocations=3;
@@ -159,6 +172,16 @@ function testReceiptGate(registry){
     if(profile==="strict_pre_reserved"){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(scenario.id==="CL16"){
+      no(x=>delete x.armFault,"arm fault identity");
+      no(x=>x.armFault.wake_trace_sha256="f".repeat(64),"arm fault identity");
+      no(x=>x.armFault.failed_arm_resumes=1,"arm fault accounting");
+      for(const [k,v,reason] of [["failed_arms",0,"arm fault accounting"],["inline_completions",0,"arm fault accounting"],["inline_completions",4,"arm fault accounting"],["revoked_completions",1,"arm fault accounting"],["failed_arm_resumes",1,"arm fault accounting"],["terminal_publications",4,"arm fault accounting"],["stale_completion_denials",2,"arm fault accounting"],["final_retained_credits",1,"arm fault accounting"],["successful_arm_control_log_sha256",e.execution_log_sha256,"arm fault identity"]]){
+        const z=clone(e),y=clone(r);z.armFault[k]=v;y.armFault[k]=v;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted inconsistent arm fault manifest");
+      }
     }
     if(scenario.id==="CL15"){
       no(x=>delete x.wholeUnwind,"whole unwind identity");
