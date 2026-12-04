@@ -5,14 +5,16 @@ from cyclic_scalar_cfg_v1 import evaluate,need
 
 def main():
     producer,*command=sys.argv[1:]
-    need(producer in ("java","rs","net","cranelift","llvm") and command,"compiler/profile")
+    need(producer in ("java","rs","net","cranelift","llvm","js","forge") and command,"compiler/profile")
     count=0
     with tempfile.TemporaryDirectory() as d:
         path=pathlib.Path(d)/"branch.atto"
         for cond in ("true","false"):
             for a in (0,7,42):
                 for b in (1,9,42):
-                    if producer=="java":
+                    if producer in ("js","forge"):
+                        body=f"return {cond} ? {a} : {b};"
+                    elif producer=="java":
                         body=f"return if {cond} then {a} else {b} fi;"
                     elif producer=="cranelift":
                         body=f"if {cond} then return {a}; fi return {b};"
