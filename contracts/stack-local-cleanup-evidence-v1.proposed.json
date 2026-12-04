@@ -261,6 +261,40 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL10",
+      "description": "strict transitive cleanup call graph bound and independent certificate",
+      "requiredEvents": [
+        "verify_call_graph",
+        "verify_ranked_certificate",
+        "reserve_emergency",
+        "enable_allocator_trap",
+        "enter_cleanup",
+        "nested_cleanup_call",
+        "leave_cleanup",
+        "retire"
+      ],
+      "requiredObservations": [
+        "complete_call_targets",
+        "noalloc_nosuspend_nounwind_facts_verified",
+        "abi_frame_and_edge_costs_verified",
+        "recursive_or_unknown_target_denied",
+        "one_byte_short_reserve_denied",
+        "underbound_certificate_denied",
+        "stack_high_water_measured",
+        "positive_allocator_trap_control"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
