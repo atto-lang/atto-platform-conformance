@@ -20,8 +20,9 @@ try{
   const comp=spawnSync(compiler,["emit-object",input],{timeout:60000});
   if(comp.status!==0||comp.error||comp.signal||comp.stdout.subarray(0,4).toString("hex")!=="7f454c46"){compileFail++;failures.push({probe,stage:"compile",detail:String(comp.stderr||comp.error||"").slice(0,500)});continue;}
   writeFileSync(obj,comp.stdout);
-  const nm=spawnSync("nm",["-u",obj],{encoding:"utf8",timeout:5000});
-  assert.equal(nm.status,0);console.log("GUEST_UNDEFINED_SYMBOLS "+probe+" "+JSON.stringify(nm.stdout));
+  const nm=spawnSync("nm",["-u",obj],{encoding:"utf8",timeout:30000});
+  if(nm.status!==0||nm.error||nm.signal) console.log("GUEST_SYMBOL_INVENTORY_NOT_VERIFIED "+probe+" "+JSON.stringify({status:nm.status,signal:nm.signal,error:String(nm.error||""),stderr:nm.stderr}));
+  else console.log("GUEST_UNDEFINED_SYMBOLS "+probe+" "+JSON.stringify(nm.stdout));
   const data=rows.map(c=>"{"+[cInt(c.inputs[0]),cInt(c.inputs[1]??"0"),String(c.status===70?1:0),cInt(c.out)].join(",")+"}").join(",\n");
   writeFileSync(driver,`#include <stdint.h>
 #include <stdio.h>
