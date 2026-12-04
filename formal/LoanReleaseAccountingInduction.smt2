@@ -34,12 +34,14 @@
 (define-fun np ((j Int)) Int
   (+ (select p j) (ite (> j slot) delta 0)))
 (define-fun total () Int (select p N))
-; Base prefix of an empty table is zero; recurrence holds.
+; Pointwise initialization: all prefixes are zero and every slot is idle.
 (push)
-(assert (not (and (= (select ((as const (Array Int Int)) 0) 0) 0)
- (= (select ((as const (Array Int Int)) 0) (+ i 1))
- (+ (select ((as const (Array Int Int)) 0) i)
- (bit (select ((as const (Array Int Bool)) false) i)))))))
+(assert (= (select p 0) 0))
+(assert (= (select p i) 0))
+(assert (= (select p (+ i 1)) 0))
+(assert (not (select live i)))
+(assert (not (and (= (select p 0) 0)
+ (= (select p (+ i 1)) (+ (select p i) (bit (select live i)))))))
 (check-sat)
 (pop)
 ; Preserve zero prefix.
