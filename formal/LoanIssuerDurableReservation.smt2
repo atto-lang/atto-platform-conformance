@@ -90,11 +90,15 @@
 (assert crash) (assert (> r 0)) (assert (> nd np)) (assert (= nr 0))
 (check-sat)
 (pop)
-; Mutant: publish a volatile next ID before durability; restart reissues it.
+; Mutant: publish before durable write; crash leaves D unchanged,
+; next durable reserve selects the same already exposed identity.
 (push)
 (assert (= r 0)) (assert (< d cap))
-(assert (= historical (+ d 1)))
-(assert (= historical (+ d 1))) ; same value on restart with unchanged D
+(define-fun exposed () Int (+ d 1))
+(define-fun restart-d () Int d)
+(define-fun reissued () Int (+ restart-d 1))
+(assert (= exposed reissued))
+(assert (not (inv restart-d exposed 0)))
 (check-sat)
 (pop)
 ; Mutant: rollback durable frontier to zero after a published identity.
@@ -102,17 +106,24 @@
 (assert (>= p 1)) (assert (= historical 1))
 (assert (<= historical p))
 (assert (= historical (+ 0 1)))
+(assert (not (inv 0 p 0)))
 (check-sat)
 (pop)
-; Mutant: do not clear reservation on publish; duplicate authority.
+; Mutant: do not clear reservation on publish; it remains eligible
+; for a second publication under the same (> r 0) predicate.
 (push)
-(assert publish) (assert (= historical r))
-(assert (= historical np))
+(assert publish)
+(assert (> r 0))
+(assert (not (inv nd np r)))
 (check-sat)
 (pop)
-; Mutant: reset a burned reservation and reuse its identity.
+; Mutant: roll back a burned reservation after crash.
+; A subsequent reserve reissues the previously reserved identifier.
 (push)
 (assert crash) (assert (> r 0))
-(assert (= historical r)) (assert (= historical (+ (- d 1) 1)))
+(define-fun rolled-d () Int (- d 1))
+(assert (<= p rolled-d))
+(assert (= (+ rolled-d 1) r))
+(assert (< rolled-d d))
 (check-sat)
 (pop)
