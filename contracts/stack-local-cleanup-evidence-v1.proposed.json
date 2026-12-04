@@ -396,6 +396,43 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL14",
+      "description": "verified bounded recursive cleanup with separate stack and execution work budgets",
+      "requiredEvents": [
+        "verify_recursive_call_guards",
+        "verify_decreasing_fuel_rank",
+        "verify_call_multiplicities",
+        "reserve_emergency",
+        "reject_one_unit_short_stack",
+        "reject_one_unit_short_work",
+        "execute_recursive_cleanup",
+        "reach_base_case",
+        "retire"
+      ],
+      "requiredObservations": [
+        "actual_fuel_authenticated",
+        "decrement_before_recursive_call_verified",
+        "base_case_excludes_invalid_call",
+        "same_fuel_cycles_denied",
+        "complete_targets_and_effects_verified",
+        "frame_and_edge_costs_verified",
+        "call_multiplicity_proved",
+        "no_recursive_exhaustion_trap_used_as_base_case",
+        "stack_and_work_high_water_measured",
+        "positive_allocator_trap_control"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
