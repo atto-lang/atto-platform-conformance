@@ -17,7 +17,7 @@
         "cranelift": "HOSTED_GUEST_PASSED",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
-        "llvm": "NOT_EXECUTED",
+        "llvm": "HOSTED_GUEST_PASSED",
         "forge": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       }
@@ -36,7 +36,7 @@
         "cranelift": "HOSTED_GUEST_PASSED",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
-        "llvm": "NOT_EXECUTED",
+        "llvm": "HOSTED_GUEST_PASSED",
         "forge": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       }
@@ -54,7 +54,7 @@
         "cranelift": "HOSTED_PROFILE_REJECTED",
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
-        "llvm": "NOT_EXECUTED",
+        "llvm": "HOSTED_PROFILE_REJECTED",
         "forge": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       }
@@ -90,6 +90,17 @@
       "fixtureHead": "09e01799afcb443ee1b97e22bd4d07ea548f425f",
       "fixtureTree": "3e25e4035e8655f9cf3054121a5691db0253d552",
       "completedSteps": 5
+    },
+    "llvm": {
+      "head": "3168a3c6501c8dcd5843393bb5201326a89e16d8",
+      "tree": "aff1b4528b8bb095488de9ddaaed40f6af641abb",
+      "run": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47370262643",
+      "job": 145170931764,
+      "carrierHead": "736f6433ac274a238af1314e674b8b1b33d00e31",
+      "fixtureHead": "09e01799afcb443ee1b97e22bd4d07ea548f425f",
+      "fixtureTree": "3e25e4035e8655f9cf3054121a5691db0253d552",
+      "completedSteps": 5,
+      "scope": "Native Clang O0 and O2 executions; both positive fixtures executed in each mode, one exact negative artifact-free."
     }
   },
   "history": [
@@ -98,14 +109,5 @@
       "status": "NOT_EXECUTED_GUESTS",
       "reason": "Public source trees verified but anonymous private carrier fetch failed; fixed by embedding identical harness in workflow without credentials."
     }
-  ],
-  "pending": {
-    "llvm": {
-      "pr": "https://github.com/atto-lang/atto-source.llvm/pull/1506",
-      "head": "3168a3c6501c8dcd5843393bb5201326a89e16d8",
-      "tree": "aff1b4528b8bb095488de9ddaaed40f6af641abb",
-      "run": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47370262643",
-      "status": "NOT_EXECUTED"
-    }
-  }
+  ]
 }
