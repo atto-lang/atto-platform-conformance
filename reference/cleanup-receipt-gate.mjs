@@ -27,7 +27,7 @@ function validateCleanupReceipt(registry, expected, r){
   for(const k of registry.evidence.allocationCounters)if(!Object.prototype.hasOwnProperty.call(r.counters,k)||!count(r.counters[k]))fail("counter "+k);
   if(r.counters.closure_environment_allocations!==0)fail("closure allocation");
   if(r.profile==="strict_pre_reserved"&&(r.counters.ordinary_guest_heap_allocations!==0||r.counters.stack_backing_acquisitions!==0))fail("strict allocation");
-  if(["CL06","CL09","CL10"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
+  if(["CL06","CL09","CL10","CL14"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
   if(r.caseId==="CL10"){
     const b=r.stackBound,t=expected.stackBound;
     if(!plain(b)||!plain(t))fail("stack bound identity");
@@ -76,6 +76,18 @@ function validateCleanupReceipt(registry, expected, r){
     }
     if(a.initial_rank===0||a.internal_steps===0||a.internal_steps>a.initial_rank||a.final_rank!==0||a.admitted_records<2||a.settled_records!==a.admitted_records||a.faulted_records===0||a.faulted_records>a.settled_records||a.settled_records>a.internal_steps)fail("drain rank");
   }
+  if(r.caseId==="CL14"){
+    const a=r.recursion,b=expected.recursion;
+    if(!plain(a)||!plain(b))fail("recursion identity");
+    for(const k of ["fuel_certificate_sha256","work_certificate_sha256","recursive_control_log_sha256"]){
+      if(!hash(b[k],64)||a[k]!==b[k])fail("recursion identity");
+    }
+    if(new Set([a.fuel_certificate_sha256,a.work_certificate_sha256,a.recursive_control_log_sha256,r.execution_log_sha256,r.allocatorControl.log_sha256]).size!==5)fail("recursion identity");
+    for(const k of ["actual_fuel","certified_fuel","measured_stack_bytes","proved_stack_bytes","reserved_stack_bytes","measured_work","proved_work","reserved_work"]){
+      if(!count(a[k])||a[k]!==b[k])fail("recursion budget");
+    }
+    if(a.actual_fuel===0||a.actual_fuel>a.certified_fuel||a.certified_fuel>32||a.measured_stack_bytes===0||a.measured_stack_bytes>a.proved_stack_bytes||a.proved_stack_bytes>a.reserved_stack_bytes||a.measured_work===0||a.measured_work>a.proved_work||a.proved_work>a.reserved_work)fail("recursion budget");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -90,9 +102,10 @@ function testReceiptGate(registry){
     if(scenario.id==="CL11")e.codeEpoch={old_code_sha256:"a".repeat(64),new_code_sha256:"b".repeat(64),old_certificate_sha256:"c".repeat(64),new_certificate_sha256:"d".repeat(64),epoch_control_log_sha256:"e".repeat(64),old_generation:1,new_generation:2,dispatched_generation:1};
     if(scenario.id==="CL12")e.pool={history_sha256:"a".repeat(64),linearization_log_sha256:"b".repeat(64),negative_control_log_sha256:"c".repeat(64),capacity_bytes:256,peak_total_charge_bytes:256,final_charge_bytes:0,overlap_pairs:2,checked_histories:4};
     if(scenario.id==="CL13")e.drain={inventory_sha256:"a".repeat(64),rank_certificate_sha256:"b".repeat(64),progress_control_log_sha256:"c".repeat(64),initial_rank:15,internal_steps:12,final_rank:0,admitted_records:3,settled_records:3,faulted_records:1};
+    if(scenario.id==="CL14")e.recursion={fuel_certificate_sha256:"a".repeat(64),work_certificate_sha256:"b".repeat(64),recursive_control_log_sha256:"c".repeat(64),actual_fuel:3,certified_fuel:4,measured_stack_bytes:64,proved_stack_bytes:80,reserved_stack_bytes:96,measured_work:12,proved_work:15,reserved_work:20};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
-    if(["CL06","CL09","CL10"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
+    if(["CL06","CL09","CL10","CL14"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
     assert(validateCleanupReceipt(registry,e,r)==="SHAPE_VALID_NOT_CERTIFIED");accepted++;
     no(x=>x.evidenceKind="SOURCE_FREE_MODEL_ONLY","evidence kind");
     no(x=>x.backend="other","scope");
@@ -112,6 +125,16 @@ function testReceiptGate(registry){
     if(profile==="strict_pre_reserved"){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(scenario.id==="CL14"){
+      no(x=>delete x.recursion,"recursion identity");
+      no(x=>x.recursion.fuel_certificate_sha256="f".repeat(64),"recursion identity");
+      no(x=>x.recursion.measured_work=21,"recursion budget");
+      for(const [k,v,reason] of [["actual_fuel",0,"recursion budget"],["actual_fuel",5,"recursion budget"],["certified_fuel",33,"recursion budget"],["measured_stack_bytes",81,"recursion budget"],["reserved_stack_bytes",79,"recursion budget"],["measured_work",16,"recursion budget"],["reserved_work",14,"recursion budget"],["recursive_control_log_sha256",e.allocator_control_log_sha256,"recursion identity"]]){
+        const z=clone(e),y=clone(r);z.recursion[k]=v;y.recursion[k]=v;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted inconsistent recursion manifest");
+      }
     }
     if(scenario.id==="CL13"){
       no(x=>delete x.drain,"drain identity");
@@ -157,7 +180,7 @@ function testReceiptGate(registry){
         throw Error("accepted matching but inconsistent stack bound manifest");
       }
     }
-    if(["CL06","CL09","CL10"].includes(scenario.id)){
+    if(["CL06","CL09","CL10","CL14"].includes(scenario.id)){
       no(x=>x.allocatorControl.deliberateAllocationDetected=false,"allocator control");
       no(x=>x.allocatorControl.log_sha256=x.execution_log_sha256,"allocator control");
     }
