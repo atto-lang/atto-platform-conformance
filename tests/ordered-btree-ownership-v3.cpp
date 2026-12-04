@@ -150,6 +150,8 @@ int main(){
     auto alloc=new_calls;
     ownership<2,0>();ownership<2,1>();ownership<2,16>();ownership<6,16>();ownership<16,32>();
     Ledger l;OwnerIssuer issuer;
+    OwnerIssuer exhausted;exhausted.next=UINT64_MAX;
+    assert(exhausted.issue()==UINT64_MAX&&!exhausted.issue());
     {
         OwnedMap<2,2,3> m(issuer);
         Payload a(l,10);assert(m.put(1,std::move(a)).status==Status::inserted);

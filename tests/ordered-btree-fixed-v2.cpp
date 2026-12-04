@@ -1,4 +1,7 @@
 // Bounded signed-i64 B-tree reference. No guest compiler or generic drop claim.
+#ifdef NDEBUG
+#error Reference tests require enabled assertions
+#endif
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -227,4 +230,5 @@ int main(){
     mutant([](auto& t){t.pool[t.root].e[0].k=std::numeric_limits<I>::max();});
     assert(new_calls==allocations);
     std::printf("BTREE_NATIVE_PASS transitions=%llu capacity_denials=%llu mutants=%llu cpp_new_calls=%llu\n",(unsigned long long)transitions,(unsigned long long)full,(unsigned long long)controls,(unsigned long long)(new_calls-allocations));
+    return 0;
 }
