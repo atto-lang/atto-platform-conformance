@@ -490,7 +490,8 @@
       "host_managed_allocations",
       "host_gc_events"
     ],
-    "profile": "strict_pre_reserved or bounded_segmented; distinguish guest closure allocation from backing storage and host GC"
+    "profile": "strict_pre_reserved or bounded_segmented; distinguish guest closure allocation from backing storage and host GC",
+    "trustedMeasurementBinding": "Independent expected manifest must include the exact ordered events array and exact registered allocation counter values extracted from the identified execution; shape validation is not log authentication."
   },
   "limitations": [
     "Scenario registry only; event sequences describe required scenario-specific ordering, not a universal exact trace.",
