@@ -1,4 +1,7 @@
 // Bounded signed-i64 B-tree reference. No guest compiler or generic drop claim.
+#ifdef NDEBUG
+#error Reference tests require enabled assertions
+#endif
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -27,8 +30,8 @@ struct Entry{I k=0,v=0; bool operator==(const Entry&)const=default;};
 enum class Kind{inserted,replaced,removed,absent,full};
 struct Result{Kind kind;I old=0;bool operator==(const Result&)const=default;};
 template<unsigned T,unsigned N> struct Tree {
-    static_assert(T>=2&&T<=32&&N<=65533);
-    static constexpr unsigned M=2*T-1,P=N+2;
+    static_assert(T>=2&&T<=32&&N<=65535);
+    static constexpr unsigned M=2*T-1,P=N==0?1:1+(N-1)/(T-1);
     using Id=std::uint16_t;
     static constexpr Id nil=std::numeric_limits<Id>::max();
     struct Node {
@@ -60,7 +63,8 @@ template<unsigned T,unsigned N> struct Tree {
     std::optional<Pos> find(I k)const {
         Id i=root;for(;;){const auto& a=pool[i];unsigned j=lower(a,k);
             if(j<a.n&&a.e[j].k==k)return Pos{i,j};
-            if(a.leaf)return {};i=a.c[j];}
+            if(a.leaf)return {};
+            i=a.c[j];}
     }
     std::optional<I> get(I k)const{auto p=find(k);if(p)return pool[p->id].e[p->j].v;return {};}
     void split(Id parent,unsigned j){
@@ -215,7 +219,7 @@ template<class F> void mutant(F f){
 int main(){
     auto allocations=new_calls;
     exhaust<0>();exhaust<1>();exhaust<2>();exhaust<3>();
-    mixed<2,64>();mixed<3,64>();mixed<6,64>();mixed<16,64>();mixed<2,96>();
+    mixed<2,64>();mixed<3,64>();mixed<6,64>();mixed<16,64>();mixed<2,96>();mixed<32,64>();mixed<6,0>();mixed<16,1>();
     mutant([](auto& t){++t.size;});
     mutant([](auto& t){t.pool[t.root].c[0]=t.root;});
     mutant([](auto& t){t.pool[t.root].c[0]=t.nil;});
@@ -226,4 +230,5 @@ int main(){
     mutant([](auto& t){t.pool[t.root].e[0].k=std::numeric_limits<I>::max();});
     assert(new_calls==allocations);
     std::printf("BTREE_NATIVE_PASS transitions=%llu capacity_denials=%llu mutants=%llu cpp_new_calls=%llu\n",(unsigned long long)transitions,(unsigned long long)full,(unsigned long long)controls,(unsigned long long)(new_calls-allocations));
+    return 0;
 }
