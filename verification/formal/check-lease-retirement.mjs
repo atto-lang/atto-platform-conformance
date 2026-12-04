@@ -5,7 +5,8 @@ import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 const models=[
  {file:"lease-retirement-v2.smt2",blob:"0f885d81674bdc0e06eecf6fe06a45a0fc94a6d4",unsat:11,names:["base","induction","stale-ticket-denial","foreign-incarnation-denial","duplicate-release-denial","peer-noninterference","no-wrap","sealed-no-issue","failed-scrub-atomic","no-early-refund","no-double-refund","issue-control","release-control","refund-control","missing-ticket-mutant","missing-epoch-mutant","early-scrub-mutant"]},
- {file:"lease-retirement-overlap-v3.smt2",blob:"250f06e82ef5ae389ca740f7ad06f2e5c4a0158f",unsat:9,names:["base","induction","foreign-epoch-denial","stale-ticket-denial","peer-noninterference","failed-scrub-atomic","no-early-refund","no-double-refund","peer-charge-preserved","overlap-control","old-refund-new-live-control","foreign-epoch-mutant-control","early-refund-mutant-control"]}
+ {file:"lease-retirement-overlap-v3.smt2",blob:"250f06e82ef5ae389ca740f7ad06f2e5c4a0158f",unsat:9,names:["base","induction","foreign-epoch-denial","stale-ticket-denial","peer-noninterference","failed-scrub-atomic","no-early-refund","no-double-refund","peer-charge-preserved","overlap-control","old-refund-new-live-control","foreign-epoch-mutant-control","early-refund-mutant-control"]},
+ {"file":"lease-retirement-budget-v4.smt2","blob":"50e8de66bbcf6d7b13d9b66eea7e2057f47aab73","unsat":8,"names":["base","induction","no-reserve-wrap","no-refund-underflow","failed-scrub-atomic","no-early-refund","peer-charge-preserved","no-over-budget","exact-limit-control","overlap-refund-control","missing-cap-guard-control","signed-overflow-mutant-control"]}
 ];
 function expected(m){return m.names.flatMap((name,i)=>[name,i<m.unsat?"unsat":"sat"]).join("\n")+"\n";}
 function check(m,actual){
