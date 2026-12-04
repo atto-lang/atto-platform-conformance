@@ -64,6 +64,18 @@ function validateCleanupReceipt(registry, expected, r){
     }
     if(a.capacity_bytes===0||a.peak_total_charge_bytes===0||a.peak_total_charge_bytes>a.capacity_bytes||a.final_charge_bytes!==0||a.overlap_pairs===0||a.checked_histories===0)fail("pool accounting");
   }
+  if(r.caseId==="CL13"){
+    const a=r.drain,b=expected.drain;
+    if(!plain(a)||!plain(b))fail("drain identity");
+    for(const k of ["inventory_sha256","rank_certificate_sha256","progress_control_log_sha256"]){
+      if(!hash(b[k],64)||a[k]!==b[k])fail("drain identity");
+    }
+    if(new Set([a.inventory_sha256,a.rank_certificate_sha256,a.progress_control_log_sha256,r.execution_log_sha256]).size!==4)fail("drain identity");
+    for(const k of ["initial_rank","internal_steps","final_rank","admitted_records","settled_records","faulted_records"]){
+      if(!count(a[k])||a[k]!==b[k])fail("drain rank");
+    }
+    if(a.initial_rank===0||a.internal_steps===0||a.internal_steps>a.initial_rank||a.final_rank!==0||a.admitted_records<2||a.settled_records!==a.admitted_records||a.faulted_records===0||a.faulted_records>a.settled_records||a.settled_records>a.internal_steps)fail("drain rank");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -77,6 +89,7 @@ function testReceiptGate(registry){
     if(scenario.id==="CL10")e.stackBound={graph_sha256:"9".repeat(64),certificate_sha256:"a".repeat(64),bound_control_log_sha256:"b".repeat(64),measured_peak_bytes:64,proved_bound_bytes:80,reserve_bytes:96};
     if(scenario.id==="CL11")e.codeEpoch={old_code_sha256:"a".repeat(64),new_code_sha256:"b".repeat(64),old_certificate_sha256:"c".repeat(64),new_certificate_sha256:"d".repeat(64),epoch_control_log_sha256:"e".repeat(64),old_generation:1,new_generation:2,dispatched_generation:1};
     if(scenario.id==="CL12")e.pool={history_sha256:"a".repeat(64),linearization_log_sha256:"b".repeat(64),negative_control_log_sha256:"c".repeat(64),capacity_bytes:256,peak_total_charge_bytes:256,final_charge_bytes:0,overlap_pairs:2,checked_histories:4};
+    if(scenario.id==="CL13")e.drain={inventory_sha256:"a".repeat(64),rank_certificate_sha256:"b".repeat(64),progress_control_log_sha256:"c".repeat(64),initial_rank:15,internal_steps:12,final_rank:0,admitted_records:3,settled_records:3,faulted_records:1};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
     if(["CL06","CL09","CL10"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
@@ -99,6 +112,16 @@ function testReceiptGate(registry){
     if(profile==="strict_pre_reserved"){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(scenario.id==="CL13"){
+      no(x=>delete x.drain,"drain identity");
+      no(x=>x.drain.rank_certificate_sha256="f".repeat(64),"drain identity");
+      no(x=>x.drain.internal_steps=16,"drain rank");
+      for(const [k,v,reason] of [["initial_rank",0,"drain rank"],["internal_steps",16,"drain rank"],["final_rank",1,"drain rank"],["settled_records",2,"drain rank"],["faulted_records",0,"drain rank"],["faulted_records",4,"drain rank"],["progress_control_log_sha256",e.execution_log_sha256,"drain identity"]]){
+        const z=clone(e),y=clone(r);z.drain[k]=v;y.drain[k]=v;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted inconsistent drain manifest");
+      }
     }
     if(scenario.id==="CL12"){
       no(x=>delete x.pool,"pool identity");
