@@ -226,6 +226,41 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL09",
+      "description": "ordinary stack exhaustion with pre-reserved emergency cleanup capacity",
+      "requiredEvents": [
+        "reserve_stack",
+        "enable_allocator_trap",
+        "register_outer",
+        "register_inner",
+        "ordinary_stack_exhausted",
+        "inner_cleanup",
+        "outer_cleanup",
+        "release_emergency_reserve",
+        "terminal_publish"
+      ],
+      "requiredObservations": [
+        "ordinary_capacity_excludes_emergency_reserve",
+        "unfunded_cleanup_rejected_before_admission",
+        "retained_frames_live_during_cleanup",
+        "emergency_scratch_within_reserved_capacity",
+        "no_reentrant_unwinder",
+        "no_recovery_of_stack_exhaustion",
+        "no_terminal_publication_before_cleanup",
+        "positive_allocator_trap_control"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {

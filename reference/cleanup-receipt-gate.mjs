@@ -27,7 +27,7 @@ function validateCleanupReceipt(registry, expected, r){
   for(const k of registry.evidence.allocationCounters)if(!Object.prototype.hasOwnProperty.call(r.counters,k)||!count(r.counters[k]))fail("counter "+k);
   if(r.counters.closure_environment_allocations!==0)fail("closure allocation");
   if(r.profile==="strict_pre_reserved"&&(r.counters.ordinary_guest_heap_allocations!==0||r.counters.stack_backing_acquisitions!==0))fail("strict allocation");
-  if(r.caseId==="CL06"&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
+  if(["CL06","CL09"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -40,7 +40,7 @@ function testReceiptGate(registry){
     const e={backend,caseId:scenario.id,profile,source_commit_sha:"1".repeat(40),source_root_tree_sha:"2".repeat(40),compiler_artifact_sha256:"3".repeat(64),runtime_artifact_sha256:"4".repeat(64),guest_source_sha256:"5".repeat(64),guest_artifact_sha256:"6".repeat(64),execution_log_sha256:"7".repeat(64),allocator_control_log_sha256:"8".repeat(64),target_and_toolchain:"synthetic target",actual_test_command:"synthetic command",execution:{kind:"local",id:"synthetic run",executedSteps:3,exitCode:0}};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
-    if(scenario.id==="CL06"&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
+    if(["CL06","CL09"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
     assert(validateCleanupReceipt(registry,e,r)==="SHAPE_VALID_NOT_CERTIFIED");accepted++;
     no(x=>x.evidenceKind="SOURCE_FREE_MODEL_ONLY","evidence kind");
     no(x=>x.backend="other","scope");
@@ -61,7 +61,7 @@ function testReceiptGate(registry){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
     }
-    if(scenario.id==="CL06"){
+    if(["CL06","CL09"].includes(scenario.id)){
       no(x=>x.allocatorControl.deliberateAllocationDetected=false,"allocator control");
       no(x=>x.allocatorControl.log_sha256=x.execution_log_sha256,"allocator control");
     }
