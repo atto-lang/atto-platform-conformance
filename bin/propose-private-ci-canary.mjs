@@ -54,8 +54,10 @@ export async function proposeCanary({source,destination,sourceCommit,token,fetch
   }
   if(dest.id===sourceRepo.id) deny("destination must be a distinct repository");
 
-  const commit=await get("https://api.github.com/repos/"+source+"/git/commits/"+sourceCommit,token,fetchImpl);
-  const sourceTree=commit?.tree?.sha;
+  // Use the read-only repository commit metadata endpoint, not the raw Git
+  // object API. Request a single file page and never return file data.
+  const commit=await get("https://api.github.com/repos/"+source+"/commits/"+sourceCommit+"?per_page=1",token,fetchImpl);
+  const sourceTree=commit?.commit?.tree?.sha;
   if(commit?.sha!==sourceCommit || typeof sourceTree!=="string" || !OID.test(sourceTree)){
     deny("source commit/root-tree identity mismatch");
   }
