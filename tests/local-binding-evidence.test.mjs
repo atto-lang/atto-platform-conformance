@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyRejection, validateCases, executeGuest } from '../bin/local-binding-evidence.mjs';
 
-const good = { status: 1, signal: null, stderr: 'source:1:1: E_CONST: invalid constant' };
-test('exact semantic rejection', () => verifyRejection(good, false, 'E_CONST'));
+const good = { status: 1, signal: null, stderr: 'source: 1:1: E_CONST: invalid constant' };
+test('exact semantic rejection', () => verifyRejection(good, false, 'E_CONST', 'source'));
 for (const [name, patch, artifact] of [
   ['signal', { status: null, signal: 'SIGSEGV' }, false],
   ['crash exit', { status: 101 }, false],
@@ -15,7 +15,7 @@ for (const [name, patch, artifact] of [
   ['fallback', { stderr: 'E_CONST E_SYNTAX' }, false],
   ['artifact', {}, true],
   ['timeout', { error: new Error('ETIMEDOUT') }, false],
-]) test('rejects ' + name, () => assert.throws(() => verifyRejection({ ...good, ...patch }, artifact, 'E_CONST')));
+]) test('rejects ' + name, () => assert.throws(() => verifyRejection({ ...good, ...patch }, artifact, 'E_CONST', 'source')));
 const row = { id: 'case-1', kind: 'pass', path: 'fixtures/bindings/pass/case-1.atto', expected_exit: 42 };
 test('valid inventory', () => validateCases([row], 'bindings', 1));
 for (const [name, rows, count] of [

@@ -30,7 +30,7 @@ try {
     const run = spawnSync(compiler, [source, '-o', artifact], { encoding: 'utf8', timeout: 30_000, killSignal: 'SIGKILL', maxBuffer: 1048576 });
     if (run.error) throw run.error;
     if (item.kind === 'fail') {
-      verifyRejection(run, fs.existsSync(artifact), item.expected_error);
+      verifyRejection(run, fs.existsSync(artifact), item.expected_error, source);
     } else {
       assert.equal(run.signal, null, 'compiler terminated by signal');
       assert.equal(run.status, 0, item.id + ': ' + run.stderr);

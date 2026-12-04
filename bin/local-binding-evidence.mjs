@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict';
+import { requirePrimaryDiagnostic } from './local-binding-diagnostic.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export function verifyRejection(run, artifactExists, diagnostic) {
+export function verifyRejection(run, artifactExists, diagnostic, source) {
   if (run.error) throw run.error;
   assert.equal(run.signal, null, 'compiler terminated by signal');
   assert.equal(run.status, 1, 'expected compiler semantic rejection (exit 1)');
   assert.equal(artifactExists, false, 'rejected source emitted an artifact');
-  assert.match(diagnostic, /^E_[A-Z0-9_]+$/);
-  const codes = String(run.stderr ?? '').match(/\bE_[A-Z0-9_]+\b/g) ?? [];
-  assert.ok(codes.includes(diagnostic), 'missing exact diagnostic: ' + diagnostic);
-  assert.ok(!codes.some(code => ['E_SYNTAX', 'E_UNKNOWN_TYPE', 'E_UNSUPPORTED', 'E_UNSUPPORTED_TYPE'].includes(code)),
-    'parser or unsupported fallback is not semantic evidence');
+  requirePrimaryDiagnostic(run.stderr, source, diagnostic);
 }
 
 export function validateCases(cases, family, count) {
