@@ -62,6 +62,7 @@ def provision(path,key):
     with sqlite3.connect(path) as c:
         c.execute("PRAGMA synchronous=FULL")
         c.execute(SCHEMA)
+        c.execute("CREATE TABLE retired_keys(public BLOB PRIMARY KEY CHECK(length(public)=32))")
         c.execute("INSERT INTO verifier VALUES(1,1,?,0,0,0,7,11)",(key,))
 
 def transact(path,op,*args):
@@ -70,6 +71,7 @@ def transact(path,op,*args):
     try:
         c.execute("PRAGMA synchronous=FULL")
         require(c.execute("PRAGMA journal_mode").fetchone()==("delete",),"journal mode")
+        require(c.execute("PRAGMA synchronous").fetchone()==(2,),"sync mode")
         c.execute("BEGIN IMMEDIATE")
         rows=c.execute("SELECT epoch,public,attempt,pending,last,authority,session FROM verifier").fetchall()
         require(len(rows)==1,"inventory")
@@ -88,8 +90,9 @@ def transact(path,op,*args):
         elif op=="rotate":
             # This entrypoint is trusted administration, not a remote command.
             new_epoch,new_key=args
-            if type(new_epoch) is int and new_epoch==e+1 and new_epoch<=MAX and type(new_key) is bytes and len(new_key)==32 and new_key!=k:
+            if type(new_epoch) is int and new_epoch==e+1 and new_epoch<=MAX and type(new_key) is bytes and len(new_key)==32 and new_key!=k and c.execute("SELECT 1 FROM retired_keys WHERE public=?",(new_key,)).fetchone() is None:
                 Ed25519PublicKey.from_public_bytes(new_key)
+                c.execute("INSERT INTO retired_keys VALUES(?)",(k,))
                 c.execute("UPDATE verifier SET epoch=?,public=?,pending=0",(new_epoch,new_key))
                 result=True
         elif op=="receive":
@@ -142,6 +145,9 @@ def main():
         require(transact(path,"state")==before,"bad rotation mutated")
         require(transact(path,"rotate",2,pub(new)),"rotate")
         reject(delayed)
+        rotated=transact(path,"state")
+        require(not transact(path,"rotate",3,pub(old)),"retired key reused")
+        require(transact(path,"state")==rotated,"retired key denial mutated state")
         require(transact(path,"begin")==3,"begin new epoch")
         reject(sign(old,2,7,11,3,12))
         reject(sign(new,1,7,11,3,12))
