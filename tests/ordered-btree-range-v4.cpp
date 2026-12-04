@@ -49,23 +49,23 @@ static constexpr std::array<I,9> keys={INT64_MIN,-4,-2,-1,0,1,2,4,INT64_MAX};
 template<unsigned T,unsigned N> void verify_ranges(){
     for(unsigned mask=0;mask<(1u<<keys.size());++mask){
         Tree<T,N> t;
-        for(unsigned j=0;j<keys.size();++j)if((mask>>j)&1u)t.put(keys[j],static_cast<I>(j));
+        std::array<bool,keys.size()> present{};
+        for(unsigned j=0;j<keys.size();++j)if((mask>>j)&1u){auto r=t.put(keys[j],static_cast<I>(j));present[j]=r.kind==Kind::inserted;}
         assert(t.validate());
         for(I lo:keys)for(I hi:keys){
             Guard g;Range<T,N> r(t);std::array<Entry,N> out{},expected{};unsigned count=0;
-            auto f=[&](Entry e){if(lo<hi&&e.k>=lo&&e.k<hi)expected[count++]=e;};
-            t.each(t.root,f);
+            for(unsigned j=0;j<keys.size();++j)if(present[j]&&lo<hi&&keys[j]>=lo&&keys[j]<hi)expected[count++]={keys[j],static_cast<I>(j)};
             auto n=r.collect(lo,hi,out);assert(n==count);
             for(unsigned j=0;j<n;++j)assert(out[j]==expected[j]);
             ++queries;entries+=n;
         }
         // Exercise contraction / recycled paths, independently check all ordered bounds.
-        for(unsigned j=0;j<keys.size();j+=2)t.remove(keys[j]);
+        for(unsigned j=0;j<keys.size();j+=2){t.remove(keys[j]);present[j]=false;}
         assert(t.validate());
         for(I lo:keys)for(I hi:keys){
             Guard g;Range<T,N> r(t);std::array<Entry,N> out{},expected{};unsigned count=0;
-            auto f=[&](Entry e){if(lo<hi&&e.k>=lo&&e.k<hi)expected[count++]=e;};
-            t.each(t.root,f);auto n=r.collect(lo,hi,out);assert(n==count);
+            for(unsigned j=0;j<keys.size();++j)if(present[j]&&lo<hi&&keys[j]>=lo&&keys[j]<hi)expected[count++]={keys[j],static_cast<I>(j)};
+            auto n=r.collect(lo,hi,out);assert(n==count);
             for(unsigned j=0;j<n;++j)assert(out[j]==expected[j]);
             ++queries;entries+=n;
         }

@@ -13,7 +13,7 @@ let count=0,storage=0,rejects=0,traps=0;
 const ints=[-9223372036854775808n,-2n,-1n,0n,1n,2n,9223372036854775807n];
 function compile(source){
  const f=join(dir,'guest.atto'),w=join(dir,'guest.wasm');rmSync(w,{force:true});writeFileSync(f,source);
- const r=spawnSync(rust,[f,'-o',w,'--allow-stdio'],{encoding:'utf8',timeout:60000});
+ const r=spawnSync(rust,[f,'-o',w],{encoding:'utf8',timeout:60000});
  assert.ifError(r.error);assert.equal(r.signal,null);return {r,w};
 }
 async function scalar(source,want){
