@@ -37,7 +37,10 @@
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
       "forgeCandidate": "LOCAL_GUEST_PASSED",
-      "llvmCandidate": "HOSTED_GUEST_PASSED"
+      "llvmCandidate": "HOSTED_GUEST_PASSED",
+      "rustCandidate": "HOSTED_GUEST_PASSED",
+      "netCandidate": "HOSTED_GUEST_PASSED",
+      "craneliftCandidate": "NOT_EXECUTED"
     },
     {
       "id": "bounded-i64-generic-descending",
@@ -56,7 +59,10 @@
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
       "forgeCandidate": "LOCAL_GUEST_PASSED",
-      "llvmCandidate": "HOSTED_GUEST_PASSED"
+      "llvmCandidate": "HOSTED_GUEST_PASSED",
+      "rustCandidate": "HOSTED_GUEST_PASSED",
+      "netCandidate": "HOSTED_GUEST_PASSED",
+      "craneliftCandidate": "NOT_EXECUTED"
     },
     {
       "id": "bounded-i64-immutable-tuple-reject",
@@ -70,7 +76,10 @@
       },
       "jsCandidate": "LOCAL_PROFILE_REJECTED",
       "forgeCandidate": "LOCAL_PROFILE_REJECTED",
-      "llvmCandidate": "HOSTED_PROFILE_REJECTED"
+      "llvmCandidate": "HOSTED_PROFILE_REJECTED",
+      "rustCandidate": "HOSTED_PROFILE_REJECTED",
+      "netCandidate": "HOSTED_PROFILE_REJECTED",
+      "craneliftCandidate": "NOT_EXECUTED"
     }
   ],
   "nativeCandidate": {
@@ -109,7 +118,25 @@
     "compilerBlob": "a1517b29bee979656c70f70370d6d6ef01e73b9a",
     "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47249863754",
     "job": 144762534234,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "All five hosted job steps completed successfully; exact pinned source and fixture trees verified, 738 generated Wasm guest runs, 16 profile rejections and logical placement unit test passed. Explicit Heap32 sorting remains unsupported."
+  },
+  "netCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.net/pull/570",
+    "head": "14e9537fb1f46b8cea75cafad6aed0f947d5c959",
+    "tree": "bd79007bf23c33c1593c9820e384a349b736e18f",
+    "compilerBlob": "1334aa2f53fb67c17d381683583ed8ae45677e7d",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47258168287",
+    "job": 144790669177,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "Five successful steps; full CIL compiler build and six isolated NativeAOT ELF binaries, 13 actual native runs, 16 profile rejects, 6 permission denials; explicit Heap32 sorting rejected."
+  },
+  "craneliftCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.cranelift/pull/411",
+    "head": "461fa035d19f3e57118bab0609aa017867ef48d2",
+    "tree": "bdb844d785d876c3259b0c8f699411bc4464f765",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47258462430",
     "receiptStatus": "NOT_EXECUTED",
-    "scope": "Candidate scalar-local Wasm sorting, existing scratch reused. Explicit Heap32 sorting denied. Await actual executed step receipt."
+    "scope": "Candidate fixed stack-slot CLIF compare/select, explicit Heap32 denied. Native qualification pending."
   }
 }
