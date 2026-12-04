@@ -22,7 +22,7 @@ async function scalar(source,want){
  const x=new WebAssembly.Instance(m,{}).exports;assert.equal(x.main(),want);if(x.panic_code)assert.equal(x.panic_code.value,0);
  const esm=compileProgramV2(source);const j=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(esm));assert.equal(j.main(),want);++count;
 }
-const rank='fnc node_rank(int a, int b, int c, int q): int { return if q <= b then (if q <= a then 0 else 1 fi) else (if q <= c then 2 else 3 fi) fi; }\n';
+const rank='fnc node_rank(int a, int b, int c, int q): int { return q <= b ? (q <= a ? 0 : 1) : (q <= c ? 2 : 3); }\n';
 async function cells(selected,ops,want,status=0){
  const source='fnc selector(): int { return '+selected+'; } pub fnc main(): void { val Array<int> slots = [-2, 0, 2]; val int index = selector(); '+ops+' return; }';
  const {r,w}=compile(source);assert.equal(r.status,0,r.stderr);const m=new WebAssembly.Module(readFileSync(w));
@@ -42,5 +42,7 @@ try{
  for(let j=0;j<3;j++)await cells(j,'stdio.println(slots[index]); slots[index] = 7; stdio.println(slots[index]);',[[-2n,0n,2n][j],7n]);
  for(const j of [-1n,3n,4294967296n,9223372036854775807n])await cells(j,'slots[index] = 7; stdio.println(slots[0]);',[],10);
  const bad='pub fnc main(): int { return node_rank(1,2,3,4); }';const {r,w}=compile(bad);assert.notEqual(r.status,0);assert.ok(!existsSync(w));assert.throws(()=>compileProgramV2(bad));rejects+=2;
+ const keyword='fnc node_rank(int a, int b, int c, int q): int { return if q <= b then (if q <= a then 0 else 1 fi) else (if q <= c then 2 else 3 fi) fi; } pub fnc main(): int { return node_rank(1,2,3,2); }';
+ const kw=compile(keyword);assert.equal(kw.r.status,0,kw.r.stderr);const kwm=new WebAssembly.Module(readFileSync(kw.w));assert.equal(new WebAssembly.Instance(kwm,{}).exports.main(),1n);assert.throws(()=>compileProgramV2(keyword),/expected ;, found q/);
  console.log('BTREE_NODE_GUEST_PASS rank_cases='+count+' storage_cases='+storage+' trap_cases='+traps+' compile_rejects='+rejects);
 }finally{rmSync(dir,{recursive:true,force:true});}
