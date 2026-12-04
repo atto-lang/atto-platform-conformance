@@ -295,6 +295,39 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL11",
+      "description": "transactional cleanup admission across code upgrades",
+      "requiredEvents": [
+        "reserve_old",
+        "upgrade_code",
+        "reject_stale_commit",
+        "rollback_reservation",
+        "admit_current",
+        "unwind_retained_old",
+        "release_old_pin",
+        "terminal_publish"
+      ],
+      "requiredObservations": [
+        "stale_reserve_rejected",
+        "stale_commit_rejected",
+        "rollback_refund_once",
+        "old_handler_code_identity_preserved",
+        "old_certificate_bound_preserved",
+        "pin_held_until_cleanup",
+        "no_new_code_dispatch_for_old_frame"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
