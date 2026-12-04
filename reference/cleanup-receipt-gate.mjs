@@ -52,6 +52,18 @@ function validateCleanupReceipt(registry, expected, r){
     }
     if(a.old_generation===0||a.new_generation<=a.old_generation||a.dispatched_generation!==a.old_generation)fail("epoch generation");
   }
+  if(r.caseId==="CL12"){
+    const a=r.pool,b=expected.pool;
+    if(!plain(a)||!plain(b))fail("pool identity");
+    for(const k of ["history_sha256","linearization_log_sha256","negative_control_log_sha256"]){
+      if(!hash(b[k],64)||a[k]!==b[k])fail("pool identity");
+    }
+    if(new Set([a.history_sha256,a.linearization_log_sha256,a.negative_control_log_sha256,r.execution_log_sha256]).size!==4)fail("pool identity");
+    for(const k of ["capacity_bytes","peak_total_charge_bytes","final_charge_bytes","overlap_pairs","checked_histories"]){
+      if(!count(a[k])||a[k]!==b[k])fail("pool accounting");
+    }
+    if(a.capacity_bytes===0||a.peak_total_charge_bytes===0||a.peak_total_charge_bytes>a.capacity_bytes||a.final_charge_bytes!==0||a.overlap_pairs===0||a.checked_histories===0)fail("pool accounting");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -64,6 +76,7 @@ function testReceiptGate(registry){
     const e={backend,caseId:scenario.id,profile,source_commit_sha:"1".repeat(40),source_root_tree_sha:"2".repeat(40),compiler_artifact_sha256:"3".repeat(64),runtime_artifact_sha256:"4".repeat(64),guest_source_sha256:"5".repeat(64),guest_artifact_sha256:"6".repeat(64),execution_log_sha256:"7".repeat(64),allocator_control_log_sha256:"8".repeat(64),target_and_toolchain:"synthetic target",actual_test_command:"synthetic command",execution:{kind:"local",id:"synthetic run",executedSteps:3,exitCode:0}};
     if(scenario.id==="CL10")e.stackBound={graph_sha256:"9".repeat(64),certificate_sha256:"a".repeat(64),bound_control_log_sha256:"b".repeat(64),measured_peak_bytes:64,proved_bound_bytes:80,reserve_bytes:96};
     if(scenario.id==="CL11")e.codeEpoch={old_code_sha256:"a".repeat(64),new_code_sha256:"b".repeat(64),old_certificate_sha256:"c".repeat(64),new_certificate_sha256:"d".repeat(64),epoch_control_log_sha256:"e".repeat(64),old_generation:1,new_generation:2,dispatched_generation:1};
+    if(scenario.id==="CL12")e.pool={history_sha256:"a".repeat(64),linearization_log_sha256:"b".repeat(64),negative_control_log_sha256:"c".repeat(64),capacity_bytes:256,peak_total_charge_bytes:256,final_charge_bytes:0,overlap_pairs:2,checked_histories:4};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
     if(["CL06","CL09","CL10"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
@@ -86,6 +99,16 @@ function testReceiptGate(registry){
     if(profile==="strict_pre_reserved"){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(scenario.id==="CL12"){
+      no(x=>delete x.pool,"pool identity");
+      no(x=>x.pool.history_sha256="f".repeat(64),"pool identity");
+      no(x=>x.pool.peak_total_charge_bytes=257,"pool accounting");
+      for(const [k,v,reason] of [["capacity_bytes",0,"pool accounting"],["peak_total_charge_bytes",257,"pool accounting"],["final_charge_bytes",1,"pool accounting"],["overlap_pairs",0,"pool accounting"],["checked_histories",0,"pool accounting"],["linearization_log_sha256",e.execution_log_sha256,"pool identity"],["negative_control_log_sha256",e.pool.history_sha256,"pool identity"]]){
+        const z=clone(e),y=clone(r);z.pool[k]=v;y.pool[k]=v;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted inconsistent pool manifest");
+      }
     }
     if(scenario.id==="CL11"){
       no(x=>delete x.codeEpoch,"epoch identity");
