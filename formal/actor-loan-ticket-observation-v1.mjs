@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 // Host-only adapter observation comparator. Never authenticates GitHub, runner,
 // artifacts, compiler, runtime, or guest execution; matching is not parity.
 const backends=["java","llvm","rs","forge","net","wasm","cranelift","js","hdl","atto","realtime"];
@@ -26,8 +27,16 @@ function identity(x,label){
 }
 // expectedIdentity must be supplied independently, not copied from receipt.
 // The caller must authenticate both identity and actual execution separately.
-export function compareObservation(receipt,expectedIdentity,corpus){
+// Pin the exact UTF-8 fixture bytes, not a caller-provided mutable oracle.
+// A fixture change requires a reviewed pin change and regenerated observations.
+const FIXTURE_SHA256="cc610ecb798cf317c5e8232fc5a95e21dd9baacf7bdc14f7f6032f501cd634ae";
+export function compareObservation(receipt,expectedIdentity,corpusText){
+ need(typeof corpusText==="string"&&corpusText.length<=32768,"candidate fixture text");
+ const fixtureDigest=createHash("sha256").update(corpusText,"utf8").digest("hex");
+ need(fixtureDigest===FIXTURE_SHA256,"candidate fixture digest");
+ const corpus=JSON.parse(corpusText);
  identity(expectedIdentity,"expected identity");
+ need(expectedIdentity.fixture_sha256===fixtureDigest,"expected fixture digest");
  shape(receipt,["schema","scope","identity","cases"],"receipt");
  need(receipt.schema==="atto.actor-loan-ticket-observation.v1","receipt schema");
  need(receipt.scope==="UNAUTHENTICATED_OBSERVATIONS_ONLY","receipt scope");
