@@ -1,0 +1,49 @@
+name: Inductive exclusive lease safety
+on:
+  push:
+    paths: ['formal/ExclusiveLeaseTaskInduction.smt2', '.github/workflows/exclusive-lease-task-induction.yml']
+  pull_request:
+    paths: ['formal/ExclusiveLeaseTaskInduction.smt2', '.github/workflows/exclusive-lease-task-induction.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install solver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+      - name: Verify exact proof and ordered transcript
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object formal/ExclusiveLeaseTaskInduction.smt2)" = 36a044428f4afee71ad07ee3f8a0c1c432f2adb5
+          z3 -smt2 formal/ExclusiveLeaseTaskInduction.smt2 | tee proof.out
+          python3 - <<'PY'
+          from pathlib import Path
+          labels = [
+              "init UNSAT", "preservation UNSAT", "epoch monotonic UNSAT",
+              "acquire increments UNSAT", "release before physical exit UNSAT",
+              "stale token release UNSAT", "foreign release UNSAT",
+              "done without settlement UNSAT", "arbitrary scale acquire SAT",
+              "authenticated release SAT", "settled done SAT",
+              "mutant early release SAT", "mutant missing receipt SAT",
+              "mutant stale ticket SAT", "mutant epoch reuse SAT",
+              "mutant done with lease SAT",
+          ]
+          expected = [line for label in labels for line in (label, label.split()[-1].lower())]
+          actual = Path("proof.out").read_text().splitlines()
+          if actual != expected:
+              raise SystemExit("unexpected solver transcript: " + repr(actual))
+          print("EXCLUSIVE_LEASE_INDUCTION_PASS 8 UNSAT 8 SAT")
+          PY
+          git diff --exit-code HEAD --
