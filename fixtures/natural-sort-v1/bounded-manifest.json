@@ -168,10 +168,17 @@
   },
   "javaPrimitivesCandidate": {
     "pr": "https://github.com/atto-lang/atto-source.java/pull/2863",
-    "head": "df396f296e6c0e6477018c65719eeab62af74b94",
-    "tree": "1fa566a770e77d7a293b7a054ebb8a1c8cff8e97",
-    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47261972234",
+    "head": "f90f7311afaa6528bf0468758603a4a8fa5c0829",
+    "tree": "a6053b6eed17dc6df2c361dc72c2cdfa7ede457a",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47262224208",
     "receiptStatus": "NOT_EXECUTED",
-    "scope": "Guest-written compare-exchange using existing checked collection primitives, not sort API or shared-fixture parity."
+    "scope": "Guest-written sorting readiness test; strict Atto parser corrected. Not sorting API, shared fixture or Native Image parity.",
+    "job": 144804180037,
+    "previous": {
+      "head": "df396f296e6c0e6477018c65719eeab62af74b94",
+      "run": 47261972234,
+      "status": "EXECUTED_FAIL",
+      "reason": "Test used legacy parser for canonical braced Atto conditional; expected fi."
+    }
   }
 }
