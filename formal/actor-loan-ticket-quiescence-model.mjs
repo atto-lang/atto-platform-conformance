@@ -73,10 +73,47 @@ function explore(mut){
  }
  return {states:seen.size,attempted,admitted,rejected,violation:null};
 }
+// Positive controls plus replay of actually issued/released capabilities,
+// rather than only malformed or never-issued ticket attempts.
+const acquire=(who,mode)=>({op:"acquire",who,mode});
+const cap=(op,who,gen,seq)=>({op,who,gen,seq});
+const action=op=>({op});
+const controls=[
+ ["same-incarnation ABA",[
+  [acquire(0,"r"),true],[cap("drop",0,0,1),true],[acquire(0,"w"),true],
+  [cap("drop",0,0,1),false],[cap("write",0,0,1),false],
+  [cap("write",0,0,2),true],[cap("drop",0,0,2),true]]],
+ ["incarnation ABA",[
+  [acquire(0,"w"),true],[cap("drop",0,0,1),true],[action("stop"),true],
+  [action("finish"),true],[action("restart"),true],[acquire(0,"w"),true],
+  [cap("drop",0,0,1),false],[cap("read",0,0,1),false],
+  [cap("write",0,1,1),true],[cap("drop",0,1,1),true]]],
+ ["drain two readers",[
+  [acquire(0,"r"),true],[acquire(1,"r"),true],[cap("read",0,0,1),true],
+  [cap("read",1,0,2),true],[cap("write",0,0,1),false],[action("stop"),true],
+  [cap("read",0,0,1),false],[action("finish"),false],[action("restart"),false],
+  [cap("drop",0,0,1),true],[action("finish"),false],[cap("drop",1,0,2),true],
+  [action("finish"),true],[action("restart"),true],[acquire(1,"w"),true],
+  [cap("write",1,1,1),true]]],
+ ["owner isolation and ticket cap",[
+  [acquire(0,"r"),true],[cap("drop",1,0,1),false],[acquire(1,"w"),false],
+  [cap("drop",0,0,1),true],[acquire(1,"w"),true],[cap("drop",1,0,2),true],
+  [acquire(0,"r"),true],[cap("drop",0,0,3),true],[acquire(0,"r"),false]]]
+];
+let directedChecks=0;
+for(const [name,trace] of controls){
+ let state=initial;
+ for(const [a,want] of trace){
+  const before=key(state),n=next(state,a);
+  if(Boolean(n)!==want||key(state)!==before)throw Error("directed control failed: "+name+" "+JSON.stringify(a));
+  if(n){const v=violation(state,a,n);if(v)throw Error(v);state=n}
+  directedChecks++;
+ }
+}
 const reference=explore("none");
 if(reference.violation)throw Error(JSON.stringify(reference));
 const mutants={};
 for(const mut of ["overlap","admit-draining","stale-release","old-generation-release","stale-access","read-write","early-finish"]){
  const r=explore(mut);if(!r.violation)throw Error("undetected mutant "+mut);mutants[mut]=r;
 }
-console.log(JSON.stringify({scope:"bounded abstract candidate only; backend NOT_EXECUTED",reference,mutants},null,2));
+console.log(JSON.stringify({scope:"bounded abstract candidate only; backend NOT_EXECUTED",reference,directedChecks,mutants},null,2));
