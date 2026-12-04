@@ -8,8 +8,11 @@ const v=JSON.parse(readFileSync(vectorsPath,"utf8"));
 assert.equal(v.schema,"checked-scalar-stack-probes-v1");assert.equal(v.cases.length,182);
 assert.equal(v.cases.filter(c=>c.status===70).length,54);
 const d=resolve(outDir);mkdirSync(d,{recursive:true});
-let chunks="a";for(let i=0;i<15;i++)chunks="chunk("+chunks+")";
-writeFileSync(join(d,"guest.atto"),"fnc chunk(int a): int { return a"+"+1".repeat(17)+"; }\n"+
+// 17 chunks of 15 = 255 checked additions. Bound both syntax and AST depth.
+let group="a";for(let i=0;i<5;i++)group="chunk("+group+")";
+let chunks="a";for(let i=0;i<3;i++)chunks="chunk_group("+chunks+")";for(let i=0;i<2;i++)chunks="chunk("+chunks+")";
+writeFileSync(join(d,"guest.atto"),"fnc chunk(int a): int { return a"+"+1".repeat(15)+"; }\n"+
+ "fnc chunk_group(int a): int { return "+group+"; }\n"+
  "pub fnc chain(int a): int { return "+chunks+"; }\n"+
  "fnc choose_branch(int a,int b,int s): int { if a eq b then return b-a; fi return s-b; }\n"+
  "pub fnc branch(int a,int b): int { return choose_branch(a,b,a+b); }\n"+
