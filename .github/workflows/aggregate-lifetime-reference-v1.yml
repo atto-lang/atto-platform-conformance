@@ -1,0 +1,38 @@
+name: Shared aggregate lifetime reference v1
+on:
+  pull_request:
+    paths: ['formal/aggregate-lifetime-v1/**','.github/workflows/aggregate-lifetime-reference-v1.yml']
+  push:
+    branches: [main]
+    paths: ['formal/aggregate-lifetime-v1/**','.github/workflows/aggregate-lifetime-reference-v1.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Execute exact portable reference and formal obligations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          cd formal/aggregate-lifetime-v1
+          test "$(git hash-object AggregateCfgLifetimeReference.mjs)" = 953ff0738582e8a83adf4b34efea2cbb40697f13
+          test "$(git hash-object AggregateEscapeEvidence.smt2)" = 7bf0799d08cfb18308d3b8cfdad04e0afea28879
+          node --version
+          node AggregateCfgLifetimeReference.mjs | tee "$RUNNER_TEMP/cfg.log"
+          grep -Fx 'AGGREGATE_CFG_REFERENCE_PASS {"graphs":21,"cases":172032,"admitted":904,"denied":171128,"killed":{"skipExceptional":1208,"skipCleanup":6568,"allowSuspendedLoan":1,"minimumJoin":272},"directed":2}' "$RUNNER_TEMP/cfg.log"
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          z3 --version
+          z3 AggregateEscapeEvidence.smt2 | tee "$RUNNER_TEMP/escape-proof.log"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$RUNNER_TEMP/expected.log"
+          diff -u "$RUNNER_TEMP/expected.log" "$RUNNER_TEMP/escape-proof.log"
+          git diff --exit-code HEAD --
+          git log -1 --format='SOURCE_HEAD_TREE_AFTER %H %T'
