@@ -37,7 +37,7 @@
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
       "forgeCandidate": "LOCAL_GUEST_PASSED",
-      "llvmCandidate": "LOG_REPORTED_GUEST_PASS_RECEIPT_INCOMPLETE"
+      "llvmCandidate": "HOSTED_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-generic-descending",
@@ -56,7 +56,7 @@
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
       "forgeCandidate": "LOCAL_GUEST_PASSED",
-      "llvmCandidate": "LOG_REPORTED_GUEST_PASS_RECEIPT_INCOMPLETE"
+      "llvmCandidate": "HOSTED_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-immutable-tuple-reject",
@@ -70,7 +70,7 @@
       },
       "jsCandidate": "LOCAL_PROFILE_REJECTED",
       "forgeCandidate": "LOCAL_PROFILE_REJECTED",
-      "llvmCandidate": "LOG_REPORTED_PROFILE_REJECT_RECEIPT_INCOMPLETE"
+      "llvmCandidate": "HOSTED_PROFILE_REJECTED"
     }
   ],
   "nativeCandidate": {
@@ -99,7 +99,17 @@
       "Clang 21.1.8"
     ],
     "logResult": "LLVM_SORT_GUEST_PASS native_runs=176 cli_shared_positive=2 compile_rejects=16",
-    "receiptStatus": "INCOMPLETE_STEP_METADATA",
-    "scope": "Runner logs show exact-tree verification, release CLI build and actual test output. Job listing reports success but steps=null and direct step endpoint returns []; not a qualifying CI receipt. Full backendResults remain NOT_EXECUTED under zero-step gate. No general sorting or native process-wide zero-GC claim."
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "Full release CLI built from pinned public exact Git tree. All five carrier job steps now returned successful, including guest runner. 176 native O0/O2 runs, 2 full CLI positive fixtures, 16 artifact-free profile rejections. This bounded subset is not full backend qualification."
+  },
+  "rustCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.rs/pull/1194",
+    "head": "1f1115d177a9340c673052636118b15ad0f754eb",
+    "tree": "525c2379815f8b06e6626b846792ddd05ab12e89",
+    "compilerBlob": "a1517b29bee979656c70f70370d6d6ef01e73b9a",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47249863754",
+    "job": 144762534234,
+    "receiptStatus": "NOT_EXECUTED",
+    "scope": "Candidate scalar-local Wasm sorting, existing scratch reused. Explicit Heap32 sorting denied. Await actual executed step receipt."
   }
 }
