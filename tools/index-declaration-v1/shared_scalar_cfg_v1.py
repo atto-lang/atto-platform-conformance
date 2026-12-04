@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-PRODUCERS = ("rs", "java", "llvm", "js", "net", "cranelift")
+PRODUCERS = ("rs", "java", "llvm", "js", "net", "cranelift", "forge")
 COMMON = (
     ("literal", "fnc main(): int { return 42; }\n", 42),
     ("nested", "fnc identity(int x): int { return x; }\nfnc main(): int { return identity(identity(42)); }\n", 42),
@@ -111,7 +111,7 @@ def evaluate(raw, producer, source, unit):
 def main():
     producer, *command = sys.argv[1:]
     require(producer in PRODUCERS and command, "usage: PRODUCER COMPILER [ARGS...]")
-    fixtures = COMMON if producer == "java" else COMMON+ARITHMETIC
+    fixtures = COMMON+ARITHMETIC
     count = 0
     with tempfile.TemporaryDirectory() as d:
         path = pathlib.Path(d) / "fixture.atto"
