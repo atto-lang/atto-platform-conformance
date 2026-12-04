@@ -328,6 +328,42 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL12",
+      "description": "concurrent context admission and cleanup retirement against aggregate pool capacity",
+      "requiredEvents": [
+        "reserve_first",
+        "compete_for_capacity",
+        "deny_overcommit",
+        "admit_distinct_contexts",
+        "reject_foreign_release",
+        "reject_early_retirement",
+        "retire_first",
+        "verify_sibling_live",
+        "retire_second",
+        "verify_zero_charge"
+      ],
+      "requiredObservations": [
+        "pending_charges_included",
+        "ordinary_and_emergency_charges_disjoint",
+        "linearization_checked",
+        "foreign_ticket_denied",
+        "retained_cleanup_blocks_retirement",
+        "sibling_capture_unchanged",
+        "stale_ticket_denied_after_reuse",
+        "final_pool_charge_zero"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
