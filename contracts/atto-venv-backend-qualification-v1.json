@@ -2052,5 +2052,131 @@
       "sat"
     ],
     "scope": "Abstract native differential span arithmetic over full signed i64 indices, u32 starts/lengths, cap <= UINT32_MAX, 8-byte aligned cells. No allocator ownership, compiler refinement or guest placement guarantee."
+  },
+  "differentialEvidenceProof": {
+    "status": "EXECUTED_ABSTRACT_ONLY",
+    "model": "formal/venv-differential-evidence-v1.smt2",
+    "blob": "7ffcfb5e529e0c79ba7fb8996e9c2a0ba429492f",
+    "sha256": "ebeb30fece7cf0bd749a5fd90f93c52b569661831e69bd54b3917c49b77a8d64",
+    "solver": "Z3 4.13.3.0",
+    "unsat": 7,
+    "satControls": 4,
+    "scope": "Matching test inventory, configuration and exact receipts assumed; classification of comparison unit, not identical root cause."
+  },
+  "backendRegressionReplay": {
+    "run": 47233382532,
+    "carrierPR": 109,
+    "carrierHead": "c86c6022ae7aa3421b9f05bb78e2d0c9b6fe18bd",
+    "lanes": [
+      {
+        "backend": "js",
+        "head": "6de77d701986f71871c2bc90b567293294620a00",
+        "tree": "9577b434793903f5f4ff7243f46dfbfba7fad666",
+        "job": 144706009096,
+        "result": "PASS",
+        "passed": 3311,
+        "failed": 0,
+        "skipped": 1
+      },
+      {
+        "backend": "wasm",
+        "head": "945338149ebeae3cc1ff9b16e2b8798795587a13",
+        "tree": "cac07345932054f2bd6b5830eb194530ec510893",
+        "job": 144706009483,
+        "result": "PASS_WITH_SKIPS",
+        "passed": 3138,
+        "failed": 0,
+        "skipped": 247
+      },
+      {
+        "backend": "llvm",
+        "head": "867f88834ccd4eb5497ef7a68959a45dd5bb9e80",
+        "tree": "e9a484eca754de6243b0f88d22aaf7e15d6f7997",
+        "job": 144706009561,
+        "result": "PASS",
+        "passed": 123,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "backend": "cranelift",
+        "head": "e81ea9a5f4e0838ab9841262d762e2e77fd54729",
+        "tree": "bfa59d8ef1bcb58f103da963175b24f09ff93011",
+        "job": 144706009438,
+        "result": "FAIL",
+        "passed": 867,
+        "failed": 1,
+        "ignored": 0,
+        "failedTarget": "functional_tuple_patterns",
+        "detail": "No-fallback mode exit 0 instead of 1; baseline comparison required"
+      },
+      {
+        "backend": "net",
+        "head": "e3c49475a0799090b05a9c15295eb4c3e085ac0b",
+        "tree": "1fc941a84cfac0157af654a46eb90f49ef3aae1b",
+        "job": 144706009389,
+        "result": "PASS",
+        "scope": "Four repository direct CIL scripts, including actual CoreCLR and NativeAOT guests; not full repository or global zero-GC proof",
+        "scripts": [
+          "test-cil-guest",
+          "test-match-cil-guest",
+          "test-stdio-cil-guest",
+          "test-named-recursive-cil-guest"
+        ]
+      }
+    ],
+    "scope": "Pinned historical exact trees; optional profiles and skipped tests not qualified. No production adapter or launch permission."
+  },
+  "javaMavenDifferential": {
+    "initialRun": 47229991552,
+    "initialJob": 144694234209,
+    "initialResult": {
+      "tests": 11037,
+      "failures": 258,
+      "errors": 137,
+      "skipped": 23
+    },
+    "run": 47233451690,
+    "carrierPR": 110,
+    "carrierHead": "f1278fb9c16768cc46afb215d5280da6abd4c0cf",
+    "baseline": {
+      "head": "4e808208d46883b2a6721cf538e90f8047e29021",
+      "tree": "799cb5ae8f27e3259f9dc05fa183481a7ad53b52",
+      "job": 144706254702
+    },
+    "candidate": {
+      "head": "47e933b56f8a0ddb458a3af1386bd40fa2f63729",
+      "tree": "fbc68d82eaaafceb06351856c7cd9c2a6c0ca64d",
+      "job": 144706255220
+    },
+    "status": "IN_PROGRESS_BOTH",
+    "scope": "Both runners installed Z3; full default Maven suite; test tree hash recorded."
+  },
+  "rustNominalFixtureRepair": {
+    "head": "f267968b66127622dbe8f4deb158f7dc62ba0993",
+    "tree": "53546d9ce8c58220cfc750dc43e95bd751a73ed6",
+    "run": 47233819613,
+    "job": 144707545953,
+    "carrierPR": 111,
+    "result": "FIXTURE_AND_GUEST_PASS_TASK_ADMISSION_FAIL",
+    "fixtureHarness": {
+      "passed": 8,
+      "failed": 0
+    },
+    "positiveGuest": "Actual compiled Wasm main returns 42",
+    "negativeGuest": "E_TYPE_NOT_VALUE; no output",
+    "taskHarness": {
+      "passed": 4,
+      "failed": 3
+    },
+    "scope": "Fixture isolation only: explicitly public field prevents unrelated privacy error. Same negative diagnostic retained, existing private-field tests preserved. Java positive control not qualified; full Rust suite not yet rerun."
+  },
+  "craneliftTupleDifferential": {
+    "carrierPR": 112,
+    "carrierHead": "16d47067fe0200089b15f65d004e912fef62fe88",
+    "status": "RUN_NOT_YET_VISIBLE",
+    "baseline": "e41e092b175582633eb3b0fcb81ee77e2673444c",
+    "candidate": "e81ea9a5f4e0838ab9841262d762e2e77fd54729",
+    "scope": "Original tuple harness plus mode status evidence; no test weakening"
   }
 }
