@@ -1,4 +1,4 @@
-; Serialized durable verifier: trusted administrative rotation, pinned public key.
+; Serialized durable verifier: trusted administrative rotation, pinned public key; distinct-key denotes a never-used key (history oracle).
 ; Ideal signature verification binds all fields to the current pinned key.
 ; No cryptographic unforgeability, storage rollback or key provisioning theorem.
 (set-logic QF_LIA)
