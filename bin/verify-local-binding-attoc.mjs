@@ -2,6 +2,7 @@
 // This adapter is only for compatible CLIs, not an assertion that every backend
 // has identical flags. Run with: ATTOC=/absolute/path/to/attoc node bin/verify-local-binding-attoc.mjs
 import assert from 'node:assert/strict';
+import { verifyRejection, validateCases, executeGuest } from './local-binding-evidence.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,6 +16,9 @@ if (!['local-binding-mutability-v1.json', 'local-const-evaluation-v1.json'].incl
   throw new Error('unknown ATTO_CONTRACT');
 }
 const contract = JSON.parse(fs.readFileSync(path.join(root, 'contracts', contractFile), 'utf8'));
+const isConst = contractFile === 'local-const-evaluation-v1.json';
+assert.equal(contract.schema, isConst ? 'atto.local-const-evaluation.v1' : 'atto.local-binding-mutability.v1');
+validateCases(contract.required_cases, isConst ? 'const' : 'bindings', isConst ? 9 : 11);
 const compiler = process.env.ATTOC;
 if (!compiler) throw new Error('ATTOC must point to the native Atto compiler binary');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atto-bindings-'));
@@ -23,23 +27,14 @@ try {
   for (const item of contract.required_cases) {
     const source = path.join(root, item.path);
     const artifact = path.join(tmp, item.id + '.wasm');
-    const run = spawnSync(compiler, [source, '-o', artifact], { encoding: 'utf8', timeout: 30_000 });
+    const run = spawnSync(compiler, [source, '-o', artifact], { encoding: 'utf8', timeout: 30_000, killSignal: 'SIGKILL', maxBuffer: 1048576 });
     if (run.error) throw run.error;
     if (item.kind === 'fail') {
-      assert.notEqual(run.status, 0, item.id + ' unexpectedly compiled');
-      assert.ok((run.stderr || '').includes(item.expected_error),
-        item.id + ' expected ' + item.expected_error + ': ' + run.stderr);
-      assert.ok(!fs.existsSync(artifact), item.id + ' produced a Wasm artifact after rejection');
+      verifyRejection(run, fs.existsSync(artifact), item.expected_error);
     } else {
+      assert.equal(run.signal, null, 'compiler terminated by signal');
       assert.equal(run.status, 0, item.id + ': ' + run.stderr);
-      const bytes = fs.readFileSync(artifact);
-      assert.ok(WebAssembly.validate(bytes), item.id + ' is not valid guest Wasm');
-      const mod = new WebAssembly.Module(bytes);
-      const imports = WebAssembly.Module.imports(mod);
-      assert.deepEqual(imports, [], item.id + ' unexpectedly acquired host imports');
-      const instance = new WebAssembly.Instance(mod, {});
-      assert.equal(instance.exports.main(), BigInt(item.expected_exit), item.id + ' wrong guest result');
-      assert.equal(Number(instance.exports.panic_code.value), 0, item.id + ' guest panic');
+      executeGuest(artifact, item.expected_exit);
     }
     console.log(item.id + ': PASS');
     passed++;
