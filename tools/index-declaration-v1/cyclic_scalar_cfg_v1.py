@@ -116,7 +116,7 @@ def evaluate(raw, producer, source, unit):
 
 def main():
     producer,*command=sys.argv[1:]
-    need(producer in ("rs","net") and command,"usage: rs|net COMPILER [ARGS]")
+    need(producer in ("rs","net","js") and command,"usage: rs|net|js COMPILER [ARGS]")
     count=0
     with tempfile.TemporaryDirectory() as d:
         p=pathlib.Path(d)/"loop.atto"
@@ -124,6 +124,9 @@ def main():
             for a,b in ((7,9),(9,7),(0,42),(42,42)):
                 source=(f"fnc main(): int {{ let int i = {n}; let int a = {a}; let int b = {b}; "
                         "while i != 0 { val int old = a; a = b; b = old; i = i - 1; } return a; }").encode()
+                if producer=="js":
+                    source=(f"pub fnc main(): int {{ let int i = {n}; let int a = {a}; let int b = {b}; "
+                            "while i neq 0 do const old=a; set a=b; set b=old; set i=i-1; done return a; }").encode()
                 p.write_bytes(source)
                 unit="logical/loop"
                 def run():
