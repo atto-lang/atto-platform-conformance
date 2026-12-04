@@ -40,6 +40,18 @@ function validateCleanupReceipt(registry, expected, r){
     }
     if(b.measured_peak_bytes===0||b.measured_peak_bytes>b.proved_bound_bytes||b.proved_bound_bytes>b.reserve_bytes)fail("stack bound bytes");
   }
+  if(r.caseId==="CL11"){
+    const a=r.codeEpoch,b=expected.codeEpoch;
+    if(!plain(a)||!plain(b))fail("epoch identity");
+    for(const k of ["old_code_sha256","new_code_sha256","old_certificate_sha256","new_certificate_sha256","epoch_control_log_sha256"]){
+      if(!hash(b[k],64)||a[k]!==b[k])fail("epoch identity");
+    }
+    if(a.old_code_sha256===a.new_code_sha256||a.epoch_control_log_sha256===r.execution_log_sha256)fail("epoch identity");
+    for(const k of ["old_generation","new_generation","dispatched_generation"]){
+      if(!count(a[k])||a[k]!==b[k])fail("epoch generation");
+    }
+    if(a.old_generation===0||a.new_generation<=a.old_generation||a.dispatched_generation!==a.old_generation)fail("epoch generation");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -51,6 +63,7 @@ function testReceiptGate(registry){
   for(const backend of registry.backends)for(const scenario of registry.cases)for(const profile of ["strict_pre_reserved","bounded_segmented"]){
     const e={backend,caseId:scenario.id,profile,source_commit_sha:"1".repeat(40),source_root_tree_sha:"2".repeat(40),compiler_artifact_sha256:"3".repeat(64),runtime_artifact_sha256:"4".repeat(64),guest_source_sha256:"5".repeat(64),guest_artifact_sha256:"6".repeat(64),execution_log_sha256:"7".repeat(64),allocator_control_log_sha256:"8".repeat(64),target_and_toolchain:"synthetic target",actual_test_command:"synthetic command",execution:{kind:"local",id:"synthetic run",executedSteps:3,exitCode:0}};
     if(scenario.id==="CL10")e.stackBound={graph_sha256:"9".repeat(64),certificate_sha256:"a".repeat(64),bound_control_log_sha256:"b".repeat(64),measured_peak_bytes:64,proved_bound_bytes:80,reserve_bytes:96};
+    if(scenario.id==="CL11")e.codeEpoch={old_code_sha256:"a".repeat(64),new_code_sha256:"b".repeat(64),old_certificate_sha256:"c".repeat(64),new_certificate_sha256:"d".repeat(64),epoch_control_log_sha256:"e".repeat(64),old_generation:1,new_generation:2,dispatched_generation:1};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
     if(["CL06","CL09","CL10"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
@@ -73,6 +86,16 @@ function testReceiptGate(registry){
     if(profile==="strict_pre_reserved"){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(scenario.id==="CL11"){
+      no(x=>delete x.codeEpoch,"epoch identity");
+      no(x=>x.codeEpoch.old_certificate_sha256="f".repeat(64),"epoch identity");
+      no(x=>x.codeEpoch.dispatched_generation=2,"epoch generation");
+      for(const [k,v,reason] of [["new_code_sha256",e.codeEpoch.old_code_sha256,"epoch identity"],["epoch_control_log_sha256",e.execution_log_sha256,"epoch identity"],["new_generation",1,"epoch generation"],["dispatched_generation",2,"epoch generation"]]){
+        const z=clone(e),y=clone(r);z.codeEpoch[k]=v;y.codeEpoch[k]=v;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted inconsistent epoch manifest");
+      }
     }
     if(scenario.id==="CL10"){
       no(x=>delete x.stackBound,"stack bound identity");
