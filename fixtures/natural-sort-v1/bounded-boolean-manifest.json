@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "bounded-boolean-sort-v1",
+  "scope": "Exact shared scalar Boolean fixtures. Standalone backend suites are separate evidence; do not mark these as passing without direct fixture execution.",
+  "cases": [
+    {
+      "id": "bounded-bool-static-ascending",
+      "path": "bounded-bool-static-ascending.atto",
+      "blob": "de5ab2d921a396c3aa39594dd2d538895c78b682",
+      "expected": {
+        "kind": "stdio_lines",
+        "value": "false\nfalse\ntrue\ntrue\n"
+      },
+      "backendResults": {
+        "js": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "bounded-bool-instance-descending",
+      "path": "bounded-bool-instance-descending.atto",
+      "blob": "5e876edd4d639229ffa351d1154f268a0856fef4",
+      "expected": {
+        "kind": "stdio_lines",
+        "value": "true\ntrue\nfalse\nfalse\n"
+      },
+      "backendResults": {
+        "js": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "bounded-bool-immutable-tuple-reject",
+      "path": "bounded-bool-immutable-tuple-reject.atto",
+      "blob": "339496f8a78c3c19f243f1a53cdb0326f39d4134",
+      "expected": {
+        "kind": "profile_reject"
+      },
+      "backendResults": {
+        "js": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED"
+      }
+    }
+  ]
+}
