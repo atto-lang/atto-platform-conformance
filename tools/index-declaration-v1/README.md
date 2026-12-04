@@ -6,3 +6,6 @@ Run `python3 -m unittest discover -s tools/index-declaration-v1 -v` (also with `
 
 ## Straight-line body oracle
 `index_scalar_body_projection_v1.py source` emits an independently authored fixture. `verify PRODUCER UNIT SOURCE FACTS` checks declaration rows and the exact multiset of 15 unguarded reference, direct-call and flow records, including repeated reference multiplicity and first-occurrence ordered reads. Does not assert anything about omitted kinds or unsupported bodies. The test exhausts all 32,768 subsets of the expected body inventory, checks duplicate records and reversed arguments/certainty mutants. Actual compiler execution is separately required.
+
+## Immutable local oracle
+`index_immutable_local_projection_v1.py source` generates a fixed immutable two-local source; `verify PRODUCER UNIT SOURCE FACTS` requires exact nine local binding/reference/flow records, including duplicate reads, immutable identities, initializer and return dependencies, partial coverage, and no extra fact kinds. This is a closed fixture, not general semantic admission. Native compiler execution and source/tree provenance are separate gates.
