@@ -30,7 +30,8 @@
 (define-fun np () (Array Int Int)
   (store p a (ite (= op 0) 1 (ite (= op 1) 2 (ite (= op 2) 3 4)))))
 ; Initial, arbitrary-index preservation and owner identity.
-(push) (assert (not (local 0 0 ((as const (Array Int Int)) 0) q))) (check-sat) (pop)
+; Initial all-absent array is instantiated at arbitrary index q; no const-array extension.
+(push) (assert (= (select p q) 0)) (assert (not (local 0 0 p q))) (check-sat) (pop)
 (push) (assert pre) (assert (not (local nn no np q))) (check-sat) (pop)
 (push) (assert pre) (assert (not (local nn no np no))) (check-sat) (pop)
 ; Revocation releases grant before publication but retains physical charge.
@@ -43,5 +44,5 @@
 (push) (assert pre) (assert (= op 4)) (assert (> owner a)) (check-sat) (pop)
 (push) (assert pre) (assert (= op 4)) (assert (> owner a)) (assert (not (local nn 0 np owner))) (check-sat) (pop)
 (push) (assert pre) (assert (= op 2)) (assert (not (local nn owner np a))) (check-sat) (pop)
-(push) (assert pre) (assert (= op 2)) (assert (not (charged 4))) (check-sat) (pop)
+(push) (assert pre) (assert (= op 2)) (assert (not (charged (select (store p a 4) a)))) (check-sat) (pop)
 (push) (assert pre) (assert (= op 3)) (assert (= (select p a) 2)) (assert (= no 0)) (check-sat) (pop)
