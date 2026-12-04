@@ -433,6 +433,41 @@
         "net": "NOT_EXECUTED",
         "js": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "CL15",
+      "description": "whole-unwind cumulative work and scratch budgets including skipped capture destruction",
+      "requiredEvents": [
+        "verify_sealed_inventory",
+        "reserve_whole_unwind",
+        "reject_sum_over_budget",
+        "search_route",
+        "invoke_cleanup",
+        "dispose_skipped_capture",
+        "retire_frames",
+        "publish_terminal"
+      ],
+      "requiredObservations": [
+        "complete_inventory_verified",
+        "all_stage_costs_verified",
+        "skipped_capture_destruction_charged",
+        "search_retirement_publication_charged",
+        "serial_nonreentrant_scratch_reuse",
+        "no_premature_credit_refund",
+        "one_unit_short_work_denied",
+        "whole_unwind_work_measured",
+        "positive_allocator_trap_control"
+      ],
+      "statusByBackend": {
+        "rs": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
     }
   ],
   "evidence": {
