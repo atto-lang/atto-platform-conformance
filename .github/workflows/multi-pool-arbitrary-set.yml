@@ -1,0 +1,52 @@
+name: Multi-pool arbitrary-set conservation
+on:
+  pull_request:
+    paths: ['formal/MultiPoolArbitrarySet.smt2', '.github/workflows/multi-pool-arbitrary-set.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install solver
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends z3
+      - name: Exact quantified proof and mutation checks
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = 09dc505323070ae34d606fc94d04d16a7a50c4c4
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          z3 --version
+          timeout 60s z3 -smt2 formal/MultiPoolArbitrarySet.smt2 2> "$RUNNER_TEMP/proof.err" | tee "$RUNNER_TEMP/proof.out"
+          test ! -s "$RUNNER_TEMP/proof.err"
+          { for i in {1..10}; do echo unsat; done; for i in {1..4}; do echo sat; done; } | diff - "$RUNNER_TEMP/proof.out"
+          echo 'MULTI_POOL_ARBITRARY_SET_PASS 10 UNSAT 4 SAT'
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          model=Path("formal/MultiPoolArbitrarySet.smt2").read_text()
+          mutations=[
+            ("omit-all-pools","(and (valid p) (select chosen p))","(and (valid p) false)",10),
+            ("omit-capacity","(<= (select cap p) max64)","true",2),
+            ("allow-negative-request","(>= (select amount p) 0)","true",9),
+            ("skip-selected-pool","(select chosen p)","false",1),
+            ("allow-partial-reserve","(ite reserve reserve-ok release-ok)","true",10),
+          ]
+          for name,old,new,query in mutations:
+              if model.count(old)!=1: raise SystemExit("nonunique mutation "+name)
+              mutant=model.replace(old,new,1)
+              p=subprocess.run(["z3","-in","-smt2"],input=mutant,text=True,capture_output=True,timeout=60)
+              if p.stderr or p.returncode or p.stdout.splitlines()[query-1]!="sat":
+                  raise SystemExit("undetected mutation "+name+": "+repr(p.stdout))
+              print("ARBITRARY_SET_MUTANT_DETECTED "+name)
+          PY
+          test -z "$(git status --porcelain --untracked-files=all)"
