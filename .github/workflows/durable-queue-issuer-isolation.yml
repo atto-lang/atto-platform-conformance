@@ -1,0 +1,28 @@
+name: Durable queue issuer isolation reference
+on:
+  pull_request:
+    paths: ['formal/durable-queue-issuer-isolation.mjs', '.github/workflows/durable-queue-issuer-isolation.yml']
+  push:
+    branches: [main]
+    paths: ['formal/durable-queue-issuer-isolation.mjs', '.github/workflows/durable-queue-issuer-isolation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Replay exact public finite queue reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/durable-queue-issuer-isolation.mjs)" = 6ad72dd3ff432be274b09c43682be84a5aac1698
+          node formal/durable-queue-issuer-isolation.mjs
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
