@@ -195,7 +195,13 @@
     "tree": "cf6ac9c76b7925e1f94336d760ce37ad4099f2da",
     "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47264261186",
     "job": 144810926765,
-    "receiptStatus": "NOT_EXECUTED",
-    "scope": "Direct sort()/sort_desc() on named owned mutable Array<int>, <=16 cells, no static Integer.sort or AOT claim. Exact-head execution pending."
+    "receiptStatus": "STEPFUL_HOSTED_PASS_INSTANCE_METHODS_ONLY",
+    "scope": "Five successful carrier steps, exact source tree, strict linked JVM guest path. 17 direct instance-method positive runs, seven static denials, one runtime size denial, 16 primitive regression guest runs. No shared exact fixtures, static Integer.sort, Java Native Image or full backend qualification.",
+    "formal": {
+      "blob": "9adf81b92bfed632cb0383392e230b4c22af9613",
+      "unsat": 5,
+      "satControls": 2,
+      "scope": "Writer-admission and slot-bound model only."
+    }
   }
 }
