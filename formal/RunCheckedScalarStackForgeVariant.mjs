@@ -7,8 +7,8 @@ import {join,resolve} from "node:path";
 const [compilerArg,vectorPath]=process.argv.slice(2);
 const compiler=resolve(compilerArg),v=JSON.parse(readFileSync(vectorPath,"utf8"));
 assert.equal(v.schema,"checked-scalar-stack-probes-v1");assert.equal(v.cases.length,182);
-let chain="a";for(let i=0;i<15;i++)chain="chunk("+chain+")";
-const chainSource="fnc chunk(int a):int{return a"+"+1".repeat(17)+";}\nfnc probe(int a):int{return "+chain+";}\n";
+let chain="",prev="a";for(let i=0;i<15;i++){const next="step"+i;chain+="const "+next+"=chunk("+prev+");\n";prev=next;}
+const chainSource="fnc chunk(int a):int{return a"+"+1".repeat(17)+";}\nfnc probe(int a):int{"+chain+"return "+prev+";}\n";
 const branchSource="fnc probe(int a,int b):int{const s=a+b; if a eq b then return b-a; fi return s-b;}\n";
 const literal=x=>{assert(/^-?\d+$/.test(x));return x==="-9223372036854775808"?"(-9223372036854775807 - 1)":x;};
 const d=mkdtempSync(join(tmpdir(),"atto-forge-chunks-"));
