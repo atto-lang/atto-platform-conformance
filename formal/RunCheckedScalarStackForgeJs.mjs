@@ -39,7 +39,7 @@ try {
        const {main}=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(code));
        assert.equal(typeof main,"function");
        let result,fault;try{result=main();}catch(e){fault=e;}
-       const ok=c.status===70?fault instanceof Error&&/\\bOVERFLOW\\b/.test(fault.message):!fault&&result===42n;
+       const ok=c.status===70?fault instanceof RangeError&&fault.name==="ArithmeticOverflowError"&&fault.code==="integer_overflow"&&fault.abiCode===65537:!fault&&result===42n;
        if(ok){pass++;traps+=Number(c.status===70);}else{executeFail++;results.push({i,stage:"execute",expected:c.status,result:String(result),fault:String(fault||"")});}
      }catch(e){executeFail++;results.push({i,stage:"load",detail:String(e).slice(0,300)});}
    }else{
