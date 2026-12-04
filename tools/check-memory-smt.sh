@@ -38,4 +38,5 @@ run_model formal/SharedReturnRegionSafetyV1.smt2 'unsat unsat unsat unsat unsat 
 run_model formal/TemporalCleanupObligationInduction.smt2 'unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat'
 run_model formal/ActorLocalMailboxQuota.smt2 'unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat'
 run_model formal/SharedReturnOriginMaskV1.smt2 'unsat unsat unsat unsat unsat unsat sat sat sat sat'
-echo 'MEMORY_SMT_GATE_PASS obligations=48 controls=30 transcript_negatives=5'
+run_model formal/PhysicalReplacementU64Refinement.smt2 'unsat unsat unsat unsat unsat unsat sat sat sat sat'
+echo 'MEMORY_SMT_GATE_PASS obligations=54 controls=34 transcript_negatives=5'
