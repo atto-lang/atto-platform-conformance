@@ -40,7 +40,7 @@ Wake(s,t) ==
       \/ (Mutation = "stale-gen" /\ t.slot = s /\ t.sequence = ticket[s])
       \/ (Mutation = "stale-ticket" /\ t.slot = s /\ t.generation = gen[s]))
   /\ phase' = [phase EXCEPT ![s] = "ready"]
-  /\ bad' = bad \/ ~ValidWake(s,t)
+  /\ bad' = (bad \/ ~ValidWake(s,t))
   /\ UNCHANGED <<gen,ticket,pinned,settlements,cleanups,issued>>
 
 Complete(s) ==
