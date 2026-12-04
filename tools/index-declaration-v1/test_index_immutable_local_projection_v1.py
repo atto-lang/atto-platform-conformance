@@ -41,5 +41,29 @@ class ImmutableLocal(unittest.TestCase):
         full=copy.deepcopy(prefix);full[1]['coverage']='full'
         with self.assertRaises(ValueError):check(body,full)
         print('IMMUTABLE_LOCAL_ORACLE subsets=512 duplicates=9 mutations=16')
+        for producer,positions in [('rs',[(1,19),(1,35),(1,54)]),('java',[(0,0)]*3)]:
+            headers=copy.deepcopy(prefix)
+            headers[0]['compiler']='atto-source.'+producer
+            headers[1].update(coverage='full',gaps=[],rejected=None)
+            sites=[dict(kind='site',id=f'main/0/site/{i}',fn='main/0',line=l,col=c,guard=None)
+                   for i,(l,c) in enumerate(positions)]
+            def rich_check(rows, h=headers):
+                return verify_local(producer,unit,source,('\n'.join(map(canonical,h+rows))+'\n').encode())
+            self.assertEqual(rich_check(body+sites)['local_projection_sha256'],digest)
+            self.assertEqual(rich_check(body+sites)['site_rows'],3)
+            for mask in range(8):
+                subset=[r for i,r in enumerate(sites) if mask&(1<<i)]
+                if mask==7: self.assertEqual(rich_check(body+subset)['site_rows'],3)
+                else:
+                    with self.assertRaises(ValueError):rich_check(body+subset)
+            for i in range(3):
+                with self.assertRaises(ValueError):rich_check(body+sites+[sites[i]])
+            for field,value in [('id','main/0/site/9'),('fn','other/0'),('guard','fake'),('line',True),('col',999),('extra',0)]:
+                altered=copy.deepcopy(sites);altered[0][field]=value
+                with self.assertRaises(ValueError):rich_check(body+altered)
+            for field,value in [('coverage','partial'),('gaps',['unknown']),('rejected',{'code':'x'})]:
+                h=copy.deepcopy(headers);h[1][field]=value
+                with self.assertRaises(ValueError):rich_check(body+sites,h)
+        print('RICH_LOCAL_SITE_ORACLE profiles=2 subsets=16 duplicate_controls=6 mutation_controls=18')
 
 if __name__=='__main__':unittest.main()
