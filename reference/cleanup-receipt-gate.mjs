@@ -27,7 +27,19 @@ function validateCleanupReceipt(registry, expected, r){
   for(const k of registry.evidence.allocationCounters)if(!Object.prototype.hasOwnProperty.call(r.counters,k)||!count(r.counters[k]))fail("counter "+k);
   if(r.counters.closure_environment_allocations!==0)fail("closure allocation");
   if(r.profile==="strict_pre_reserved"&&(r.counters.ordinary_guest_heap_allocations!==0||r.counters.stack_backing_acquisitions!==0))fail("strict allocation");
-  if(["CL06","CL09"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
+  if(["CL06","CL09","CL10"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
+  if(r.caseId==="CL10"){
+    const b=r.stackBound,t=expected.stackBound;
+    if(!plain(b)||!plain(t))fail("stack bound identity");
+    for(const k of ["graph_sha256","certificate_sha256","bound_control_log_sha256"]){
+      if(!hash(t[k],64)||b[k]!==t[k])fail("stack bound identity");
+    }
+    if(b.bound_control_log_sha256===r.execution_log_sha256||b.bound_control_log_sha256===r.allocatorControl.log_sha256)fail("stack bound identity");
+    for(const k of ["measured_peak_bytes","proved_bound_bytes","reserve_bytes"]){
+      if(!count(b[k])||b[k]!==t[k]||b[k]>0xffffffff)fail("stack bound bytes");
+    }
+    if(b.measured_peak_bytes===0||b.measured_peak_bytes>b.proved_bound_bytes||b.proved_bound_bytes>b.reserve_bytes)fail("stack bound bytes");
+  }
   // A structurally matching receipt is not an authenticated or replayed execution.
   return "SHAPE_VALID_NOT_CERTIFIED";
 }
@@ -38,9 +50,10 @@ function testReceiptGate(registry){
   let accepted=0,denied=0;
   for(const backend of registry.backends)for(const scenario of registry.cases)for(const profile of ["strict_pre_reserved","bounded_segmented"]){
     const e={backend,caseId:scenario.id,profile,source_commit_sha:"1".repeat(40),source_root_tree_sha:"2".repeat(40),compiler_artifact_sha256:"3".repeat(64),runtime_artifact_sha256:"4".repeat(64),guest_source_sha256:"5".repeat(64),guest_artifact_sha256:"6".repeat(64),execution_log_sha256:"7".repeat(64),allocator_control_log_sha256:"8".repeat(64),target_and_toolchain:"synthetic target",actual_test_command:"synthetic command",execution:{kind:"local",id:"synthetic run",executedSteps:3,exitCode:0}};
+    if(scenario.id==="CL10")e.stackBound={graph_sha256:"9".repeat(64),certificate_sha256:"a".repeat(64),bound_control_log_sha256:"b".repeat(64),measured_peak_bytes:64,proved_bound_bytes:80,reserve_bytes:96};
     const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
     const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
-    if(["CL06","CL09"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
+    if(["CL06","CL09","CL10"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
     assert(validateCleanupReceipt(registry,e,r)==="SHAPE_VALID_NOT_CERTIFIED");accepted++;
     no(x=>x.evidenceKind="SOURCE_FREE_MODEL_ONLY","evidence kind");
     no(x=>x.backend="other","scope");
@@ -61,7 +74,21 @@ function testReceiptGate(registry){
       no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
       no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
     }
-    if(["CL06","CL09"].includes(scenario.id)){
+    if(scenario.id==="CL10"){
+      no(x=>delete x.stackBound,"stack bound identity");
+      no(x=>x.stackBound.graph_sha256="f".repeat(64),"stack bound identity");
+      no(x=>x.stackBound.certificate_sha256="f".repeat(64),"stack bound identity");
+      no(x=>x.stackBound.bound_control_log_sha256=x.execution_log_sha256,"stack bound identity");
+      no(x=>x.stackBound.measured_peak_bytes=0,"stack bound bytes");
+      no(x=>x.stackBound.proved_bound_bytes=63,"stack bound bytes");
+      no(x=>x.stackBound.reserve_bytes=79,"stack bound bytes");
+      for(const [key,value,reason] of [["measured_peak_bytes",0,"stack bound bytes"],["measured_peak_bytes",81,"stack bound bytes"],["reserve_bytes",79,"stack bound bytes"],["bound_control_log_sha256",e.execution_log_sha256,"stack bound identity"]]){
+        const z=clone(e),y=clone(r);z.stackBound[key]=value;y.stackBound[key]=value;
+        try{validateCleanupReceipt(registry,z,y)}catch(err){assert(err.message===reason);denied++;continue}
+        throw Error("accepted matching but inconsistent stack bound manifest");
+      }
+    }
+    if(["CL06","CL09","CL10"].includes(scenario.id)){
       no(x=>x.allocatorControl.deliberateAllocationDetected=false,"allocator control");
       no(x=>x.allocatorControl.log_sha256=x.execution_log_sha256,"allocator control");
     }
