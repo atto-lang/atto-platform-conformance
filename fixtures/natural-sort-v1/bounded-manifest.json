@@ -157,14 +157,20 @@
   },
   "forgeStorageCandidate": {
     "pr": "https://github.com/atto-lang/atto-source.forge/pull/519",
-    "head": "a6129582bcfd1de0b1d5f8a293c85a1ac3a16252",
-    "tree": "7a0ce4bb24ae1e619656d7ea8fee8379fa650400",
+    "head": "746342071f82d344575f9c0661ddb21585dc16c1",
+    "tree": "d13bcba44d8ca8fbfdb1902e1af0004e1e81818d",
     "llvmCarrierHead": "61b4847abbd8d8fcb31ed7829e1c165301dff485",
     "llvmCarrierTree": "59794da2d1cd71cf0d4a71fd9c70960747f1cde4",
-    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47261710484",
-    "job": 144802485738,
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47367053907",
+    "job": 145159575387,
     "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
-    "scope": "Full Forge CLI build, 170 stack and 170 trusted Heap32 guest executions, 170 exhaustion denials, six profile rejections. Actual shared positives and immutable tuple rejection. Test-only pinned LLVM slab carrier, not general production actor-context placement. Local exact SMT blob a2e41a32231514a81859e8f8e69201a67e13fa20 replayed Z3 4.13.3.0: seven UNSAT, three SAT controls."
+    "scope": "Exact advanced Forge head, 94 commits after prior hosted receipt. Full CLI build, 170 stack and 170 trusted Heap32 guest executions, 170 exhaustion denials, six profile rejections. Pinned LLVM test carrier and shared corpus; no general actor-context qualification.",
+    "priorReceipt": {
+      "head": "a6129582bcfd1de0b1d5f8a293c85a1ac3a16252",
+      "tree": "7a0ce4bb24ae1e619656d7ea8fee8379fa650400",
+      "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47261710484",
+      "job": 144802485738
+    }
   },
   "javaPrimitivesCandidate": {
     "pr": "https://github.com/atto-lang/atto-source.java/pull/2863",
@@ -232,5 +238,16 @@
     "job": 145158795851,
     "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_BOOLEAN_SCOPE",
     "scope": "Actual CIL compiler build, six isolated NativeAOT binaries, thirteen native runs, twelve artifact-free denials including missing permission. Boolean local type, canonical lowercase output and distinct i64 selector. Integer regression included. Boolean Heap32 unsupported. Not full shared fixture or whole-process zero GC."
+  },
+  "craneliftBooleanCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.cranelift/pull/437",
+    "head": "7f17352b97a4a344f320b111104f816f030bd81c",
+    "tree": "16d21736d29352ef5eb2e94c3f1e1a268fc2a59b",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47367877105",
+    "job": 145162516713,
+    "receiptStatus": "NOT_EXECUTED",
+    "scope": "Closed Boolean byte-stack candidate with typed print ABI; native qualification pending. Integer regression suite included. Boolean Heap32 denied.",
+    "formalBlob": "4f4e99aa386b371a7c0d611c98740fac90dd6660",
+    "formalResults": "4 UNSAT, 2 SAT controls (Z3 4.13.3.0)"
   }
 }
