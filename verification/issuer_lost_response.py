@@ -4,7 +4,6 @@
 The child pipe is trusted and bound to its attempt by the parent.
 No network authentication or durable client-session identity is claimed.
 """
-import os
 from pathlib import Path
 import select
 import signal
@@ -111,15 +110,22 @@ def main():
             require(reserve(anchor) is None and frontier(anchor)==4,"issuer wrap")
             # Negative control: removing attempt matching allows a stale
             # response to clear the current pending attempt before delivery.
-            mutant=Client(3)
-            mutant.begin(); mutant.timeout(1); mutant.begin()
-            require(mutant.pending is not None and stale[0] != 1,
-                    "invalid mutant setup")
-            # stale first-attempt reply, authentic in the old channel
+            class MissingFence(Client):
+                def receive(self, attempt, value):
+                    if self.pending is None:
+                        return False
+                    return super().receive(self.pending, value)
+            reference=Client(3)
+            mutant=MissingFence(3)
+            for candidate in (reference, mutant):
+                candidate.begin()
+                candidate.timeout(1)
+                candidate.begin()
             old_reply=(1,1)
-            require(not mutant.receive(*old_reply),"reference accepted stale")
-            require(mutant.pending==2 and old_reply[1]>mutant.last,
-                    "missing-fence mutant would not be exposed")
+            require(not reference.receive(*old_reply) and reference.pending==2,
+                    "reference accepted stale reply")
+            require(mutant.receive(*old_reply) and mutant.pending is None,
+                    "missing-fence mutant not detected")
         finally:
             for _,proc in handles:
                 if proc.poll() is None:
