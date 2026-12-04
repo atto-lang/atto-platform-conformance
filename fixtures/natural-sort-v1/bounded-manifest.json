@@ -36,7 +36,7 @@
         ]
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
-      "forgeCandidate": "LOCAL_GUEST_PASSED",
+      "forgeCandidate": "HOSTED_STACK_AND_HEAP32_GUEST_PASSED",
       "llvmCandidate": "HOSTED_GUEST_PASSED",
       "rustCandidate": "HOSTED_GUEST_PASSED",
       "netCandidate": "HOSTED_GUEST_PASSED",
@@ -59,7 +59,7 @@
         ]
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
-      "forgeCandidate": "LOCAL_GUEST_PASSED",
+      "forgeCandidate": "HOSTED_STACK_AND_HEAP32_GUEST_PASSED",
       "llvmCandidate": "HOSTED_GUEST_PASSED",
       "rustCandidate": "HOSTED_GUEST_PASSED",
       "netCandidate": "HOSTED_GUEST_PASSED",
@@ -77,7 +77,7 @@
         "positiveControl": "bounded-i64-static-ascending"
       },
       "jsCandidate": "LOCAL_PROFILE_REJECTED",
-      "forgeCandidate": "LOCAL_PROFILE_REJECTED",
+      "forgeCandidate": "HOSTED_STACK_AND_HEAP32_PROFILE_REJECTED",
       "llvmCandidate": "HOSTED_PROFILE_REJECTED",
       "rustCandidate": "HOSTED_PROFILE_REJECTED",
       "netCandidate": "HOSTED_PROFILE_REJECTED",
@@ -154,5 +154,24 @@
     "job": 144797614683,
     "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
     "scope": "Rust compiler built to wasm32, browser compiler ABI executed in Node, zero host imports, deterministic emitted bytes, 729 positive executions, 4 index panics and 15 compile rejections; not independent source compiler or public artifact approval."
+  },
+  "forgeStorageCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.forge/pull/519",
+    "head": "a6129582bcfd1de0b1d5f8a293c85a1ac3a16252",
+    "tree": "7a0ce4bb24ae1e619656d7ea8fee8379fa650400",
+    "llvmCarrierHead": "61b4847abbd8d8fcb31ed7829e1c165301dff485",
+    "llvmCarrierTree": "59794da2d1cd71cf0d4a71fd9c70960747f1cde4",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47261710484",
+    "job": 144802485738,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "Full Forge CLI build, 170 stack and 170 trusted Heap32 guest executions, 170 exhaustion denials, six profile rejections. Actual shared positives and immutable tuple rejection. Test-only pinned LLVM slab carrier, not general production actor-context placement. Local exact SMT blob a2e41a32231514a81859e8f8e69201a67e13fa20 replayed Z3 4.13.3.0: seven UNSAT, three SAT controls."
+  },
+  "javaPrimitivesCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.java/pull/2863",
+    "head": "df396f296e6c0e6477018c65719eeab62af74b94",
+    "tree": "1fa566a770e77d7a293b7a054ebb8a1c8cff8e97",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47261972234",
+    "receiptStatus": "NOT_EXECUTED",
+    "scope": "Guest-written compare-exchange using existing checked collection primitives, not sort API or shared-fixture parity."
   }
 }
