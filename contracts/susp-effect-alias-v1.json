@@ -158,7 +158,15 @@
       "kind": "fail",
       "stage": "parse",
       "path": "fixtures/susp/fail/lookalike_triangle.atto",
-      "note": "Reject with a positioned lexical or syntax diagnostic; no guest artifact."
+      "note": "Reject with a positioned lexical or syntax diagnostic; no guest artifact.",
+      "expected_diagnostic": {
+        "categories": [
+          "lexical",
+          "syntax"
+        ],
+        "positioned": true,
+        "no_guest_artifact": true
+      }
     },
     {
       "id": "unicode_trivia_and_word_boundary",
