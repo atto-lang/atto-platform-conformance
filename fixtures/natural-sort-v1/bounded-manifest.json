@@ -36,7 +36,8 @@
         ]
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
-      "forgeCandidate": "LOCAL_GUEST_PASSED"
+      "forgeCandidate": "LOCAL_GUEST_PASSED",
+      "llvmCandidate": "LOG_REPORTED_GUEST_PASS_RECEIPT_INCOMPLETE"
     },
     {
       "id": "bounded-i64-generic-descending",
@@ -54,7 +55,8 @@
         ]
       },
       "jsCandidate": "LOCAL_GUEST_PASSED",
-      "forgeCandidate": "LOCAL_GUEST_PASSED"
+      "forgeCandidate": "LOCAL_GUEST_PASSED",
+      "llvmCandidate": "LOG_REPORTED_GUEST_PASS_RECEIPT_INCOMPLETE"
     },
     {
       "id": "bounded-i64-immutable-tuple-reject",
@@ -67,7 +69,8 @@
         "positiveControl": "bounded-i64-static-ascending"
       },
       "jsCandidate": "LOCAL_PROFILE_REJECTED",
-      "forgeCandidate": "LOCAL_PROFILE_REJECTED"
+      "forgeCandidate": "LOCAL_PROFILE_REJECTED",
+      "llvmCandidate": "LOG_REPORTED_PROFILE_REJECT_RECEIPT_INCOMPLETE"
     }
   ],
   "nativeCandidate": {
@@ -81,5 +84,22 @@
       "Clang 17.0.0 ASan/UBSan (compiler harness only)"
     ],
     "scope": "Actual local compiled emitter-header driver, not whole CLI or hosted CI. Two shared positives individually assembled, linked and executed; negative source rejected with profile diagnostic and empty output. All full backend lanes stay NOT_EXECUTED."
+  },
+  "llvmCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.llvm/pull/1418",
+    "head": "2c171a251611c0cf485a4b8d09b47e6689a6997b",
+    "tree": "187a2f28e7244b2a7e754f31064c5e643d7c7807",
+    "compilerBlob": "c9550c7b965755347189511c24c4f08315e1c3ed",
+    "fixtureRevision": "9261d3dffc5d671a0006a0670b5d0a63e206bd81",
+    "fixtureTree": "ac3e640a9002d920301c787f7de8f96a79d0fc4c",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47246792786",
+    "job": 144751999237,
+    "toolchains": [
+      "rustc 1.100.0",
+      "Clang 21.1.8"
+    ],
+    "logResult": "LLVM_SORT_GUEST_PASS native_runs=176 cli_shared_positive=2 compile_rejects=16",
+    "receiptStatus": "INCOMPLETE_STEP_METADATA",
+    "scope": "Runner logs show exact-tree verification, release CLI build and actual test output. Job listing reports success but steps=null and direct step endpoint returns []; not a qualifying CI receipt. Full backendResults remain NOT_EXECUTED under zero-step gate. No general sorting or native process-wide zero-GC claim."
   }
 }
