@@ -245,8 +245,8 @@
     "tree": "16d21736d29352ef5eb2e94c3f1e1a268fc2a59b",
     "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47367877105",
     "job": 145162516713,
-    "receiptStatus": "NOT_EXECUTED",
-    "scope": "Closed Boolean byte-stack candidate with typed print ABI; native qualification pending. Integer regression suite included. Boolean Heap32 denied.",
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_BOOLEAN_SCOPE",
+    "scope": "Five completed successful steps; full CLIF release compiler build, 134 linked native runs and 12 artifact-free Boolean denials, 91 integer regression native runs and 15 integer denials, three pinned integer shared fixture outcomes. Byte stack cells and canonical 0/1 output ABI; Boolean Heap32 unsupported. Newly pinned Boolean fixture files not directly executed.",
     "formalBlob": "4f4e99aa386b371a7c0d611c98740fac90dd6660",
     "formalResults": "4 UNSAT, 2 SAT controls (Z3 4.13.3.0)"
   }
