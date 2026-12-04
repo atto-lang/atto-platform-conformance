@@ -1,6 +1,7 @@
 ; Arbitrary positive task count N, one exclusive permit, unbounded integer epoch.
 ; Pointwise induction: arbitrary observer i and acting task a. Atomic abstract steps only.
-(set-logic QF_AUFLIA)
+; ALL permits constant-array initialization on older Z3 releases.
+(set-logic ALL)
 (declare-const N Int)
 (declare-const i Int)
 (declare-const a Int)
