@@ -216,6 +216,76 @@
         "parameter-alias"
       ],
       "scope": "actual Rust-generated Wasm guest, 96 positives, 123 no-artifact negatives; no exact diagnostic claim"
+    },
+    {
+      "backend": "atto-source.llvm",
+      "head": "ecc9d932a68670b5c694347b95c2f130dffbc0d7",
+      "test_blob": "b9495a36083c312a049bd5bfe352f7817bc057a8",
+      "merge": "d38796b86b0fb7e59c6bde363dddb8c29b92fb78",
+      "run": "https://github.com/agent-pontifex/atto-ci/actions/runs/47233252605/job/144705555073",
+      "positive_ids": [
+        "inclusive-high",
+        "outside-fallback",
+        "min-i64",
+        "zero",
+        "max-i64",
+        "wide-split",
+        "full-domain",
+        "singleton"
+      ],
+      "negative_ids": [
+        "reversed",
+        "below-min",
+        "above-max",
+        "overlap",
+        "missing-zero",
+        "dead-fallback",
+        "missing-arg",
+        "extra-arg",
+        "dynamic-arg",
+        "bool-arg",
+        "overflow-arg",
+        "duplicate-param",
+        "reordered-formals",
+        "parameter-alias"
+      ],
+      "source_relation": "byte-identical",
+      "scope": "82 positive ELF, 94 negative no-artifact, 8 strict AOT; some negative assertions only require compiler rejection"
+    },
+    {
+      "backend": "atto-source.java",
+      "head": "cdd9bceb972e5796af25e64d9d9f2597a2d64935",
+      "test_blob": "efd9b7859d949e1f7ecc8c9e6c14d83d2381dcfe",
+      "merge": "f51656f378a4784ddf506e5f4e6faf7229444ee5",
+      "run": "https://github.com/agent-pontifex/atto-ci/actions/runs/47233804050/job/144707492855",
+      "positive_ids": [
+        "inclusive-high",
+        "outside-fallback",
+        "min-i64",
+        "zero",
+        "max-i64",
+        "wide-split",
+        "full-domain",
+        "singleton"
+      ],
+      "negative_ids": [
+        "reversed",
+        "below-min",
+        "above-max",
+        "overlap",
+        "missing-zero",
+        "dead-fallback",
+        "missing-arg",
+        "extra-arg",
+        "dynamic-arg",
+        "bool-arg",
+        "overflow-arg",
+        "duplicate-param",
+        "reordered-formals",
+        "parameter-alias"
+      ],
+      "source_relation": "adapted semicolon arm syntax and JVM stdout harness",
+      "scope": "13 Java 25 Graal/JVM groups, 0 failures/errors/skips; 8 positive adapted stdout guests and 14 rejection fixtures; no Native Image claim"
     }
   ]
 }

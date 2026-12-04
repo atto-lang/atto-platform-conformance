@@ -9,6 +9,8 @@ on:
       - 'formal/TemporalCleanupObligationInduction.smt2'
       - 'formal/ActorLocalMailboxQuota.smt2'
       - 'formal/SharedReturnOriginMaskV1.smt2'
+      - 'formal/PhysicalReplacementU64Refinement.smt2'
+      - 'formal/BytePromotionPublicationV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
   push:
@@ -21,6 +23,8 @@ on:
       - 'formal/TemporalCleanupObligationInduction.smt2'
       - 'formal/ActorLocalMailboxQuota.smt2'
       - 'formal/SharedReturnOriginMaskV1.smt2'
+      - 'formal/PhysicalReplacementU64Refinement.smt2'
+      - 'formal/BytePromotionPublicationV1.smt2'
       - 'tools/check-memory-smt.sh'
       - '.github/workflows/memory-reference-smt.yml'
 permissions:
