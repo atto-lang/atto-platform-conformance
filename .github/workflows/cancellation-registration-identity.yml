@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git hash-object formal/CancellationRegistrationIdentity.smt2)" = b55ce448b6b8c0e87a3c6992f60dd7e5e2e92305
+          test "$(git hash-object formal/CancellationRegistrationIdentity.smt2)" = 69afe14d9cf8b6c89a72ab41420d7e1b1b9653ec
           timeout 60s z3 -smt2 formal/CancellationRegistrationIdentity.smt2 2> "$RUNNER_TEMP/proof.err" | tee "$RUNNER_TEMP/proof.out"
           test ! -s "$RUNNER_TEMP/proof.err"
           python3 - <<'PY'
