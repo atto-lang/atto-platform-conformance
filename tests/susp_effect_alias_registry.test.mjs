@@ -85,6 +85,49 @@ function validateInventory(r) {
  if(c.id==='lookalike_triangle')need(typeof c.note==='string'&&c.note.includes('positioned lexical or syntax diagnostic; no guest artifact'),'lookalike diagnostic');
  if(stage==='guest_jspsi')need(c.expected_result===42,'guest result: '+c.id);
  }
+
+ // V1 is an exact, non-authorizing inventory. New fields or evidence require
+ // an intentional reviewed contract revision, not permissive schema drift.
+ const exactKeys=(value,keys,message)=>need(value!==null&&typeof value==='object'&&!Array.isArray(value)&&eq(Object.keys(value).sort(),[...keys].sort()),message);
+ exactKeys(r,["schema","version","status","normative_spec","canonical","aliases","forbidden_aliases","effect_identity","required_cases","backend_status","focused_evidence","evidence_rule"],'registry field inventory');
+ const notes={
+  "await_short": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation.",
+  "await_long": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation.",
+  "generator_effect_parse": "Parser must preserve both independent suspension and generator markers; this is not a generator runtime execution claim",
+  "generator_long_effect_parse": "Same AST effect dimensions as generator_effect_parse, with legacy suspends spelling",
+  "direct_suspend_lambda": "Temporary fail-closed slice; portable semantics ultimately require supported suspension-capable closures",
+  "await_hourglass": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation.",
+  "await_partial": "Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation.",
+  "unicode_class_and_type_parse": "Require identical semantic suspension flags and callable type identity, not executable closure support.",
+  "generator_hourglass_parse": "Parse-only generator and suspension flags.",
+  "generator_partial_parse": "Parse-only generator and suspension flags.",
+  "lookalike_triangle": "Reject with a positioned lexical or syntax diagnostic; no guest artifact.",
+  "unicode_trivia_and_word_boundary": "Comment/string content must not become effect tokens; word prefix is not a marker."
+};
+ for(const c of r.required_cases){
+   const keys=['id','kind','stage','path'];
+   if(c.id==='lookalike_triangle')keys.push('expected_diagnostic');
+   else if(c.kind==='fail')keys.push('expected_error');
+   if(c.stage==='guest_jspsi')keys.push('expected_result','expected_explicit_suspensions_min');
+   if(Object.hasOwn(notes,c.id))keys.push('note');
+   exactKeys(c,keys,'case field inventory: '+c.id);
+   if(Object.hasOwn(notes,c.id)&&c.stage!=='guest_jspsi')need(c.note===notes[c.id],'case note: '+c.id);
+   if(c.id==='lookalike_triangle')exactKeys(c.expected_diagnostic,['categories','positioned','no_guest_artifact'],'lookalike diagnostic fields');
+ }
+ // These are historical reference values, not new authenticated run evidence.
+ const historical={
+  "source_repo": "atto-lang/atto-source.rs",
+  "source_pr": 189,
+  "source_head": "00ca6f4f1ee6303abf18aadf0f4b4126e9ddf4b5",
+  "carrier_repo": "agent-pontifex/atto-ci",
+  "carrier_tree": "de3243d6b76c1aae489c246587f9b79a5eb3820a",
+  "carrier_run_url": "https://github.com/agent-pontifex/atto-ci/actions/runs/43803038123",
+  "mirrored_source_test_blob_count": 35,
+  "scope": "Exact-source Rust focused tests, wasm32 compiler build and Chromium JSPI suite; this registry's fixture paths have not been individually executed; historical two-spelling subset only, not evidence for Unicode cases or the current registry."
+};
+ exactKeys(r.focused_evidence,Object.keys(historical),'historical evidence fields');
+ for(const [key,value] of Object.entries(historical))need(r.focused_evidence[key]===value,'historical evidence value: '+key);
+ need(r.evidence_rule==="Record exact backend compiler HEAD/tree, generated guest, executed positive and negative cases and runtime/toolchain. Zero-step workflows are NOT_EXECUTED; host-only/parser evidence is not guest parity.",'evidence rule identity');
  return r.required_cases.length;
 }
 
@@ -120,15 +163,15 @@ test('inventory rejects missing, substituted and falsely promoted evidence', () 
 function checkMaySuspend(r) {
   const need=(condition,message)=>{if(!condition)throw Error(message)};
   const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  need(r.normative_spec.includes('merged PRs #284 and #427'),'normative provenance');
-  need(r.effect_identity.includes('zero or more explicit suspensions'),'may-suspend semantics');
+  need(r.normative_spec==="atto-lang/atto-spec:language/susp-effect-shorthand-v1.md (merged PRs #284 and #427)",'normative provenance');
+  need(r.effect_identity==="All four spellings are identical may-suspend effects (zero or more explicit suspensions); susp fnc(T)->R is distinct from plain fnc(T)->R. Duplicate spellings must reject.",'may-suspend semantics');
   const ready=r.required_cases.filter(c=>c.stage==='guest_jspsi');
   need(eq(ready.map(c=>c.id).sort(),['await_hourglass','await_long','await_partial','await_short']),'ready fixture inventory');
   for(const c of ready){
     need(c.expected_result===42,'ready result: '+c.id);
     need(c.expected_explicit_suspensions_min===0,'ready minimum: '+c.id);
     need(!Object.hasOwn(c,'expected_yields_min'),'obsolete physical yield: '+c.id);
-    need(c.note.includes('does not certify pending/resume behavior or zero allocation'),'ready evidence scope: '+c.id);
+    need(c.note==="Literal await is not a genuinely pending operation. Do not require a physical yield; this fixture does not certify pending/resume behavior or zero allocation.",'ready evidence scope: '+c.id);
   }
   const look=r.required_cases.find(c=>c.id==='lookalike_triangle');
   need(look.expected_diagnostic?.positioned===true&&look.expected_diagnostic?.no_guest_artifact===true&&eq(look.expected_diagnostic?.categories,['lexical','syntax']),'lookalike rejection oracle');
@@ -153,4 +196,30 @@ test('may-suspend oracles reject stale mandatory yield and unsupported claims',(
     mutate(r);
     assert.throws(()=>checkMaySuspend(r),error=>error.message.startsWith(expected),name);
   }
+});
+
+test('v1 inventory rejects injected evidence fields and substituted historical authority',()=>{
+ const check=x=>{validateInventory(x);checkMaySuspend(x);};
+ for(const id of registry.required_cases.map(c=>c.id)){
+   for(const field of ['status','execution_evidence','expected_yields_min']){
+     const x=JSON.parse(JSON.stringify(registry));
+     x.required_cases.find(c=>c.id===id)[field]='PASS';
+     assert.throws(()=>check(x),id+' '+field);
+   }
+ }
+ for(const key of Object.keys(registry.focused_evidence)){
+   for(const remove of [true,false]){
+     const x=JSON.parse(JSON.stringify(registry));
+     if(remove)delete x.focused_evidence[key];else x.focused_evidence[key]='substituted';
+     assert.throws(()=>check(x),key);
+   }
+ }
+ for(const change of [
+   x=>x.guest_parity='PASS',
+   x=>x.normative_spec='untrusted text merged PRs #284 and #427',
+   x=>x.effect_identity='zero or more explicit suspensions; actually must suspend',
+   x=>x.required_cases.find(c=>c.id==='lookalike_triangle').expected_diagnostic.extra='PASS'
+ ]){
+   const x=JSON.parse(JSON.stringify(registry));change(x);assert.throws(()=>check(x));
+ }
 });
