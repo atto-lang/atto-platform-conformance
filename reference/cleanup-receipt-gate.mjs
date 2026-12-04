@@ -1,0 +1,76 @@
+// SOURCE_FREE_SHAPE_GATE_ONLY. The registry stays NOT_EXECUTED.
+// expected must come from an independently trusted execution/artifact manifest.
+// No signature, log authenticity, runtime behavior, or physical allocator proof.
+function validateCleanupReceipt(registry, expected, r){
+  const fail=why=>{throw Error(why)};
+  const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  const count=x=>Number.isSafeInteger(x)&&x>=0;
+  const hash=(x,n)=>typeof x==="string"&&x.length===n&&/^[a-f0-9]+$/.test(x)&&!/^0+$/.test(x);
+  const nonempty=x=>typeof x==="string"&&x.trim().length>0&&x.length<=4096;
+  if(!plain(expected)||!plain(r)||r.evidenceKind!=="COMPILED_GUEST")fail("evidence kind");
+  if(!registry.backends.includes(expected.backend)||r.backend!==expected.backend||r.caseId!==expected.caseId||!["strict_pre_reserved","bounded_segmented"].includes(expected.profile)||r.profile!==expected.profile)fail("scope");
+  const scenario=registry.cases.find(c=>c.id===expected.caseId);
+  if(!scenario)fail("case");
+  for(const [k,n] of [["source_commit_sha",40],["source_root_tree_sha",40],["compiler_artifact_sha256",64],["runtime_artifact_sha256",64],["guest_source_sha256",64],["guest_artifact_sha256",64],["execution_log_sha256",64]]){
+    if(!hash(expected[k],n)||r[k]!==expected[k])fail("identity "+k);
+  }
+  for(const k of ["target_and_toolchain","actual_test_command"]){
+    if(!nonempty(expected[k])||r[k]!==expected[k])fail("identity "+k);
+  }
+  if(!plain(r.execution)||!plain(expected.execution)||!["hosted","local"].includes(expected.execution.kind)||r.execution.kind!==expected.execution.kind||!nonempty(expected.execution.id)||r.execution.id!==expected.execution.id||!Number.isSafeInteger(r.execution.executedSteps)||r.execution.executedSteps<=0||r.execution.executedSteps!==expected.execution.executedSteps||r.execution.exitCode!==0||expected.execution.exitCode!==0)fail("execution");
+  if(!Array.isArray(r.events)||r.events.length>65536||r.events.some(e=>!nonempty(e)))fail("events");
+  let i=0;
+  for(const e of r.events)if(e===scenario.requiredEvents[i])i++;
+  if(i!==scenario.requiredEvents.length)fail("event ordering");
+  if(!plain(r.observations)||Object.keys(r.observations).length!==scenario.requiredObservations.length||scenario.requiredObservations.some(k=>!Object.prototype.hasOwnProperty.call(r.observations,k)||r.observations[k]!==true))fail("observations");
+  if(!plain(r.counters))fail("counters");
+  for(const k of registry.evidence.allocationCounters)if(!Object.prototype.hasOwnProperty.call(r.counters,k)||!count(r.counters[k]))fail("counter "+k);
+  if(r.counters.closure_environment_allocations!==0)fail("closure allocation");
+  if(r.profile==="strict_pre_reserved"&&(r.counters.ordinary_guest_heap_allocations!==0||r.counters.stack_backing_acquisitions!==0))fail("strict allocation");
+  if(["CL06","CL09"].includes(r.caseId)&&(r.profile!=="strict_pre_reserved"||!plain(r.allocatorControl)||r.allocatorControl.deliberateAllocationDetected!==true||!hash(r.allocatorControl.log_sha256,64)||r.allocatorControl.log_sha256===r.execution_log_sha256||r.allocatorControl.log_sha256!==expected.allocator_control_log_sha256))fail("allocator control");
+  // A structurally matching receipt is not an authenticated or replayed execution.
+  return "SHAPE_VALID_NOT_CERTIFIED";
+}
+
+function testReceiptGate(registry){
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const assert=(x)=>{if(!x)throw Error("test assertion")};
+  let accepted=0,denied=0;
+  for(const backend of registry.backends)for(const scenario of registry.cases)for(const profile of ["strict_pre_reserved","bounded_segmented"]){
+    const e={backend,caseId:scenario.id,profile,source_commit_sha:"1".repeat(40),source_root_tree_sha:"2".repeat(40),compiler_artifact_sha256:"3".repeat(64),runtime_artifact_sha256:"4".repeat(64),guest_source_sha256:"5".repeat(64),guest_artifact_sha256:"6".repeat(64),execution_log_sha256:"7".repeat(64),allocator_control_log_sha256:"8".repeat(64),target_and_toolchain:"synthetic target",actual_test_command:"synthetic command",execution:{kind:"local",id:"synthetic run",executedSteps:3,exitCode:0}};
+    const r={...clone(e),evidenceKind:"COMPILED_GUEST",events:[...scenario.requiredEvents],observations:Object.fromEntries(scenario.requiredObservations.map(k=>[k,true])),counters:Object.fromEntries(registry.evidence.allocationCounters.map(k=>[k,0])),allocatorControl:{deliberateAllocationDetected:true,log_sha256:e.allocator_control_log_sha256}};
+    const no=(mut,reason)=>{const x=clone(r);mut(x);try{validateCleanupReceipt(registry,e,x)}catch(err){assert(err.message===reason);denied++;return}throw Error("accepted "+reason)};
+    if(["CL06","CL09"].includes(scenario.id)&&profile==="bounded_segmented"){no(()=>{},"allocator control");continue;}
+    assert(validateCleanupReceipt(registry,e,r)==="SHAPE_VALID_NOT_CERTIFIED");accepted++;
+    no(x=>x.evidenceKind="SOURCE_FREE_MODEL_ONLY","evidence kind");
+    no(x=>x.backend="other","scope");
+    no(x=>x.profile="other","scope");
+    no(x=>x.source_commit_sha="0".repeat(40),"identity source_commit_sha");
+    no(x=>x.guest_artifact_sha256="f".repeat(64),"identity guest_artifact_sha256");
+    no(x=>x.execution_log_sha256="e".repeat(64),"identity execution_log_sha256");
+    no(x=>x.execution.executedSteps=0,"execution");
+    no(x=>x.execution.exitCode=1,"execution");
+    no(x=>x.execution.id="different","execution");
+    no(x=>x.events.reverse(),"event ordering");
+    no(x=>delete x.observations[scenario.requiredObservations[0]],"observations");
+    no(x=>x.observations[scenario.requiredObservations[0]]=false,"observations");
+    no(x=>x.counters.closure_environment_allocations=1,"closure allocation");
+    no(x=>x.counters.host_managed_allocations=-1,"counter host_managed_allocations");
+    no(x=>delete x.counters.host_gc_events,"counter host_gc_events");
+    if(profile==="strict_pre_reserved"){
+      no(x=>x.counters.stack_backing_acquisitions=1,"strict allocation");
+      no(x=>x.counters.ordinary_guest_heap_allocations=1,"strict allocation");
+    }
+    if(["CL06","CL09"].includes(scenario.id)){
+      no(x=>x.allocatorControl.deliberateAllocationDetected=false,"allocator control");
+      no(x=>x.allocatorControl.log_sha256=x.execution_log_sha256,"allocator control");
+    }
+  }
+  return {accepted,denied};
+}
+
+import { readFileSync } from 'node:fs';
+const registry=JSON.parse(readFileSync(new URL('../contracts/stack-local-cleanup-evidence-v1.proposed.json',import.meta.url),'utf8'));
+if(process.argv.length===2)console.log(JSON.stringify(testReceiptGate(registry)));
+else if(process.argv.length===4)console.log(validateCleanupReceipt(registry,JSON.parse(readFileSync(process.argv[2],'utf8')),JSON.parse(readFileSync(process.argv[3],'utf8'))));
+else throw Error('expected either no arguments (self-test), or expected-manifest.json receipt.json');
