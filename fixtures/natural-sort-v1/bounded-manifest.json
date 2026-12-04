@@ -40,7 +40,8 @@
       "llvmCandidate": "HOSTED_GUEST_PASSED",
       "rustCandidate": "HOSTED_GUEST_PASSED",
       "netCandidate": "HOSTED_GUEST_PASSED",
-      "craneliftCandidate": "NOT_EXECUTED"
+      "craneliftCandidate": "HOSTED_GUEST_PASSED",
+      "browserWasmCandidate": "HOSTED_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-generic-descending",
@@ -62,7 +63,8 @@
       "llvmCandidate": "HOSTED_GUEST_PASSED",
       "rustCandidate": "HOSTED_GUEST_PASSED",
       "netCandidate": "HOSTED_GUEST_PASSED",
-      "craneliftCandidate": "NOT_EXECUTED"
+      "craneliftCandidate": "HOSTED_GUEST_PASSED",
+      "browserWasmCandidate": "HOSTED_GUEST_PASSED"
     },
     {
       "id": "bounded-i64-immutable-tuple-reject",
@@ -79,7 +81,8 @@
       "llvmCandidate": "HOSTED_PROFILE_REJECTED",
       "rustCandidate": "HOSTED_PROFILE_REJECTED",
       "netCandidate": "HOSTED_PROFILE_REJECTED",
-      "craneliftCandidate": "NOT_EXECUTED"
+      "craneliftCandidate": "HOSTED_PROFILE_REJECTED",
+      "browserWasmCandidate": "HOSTED_PROFILE_REJECTED"
     }
   ],
   "nativeCandidate": {
@@ -136,7 +139,20 @@
     "head": "461fa035d19f3e57118bab0609aa017867ef48d2",
     "tree": "bdb844d785d876c3259b0c8f699411bc4464f765",
     "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47258462430",
-    "receiptStatus": "NOT_EXECUTED",
-    "scope": "Candidate fixed stack-slot CLIF compare/select, explicit Heap32 denied. Native qualification pending."
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "Full exact-tree compiler release build, 91 linked native runs, 15 artifact-free compiler rejections, three shared fixture outcomes; five completed steps. Scalar stack profile only.",
+    "job": 144791665979
+  },
+  "browserWasmCandidate": {
+    "pr": "https://github.com/atto-lang/atto-source.wasm/pull/484",
+    "head": "5ea62c7355216d3c8dc6f6ab7d2d9d80f0fef363",
+    "tree": "b43608b312ba083d817651007a78c0f5a2c6c253",
+    "rustCompilerHead": "1f1115d177a9340c673052636118b15ad0f754eb",
+    "rustCompilerTree": "525c2379815f8b06e6626b846792ddd05ab12e89",
+    "compilerSha256": "e510d3b33112b4824738f8bcbd92f2b00f97e2b3d2de804706562fb94777ddbf",
+    "carrier": "https://github.com/gha-indie-worker/atto-ci/actions/runs/47260238691",
+    "job": 144797614683,
+    "receiptStatus": "STEPFUL_HOSTED_PASS_BOUNDED_SCOPE",
+    "scope": "Rust compiler built to wasm32, browser compiler ABI executed in Node, zero host imports, deterministic emitted bytes, 729 positive executions, 4 index panics and 15 compile rejections; not independent source compiler or public artifact approval."
   }
 }
