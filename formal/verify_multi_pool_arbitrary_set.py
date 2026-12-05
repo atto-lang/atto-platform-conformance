@@ -93,4 +93,5 @@ for name, old, new, query_index, inputs in mutations:
         raise SystemExit(f"mutation not detected ({name}): {result}")
     print(f"ARBITRARY_SET_MUTANT_DETECTED {name}")
 
-print(f"ARBITRARY_SET_VERIFICATION_PASS z3={z3.Z3_get_full_version().decode()} queries=15 mutants=5")
+print(f"ARBITRARY_SET_SOLVER_VERSION {z3.Z3_get_full_version().decode()}")
+print("ARBITRARY_SET_VERIFICATION_PASS queries=15 mutants=5")
