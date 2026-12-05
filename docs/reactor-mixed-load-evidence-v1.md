@@ -15,3 +15,22 @@ Evidence per scenario: exact compiler commit/tree, fixture blob, target profile,
 
 ## Initial executable trace gate
 Run `node --test formal/ReactorCreditTrace.test.mjs`. `checkTrace` accepts an already-linearized single-domain trace with consecutive sequence numbers, operation ID/generation, charged bytes and admit/reject/terminal/retire events. The input begins empty and must end drained. Reject represents capacity denial only; other failure reasons and multiple admission domains require a future schema. The oracle checks recorded events, not trace authenticity, completeness, scheduling progress or safe physical retirement itself. Producers must emit retire only after actual quiescence and preserve trace ordering without introducing new synchronization semantics. This is a reference-only gate for portions of RML-02/03/05, not a replacement for R01–R08 or guest receipts.
+
+## Backend regression inventory (2026-12-05; not execution receipts)
+
+The following draft tests are scoped observations of the existing implementation, not interchangeable evidence of complete guest semantics. Exact-head material execution remains required. No new claim of scheduler, compiler, physical resource or performance parity is implied.
+
+| Target | Draft | Exact candidate head | Evidence scope |
+|---|---|---|---|
+| Java | atto-lang/atto-source.java#3169 | f5df30e940bf9aae29f79bdc5d17cb36e7d6ed45 | host NIO pipe progress / cancellation |
+| LLVM | atto-lang/atto-source.llvm#1702 | bc33df6201f185075c611ee4f63f18c70989004a | native host epoll socket progress / retirement |
+| Rust | atto-lang/atto-source.rs#1435 | c571a81734e9310ec4dfc116c6070110108ed852 | compiled guest telemetry saturation test |
+| Wasm | atto-lang/atto-source.wasm#685 | 40bf72ce05d2cd7d105c8be98a89473b5a4ec0b0 | host buffered sink physical drain |
+| .NET | atto-lang/atto-source.net#757 | c02e26bccf64a9e204e2878d0fec3ec133594761 | host continuation fence mixed lease |
+| Forge | atto-lang/atto-source.forge#784 | 446daa753fbcde232055bf16f06f0c04da9408ec | native fixed backing fence mixed lease |
+| Cranelift | atto-lang/atto-source.cranelift#603 | 1b3ff0cd490f941fc0152701119d001ba42ade02 | unsupported helper suspension compiler denial |
+| JS | atto-lang/atto-source.js#741 | 822ab96c3a3cf6855aee3ce6d0845f36ae576d36 | host async continuation mixed lease |
+| HDL | atto-lang/atto-source.hdl#159 | 4a2fea2d0b59dc2dfebf15065a242085d98f27f4 | experimental two-FIFO RTL simulation candidate |
+| Real-time | atto-lang/atto-source.realtime#41 | a6690c39f157ca73591a1ea28ac000167d473c18 | strict closed scalar compiler admission; not WCET |
+
+All are NOT_VERIFIED at this inventory checkpoint. Re-fetch heads and distinguish stale CI from current results; the table is a historical candidate inventory, not an admission manifest. Empty records consume item capacity even when their byte charge is zero; the trace checker now allows nonnegative byte charges. A producer still must report actual physical retirement, not merely cancellation. Hosted socket and actor scenarios do not automatically apply to HDL or the bootstrap real-time profile.
