@@ -12,17 +12,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Validate reference traces and mutation controls
         run: |
-          set -eu
+          set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           git rev-parse HEAD 'HEAD^{tree}'
           node --test formal/ReactorCreditTrace.test.mjs
+          node --test tests/reactor-retirement-model.test.mjs
+          test "$(git hash-object formal/ReactorCreditTraceV2.mjs)" = 6a56bd6eada3ae85c4b04ef2b3c39779e9cc9d67
+          test "$(git hash-object formal/ReactorCreditTraceV2.test.mjs)" = 53bcddfb654944c635723b45534f7d6e5ba20ecf
+          node formal/ReactorCreditTraceV2.test.mjs > "$RUNNER_TEMP/credit-v2.out" 2> "$RUNNER_TEMP/credit-v2.err"
+          test ! -s "$RUNNER_TEMP/credit-v2.err"
+          printf '%s\n' '{"positive":8,"negative":27,"generated":300}' | diff - "$RUNNER_TEMP/credit-v2.out"
+          cat "$RUNNER_TEMP/credit-v2.out"
+          git diff --exit-code HEAD --
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
