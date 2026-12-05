@@ -1,0 +1,43 @@
+name: Actor cache migration pin and budget reference
+on:
+  pull_request:
+    paths: ['tests/actor-cache-migration-pins-v1.mjs', 'formal/ActorCacheMigrationBudget64.smt2', '.github/workflows/actor-cache-migration-pins.yml']
+  push:
+    branches: [main]
+    paths: ['tests/actor-cache-migration-pins-v1.mjs', 'formal/ActorCacheMigrationBudget64.smt2', '.github/workflows/actor-cache-migration-pins.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact model and execute finite-state and SMT checks
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object tests/actor-cache-migration-pins-v1.mjs)" = 15d5cbb50ba08aaf4b689bf62dcb7fa1b1bae848
+          test "$(git hash-object formal/ActorCacheMigrationBudget64.smt2)" = 01a21b69c84a3787af87f7f116d1c24af70bef58
+          timeout 60s node tests/actor-cache-migration-pins-v1.mjs > "$RUNNER_TEMP/migration.json"
+          node --input-type=module - "$RUNNER_TEMP/migration.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.deepEqual(r.constrained,{states:1488,admitted:10504,denied:46040,switched:88,drained:176,cancelled:352,offlineDrain:88,bothMoving:0,capacityDenied:90});
+          assert.deepEqual(r.overlap,{states:3364,admitted:23896,denied:103936,switched:348,drained:696,cancelled:1392,offlineDrain:348,bothMoving:324,capacityDenied:0});
+          assert.deepEqual(r.mutations.map(x=>x.mutant),['ignore_pin','overbook','stale','offline_switch','early_refund']);
+          assert(r.mutations.every(x=>typeof x.witness==='string'&&x.witness.length>0));
+          console.log(JSON.stringify(r));
+          JS
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          timeout 60s z3 -smt2 formal/ActorCacheMigrationBudget64.smt2 > "$RUNNER_TEMP/proof.out" 2> "$RUNNER_TEMP/proof.err"
+          test ! -s "$RUNNER_TEMP/proof.err"
+          printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/proof.out"
+          git diff --exit-code
