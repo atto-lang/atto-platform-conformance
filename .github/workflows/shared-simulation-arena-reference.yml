@@ -107,3 +107,7 @@ jobs:
           printf '%s\n' "$result"
           test "$result" = 'epochs=10000 receipts=20000 payload_checks=640000'
           echo "HOST_NATIVE_PUBLICATION_REFERENCE_EXECUTED=true"
+      - name: Check affine partition split, merge and transfer
+        run: |
+          set -euo pipefail
+          node formal/shared_simulation_split_merge.mjs
