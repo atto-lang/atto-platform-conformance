@@ -1,10 +1,10 @@
 name: Experimental registry drop fail-stop reference
 on:
   pull_request:
-    paths: ['formal/registry-socket-broker-join.mjs', 'formal/registry-shutdown-poll.mjs', 'formal/registry-drop-debt-fail-stop.mjs', '.github/workflows/registry-drop-debt-fail-stop.yml']
+    paths: ['formal/registry-socket-cancel-budget.mjs', 'formal/registry-socket-broker-join.mjs', 'formal/registry-shutdown-poll.mjs', 'formal/registry-drop-debt-fail-stop.mjs', '.github/workflows/registry-drop-debt-fail-stop.yml']
   push:
     branches: [main]
-    paths: ['formal/registry-socket-broker-join.mjs', 'formal/registry-shutdown-poll.mjs', 'formal/registry-drop-debt-fail-stop.mjs', '.github/workflows/registry-drop-debt-fail-stop.yml']
+    paths: ['formal/registry-socket-cancel-budget.mjs', 'formal/registry-socket-broker-join.mjs', 'formal/registry-shutdown-poll.mjs', 'formal/registry-drop-debt-fail-stop.mjs', '.github/workflows/registry-drop-debt-fail-stop.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,4 +29,6 @@ jobs:
           node formal/registry-shutdown-poll.mjs
           test "$(git hash-object formal/registry-socket-broker-join.mjs)" = 74872d04b045cb624170c226a1f604b64546001a
           node formal/registry-socket-broker-join.mjs
+          test "$(git hash-object formal/registry-socket-cancel-budget.mjs)" = b9caf780d817014fae12beaee6bf9d29ebe49836
+          node formal/registry-socket-cancel-budget.mjs
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
