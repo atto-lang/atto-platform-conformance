@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = 178966131e4897fafbf4c248cae7f9723b428abc
+          test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = d93bb0bb79dc7771990801790da5ddd2d875a890
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           z3 --version | grep -Fx 'Z3 version 4.13.3 - 64 bit'
