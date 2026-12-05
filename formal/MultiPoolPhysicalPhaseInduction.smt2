@@ -73,7 +73,7 @@
 (pop)
 ; Only authentic receipts can change physical phases or refund
 (push)
-(assert (and (not authentic) (or component refund)))
+(assert (and (or (not active) (distinct h gen)) (or component refund)))
 (check-sat)
 (pop)
 ; All components confirmed before refund
@@ -114,6 +114,11 @@
 ; Generation advances only on a reservation
 (push)
 (assert (and (not reserve) (distinct gen ng)))
+(check-sat)
+(pop)
+; No live backing can be confirmed without the freed phase
+(push)
+(assert (or (and (= p0 2) (= np0 4)) (and (= p1 2) (= np1 4))))
 (check-sat)
 (pop)
 ; Feasibility: full-width all-pool reservation
