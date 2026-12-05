@@ -5,6 +5,7 @@ on:
       - 'formal/request-domain-isolation-model.mjs'
       - 'formal/request-domain-cancellation-model.mjs'
       - 'formal/request-domain-ticket-model.mjs'
+      - 'formal/request-domain-ledger-induction.smt2'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -32,3 +33,13 @@ jobs:
           node formal/request-domain-cancellation-model.mjs
           node formal/request-domain-ticket-model.mjs
           echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
+      - name: Install distribution solver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+      - name: Check induction and negative controls
+        run: |
+          set -eu
+          timeout 30s z3 -smt2 formal/request-domain-ledger-induction.smt2 > "$RUNNER_TEMP/request-proof"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat | diff - "$RUNNER_TEMP/request-proof"
+          cat "$RUNNER_TEMP/request-proof"
