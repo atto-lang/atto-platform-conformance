@@ -62,7 +62,7 @@
 (pop)
 ; new ticket never aliases earlier identity
 (push)
-(assert (and suspend (<= nt token)))
+(assert (and suspend (< nt next)))
 (check-sat)
 (pop)
 ; stop cannot reclaim running turn
