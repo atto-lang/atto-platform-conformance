@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/left_right_typed_loan_contract.mjs'
+      - 'formal/left_right_interprocedural_effects.mjs'
       - '.github/workflows/left-right-typed-loan-contract.yml'
 permissions:
   contents: read
@@ -12,4 +13,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: node formal/left_right_typed_loan_contract.mjs
+      - run: |
+          node formal/left_right_typed_loan_contract.mjs
+          node formal/left_right_interprocedural_effects.mjs
