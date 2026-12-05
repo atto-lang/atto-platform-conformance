@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/request-domain-isolation-model.mjs'
+      - 'formal/request-domain-cancellation-model.mjs'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -27,4 +28,5 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           node --version
           node formal/request-domain-isolation-model.mjs
+          node formal/request-domain-cancellation-model.mjs
           echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
