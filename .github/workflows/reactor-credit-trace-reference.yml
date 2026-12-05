@@ -5,6 +5,7 @@ on:
       - 'formal/ReactorCreditTrace*.mjs'
       - 'formal/ReactorDomainIndependence.mjs'
       - 'formal/ReactorHierarchicalCredit.mjs'
+      - 'formal/ReactorWaiterWakeReference.mjs'
       - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
@@ -44,4 +45,8 @@ jobs:
           node formal/ReactorHierarchicalCredit.mjs > "$RUNNER_TEMP/hierarchical-credit.out"
           printf '%s\n' '{"result":{"states":50652,"transitions":1823472,"controlUnderSaturation":50688,"globalDenials":31680,"terminalRetentions":87696},"negative":[["ignore-global","global denial violated"],["logical-only","global denial violated"],["control-shared","reserved CONTROL denied"]]}' | diff - "$RUNNER_TEMP/hierarchical-credit.out"
           cat "$RUNNER_TEMP/hierarchical-credit.out"
+          test "$(git hash-object formal/ReactorWaiterWakeReference.mjs)" = 2c9cf18df0ba84d72914d20fc25049c5675dba4f
+          node formal/ReactorWaiterWakeReference.mjs > "$RUNNER_TEMP/waiter-wake.out"
+          printf '%s\n' '{"result":{"states":215,"transitions":3010,"staleCommits":4,"armRaces":46,"stickyWakes":46,"parkedWakes":24},"negative":[["blind-commit","stale reservation committed"],["stale-arm","stale arm registered"],["drop-wake","sticky wake lost"],["no-signal","parked waiter not signalled"]]}' | diff - "$RUNNER_TEMP/waiter-wake.out"
+          cat "$RUNNER_TEMP/waiter-wake.out"
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
