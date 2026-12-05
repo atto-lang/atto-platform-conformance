@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/ReactorCreditTrace*.mjs'
       - 'formal/ReactorDomainIndependence.mjs'
+      - 'formal/ReactorHierarchicalCredit.mjs'
       - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
@@ -39,4 +40,8 @@ jobs:
           node formal/ReactorDomainIndependence.mjs > "$RUNNER_TEMP/domain-independence.out"
           printf '%s\n' '{"result":{"states":660,"transitions":14520,"independentAdmissions":96,"drainRankChecks":504,"staleChecks":3024},"negative":[["cross-close","cross-domain mutation"],["stale","stale event mutation"],["early","terminal released credit"]]}' | diff - "$RUNNER_TEMP/domain-independence.out"
           cat "$RUNNER_TEMP/domain-independence.out"
+          test "$(git hash-object formal/ReactorHierarchicalCredit.mjs)" = 5979dcf6ef233de3909ed5341126c9dd41d33dc2
+          node formal/ReactorHierarchicalCredit.mjs > "$RUNNER_TEMP/hierarchical-credit.out"
+          printf '%s\n' '{"result":{"states":50652,"transitions":1823472,"controlUnderSaturation":50688,"globalDenials":31680,"terminalRetentions":87696},"negative":[["ignore-global","global denial violated"],["logical-only","global denial violated"],["control-shared","reserved CONTROL denied"]]}' | diff - "$RUNNER_TEMP/hierarchical-credit.out"
+          cat "$RUNNER_TEMP/hierarchical-credit.out"
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
