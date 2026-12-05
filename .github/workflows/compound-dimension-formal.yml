@@ -34,3 +34,5 @@ jobs:
           z3 --version
       - name: Execute immutable reference algebra proof
         run: node formal/compound-dimension-v1/verify.mjs
+      - name: Execute signed scale boundary proof
+        run: node formal/compound-dimension-v1/verify-scale-bounds.mjs
