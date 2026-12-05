@@ -6,6 +6,7 @@ on:
       - 'formal/ReactorDomainIndependence.mjs'
       - 'formal/ReactorHierarchicalCredit.mjs'
       - 'formal/ReactorWaiterWakeReference.mjs'
+      - 'formal/ReactorCreditHistory.mjs'
       - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
@@ -49,4 +50,8 @@ jobs:
           node formal/ReactorWaiterWakeReference.mjs > "$RUNNER_TEMP/waiter-wake.out"
           printf '%s\n' '{"result":{"states":215,"transitions":3010,"staleCommits":4,"armRaces":46,"stickyWakes":46,"parkedWakes":24},"negative":[["blind-commit","stale reservation committed"],["stale-arm","stale arm registered"],["drop-wake","sticky wake lost"],["no-signal","parked waiter not signalled"]]}' | diff - "$RUNNER_TEMP/waiter-wake.out"
           cat "$RUNNER_TEMP/waiter-wake.out"
+          test "$(git hash-object formal/ReactorCreditHistory.mjs)" = 0bf8fd0524f5966c4eeca5c1ce6d8dd68733d6db
+          node formal/ReactorCreditHistory.mjs > "$RUNNER_TEMP/credit-history.out"
+          printf '%s\n' '{"positive":5,"negative":7,"malformed":6,"generated":1536}' | diff - "$RUNNER_TEMP/credit-history.out"
+          cat "$RUNNER_TEMP/credit-history.out"
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
