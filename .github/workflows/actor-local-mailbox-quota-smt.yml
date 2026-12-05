@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
+      - 'formal/ActorMailboxMoveQuota.smt2'
       - '.github/workflows/actor-local-mailbox-quota-smt.yml'
   merge_group:
     types: [checks_requested]
@@ -11,7 +12,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,3 +35,14 @@ jobs:
           diff -u "$RUNNER_TEMP/quota.expected" "$RUNNER_TEMP/quota.actual"
           git diff --exit-code
           echo 'ACTOR_LOCAL_MAILBOX_QUOTA_REFERENCE_ONLY_PASS unsat=8 sat=4'
+      - name: Verify cross-actor ownership move quota conservation
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxMoveQuota.smt2
+          test "$(git hash-object "$src")" = 842830e35a564fdda56844a808502131b5584a94
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/move.actual" 2> "$RUNNER_TEMP/move.err"
+          test ! -s "$RUNNER_TEMP/move.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/move.actual"
+          cat "$RUNNER_TEMP/move.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_MAILBOX_MOVE_QUOTA_REFERENCE_ONLY_PASS obligations=6 mutants=4 controls=2'
