@@ -36,3 +36,5 @@ jobs:
         run: node formal/compound-dimension-v1/verify.mjs
       - name: Execute signed scale boundary proof
         run: node formal/compound-dimension-v1/verify-scale-bounds.mjs
+      - name: Execute signed quotient proof
+        run: node formal/compound-dimension-v1/verify-signed-quotient.mjs
