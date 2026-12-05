@@ -48,8 +48,8 @@
 (push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) (- (select cap p) (select used p))))))(assert reserve)(assert accepted)(check-sat)(pop)
 ; 11. One pool cannot release more than its usage.
 (push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) (select used p)))))(assert (not reserve))(assert accepted)(check-sat)(pop)
-; Witnesses: valid reserve, valid release, denied atomic operation, arbitrary N.
-(push)(assert accepted)(assert reserve)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) 0))))(check-sat)(pop)
-(push)(assert accepted)(assert (not reserve))(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) 0))))(check-sat)(pop)
-(push)(assert (not accepted))(assert reserve)(assert (select chosen k))(assert (> (select amount k) (- (select cap k) (select used k))))(assert (= (select after k) (select used k)))(check-sat)(pop)
-(push)(assert accepted)(assert (> N max64))(check-sat)(pop)
+; Witnesses: concrete valid reserve, release, denial, and very large finite N.
+(push)(assert (= N 1))(assert (= k 0))(assert (= cap ((as const (Array Int Int)) 10)))(assert (= used ((as const (Array Int Int)) 2)))(assert (= chosen ((as const (Array Int Bool)) true)))(assert (= amount ((as const (Array Int Int)) 3)))(assert reserve)(assert accepted)(check-sat)(pop)
+(push)(assert (= N 1))(assert (= k 0))(assert (= cap ((as const (Array Int Int)) 10)))(assert (= used ((as const (Array Int Int)) 5)))(assert (= chosen ((as const (Array Int Bool)) true)))(assert (= amount ((as const (Array Int Int)) 3)))(assert (not reserve))(assert accepted)(check-sat)(pop)
+(push)(assert (= N 1))(assert (= k 0))(assert (= cap ((as const (Array Int Int)) 10)))(assert (= used ((as const (Array Int Int)) 9)))(assert (= chosen ((as const (Array Int Bool)) true)))(assert (= amount ((as const (Array Int Int)) 2)))(assert reserve)(assert (not accepted))(check-sat)(pop)
+(push)(assert (= N 18446744073709551616))(assert (= k 0))(assert (= cap ((as const (Array Int Int)) 10)))(assert (= used ((as const (Array Int Int)) 0)))(assert (= chosen ((as const (Array Int Bool)) true)))(assert (= amount ((as const (Array Int Int)) 1)))(assert reserve)(assert accepted)(check-sat)(pop)
