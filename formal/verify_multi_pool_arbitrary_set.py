@@ -4,7 +4,7 @@ import subprocess
 
 MODEL = pathlib.Path(__file__).with_name("MultiPoolArbitrarySet.smt2")
 SOURCE = MODEL.read_text(encoding="utf-8")
-EXPECTED_BLOB = "d93bb0bb79dc7771990801790da5ddd2d875a890"
+EXPECTED_BLOB = "550edd2a94513da7a646fa419fbb45a061e5f5dc"
 actual_blob = subprocess.check_output(
     ["git", "hash-object", str(MODEL)], text=True
 ).strip()
