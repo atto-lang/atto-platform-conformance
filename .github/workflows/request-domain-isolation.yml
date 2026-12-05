@@ -9,6 +9,9 @@ on:
       - 'formal/request-domain-ledger-induction.smt2'
       - 'formal/request-domain-counter-bv64.smt2'
       - 'formal/request-domain-counter-boundary.mjs'
+      - 'formal/request-counter-boundary.rs'
+      - 'formal/request-counter-boundary.cpp'
+      - 'formal/RequestCounterBoundary.java'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -54,3 +57,14 @@ jobs:
           timeout 30s z3 -smt2 formal/request-domain-counter-bv64.smt2 > "$RUNNER_TEMP/counter-proof"
           printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat | diff - "$RUNNER_TEMP/counter-proof"
           cat "$RUNNER_TEMP/counter-proof"
+      - name: Compile and compare native counter reference summaries
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -D warnings -C opt-level=2 -C overflow-checks=yes formal/request-counter-boundary.rs -o "$RUNNER_TEMP/counter-rs"
+          "$RUNNER_TEMP/counter-rs" | tee "$RUNNER_TEMP/counter-rs.out"
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all formal/request-counter-boundary.cpp -o "$RUNNER_TEMP/counter-cpp"
+          "$RUNNER_TEMP/counter-cpp" | tee "$RUNNER_TEMP/counter-cpp.out"
+          javac -d "$RUNNER_TEMP" formal/RequestCounterBoundary.java
+          java -cp "$RUNNER_TEMP" RequestCounterBoundary | tee "$RUNNER_TEMP/counter-java.out"
+          diff "$RUNNER_TEMP/counter-rs.out" "$RUNNER_TEMP/counter-cpp.out"
+          diff "$RUNNER_TEMP/counter-rs.out" "$RUNNER_TEMP/counter-java.out"
