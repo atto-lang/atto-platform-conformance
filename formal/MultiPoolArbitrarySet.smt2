@@ -13,8 +13,8 @@
 (define-fun inv ((u (Array Int Int))) Bool
  (forall ((p Int)) (=> (valid p) (and (<= 0 (select u p)) (<= (select u p) (select cap p)) (<= 0 (select cap p)) (<= (select cap p) max64)))))
 (define-fun nonempty () Bool (exists ((p Int)) (and (valid p) (select chosen p))))
-(define-fun amounts-valid () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (>= (select amount p) 0)))
-(define-fun reserve-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (- (select cap p) (select used p)))))
+(define-fun amounts-valid () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (>= (select amount p) 0))))
+(define-fun reserve-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (- (select cap p) (select used p))))))
 (define-fun release-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (select used p)))))
 (declare-const reserve Bool)
 (define-fun accepted () Bool (and nonempty amounts-valid (ite reserve reserve-ok release-ok)))
