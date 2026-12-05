@@ -16,13 +16,13 @@ function run(){
    return op.startsWith("drop")?mask^bit:mask;
  }
  function shape(cfg){
-   return Array.isArray(cfg)&&cfg.length>0&&cfg.length<=64&&cfg.every(n=>n&&ops.includes(n.op)&&Array.isArray(n.next)&&
-    n.next.length<=cfg.length&&new Set(n.next).size===n.next.length&&n.next.every(i=>Number.isInteger(i)&&i>=0&&i<cfg.length)&&
+   return Array.isArray(cfg)&&cfg.length>0&&cfg.length<=64&&Array.from(cfg).every(n=>n&&ops.includes(n.op)&&Array.isArray(n.next)&&
+    n.next.length<=cfg.length&&new Set(n.next).size===n.next.length&&Array.from(n.next).every(i=>Number.isInteger(i)&&i>=0&&i<cfg.length)&&
     (n.op==="exit"?n.next.length===0:n.next.length>0));
  }
  function verify(cfg,cert,overlap,mut=0){
    if(!shape(cfg)||typeof overlap!=="boolean"||!Array.isArray(cert)||cert.length!==cfg.length||
-      !cert.every(x=>Number.isInteger(x)&&x>=0&&x<=15)||!(cert[0]&1))return false;
+      !Array.from(cert).every(x=>Number.isInteger(x)&&x>=0&&x<=15)||!(cert[0]&1))return false;
    for(let i=0;i<cfg.length;i++)for(let m=0;m<4;m++)if(cert[i]&(1<<m)){
      const {op,next}=cfg[i];
      if(mut!==1&&overlap&&m===3)return false;
@@ -94,10 +94,10 @@ function run(){
  if(verify(valid,incomplete,true)||!verify(valid,incomplete,true,5))throw Error("omission mutation");mutations[4]++;
  const fork=[{op:"nop",next:[1,3]},{op:"begin0",next:[2]},{op:"drop0",next:[5]},{op:"begin1",next:[4]},{op:"drop1",next:[5]},{op:"exit",next:[]}];
  if(!verify(fork,propose(fork),true))throw Error("branch reuse rejected");
- const malformed=[null,[],[{op:"nop",next:[]}],[{op:"exit",next:[0]}],[{op:"nop",next:[1]}],[{op:"nop",next:[0,0]}]];
+ const malformed=[null,[],[{op:"nop",next:[]}],[{op:"exit",next:[0]}],[{op:"nop",next:[1]}],[{op:"nop",next:[0,0]}],Array(1),[{op:"nop",next:Array(1)}]];
  for(const cfg of malformed)if(verify(cfg,[1],false))throw Error("malformed graph admitted");
- for(const bad of [null,[],[0],[16],[1.5],[-1]])if(verify([{op:"exit",next:[]}],bad,false))throw Error("malformed certificate admitted");
+ for(const bad of [null,[],[0],[16],[1.5],[-1],Array(1)])if(verify([{op:"exit",next:[]}],bad,false))throw Error("malformed certificate admitted");
  if(cases!==2*57**3||accepted===0||accepted===cases||mutations.some(n=>n===0))throw Error("vacuous suite");
- return {cases,accepted,rejected:cases-accepted,mutations,malformed:12,directed:3};
+ return {cases,accepted,rejected:cases-accepted,mutations,malformed:15,directed:3};
 }
 console.log(JSON.stringify(run()));
