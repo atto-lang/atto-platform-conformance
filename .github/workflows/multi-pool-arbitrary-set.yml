@@ -30,6 +30,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = d93bb0bb79dc7771990801790da5ddd2d875a890
+          test "$(git hash-object formal/verify_multi_pool_arbitrary_set.py)" = d4fc1aaa72442b0ebb928864de21da5b6821009a
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           timeout 90s z3 -smt2 formal/MultiPoolArbitrarySet.smt2 2> "$RUNNER_TEMP/z3.err" | tee "$RUNNER_TEMP/z3.out"
