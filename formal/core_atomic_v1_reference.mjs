@@ -13,7 +13,7 @@ function verify() {
   check(!cas("unknown","Relaxed"),"unknown success");
   check(!cas("SeqCst","unknown"),"unknown failure");
   let states=0,edges=0;
-  // Bounded SC histories: two clients each attempt two CAS increments; expected
+  // Bounded SC histories: two clients each attempt two explicit CAS replacements with caller-computed modular desired values (NOT fetch_add); expected
   // value is separately loaded; every failed CAS returns actual observed value.
   for(const bits of [2,3]){
     const mod=2**bits;
@@ -22,7 +22,7 @@ function verify() {
     const seen=new Set([key(initial)]),queue=[initial];
     for(let i=0;i<queue.length;i++){
       const s=queue[i];states++;
-      check(s.v===(mod-1+s.success)%mod,"wrapping conservation");
+      check(s.v===(mod-1+s.success)%mod,"explicit CAS replacement conservation");
       for(let a=0;a<2;a++){
         if(s.p[a]===4)continue;
         const t=JSON.parse(key(s));t.p[a]++;
