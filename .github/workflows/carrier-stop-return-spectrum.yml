@@ -1,0 +1,29 @@
+name: STOP caller return and physical retirement spectrum
+on:
+  pull_request:
+    paths: ['verification/carrier-stop-return-spectrum.mjs', '.github/workflows/carrier-stop-return-spectrum.yml']
+  push:
+    branches: [main]
+    paths: ['verification/carrier-stop-return-spectrum.mjs', '.github/workflows/carrier-stop-return-spectrum.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  spectrum:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run independent bounded oracle and mutation controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object verification/carrier-stop-return-spectrum.mjs)" = 258147f587783160773ec248846d81883955054c
+          node verification/carrier-stop-return-spectrum.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
