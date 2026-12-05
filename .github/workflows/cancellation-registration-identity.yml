@@ -1,9 +1,9 @@
 name: Cancellation registration identity
 on:
   push:
-    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', '.github/workflows/cancellation-registration-identity.yml']
+    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', 'formal/cancellation-physical-debt.py', '.github/workflows/cancellation-registration-identity.yml']
   pull_request:
-    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', '.github/workflows/cancellation-registration-identity.yml']
+    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', 'formal/cancellation-physical-debt.py', '.github/workflows/cancellation-registration-identity.yml']
 permissions:
   contents: read
 jobs:
@@ -45,4 +45,11 @@ jobs:
           test "$(git hash-object formal/cancellation-hook-lifecycle.py)" = 4d2b6a13f77a6283e54488671faac7955079b8ab
           timeout 60s python3 formal/cancellation-hook-lifecycle.py | tee "$RUNNER_TEMP/hook-lifecycle.out"
           grep -Fx 'HOOK_LIFECYCLE_ABSTRACT_PASS 5329 states 170528 attempts 22484 edges 4 mutants' "$RUNNER_TEMP/hook-lifecycle.out"
+          git diff --exit-code HEAD --
+      - name: Verify physical hook debt and generation-fenced receipts
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/cancellation-physical-debt.py)" = 06c60024b4916bcaa26247cf19f23cf5c4b73c48
+          timeout 60s python3 formal/cancellation-physical-debt.py | tee "$RUNNER_TEMP/physical-debt.out"
+          grep -Fx 'PHYSICAL_HOOK_DEBT_PASS 108 states 2484 attempts 189 changes 90 stopped 18 quiet 4 mutants' "$RUNNER_TEMP/physical-debt.out"
           git diff --exit-code HEAD --
