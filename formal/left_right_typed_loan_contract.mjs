@@ -8,6 +8,13 @@ function check(program, mutant="none") {
   // A production checker must derive this IR from the typed CFG, not trust guest annotations.
   const queue=[{b:"entry",live:false,aliases:[],issued:false}], seen=new Set(); let visits=0;
   const deny=(code,block)=>({ok:false,code,block,visits});
+  for(const [id,block] of Object.entries(program)){
+    if(!Array.isArray(block.ops)||!Array.isArray(block.next)||block.next.some(n=>!Object.hasOwn(program,n)))return deny("INVALID_CFG",id);
+    for(let i=0;i<block.ops.length;i++){
+      const op=block.ops[i][0];
+      if((op==="return"||op==="throw")&&mutant!=="ignore_terminator"&&(i!==block.ops.length-1||block.next.length))return deny("INVALID_TERMINATOR",id);
+    }
+  }
   while(queue.length){
     const s=queue.shift(), key=JSON.stringify(s);
     if(seen.has(key))continue;seen.add(key);visits++;
@@ -69,12 +76,15 @@ function cases(){
  ["loop_live_exit",{entry:B([beg],["loop"]),loop:B([["use","r"]],["loop","exit"]),exit:B([end,ret])},null],
  ["loop_suspension",{entry:B([beg],["loop"]),loop:B([["await"]],["loop","exit"]),exit:B([end,ret])},"LIVE_LOAN_SUSPENSION"],
  ["opaque_effect",{entry:B([beg,["unknown_call"],end,ret])},"UNKNOWN_EFFECT"],
- ["fallthrough_live",{entry:B([beg])},"UNRETIRED_LOAN"]
+ ["fallthrough_live",{entry:B([beg])},"UNRETIRED_LOAN"],
+ ["return_mid_block",{entry:B([ret,beg,end,ret])},"INVALID_TERMINATOR"],
+ ["throw_with_successor",{entry:B([["throw"]],["after"]),after:B([ret])},"INVALID_TERMINATOR"],
+ ["missing_successor",{entry:B([],["missing"])},"INVALID_CFG"]
  ];
 }
 function run(){
  const results=cases().map(([id,p,want])=>{const r=check(p);if(r.ok!==(want===null)||(!r.ok&&r.code!==want))throw Error(JSON.stringify({id,want,r}));return {id,...r};});
- const mutations=[["forget_alias","alias_escape"],["allow_escape","direct_escape"],["allow_suspend","await_live"],["allow_exit","unwind_missing_cleanup"]].map(([m,id])=>{const c=cases().find(x=>x[0]===id);const r=check(c[1],m);if(!r.ok)throw Error("mutant survived or wrong control "+m);return {mutant:m,case:id,detected:true};});
+ const mutations=[["forget_alias","alias_escape"],["allow_escape","direct_escape"],["allow_suspend","await_live"],["allow_exit","unwind_missing_cleanup"],["ignore_terminator","return_mid_block"]].map(([m,id])=>{const c=cases().find(x=>x[0]===id);const r=check(c[1],m);if(!r.ok)throw Error("mutant survived or wrong control "+m);return {mutant:m,case:id,detected:true};});
  return {results,mutations};
 }
 console.log(JSON.stringify(run(),null,2));
