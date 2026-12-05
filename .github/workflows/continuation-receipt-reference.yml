@@ -8,6 +8,8 @@ on:
       - 'formal/verify-capacity.mjs'
       - 'formal/ReceiptIdentityInduction.smt2'
       - 'formal/verify-receipt-identity.mjs'
+      - 'formal/ReceiptCardinalityInduction.smt2'
+      - 'formal/verify-receipt-cardinality.mjs'
       - '.github/workflows/continuation-receipt-reference.yml'
 permissions:
   contents: read
@@ -36,6 +38,8 @@ jobs:
           test "$(git hash-object formal/ContinuationCapacityInduction.smt2)" = a2d081000b03163d90a88ca97a6e9d93fc248f36
           test "$(git hash-object formal/ReceiptIdentityInduction.smt2)" = f39dc48adf6f5a7baee7462c978330a5bcc67d63
           test "$(git hash-object formal/verify-receipt-identity.mjs)" = 34faccb77925486fe9b484e605d0f9073ef172c7
+          test "$(git hash-object formal/ReceiptCardinalityInduction.smt2)" = 195287d9b4ee39f6b9a9c9a75f114025fa8ea9d6
+          test "$(git hash-object formal/verify-receipt-cardinality.mjs)" = ee4ceefd5563eb732f36f37cfde0af13970bf7d7
           git rev-parse HEAD 'HEAD^{tree}'
       - name: Install solver
         run: |
@@ -50,5 +54,6 @@ jobs:
           node formal/two-slot-pin-receipts.mjs
           node formal/verify-capacity.mjs
           node formal/verify-receipt-identity.mjs
+          node formal/verify-receipt-cardinality.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
           echo 'ABSTRACT_REFERENCE_ONLY; no runtime refinement, guest, release or external-source authorization'
