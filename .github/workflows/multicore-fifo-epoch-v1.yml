@@ -29,4 +29,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test "$(git hash-object formal/multicore-fifo-epoch-v1/verify.mjs)" = c4d1bf49b6355e7f5425a8745209cab74aad7c2b
           node formal/multicore-fifo-epoch-v1/verify.mjs
+          test "$(git hash-object formal/multicore-fifo-epoch-v1/verify-interleavings.mjs)" = fea3f0d825ea0f86514e8c383c62fbd3c2f523a8
+          node formal/multicore-fifo-epoch-v1/verify-interleavings.mjs
           echo 'SOURCE_FREE_BOUNDED_MODEL_ONLY; no production refinement or latency certification'
