@@ -85,3 +85,25 @@ jobs:
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\nsat\nunsat')"
           echo "HOST_STRIDED_AND_IDENTITY_REFERENCE_EXECUTED=true"
+      - name: Verify multi-arena identity and generation exhaustion
+        run: |
+          set -euo pipefail
+          actual="$(z3 -T:30 formal/shared_simulation_multiarena_identity.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nunsat\nunsat\nsat\nsat\nsat\nsat')"
+      - name: Execute native publication reference under sanitizers
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for optimization in 0 2; do
+              "$compiler" -std=c++20 -pthread -O"$optimization" -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie formal/shared_simulation_publication_native.cpp -o "$RUNNER_TEMP/atto-publication-reference"
+              result="$(timeout 60 "$RUNNER_TEMP/atto-publication-reference")"
+              printf '%s\n' "$result"
+              test "$result" = 'epochs=10000 receipts=20000 payload_checks=640000'
+            done
+          done
+          g++ -std=c++20 -pthread -O2 -fsanitize=thread -fno-sanitize-recover=all -fno-pie -no-pie formal/shared_simulation_publication_native.cpp -o "$RUNNER_TEMP/atto-publication-tsan"
+          result="$(timeout 60 "$RUNNER_TEMP/atto-publication-tsan")"
+          printf '%s\n' "$result"
+          test "$result" = 'epochs=10000 receipts=20000 payload_checks=640000'
+          echo "HOST_NATIVE_PUBLICATION_REFERENCE_EXECUTED=true"
