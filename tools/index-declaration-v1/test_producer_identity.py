@@ -7,7 +7,7 @@ EXPECTED = ('rs', 'java', 'llvm', 'js', 'net', 'cranelift', 'forge')
 class ProducerIdentity(unittest.TestCase):
     def test_exact_seven_producer_matrix(self):
         import index_scalar_body_projection_v1 as body
-        self.assertEqual(tuple(CASES), ('main_literal', 'main_arithmetic', 'int_order'))
+        self.assertEqual(tuple(CASES), ('main_literal', 'main_arithmetic', 'int_order', 'scalar_chain'))
         self.assertNotIn(body.CASE, CASES)
         self.assertEqual(PRODUCERS, EXPECTED)
         accepted = rejected = 0
@@ -34,7 +34,7 @@ class ProducerIdentity(unittest.TestCase):
                             verify(claimed, case, 'test.atto', source, facts)
                         rejected += 1
             self.assertEqual(len(projections), 1)
-        self.assertEqual((accepted, rejected), (21, 168))
+        self.assertEqual((accepted, rejected), (28, 224))
 
 if __name__ == '__main__':
     unittest.main()
