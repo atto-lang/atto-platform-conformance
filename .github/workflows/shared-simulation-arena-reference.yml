@@ -117,3 +117,9 @@ jobs:
           actual="$(z3 -T:30 formal/shared_simulation_rectangular_field_separation.smt2)"
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat\nsat')"
+      - name: Verify field extent guard and signed JVM equivalence
+        run: |
+          set -euo pipefail
+          actual="$(z3 -T:30 formal/shared_simulation_field_extent_guard.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nunsat\nsat\nsat')"
