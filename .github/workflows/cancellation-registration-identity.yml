@@ -1,9 +1,9 @@
 name: Cancellation registration identity
 on:
   push:
-    paths: ['formal/CancellationRegistrationIdentity.smt2', '.github/workflows/cancellation-registration-identity.yml']
+    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', '.github/workflows/cancellation-registration-identity.yml']
   pull_request:
-    paths: ['formal/CancellationRegistrationIdentity.smt2', '.github/workflows/cancellation-registration-identity.yml']
+    paths: ['formal/CancellationRegistrationIdentity.smt2', 'formal/cancellation-hook-lifecycle.py', '.github/workflows/cancellation-registration-identity.yml']
 permissions:
   contents: read
 jobs:
@@ -38,4 +38,11 @@ jobs:
               raise SystemExit("unexpected transcript")
           print("CANCELLATION_REGISTRATION_IDENTITY_PASS 8 UNSAT 4 SAT")
           PY
+          git diff --exit-code HEAD --
+      - name: Explore stored-hook capture, close and delivery interleavings
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/cancellation-hook-lifecycle.py)" = 4d2b6a13f77a6283e54488671faac7955079b8ab
+          timeout 60s python3 formal/cancellation-hook-lifecycle.py | tee "$RUNNER_TEMP/hook-lifecycle.out"
+          grep -Fx 'HOOK_LIFECYCLE_ABSTRACT_PASS 5329 states 170528 attempts 22484 edges 4 mutants' "$RUNNER_TEMP/hook-lifecycle.out"
           git diff --exit-code HEAD --
