@@ -49,3 +49,10 @@ jobs:
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat')"
           echo "HOST_INTERVAL_PROOF_EXECUTED=true"
+      - name: Execute full-width address arithmetic obligations
+        run: |
+          set -euo pipefail
+          actual="$(z3 -T:40 formal/shared_simulation_address_u64.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nunsat\nsat\nsat')"
+          echo "HOST_ADDRESS_ARITHMETIC_PROOF_EXECUTED=true"
