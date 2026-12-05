@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
+      - 'formal/ActorStoreRetirementInductive.smt2'
       - '.github/workflows/actor-local-mailbox-quota-smt.yml'
   merge_group:
     types: [checks_requested]
@@ -32,5 +33,10 @@ jobs:
           timeout 60s z3 -smt2 formal/ActorLocalMailboxQuota.smt2 > "$RUNNER_TEMP/quota.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/quota.expected"
           diff -u "$RUNNER_TEMP/quota.expected" "$RUNNER_TEMP/quota.actual"
+          test "$(git hash-object formal/ActorStoreRetirementInductive.smt2)" = 255356c49ed1f6d0c869fc2a09df25b0a8e007e8
+          timeout 60s z3 -smt2 formal/ActorStoreRetirementInductive.smt2 > "$RUNNER_TEMP/retirement.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$RUNNER_TEMP/retirement.expected"
+          diff -u "$RUNNER_TEMP/retirement.expected" "$RUNNER_TEMP/retirement.actual"
+          echo 'ACTOR_STORE_RETIREMENT_INDUCTIVE_REFERENCE_PASS unsat=7 sat=5'
           git diff --exit-code
           echo 'ACTOR_LOCAL_MAILBOX_QUOTA_REFERENCE_ONLY_PASS unsat=8 sat=4'
