@@ -77,6 +77,14 @@ public final class ActorCacheEscrowV2 {
             long[] x=l.snapshot();check(x[0]+x[1]+x[2]==3&&x[6]==0&&x[7]==0&&x[2]==1);
             check(l.settle(a.ticket,false)==Result.DENIED&&l.pending(0).result==Result.DENIED);
         }
+        // Lost response after prepare: trusted supervisor discovers and cancels it.
+        Ledger recovered=new Ledger(3,0,0,0);Outcome lost=recovered.prepare(0,2),old=recovered.pending(0);
+        check(lost.result==Result.OK&&old.result==Result.OK&&old.ticket.equals(lost.ticket));
+        check(recovered.online(1,false)==Result.OK&&recovered.settle(old.ticket,false)==Result.OK);
+        check(recovered.online(1,true)==Result.OK);Outcome fresh=recovered.prepare(0,2);
+        check(fresh.result==Result.OK&&fresh.ticket.gen==old.ticket.gen+1&&recovered.settle(old.ticket,true)==Result.DENIED);
+        check(recovered.settle(fresh.ticket,true)==Result.OK);
+        check(Arrays.equals(recovered.snapshot(),new long[]{1,2,0,0,0,0,0,0}));
         Ledger end=new Ledger(-1L,0,0,-2L);Outcome t=end.prepare(0,-1L);
         check(t.result==Result.OK&&t.ticket.gen==-1L);check(end.settle(t.ticket,false)==Result.OK&&end.snapshot()[0]==-1L);
         check(end.prepare(0,1).result==Result.DENIED);
