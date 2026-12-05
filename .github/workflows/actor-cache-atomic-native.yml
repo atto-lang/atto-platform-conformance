@@ -1,0 +1,39 @@
+name: Native actor cache ledger reference
+on:
+  pull_request:
+    paths: ['verification/ActorCacheAtomicLedgerV1.cpp', '.github/workflows/actor-cache-atomic-native.yml']
+  push:
+    branches: [main]
+    paths: ['verification/ActorCacheAtomicLedgerV1.cpp', '.github/workflows/actor-cache-atomic-native.yml']
+permissions:
+  contents: read
+jobs:
+  native-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cxx: g++
+            flags: '-O2'
+          - cxx: clang++
+            flags: '-O1 -fsanitize=address,undefined -fno-omit-frame-pointer'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Execute exact native reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CXX: ${{ matrix.cxx }}
+          FLAGS: ${{ matrix.flags }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object verification/ActorCacheAtomicLedgerV1.cpp)" = ef8b86e43fa0f465c99c5c3693953bdf64bdb32d
+          "$CXX" -std=c++20 -Wall -Wextra -Werror $FLAGS -pthread verification/ActorCacheAtomicLedgerV1.cpp -latomic -o "$RUNNER_TEMP/ledger"
+          timeout 60s "$RUNNER_TEMP/ledger" | tee "$RUNNER_TEMP/ledger.out"
+          grep -Ex 'exhaustive_cases=169176 concurrent_cycles=100000 lock_free=[01]' "$RUNNER_TEMP/ledger.out"
+          git diff --exit-code
