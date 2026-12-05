@@ -82,5 +82,93 @@ function selfTest() {
   require(histories===90&&overlap===90&&oldRelease===6&&wrongOrder>0);
   return {histories,overlap,operations:histories*3,wrongReturn,wrongFinal,wrongOrder,oldRelease,malformed:malformed.length};
 }
-export {checkReceipt};
+
+// Input is a bounded canonical JSON-lines stream, not arbitrary JSON.
+// Round-trip equality rejects duplicate keys, alternate encodings and whitespace.
+function checkBatch(raw, profile) {
+  const fail=()=>{throw Error("invalid completion history batch");};
+  if(typeof raw!=="string"||raw.length>4_194_304||!raw.endsWith("\n")||!["native","managed"].includes(profile))fail();
+  const lines=raw.slice(0,-1).split("\n");
+  const scenarios=[[false,["claim0","cancel0","close"]],[false,["claim0","claim0","advance"]],[false,["claim0","claim1","close"]],[false,["claim0","advance","close"]],[false,["advance","advance","cancel1"]],[false,["cancel0","cancel1","advance"]],[true,["release","close","ready"]],[true,["release","advance","claim1"]],[true,["release","advance","close"]],[true,["close","ready","claim1"]],[false,["close","close","ready"]],[true,["release","cancel1","claim1"]],[true,["claim1","release","release"]],[false,["claim0","release","close"]],[true,["release","release","advance"]]];
+  const key=(pre,ops)=>JSON.stringify([pre,ops]);
+  const expected=new Map(scenarios.map(([pre,ops],i)=>[key(pre,ops),{count:(profile==="managed"||i<12?256:0)+6,orders:new Set()}]));
+  const counts=new Map();
+  const target=profile==="native"?3162:3930;
+  if(lines.length!==target)fail();
+  let overlap=0,ordered=0;
+  for(const line of lines) {
+    if(line.length>1024)fail();
+    const r=JSON.parse(line);
+    if(JSON.stringify(r)!==line||!checkReceipt(r))fail();
+    const k=key(r.preclaim,r.events.map(e=>e.op)),want=expected.get(k);
+    if(!want)fail();
+    counts.set(k,(counts.get(k)||0)+1);
+    const order=[0,1,2].sort((a,b)=>r.events[a].begin-r.events[b].begin);
+    const serial=order.every((i,j)=>j===0||r.events[order[j-1]].end<r.events[i].begin);
+    if(serial){ordered++;want.orders.add(order.join(""));}else overlap++;
+  }
+  if(!overlap||ordered<90||[...expected].some(([k,v])=>counts.get(k)!==v.count||v.orders.size!==6))fail();
+  return {profile,histories:lines.length,operations:lines.length*3,scenarios:expected.size,ordered,overlap};
+}
+function batchSelfTest() {
+  const scenarios=[[false,["claim0","cancel0","close"]],[false,["claim0","claim0","advance"]],[false,["claim0","claim1","close"]],[false,["claim0","advance","close"]],[false,["advance","advance","cancel1"]],[false,["cancel0","cancel1","advance"]],[true,["release","close","ready"]],[true,["release","advance","claim1"]],[true,["release","advance","close"]],[true,["close","ready","claim1"]],[false,["close","close","ready"]],[true,["release","cancel1","claim1"]],[true,["claim1","release","release"]],[false,["claim0","release","close"]],[true,["release","release","advance"]]];
+  const permutations=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  function fixture(preclaim,ops,order,concurrent) {
+    let pending=[!preclaim,true],running=Number(preclaim),generation=1,closed=false,original_active=preclaim;
+    const events=[];
+    for(let k=0;k<3;k++){
+      const i=order[k],op=ops[i];let result=false;
+      switch(op){
+        case "claim0":case "claim1":{const j=Number(op[5]);if(pending[j]){pending[j]=false;running++;result=true;}break;}
+        case "cancel0":case "cancel1":{const j=Number(op[6]);result=pending[j];pending[j]=false;break;}
+        case "close":if(!closed){closed=true;pending=[false,false];result=true;}break;
+        case "advance":if(!closed&&generation===1&&!running){generation=2;pending=[false,false];result=true;}break;
+        case "release":if(original_active){original_active=false;running--;result=true;}break;
+        case "ready":result=closed&&!running&&!pending.some(Boolean);break;
+      }
+      events[i]={op,begin:concurrent?i:2*k,end:concurrent?i+3:2*k+1,result};
+    }
+    return JSON.stringify({schema:"atto.completion.history.v1",preclaim,events,final:{pending,running,generation,closed,original_active}});
+  }
+  function make(profile){
+    const lines=[];
+    scenarios.forEach(([pre,ops],i)=>{
+      for(const order of permutations)lines.push(fixture(pre,ops,order,false));
+      if(profile==="managed"||i<12)for(let j=0;j<256;j++)lines.push(fixture(pre,ops,permutations[j%6],true));
+    });
+    return lines;
+  }
+  const join=lines=>lines.join("\n")+"\n";
+  const n=make("native"),m=make("managed");
+  const native=checkBatch(join(n),"native"),managed=checkBatch(join(m),"managed");
+  const corruptions=[
+    a=>a.pop(),
+    a=>a[0]=a[1],
+    a=>a[0]=a[0].replace('"preclaim":false','"preclaim":false,"preclaim":false'),
+    a=>a[0]=" "+a[0],
+    a=>{const r=JSON.parse(a[0]);r.events[0].result=!r.events[0].result;a[0]=JSON.stringify(r);},
+    a=>{const r=JSON.parse(a[0]);r.final.generation=3-r.final.generation;a[0]=JSON.stringify(r);},
+    a=>a[0]=a[262],
+    a=>a[0]="x".repeat(1025)
+  ];
+  let rejected=0;
+  for(const mutate of corruptions){const a=n.slice();mutate(a);let blocked=false;try{checkBatch(join(a),"native");}catch{blocked=true;}if(!blocked)throw Error("batch mutant survived");rejected++;}
+  return {native,managed,rejected};
+}
+export {checkReceipt,checkBatch};
 if(process.argv.includes('--self-test')) console.log(JSON.stringify(selfTest()));
+else if(process.argv.includes('--batch-self-test')) console.log(JSON.stringify(batchSelfTest()));
+else if(process.argv[2]==='--batch' && process.argv.length===5) {
+  const {openSync,readSync,closeSync,fstatSync}=await import('node:fs');
+  const fd=openSync(process.argv[4],'r');
+  try {
+    const st=fstatSync(fd);
+    if(!st.isFile()||st.size>4_194_304) throw Error('invalid receipt file');
+    const buf=Buffer.alloc(4_194_305);
+    let count=0;
+    while(count<buf.length){const n=readSync(fd,buf,count,buf.length-count,null);if(!n)break;count+=n;}
+    if(count>4_194_304)throw Error('receipt file exceeds limit');
+    const raw=new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,count));
+    console.log(JSON.stringify(checkBatch(raw,process.argv[3])));
+  } finally {closeSync(fd);}
+}
