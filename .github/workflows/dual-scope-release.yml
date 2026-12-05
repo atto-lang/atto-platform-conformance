@@ -1,10 +1,10 @@
 name: Actual overlapping physical scope releases
 on:
   pull_request:
-    paths: ['verification/multi-pool-actual-refinement-v1/dual_scope_release.cpp','.github/workflows/dual-scope-release.yml']
+    paths: ['verification/multi-pool-actual-refinement-v1/dual_scope_release.cpp','.github/workflows/dual-scope-release.yml','formal/DualScopeVector.smt2']
   push:
     branches: [main]
-    paths: ['verification/multi-pool-actual-refinement-v1/dual_scope_release.cpp','.github/workflows/dual-scope-release.yml']
+    paths: ['verification/multi-pool-actual-refinement-v1/dual_scope_release.cpp','.github/workflows/dual-scope-release.yml','formal/DualScopeVector.smt2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,19 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test "$(git hash-object verification/multi-pool-actual-refinement-v1/dual_scope_release.cpp)" = 13ac6c50dfabc06dc39eb47b10b6f17103a3f01e
+          test "$(git hash-object formal/DualScopeVector.smt2)" = 3f082604cb1e634eb01dcf93ecf5d2d2439e5e60
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
+          const s=fs.readFileSync('formal/DualScopeVector.smt2','utf8');
+          const solve=x=>execFileSync('z3',['-in'],{input:x,encoding:'utf8',timeout:60000}).trim().split(/\r?\n/);
+          assert.deepEqual(solve(s),[...Array(9).fill('unsat'),...Array(5).fill('sat')]);
+          for(const [a,b,q] of [['(<= (+ (sum1 ha hb hc) d1) cap1)','true',1],['(= op 4) h closing (= l 0)','(= op 4) h closing',2],['(= op 1) h (not closing)','(= op 1) h',3],['(> l 0) free_ok','(> l 0)',4],['(ite (= target 0) nh ha)','nh',6],['(ite (= target 1) nh hb)','nh',7]]){
+            assert.equal(s.split(a).length,2);const r=solve(s.replace(a,b));assert.equal(r.length,14);assert.equal(r[q-1],'sat');console.log('DETECTED',q);
+          }
+          console.log('DUAL_SCOPE_VECTOR_PASS unsat=9 sat=5 mutations=6');
+          JS
           export GIT_TERMINAL_PROMPT=0
           if [ "$BACKEND" = llvm ]; then
             ref=242690038ccd152d642aa8a531d85ef0e55b8a50
