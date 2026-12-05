@@ -17,3 +17,12 @@ function controls(check) {
  return {positive:4,negative:bad.length+2};
 }
 test('bounded credit lifecycle positive and negative controls',()=>console.log(JSON.stringify(controls(checkTrace))));
+
+test('zero-byte records still occupy and retain an item credit',()=>{
+ const trace=(actions)=>({itemLimit:1,byteLimit:3,events:actions.map(([action,id],seq)=>({action,id,bytes:0,generation:1,seq}))});
+ const good=trace([['admit','a'],['cancel','a'],['reject','b'],['retire','a'],['admit','b'],['complete','b'],['retire','b']]);
+ const result=checkTrace(good);
+ if(result.status!=='valid'||result.peakBytes!==0||result.peakItems!==1||result.rejected!==1||result.terminal!==2)throw Error('zero-byte positive');
+ const bad=trace([['admit','a'],['cancel','a'],['admit','b'],['retire','a'],['complete','b'],['retire','b']]);
+ if(checkTrace(bad).status!=='invalid')throw Error('zero-byte count overflow accepted');
+});
