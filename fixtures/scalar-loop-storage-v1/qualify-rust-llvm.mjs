@@ -35,11 +35,16 @@ int main(void){return printf("%" PRId64 "\\n",atto_test_entry())<0;}
     const bytes=readFileSync(wasm);assert.deepEqual(bytes,readFileSync(repeat));
     const mod=new WebAssembly.Module(bytes);
     for(let i=0;i<2;i++){assert.equal(new WebAssembly.Instance(mod,{}).exports.main(),want);wasmCalls++;}
-    const generated=ok(llvm,['--target=host',src]);assert.equal(ok(llvm,['--target=host',src]),generated);
+    // Explicit standalone atto-llvm CLI, not the C++ oreslang-llvmc profile.
+    rmSync(ir,{force:true});const again=join(work,'repeat.ll');rmSync(again,{force:true});
+    ok(llvm,[src,'-o',ir,'--emit-llvm']);ok(llvm,[src,'-o',again,'--emit-llvm']);
+    const generated=readFileSync(ir,'utf8');assert.equal(readFileSync(again,'utf8'),generated);
     assert.equal([...generated.matchAll(/^define i32 @main\(\)/gm)].length,1);
-    assert.match(generated,/^define [^\n]*i64 @__oreslang_guest_main\(/m);
+    const entry=generated.match(/^define i32 @main\(\) \{\nentry:\n  %answer = call i64 @(atto_func_[0-9]+)\(\)/m);
+    assert.ok(entry,'standalone native wrapper and typed entry');
+    assert.match(generated,new RegExp('^define [^\\n]*i64 @'+entry[1]+'\\(', 'm'));
     // Rename only the process wrapper; the actual guest function is unchanged.
-    writeFileSync(ir,generated.replace(/^define i32 @main\(\)/m,'define i32 @atto_original_process_main()')+'\ndefine i64 @atto_test_entry() {\nentry:\n %result = call i64 @__oreslang_guest_main()\n ret i64 %result\n}\n');
+    writeFileSync(ir,generated.replace(/^define i32 @main\(\)/m,'define i32 @atto_original_process_main()')+'\ndefine i64 @atto_test_entry() {\nentry:\n %result = call i64 @'+entry[1]+'()\n ret i64 %result\n}\n');
     for(const opt of ['-O0','-O2']){
      ok(clang,[opt,ir,obj,'-o',exe]);
      for(let i=0;i<2;i++){const p=run(exe,[],10000);assert.equal(p.signal,null);assert.equal(p.status,0,p.stderr);assert.equal(p.stderr,'');assert.equal(p.stdout,want+'\n');nativeCalls++;}
@@ -56,5 +61,5 @@ int main(void){return printf("%" PRId64 "\\n",atto_test_entry())<0;}
   }
  }
  assert.deepEqual({cases,wasmCalls,nativeCalls,denied},{cases:96,wasmCalls:192,nativeCalls:384,denied:6});
- console.log(JSON.stringify({cases,wasmCalls,nativeCalls,denied,identicalSource:true}));
+ console.log(JSON.stringify({cases,wasmCalls,nativeCalls,denied,identicalSource:true,llvmProfile:"standalone-atto-llvm"}));
 }finally{rmSync(work,{recursive:true,force:true});}
