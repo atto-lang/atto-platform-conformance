@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = 5da53ab513628f28e211899fc588ae7d88a903a1
+          test "$(git hash-object formal/MultiPoolArbitrarySet.smt2)" = ba3f00b6da2c32a07af89ec0ffe446e5dd4afd78
           test "$(git hash-object formal/verify_multi_pool_arbitrary_set.py)" = d4fc1aaa72442b0ebb928864de21da5b6821009a
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
