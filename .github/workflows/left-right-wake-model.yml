@@ -4,6 +4,11 @@ on:
     paths:
       - 'formal/left_right_writer_wake_model.mjs'
       - '.github/workflows/left-right-wake-model.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/left_right_writer_wake_model.mjs'
+      - '.github/workflows/left-right-wake-model.yml'
 permissions:
   contents: read
 jobs:
@@ -11,5 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - run: node formal/left_right_writer_wake_model.mjs
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Execute bounded model and negative controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          node formal/left_right_writer_wake_model.mjs
+          git diff --exit-code HEAD --
