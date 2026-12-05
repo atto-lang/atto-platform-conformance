@@ -76,3 +76,12 @@ jobs:
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat')"
           echo "HOST_PARTITION_IDENTITY_AND_LANES_EXECUTED=true"
+      - name: Verify strided partition and arena identity reference models
+        run: |
+          set -euo pipefail
+          node formal/shared_simulation_strided_alias.mjs
+          node formal/shared_simulation_identity.mjs
+          actual="$(z3 -T:20 formal/shared_simulation_stride_residue.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nsat\nunsat')"
+          echo "HOST_STRIDED_AND_IDENTITY_REFERENCE_EXECUTED=true"
