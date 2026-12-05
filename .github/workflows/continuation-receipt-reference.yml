@@ -36,10 +36,10 @@ jobs:
           test "$(git hash-object formal/two-slot-pin-receipts.mjs)" = 0d2392c107db39c8de2c6caab11c00b0f10e031a
           test "$(git hash-object formal/verify-capacity.mjs)" = 7912f3c15a69933d94fbe1b6592f193f39488d92
           test "$(git hash-object formal/ContinuationCapacityInduction.smt2)" = a2d081000b03163d90a88ca97a6e9d93fc248f36
-          test "$(git hash-object formal/ReceiptIdentityInduction.smt2)" = f39dc48adf6f5a7baee7462c978330a5bcc67d63
-          test "$(git hash-object formal/verify-receipt-identity.mjs)" = 34faccb77925486fe9b484e605d0f9073ef172c7
-          test "$(git hash-object formal/ReceiptCardinalityInduction.smt2)" = 195287d9b4ee39f6b9a9c9a75f114025fa8ea9d6
-          test "$(git hash-object formal/verify-receipt-cardinality.mjs)" = ee4ceefd5563eb732f36f37cfde0af13970bf7d7
+          test "$(git hash-object formal/ReceiptIdentityInduction.smt2)" = 48cd8605d8b88a30b2536640d7d81150a657f3ba
+          test "$(git hash-object formal/verify-receipt-identity.mjs)" = c5feb3a68b1efb1dbdf08332c378471814af2e3a
+          test "$(git hash-object formal/ReceiptCardinalityInduction.smt2)" = ae4bbc36fe6e5f66b9836e0ad13fea668c94e9da
+          test "$(git hash-object formal/verify-receipt-cardinality.mjs)" = d8a85271d7abeea02facacf65b7fa7187a477796
           git rev-parse HEAD 'HEAD^{tree}'
       - name: Install solver
         run: |

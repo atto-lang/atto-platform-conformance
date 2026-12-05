@@ -3,7 +3,9 @@
 ; cardinality uniquely by ordinary integer induction on i.
 ; QF obligations use arbitrary observers x,y and the required instances
 ; of the universally quantified pre-invariant. No production refinement.
-(set-logic QF_AUFLIA)
+; Z3 4.8 rejects constant arrays under its QF_AUFLIA parser.
+; ALL admits the same quantifier-free formulas and constant arrays.
+(set-logic ALL)
 (declare-const lim Int)
 (declare-const next Int)
 (declare-const count Int)

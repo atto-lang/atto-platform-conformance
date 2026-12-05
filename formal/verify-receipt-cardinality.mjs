@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const bytes = readFileSync(new URL('./ReceiptCardinalityInduction.smt2', import.meta.url));
 const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-if (blob !== '195287d9b4ee39f6b9a9c9a75f114025fa8ea9d6') throw new Error('Model identity mismatch');
+if (blob !== 'ae4bbc36fe6e5f66b9836e0ad13fea668c94e9da') throw new Error('Model identity mismatch');
 const model = bytes.toString('utf8');
 const expected = [...Array(15).fill('unsat'), ...Array(4).fill('sat')];
 const mutants = [
@@ -23,7 +23,7 @@ function solve(name, input) {
   const path = join(dir, `${name}.smt2`);
   writeFileSync(path, input);
   const r = spawnSync('z3', [path], { encoding:'utf8', timeout:60000, maxBuffer:1048576 });
-  if (r.error || r.status !== 0 || r.signal || r.stderr !== '') throw new Error(`Solver failed: ${name}`);
+  if (r.error || r.status !== 0 || r.signal || r.stderr !== '') throw new Error(`Solver failed: ${name}; status=${r.status}; signal=${r.signal}; error=${r.error??''}; stderr=${r.stderr??''}; stdout=${r.stdout??''}`);
   const lines = r.stdout.trimEnd().split(/\r?\n/);
   if (lines.length !== expected.length || lines.some(x => x !== 'sat' && x !== 'unsat')) throw new Error(`Invalid solver output: ${name}`);
   return lines;

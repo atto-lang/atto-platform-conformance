@@ -3,7 +3,9 @@
 ; A Boolean ledger represents the active IDs of the current generation.
 ; Exact cardinality follows by induction from empty initialization and fresh
 ; insertion / active deletion, not from a solver encoding of array cardinality.
-(set-logic QF_AUFLIA)
+; Z3 4.8 rejects constant arrays under its QF_AUFLIA parser.
+; ALL admits the same quantifier-free formulas and constant arrays.
+(set-logic ALL)
 (declare-const lim Int)
 (declare-const gmax Int)
 (declare-const g Int)
