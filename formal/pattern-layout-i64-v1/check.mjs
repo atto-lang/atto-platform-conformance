@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+const root=new URL('./',import.meta.url);
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const expected={"layout":["aos_bounds","soa_bounds","aosoa_bounds","aos_distinct","soa_distinct","aosoa_distinct","aosoa_write_preserves_other_cell","aosoa_write_read_same","padding_not_logical","byte_address_fits_i64","mutant_wrong_block_stride","mutant_padding_admission","mutant_unpadded_allocation"],"arith":["add_fault_equivalence","sub_fault_equivalence","neg_fault_equivalence","add_success_exact","sub_success_exact","neg_success_exact","mutant_wrapping_add","mutant_wrapping_sub","mutant_wrapping_neg"],"interval":["add_interval_contains","sub_interval_contains","add_endpoint_safety","sub_endpoint_safety","lt_true_refinement","lt_true_empty_impossible","lt_false_refinement","lt_false_empty_impossible","mutant_sub_same_endpoints","mutant_add_lower_only","mutant_sub_upper_only","mutant_false_strict"],"incremental-invalidation":["old_edge_propagation","new_edge_propagation","seed_inclusion","rank_zero_requires_seed","nonseed_has_real_marked_predecessor","nonseed_rank_strictly_decreases","two_node_cycle_not_self_supporting","mutant_ignore_removed_edge","mutant_ignore_added_edge","mutant_omit_seed","mutant_equal_rank_cycle"],"interval-join":["join_contains_left","join_contains_right","join_least_interval","join_in_i64","widen_contains_old","widen_contains_new","widen_bounds_valid","mutant_intersection_join","mutant_old_only_widen"]};
+expected["checked-mul-constant"]=["mul_zero_never_faults","mul_neg_one_fault_equivalence","mul_two_fault_equivalence","mul_neg_two_fault_equivalence","mutant_mul_neg_one_wrap","mutant_mul_two_wrap","mutant_mul_neg_two_reuse_positive_bounds","mutant_mul_neg_two_inclusive_wrong_lower"];
+expected["guarded-i32"]=["upper_safe","lower_reversed_safe","endpoint_negation_safe","reversed_upper_safe","compound_and_safe","compound_false_or_safe","alternative_hull_safe","rhs_and_safe","rhs_or_safe","reversed_endpoint_exclusion_safe","rhs_and_result","rhs_or_result","mutant_inclusive_upper","mutant_wrong_direction","mutant_interior_exclusion","mutant_unsafe_or","mutant_unsafe_false_and","mutant_unsafe_rhs_and","mutant_unsafe_rhs_or","mutant_min_negation","mutant_eager_rhs"];
+const fixtures={'array-of-structs':'148dfbda13884320dfb963a666e65863bfe0974e','struct-of-arrays':'7ca19a0c42eaca4fec5643e16697939efc0f66ed','array-of-struct-of-arrays':'fba5fd698c8b380b1fef82a1407fc81373941adb'};
+for(const [id,sha] of Object.entries(fixtures)){
+  const b=readFileSync(new URL('../../fixtures/design-pattern-guests-v1/'+id+'.atto',root));
+  assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,id);
+}
+const results=[];
+const run=(args)=>spawnSync('z3',args,{encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
+function check(p){assert.equal(p.error,undefined);assert.equal(p.signal,null);assert.equal(p.status,0,p.stderr);assert.equal(p.stderr,'');return p.stdout.trim();}
+const version=check(run(['--version']));
+for(const [name,labels] of Object.entries(expected)){
+ const path=fileURLToPath(new URL(name+'.smt2',root));const b=readFileSync(path);
+ const actual=check(run(['-smt2',path])).split(/\r?\n/);
+ const oracle=labels.flatMap(x=>[x,x.startsWith('mutant_')?'sat':'unsat']);
+ assert.deepEqual(actual,oracle,name+' exact solver result');
+ results.push({model:name,sha256:hash(b),obligations:labels.map((label,i)=>({label,result:actual[i*2+1]}))});
+}
+console.log(JSON.stringify({schema:'atto.patterns.layout-i64-model-proof.v1',scope:'symbolic model only; no compiler refinement or GC certification',solver:version,fixture_blobs:fixtures,results},null,2));
