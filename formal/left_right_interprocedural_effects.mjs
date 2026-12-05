@@ -104,7 +104,8 @@ function cases(){
 }
 function run(){
  const {funcs,tests}=cases();
- const results=tests.map(([id,p,want])=>{const r=decide(p,funcs);if(r.ok!==(want===null)||(!r.ok&&r.code!==want))throw Error(JSON.stringify({id,want,r}));return {id,...r};});
+ const results=tests.map(([id,p,want])=>{const r=decide(p,funcs);if(r.ok!==(want===null)||(!r.ok&&r.code!==want))throw Error(JSON.stringify({id,want,r}));return {case_id:id,...r};});
+ if(new Set(results.map(x=>x.case_id)).size!==tests.length)throw Error("duplicate case ids");
  const controls=[["local_only","transitive_suspend"],["allow_capture","alias_capture"],["implicit_unwind","implicit_unwind"],["unchecked_terminator","return_mid_block"]].map(([m,id])=>{const p=tests.find(x=>x[0]===id)[1];const r=decide(p,funcs,m);if(!r.ok)throw Error("negative control not admitted by "+m);return {mutant:m,case:id,detected:true};});
  return {results,controls};
 }
