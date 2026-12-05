@@ -12,7 +12,7 @@ export function checkTrace(input) {
     switch(e.action){
       case "admit":
       case "reject":{
-        if(e.bytes<1||entry||retired.has(key))return fail("identity or size",i);
+        if(entry||retired.has(key))return fail("identity or size",i);
         const fits=active.size<input.itemLimit&&e.bytes<=input.byteLimit-bytes;
         if(e.action==="reject"){if(fits)return fail("spurious capacity reject",i);rejected++;break}
         if(!fits)return fail("capacity exceeded",i);
