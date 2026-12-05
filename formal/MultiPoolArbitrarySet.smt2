@@ -14,8 +14,8 @@
  (forall ((p Int)) (=> (valid p) (and (<= 0 (select u p)) (<= (select u p) (select cap p)) (<= 0 (select cap p)) (<= (select cap p) max64)))))
 (define-fun nonempty () Bool (exists ((p Int)) (and (valid p) (select chosen p))))
 (define-fun amounts-valid () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (>= (select amount p) 0))))
-(define-fun reserve-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (- (select cap p) (select used p)))))
-(define-fun release-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (select used p))))
+(define-fun reserve-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (- (select cap p) (select used p))))))
+(define-fun release-ok () Bool (forall ((p Int)) (=> (and (valid p) (select chosen p)) (<= (select amount p) (select used p)))))
 (declare-const reserve Bool)
 (define-fun accepted () Bool (and nonempty amounts-valid (ite reserve reserve-ok release-ok)))
 (define-fun after () (Array Int Int) (lambda ((p Int))
@@ -41,13 +41,15 @@
 ; 7. Accepted release never underflows.
 (push)(assert (and accepted (not reserve)))(assert (exists ((p Int)) (and (valid p) (< (select after p) 0))))(check-sat)(pop)
 ; 8. Empty selection is denied.
-(push)(assert (forall ((p Int)) (=> (valid p) (not (select chosen p))))(assert accepted)(check-sat)(pop)
+(push)(assert (forall ((p Int)) (=> (valid p) (not (select chosen p)))))(assert accepted)(check-sat)(pop)
 ; 9. Negative requested amount is denied.
 (push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (< (select amount p) 0))))(assert accepted)(check-sat)(pop)
 ; 10. One pool short means the entire set is denied, with no partial charge.
 (push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) (- (select cap p) (select used p))))))(assert reserve)(assert accepted)(check-sat)(pop)
+; 11. One pool cannot release more than its usage.
+(push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) (select used p)))))(assert (not reserve))(assert accepted)(check-sat)(pop)
 ; Witnesses: valid reserve, valid release, denied atomic operation, arbitrary N.
 (push)(assert accepted)(assert reserve)(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) 0))))(check-sat)(pop)
 (push)(assert accepted)(assert (not reserve))(assert (exists ((p Int)) (and (valid p) (select chosen p) (> (select amount p) 0))))(check-sat)(pop)
-(push)(assert (not accepted))(assert (= after used))(check-sat)(pop)
+(push)(assert (not accepted))(assert reserve)(assert (select chosen k))(assert (> (select amount k) (- (select cap k) (select used k))))(assert (= (select after k) (select used k)))(check-sat)(pop)
 (push)(assert accepted)(assert (> N max64))(check-sat)(pop)
