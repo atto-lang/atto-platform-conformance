@@ -44,15 +44,32 @@ const cxx=process.env.CXX??'c++';
 const sha=buffer=>createHash('sha256').update(buffer).digest('hex');
 const gitBlob=buffer=>createHash('sha1').update('blob '+buffer.length+'\0').update(buffer).digest('hex');
 const expected=[
-  ['list-pattern-rest-60.atto',60],
+  ['positive_native_rest_60.atto',60],
   ['list-pattern-guard-once-0.atto',0],
   ['list-pattern-infix-30.atto',30],
   ['list-pattern-anchored-no-match-7.atto',7],
   ['list-pattern-full-width-1.atto',1],
   ['list-pattern-leftmost-3.atto',3],
   ['list-pattern-max-length-32.atto',32],
+  ['list-pattern-standalone-rest-11.atto',11],
+  ['list-pattern-empty-list-9.atto',9],
+  ['list-pattern-empty-rest-13.atto',13],
   ['list-pattern-overflow-panic.atto',null],
 ];
+// Check portable fixture names, expected results and exact bytes before an
+// expensive native compiler build. This also prevents stale fixture aliases.
+assert.equal(new Set(expected.map(([name])=>name)).size,expected.length);
+for(const [name,want] of expected){
+  const relative='fixtures/typed-pattern-fragments/'+name;
+  const entry=manifest.portable_guest_fixtures.find(row=>row.path===relative);
+  assert.ok(entry,'fixture missing from canonical registry: '+name);
+  assert.equal(entry.kind,want===null?'trap':'positive',name+': wrong fixture category');
+  if(want===null)assert.equal(entry.expected_panic_code,1);
+  else assert.equal(entry.expected_exit_code,want);
+  const source=resolve(root,relative);
+  assert.equal(lstatSync(source).isSymbolicLink(),false,name+': fixture symlink refused');
+  assert.equal(gitBlob(readFileSync(source)),entry.blob_sha,name+': source blob mismatch');
+}
 const commands=(program,args,timeout=30000,options={})=>spawnSync(program,args,{
   encoding:'utf8',timeout,maxBuffer:4<<20,...options,
 });
@@ -157,7 +174,7 @@ try{
     target:backend==='rust-wasm'?'wasm32-guest':'native-cxx20-guest',
     cases:receipt,passed:receipt.length,failed:0,executed:true
   };
-  assert.equal(receipt.length,8);
+  assert.equal(receipt.length,11);
   console.log(JSON.stringify(report,null,2));
 }finally{
   rmSync(scratch,{recursive:true,force:true});
