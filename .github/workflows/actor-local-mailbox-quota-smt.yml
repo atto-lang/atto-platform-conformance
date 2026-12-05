@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
+      - 'formal/ActorMailboxMoveQuota.smt2'
+      - 'formal/ActorMailboxReceiptSettlement.smt2'
+      - 'formal/ActorMailboxRefundReservation.smt2'
+      - 'formal/ActorMailboxSettlementHistory.cpp'
+      - 'formal/ActorMailboxTwoReservations.smt2'
       - '.github/workflows/actor-local-mailbox-quota-smt.yml'
   merge_group:
     types: [checks_requested]
@@ -11,7 +16,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,3 +39,63 @@ jobs:
           diff -u "$RUNNER_TEMP/quota.expected" "$RUNNER_TEMP/quota.actual"
           git diff --exit-code
           echo 'ACTOR_LOCAL_MAILBOX_QUOTA_REFERENCE_ONLY_PASS unsat=8 sat=4'
+      - name: Verify cross-actor ownership move quota conservation
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxMoveQuota.smt2
+          test "$(git hash-object "$src")" = 842830e35a564fdda56844a808502131b5584a94
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/move.actual" 2> "$RUNNER_TEMP/move.err"
+          test ! -s "$RUNNER_TEMP/move.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/move.actual"
+          cat "$RUNNER_TEMP/move.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_MAILBOX_MOVE_QUOTA_REFERENCE_ONLY_PASS obligations=6 mutants=4 controls=2'
+      - name: Verify mailbox receipt settlement
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxReceiptSettlement.smt2
+          test "$(git hash-object "$src")" = b0836141df743e49c625c46909bd7ecadf4cfe24
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/settlement.actual" 2> "$RUNNER_TEMP/settlement.err"
+          test ! -s "$RUNNER_TEMP/settlement.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/settlement.actual"
+          cat "$RUNNER_TEMP/settlement.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_MAILBOX_RECEIPT_REFERENCE_ONLY_PASS obligations=8 mutants=4 controls=3'
+      - name: Verify reservation-backed cancellation
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxRefundReservation.smt2
+          test "$(git hash-object "$src")" = 3284cba7d92ff3ee68f5106248e4a7584657345a
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/refund.actual" 2> "$RUNNER_TEMP/refund.err"
+          test ! -s "$RUNNER_TEMP/refund.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/refund.actual"
+          cat "$RUNNER_TEMP/refund.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_MAILBOX_REFUND_REFERENCE_ONLY_PASS obligations=10 mutants=3 controls=3'
+      - name: Execute concurrent mailbox settlement reference with two toolchains
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxSettlementHistory.cpp
+          test "$(git hash-object "$src")" = 640558454781be6d6da470f2163b464c6073953d
+          g++ --version
+          clang++ --version
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread "$src" -o "$RUNNER_TEMP/mailbox-gcc"
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -pthread "$src" -o "$RUNNER_TEMP/mailbox-clang"
+          for exe in "$RUNNER_TEMP/mailbox-gcc" "$RUNNER_TEMP/mailbox-clang"; do
+            timeout 90s "$exe" > "$RUNNER_TEMP/history.actual" 2> "$RUNNER_TEMP/history.err"
+            test ! -s "$RUNNER_TEMP/history.err"
+            printf '%s\n' 'MAILBOX_SETTLEMENT_REFERENCE_PASS histories=1024 operations=3072 mutants=3 controls=2' | diff -u - "$RUNNER_TEMP/history.actual"
+            cat "$RUNNER_TEMP/history.actual"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Verify two outstanding refund reservations
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxTwoReservations.smt2
+          test "$(git hash-object "$src")" = 2d65db1bc980c7bf4e1081c104d940682243257b
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/two.actual" 2> "$RUNNER_TEMP/two.err"
+          test ! -s "$RUNNER_TEMP/two.err"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat sat | diff -u - "$RUNNER_TEMP/two.actual"
+          cat "$RUNNER_TEMP/two.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_MAILBOX_TWO_RESERVATIONS_REFERENCE_ONLY_PASS obligations=5 mutants=2 controls=2'
