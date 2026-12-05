@@ -19,6 +19,7 @@ jobs:
           node --version
           node formal/left_right_snapshot_model.mjs
           node formal/left_right_lifecycle_model.mjs
+          node formal/left_right_writer_recovery_model.mjs
   native:
     runs-on: ubuntu-latest
     timeout-minutes: 5
