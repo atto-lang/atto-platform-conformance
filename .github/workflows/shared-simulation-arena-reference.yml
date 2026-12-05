@@ -56,3 +56,15 @@ jobs:
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\nunsat\nunsat\nsat\nsat')"
           echo "HOST_ADDRESS_ARITHMETIC_PROOF_EXECUTED=true"
+      - name: Compare native reference against widened arithmetic oracle
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for optimization in 0 2; do
+              "$compiler" -std=c++20 -O"$optimization" -fsanitize=address,undefined -fno-sanitize-recover=all formal/shared_simulation_address_native.cpp -o "$RUNNER_TEMP/atto-address-reference"
+              result="$("$RUNNER_TEMP/atto-address-reference")"
+              printf '%s\n' "$result"
+              test "$result" = 'accepted=380513 rejected=1150928 total=1531441'
+            done
+          done
+          echo "HOST_NATIVE_ADDRESS_REFERENCE_EXECUTED=true"
