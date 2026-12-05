@@ -1,0 +1,51 @@
+name: Shared simulation arena reference (HOST ONLY)
+on:
+  pull_request:
+    paths:
+      - 'formal/shared_simulation_*'
+      - '.github/workflows/shared-simulation-arena-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/shared_simulation_*'
+      - '.github/workflows/shared-simulation-arena-reference.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require source-local head
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          check-latest: false
+      - name: Verify exact checkout and execute reference models
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          python3 formal/shared_simulation_phase_reference.py
+          python3 -O formal/shared_simulation_phase_reference.py
+          node formal/shared_simulation_receipt_lifecycle.mjs
+          node formal/shared_simulation_address_arithmetic.mjs
+          echo "HOST_REFERENCE_MODELS_EXECUTED=true"
+      - name: Execute interval SMT proof with positive and negative controls
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          actual="$(z3 -T:30 formal/shared_simulation_interval_u64.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat')"
+          echo "HOST_INTERVAL_PROOF_EXECUTED=true"
