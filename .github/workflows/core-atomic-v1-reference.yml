@@ -1,0 +1,16 @@
+name: Core atomic v1 reference (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'formal/core_atomic_v1_reference.mjs'
+      - '.github/workflows/core-atomic-v1-reference.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute bounded atomic reference
+        run: node formal/core_atomic_v1_reference.mjs
