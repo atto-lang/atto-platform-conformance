@@ -8,6 +8,7 @@ on:
       - 'formal/ReactorWaiterWakeReference.mjs'
       - 'formal/ReactorCreditHistory.mjs'
       - 'formal/ReactorPoolSnapshotReference.mjs'
+      - 'formal/ReactorMultiPoolHistory.mjs'
       - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
@@ -59,4 +60,8 @@ jobs:
           node formal/ReactorPoolSnapshotReference.mjs > "$RUNNER_TEMP/pool-snapshot.out"
           printf '%s\n' '{"result":{"states":41,"transitions":69,"complete":4,"emptyReads":14,"fullReads":8},"negative":[["split-write","torn snapshot"],["split-read","torn snapshot"]]}' | diff - "$RUNNER_TEMP/pool-snapshot.out"
           cat "$RUNNER_TEMP/pool-snapshot.out"
+          test "$(git hash-object formal/ReactorMultiPoolHistory.mjs)" = f73cb515f8eafa88427f443bcc9332b5cf1b3b34
+          node formal/ReactorMultiPoolHistory.mjs > "$RUNNER_TEMP/multi-pool-history.out"
+          printf '%s\n' '{"positive":6,"negative":7,"malformed":5,"generated":1728}' | diff - "$RUNNER_TEMP/multi-pool-history.out"
+          cat "$RUNNER_TEMP/multi-pool-history.out"
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
