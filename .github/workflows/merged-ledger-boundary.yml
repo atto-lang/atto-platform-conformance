@@ -56,5 +56,19 @@ jobs:
             printf '%s\n' 'LEDGER_BOUNDARY_PASS accepted=3528 denied=6076' | diff -u - "$RUNNER_TEMP/$p.out"
             cat "$RUNNER_TEMP/$p.out"
           done
+          test "$(git hash-object verification/ledger-boundary/LedgerHistory.java)" = 'ebb60eb777e83d2fe4a405da853aaeae88d35316'
+          test "$(git hash-object verification/ledger-boundary/ledger_history.cpp)" = '1d481555ff4cdaa25423bd05899a307b635f81a3'
+          /usr/lib/jvm/java-21-openjdk-amd64/bin/javac -cp "$RUNNER_TEMP/classes" -d "$RUNNER_TEMP/classes" verification/ledger-boundary/LedgerHistory.java
+          /usr/lib/jvm/java-21-openjdk-amd64/bin/java -cp "$RUNNER_TEMP/classes" LedgerHistory > "$RUNNER_TEMP/java.history" 2> "$RUNNER_TEMP/java.summary"
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread -I"$RUNNER_TEMP" verification/ledger-boundary/ledger_history.cpp -o "$RUNNER_TEMP/history-gcc"
+          clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -pthread -I"$RUNNER_TEMP" verification/ledger-boundary/ledger_history.cpp -o "$RUNNER_TEMP/history-clang"
+          for p in gcc clang; do
+            timeout 120s "$RUNNER_TEMP/history-$p" > "$RUNNER_TEMP/$p.history" 2> "$RUNNER_TEMP/$p.summary"
+            cmp "$RUNNER_TEMP/java.history" "$RUNNER_TEMP/$p.history"
+            cmp "$RUNNER_TEMP/java.summary" "$RUNNER_TEMP/$p.summary"
+          done
+          test "$(wc -l < "$RUNNER_TEMP/java.history")" -eq 25088
+          cat "$RUNNER_TEMP/java.summary"
+          sha256sum "$RUNNER_TEMP/java.history"
           test -z "$(git status --porcelain --untracked-files=all)"
           echo MERGED_LEDGER_BOUNDARY_PASS configurations=3 cases=28812
