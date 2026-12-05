@@ -1,5 +1,5 @@
 // Host reference: fixed 0->1 and 1->2 routes, trusted logical credits only.
-// A route lock precedes its one endpoint lock; ordinary admission is shard-local.
+// Route lock precedes ordered endpoint locks; ordinary admission is shard-local.
 // No persistence, raw-pointer ownership, or physical cache allocation claim.
 #include <array>
 #include <atomic>
@@ -103,6 +103,15 @@ int main() {
         const auto x=l.snapshot();check(x[0]+x[1]+x[2]==3&&x[6]==0&&x[7]==0&&x[2]==1);
         check(l.settle(a,false)==Result::denied&&l.pending(0,observed)==Result::denied);
     }
+    // Lost response after prepare: trusted supervisor discovers and cancels it.
+    Ledger recovered(3,0,0);Ticket lost{},old{},fresh{};
+    check(recovered.prepare(0,2,lost)==Result::ok);
+    check(recovered.pending(0,old)==Result::ok&&old.generation==lost.generation);
+    check(recovered.online(1,false)==Result::ok&&recovered.settle(old,false)==Result::ok);
+    check(recovered.online(1,true)==Result::ok&&recovered.prepare(0,2,fresh)==Result::ok);
+    check(fresh.generation==old.generation+1&&recovered.settle(old,true)==Result::denied);
+    check(recovered.settle(fresh,true)==Result::ok);
+    check(recovered.snapshot()==std::array<uint64_t,8>{1,2,0,0,0,0,0,0});
     Ledger end(UINT64_MAX,0,0,UINT64_MAX-1);Ticket t{};
     check(end.prepare(0,UINT64_MAX,t)==Result::ok&&t.generation==UINT64_MAX);
     check(end.settle(t,false)==Result::ok&&end.snapshot()[0]==UINT64_MAX);
