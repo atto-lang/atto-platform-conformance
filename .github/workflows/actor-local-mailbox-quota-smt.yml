@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
       - 'formal/ActorStoreRetirementInductive.smt2'
+      - 'formal/AttoActorGenerationProfile.smt2'
       - '.github/workflows/actor-local-mailbox-quota-smt.yml'
   merge_group:
     types: [checks_requested]
@@ -38,5 +39,10 @@ jobs:
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$RUNNER_TEMP/retirement.expected"
           diff -u "$RUNNER_TEMP/retirement.expected" "$RUNNER_TEMP/retirement.actual"
           echo 'ACTOR_STORE_RETIREMENT_INDUCTIVE_REFERENCE_PASS unsat=7 sat=5'
+          test "$(git hash-object formal/AttoActorGenerationProfile.smt2)" = 02df48933347f374d4a5b045cfcfce6e02254e86
+          timeout 60s z3 -smt2 formal/AttoActorGenerationProfile.smt2 > "$RUNNER_TEMP/generation-profile.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat > "$RUNNER_TEMP/generation-profile.expected"
+          diff -u "$RUNNER_TEMP/generation-profile.expected" "$RUNNER_TEMP/generation-profile.actual"
+          echo 'ATTO_ACTOR_GENERATION_PROFILE_REFERENCE_PASS unsat=11 sat=6'
           git diff --exit-code
           echo 'ACTOR_LOCAL_MAILBOX_QUOTA_REFERENCE_ONLY_PASS unsat=8 sat=4'
