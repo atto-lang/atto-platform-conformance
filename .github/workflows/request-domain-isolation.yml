@@ -12,6 +12,11 @@ on:
       - 'formal/request-counter-boundary.rs'
       - 'formal/request-counter-boundary.cpp'
       - 'formal/RequestCounterBoundary.java'
+      - 'formal/RequestCounterBoundary.cs'
+      - 'formal/request-counter-boundary.wat'
+      - 'formal/request-counter-wasm-test.mjs'
+      - 'formal/request-completion-race-model.mjs'
+      - 'formal/request-counter-boundary.sv'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -40,6 +45,7 @@ jobs:
           node formal/request-domain-ticket-model.mjs
           node formal/request-domain-composed-model.mjs
           node formal/request-domain-counter-boundary.mjs
+          node formal/request-completion-race-model.mjs
           echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
       - name: Install distribution solver
         run: |
@@ -68,3 +74,14 @@ jobs:
           java -cp "$RUNNER_TEMP" RequestCounterBoundary | tee "$RUNNER_TEMP/counter-java.out"
           diff "$RUNNER_TEMP/counter-rs.out" "$RUNNER_TEMP/counter-cpp.out"
           diff "$RUNNER_TEMP/counter-rs.out" "$RUNNER_TEMP/counter-java.out"
+      - name: Execute .NET Wasm and RTL references
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends wabt iverilog
+          wat2wasm formal/request-counter-boundary.wat -o "$RUNNER_TEMP/counter.wasm"
+          node formal/request-counter-wasm-test.mjs "$RUNNER_TEMP/counter.wasm"
+          dotnet new console --no-restore -o "$RUNNER_TEMP/counter-dotnet"
+          cp formal/RequestCounterBoundary.cs "$RUNNER_TEMP/counter-dotnet/Program.cs"
+          dotnet run --project "$RUNNER_TEMP/counter-dotnet" -c Release
+          iverilog -g2012 -s request_counter_tb -o "$RUNNER_TEMP/counter-rtl" formal/request-counter-boundary.sv
+          vvp "$RUNNER_TEMP/counter-rtl"
