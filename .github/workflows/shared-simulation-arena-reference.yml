@@ -68,3 +68,11 @@ jobs:
             done
           done
           echo "HOST_NATIVE_ADDRESS_REFERENCE_EXECUTED=true"
+      - name: Execute partition identity and interleaved lane reference checks
+        run: |
+          set -euo pipefail
+          node --max-old-space-size=4096 formal/shared_simulation_partition_identity.mjs
+          actual="$(z3 -T:40 formal/shared_simulation_strided_lanes.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat')"
+          echo "HOST_PARTITION_IDENTITY_AND_LANES_EXECUTED=true"
