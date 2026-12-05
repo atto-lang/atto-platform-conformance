@@ -30,8 +30,12 @@ async function round(n) {
   socket=net.createConnection({host:'127.0.0.1',port:server.address().port});
   let body='';socket.setEncoding('utf8');socket.on('data',v=>body+=v);
   await once(socket,'end');assert.equal(body,'io-ok');assert.deepEqual(await pong,['control-ok']);
-  await new Promise(resolve=>setTimeout(resolve,5));active();
-  for(let i=0;i<n;i++)assert.ok(Atomics.load(a,1+n+i)>before[i],`worker ${i} did not progress`);
+  // Test eventual progress within a generous watchdog, not a 5 ms OS scheduling bound.
+  // Never reset the baseline or retry a failed round.
+  const deadline=performance.now()+2000;
+  const pending=()=>Array.from({length:n},(_,i)=>i).filter(i=>Atomics.load(a,1+n+i)===before[i]);
+  while(pending().length&&performance.now()<deadline){active();await new Promise(resolve=>setTimeout(resolve,5));}
+  active();assert.deepEqual(pending(),[], 'CPU workers failed to progress before watchdog');
   return performance.now()-start;
  } finally {
   Atomics.store(a,0,1);socket?.destroy();server?.close();await Promise.all(workers.map(w=>w.terminate()));
