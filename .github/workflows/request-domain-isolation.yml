@@ -1,0 +1,30 @@
+name: Request domain isolation (abstract model only)
+on:
+  pull_request:
+    paths:
+      - 'formal/request-domain-isolation-model.mjs'
+      - '.github/workflows/request-domain-isolation.yml'
+permissions:
+  contents: read
+jobs:
+  abstract-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require same repository
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Execute exact-head abstract model
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --version
+          node formal/request-domain-isolation-model.mjs
+          echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
