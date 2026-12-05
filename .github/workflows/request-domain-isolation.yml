@@ -7,6 +7,7 @@ on:
       - 'formal/request-domain-ticket-model.mjs'
       - 'formal/request-domain-composed-model.mjs'
       - 'formal/request-domain-ledger-induction.smt2'
+      - 'formal/request-domain-counter-bv64.smt2'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -45,3 +46,9 @@ jobs:
           timeout 30s z3 -smt2 formal/request-domain-ledger-induction.smt2 > "$RUNNER_TEMP/request-proof"
           printf '%s\n' unsat unsat unsat unsat unsat sat sat sat | diff - "$RUNNER_TEMP/request-proof"
           cat "$RUNNER_TEMP/request-proof"
+      - name: Check fixed-width counter obligations
+        run: |
+          set -eu
+          timeout 30s z3 -smt2 formal/request-domain-counter-bv64.smt2 > "$RUNNER_TEMP/counter-proof"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat sat | diff - "$RUNNER_TEMP/counter-proof"
+          cat "$RUNNER_TEMP/counter-proof"
