@@ -6,6 +6,7 @@ on:
       - 'formal/ActorMailboxMoveQuota.smt2'
       - 'formal/ActorMailboxReceiptSettlement.smt2'
       - 'formal/ActorMailboxRefundReservation.smt2'
+      - 'formal/ActorMailboxSettlementHistory.cpp'
       - '.github/workflows/actor-local-mailbox-quota-smt.yml'
   merge_group:
     types: [checks_requested]
@@ -14,7 +15,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -70,3 +71,19 @@ jobs:
           cat "$RUNNER_TEMP/refund.actual"
           test -z "$(git status --porcelain --untracked-files=all)"
           echo 'ACTOR_MAILBOX_REFUND_REFERENCE_ONLY_PASS obligations=10 mutants=3 controls=3'
+      - name: Execute concurrent mailbox settlement reference with two toolchains
+        run: |
+          set -euo pipefail
+          src=formal/ActorMailboxSettlementHistory.cpp
+          test "$(git hash-object "$src")" = 640558454781be6d6da470f2163b464c6073953d
+          g++ --version
+          clang++ --version
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread "$src" -o "$RUNNER_TEMP/mailbox-gcc"
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -pthread "$src" -o "$RUNNER_TEMP/mailbox-clang"
+          for exe in "$RUNNER_TEMP/mailbox-gcc" "$RUNNER_TEMP/mailbox-clang"; do
+            timeout 90s "$exe" > "$RUNNER_TEMP/history.actual" 2> "$RUNNER_TEMP/history.err"
+            test ! -s "$RUNNER_TEMP/history.err"
+            printf '%s\n' 'MAILBOX_SETTLEMENT_REFERENCE_PASS histories=1024 operations=3072 mutants=3 controls=2' | diff -u - "$RUNNER_TEMP/history.actual"
+            cat "$RUNNER_TEMP/history.actual"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
