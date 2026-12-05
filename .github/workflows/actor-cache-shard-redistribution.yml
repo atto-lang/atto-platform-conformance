@@ -1,10 +1,10 @@
 name: Actor cache shard redistribution reference
 on:
   pull_request:
-    paths: ['tests/actor-cache-shard-redistribution-v1.mjs', 'formal/ActorCacheShardRedistribution64.smt2', '.github/workflows/actor-cache-shard-redistribution.yml']
+    paths: ['tests/actor-cache-shard-redistribution-v1.mjs', 'formal/ActorCacheShardRedistribution64.smt2', 'verification/ActorCacheRedistributionV1.cpp', 'verification/ActorCacheRedistributionV1.java', '.github/workflows/actor-cache-shard-redistribution.yml']
   push:
     branches: [main]
-    paths: ['tests/actor-cache-shard-redistribution-v1.mjs', 'formal/ActorCacheShardRedistribution64.smt2', '.github/workflows/actor-cache-shard-redistribution.yml']
+    paths: ['tests/actor-cache-shard-redistribution-v1.mjs', 'formal/ActorCacheShardRedistribution64.smt2', 'verification/ActorCacheRedistributionV1.cpp', 'verification/ActorCacheRedistributionV1.java', '.github/workflows/actor-cache-shard-redistribution.yml']
 permissions:
   contents: read
 jobs:
@@ -39,4 +39,31 @@ jobs:
           timeout 60s z3 -smt2 formal/ActorCacheShardRedistribution64.smt2 > "$RUNNER_TEMP/proof.out" 2> "$RUNNER_TEMP/proof.err"
           test ! -s "$RUNNER_TEMP/proof.err"
           printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/proof.out"
+          git diff --exit-code
+  executable-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify and run both reference implementations
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object verification/ActorCacheRedistributionV1.cpp)" = 3dfcacf2320ecbf0fc363cabea127bd01e04238a
+          test "$(git hash-object verification/ActorCacheRedistributionV1.java)" = 67b66594c286011e0c4494bd3fd8714abfa4845b
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread verification/ActorCacheRedistributionV1.cpp -latomic -o "$RUNNER_TEMP/native"
+          clang++ -std=c++20 -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined verification/ActorCacheRedistributionV1.cpp -latomic -o "$RUNNER_TEMP/san"
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP" verification/ActorCacheRedistributionV1.java
+          timeout 60s "$RUNNER_TEMP/native" | tee "$RUNNER_TEMP/native.out"
+          timeout 60s "$RUNNER_TEMP/san" | tee "$RUNNER_TEMP/san.out"
+          timeout 60s java -cp "$RUNNER_TEMP" ActorCacheRedistributionV1 | tee "$RUNNER_TEMP/java.out"
+          timeout 60s java -Xint -cp "$RUNNER_TEMP" ActorCacheRedistributionV1 | tee "$RUNNER_TEMP/xint.out"
+          for out in native san java xint; do
+            grep -Ex 'redistribution_cases=820800 concurrent_attempts=20000 completed=[0-9]+' "$RUNNER_TEMP/$out.out"
+          done
           git diff --exit-code
