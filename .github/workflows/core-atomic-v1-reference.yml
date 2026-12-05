@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/core_atomic_v1_reference.mjs'
       - 'formal/core_atomic_checked_rmw_v1.mjs'
+      - 'formal/core_atomic_order_litmus_v1.mjs'
       - '.github/workflows/core-atomic-v1-reference.yml'
 permissions:
   contents: read
@@ -17,3 +18,4 @@ jobs:
         run: |
           node formal/core_atomic_v1_reference.mjs
           node formal/core_atomic_checked_rmw_v1.mjs
+          node formal/core_atomic_order_litmus_v1.mjs
