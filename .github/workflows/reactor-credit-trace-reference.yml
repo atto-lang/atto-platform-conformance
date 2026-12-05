@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ReactorCreditTrace*.mjs'
+      - 'formal/ReactorDomainIndependence.mjs'
       - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
@@ -34,4 +35,8 @@ jobs:
           printf '%s\n' '{"positive":8,"negative":27,"generated":300}' | diff - "$RUNNER_TEMP/credit-v2.out"
           cat "$RUNNER_TEMP/credit-v2.out"
           git diff --exit-code HEAD --
+          test "$(git hash-object formal/ReactorDomainIndependence.mjs)" = be5b175d054740afb345a1225750ff492856908e
+          node formal/ReactorDomainIndependence.mjs > "$RUNNER_TEMP/domain-independence.out"
+          printf '%s\n' '{"result":{"states":660,"transitions":14520,"independentAdmissions":96,"drainRankChecks":504,"staleChecks":3024},"negative":[["cross-close","cross-domain mutation"],["stale","stale event mutation"],["early","terminal released credit"]]}' | diff - "$RUNNER_TEMP/domain-independence.out"
+          cat "$RUNNER_TEMP/domain-independence.out"
           echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
