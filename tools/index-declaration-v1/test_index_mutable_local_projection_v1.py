@@ -33,7 +33,7 @@ class MutableLocal(unittest.TestCase):
                       (6,'rel','COPIED_FROM'),(7,'src','main/0#x@1'),(7,'dst','main/0#x@0')]:
             altered=copy.deepcopy(body);altered[i][k]=v
             with self.assertRaises(ValueError):check(altered)
-        for producer,positions in [('rs',[(1,19),(1,35),(1,50)]),('java',[(0,0)]*3)]:
+        for producer,positions in [('rs',[(1,19),(1,39),(1,50)]),('java',[(0,0)]*3)]:
             h=copy.deepcopy(prefix);h[0]['compiler']='atto-source.'+producer
             h[1].update(coverage='full',gaps=[],rejected=None)
             sites=[dict(kind='site',id=f'main/0/site/{i}',fn='main/0',line=l,col=c,guard=None)

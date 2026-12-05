@@ -51,7 +51,9 @@ def verify_local(producer, unit, source, facts):
         else:
             raise ValueError('unexpected fact kind in closed local fixture')
         projected.append(canonical(row))
-    positions = [(1,19),(1,35),(1,50)] if producer == 'rs' else [(0,0)]*3
+    # Rust contextual set delegates to parse_simple_assign after consuming set;
+    # its checked statement position is the target identifier, not the keyword.
+    positions = [(1,19),(1,39),(1,50)] if producer == 'rs' else [(0,0)]*3
     expected_sites = [canonical([f'main/0/site/{i}',line,col]) for i,(line,col) in enumerate(positions)] if rich else []
     require(sorted(sites) == sorted(expected_sites), 'statement site inventory differs')
     actual = sorted(projected)
