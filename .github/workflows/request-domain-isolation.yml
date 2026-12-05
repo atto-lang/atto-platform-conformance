@@ -8,6 +8,7 @@ on:
       - 'formal/request-domain-composed-model.mjs'
       - 'formal/request-domain-ledger-induction.smt2'
       - 'formal/request-domain-counter-bv64.smt2'
+      - 'formal/request-domain-counter-boundary.mjs'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
   contents: read
@@ -35,6 +36,7 @@ jobs:
           node formal/request-domain-cancellation-model.mjs
           node formal/request-domain-ticket-model.mjs
           node formal/request-domain-composed-model.mjs
+          node formal/request-domain-counter-boundary.mjs
           echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
       - name: Install distribution solver
         run: |
