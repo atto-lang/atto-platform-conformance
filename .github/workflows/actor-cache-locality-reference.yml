@@ -1,10 +1,10 @@
 name: Actor cache locality reference verification
 on:
   pull_request:
-    paths: ['formal/ActorCacheBudget64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
+    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
   push:
     branches: [main]
-    paths: ['formal/ActorCacheBudget64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
+    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,5 +44,20 @@ jobs:
           timeout 60s z3 -smt2 formal/ActorCacheBudget64.smt2 > "$RUNNER_TEMP/cache.out" 2> "$RUNNER_TEMP/cache.err"
           test ! -s "$RUNNER_TEMP/cache.err"
           printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/cache.out"
-          echo ACTOR_CACHE_REFERENCE_PASS unsat=4 sat=2
+          test "$(git hash-object tests/actor-cache-locality-cas-v1.mjs)" = 636f288ff1ef787eb7660e7590c2c51bba29788c
+          test "$(git hash-object formal/ActorCacheRetirementCredit64.smt2)" = 69d384093b670dacad04b5288b45444d8b676c61
+          node tests/actor-cache-locality-cas-v1.mjs > "$RUNNER_TEMP/cas.json"
+          node --input-type=module - "$RUNNER_TEMP/cas.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const c=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.deepEqual([c.states,c.edges,c.commits,c.retries,c.denials,c.terminal,c.forced_cleanup],[398,816,228,272,88,40,176]);
+          assert.deepEqual(c.killed.map(x=>x.mutant),['no_compare','lost_accounting','no_cleanup_credit']);
+          assert(c.killed.every(x=>typeof x.witness==='string'&&x.witness.length>0));
+          console.log(JSON.stringify(c));
+          JS
+          timeout 60s z3 -smt2 formal/ActorCacheRetirementCredit64.smt2 > "$RUNNER_TEMP/credit.out" 2> "$RUNNER_TEMP/credit.err"
+          test ! -s "$RUNNER_TEMP/credit.err"
+          printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/credit.out"
+          echo ACTOR_CACHE_REFERENCE_PASS unsat=8 sat=4
           test -z "$(git status --porcelain --untracked-files=all)"
