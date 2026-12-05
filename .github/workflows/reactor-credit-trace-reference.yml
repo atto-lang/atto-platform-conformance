@@ -1,0 +1,28 @@
+name: Reactor credit trace reference
+on:
+  pull_request:
+    paths:
+      - 'formal/ReactorCreditTrace*.mjs'
+      - '.github/workflows/reactor-credit-trace-reference.yml'
+      - 'docs/reactor-mixed-load-evidence-v1.md'
+permissions:
+  contents: read
+jobs:
+  reference-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate reference traces and mutation controls
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --test formal/ReactorCreditTrace.test.mjs
+          echo 'REFERENCE_ONLY: no compiler/guest parity receipt'
