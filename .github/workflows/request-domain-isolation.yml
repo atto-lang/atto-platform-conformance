@@ -5,6 +5,7 @@ on:
       - 'formal/request-domain-isolation-model.mjs'
       - 'formal/request-domain-cancellation-model.mjs'
       - 'formal/request-domain-ticket-model.mjs'
+      - 'formal/request-domain-composed-model.mjs'
       - 'formal/request-domain-ledger-induction.smt2'
       - '.github/workflows/request-domain-isolation.yml'
 permissions:
@@ -32,6 +33,7 @@ jobs:
           node formal/request-domain-isolation-model.mjs
           node formal/request-domain-cancellation-model.mjs
           node formal/request-domain-ticket-model.mjs
+          node formal/request-domain-composed-model.mjs
           echo 'HOST_ABSTRACT_ONLY; ALL_BACKENDS=NOT_EXECUTED'
       - name: Install distribution solver
         run: |
