@@ -41,7 +41,7 @@
 ; 7. Accepted release never underflows.
 (push)(assert (and accepted (not reserve)))(assert (exists ((p Int)) (and (valid p) (< (select after p) 0))))(check-sat)(pop)
 ; 8. Empty selection is denied.
-(push)(assert (forall ((p Int)) (=> (valid p) (not (select chosen p))))(assert accepted)(check-sat)(pop)
+(push)(assert (forall ((p Int)) (=> (valid p) (not (select chosen p)))))(assert accepted)(check-sat)(pop)
 ; 9. Negative requested amount is denied.
 (push)(assert (exists ((p Int)) (and (valid p) (select chosen p) (< (select amount p) 0))))(assert accepted)(check-sat)(pop)
 ; 10. One pool short means the entire set is denied.
