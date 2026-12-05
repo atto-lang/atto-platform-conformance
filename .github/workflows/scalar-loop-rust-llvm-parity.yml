@@ -1,4 +1,4 @@
-name: Identical source full-width loop Rust LLVM parity
+name: Identical source full-width loop Rust standalone LLVM parity
 on:
   pull_request:
     paths:
@@ -31,10 +31,9 @@ jobs:
           git -C llvm-source checkout --detach FETCH_HEAD
           test "$(git -C llvm-source write-tree)" = "34b0203066a9c7334dba3e36990c2c056c08e611"
           sudo apt-get update -qq
-          sudo apt-get install -y llvm-18-dev clang-18 ninja-build
+          sudo apt-get install -y clang-18
           (cd rust-source && cargo build --locked --bin attoc)
-          cmake -S llvm-source -B llvm-build -G Ninja -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-          cmake --build llvm-build --target oreslang-llvmc -j2
-          node fixtures/scalar-loop-storage-v1/qualify-rust-llvm.mjs rust-source/target/debug/attoc llvm-build/oreslang-llvmc clang-18
+          (cd llvm-source && cargo build --locked --offline --release --bin atto-llvm)
+          node fixtures/scalar-loop-storage-v1/qualify-rust-llvm.mjs rust-source/target/debug/attoc llvm-source/target/release/atto-llvm clang-18
           git -C rust-source diff --exit-code HEAD --
           git -C llvm-source diff --exit-code HEAD --
