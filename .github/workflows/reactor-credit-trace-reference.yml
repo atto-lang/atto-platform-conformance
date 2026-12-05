@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ReactorCreditTrace*.mjs'
+      - 'tests/reactor-retirement-model.test.mjs'
       - '.github/workflows/reactor-credit-trace-reference.yml'
       - 'docs/reactor-mixed-load-evidence-v1.md'
 permissions:
