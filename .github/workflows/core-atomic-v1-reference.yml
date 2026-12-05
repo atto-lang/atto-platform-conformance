@@ -8,6 +8,7 @@ on:
       - 'formal/core_atomic_wait_v1.mjs'
       - 'formal/core_atomic_timed_wait_v1.mjs'
       - 'formal/core_atomic_native_delivery_v1.mjs'
+      - 'formal/core_atomic_owner_lane_v1.mjs'
       - '.github/workflows/core-atomic-v1-reference.yml'
 permissions:
   contents: read
@@ -25,3 +26,4 @@ jobs:
           node formal/core_atomic_wait_v1.mjs
           node formal/core_atomic_timed_wait_v1.mjs
           node formal/core_atomic_native_delivery_v1.mjs
+          node formal/core_atomic_owner_lane_v1.mjs
