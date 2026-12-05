@@ -78,7 +78,7 @@ function checkTrace(capacity, events) {
     }
     require(charged>=0 && charged<=capacity, "accounting invariant");
   }
-  require(charged===0 && [...receipts.values()].every(r=>r.settled), "incomplete lifecycle");
+  require(receipts.size>0 && charged===0 && [...receipts.values()].every(r=>r.settled), "incomplete lifecycle");
   return {receipts:receipts.size,events:events.length};
 }
 function selfTest() {
@@ -104,6 +104,7 @@ function selfTest() {
   ];
   for(const t of positives) checkTrace(2,t);
   const mutations={
+    empty_trace:[],
     early_refund:[...good.slice(0,-4),settle,...good.slice(-4)],
     missing_unpin:good.filter(x=>x.op!=="unpin"),
     missing_retire:good.filter(x=>x.op!=="retire"),
@@ -123,10 +124,11 @@ function selfTest() {
     unknown_event:[...good,e("unrecognized")],
     release_end_early:[...good.slice(0,-3),end,free,settle]
   };
+  const expected={"early_refund":"premature settlement","missing_unpin":"release before quiescence","missing_retire":"release before quiescence","missing_free":"physical backing still owned","stale_claim":"claim denied","wrong_carrier":"execution retirement denied","duplicate_settle":"unknown or settled receipt","duplicate_free":"invalid physical free","incomplete":"incomplete lifecycle","claim_after_close":"claim denied","overlapping_incarnation":"incarnation overlap or replay","stale_incarnation":"incarnation overlap or replay","peer_early_admission":"reservation denied","duplicate_unpin":"invalid pin retirement","duplicate_pin":"pin denied","unknown_field":"event schema mismatch","unknown_event":"invalid event","release_end_early":"physical backing still owned","empty_trace":"incomplete lifecycle"};
   const detected={};
   for(const [name,t] of Object.entries(mutations)) {
     try {checkTrace(name==="overlapping_incarnation"?3:2,t);}
-    catch(err) {detected[name]=err.message;continue;}
+    catch(err) {if(err.message!==expected[name])throw new Error('wrong rejection for '+name+': '+err.message);detected[name]=err.message;continue;}
     throw new Error("undetected mutation "+name);
   }
   // Exhaust every interleaving of two independent, short rollback traces.
