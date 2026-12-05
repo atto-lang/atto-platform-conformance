@@ -111,3 +111,9 @@ jobs:
         run: |
           set -euo pipefail
           node formal/shared_simulation_split_merge.mjs
+      - name: Verify field and index rectangle separation
+        run: |
+          set -euo pipefail
+          actual="$(z3 -T:30 formal/shared_simulation_rectangular_field_separation.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf 'unsat\nunsat\nsat\nsat\nsat')"
