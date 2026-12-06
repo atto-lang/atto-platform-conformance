@@ -117,7 +117,7 @@ static void variable_batch_differential(){
   auto latest=r.read(1);assert(latest&&latest->snapshot()==expected&&latest->generation()==generation);
  }
  assert(ok>0&&denied>0&&ok+denied==cases);
- std::printf("VARIABLE_BATCH cases=%llu accepted=%llu rejected=%llu\n",(unsigned long long)cases,(unsigned long long)ok,(unsigned long long)denied);
+ std::printf("VARIABLE_BATCH cases=%llu accepted=%llu rejected=%llu\\n",(unsigned long long)cases,(unsigned long long)ok,(unsigned long long)denied);
 }
 static void multiwriter_stress(){
  Replay r;std::atomic<bool> start{false};std::atomic<U> accepted{0},busy{0},invalid{0},sum_a{0},sum_b{0};
@@ -128,6 +128,6 @@ static void multiwriter_stress(){
  for(size_t id=0;id<readers.size();id++)readers[id]=std::thread([&,id]{while(!start.load())std::this_thread::yield();do{auto g=r.read(id);if(g){auto s=g->snapshot();assert(s.a<=WRITERS*EACH*3);assert(s.b<=WRITERS*EACH*5);++counts[id];}}while(!done.load());});
  start.store(true);for(auto& t:writers)t.join();done.store(true);for(auto& t:readers)t.join();
  auto final=r.read(0);assert(final&&final->generation()==WRITERS*EACH);State s=final->snapshot();U total=accepted.load();assert(total==WRITERS*EACH);assert(s.a==sum_a.load()&&s.b==sum_b.load());U nr=0;for(auto n:counts){assert(n>0);nr+=n;}
- std::printf("MULTIWRITER publications=%llu reads=%llu writer_busy=%llu invalid=%llu final=(%llu,%llu)\n",(unsigned long long)total,(unsigned long long)nr,(unsigned long long)busy.load(),(unsigned long long)invalid.load(),(unsigned long long)s.a,(unsigned long long)s.b);
+ std::printf("MULTIWRITER publications=%llu reads=%llu writer_busy=%llu invalid=%llu final=(%llu,%llu)\\n",(unsigned long long)total,(unsigned long long)nr,(unsigned long long)busy.load(),(unsigned long long)invalid.load(),(unsigned long long)s.a,(unsigned long long)s.b);
 }
 int main(){deterministic();variable_batch_differential();multiwriter_stress();}
