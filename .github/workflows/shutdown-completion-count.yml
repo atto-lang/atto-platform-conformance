@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ShutdownCompletionCountInduction.*'
+      - 'formal/ShutdownCompletionCountCoupling.mjs'
       - '.github/workflows/shutdown-completion-count.yml'
 permissions:
   contents: read
@@ -29,5 +30,9 @@ jobs:
           test ! -s "$RUNNER_TEMP/proof.err"
           cat "$RUNNER_TEMP/proof.out"
           { for i in {1..10}; do echo unsat; done; for i in {1..6}; do echo sat; done; } | diff - "$RUNNER_TEMP/proof.out"
+          test "$(git hash-object formal/ShutdownCompletionCountCoupling.mjs)" = 769fb57cb37640b914a1a7d9453b5e921589c642
+          actual="$(timeout 30s node formal/ShutdownCompletionCountCoupling.mjs)"
+          printf '%s\n' "$actual"
+          test "$actual" = '{"schedules":30,"atomicCompleted":16,"violations":{"atomic":0,"countFirst":10,"slotFirst":10}}'
           test -z "$(git status --porcelain --untracked-files=all)"
           echo COMPLETION_COUNT_PROOF_PASS
