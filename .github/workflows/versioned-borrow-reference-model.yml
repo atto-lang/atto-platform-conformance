@@ -27,4 +27,13 @@ jobs:
           node research/versioned-borrow/sc_order.mjs
           g++ -std=c++17 -O2 -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all research/versioned-borrow/native_snapshot.cpp -o /tmp/native_snapshot -latomic
           timeout 60 /tmp/native_snapshot
+          node research/versioned-borrow/epoch_scan.mjs
+          for compiler in g++ clang++; do
+            for opt in 1 2; do
+              "$compiler" -std=c++17 -O"$opt" -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie research/versioned-borrow/epoch_snapshot.cpp -o /tmp/epoch_snapshot
+              timeout 60 /tmp/epoch_snapshot
+            done
+          done
+          g++ -std=c++17 -O1 -g -pthread -fsanitize=thread -no-pie research/versioned-borrow/epoch_snapshot.cpp -o /tmp/epoch_tsan
+          timeout 60 /tmp/epoch_tsan
           echo "REFERENCE_MODEL_AND_NATIVE_HOST_ONLY: no guest or weak-memory qualification"
