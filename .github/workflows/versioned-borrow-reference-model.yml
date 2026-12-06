@@ -24,4 +24,7 @@ jobs:
           python3 research/versioned-borrow/atto_versioned_borrow_model.py
           node research/versioned-borrow/split_registration.mjs
           node research/versioned-borrow/retirement_generation.mjs
-          echo "REFERENCE_MODEL_ONLY: no guest or weak-memory qualification"
+          node research/versioned-borrow/sc_order.mjs
+          g++ -std=c++17 -O2 -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all research/versioned-borrow/native_snapshot.cpp -o /tmp/native_snapshot -latomic
+          timeout 60 /tmp/native_snapshot
+          echo "REFERENCE_MODEL_AND_NATIVE_HOST_ONLY: no guest or weak-memory qualification"
