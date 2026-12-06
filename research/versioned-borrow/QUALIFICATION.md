@@ -42,7 +42,7 @@ The current C++ host prototype uses two fixed buffers, eight fixed reader slots,
 - GCC and Clang O1/O2 ASan+UBSan configurations pass locally; GCC ThreadSanitizer passes locally. Observed reader acquisition counts and busy retries vary with host scheduling.
 - A finite two-writer state model explores lock ownership, candidate capture, commit and release. Baseline: 17 states/16 transitions, no invariant violation; removing mutual exclusion produces a counterexample immediately.
 
-These are local host tests and bounded model evidence. The repository workflow is exact-head CI but its jobs remain pending until GitHub reports nonzero executed steps. No private source mirror is authorized or attempted. No guest compiler/backend parity is certified.
+The exact public research blobs were also executed in the scoped alternate carrier run `sonus-auris-test/atto-ci#12`, Actions run [47679986237](https://github.com/sonus-auris-test/atto-ci/actions/runs/47679986237): all five jobs passed with nonempty steps (GCC/Clang O1/O2 ASan+UBSan and GCC ThreadSanitizer). That earlier run predates the Java reference. The expanded exact-source Java+C++ carrier run [47680312545](https://github.com/sonus-auris-test/atto-ci/actions/runs/47680312545) also passed all five jobs and compiled/executed the exact Java VarHandle blob. Only public conformance research files were mirrored; no private compiler source was transferred. The primary source-organization checks were queued/not executed at the time of these carrier runs. No guest compiler/backend parity is certified.
 
 ### Required next proof obligations
 
