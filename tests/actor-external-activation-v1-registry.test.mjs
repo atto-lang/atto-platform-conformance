@@ -38,7 +38,8 @@ test('AA01-AA12 are ordered, unique and include positive/negative controls', () 
     assert.ok(c.positive_control, `${c.id} requires a positive control`);
     assert.ok(c.negative_control, `${c.id} requires a case-specific negative control`);
     assert.equal(c.result, 'NOT_EXECUTED', `${c.id} global result`);
-    assert.deepEqual(Object.keys(c.backend_results ?? {}).sort(), [], `${c.id} must not embed an unreviewed backend claim`);
+    assert.deepEqual(Object.keys(c.backend_results ?? {}).sort(), [...EXPECTED_BACKENDS].sort(), `${c.id} backend map keys`);
+    for (const backend of EXPECTED_BACKENDS) assert.equal(c.backend_results[backend], 'NOT_EXECUTED', `${backend}/${c.id} must remain unqualified`);
   }
 });
 
