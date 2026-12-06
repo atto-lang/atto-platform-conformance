@@ -14,8 +14,11 @@ const text=(v,max=160)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u000
 const fail=m=>{throw new Error('optimization evidence rejected: '+m);};
 const finiteNonnegative=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const samples=(a,n,label)=>{
- if(!Array.isArray(a)||a.length!==n||a.length>10000||!a.every(finiteNonnegative))
-  fail(label+' must contain exactly sampleCount finite nonnegative values');
+ if(!Array.isArray(a)||a.length!==n||a.length>10000||
+  Object.keys(a).length!==a.length||
+  !Array.from({length:a.length},(_,i)=>Object.hasOwn(Object.getOwnPropertyDescriptors(a),String(i))).every(Boolean)||
+  !a.every(finiteNonnegative))
+  fail(label+' must be a dense array of exactly sampleCount finite nonnegative values');
 };
 export function validateOptimizationEvidence(r){
  if(!exact(r,['schemaVersion','status','backend','compilerCommit','compilerBinarySha256',
@@ -52,7 +55,7 @@ export function validateOptimizationEvidence(r){
   e.status!=='completed'||e.conclusion!=='success')fail('evidence must identify a completed successful nonzero-step job');
  if(r.status==='MEASURED'){
   if(w.sampleCount<5||w.warmupIterations<1||c.status!=='PASS'||
-    c.negativeCasesPassed!==c.negativeCasesExecuted)fail('MEASURED requires correctness, negative controls and at least five samples');
+    c.negativeCasesExecuted<1||c.negativeCasesPassed!==c.negativeCasesExecuted)fail('MEASURED requires correctness, negative controls and at least five samples');
   if(!finiteNonnegative(m.compileTimeNs)||!finiteNonnegative(m.firstExecutionNs)||
     !Number.isSafeInteger(m.codeSizeBytes)||m.codeSizeBytes<1||
     !Number.isSafeInteger(m.peakResidentBytes)||m.peakResidentBytes<1)fail('missing scalar measurements');
