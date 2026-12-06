@@ -14,6 +14,7 @@ const good=()=>({
  artifact:{name:'guest.bin',sha256:d,sizeBytes:4096},
  execution:{fixturesManifestSha256:d2,receiptSha256:d,testsExecuted:8,testsPassed:8,testsFailed:0}
 });
+test('rejects Proxy receipts without executing traps',()=>{ assert.throws(()=>validate(new Proxy(good(),{}))); });
 test('accepts structurally complete byte-identical mirror and successful execution',()=>{
  const result=validate(good()); assert.equal(result.ok,true); assert.equal(result.authenticated,false);
  assert.equal(result.releaseTrusted,false); assert.equal(result.testsExecuted,8);
