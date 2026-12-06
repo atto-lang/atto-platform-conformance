@@ -13,8 +13,11 @@
 (assert (and (> s 0) (>= a 0) (>= b 0) (> wa 0) (> wb 0)
              (<= (+ a wa) s) (<= (+ b wb) s)
              (>= i 0) (>= j 0) (>= x 0) (< x wa) (>= y 0) (< y wb)))
-; Disjoint lanes within a period cannot share a byte across any periods.
+; Split the original universal no-alias obligation into i=j and i!=j.
+; Query 1 covers equal periods; query 2 proves separation across unequal
+; periods even without disjoint lanes. Together they cover every pair.
 (push)
+(assert (= i j))
 (assert (or (<= (+ a wa) b) (<= (+ b wb) a)))
 (assert (= (+ (* i s) a x) (+ (* j s) b y)))
 (check-sat)
