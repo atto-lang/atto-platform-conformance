@@ -139,3 +139,14 @@ Actual source and test blobs independently matched local Git hashes. Node 22.16.
 Run `node models/actor-terminal-drain-v1.mjs`: 40 reachable states, 400 transitions, zero baseline violations, 4/4 injected faults detected in JS isolate. One message, atomic events, no arbitrary callbacks, memory-order or physical-cleanup proof. Positive reachability does not prove liveness.
 
 Required portable runtime schedules: cancel/fail between READY settlement and resumption, between DATA reply settlement and resumption, within reply observer, and observer exception after terminal publication. Check original terminal reason, no post-terminal dispatch, no duplicate termination and explicit successful DONE. Apply to Java, LLVM, Rust, JS, .NET, WASM/Wasmtime, Forge, Cranelift and applicable realtime profiles; report host versus guest outcomes distinctly.
+
+
+## Native preparation ownership and one terminal fault
+
+[atto-source.llvm #1857](https://github.com/atto-lang/atto-source.llvm/pull/1857), stacked on #478, rejects missing output handles before reservation and tolerates STOP-detached PREPARING rollback after rejected convenience registration. A rejected registration leaves the wake caller-owned; a descriptor becoming inactive does not settle the wake or prove physical release. Existing native test suite extended with null-handle and 512 threaded rejection/seal schedules. Native execution remains NOT_EXECUTED in this session; no guest or compiler parity claimed.
+
+Run `node models/native-preparation-stop-v1.mjs`: JS isolate bounded exploration 14 states, 84 transitions, zero baseline violations and 3/3 injected defects detected. One descriptor, one rejected registration, atomic events, no actual scheduler, slot reuse or concurrency proof.
+
+[atto-source.rs #1603](https://github.com/atto-lang/atto-source.rs/pull/1603) additionally ensures observer and close transport failures publish one canonical terminal error across drain and DONE, retaining original cause. Local Node 22.16.0 execution against exact previously committed browser host/test blobs: 14/14 prior regressions passed; two new fixtures failed on prior host, then final 16/16 passed with host blob de4d380422d0525b599f12591f04be5ad7924b11 and fixture blob cbe7b1e868f407ec853eacfe2fabadd7c21e6d4f, both verified against GitHub after commit. Controlled Worker doubles only, no actual guest/compiler or physical cleanup qualification.
+
+Portable gate: cancellation/failure and preparation rejection must conserve admission and wake ownership; failed publication must not mint success or hide the terminal reason. All observers should derive terminal outcome from the same authoritative record (object identity is a local JS test, not a wire requirement). Original cause remains diagnostic, not a competing terminal outcome. Applicable backend runtime tests required.
