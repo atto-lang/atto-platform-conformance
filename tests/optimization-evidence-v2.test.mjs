@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {validateOptimizationEvidence as validate} from '../src/optimization-evidence-v2.mjs';
 const h='1'.repeat(40),d='a'.repeat(64),d2='b'.repeat(64);
@@ -65,4 +66,15 @@ test('keeps not-measured and simulated-only evidence distinct from native measur
  assert.throws(()=>validate(forged),/null metrics/);
  const s=sample('forge');s.status='SIMULATED_ONLY';s.correctness.status='NOT_RUN';
  assert.equal(validate(s).status,'SIMULATED_ONLY');
+});
+
+test('JSON Schema mirrors measured and not-measured runtime admission',()=>{
+ const schema=JSON.parse(readFileSync(new URL('../schemas/optimization-evidence-v2.schema.json',import.meta.url),'utf8'));
+ assert.deepEqual(schema.properties.backend.enum,['java','llvm','net','wasm','forge','cranelift']);
+ const measured=schema.allOf.find(x=>x.if?.properties?.status?.const==='MEASURED');
+ assert.equal(measured.then.properties.workload.properties.sampleCount.minimum,5);
+ assert.equal(measured.then.properties.correctness.properties.negativeCasesExecuted.minimum,1);
+ const unmeasured=schema.allOf.find(x=>x.if?.properties?.status?.const==='NOT_MEASURED');
+ assert.equal(unmeasured.then.properties.measurements.properties.compileTimeNs.type,'null');
+ assert.equal(unmeasured.then.properties.measurements.properties.steadyStateLatencyNs.maxItems,0);
 });
