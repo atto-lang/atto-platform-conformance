@@ -25,6 +25,11 @@ const fixture=()=>({
   originalBlobSha256:e,mutatedBlobSha256:d,expectedInvariant:'row-within-capacity',outcome:'KILLED',
   run:run('atto-lang/atto-source.llvm','4'.repeat(40),30)}]
 });
+test('rejects proxied receipt and proxied manifest arrays',()=>{
+ assert.throws(()=>validate(new Proxy(fixture(),{})));
+ const r=fixture();r.implementation.source.paths=new Proxy([...r.implementation.source.paths],{});
+ assert.throws(()=>validate(r));
+});
 test('accepts a complete model + implementation + mutation evidence structure',()=>{
  const r=validate(fixture());assert.equal(r.ok,true);assert.equal(r.authenticated,false);
  assert.equal(r.proofSoundnessCertified,false);assert.equal(r.implementationRefinementCertified,false);
