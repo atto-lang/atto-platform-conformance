@@ -60,30 +60,32 @@ try{
    for(let j=0;j<xs.length;j++)
      for(const tail of permutations(xs.filter((_,i)=>i!==j)))yield [xs[j],...tail];
  }
- const signature=xs=>xs.reduce((a,b,j)=>a+BigInt(b)*BigInt(j+1),0n);
- function checkPermutations(xs){
-   const expected=signature(xs);let count=0;
+ const signature=(xs,weights=xs.map((_,j)=>BigInt(j+1)))=>xs.reduce((a,b,j)=>a+BigInt(b)*weights[j],0n);
+ const activationWeight=i=>8n**BigInt(i);
+ function checkPermutations(xs,weights){
+   const expected=signature(xs,weights);let count=0;
    for(const perm of permutations(xs)){
      if(perm.every((x,j)=>x===xs[j]))continue;
      // Strict rearrangement inequality: sorted pairing uniquely maximizes score.
-     assert.ok(signature(perm)<expected);
+     assert.ok(signature(perm,weights)<expected);
      count++;
    }
    return count;
  }
- let weighted=0,swapControls=0,capturePermutations=0,activationPermutations=0;
+ let weighted=0,swapControls=0,capturePermutations=0,activationPermutations=0,flatSwaps=0,oldBlind=0,maxValue=0n;
  for(let n=1;n<=7;n++)for(let k=1;k<=8;k++){
    const names=Array.from({length:n},(_,j)=>'p'+j);
    const factory='fnc make_weighted('+names.map(p=>'int '+p).join(',')+'):fnc(int)->int{return |x|:int -> x+'+names.map((p,j)=>p+'*'+(j+1)).join('+')+';}';
    let code=factory+' pub fnc main():int{',value=0n;
-   const calls=[],environments=[];
+   const calls=[],environments=[],flat=[],weights=[],oldWeights=[];
    for(let i=0;i<k;i++){
      const args=names.map((_,j)=>i*10+j+1);
      code+='val f'+i+'=make_weighted('+args.join(',')+');';
-     calls.push('f'+i+'('+i+')*'+(i+1));
+     calls.push('f'+i+'('+i+')*'+activationWeight(i));
      const expected=signature(args);
      environments.push(expected);
-     value+=BigInt(i+1)*(BigInt(i)+expected);
+     value+=activationWeight(i)*(BigInt(i)+expected);
+     for(let j=0;j<n;j++){flat.push(args[j]);weights.push(activationWeight(i)*BigInt(j+1));oldWeights.push(BigInt(i+1)*BigInt(j+1));}
      capturePermutations+=checkPermutations(args);
      for(let j=0;j<n;j++)for(let l=j+1;l<n;l++){
        const swapped=args.slice();[swapped[j],swapped[l]]=[swapped[l],swapped[j]];
@@ -91,7 +93,20 @@ try{
        swapControls++;
      }
    }
-   activationPermutations+=checkPermutations(environments);
+   activationPermutations+=checkPermutations(environments,environments.map((_,i)=>activationWeight(i)));
+   // All flattened coefficients are strictly increasing, so every nonidentity
+   // permutation of the distinct capture values lowers the score (rearrangement).
+   // Exercise every single-pair mutation, including across activations.
+   assert.ok(flat.every((x,i)=>i===0||x>flat[i-1]));
+   assert.ok(weights.every((w,i)=>i===0||w>weights[i-1]));
+   const expectedFlat=signature(flat,weights),oldFlat=signature(flat,oldWeights);
+   for(let a=0;a<flat.length;a++)for(let b=a+1;b<flat.length;b++){
+     const changed=flat.slice();[changed[a],changed[b]]=[changed[b],changed[a]];
+     assert.ok(signature(changed,weights)<expectedFlat);
+     if(signature(changed,oldWeights)===oldFlat)oldBlind++;
+     flatSwaps++;
+   }
+   if(value>maxValue)maxValue=value;
    code+='return '+calls.join('+')+';}';
    assert.ok(value<=BigInt(Number.MAX_SAFE_INTEGER));
    const path=join(work,'weighted.atto');writeFileSync(path,code);
@@ -100,6 +115,8 @@ try{
  assert.equal(weighted,56);assert.equal(swapControls,2016);
  assert.equal(capturePermutations,212616);
  assert.equal(activationPermutations,323575);
- console.log('INLINE_FACTORY_WEIGHTED_PASS backend='+backend+' generated='+weighted+' oracle_swap_controls='+swapControls+' capture_permutations='+capturePermutations+' activation_permutations='+activationPermutations);
+ assert.equal(flatSwaps,13776);assert.equal(oldBlind,438);
+ assert.ok(maxValue<=BigInt(Number.MAX_SAFE_INTEGER));
+ console.log('INLINE_FACTORY_WEIGHTED_PASS backend='+backend+' generated='+weighted+' oracle_swap_controls='+swapControls+' capture_permutations='+capturePermutations+' activation_permutations='+activationPermutations+' flattened_swaps='+flatSwaps+' old_weight_blind_swaps='+oldBlind);
  console.log('INLINE_FACTORY_SHARED_PASS backend='+backend+' values='+values+' traps='+traps+' denials='+denials+' generated='+generated);
 }finally{rmSync(work,{recursive:true,force:true});}
