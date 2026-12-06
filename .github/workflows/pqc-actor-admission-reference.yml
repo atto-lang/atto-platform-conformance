@@ -7,6 +7,7 @@ on:
       - 'models/pqc-actor-admission-interleavings-v1.mjs'
       - 'models/pqc-actor-admission-recovery-v1.mjs'
       - 'models/pqc-provider-qualification-v1.mjs'
+      - 'models/pqc-suite-pair-qualification-v1.mjs'
       - 'models/pqc-epoch-v1.smt2'
       - '.github/workflows/pqc-actor-admission-reference.yml'
 permissions:
@@ -31,6 +32,7 @@ jobs:
           node models/pqc-actor-admission-interleavings-v1.mjs
           node models/pqc-actor-admission-recovery-v1.mjs
           node models/pqc-provider-qualification-v1.mjs
+          node models/pqc-suite-pair-qualification-v1.mjs
       - name: Check machine-width proof obligations
         run: |
           sudo apt-get update
