@@ -38,6 +38,8 @@
         "observedUnsat",
         "expectedSat",
         "observedSat",
+        "expectedVerdicts",
+        "observedVerdicts",
         "transcriptSha256",
         "run"
       ],
@@ -95,8 +97,58 @@
         },
         "run": {
           "$ref": "#/$defs/run"
+        },
+        "expectedVerdicts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "enum": [
+              "SAT",
+              "UNSAT"
+            ]
+          }
+        },
+        "observedVerdicts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "enum": [
+              "SAT",
+              "UNSAT"
+            ]
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "properties": {
+            "expectedVerdicts": {
+              "minItems": 1
+            },
+            "observedVerdicts": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "expectedUnsat": {
+              "minimum": 0
+            },
+            "observedUnsat": {
+              "minimum": 0
+            },
+            "expectedSat": {
+              "minimum": 0
+            },
+            "observedSat": {
+              "minimum": 0
+            }
+          }
+        }
+      ]
     },
     "implementation": {
       "type": "object",
