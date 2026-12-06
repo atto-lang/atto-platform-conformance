@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
+      - 'formal/ActorStoreRetirementInductive.smt2'
       - 'formal/ActorMailboxMoveQuota.smt2'
       - 'formal/ActorMailboxReceiptSettlement.smt2'
       - 'formal/ActorMailboxRefundReservation.smt2'
@@ -99,3 +100,14 @@ jobs:
           cat "$RUNNER_TEMP/two.actual"
           test -z "$(git status --porcelain --untracked-files=all)"
           echo 'ACTOR_MAILBOX_TWO_RESERVATIONS_REFERENCE_ONLY_PASS obligations=5 mutants=2 controls=2'
+      - name: Verify Store retirement induction
+        run: |
+          set -euo pipefail
+          src=formal/ActorStoreRetirementInductive.smt2
+          test "$(git hash-object "$src")" = 255356c49ed1f6d0c869fc2a09df25b0a8e007e8
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/retirement.actual" 2> "$RUNNER_TEMP/retirement.err"
+          test ! -s "$RUNNER_TEMP/retirement.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/retirement.actual"
+          cat "$RUNNER_TEMP/retirement.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ACTOR_STORE_RETIREMENT_INDUCTIVE_REFERENCE_PASS unsat=7 sat=5'
