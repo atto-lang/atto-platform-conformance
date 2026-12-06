@@ -14,9 +14,12 @@ const text=(v,max=160)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u000
 const fail=m=>{throw new Error('optimization evidence rejected: '+m);};
 const finiteNonnegative=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const samples=(a,n,label)=>{
+ const descriptors=Array.isArray(a)?Object.getOwnPropertyDescriptors(a):null;
  if(!Array.isArray(a)||a.length!==n||a.length>10000||
-  Object.keys(a).length!==a.length||
-  !Array.from({length:a.length},(_,i)=>Object.hasOwn(Object.getOwnPropertyDescriptors(a),String(i))).every(Boolean)||
+  Reflect.ownKeys(a).length!==a.length+1||
+  !Array.from({length:a.length},(_,i)=>{
+   const d=descriptors[String(i)];return d!==undefined&&Object.hasOwn(d,'value');
+  }).every(Boolean)||
   !a.every(finiteNonnegative))
   fail(label+' must be a dense array of exactly sampleCount finite nonnegative values');
 };
