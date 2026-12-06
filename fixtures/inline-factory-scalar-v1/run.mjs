@@ -18,9 +18,12 @@ function wasm(b,expected){
  assert.ok(WebAssembly.validate(b));
  const mod=new WebAssembly.Module(b);assert.deepEqual(WebAssembly.Module.imports(mod),[]);
  let i=8;while(i<b.length){const id=b[i++];let len=0,shift=0,v;do{assert.ok(i<b.length&&shift<=28);v=b[i++];len+=(v&127)*2**shift;shift+=7;}while(v&128);assert.ok(len<=b.length-i);assert.notEqual(id,5,'guest memory section');i+=len;}
- const g=new WebAssembly.Instance(mod,{}).exports;
- if(expected.outcome==='trap'){assert.throws(()=>g.main(),WebAssembly.RuntimeError);assert.notEqual(g.panic_code.value,0);}
- else{assert.equal(g.main(),BigInt(expected.value));assert.equal(g.panic_code.value,0);}
+ // Run the guest in a separate process: synchronous Wasm cannot be interrupted
+ // by a timer in this process. Timeout, signal and failed assertions are failures.
+ const guestPath=join(work,'guest.wasm');writeFileSync(guestPath,b);
+ const worker=`import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';const [path,expect]=process.argv.slice(1);const expected=JSON.parse(expect);const g=new WebAssembly.Instance(new WebAssembly.Module(readFileSync(path)),{}).exports;if(expected.outcome==='trap'){assert.throws(()=>g.main(),WebAssembly.RuntimeError);assert.notEqual(g.panic_code.value,0);}else{for(let i=0;i<2;i++){assert.equal(g.main(),BigInt(expected.value));assert.equal(g.panic_code.value,0);}}`;
+ const result=spawnSync(process.execPath,['--input-type=module','-e',worker,guestPath,JSON.stringify(expected)],{timeout:30000,maxBuffer:1024*1024,killSignal:'SIGKILL'});
+ assert.ifError(result.error);assert.equal(result.signal,null);assert.equal(result.status,0,result.stderr?.toString());
 }
 function check(path,expected){
  const r=invoke(backend==='rust'?[path]:['emit-object',path]);
