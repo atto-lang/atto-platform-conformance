@@ -38,6 +38,11 @@ test('rejects missing/extra fields, unsafe paths and malformed identities',()=>{
  const c=good();c.compiler.backend='unknown';assert.throws(()=>validate(c));
  const d=good();d.compiler.binarySha256='0'.repeat(64);assert.throws(()=>validate(d));
 });
+test('rejects compiler repository/backend identity substitution',()=>{
+ const r=good();r.compiler.backend='llvm';assert.throws(()=>validate(r),/compiler identity/);
+ r.compiler.backend='cranelift';r.compiler.repository='other-org/atto-source.cranelift';
+ assert.throws(()=>validate(r),/compiler identity/);
+});
 test('rejects incomplete execution accounting and any failing test',()=>{
  for(const change of [{testsExecuted:9},{testsPassed:7,testsFailed:1},{testsFailed:1}]){
   const r=good();Object.assign(r.execution,change);assert.throws(()=>validate(r),/execution/);
