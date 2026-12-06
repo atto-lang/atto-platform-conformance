@@ -25,4 +25,4 @@ jobs:
           cargo --version
           unset LOOM_MAX_PREEMPTIONS LOOM_MAX_BRANCHES LOOM_MAX_PERMUTATIONS LOOM_MAX_DURATION LOOM_CHECKPOINT_FILE
           cargo test --locked --manifest-path research/versioned-borrow/loom/Cargo.toml --lib -- --nocapture 2>&1 | tee "$RUNNER_TEMP/loom"
-          grep -F '9 passed; 0 failed; 0 ignored' "$RUNNER_TEMP/loom"
+          grep -F '10 passed; 0 failed; 0 ignored' "$RUNNER_TEMP/loom"
