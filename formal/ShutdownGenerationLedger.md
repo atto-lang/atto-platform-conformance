@@ -15,3 +15,6 @@ A standalone AtomicReference implementation, separate from production Atto, runs
 
 ## C++20 host witness
 Standalone std::atomic<std::shared_ptr<const State>> with sequentially consistent operations and retained snapshots, two real worker threads, 10,800 histories, independent sequential oracle and impossible-response controls. Shared ownership avoids address reuse while a CAS retains a snapshot; this does not claim lock freedom, production reclamation, weak-memory completeness or native Atto AOT. GCC/Clang ASan/UBSan qualification required.
+
+## Arbitrary finite slot count: array obligations
+A separate quantifier-free array proof uses symbolic positive n and arbitrary indices. Twelve UNSAT queries cover rejection stuttering, selected-slot correctness, locality, per-slot invariant, terminal immutability, replay idempotence, distinct-index eligibility and commutation, last-missing-slot pointwise completion and reset-to-empty. Six SAT controls include a same-index conflict, so commutation is not asserted for competing writes to one slot. Universal generalization over the unconstrained in-range index lifts the pointwise result; the proof does not model a concurrent observer, global counter correctness, restart admission or arbitrary-client liveness. Existing two-slot generation/observer proof remains separate. Hosted solver qualification pending.
