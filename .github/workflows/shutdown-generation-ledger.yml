@@ -51,8 +51,8 @@ jobs:
             printf '%s\n' "$actual"
             test "$actual" = 'CPP_LEDGER_PASS histories=10800 negativeControls=10800 workers=2'
           done
-          test "$(git hash-object formal/ShutdownGenerationLedgerArrayInduction.smt2)" = e08ddb4aae885c2864199e34da016120451b06d9
-          timeout 60s z3 -smt2 formal/ShutdownGenerationLedgerArrayInduction.smt2 > "$RUNNER_TEMP/array.out" 2> "$RUNNER_TEMP/array.err"
+          test "$(git hash-object formal/ShutdownGenerationLedgerArrayInduction.smt2)" = c678942b9f6203d9c2d61ef102798702fcb2403a
+          if ! timeout 60s z3 -smt2 formal/ShutdownGenerationLedgerArrayInduction.smt2 > "$RUNNER_TEMP/array.out" 2> "$RUNNER_TEMP/array.err"; then cat "$RUNNER_TEMP/array.out" "$RUNNER_TEMP/array.err"; exit 1; fi
           test ! -s "$RUNNER_TEMP/array.err"
           cat "$RUNNER_TEMP/array.out"
           { for i in {1..12}; do echo unsat; done; for i in {1..6}; do echo sat; done; } | diff - "$RUNNER_TEMP/array.out"

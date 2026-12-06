@@ -1,6 +1,7 @@
 ; Arbitrary finite slot count: local publication and distinct-slot commutation.
 ; Sequential atomic transition over immutable arrays, not a memory model or runtime proof.
-(set-logic QF_AUFLIA)
+; ALL permits const-array syntax on older Z3; formulas remain quantifier-free.
+(set-logic ALL)
 (define-sort Ledger () (Array Int Int))
 (declare-const n Int)
 (declare-const g Int)
