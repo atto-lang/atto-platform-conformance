@@ -8,6 +8,8 @@ on:
       - 'models/theatre-supervisor-placement-policy-v1.mjs'
       - 'models/theatre-crash-reconciliation-v1.mjs'
       - 'models/theatre-middleware-trace-v1.mjs'
+      - 'models/supervisor-receipt-i64-v1.mjs'
+      - 'models/supervisor-receipt-i64-v1.cpp'
       - '.github/workflows/actor-middleware-finite-models.yml'
   workflow_dispatch:
 permissions:
@@ -38,4 +40,19 @@ jobs:
             theatre-middleware-trace-v1; do
             echo "HOST_ONLY $model"
             node "models/$model.mjs"
+          done
+      - name: Exact signed-i64 receipt reference (JavaScript HOST ONLY)
+        run: node models/supervisor-receipt-i64-v1.mjs
+      - name: Native reference with sanitizers (HOST ONLY)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for opt in 1 2; do
+              "$compiler" -std=c++20 -Wall -Wextra -Werror -O"$opt" \
+                -fsanitize=address,undefined -fno-sanitize-recover=all \
+                -fno-omit-frame-pointer models/supervisor-receipt-i64-v1.cpp \
+                -o /tmp/atto-supervisor-receipts
+              /tmp/atto-supervisor-receipts
+            done
           done
