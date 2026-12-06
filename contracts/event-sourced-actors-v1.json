@@ -2,7 +2,7 @@
   "contract": "atto-event-sourced-actors",
   "version": 1,
   "status": "PROPOSED_NOT_RATIFIED",
-  "normative_spec": "https://github.com/atto-lang/atto-spec/blob/main/architecture/event-sourced-actors-v1.md",
+  "normative_spec": "https://github.com/atto-lang/atto-spec/pull/578",
   "evidence_policy": {
     "allowed_statuses": [
       "PASSED",
@@ -48,7 +48,7 @@
       "name": "Append one event, restart and replay",
       "expected": "Restart restores the same state and stream sequence.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Corrupt or omit the final committed event before restart; recovery must detect the missing committed prefix and refuse readiness.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -68,7 +68,7 @@
       "name": "Atomic multi-event append",
       "expected": "Ordered event batch is contiguous and commits all-or-none.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Fail the transaction between event inserts in a batch; assert zero events, no revision advance and no receipt/outbox.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -88,7 +88,7 @@
       "name": "Concurrent expected-revision writers",
       "expected": "Exactly one conflicting append commits.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Race two writers with the same expected sequence and distinct operation IDs; the losing writer must observe a conflict and leave no partial rows.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -108,7 +108,7 @@
       "name": "Identical retry after lost reply",
       "expected": "Original durable receipt is returned without a second event.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Kill the process after durable commit but before reply; retry the exact operation ID and payload and assert one event plus the original receipt.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -128,7 +128,7 @@
       "name": "Operation ID reused with changed payload/schema",
       "expected": "Reject as conflict; no state, receipt or outbox mutation.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Reuse the operation ID with altered command bytes and then altered schema fingerprint; both attempts must conflict without mutation.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -148,7 +148,7 @@
       "name": "Stale writer epoch",
       "expected": "Durable sink rejects the stale append.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Rotate the authoritative writer epoch, then submit an append from the prior epoch; the storage sink must reject it.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -168,7 +168,7 @@
       "name": "Crash before append commit",
       "expected": "No event, receipt or outbox record is visible.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Inject failure before transaction commit; after reopen assert no event, operation receipt, revision update or outbox row exists.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -188,7 +188,7 @@
       "name": "Crash after commit before reply",
       "expected": "Retry returns original durable receipt.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Commit an event and terminate before delivering the reply; retry must return the committed receipt and must not append a second event.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -208,7 +208,7 @@
       "name": "Reducer replay effect isolation",
       "expected": "Replay cannot perform external I/O, send messages or schedule timers.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Install a reducer fixture that attempts network I/O, actor send or timer scheduling; replay must reject or make those effects unreachable.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -228,7 +228,7 @@
       "name": "Nondeterministic reducer",
       "expected": "Static/effect gate rejects it or deterministic oracle finds divergence.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Use clock, random, environment or process identity as reducer input without recording it in the event; deterministic checks must detect divergent output or effect use.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -248,7 +248,7 @@
       "name": "Snapshot plus suffix equivalence",
       "expected": "Verified snapshot plus contiguous suffix equals full replay.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Corrupt the checkpoint and compare full replay; recovery must reject that checkpoint and use an earlier verified prefix or fail closed.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -268,7 +268,7 @@
       "name": "Corrupt snapshot or event gap",
       "expected": "Recovery fails closed; actor is not made ready.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Delete/reorder an event, alter its digest or create a sequence gap; recovery must not skip the defect or publish an active actor.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -288,7 +288,7 @@
       "name": "Unknown required event schema",
       "expected": "Recovery fails closed rather than skipping state-affecting data.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Replay an unknown state-affecting event type or unsupported schema version; decoder must stop instead of silently skipping it.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -308,7 +308,7 @@
       "name": "Deterministic schema upcaster",
       "expected": "Pinned historical bytes upcast to canonical expected state.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Feed an upcaster duplicate fields, oversized payload or unsupported source version; it must deterministically reject and preserve original event bytes.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -328,7 +328,7 @@
       "name": "Outbox crash and retry",
       "expected": "At-least-once publish plus consumer dedupe prevents duplicate logical effect.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Crash after publishing an outbox item but before marking it delivered; redelivery may occur but consumer deduplication must prevent a second logical effect.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -348,7 +348,7 @@
       "name": "Projection crash before offset commit",
       "expected": "Event is redelivered and projection remains correct.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Crash projection processing before committing its offset; after restart the event may be redelivered but state and offset must remain consistent.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -368,7 +368,7 @@
       "name": "Projection cursor gap or expiry",
       "expected": "Return explicit resync-required; do not invent a missing prefix.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Skip a stream sequence or present an expired cursor; projection must request resynchronization and must not advance beyond the verified prefix.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -388,7 +388,7 @@
       "name": "Oversized payload, batch or replay",
       "expected": "Bounded refusal with no partial append.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Submit payload, batch or replay input one byte/item above configured limits; refusal must leave journal, receipt and outbox unchanged.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -408,7 +408,7 @@
       "name": "Cancellation during uncertain append",
       "expected": "Outcome is unknown and resolved using the same operation identity.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Cancel or time out after append submission while commit status is uncertain; return OutcomeUnknown and resolve by the same idempotency key.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -428,7 +428,7 @@
       "name": "Forged cross-tenant stream identity",
       "expected": "Reject at trusted durable storage boundary.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Forge the tenant or stream identity in an otherwise valid envelope; trusted storage must reject it before allocating guest state.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -448,7 +448,7 @@
       "name": "Sequence or revision exhaustion",
       "expected": "Explicit failure; no wraparound.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Set sequence/revision to the maximum representable value and attempt another append; return explicit exhaustion without wraparound.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -468,7 +468,7 @@
       "name": "Compaction and dedupe horizon",
       "expected": "No false replay or indefinite idempotency claim after expiry.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Expire or compact event/receipt history, then retry an old operation or request a pre-compaction cursor; report the exact expired-history condition, never pretend a new operation or complete replay.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -488,7 +488,7 @@
       "name": "Snapshot-only provider",
       "expected": "Report snapshot-only and refuse event-sourced admission.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Configure a provider that only stores snapshots/changefeed rows; capability admission must refuse event-sourced mode.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -508,7 +508,7 @@
       "name": "Passivation with pending outbox",
       "expected": "Restore committed history and resume effects under stable IDs.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "negative_control": "Passivate with committed but unpublished outbox work, then reactivate; history must replay and effects resume with identical stable IDs.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
