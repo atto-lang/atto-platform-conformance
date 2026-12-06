@@ -9,6 +9,7 @@ on:
       - 'models/pqc-provider-qualification-v1.mjs'
       - 'models/pqc-suite-pair-qualification-v1.mjs'
       - 'models/pqc-epoch-v1.smt2'
+      - 'models/pqc-key-lifetime-v1.smt2'
       - '.github/workflows/pqc-actor-admission-reference.yml'
 permissions:
   contents: read
@@ -42,3 +43,7 @@ jobs:
           test ! -s solver-stderr.txt
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat > expected.txt
           diff -u expected.txt actual.txt
+          z3 -T:20 models/pqc-key-lifetime-v1.smt2 > key-actual.txt 2> key-stderr.txt
+          test ! -s key-stderr.txt
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > key-expected.txt
+          diff -u key-expected.txt key-actual.txt
