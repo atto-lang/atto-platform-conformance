@@ -77,4 +77,5 @@ test('JSON Schema mirrors measured and not-measured runtime admission',()=>{
  const unmeasured=schema.allOf.find(x=>x.if?.properties?.status?.const==='NOT_MEASURED');
  assert.equal(unmeasured.then.properties.measurements.properties.compileTimeNs.type,'null');
  assert.equal(unmeasured.then.properties.measurements.properties.steadyStateLatencyNs.maxItems,0);
+ assert.equal(unmeasured.then.properties.correctness.properties.stdoutSha256.type,'null');
 });
