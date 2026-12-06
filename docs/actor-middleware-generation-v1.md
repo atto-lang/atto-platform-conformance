@@ -108,3 +108,14 @@ Companion [atto-source.java #3323](https://github.com/atto-lang/atto-source.java
 Portable component oracle: enumerate independent absent/1/2/3/max-signed-i64 expected epochs for child IDs 1, 2, max-signed-i64 (125 maps); enumerate candidate child IDs min-signed-i64, 0, 1, 2, 3, max-signed-i64 and both claimed and observed epochs min-signed-i64, -1, 0, 1, 2, 3, max-signed-i64. Accept iff child exists in immutable frozen map and its pinned positive epoch equals both supplied epochs. Mutating caller-owned map after publication must not change snapshot. Reject zero/negative child identity or epoch in construction. Backends should replay the same relation, preserving exact 64-bit values (JS must not use lossy Number conversion). Receipt validation alone does not authenticate identity, guarantee once-only settlement, or prove physical release. Full supervisor integration, actual guest parity, concurrent publication and distributed authority remain NOT_EXECUTED.
 
 The prior Theatre trace checker blob 8df7acbb40e7c16019df741bf164fdf28c621357 was independently matched using local git hash-object and executed again with Node 22.16.0: one positive and 13 negative fixtures passed. No source transfer to alternate organizations or hosted test pass claimed.
+
+
+## Portable signed-i64 receipt reference execution
+
+The Java actual component oracle was rerun locally on JDK 21.0.12.1 after checking the existing production and test blob hashes: 36,879 assertions passed, including the common 36,750 receipt tuples (300 accepted, 36,450 rejected).
+
+Two independent host references now implement the same bounded relation:
+- `node models/supervisor-receipt-i64-v1.mjs`, blob 38c14f339116413d0d639241f8faf51999dc5967, Node 22.16.0: 36,777 enumerated and edge checks passed, same acceptance counts.
+- `models/supervisor-receipt-i64-v1.cpp`, blob 83308ff10dd0f5d648701228e97b8adb3fad4dc4: 36,770 checks passed per configuration, same acceptance counts, locally compiled under GCC 14.2 and Clang 17 at O1 and O2, with ASan and UBSan and no recovery. Exact blob identities independently matched by git hash-object before local execution.
+
+The host references include adjacent identity/epoch values around 2^53 and INT64_MAX. BigInt is required for exact JS comparisons, with rejection of ordinary Number inputs; serializers must not perform a lossy numeric conversion before comparison. The existing Java common oracle does not yet include the new adjacent-value extension. This is bounded reference agreement, not evidence of actual C++/JS compiler-runtime implementations, cross-wire identity preservation, or full guest parity. Rust and .NET host toolchains were unavailable locally. Source-local CI workflow includes both references and four sanitizer configurations; hosted execution pending. No alternate-org source transfer performed.
