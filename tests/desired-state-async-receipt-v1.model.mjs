@@ -1,11 +1,11 @@
 // Finite single-resource async admission/effect/settlement reference, host only.
+// d desired, g generation, a actual, r physical revision, e leader epoch;
+// n last issued ticket, dirty, p=[ticket,g,target,phase,admittingEpoch].
 // Atomic physical effect + durable phase marker is an assumption, not a database proof.
 // Ticket bound 3, desired revision bound 3, leader epoch bound 2; fail closed at exhaustion.
 // Old leader's already-admitted effect is settled by ticket, not re-admitted under new epoch.
 // No real crash, provider I/O, actor implementation, compiler execution or distributed consensus.
 function verifyAsync(mutant="none"){
-  // d desired, g generation, a actual, r physical revision, e leader epoch,
-  // n last issued ticket, dirty, p=[ticket,g,target,phase,admittingEpoch].
   const initial=[0,0,0,0,0,0,0,null], key=JSON.stringify, q=[initial], seen=new Set([key(initial)]);
   const limit=3, assert=(v,m)=>{if(!v)throw Error(m)};
   let edges=0,admissions=0,effects=0,settlements=0,stale=0,handoffs=0,late=0,converged=0;
@@ -43,17 +43,24 @@ function verifyAsync(mutant="none"){
         add(t);
       }
     }
-    // Constructive progress only with stable desired state and remaining ticket budget.
     let t=s;
-    if(t[7]){if(t[7][3]===0)t=step(t,"effect",t[7][0]);t=step(t,"settle",t[7][0]);}
+    if(t[7]){
+      const admittedGeneration=t[7][1];
+      if(t[7][3]===0)t=step(t,"effect",t[7][0]);
+      t=step(t,"settle",t[7][0]);
+      if(admittedGeneration!==t[1])assert(t[6]===1,"older receipt cleared newer generation");
+    }
     if(t[0]===t[2])t=step(t,"observe",0);
-    else if(t[5]<limit){t=step(t,"admit",0);t=step(t,"effect",t[7][0]);t=step(t,"settle",t[7][0]);}
-    else continue;
+    else if(t[5]<limit){
+      t=step(t,"admit",0);assert(t[7]!==null,"dirty work not admitted");
+      t=step(t,"effect",t[7][0]);t=step(t,"settle",t[7][0]);
+    }else continue;
     assert(t[0]===t[2]&&!t[6]&&!t[7],"stable achievable state did not converge");converged++;
   }
   assert(admissions&&effects&&settlements&&stale&&handoffs&&late&&converged,"vacuous");
   return {states:seen.size,edges,admissions,effects,settlements,stale,handoffs,late,converged};
 }
 const result=verifyAsync();
-for(const mutant of ["forget_pending","wrong_ticket","double_effect","early_settle","clear_newer"]){let caught=false;try{verifyAsync(mutant)}catch(e){caught=true;console.log(mutant+": "+e.message)}if(!caught)throw Error("surviving mutant "+mutant);}
+const expected={"forget_pending":"handoff lost accepted reservation","wrong_ticket":"unmatched/duplicate/early effect changed state","double_effect":"unmatched/duplicate/early effect changed state","early_settle":"unmatched/duplicate/early settle changed state","clear_newer":"older receipt cleared newer generation"};
+for(const [mutant,msg] of Object.entries(expected)){let caught=false;try{verifyAsync(mutant)}catch(e){if(e.message!==msg)throw e;caught=true;console.log(mutant+": "+e.message)}if(!caught)throw Error("surviving mutant "+mutant);}
 console.log(JSON.stringify(result));
