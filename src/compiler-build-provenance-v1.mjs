@@ -1,10 +1,11 @@
+import {isProxy} from 'node:util/types';
 // Structural consistency validator only. It does not authenticate GitHub,
  // Actions, signatures, runner identity, or artifact contents.
 const SHA1=/^[0-9a-f]{40}$/;
 const SHA256=/^[0-9a-f]{64}$/;
 const BACKENDS=new Set(['java','llvm','net','wasm','forge','cranelift']);
 const REPO=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
-const plain=(v)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&
+const plain=(v)=>!isProxy(v)&&v!==null&&typeof v==='object'&&!Array.isArray(v)&&
   (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 const exact=(v,keys)=>plain(v)&&Reflect.ownKeys(v).length===keys.length&&keys.every(k=>
   Object.hasOwn(Object.getOwnPropertyDescriptors(v)[k]??{},'value'));
