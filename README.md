@@ -416,3 +416,9 @@ This is **not** native AttoLang codec execution or five-backend runtime parity e
 ## New proposed contracts
 
 - [Bitwise operators v1](contracts/bitwise-operators-v1.json) — pinned portable `<<< >>> ashr`, integer bitwise and compound-assignment fixtures; backend execution remains NOT_EXECUTED.
+
+## External actor activation and scale-to-zero (proposed; all backends NOT_EXECUTED)
+
+[Activation conformance registry v1](contracts/actor-external-activation-v1.json) defines 12 cross-backend scenarios for actors whose processes may be absent: enqueue while asleep, atomic check/register, crash before notification, lost/duplicate hints, stale acknowledgements, activation-revision clearing, bounded batches and stop/cancel races. The registry starts all ten backend profiles at `NOT_EXECUTED`; its [integrity test](tests/actor-external-activation-v1-registry.test.mjs) validates evidence metadata only, not compiler or guest support.
+
+Normative proposal: [atto-spec #574](https://github.com/atto-lang/atto-spec/pull/574). Shared mailbox contract: [atto-common-source #284](https://github.com/atto-lang/atto-common-source/pull/284). Bounded activation model: [atto-formal-verification #4](https://github.com/atto-lang/atto-formal-verification/pull/4). A host model or passing registry test cannot be promoted to guest evidence; every backend requires exact-source compiled execution and positive/negative controls.
