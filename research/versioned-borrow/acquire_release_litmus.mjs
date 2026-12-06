@@ -1,22 +1,17 @@
-// Abstract C++ acquire/release litmus. This is a model argument, not hardware execution.
-// Thread R: load generation=0; store reader_pin=1 (release); re-load generation=0 (acquire).
-// Thread W1 publishes generation=1 (release).
-// Thread W2 loads generation=1 (acquire, synchronizes with W1); then loads reader_pin=0 (acquire).
-// R's pin store has no happens-before edge to W2's pin load because R's generation
-// validation read the old value and therefore does not synchronize with W1.
-// C++ write-read coherence does not forbid W2 seeing the initial pin value.
-// This would permit W2 to reuse a slot while R holds a validated old-generation guard.
-function explore(){
- const events=["R.gen0","R.pin1","R.gen1","W1.gen1","W2.gen1","W2.pin0"];
- const edges=[["R.gen0","R.pin1"],["R.pin1","R.gen1"],["R.gen1","W1.gen1"],["W1.gen1","W2.gen1"],["W2.gen1","W2.pin0"]];
- function topo(prefix,left){if(!left.length)return [prefix];let out=[];for(const e of left){if(edges.filter(x=>x[1]===e).every(x=>prefix.includes(x[0]))){out.push(...topo([...prefix,e],left.filter(x=>x!==e)));}}return out;}
- const schedules=topo([],events);
- const weakAllowed=schedules.filter(x=>x.indexOf("R.pin1")<x.indexOf("W2.pin0")&&x.indexOf("R.gen1")<x.indexOf("W1.gen1"));
- // The reads-from constraints are encoded: R.gen1 observes initial (before W1.gen1);
- // W2.gen1 observes W1.gen1; W2.pin0 observes initial despite R.pin1 preceding it.
- if(!weakAllowed.length)throw Error("expected weak acquire/release candidate not found");
- const scAllowed=weakAllowed.filter(x=>x.indexOf("R.pin1")>x.indexOf("W2.pin0"));
- if(scAllowed.length)throw Error("unexpected SC candidate");
- return {topologicalSchedules:schedules.length,weakCandidate:weakAllowed[0],claim:"acquire/release does not by itself guarantee cross-object pin visibility; retain seq_cst pending a precise protocol proof"};
+// Abstract weak-memory litmus, not a hardware test or a complete C++ model checker.
+// Reader pins generation 0 and validates before writer 1 publishes generation 1.
+// Writer 2 observes generation 1 through release/acquire, then scans a distinct pin atomic.
+// Its acquire load may still read the initial pin value because no synchronizes-with edge
+// carries the reader's pin store to writer 2. SC forbids that outcome by total ordering.
+function weakLitmus(){
+ const events=["R.gen0","R.pin=1","R.gen1","W1.gen=1","W2.gen=1","W2.pin=0"];
+ const po=[["R.gen0","R.pin=1"],["R.pin=1","R.gen1"],["R.gen1","W1.gen=1"],["W1.gen=1","W2.gen=1"],["W2.gen=1","W2.pin=0"]];
+ function topo(pre,left){if(!left.length)return [pre];let out=[];for(const e of left){if(po.filter(a=>a[1]===e).every(a=>pre.includes(a[0])))out.push(...topo([...pre,e],left.filter(x=>x!==e)));}return out;}
+ const seqs=topo([],events);
+ const weak=seqs.filter(s=>s.indexOf("R.pin=1")<s.indexOf("W2.pin=0"));
+ const sc=weak.filter(s=>s.indexOf("W2.pin=0")<s.indexOf("R.pin=1"));
+ if(!weak.length||sc.length)throw Error(JSON.stringify({weak,sc}));
+ return {partialOrderSchedules:seqs.length,weakAcquireReleaseWitness:weak[0],sequentiallyConsistentWitnesses:sc.length,
+  explanation:"A later acquire load may still read the initial value if it does not read-from the reader's release store. The unrelated generation synchronizes-with edge does not publish the reader's pin to writer 2."};
 }
-console.log(JSON.stringify(explore()));
+console.log(JSON.stringify(weakLitmus()));
