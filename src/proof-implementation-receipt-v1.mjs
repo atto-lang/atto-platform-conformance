@@ -106,9 +106,10 @@ export function validateProofImplementationReceipt(r){
   fail('mutation-sensitive claim requires at least one mutation control');
  const ids=new Set();
  for(const c of controls){
-  if(!exact(c,['id','targetPath','mutatedSource','mutatedBlobSha256','expectedInvariant','outcome','run'])||
+  if(!exact(c,['id','targetPath','mutatedSource','originalBlobSha256','mutatedBlobSha256','expectedInvariant','outcome','run'])||
    !/^[a-z0-9][a-z0-9._-]{0,99}$/.test(c.id)||ids.has(c.id)||!path(c.targetPath)||
-   !hash(c.mutatedBlobSha256,SHA256)||!text(c.expectedInvariant,160)||c.outcome!=='KILLED')
+   !hash(c.originalBlobSha256,SHA256)||!hash(c.mutatedBlobSha256,SHA256)||
+   c.originalBlobSha256===c.mutatedBlobSha256||!text(c.expectedInvariant,160)||c.outcome!=='KILLED')
    fail('invalid or surviving mutation control');
   ids.add(c.id);manifest(c.mutatedSource,'mutated implementation source');
   if(c.mutatedSource.repository!==i.source.repository||c.mutatedSource.commit===i.source.commit||
