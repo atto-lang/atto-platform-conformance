@@ -45,7 +45,7 @@ Fence ==
 
 Write(n) ==
     /\ n \in connected /\ local[n] = "restored" /\ writes < MaxWrites
-    /\ ((owner = n /\ token[n] = gen /\ phase = "live") \/ Mode = "stale")
+    /\ ((owner = n /\ token[n] = gen /\ phase = "live") \/ (Mode = "stale" /\ owner # n /\ phase = "live" /\ token[n] < gen))
     /\ writes' = writes + 1
     /\ last' = <<n, token[n], owner, gen, phase>>
     /\ UNCHANGED <<owner, gen, phase, token, local, connected>>
