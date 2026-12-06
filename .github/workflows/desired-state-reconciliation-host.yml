@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/desired-state-*-v1.model.mjs'
+      - 'tests/desired-state-sqlite-crash-v1.py'
       - 'docs/desired-state-reconciliation-v1.md'
       - '.github/workflows/desired-state-reconciliation-host.yml'
   workflow_dispatch:
@@ -25,3 +26,5 @@ jobs:
           node tests/desired-state-wide-count-v1.model.mjs
           node tests/desired-state-watch-v1.model.mjs
           node tests/desired-state-async-receipt-v1.model.mjs
+      - name: Execute two-store process crash recovery (host only)
+        run: python3 tests/desired-state-sqlite-crash-v1.py
