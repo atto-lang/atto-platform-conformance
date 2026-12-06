@@ -53,3 +53,12 @@ These are local host tests and bounded model evidence. The repository workflow i
 5. Prove replay equivalence for the supported operation algebra, including intermediate overflow, and define deterministic error behavior if replay invariant fails.
 6. Establish guard/container lifetime enforcement and cancellation/physical-retirement semantics.
 7. Add actual source-language borrow-escape and suspension-negative fixtures plus compiler guest adapters for each backend before claiming parity.
+
+
+## Java VarHandle host reference
+
+`VersionedBorrowJavaReference.java` is a second host-language reference implementation. It uses VarHandle `getVolatile`, `setVolatile` and `compareAndSet` for reader-token and generation operations, plus an `AtomicBoolean` writer gate. Payload values are immutable records, so the test implementation swaps references rather than mutating reader-visible payloads. The guard holds a strong reference to its owner and releases its reader token exactly once on close.
+
+Local JDK 21 compile with `javac -Xlint:all -Werror`, 20,000 deterministic differential operations and four-writer/four-reader stress completed successfully. Exact committed Java blob `2553db18ed14362232a249a218ab5f21550d3970` was mirrored to the private test carrier and is included in hosted compilation/execution. Hosted carrier results must be used for the exact blob, not inferred from the local working copy.
+
+This is a Java memory-model host reference only. It does not modify or qualify `atto-source.java`, Graal/Truffle lowering, guest borrow checking, Native Image, or backend parity. It is not a substitute for JMM reasoning over every operation or lifecycle path.
