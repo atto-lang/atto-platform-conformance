@@ -13,6 +13,8 @@ const path=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!v.startsWith('/
  !v.includes('\\')&&!v.split('/').some(x=>!x||x==='.'||x==='..')&&!/[\u0000-\u001f\u007f]/.test(v);
 const pos=n=>Number.isSafeInteger(n)&&n>0;
 const nonneg=n=>Number.isSafeInteger(n)&&n>=0;
+const dense=(v,max)=>Array.isArray(v)&&v.length<=max&&Object.keys(v).length===v.length&&
+ Array.from({length:v.length},(_,n)=>Object.hasOwn(Object.getOwnPropertyDescriptors(v),String(n)));
 const fail=m=>{throw new Error('proof implementation receipt rejected: '+m);};
 function run(r,label){
  if(!exact(r,['repository','head','runId','attempt','jobId','executedSteps','status','conclusion'])||
@@ -23,8 +25,8 @@ function run(r,label){
 function manifest(m,label){
  if(!exact(m,['repository','commit','treeSha','blobManifestSha256','paths'])||
   !repo(m.repository)||!hash(m.commit,SHA1)||!hash(m.treeSha,SHA1)||
-  !hash(m.blobManifestSha256,SHA256)||!Array.isArray(m.paths)||m.paths.length<1||
-  m.paths.length>10000||!m.paths.every(path)||new Set(m.paths).size!==m.paths.length)
+  !hash(m.blobManifestSha256,SHA256)||!dense(m.paths,10000)||m.paths.length<1||
+  !m.paths.every(path)||new Set(m.paths).size!==m.paths.length)
   fail(label+' has invalid source manifest');
 }
 export function validateProofImplementationReceipt(r){
@@ -41,7 +43,7 @@ export function validateProofImplementationReceipt(r){
   !repo(p.modelRepository)||!hash(p.modelCommit,SHA1)||!path(p.modelPath)||
   !hash(p.modelSha256,SHA256)||!text(p.solver)||!text(p.solverVersion)||
   !nonneg(p.expectedUnsat)||!nonneg(p.observedUnsat)||!nonneg(p.expectedSat)||
-  !nonneg(p.observedSat)||!hash(p.transcriptSha256,SHA256))
+  !nonneg(p.observedSat)||(p.expectedUnsat+p.expectedSat===0)||!hash(p.transcriptSha256,SHA256))
   fail('invalid proof identity or verdict counts');
  run(p.run,'proof solver run');
  if(p.run.repository!==p.modelRepository||p.run.head!==p.modelCommit)
@@ -56,39 +58,49 @@ export function validateProofImplementationReceipt(r){
   fail('invalid implementation identity');
  manifest(i.source,'implementation source');
  if(!hash(i.compilerCommit,SHA1)||!hash(i.compilerBinarySha256,SHA256)||
-  !pos(i.testsExecuted)||!nonneg(i.testsPassed)||!nonneg(i.testsFailed)||
+  !nonneg(i.testsExecuted)||!nonneg(i.testsPassed)||!nonneg(i.testsFailed)||
   i.testsPassed+i.testsFailed!==i.testsExecuted||i.testsFailed!==0||
   !hash(i.testManifestSha256,SHA256))
   fail('implementation tests must be complete and passing');
- run(i.run,'implementation test run');
- if(i.run.repository!==i.source.repository||i.run.head!==i.source.commit)
-  fail('implementation run must bind exact source repository and commit');
+ if(r.claim==='MODEL_ONLY'){
+  if(i.testsExecuted!==0||i.testsPassed!==0||i.testsFailed!==0||i.run!==null)
+   fail('MODEL_ONLY requires zero implementation tests and a null implementation run');
+ }else{
+  if(i.testsExecuted<1)fail('implementation evidence requires executed tests');
+  run(i.run,'implementation test run');
+  if(i.run.repository!==i.source.repository||i.run.head!==i.source.commit)
+   fail('implementation run must bind exact source repository and commit');
+ }
  const f=r.refinement;
  if(!exact(f,['crosswalkPath','crosswalkSha256','proofObligations','implementationAssertions','reviewStatus']))
   fail('invalid refinement crosswalk');
- if(!path(f.crosswalkPath)||!hash(f.crosswalkSha256,SHA256)||!Array.isArray(f.proofObligations)||
-  !Array.isArray(f.implementationAssertions)||f.proofObligations.length<1||
+ if(!path(f.crosswalkPath)||!hash(f.crosswalkSha256,SHA256)||!dense(f.proofObligations,256)||
+  !dense(f.implementationAssertions,256)||f.proofObligations.length<1||
   f.proofObligations.length>256||f.implementationAssertions.length<1||
   f.implementationAssertions.length>256||!f.proofObligations.every(x=>text(x,160))||
   !f.implementationAssertions.every(x=>text(x,160))||f.reviewStatus!=='UNREVIEWED')
   fail('invalid or overclaimed refinement mapping');
- if(r.claim==='MODEL_ONLY'&&(i.testsExecuted!==0||r.mutationControls.length!==0))
-  fail('MODEL_ONLY cannot claim implementation execution or mutations');
- if(r.claim==='MODEL_PLUS_IMPLEMENTATION_TESTS'&&i.testsExecuted<1)
-  fail('implementation-test claim requires executed tests');
  const controls=r.mutationControls;
- if(!Array.isArray(controls)||controls.length>128)fail('mutationControls must be bounded');
+ if(!dense(controls,128))fail('mutationControls must be a dense bounded array');
+ if(r.claim==='MODEL_ONLY'&&controls.length!==0)
+  fail('MODEL_ONLY cannot claim mutation controls');
+ if(r.claim==='MODEL_PLUS_IMPLEMENTATION_TESTS'&&controls.length!==0)
+  fail('MODEL_PLUS_IMPLEMENTATION_TESTS cannot claim mutation sensitivity');
  if(r.claim==='MUTATION_SENSITIVE'&&controls.length<1)
   fail('mutation-sensitive claim requires at least one mutation control');
  const ids=new Set();
  for(const c of controls){
-  if(!exact(c,['id','targetPath','mutatedBlobSha256','expectedInvariant','outcome','run'])||
+  if(!exact(c,['id','targetPath','mutatedSource','mutatedBlobSha256','expectedInvariant','outcome','run'])||
    !/^[a-z0-9][a-z0-9._-]{0,99}$/.test(c.id)||ids.has(c.id)||!path(c.targetPath)||
    !hash(c.mutatedBlobSha256,SHA256)||!text(c.expectedInvariant,160)||c.outcome!=='KILLED')
    fail('invalid or surviving mutation control');
-  ids.add(c.id);run(c.run,'mutation control run');
-  if(c.run.repository!==i.source.repository||c.run.head!==i.source.commit)
-   fail('mutation run must bind implementation source head');
+  ids.add(c.id);manifest(c.mutatedSource,'mutated implementation source');
+  if(c.mutatedSource.repository!==i.source.repository||c.mutatedSource.commit===i.source.commit||
+   !c.mutatedSource.paths.includes(c.targetPath))
+   fail('mutation source must be a distinct commit containing the mutated target');
+  run(c.run,'mutation control run');
+  if(c.run.repository!==c.mutatedSource.repository||c.run.head!==c.mutatedSource.commit)
+   fail('mutation run must bind the exact mutated source head');
  }
  return {ok:true,structuralOnly:true,authenticated:false,proofSoundnessCertified:false,
   implementationRefinementCertified:false,releaseTrusted:false,claim:r.claim,
