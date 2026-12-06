@@ -67,7 +67,13 @@ export function validateOptimizationEvidence(r){
   samples(m.allocationsBytesPerOp,w.sampleCount,'allocation');
   if(c.stdoutSha256!==w.expectedOutputSha256)fail('executed output digest differs from expected fixture digest');
  }else{
-  if(r.status==='NOT_MEASURED'&&w.sampleCount!==0)fail('NOT_MEASURED must have zero samples');
+  if(r.status==='NOT_MEASURED'){
+   const emptyArrays=[m.steadyStateLatencyNs,m.throughputOpsPerSec,m.allocationsBytesPerOp];
+   const nullScalars=[m.compileTimeNs,m.firstExecutionNs,m.codeSizeBytes,m.peakResidentBytes];
+   if(w.sampleCount!==0||emptyArrays.some(a=>!Array.isArray(a)||a.length!==0)||
+    nullScalars.some(v=>v!==null)||c.status!=='NOT_RUN')
+    fail('NOT_MEASURED requires zero samples, null metrics and no correctness execution');
+  }
   if(r.status==='FAILED'&&c.status!=='FAIL')fail('FAILED status requires correctness failure');
   if(r.status==='SIMULATED_ONLY'&&c.status==='PASS')fail('simulation cannot claim native correctness pass');
  }
