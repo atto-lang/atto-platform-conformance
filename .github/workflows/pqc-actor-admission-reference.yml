@@ -4,6 +4,7 @@ on:
     paths:
       - 'models/pqc-actor-admission-v1.*'
       - 'models/pqc-actor-admission-lifecycle-v1.mjs'
+      - 'models/pqc-epoch-v1.smt2'
       - '.github/workflows/pqc-actor-admission-reference.yml'
 permissions:
   contents: read
@@ -24,3 +25,12 @@ jobs:
           node --version
           node models/pqc-actor-admission-v1.mjs
           node models/pqc-actor-admission-lifecycle-v1.mjs
+      - name: Check machine-width proof obligations
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          z3 -T:20 models/pqc-epoch-v1.smt2 > actual.txt 2> solver-stderr.txt
+          test ! -s solver-stderr.txt
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat > expected.txt
+          diff -u expected.txt actual.txt
