@@ -11,6 +11,7 @@ on:
       - 'models/middleware-owned-completion-v1.mjs'
       - 'models/actor-terminal-drain-v1.mjs'
       - 'models/native-preparation-stop-v1.mjs'
+      - 'models/middleware-admission-settlement-v1.mjs'
       - 'models/supervisor-receipt-i64-v1.mjs'
       - 'models/supervisor-receipt-i64-v1.cpp'
       - '.github/workflows/actor-middleware-finite-models.yml'
@@ -43,7 +44,8 @@ jobs:
             theatre-middleware-trace-v1 \
             middleware-owned-completion-v1 \
             actor-terminal-drain-v1 \
-            native-preparation-stop-v1; do
+            native-preparation-stop-v1 \
+            middleware-admission-settlement-v1; do
             echo "HOST_ONLY $model"
             node "models/$model.mjs"
           done
