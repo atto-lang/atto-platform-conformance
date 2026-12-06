@@ -1,4 +1,4 @@
-// Execute the same reference C implementation as native code and Wasm.
+// Execute C as native and Wasm, and a separate Java implementation on the JVM.
 // This is NOT Atto source-to-guest compiler parity evidence.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -53,5 +53,11 @@ try {
             assert.equal(Buffer.from(Array.from({length:64},(_,i)=>f.peek_byte(i))).toString('hex'),x.hex);
         }
         console.log(`REFERENCE_PASS ${opt} geometry=${geometry.length} memory=${memory.length} native+wasm`);
+    }
+    const javaSource = fileURLToPath(new URL('./CheckedInlineAccess.java', import.meta.url));
+    execute('javac',['-Xlint:all','-Werror','-d',root,javaSource]);
+    for (const mode of ['-Xint','-Xcomp']) {
+        assert.equal(execute('java',[mode,'-cp',root,'CheckedInlineAccess'],input),expected);
+        console.log(`REFERENCE_PASS ${mode} geometry=${geometry.length} memory=${memory.length} jvm`);
     }
 } finally {rmSync(root,{recursive:true,force:true});}
