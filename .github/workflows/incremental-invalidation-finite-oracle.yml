@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/incremental_invalidation_finite_oracle.mjs'
       - 'formal/incremental_topology_finite_oracle.mjs'
+      - 'formal/incremental_publication_finite_oracle.mjs'
       - '.github/workflows/incremental-invalidation-finite-oracle.yml'
   workflow_dispatch:
 permissions:
@@ -27,3 +28,4 @@ jobs:
           node --version
           node formal/incremental_invalidation_finite_oracle.mjs
           node formal/incremental_topology_finite_oracle.mjs
+          node formal/incremental_publication_finite_oracle.mjs
