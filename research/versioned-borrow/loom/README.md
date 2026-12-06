@@ -1,3 +1,17 @@
 # Weak-memory publication research
 This is a bounded Loom atomic model, separate from the sequentially consistent reference (#1528). A single writer and reader, two slots, two publications, two CAS attempts per operation. Generation and pins occupy one atomic word; the reader must acquire a pin on the current generation before touching the slot. A writer may prepare only an unpinned inactive slot, and publishes using release semantics. The reader's acquire observes the payload; its release decrement orders retirement before reuse. Checked reads span an explicit scheduling point. Test-only controls remove the pin, move publication before payload, and remove release ordering. Each must reach the named snapshot assertion rather than a generic panic. A separate deterministic execution reaches both publications and a successful read. The pinned lock is derived from public atto-source.rs #1573, with only the local package name changed.
 This model covers neither arbitrary readers/writers nor cancellation, unbounded generations, allocator access, target assembly, liveness, or production refinement. Ordinary borrowing semantics are unchanged. No claim is made until the actual Loom run passes.
+
+ 
+## Multiwriter and bounded-reader follow-up
+
+The current model additionally covers:
+- two writers racing to stage updates; the writer admission gate must prevent a stale staged payload from being published as a later generation;
+- three readers acquiring the same active slot and releasing their packed pin count;
+- fail-closed four-bit reader pin saturation (15 readers per slot);
+- fail-closed generation saturation;
+- mutants for missing writer admission, missing reader pin, early payload publication, and relaxed generation publication.
+
+The writer stages a candidate payload from the active generation before entering its bounded publication loop. This makes the missing-writer-gate mutant observable: two writers can stage the same next payload, and the second may publish it for the following generation, violating the generation/payload identity assertion.
+
+This remains a small finite Loom model. It does not prove arbitrary writer counts, fairness, cancellation, guard/container lifetime, dynamic logs, or refinement to the C++/Java host prototypes. Actual cargo test --locked execution on the exact commit is required before treating this model as passed.
