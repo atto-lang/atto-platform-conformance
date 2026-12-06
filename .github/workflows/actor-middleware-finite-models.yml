@@ -1,0 +1,35 @@
+name: Actor middleware finite models (HOST ONLY)
+on:
+  pull_request:
+    paths:
+      - 'models/actor-middleware-generation-v*.mjs'
+      - 'models/supervisor-middleware*.mjs'
+      - 'models/supervisor-overlapping-failures-v1.mjs'
+      - '.github/workflows/actor-middleware-finite-models.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finite-models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Execute five source-local finite models (not compiler parity)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          node --version
+          for model in \
+            actor-middleware-generation-v1 \
+            actor-middleware-generation-v2 \
+            supervisor-middleware-v1 \
+            supervisor-middleware-policy-v1 \
+            supervisor-overlapping-failures-v1; do
+            echo "HOST_ONLY $model"
+            node "models/$model.mjs"
+          done
