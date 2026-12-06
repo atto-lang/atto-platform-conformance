@@ -1,0 +1,7 @@
+# Shutdown completion count induction (proposal)
+
+Companion to ordered shutdown #1458 and the generation ledger proposal #1466. This reference does not require a separate mutable counter in implementations.
+
+For any finite positive n, define the mathematical prefix count P(0)=0, P(k+1)=P(k)+terminal(a[k]), where terminal is 1 for a terminal outcome and 0 for an empty slot. With valid slots the recurrence determines a unique count by induction. A valid once-only publication at index i changes exactly that slot from empty to terminal. Its new prefix certificate is P'(k)=P(k)+1 if i<k and P'(k)=P(k) otherwise; a rejected operation keeps the certificate unchanged. The solver checks base and recurrence preservation at arbitrary k, bounds and the induction step for all-prefix-terminal iff P(k)=k. Thus P(n)=n is equivalent to every slot terminal, conditional on the serialized transition and recurrence assumptions. Reset clears all prefixes. A separate count implementation must update slot and count in the same linearizable transition or establish an equivalent observation protocol.
+
+Ten expected UNSAT obligations, six SAT controls (including two explicit incorrect count expressions). The SAT witnesses are local controls, not exhaustive reachability claims. This is a mathematical certificate and not a proof of memory ordering, independently mutable counters, concurrent observation, runtime refinement, arbitrary-client progress or compiled guests. Exact hosted qualification pending.
