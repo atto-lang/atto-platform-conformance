@@ -33,5 +33,9 @@ jobs:
           actual="$(timeout 30s node formal/ShutdownGenerationLedgerReference.mjs)"
           printf '%s\n' "$actual"
           test "$actual" = '{"states":75,"edges":8250,"accepted":117,"rejected":8133,"staleDenied":6600,"exhaustedDenied":9,"mutants":{"stale":468,"overwrite":252,"early":21,"prematureRestart":32,"wrap":9}}'
+          test "$(git hash-object formal/ShutdownGenerationLedgerLinearizability.mjs)" = a71738907f3c041b4315547cb8e20ae6d58f3bb5
+          actual="$(timeout 60s node formal/ShutdownGenerationLedgerLinearizability.mjs)"
+          printf '%s\n' "$actual"
+          test "$actual" = '{"states":75,"pairs":10800,"baseline":{"histories":25038,"violations":0,"retries":1260,"steps":57456},"blindCAS":{"histories":25038,"violations":1260,"retries":0,"steps":55980},"ignoreGeneration":{"histories":27384,"violations":5472,"retries":2640,"steps":67920},"earlyObserve":{"histories":25872,"violations":1620,"retries":1920,"steps":61576}}'
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
