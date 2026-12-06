@@ -13,8 +13,15 @@ const path=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!v.startsWith('/
  !v.includes('\\')&&!v.split('/').some(x=>!x||x==='.'||x==='..')&&!/[\u0000-\u001f\u007f]/.test(v);
 const pos=n=>Number.isSafeInteger(n)&&n>0;
 const nonneg=n=>Number.isSafeInteger(n)&&n>=0;
-const dense=(v,max)=>Array.isArray(v)&&v.length<=max&&Object.keys(v).length===v.length&&
- Array.from({length:v.length},(_,n)=>Object.hasOwn(Object.getOwnPropertyDescriptors(v),String(n)));
+const dense=(v,max)=>{
+ if(!Array.isArray(v)||v.length>max)return false;
+ const keys=Reflect.ownKeys(v);
+ if(keys.length!==v.length+1)return false;
+ const descriptors=Object.getOwnPropertyDescriptors(v);
+ return Array.from({length:v.length},(_,n)=>{
+  const d=descriptors[String(n)];return d!==undefined&&Object.hasOwn(d,'value');
+ }).every(Boolean);
+};
 const fail=m=>{throw new Error('proof implementation receipt rejected: '+m);};
 function run(r,label){
  if(!exact(r,['repository','head','runId','attempt','jobId','executedSteps','status','conclusion'])||
