@@ -235,7 +235,26 @@
         "result_each": 42
       }
     ],
-    "partitioned_scope": "Separate compilation units mechanically derived from the original source; original monolithic denials remain authoritative for that profile."
+    "partitioned_scope": "Separate compilation units mechanically derived from the original source; original monolithic denials remain authoritative for that profile.",
+    "host_compatibility": {
+      "backend": "wasm",
+      "profile": "opt-in fixed private scalar memory candidate, unchanged isolated worker",
+      "status": "PASS_CANDIDATE",
+      "compiler_pr": 1597,
+      "compiler_head": "6520721b7e2e6b8f7d3b6b0884e2510b2d84d60b",
+      "compiler_tree": "53194e85306f2b6a04ca2a558b2f96ed82684b15",
+      "host_head": "0253829ec9cbf5b44a09ca569fdd05619cd58295",
+      "host_tree": "f9986565e0a2a64824ac2e98055c2d63a8c4a3ad",
+      "fixture_blob": "621a33412afa577026c31485824258cb84c672bc",
+      "guest_sha256": "e554d8cff9a97c2a1c6e2bd24bf3d7c90ab34f4f050967e71bba9df2e83e7f45",
+      "ordinary_guest_sha256": "027091e978a10461f45bdf39d7d55c36f4f138eb991b96f4aadf09a4bcaca89b",
+      "ordinary_host_rejection_preserved": true,
+      "overflow_trap_preserved": true,
+      "compiler_tests_passed": 3,
+      "value": 42,
+      "carrier_head": "591a52a5f932439d9e0baf66b6a61e2232dae50c",
+      "run_url": "https://github.com/networking-components/atto-ci/actions/runs/47604836169/job/145940986844"
+    }
   },
   "limitations": [
     "No concurrent dispatch, atomic ledger implementation, durable storage, authorization or AOT proof",
