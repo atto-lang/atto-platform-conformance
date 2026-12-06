@@ -4,6 +4,7 @@ on:
     paths:
       - 'verification/flattened-line-layout-v1.smt2'
       - 'verification/flattened-machine-refinement-v1.smt2'
+      - 'verification/flattened-mixed-native-reference.c'
       - 'ci/check-flattened-proof-transcripts.sh'
       - 'ci/test-flattened-proof-transcripts.sh'
       - '.github/workflows/flattened-machine-refinement.yml'
@@ -42,3 +43,18 @@ jobs:
           set -euo pipefail
           z3 --version
           bash ci/check-flattened-proof-transcripts.sh
+      - name: Execute mixed-width native and Wasm reference (not Atto guest)
+        run: |
+          set -euo pipefail
+          clang --version
+          node --version
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          src=verification/flattened-mixed-native-reference.c
+          git hash-object "$src"
+          for opt in 0 2; do
+            clang -std=c11 -Wall -Wextra -Werror -O"$opt" -fsanitize=address,undefined -fno-sanitize-recover=all "$src" -o "$work/native"
+            "$work/native"
+            clang --target=wasm32-unknown-unknown -ffreestanding -nostdlib -O"$opt" -Wl,--no-entry -Wl,--export=run_layout_checks "$src" -o "$work/reference.wasm"
+            node -e 'const fs=require("fs"); WebAssembly.instantiate(fs.readFileSync(process.argv[1])).then(({instance})=>{const n=instance.exports.run_layout_checks();console.log("HOST_MODEL_ONLY wasm cases="+n);if(n!==63)process.exit(1);}).catch(e=>{console.error(e);process.exit(1);})' "$work/reference.wasm"
+          done
