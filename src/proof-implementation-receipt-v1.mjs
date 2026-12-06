@@ -35,7 +35,7 @@ export function validateProofImplementationReceipt(r){
   fail('unsupported schema or claim');
  const p=r.proof;
  if(!exact(p,['id','kind','modelRepository','modelCommit','modelPath','modelSha256',
-  'solver','expectedUnsat','observedUnsat','expectedSat','observedSat','transcriptSha256','run']))
+  'solver','solverVersion','expectedUnsat','observedUnsat','expectedSat','observedSat','transcriptSha256','run']))
   fail('invalid proof section');
  if(!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(p.id)||!['smt-lib','bounded-model','theorem-prover'].includes(p.kind)||
   !repo(p.modelRepository)||!hash(p.modelCommit,SHA1)||!path(p.modelPath)||
@@ -43,7 +43,6 @@ export function validateProofImplementationReceipt(r){
   !nonneg(p.expectedUnsat)||!nonneg(p.observedUnsat)||!nonneg(p.expectedSat)||
   !nonneg(p.observedSat)||!hash(p.transcriptSha256,SHA256))
   fail('invalid proof identity or verdict counts');
- // solverVersion is mandatory even though text(solverVersion) is checked above.
  run(p.run,'proof solver run');
  if(p.run.repository!==p.modelRepository||p.run.head!==p.modelCommit)
   fail('solver run must bind exact model repository and commit');
