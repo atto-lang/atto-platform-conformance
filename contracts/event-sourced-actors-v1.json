@@ -106,9 +106,9 @@
     {
       "id": "ES04",
       "name": "Identical retry after lost reply",
-      "expected": "Original durable receipt is returned without a second event.",
+      "expected": "Newly authorized owner resolves the original prior-epoch receipt without appending another event.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Kill the process after durable commit but before reply; retry the exact operation ID and payload and assert one event plus the original receipt.",
+      "negative_control": "Retry the same operation ID with changed payload at the new epoch, then attempt receipt lookup and append from the stale old epoch; reject both stale/altered requests and preserve the single committed event.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -146,9 +146,9 @@
     {
       "id": "ES06",
       "name": "Stale writer epoch",
-      "expected": "Durable sink rejects the stale append.",
+      "expected": "Durable sink rejects stale append and stale-incarnation receipt lookup without a separate receipt-read capability.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Rotate the authoritative writer epoch, then submit an append from the prior epoch; the storage sink must reject it.",
+      "negative_control": "Rotate the owner epoch, then submit both a fresh append and duplicate-receipt lookup using the old epoch; both actor-originated calls must be denied, while the new owner may resolve an exact prior receipt.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -266,9 +266,9 @@
     {
       "id": "ES12",
       "name": "Corrupt snapshot or event gap",
-      "expected": "Recovery fails closed; actor is not made ready.",
+      "expected": "Digest-chain alteration, reorder, duplicate or missing interior event is detected; recovery refuses readiness.",
       "positive_control": "Execute the scenario and assert the expected result.",
-      "negative_control": "Delete/reorder an event, alter its digest or create a sequence gap; recovery must not skip the defect or publish an active actor.",
+      "negative_control": "Alter a payload, previous-event digest, sequence or interior row and separately remove an event; verification must detect the broken chain/prefix and never skip the damaged entry.",
       "result": "NOT_EXECUTED",
       "backend_results": {
         "java": "NOT_EXECUTED",
