@@ -21,7 +21,11 @@
     "require_named_test_and_raw_execution_receipt": true,
     "require_positive_and_negative_controls": true,
     "event_sourcing_requires_append_only_domain_events": true,
-    "snapshot_changefeed_is_not_event_sourcing": true
+    "snapshot_changefeed_is_not_event_sourcing": true,
+    "require_per_stream_digest_chain": true,
+    "rollback_detection_requires_independent_head_anchor": true,
+    "failover_retry_requires_current_owner_receipt_resolution": true,
+    "stale_activation_cannot_read_receipts_by_old_epoch": true
   },
   "backend_profiles": [
     "java",
