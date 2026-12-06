@@ -261,5 +261,106 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "MEASURED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "workload": {
+            "properties": {
+              "warmupIterations": {
+                "minimum": 1
+              },
+              "sampleCount": {
+                "minimum": 5
+              }
+            }
+          },
+          "correctness": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              },
+              "negativeCasesExecuted": {
+                "minimum": 1
+              },
+              "negativeCasesPassed": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NOT_MEASURED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "workload": {
+            "properties": {
+              "sampleCount": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "FAILED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "correctness": {
+            "properties": {
+              "status": {
+                "const": "FAIL"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SIMULATED_ONLY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "correctness": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "NOT_RUN",
+                  "FAIL"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
