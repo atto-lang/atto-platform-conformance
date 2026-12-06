@@ -44,19 +44,27 @@ export function validateProofImplementationReceipt(r){
   fail('unsupported schema or claim');
  const p=r.proof;
  if(!exact(p,['id','kind','modelRepository','modelCommit','modelPath','modelSha256',
-  'solver','solverVersion','expectedUnsat','observedUnsat','expectedSat','observedSat','transcriptSha256','run']))
+  'solver','solverVersion','expectedUnsat','observedUnsat','expectedSat','observedSat','expectedVerdicts','observedVerdicts','transcriptSha256','run']))
   fail('invalid proof section');
  if(!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(p.id)||!['smt-lib','bounded-model','theorem-prover'].includes(p.kind)||
   !repo(p.modelRepository)||!hash(p.modelCommit,SHA1)||!path(p.modelPath)||
   !hash(p.modelSha256,SHA256)||!text(p.solver)||!text(p.solverVersion)||
   !nonneg(p.expectedUnsat)||!nonneg(p.observedUnsat)||!nonneg(p.expectedSat)||
-  !nonneg(p.observedSat)||(p.expectedUnsat+p.expectedSat===0)||!hash(p.transcriptSha256,SHA256))
+  !nonneg(p.observedSat)||!dense(p.expectedVerdicts,10000)||!dense(p.observedVerdicts,10000)||
+  p.expectedVerdicts.length===0||p.expectedVerdicts.length!==p.observedVerdicts.length||
+  p.expectedVerdicts.length!==p.expectedUnsat+p.expectedSat||
+  !p.expectedVerdicts.every(v=>v==='SAT'||v==='UNSAT')||
+  !p.observedVerdicts.every(v=>v==='SAT'||v==='UNSAT')||
+  !hash(p.transcriptSha256,SHA256))
   fail('invalid proof identity or verdict counts');
  run(p.run,'proof solver run');
  if(p.run.repository!==p.modelRepository||p.run.head!==p.modelCommit)
   fail('solver run must bind exact model repository and commit');
- if(p.expectedUnsat!==p.observedUnsat||p.expectedSat!==p.observedSat)
-  fail('proof verdict counts differ from the declared ordered expectation');
+ if(p.expectedUnsat!==p.observedUnsat||p.expectedSat!==p.observedSat||
+  p.expectedVerdicts.some((v,n)=>v!==p.observedVerdicts[n])||
+  p.expectedVerdicts.filter(v=>v==='UNSAT').length!==p.expectedUnsat||
+  p.expectedVerdicts.filter(v=>v==='SAT').length!==p.expectedSat)
+  fail('ordered proof verdict sequence or counts differ from the declared expectation');
  const i=r.implementation;
  if(!exact(i,['backend','source','compilerCommit','compilerBinarySha256','testsExecuted',
   'testsPassed','testsFailed','testManifestSha256','run']))
