@@ -24,3 +24,18 @@ Future refinement: each compiler must show checked machine-width arithmetic,
 allocation/lifetime/borrow evidence, target ABI alignment and exact emitted
 load/store footprints. Do not treat this receipt as guest parity or authority
 to elide bounds checks.
+
+## Machine-width checked access
+
+`checked-u32-access.smt2` models u32 base, relative offset and positive
+width, with a 33-bit extent (up to 2^32) and 34-bit intermediate arithmetic.
+Proves guarded subtraction is equivalent to interval containment, the
+start fits u32, the widened end stays within allocation/address limits,
+and checked narrowing and addition preserve the start. The exclusive end
+may equal 2^32 and must not be narrowed. Four SAT controls include a valid
+last-byte access, wrapped addition, unchecked subtraction and endpoint
+truncation. This proves geometry only, not memory ownership or codegen.
+
+Local actual Z3 4.13.3.0: 5 UNSAT, 4 SAT in order.
+Git blob: d09b7ca59177752d897c8c089792e78e91e879f5.
+SHA-256: 6d91b064496e4f1bf6b634cc036434b5b51c5a0c2f3b63f7a15eb0f294de66db.
