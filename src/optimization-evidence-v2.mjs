@@ -15,8 +15,9 @@ const text=(v,max=160)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u000
 const fail=m=>{throw new Error('optimization evidence rejected: '+m);};
 const finiteNonnegative=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const samples=(a,n,label)=>{
- const descriptors=Array.isArray(a)?Object.getOwnPropertyDescriptors(a):null;
- if(isProxy(a)||!Array.isArray(a)||Object.getPrototypeOf(a)!==Array.prototype||a.length!==n||a.length>10000||
+ const safeArray=!isProxy(a)&&Array.isArray(a)&&Object.getPrototypeOf(a)===Array.prototype;
+ const descriptors=safeArray?Object.getOwnPropertyDescriptors(a):null;
+ if(!safeArray||a.length!==n||a.length>10000||
   Reflect.ownKeys(a).length!==a.length+1||
   !Array.from({length:a.length},(_,i)=>{
    const d=descriptors[String(i)];return d!==undefined&&Object.hasOwn(d,'value');
