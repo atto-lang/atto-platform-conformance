@@ -314,6 +314,35 @@
                 "pattern": "^[0-9a-f]{64}$"
               }
             }
+          },
+          "measurements": {
+            "properties": {
+              "compileTimeNs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "firstExecutionNs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "steadyStateLatencyNs": {
+                "minItems": 5
+              },
+              "throughputOpsPerSec": {
+                "minItems": 5
+              },
+              "allocationsBytesPerOp": {
+                "minItems": 5
+              },
+              "codeSizeBytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "peakResidentBytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
           }
         }
       }
