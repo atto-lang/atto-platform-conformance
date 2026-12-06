@@ -53,31 +53,53 @@ try{
    const path=join(work,'generated.atto');writeFileSync(path,code);check(path,{compile:'accept',outcome:'value',value});generated++;
  }
  assert.equal(generated,56);
- // Distinguish capture ordering errors hidden by commutative sums.
- let weighted=0,swapControls=0;
+ // Distinguish capture ordering and activation identity, including all
+ // pure permutations of the monotonically ordered capture/activation vectors.
+ function* permutations(xs) {
+   if(xs.length===0){yield [];return;}
+   for(let j=0;j<xs.length;j++)
+     for(const tail of permutations(xs.filter((_,i)=>i!==j)))yield [xs[j],...tail];
+ }
+ const signature=xs=>xs.reduce((a,b,j)=>a+BigInt(b)*BigInt(j+1),0n);
+ function checkPermutations(xs){
+   const expected=signature(xs);let count=0;
+   for(const perm of permutations(xs)){
+     if(perm.every((x,j)=>x===xs[j]))continue;
+     // Strict rearrangement inequality: sorted pairing uniquely maximizes score.
+     assert.ok(signature(perm)<expected);
+     count++;
+   }
+   return count;
+ }
+ let weighted=0,swapControls=0,capturePermutations=0,activationPermutations=0;
  for(let n=1;n<=7;n++)for(let k=1;k<=8;k++){
    const names=Array.from({length:n},(_,j)=>'p'+j);
    const factory='fnc make_weighted('+names.map(p=>'int '+p).join(',')+'):fnc(int)->int{return |x|:int -> x+'+names.map((p,j)=>p+'*'+(j+1)).join('+')+';}';
    let code=factory+' pub fnc main():int{',value=0n;
-   const calls=[];
+   const calls=[],environments=[];
    for(let i=0;i<k;i++){
      const args=names.map((_,j)=>i*10+j+1);
      code+='val f'+i+'=make_weighted('+args.join(',')+');';
-     calls.push('f'+i+'('+i+')');
-     const expected=args.reduce((a,b,j)=>a+BigInt(b)*BigInt(j+1),0n);
-     value+=BigInt(i)+expected;
+     calls.push('f'+i+'('+i+')*'+(i+1));
+     const expected=signature(args);
+     environments.push(expected);
+     value+=BigInt(i+1)*(BigInt(i)+expected);
+     capturePermutations+=checkPermutations(args);
      for(let j=0;j<n;j++)for(let l=j+1;l<n;l++){
        const swapped=args.slice();[swapped[j],swapped[l]]=[swapped[l],swapped[j]];
-       assert.notEqual(swapped.reduce((a,b,h)=>a+BigInt(b)*BigInt(h+1),0n),expected);
+       assert.notEqual(signature(swapped),expected);
        swapControls++;
      }
    }
+   activationPermutations+=checkPermutations(environments);
    code+='return '+calls.join('+')+';}';
    assert.ok(value<=BigInt(Number.MAX_SAFE_INTEGER));
    const path=join(work,'weighted.atto');writeFileSync(path,code);
    check(path,{compile:'accept',outcome:'value',value:Number(value)});weighted++;
  }
  assert.equal(weighted,56);assert.equal(swapControls,2016);
- console.log('INLINE_FACTORY_WEIGHTED_PASS backend='+backend+' generated='+weighted+' oracle_swap_controls='+swapControls);
+ assert.equal(capturePermutations,212616);
+ assert.equal(activationPermutations,323575);
+ console.log('INLINE_FACTORY_WEIGHTED_PASS backend='+backend+' generated='+weighted+' oracle_swap_controls='+swapControls+' capture_permutations='+capturePermutations+' activation_permutations='+activationPermutations);
  console.log('INLINE_FACTORY_SHARED_PASS backend='+backend+' values='+values+' traps='+traps+' denials='+denials+' generated='+generated);
 }finally{rmSync(work,{recursive:true,force:true});}
