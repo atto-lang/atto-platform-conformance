@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'models/theatre-pubsub-supervision-composition-v1.mjs'
+      - 'models/theatre-subscription-credit-epoch-v1.mjs'
       - 'docs/THEATRE_PUBSUB_SUPERVISION_COMPOSITION_V1.md'
       - '.github/workflows/theatre-pubsub-supervision-composition.yml'
 permissions:
@@ -27,6 +28,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test "$(git hash-object models/theatre-pubsub-supervision-composition-v1.mjs)" = a24db6b72f9f5a7ff8dc997a65a4e88abcd36370
+          test "$(git hash-object models/theatre-subscription-credit-epoch-v1.mjs)" = 247b24f7fdf2171918dae6ab607a2f9c9d4a5d7a
           node --version
           node models/theatre-pubsub-supervision-composition-v1.mjs
+          node models/theatre-subscription-credit-epoch-v1.mjs
           echo 'BOUNDED_HOST_MODEL_ONLY; compiled guests NOT_EXECUTED'
