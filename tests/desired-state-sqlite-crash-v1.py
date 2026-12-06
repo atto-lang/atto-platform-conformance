@@ -21,9 +21,9 @@ def init(root, initial):
                         'CREATE TABLE intent(id INTEGER PRIMARY KEY, g INTEGER, target INTEGER, done INTEGER);')
         c.execute('INSERT INTO desired VALUES(1, ?, 1)', (1-initial,))
     with db(root / 'provider.db') as p:
-        p.executescript('CREATE TABLE actual(value INTEGER);'
+        p.executescript('CREATE TABLE actual(value INTEGER, applications INTEGER);'
                         'CREATE TABLE effects(id INTEGER PRIMARY KEY, target INTEGER);')
-        p.execute('INSERT INTO actual VALUES(?)', (initial,))
+        p.execute('INSERT INTO actual VALUES(?,0)', (initial,))
 
 
 def cut(stage, point):
@@ -50,7 +50,7 @@ def work(root, stage):
         old = p.execute('SELECT target FROM effects WHERE id=?', (ident,)).fetchone()
         if old is None:
             p.execute('INSERT INTO effects VALUES(?,?)', (ident,target))
-            p.execute('UPDATE actual SET value=?', (target,))
+            p.execute('UPDATE actual SET value=?, applications=applications+1', (target,))
         else:
             assert old == (target,), 'operation identity reused for another target'
         cut(stage, 'before_effect_commit')
@@ -95,6 +95,7 @@ def test():
                         assert intents == effects
                         expected = 1 if not newer or stage == 'before_intent_commit' else 2
                         assert len(effects) == expected, (stage,newer,effects)
+                        assert p.execute('SELECT applications FROM actual').fetchone() == (expected,), 'duplicate physical application'
                         assert p.execute('PRAGMA integrity_check').fetchone() == ('ok',)
                         assert c.execute('PRAGMA integrity_check').fetchone() == ('ok',)
                     cases += 1
