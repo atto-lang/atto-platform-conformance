@@ -11,6 +11,7 @@ expected["guarded-i32"]=["upper_safe","lower_reversed_safe","endpoint_negation_s
 expected["mixed-layout"]=["align8_monotone_padding","nested_leaf_bounds","nested_leaf_alignment","nested_distinct_leaves_disjoint","nested_compositional_leaf_bounds","nested_array_alignment","nested_rows_disjoint","nested_array_full_access_fits","soa_columns_disjoint","soa_padding_budget","soa_full_access_fits","soa_quota_boundary_accept","soa_quota_boundary_reject","mutant_unaligned_inner","mutant_unpadded_row_stride","mutant_packed_quota"];
 expected["aggregate-publication"]=["exclusive_loan_no_tear","reader_before_writer_old","writer_before_reader_new","mutant_individual_scalar_atomicity","mutant_reader_releases_after_first","mutant_writer_releases_after_first","publication_after_full_initialization","mutant_publish_after_first_field"];
 expected["multi-reader-publication"]=["first_reader_no_tear","second_reader_no_tear","overlapping_readers_same_generation","sequential_readers_monotonic","middle_generation_observed","witness_overlapping_readers_allowed","mutant_second_writer_not_excluded","mutant_reader_releases_before_second_load","mutant_readers_not_serialized_against_writes"];
+expected["atomic-reuse-handoff"]=["publication_excludes_old","ack_excludes_next_generation","complete_handoff_exact_snapshot","complete_handoff_no_tear","witness_complete_atomic_handoff","mutant_relaxed_publication","mutant_relaxed_reader","mutant_wrong_publication_reads_from","mutant_reuse_without_ack_acquire","mutant_reuse_wrong_ack_reads_from"];
 const fixtures={'array-of-structs':'148dfbda13884320dfb963a666e65863bfe0974e','struct-of-arrays':'7ca19a0c42eaca4fec5643e16697939efc0f66ed','array-of-struct-of-arrays':'fba5fd698c8b380b1fef82a1407fc81373941adb'};
 for(const [id,sha] of Object.entries(fixtures)){
   const b=readFileSync(new URL('../../fixtures/design-pattern-guests-v1/'+id+'.atto',root));
@@ -23,7 +24,7 @@ const version=check(run(['--version']));
 for(const [name,labels] of Object.entries(expected)){
  const path=fileURLToPath(new URL(name+'.smt2',root));const b=readFileSync(path);
  const actual=check(run(['-smt2',path])).split(/\r?\n/);
- const oracle=labels.flatMap(x=>[x,(x.startsWith('mutant_')||x==='witness_overlapping_readers_allowed')?'sat':'unsat']);
+ const oracle=labels.flatMap(x=>[x,(x.startsWith('mutant_')||x==='witness_overlapping_readers_allowed'||x==='witness_complete_atomic_handoff')?'sat':'unsat']);
  assert.deepEqual(actual,oracle,name+' exact solver result');
  results.push({model:name,sha256:hash(b),obligations:labels.map((label,i)=>({label,result:actual[i*2+1]}))});
 }
