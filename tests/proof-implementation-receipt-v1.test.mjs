@@ -35,7 +35,7 @@ test('rejects reordered SAT/UNSAT verdicts even when aggregate counts match',()=
  assert.throws(()=>validate(r),/ordered proof verdict sequence/);
 });
 test('rejects SAT/UNSAT verdict count drift',()=>{
- const r=fixture();r.proof.observedSat=3;assert.throws(()=>validate(r),/verdict counts/);
+ const r=fixture();r.proof.observedSat=3;assert.throws(()=>validate(r),/ordered proof verdict sequence or counts/);
 });
 test('rejects zero-step, failed, or wrong-head solver and implementation runs',()=>{
  for(const mutate of [r=>r.proof.run.executedSteps=0,r=>r.implementation.run.conclusion='failure',
