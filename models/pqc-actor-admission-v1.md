@@ -23,3 +23,7 @@ Run `bash models/pqc-openssl-smoke-v1.sh` with OpenSSL 3.5+ supporting all sets 
 Each backend owns its provider binding and must report target, compiler/runtime SHA, provider version/build, algorithm and parameter set, known-answer vector origin, actual guest execution and negative receipts. Separate JVM/Native Image, LLVM, Forge, .NET Native AOT, Rust, Cranelift, JS, WASM/browser, HDL, realtime and embedded. The common host smoke is reusable but none is qualified by it. No automatic fallback.
 
 CI: six runs on model head 4e95005c7b1437d3de1b6c0162cda11f40105cab failed with zero jobs. Source-free private carrier probes agent-pontifex/atto-ci run 47603133936 and akrion-sim/atto-ci run 47603141553 each failed with steps=null; no source copied. Hosted tests NOT_EXECUTED.
+
+## Exact suite-pair qualification (supplemental model)
+
+`node models/pqc-suite-pair-qualification-v1.mjs` tests 1,296 synthetic combinations; five allowed, 1,291 denied, seven omitted-guard mutations detected. The independent-list mutation admits two unqualified cross-pairs. A qualified provider's separate algorithm lists are not proof of qualification of a particular protocol tuple. This model assumes trusted receipt and connection binding as abstract verified facts; it omits explicit target and protocol identifiers, which remain separate required evidence in atto-spec#549. No provider, guest, protocol or runtime proof. Exact source blob `02695170097d91ae8b97c218bf505767ceeb6a88` readback matched the locally executed model.
