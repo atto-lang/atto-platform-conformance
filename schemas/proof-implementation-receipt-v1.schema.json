@@ -183,7 +183,10 @@
           "pattern": "^[0-9a-f]{40}$"
         },
         "compilerBinarySha256": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^[0-9a-f]{64}$"
         },
         "testsExecuted": {
@@ -406,6 +409,9 @@
               },
               "run": {
                 "type": "null"
+              },
+              "compilerBinarySha256": {
+                "type": "null"
               }
             }
           },
@@ -432,6 +438,10 @@
               },
               "run": {
                 "$ref": "#/$defs/run"
+              },
+              "compilerBinarySha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             }
           },
@@ -458,6 +468,10 @@
               },
               "run": {
                 "$ref": "#/$defs/run"
+              },
+              "compilerBinarySha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             }
           },
