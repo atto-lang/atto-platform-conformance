@@ -4,6 +4,7 @@ on:
     paths:
       - 'models/pqc-actor-admission-v1.*'
       - 'models/pqc-actor-admission-lifecycle-v1.mjs'
+      - 'models/pqc-actor-admission-interleavings-v1.mjs'
       - 'models/pqc-epoch-v1.smt2'
       - '.github/workflows/pqc-actor-admission-reference.yml'
 permissions:
@@ -25,6 +26,7 @@ jobs:
           node --version
           node models/pqc-actor-admission-v1.mjs
           node models/pqc-actor-admission-lifecycle-v1.mjs
+          node models/pqc-actor-admission-interleavings-v1.mjs
       - name: Check machine-width proof obligations
         run: |
           sudo apt-get update
