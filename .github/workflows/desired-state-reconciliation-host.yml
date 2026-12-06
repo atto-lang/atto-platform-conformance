@@ -25,3 +25,4 @@ jobs:
           node tests/desired-state-wide-count-v1.model.mjs
           node tests/desired-state-watch-v1.model.mjs
           node tests/desired-state-async-receipt-v1.model.mjs
+          node tests/desired-state-provider-recovery-v1.model.mjs
