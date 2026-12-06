@@ -44,5 +44,12 @@ jobs:
           actual="$(timeout 120s java -cp "$RUNNER_TEMP/ledger-classes" ShutdownGenerationLedgerHostTest)"
           printf '%s\n' "$actual"
           test "$actual" = 'HOST_LEDGER_PASS histories=10800 negativeControls=10800 workers=2'
+          test "$(git hash-object formal/ShutdownGenerationLedgerHostTest.cpp)" = c8a2ed11105aaa2aa8e16e28d201b9a6ee991164
+          for cxx in g++ clang++; do
+            "$cxx" -std=c++20 -O2 -pthread -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie formal/ShutdownGenerationLedgerHostTest.cpp -o "$RUNNER_TEMP/ledger-cpp"
+            actual="$(timeout 120s "$RUNNER_TEMP/ledger-cpp")"
+            printf '%s\n' "$actual"
+            test "$actual" = 'CPP_LEDGER_PASS histories=10800 negativeControls=10800 workers=2'
+          done
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
