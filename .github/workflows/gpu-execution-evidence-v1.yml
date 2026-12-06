@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'formal/gpu-two-queue-fence-model-v1.mjs'
       - 'src/gpu-execution-evidence-v1.mjs'
       - 'test/gpu-execution-evidence-v1.test.mjs'
       - 'docs/GPU_EXECUTION_EVIDENCE_V1.md'
@@ -33,7 +34,7 @@ jobs:
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_HEAD"
           tree="$(git rev-parse HEAD^{tree})"
-          for file in src/gpu-execution-evidence-v1.mjs test/gpu-execution-evidence-v1.test.mjs; do
+          for file in src/gpu-execution-evidence-v1.mjs test/gpu-execution-evidence-v1.test.mjs formal/gpu-two-queue-fence-model-v1.mjs; do
             expected="$(git rev-parse "HEAD:$file")"
             actual_blob="$(git hash-object "$file")"
             test "$expected" = "$actual_blob"
@@ -48,3 +49,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Run GPU evidence verifier unit and mutation tests
         run: node --test test/gpu-execution-evidence-v1.test.mjs
+
+      - name: Execute bounded GPU two-queue fence model (not device evidence)
+        run: node formal/gpu-two-queue-fence-model-v1.mjs
