@@ -37,5 +37,12 @@ jobs:
           actual="$(timeout 60s node formal/ShutdownGenerationLedgerLinearizability.mjs)"
           printf '%s\n' "$actual"
           test "$actual" = '{"states":75,"pairs":10800,"baseline":{"histories":25038,"violations":0,"retries":1260,"steps":57456},"blindCAS":{"histories":25038,"violations":1260,"retries":0,"steps":55980},"ignoreGeneration":{"histories":27384,"violations":5472,"retries":2640,"steps":67920},"earlyObserve":{"histories":25872,"violations":1620,"retries":1920,"steps":61576}}'
+          test "$(git hash-object formal/ShutdownGenerationLedgerHostTest.java)" = 2eb82e6ec0ac8cef9ff761cc09703f2f36f52a34
+          javac -version
+          mkdir -p "$RUNNER_TEMP/ledger-classes"
+          javac --release 17 -Xlint:all -Werror -d "$RUNNER_TEMP/ledger-classes" formal/ShutdownGenerationLedgerHostTest.java
+          actual="$(timeout 120s java -cp "$RUNNER_TEMP/ledger-classes" ShutdownGenerationLedgerHostTest)"
+          printf '%s\n' "$actual"
+          test "$actual" = 'HOST_LEDGER_PASS histories=10800 negativeControls=10800 workers=2'
           test -z "$(git status --porcelain --untracked-files=all)"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
