@@ -94,6 +94,7 @@ test('JSON Schema agrees with all proof evidence tiers and mutation source bindi
  assert.equal(schema.properties.implementation.properties.run.oneOf.some(x=>x.type==='null'),true);
  assert.equal(schema.properties.proof.properties.expectedVerdicts.items.enum.includes('SAT'),true);
  assert.equal(schema.properties.mutationControls.items.required.includes('mutatedSource'),true);
+ assert.equal(schema.properties.mutationControls.items.required.includes('originalBlobSha256'),true);
  assert.equal(schema.allOf.find(x=>x.if?.properties?.claim?.const==='MODEL_ONLY')
   .then.properties.implementation.properties.testsExecuted.const,0);
  assert.equal(schema.allOf.find(x=>x.if?.properties?.claim?.const==='MUTATION_SENSITIVE')
