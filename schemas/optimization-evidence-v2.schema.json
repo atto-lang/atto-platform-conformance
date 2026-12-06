@@ -147,11 +147,17 @@
       ],
       "properties": {
         "compileTimeNs": {
-          "type": "number",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         },
         "firstExecutionNs": {
-          "type": "number",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         },
         "steadyStateLatencyNs": {
@@ -179,11 +185,17 @@
           }
         },
         "codeSizeBytes": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         },
         "peakResidentBytes": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         }
       }
@@ -356,6 +368,58 @@
                   "NOT_RUN",
                   "FAIL"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NOT_MEASURED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "workload": {
+            "properties": {
+              "sampleCount": {
+                "const": 0
+              }
+            }
+          },
+          "measurements": {
+            "properties": {
+              "compileTimeNs": {
+                "type": "null"
+              },
+              "firstExecutionNs": {
+                "type": "null"
+              },
+              "steadyStateLatencyNs": {
+                "maxItems": 0
+              },
+              "throughputOpsPerSec": {
+                "maxItems": 0
+              },
+              "allocationsBytesPerOp": {
+                "maxItems": 0
+              },
+              "codeSizeBytes": {
+                "type": "null"
+              },
+              "peakResidentBytes": {
+                "type": "null"
+              }
+            }
+          },
+          "correctness": {
+            "properties": {
+              "status": {
+                "const": "NOT_RUN"
               }
             }
           }
