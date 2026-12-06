@@ -22,7 +22,7 @@ const fixture=()=>({
  mutationControls:[{id:'remove-capacity-check',targetPath:'src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp',
   mutatedSource:{repository:'atto-lang/atto-source.llvm',commit:'4'.repeat(40),treeSha:'5'.repeat(40),
    blobManifestSha256:e,paths:['src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp']},
-  mutatedBlobSha256:d,expectedInvariant:'row-within-capacity',outcome:'KILLED',
+  originalBlobSha256:e,mutatedBlobSha256:d,expectedInvariant:'row-within-capacity',outcome:'KILLED',
   run:run('atto-lang/atto-source.llvm','4'.repeat(40),30)}]
 });
 test('accepts a complete model + implementation + mutation evidence structure',()=>{
@@ -73,6 +73,10 @@ test('rejects empty proof obligations and sparse path/refinement/mutation arrays
  const b=fixture();b.implementation.source.paths=new Array(1);assert.throws(()=>validate(b));
  const c=fixture();c.refinement.proofObligations=new Array(1);assert.throws(()=>validate(c));
  const d=fixture();d.mutationControls=new Array(1);assert.throws(()=>validate(d));
+});
+test('rejects a mutation that does not change the targeted blob',()=>{
+ const r=fixture();r.mutationControls[0].mutatedBlobSha256=r.mutationControls[0].originalBlobSha256;
+ assert.throws(()=>validate(r),/invalid or surviving mutation control/);
 });
 test('mutation run must execute the distinct mutated source revision',()=>{
  const r=fixture();r.mutationControls[0].mutatedSource.commit='6'.repeat(40);
