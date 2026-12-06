@@ -23,4 +23,5 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           python3 research/versioned-borrow/atto_versioned_borrow_model.py
           node research/versioned-borrow/split_registration.mjs
+          node research/versioned-borrow/retirement_generation.mjs
           echo "REFERENCE_MODEL_ONLY: no guest or weak-memory qualification"
