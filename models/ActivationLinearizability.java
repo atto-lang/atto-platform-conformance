@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -55,8 +58,12 @@ public final class ActivationLinearizability {
     // Independent operation-oriented implementation with a CAS linearization point.
     static final class Directory {
         final AtomicReference<State> value;
-        Directory(State start) { value = new AtomicReference<>(start); }
+        final CyclicBarrier collision;
+        final AtomicInteger failedCas = new AtomicInteger();
+        Directory(State start) { this(start, null); }
+        Directory(State start, CyclicBarrier collision) { value = new AtomicReference<>(start); this.collision = collision; }
         String apply(Op op) {
+            boolean firstAttempt = true;
             for (;;) {
                 State s = value.get();
                 if (op.kind() == Kind.READ) return s.toString();
@@ -77,7 +84,13 @@ public final class ActivationLinearizability {
                     if (p == null) return "DENY";
                     next = new State(p, s.generation(), p == Phase.IDLE ? 0 : s.owner());
                 }
+                if (firstAttempt && collision != null) {
+                    try { collision.await(10, TimeUnit.SECONDS); }
+                    catch (Exception e) { throw new AssertionError("forced collision failed", e); }
+                }
+                firstAttempt = false;
                 if (value.compareAndSet(s, next)) return "OK:" + next;
+                failedCas.incrementAndGet();
             }
         }
     }
@@ -132,6 +145,7 @@ public final class ActivationLinearizability {
         }
         ops.add(READ);
         int histories = 0, overlapping = 0, accepted = 0, denied = 0, controls = 0;
+        int forcedCollisions = 0;
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             for (State start : states) for (Op a : ops) for (Op b : ops) {
@@ -157,6 +171,24 @@ public final class ActivationLinearizability {
                 require(!check(start, terminal, h, 0), "oracle admitted impossible response");
                 controls++;
             }
+            // Both contenders read the very same IDLE snapshot before either CAS.
+            // Exercise every non-exhausted initial generation; winner may vary.
+            for (int g = 0; g < 3; g++) {
+                State start = new State(Phase.IDLE, g, 0);
+                Directory d = new Directory(start, new CyclicBarrier(2));
+                AtomicLong clock = new AtomicLong();
+                CountDownLatch gate = new CountDownLatch(1);
+                Future<List<Event>> left = pool.submit(() -> worker(d, clock, gate, new Op(Kind.RESERVE,0,1)));
+                Future<List<Event>> right = pool.submit(() -> worker(d, clock, gate, new Op(Kind.RESERVE,0,2)));
+                gate.countDown();
+                List<Event> h = new ArrayList<>(left.get(15, TimeUnit.SECONDS));
+                h.addAll(right.get(15, TimeUnit.SECONDS));
+                require(check(start, d.value.get(), h, 0), "forced collision not linearizable");
+                require(d.failedCas.get() == 1, "forced collision must lose exactly one CAS");
+                long grants = List.of(h.get(0),h.get(2)).stream().filter(e -> e.response().startsWith("OK:")).count();
+                require(grants == 1 && d.value.get().generation() == g+1, "duplicate activation");
+                forcedCollisions++;
+            }
         } finally { pool.shutdownNow(); }
         // Deliberate semantic counterexamples, not merely malformed responses.
         State idle = new State(Phase.IDLE, 0, 0);
@@ -176,6 +208,8 @@ public final class ActivationLinearizability {
                 "unobserved state mutation accepted");
         require(histories == states.size()*ops.size()*ops.size() && overlapping>0 && accepted>0 && denied>0,
                 "missing coverage");
+        require(forcedCollisions == 3, "missing forced collision");
+        System.out.printf("forced_collisions=%d%n", forcedCollisions);
         System.out.printf("states=%d operations=%d histories=%d overlapping=%d accepted=%d denied=%d response_controls=%d semantic_controls=4%n",
                 states.size(),ops.size(),histories,overlapping,accepted,denied,controls);
     }
