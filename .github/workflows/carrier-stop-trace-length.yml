@@ -5,6 +5,7 @@ on:
       - formal/CarrierStopQuiescenceRank.smt2
       - formal/CarrierStopTraceLength.smt2
       - verification/carrier_stop_trace_length.py
+      - verification/bounded_stop_trace_lengths.py
       - verification/carrier-stop-trace-spectrum.mjs
       - .github/workflows/carrier-stop-trace-length.yml
   push:
@@ -13,6 +14,7 @@ on:
       - formal/CarrierStopQuiescenceRank.smt2
       - formal/CarrierStopTraceLength.smt2
       - verification/carrier_stop_trace_length.py
+      - verification/bounded_stop_trace_lengths.py
       - verification/carrier-stop-trace-spectrum.mjs
       - .github/workflows/carrier-stop-trace-length.yml
   workflow_dispatch:
@@ -39,6 +41,9 @@ jobs:
           z3 -version
           python3 -I verification/carrier_stop_trace_length.py
           python3 -I -O verification/carrier_stop_trace_length.py
+          test "$(git hash-object verification/bounded_stop_trace_lengths.py)" = 9b510a7be36255196a08c501c3dc4a97ffe5a3ec
+          python3 -I verification/bounded_stop_trace_lengths.py
+          python3 -I -O verification/bounded_stop_trace_lengths.py
           test "$(git hash-object verification/carrier-stop-trace-spectrum.mjs)" = 034cc94b23f71011a62ea2a353bed1b18b65c611
           node verification/carrier-stop-trace-spectrum.mjs
           test -z "$(git status --porcelain --untracked-files=all)"
