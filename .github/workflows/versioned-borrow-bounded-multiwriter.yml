@@ -4,6 +4,7 @@ on:
     paths:
       - 'research/versioned-borrow/replay_bounded_multiwriter.cpp'
       - 'research/versioned-borrow/multiwriter_serialization.mjs'
+      - 'research/versioned-borrow/VersionedBorrowJavaReference.java'
       - '.github/workflows/versioned-borrow-bounded-multiwriter.yml'
 permissions:
   contents: read
@@ -33,6 +34,9 @@ jobs:
           timeout 90 /tmp/replay
           node research/versioned-borrow/multiwriter_serialization.mjs
           node research/versioned-borrow/acquire_release_litmus.mjs
+          mkdir -p /tmp/java-classes
+          javac -Xlint:all -Werror -d /tmp/java-classes research/versioned-borrow/VersionedBorrowJavaReference.java
+          java -ea -cp /tmp/java-classes VersionedBorrowJavaReference
   tsan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
