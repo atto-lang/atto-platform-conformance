@@ -45,7 +45,6 @@ export function validateOptimizationEvidence(r){
  const c=r.correctness;
  if(!exact(c,['status','stdoutSha256','negativeCasesExecuted','negativeCasesPassed'])||
   !['NOT_RUN','PASS','FAIL'].includes(c.status)||
-  !hash(c.stdoutSha256,SHA256)||
   !Number.isSafeInteger(c.negativeCasesExecuted)||c.negativeCasesExecuted<0||
   !Number.isSafeInteger(c.negativeCasesPassed)||c.negativeCasesPassed<0||
   c.negativeCasesPassed>c.negativeCasesExecuted)fail('invalid correctness evidence');
@@ -57,7 +56,7 @@ export function validateOptimizationEvidence(r){
   !Number.isSafeInteger(e.executedSteps)||e.executedSteps<=0||
   e.status!=='completed'||e.conclusion!=='success')fail('evidence must identify a completed successful nonzero-step job');
  if(r.status==='MEASURED'){
-  if(w.sampleCount<5||w.warmupIterations<1||c.status!=='PASS'||
+  if(w.sampleCount<5||w.warmupIterations<1||c.status!=='PASS'||!hash(c.stdoutSha256,SHA256)||
     c.negativeCasesExecuted<1||c.negativeCasesPassed!==c.negativeCasesExecuted)fail('MEASURED requires correctness, negative controls and at least five samples');
   if(!finiteNonnegative(m.compileTimeNs)||!finiteNonnegative(m.firstExecutionNs)||
     !Number.isSafeInteger(m.codeSizeBytes)||m.codeSizeBytes<1||
@@ -71,7 +70,7 @@ export function validateOptimizationEvidence(r){
    const emptyArrays=[m.steadyStateLatencyNs,m.throughputOpsPerSec,m.allocationsBytesPerOp];
    const nullScalars=[m.compileTimeNs,m.firstExecutionNs,m.codeSizeBytes,m.peakResidentBytes];
    if(w.sampleCount!==0||emptyArrays.some(a=>!Array.isArray(a)||a.length!==0)||
-    nullScalars.some(v=>v!==null)||c.status!=='NOT_RUN')
+    nullScalars.some(v=>v!==null)||c.status!=='NOT_RUN'||c.stdoutSha256!==null)
     fail('NOT_MEASURED requires zero samples, null metrics and no correctness execution');
   }
   if(r.status==='FAILED'&&c.status!=='FAIL')fail('FAILED status requires correctness failure');
