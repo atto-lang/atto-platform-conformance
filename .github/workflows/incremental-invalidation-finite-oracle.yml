@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/incremental_invalidation_finite_oracle.mjs'
+      - 'formal/incremental_topology_finite_oracle.mjs'
       - '.github/workflows/incremental-invalidation-finite-oracle.yml'
   workflow_dispatch:
 permissions:
@@ -25,3 +26,4 @@ jobs:
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           node --version
           node formal/incremental_invalidation_finite_oracle.mjs
+          node formal/incremental_topology_finite_oracle.mjs
