@@ -266,6 +266,7 @@
           "id",
           "targetPath",
           "mutatedSource",
+          "originalBlobSha256",
           "mutatedBlobSha256",
           "expectedInvariant",
           "outcome",
@@ -293,6 +294,10 @@
           },
           "mutatedSource": {
             "$ref": "#/$defs/source"
+          },
+          "originalBlobSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
           }
         }
       }
