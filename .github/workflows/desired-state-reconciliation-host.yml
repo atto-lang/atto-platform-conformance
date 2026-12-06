@@ -22,3 +22,5 @@ jobs:
           node --version
           node tests/desired-state-reconciliation-v1.model.mjs
           node tests/desired-state-lifecycle-v1.model.mjs
+          node tests/desired-state-wide-count-v1.model.mjs
+          node tests/desired-state-watch-v1.model.mjs
