@@ -136,7 +136,7 @@
         },
         "testsExecuted": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 0
         },
         "testsPassed": {
           "type": "integer",
@@ -151,7 +151,15 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "run": {
-          "$ref": "#/$defs/run"
+          "type": [
+            "object",
+            "null"
+          ],
+          "allOf": [
+            {
+              "$ref": "#/$defs/run"
+            }
+          ]
         }
       }
     },
@@ -203,6 +211,7 @@
         "required": [
           "id",
           "targetPath",
+          "mutatedSource",
           "mutatedBlobSha256",
           "expectedInvariant",
           "outcome",
@@ -227,6 +236,9 @@
           },
           "run": {
             "$ref": "#/$defs/run"
+          },
+          "mutatedSource": {
+            "$ref": "#/$defs/source"
           }
         }
       }
@@ -310,10 +322,99 @@
           "maxItems": 10000,
           "uniqueItems": true,
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\\\\\)[^\\\\u0000-\\\\u001f\\\\u007f]+$"
           }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claim": {
+            "const": "MODEL_ONLY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "testsExecuted": {
+                "const": 0
+              },
+              "testsPassed": {
+                "const": 0
+              },
+              "testsFailed": {
+                "const": 0
+              },
+              "run": {
+                "type": "null"
+              }
+            }
+          },
+          "mutationControls": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim": {
+            "const": "MODEL_PLUS_IMPLEMENTATION_TESTS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "testsExecuted": {
+                "minimum": 1
+              },
+              "run": {
+                "$ref": "#/$defs/run"
+              }
+            }
+          },
+          "mutationControls": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim": {
+            "const": "MUTATION_SENSITIVE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "testsExecuted": {
+                "minimum": 1
+              },
+              "run": {
+                "$ref": "#/$defs/run"
+              }
+            }
+          },
+          "mutationControls": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }
