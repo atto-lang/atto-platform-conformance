@@ -1,0 +1,26 @@
+name: Versioned borrow reference model (not backend qualification)
+on:
+  pull_request:
+    paths:
+      - 'research/versioned-borrow/**'
+      - '.github/workflows/versioned-borrow-reference-model.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and execute reference models
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 research/versioned-borrow/atto_versioned_borrow_model.py
+          node research/versioned-borrow/split_registration.mjs
+          echo "REFERENCE_MODEL_ONLY: no guest or weak-memory qualification"

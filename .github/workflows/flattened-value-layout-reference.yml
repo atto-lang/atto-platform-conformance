@@ -4,6 +4,8 @@ on:
     paths:
       - 'verification/flattened-line-layout-v1.smt2'
       - 'verification/flattened-mixed-layout-v1.test.mjs'
+      - 'verification/flattened-layout-symbolic.mjs'
+      - 'verification/flattened-aggregate-copy-v1.smt2'
       - '.github/workflows/flattened-value-layout-reference.yml'
   workflow_dispatch:
 permissions:
@@ -49,3 +51,35 @@ jobs:
           z3 verification/flattened-line-layout-v1.smt2 > "$actual"
           diff -u "$expected" "$actual"
           echo "HOST_MODEL_ONLY: no compiler or guest parity is certified"
+      - name: Check all 101 ordered mixed-width SMT verdicts
+        run: |
+          set -euo pipefail
+          model=$(mktemp)
+          expected=$(mktemp)
+          actual=$(mktemp)
+          trap 'rm -f "$model" "$expected" "$actual" "$actual.err"' EXIT
+          node verification/flattened-layout-symbolic.mjs > "$model"
+          for _ in {1..2}; do
+            for _ in {1..4}; do echo unsat; done
+            echo sat
+          done > "$expected"
+          for _ in {1..11}; do
+            for _ in {1..7}; do echo unsat; done
+            echo sat
+          done >> "$expected"
+          for _ in {1..3}; do echo sat; done >> "$expected"
+          timeout 480s z3 "$model" > "$actual" 2> "$actual.err"
+          test ! -s "$actual.err"
+          diff -u "$expected" "$actual"
+          echo 'HOST_MODEL_ONLY: 85 UNSAT obligations and 16 SAT controls'
+      - name: Check nested aggregate snapshot copy and frame conditions
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          actual=$(mktemp)
+          trap 'rm -f "$expected" "$actual"' EXIT
+          for _ in {1..7}; do echo unsat; done > "$expected"
+          for _ in {1..4}; do echo sat; done >> "$expected"
+          z3 verification/flattened-aggregate-copy-v1.smt2 > "$actual"
+          diff -u "$expected" "$actual"
+          echo 'HOST_MODEL_ONLY: 7 UNSAT obligations and 4 SAT controls'
