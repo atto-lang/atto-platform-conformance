@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {validateCompilerBuildProvenance as validate} from '../src/compiler-build-provenance-v1.mjs';
 const h='1'.repeat(40), h2='2'.repeat(40), d='a'.repeat(64), d2='b'.repeat(64);
@@ -47,4 +48,12 @@ test('rejects incomplete execution accounting and any failing test',()=>{
  for(const change of [{testsExecuted:9},{testsPassed:7,testsFailed:1},{testsFailed:1}]){
   const r=good();Object.assign(r.execution,change);assert.throws(()=>validate(r),/execution/);
  }
+});
+
+test('JSON Schema covers the same six canonical backend identities and exact receipt sections',()=>{
+ const schema=JSON.parse(readFileSync(new URL('../schemas/compiler-build-provenance-v1.schema.json',import.meta.url),'utf8'));
+ assert.deepEqual(schema.required,['schema','source','mirror','builder','compiler','artifact','execution']);
+ assert.deepEqual(schema.properties.compiler.properties.backend.enum,['java','llvm','net','wasm','forge','cranelift']);
+ assert.equal(schema.properties.builder.properties.executedSteps.minimum,1);
+ assert.equal(schema.properties.mirror.properties.parity.const,'BYTE_IDENTICAL');
 });
