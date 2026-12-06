@@ -1,0 +1,45 @@
+{
+  "schema": "atto.agent-budget-grant.v1",
+  "profile": "pure checked signed-i64 scalar guest; valid ledger prestate assumed",
+  "source_spec": {
+    "repository": "atto-lang/atto-spec",
+    "head": "c02e2766eee6851aa186d3c5108eba4f8b4a8209",
+    "path": "conformance/agent-budget-grant-v1.vectors",
+    "git_blob": "ce9705a60224cb4cd757418c9265652937c166c3"
+  },
+  "fixtures": [
+    {
+      "id": "grant-boundaries",
+      "path": "fixtures/agent-budget-grant-v1/grant.atto",
+      "git_blob": "621a33412afa577026c31485824258cb84c672bc",
+      "expected": {
+        "compile": "accept",
+        "outcome": "value",
+        "value": 42
+      },
+      "vectors": [
+        "last-unit",
+        "rejected-overflow",
+        "zero",
+        "negative",
+        "child-cap",
+        "other-exposure",
+        "exact-child-cap",
+        "reserved-exposure",
+        "stale-first",
+        "stale-second-recheck",
+        "stale-second-smaller",
+        "signed-max-request",
+        "signed-min-request"
+      ]
+    }
+  ],
+  "observations": {
+    "status": "NOT_EXECUTED",
+    "backend_execution": []
+  },
+  "limitations": [
+    "No concurrent dispatch, atomic ledger implementation, durable storage, authorization or AOT proof",
+    "Host BigInt arithmetic check is not guest execution"
+  ]
+}
