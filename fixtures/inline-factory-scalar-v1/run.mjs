@@ -29,13 +29,13 @@ function check(path,expected){
  assert.equal(r.status,0,r.stderr.toString());assert.ok(r.stdout.length);
  if(backend==='rust'){wasm(r.stdout,expected);return;}
  const obj=join(work,'guest.o');writeFileSync(obj,r.stdout);
- assert.equal(execFileSync('nm',['-u',obj]).length,0);
+ assert.equal(execFileSync('nm',['-u',obj],{timeout:30000,maxBuffer:1024*1024}).length,0);
  const driver=join(work,'driver.cpp'),exe=join(work,'guest');
  writeFileSync(driver,`#include <cstdint>
 extern "C" std::int32_t oreslang_scalar_entry(std::int64_t,std::int64_t,std::int64_t,std::int64_t,std::int64_t*);
 int main(){std::int64_t out=-1;int status=oreslang_scalar_entry(0,0,0,0,&out);return ${expected.outcome==='trap'?'status==1?0:1':`status==0&&out==${expected.value}?0:1`};}
 `);
- execFileSync('g++',['-O2',driver,obj,'-o',exe]);execFileSync(exe);
+ execFileSync('g++',['-O2',driver,obj,'-o',exe],{timeout:30000,maxBuffer:1024*1024});execFileSync(exe,[],{timeout:30000,maxBuffer:1024*1024});
 }
 try{
  let values=0,traps=0,denials=0,generated=0;
@@ -53,5 +53,31 @@ try{
    const path=join(work,'generated.atto');writeFileSync(path,code);check(path,{compile:'accept',outcome:'value',value});generated++;
  }
  assert.equal(generated,56);
+ // Distinguish capture ordering errors hidden by commutative sums.
+ let weighted=0,swapControls=0;
+ for(let n=1;n<=7;n++)for(let k=1;k<=8;k++){
+   const names=Array.from({length:n},(_,j)=>'p'+j);
+   const factory='fnc make_weighted('+names.map(p=>'int '+p).join(',')+'):fnc(int)->int{return |x|:int -> x+'+names.map((p,j)=>p+'*'+(j+1)).join('+')+';}';
+   let code=factory+' pub fnc main():int{',value=0n;
+   const calls=[];
+   for(let i=0;i<k;i++){
+     const args=names.map((_,j)=>i*10+j+1);
+     code+='val f'+i+'=make_weighted('+args.join(',')+');';
+     calls.push('f'+i+'('+i+')');
+     const expected=args.reduce((a,b,j)=>a+BigInt(b)*BigInt(j+1),0n);
+     value+=BigInt(i)+expected;
+     for(let j=0;j<n;j++)for(let l=j+1;l<n;l++){
+       const swapped=args.slice();[swapped[j],swapped[l]]=[swapped[l],swapped[j]];
+       assert.notEqual(swapped.reduce((a,b,h)=>a+BigInt(b)*BigInt(h+1),0n),expected);
+       swapControls++;
+     }
+   }
+   code+='return '+calls.join('+')+';}';
+   assert.ok(value<=BigInt(Number.MAX_SAFE_INTEGER));
+   const path=join(work,'weighted.atto');writeFileSync(path,code);
+   check(path,{compile:'accept',outcome:'value',value:Number(value)});weighted++;
+ }
+ assert.equal(weighted,56);assert.equal(swapControls,2016);
+ console.log('INLINE_FACTORY_WEIGHTED_PASS backend='+backend+' generated='+weighted+' oracle_swap_controls='+swapControls);
  console.log('INLINE_FACTORY_SHARED_PASS backend='+backend+' values='+values+' traps='+traps+' denials='+denials+' generated='+generated);
 }finally{rmSync(work,{recursive:true,force:true});}
