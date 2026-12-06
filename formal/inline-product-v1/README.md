@@ -56,4 +56,4 @@ physical capacity. This is an abstract invariant model, not a proof of the
 C++ implementation or LLVM lowering.
 
 Local actual Z3 4.13.3.0 execution: 5 UNSAT and 4 SAT, in order.
-Verified Git blob: addd9e2f4648346ea01320e0c9f1ff661e8c3815.
+Verified Git blob: f14f095000627798d51e6eba08d0a9712caef3e0.
