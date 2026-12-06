@@ -16,3 +16,19 @@ Required scenarios: actor-only upgrade, middleware-only upgrade with suspended i
 
 ## Finite reference model
 Run `node models/actor-middleware-generation-v1.mjs`. Two requests and two actor/middleware generations; 719 reachable states, 8628 transitions, successful upgrade witness, five deliberate mutations detected. Executed in JS isolate before commit; Node and exact-head CI not yet verified. No network, durable state, actual code unloading, state migration, concurrent memory model or liveness proof. Model cancellation is an abstract completed cancellation, not a cancellation request.
+
+
+## V2 cancellation and migration refinement
+Run `node models/actor-middleware-generation-v2.mjs`. The independently executable refinement separates running, suspended and cancellation-pending turns; cancellation remains a generation pin until cleanup acknowledges it. It models one serialized actor, two requests, two actor generations and two middleware generations. Migration preparation is gated on quiescence, publication changes the actor and state schema together, and migration failure resumes the previous generation.
+
+Executed in the JS isolate: 2,296 reachable states, 55,104 transitions, zero baseline invariant violations, all eight deliberate faulty variants detected. Reachability witnesses: combined upgrades, rollback followed by successful completion, cancellation cleanup before actor replacement, and suspended invocation surviving middleware replacement. These witnesses establish reachability, not universal eventual progress.
+
+Required executable guest trace extensions across Java, LLVM, Rust, JS, WASM/Wasmtime, Forge, Cranelift, .NET, realtime and other applicable profiles:
+- Suspend an admitted request, replace middleware, resume on the original pinned pipeline.
+- Request cancellation while suspended, delay cleanup; verify actor migration and retirement cannot proceed until acknowledgement.
+- Fail migration preparation and resume old state with queued work preserved.
+- Publish actor code and state schema at a single logical commit boundary.
+- Discard late completion after cancellation, reject duplicate settlement; assert one terminal result.
+- Retire a replaced middleware generation only after all live frames and cleanup finish.
+
+This model intentionally abstracts request IDs as fixed slots with no reuse, serialized actor turns, atomic transitions and schema versions as integers. It does not establish real memory ordering, compatibility negotiation, distributed fencing, multi-turn execution, mailbox bounds, or actual storage atomicity. Wrong-context events are no-ops in the abstraction; the real runtime must validate identity. No compiler parity or exact-head CI is claimed.
