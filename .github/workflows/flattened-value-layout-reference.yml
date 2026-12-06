@@ -5,6 +5,7 @@ on:
       - 'verification/flattened-line-layout-v1.smt2'
       - 'verification/flattened-mixed-layout-v1.test.mjs'
       - 'verification/flattened-layout-symbolic.mjs'
+      - 'verification/flattened-aggregate-copy-v1.smt2'
       - '.github/workflows/flattened-value-layout-reference.yml'
   workflow_dispatch:
 permissions:
@@ -70,3 +71,14 @@ jobs:
           z3 "$model" > "$actual"
           diff -u "$expected" "$actual"
           echo 'HOST_MODEL_ONLY: 85 UNSAT obligations and 16 SAT controls'
+      - name: Check nested aggregate snapshot copy and frame conditions
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          actual=$(mktemp)
+          trap 'rm -f "$expected" "$actual"' EXIT
+          for _ in {1..7}; do echo unsat; done > "$expected"
+          for _ in {1..4}; do echo sat; done >> "$expected"
+          z3 verification/flattened-aggregate-copy-v1.smt2 > "$actual"
+          diff -u "$expected" "$actual"
+          echo 'HOST_MODEL_ONLY: 7 UNSAT obligations and 4 SAT controls'
