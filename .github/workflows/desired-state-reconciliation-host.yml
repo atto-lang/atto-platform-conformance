@@ -29,6 +29,8 @@ jobs:
           node tests/desired-state-async-receipt-v1.model.mjs
           node tests/desired-state-provider-recovery-v1.model.mjs
           node tests/desired-state-inflight-watch-v1.model.mjs
+          node tests/desired-state-fair-dispatch-v1.model.mjs
+          node tests/desired-state-retry-budget-v1.model.mjs
       - name: Execute two-store process crash recovery (host only)
         run: python3 tests/desired-state-sqlite-crash-v1.py
       - name: Execute competing controller process races (host only)
