@@ -9,7 +9,11 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {nestedCases,sourceFor} from './corpus.mjs';
-const [backend,compilerArg,toolArg,includeArg,...extra]=process.argv.slice(2);
+const [backend,compilerArg,toolArg,...tail]=process.argv.slice(2);
+const includeArg=backend==='forge'?tail.shift():undefined;
+const profile=tail.shift()??'direct-angle';
+const extra=tail;
+assert.ok(['direct-angle','direct-bullet'].includes(profile),'explicit supported result form');
 assert.ok(['llvm','forge'].includes(backend)&&compilerArg&&toolArg&&!extra.length);
 assert.equal(Boolean(includeArg),backend==='forge');
 const compiler=resolve(compilerArg),tool=toolArg;
@@ -44,7 +48,7 @@ int main(){
  let cases=0,values=0,traps=0,invocations=0;
  for(const row of nestedCases()){
   try{
-   writeFileSync(source,sourceFor(row,'direct-angle'));
+   writeFileSync(source,sourceFor(row,profile));
    if(backend==='llvm'){
     const generated=checked(compiler,['--target=host',source]);
     assert.equal([...generated.matchAll(/^define i32 @main\(\)/gm)].length,1,'OS wrapper');
@@ -71,8 +75,8 @@ int main(){
     invocations++;
    }
    cases++;if(row.expected.outcome==='trap')traps++;else values++;
-  }catch(e){throw new Error('case '+row.id+' '+JSON.stringify(row),{cause:e});}
+  }catch(e){throw new Error('case '+row.id+' '+profile+' '+JSON.stringify(row),{cause:e});}
  }
  assert.deepEqual({cases,values,traps,invocations},{cases:1452,values:811,traps:641,invocations:2904});
- console.log(JSON.stringify({backend,cases,values,traps,invocations,guestExecution:true}));
+ console.log(JSON.stringify({backend,profile,cases,values,traps,invocations,guestExecution:true}));
 }finally{rmSync(work,{recursive:true,force:true});}
