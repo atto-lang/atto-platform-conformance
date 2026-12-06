@@ -39,6 +39,11 @@ test('rejects missing execution, zero-step jobs and failed negative controls',()
   const r=sample('net');mutate(r);assert.throws(()=>validate(r));
  }
 });
+test('rejects proxied receipts and proxied sample arrays',()=>{
+ const receipt=new Proxy(sample('cranelift'),{});assert.throws(()=>validate(receipt));
+ const r=sample('llvm');r.measurements.steadyStateLatencyNs=new Proxy([1,2,3,4,5],{});
+ assert.throws(()=>validate(r));
+});
 test('rejects forged/proxy-style and unknown extension fields through exact-key shape',()=>{
  const r=sample('java');r.extra='do-not-accept';assert.throws(()=>validate(r));
  const s=sample('wasm');s.workload.sampleCount=10001;assert.throws(()=>validate(s));
