@@ -12,6 +12,8 @@ on:
       - 'scripts/check-theatre-reliable-history-v1.mjs'
       - 'models/theatre-native-reliable-history-v1.mjs'
       - 'scripts/check-theatre-native-reliable-history-v1.mjs'
+      - 'models/theatre-java-reliable-history-v1.mjs'
+      - 'scripts/check-theatre-java-reliable-history-v1.mjs'
       - 'docs/THEATRE_PUBSUB_SUPERVISION_COMPOSITION_V1.md'
       - '.github/workflows/theatre-pubsub-supervision-composition.yml'
 permissions:
@@ -44,6 +46,8 @@ jobs:
           test "$(git hash-object scripts/check-theatre-reliable-history-v1.mjs)" = ec0960b7e3515be7919af65bbb682a63eb567ac1
           test "$(git hash-object models/theatre-native-reliable-history-v1.mjs)" = c5c0fd049ff8aa090be0482739ad478a938c78aa
           test "$(git hash-object scripts/check-theatre-native-reliable-history-v1.mjs)" = 68f563565c87e56f33dcc18d4a860fd8d6e4b784
+          test "$(git hash-object models/theatre-java-reliable-history-v1.mjs)" = 5c9e408f254f1f59be66d685c53f75bad51ad462
+          test "$(git hash-object scripts/check-theatre-java-reliable-history-v1.mjs)" = d026a3e91c3a2ce96e497d9fc36cd8c5a9dd9c2f
           node --version
           node models/theatre-pubsub-supervision-composition-v1.mjs
           node models/theatre-subscription-credit-epoch-v1.mjs
@@ -52,6 +56,7 @@ jobs:
           node models/theatre-director-restart-intensity-v1.mjs
           node scripts/check-theatre-reliable-history-v1.mjs --self-test
           node scripts/check-theatre-native-reliable-history-v1.mjs --self-test
+          node scripts/check-theatre-java-reliable-history-v1.mjs --self-test
           echo 'BOUNDED_HOST_MODEL_ONLY; compiled guests NOT_EXECUTED'
       - name: Verify arbitrary-capacity credit invariant with SMT
         run: |
