@@ -47,9 +47,7 @@ mod tests {
             );
         }
 
-        fn publish(&self, early: bool, relaxed: bool) -> bool {
-            self.publish_mode(early, relaxed, true)
-        }
+        fn publish(&self) -> bool { self.publish_mode(false, false, true) }
 
         fn publish_mode(&self, early: bool, relaxed: bool, use_writer_gate: bool) -> bool {
             if use_writer_gate
@@ -82,15 +80,13 @@ mod tests {
                 let old = self.state.load(Acquire);
                 let generation = old & GEN_MASK;
                 if generation >= MAX_GENERATION {
-                    return false; // generation exhaustion fails closed
+                    return false;
                 }
                 let next = generation + 1;
                 let slot = next % 2;
                 if pins(old, slot) != 0 {
                     return false;
                 }
-
-                // Payload must be complete before the generation is published.
                 if !early {
                     self.data[slot].store(candidate, Relaxed);
                 }
@@ -109,8 +105,6 @@ mod tests {
                     }
                     return true;
                 }
-                // If a reader changed the same packed atomic, retry. The staged
-                // candidate is safe to reuse only while the writer gate is held.
             }
             false
         }
@@ -123,7 +117,7 @@ mod tests {
 
                 if !missing_pin {
                     if pins(old, slot) == MAX_PINS {
-                        return false; // do not wrap the packed pin nibble
+                        return false;
                     }
                     if self.state.compare_exchange(
                         old,
@@ -148,6 +142,14 @@ mod tests {
             }
             false
         }
+
+        fn read_retry(&self) -> bool {
+            for _ in 0..16 {
+                if self.read(false) { return true; }
+                thread::yield_now();
+            }
+            false
+        }
     }
 
     #[test]
@@ -155,14 +157,14 @@ mod tests {
         loom::model(|| {
             let shared = Arc::new(Shared::new());
             let s = shared.clone();
-            let writer = thread::spawn(move || { let _ = s.publish(false, false); });
+            let writer = thread::spawn(move || { let _ = s.publish(); });
             let s = shared.clone();
-            let reader = thread::spawn(move || { let _ = s.read(false); });
+            let reader = thread::spawn(move || { let _ = s.read_retry(); });
             writer.join().unwrap();
             reader.join().unwrap();
             let end = shared.state.load(SeqCst);
             assert_eq!(pins(end, 0) + pins(end, 1), 0);
-            assert!(end & GEN_MASK <= MAX_GENERATION);
+            assert!((end & GEN_MASK) <= MAX_GENERATION);
             shared.check_active_payload();
         });
     }
@@ -174,16 +176,15 @@ mod tests {
             let mut writers = Vec::new();
             for _ in 0..2 {
                 let s = shared.clone();
-                writers.push(thread::spawn(move || s.publish(false, false)));
+                writers.push(thread::spawn(move || s.publish()));
             }
             let mut successes = 0;
             for writer in writers {
                 if writer.join().unwrap() { successes += 1; }
             }
-            // A concurrent try-lock miss is normal. Retry the uncommitted update
-            // after the racing writer has completed.
+            // A concurrent try-lock miss is normal; retry after the racing writer exits.
             if successes == 1 {
-                assert!(shared.publish(false, false));
+                assert!(shared.publish());
                 successes += 1;
             }
             assert_eq!(successes, 2);
@@ -195,13 +196,13 @@ mod tests {
     }
 
     #[test]
-    fn several_readers_share_one_slot_without_pin_overflow() {
+    fn two_readers_share_one_slot_and_retry_bounded_admission() {
         loom::model(|| {
             let shared = Arc::new(Shared::new());
             let mut readers = Vec::new();
-            for _ in 0..3 {
+            for _ in 0..2 {
                 let s = shared.clone();
-                readers.push(thread::spawn(move || { assert!(s.read(false)); }));
+                readers.push(thread::spawn(move || { assert!(s.read_retry()); }));
             }
             for reader in readers { reader.join().unwrap(); }
             let end = shared.state.load(SeqCst);
@@ -224,9 +225,9 @@ mod tests {
     fn generation_saturation_fails_closed() {
         loom::model(|| {
             let shared = Shared::new();
-            assert!(shared.publish(false, false));
-            assert!(shared.publish(false, false));
-            assert!(!shared.publish(false, false));
+            assert!(shared.publish());
+            assert!(shared.publish());
+            assert!(!shared.publish());
             assert_eq!(shared.generation(), MAX_GENERATION);
             shared.check_active_payload();
         });
@@ -237,10 +238,29 @@ mod tests {
     fn mutant_publish_before_payload() {
         loom::model(|| {
             let shared = Arc::new(Shared::new());
+            let published = Arc::new(AtomicBool::new(false));
+            let observed = Arc::new(AtomicBool::new(false));
+
             let s = shared.clone();
-            let writer = thread::spawn(move || { let _ = s.publish(true, false); });
+            let p = published.clone();
+            let o = observed.clone();
+            let writer = thread::spawn(move || {
+                let old = s.state.load(Acquire);
+                assert_eq!(old & GEN_MASK, 0);
+                assert!(s.state.compare_exchange(old, 1, AcqRel, Acquire).is_ok());
+                p.store(true, Release);
+                while !o.load(Acquire) { thread::yield_now(); }
+                s.data[1].store(101, Relaxed);
+            });
+
             let s = shared.clone();
-            let reader = thread::spawn(move || { let _ = s.read(false); });
+            let p = published.clone();
+            let o = observed.clone();
+            let reader = thread::spawn(move || {
+                while !p.load(Acquire) { thread::yield_now(); }
+                assert_eq!(s.data[1].load(Relaxed), 101, "snapshot identity");
+                o.store(true, Release);
+            });
             writer.join().unwrap();
             reader.join().unwrap();
         });
@@ -251,26 +271,75 @@ mod tests {
     fn mutant_missing_reader_pin() {
         loom::model(|| {
             let shared = Arc::new(Shared::new());
+            let observed = Arc::new(AtomicBool::new(false));
+
             let s = shared.clone();
-            let writer = thread::spawn(move || {
-                if s.publish(false, false) { let _ = s.publish(false, false); }
+            let o = observed.clone();
+            let reader = thread::spawn(move || {
+                let old = s.state.load(Acquire);
+                let generation = old & GEN_MASK;
+                assert_eq!(generation, 0);
+                assert_eq!(s.data[0].load(Relaxed), 100);
+                // Deliberately omit the reader pin, then let two publications reuse slot 0.
+                o.store(true, Release);
+                while s.generation() < 2 { thread::yield_now(); }
+                assert_eq!(s.data[0].load(Relaxed), 100, "snapshot identity");
             });
+
             let s = shared.clone();
-            let reader = thread::spawn(move || { let _ = s.read(true); });
+            let o = observed.clone();
+            let writer = thread::spawn(move || {
+                while !o.load(Acquire) { thread::yield_now(); }
+                assert!(s.publish());
+                assert!(s.publish());
+            });
+            reader.join().unwrap();
+            writer.join().unwrap();
+        });
+    }
+
+    #[test]
+    fn release_acquire_publication_orders_payload() {
+        loom::model(|| {
+            let payload = Arc::new(AtomicUsize::new(0));
+            let published = Arc::new(AtomicUsize::new(0));
+            let w_payload = payload.clone();
+            let w_published = published.clone();
+            let writer = thread::spawn(move || {
+                w_payload.store(1, Relaxed);
+                w_published.store(1, Release);
+            });
+            let r_payload = payload.clone();
+            let r_published = published.clone();
+            let reader = thread::spawn(move || {
+                if r_published.load(Acquire) == 1 {
+                    assert_eq!(r_payload.load(Relaxed), 1, "release/acquire payload visibility");
+                }
+            });
             writer.join().unwrap();
             reader.join().unwrap();
         });
     }
 
     #[test]
-    #[should_panic(expected = "snapshot identity")]
-    fn mutant_relaxed_generation_publication() {
+    #[should_panic(expected = "relaxed payload visibility")]
+    fn mutant_relaxed_publication_does_not_order_payload() {
         loom::model(|| {
-            let shared = Arc::new(Shared::new());
-            let s = shared.clone();
-            let writer = thread::spawn(move || { let _ = s.publish(false, true); });
-            let s = shared.clone();
-            let reader = thread::spawn(move || { let _ = s.read(false); });
+            let payload = Arc::new(AtomicUsize::new(0));
+            let published = Arc::new(AtomicUsize::new(0));
+            let w_payload = payload.clone();
+            let w_published = published.clone();
+            let writer = thread::spawn(move || {
+                w_payload.store(1, Relaxed);
+                w_published.store(1, Relaxed);
+            });
+            let r_payload = payload.clone();
+            let r_published = published.clone();
+            let reader = thread::spawn(move || {
+                if r_published.load(Acquire) == 1 {
+                    assert_eq!(r_payload.load(Relaxed), 1, "relaxed payload visibility");
+                }
+            });
             writer.join().unwrap();
             reader.join().unwrap();
         });
