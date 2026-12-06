@@ -1,9 +1,10 @@
+import {isProxy} from 'node:util/types';
 // Structural proof-to-implementation receipt validation only.
 // This module does NOT authenticate a solver, workflow, source checkout, or binary.
 const SHA1=/^[0-9a-f]{40}$/;
 const SHA256=/^[0-9a-f]{64}$/;
 const BACKENDS=new Set(['java','llvm','net','wasm','forge','cranelift']);
-const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&
+const exact=(v,keys)=>!isProxy(v)&&v!==null&&typeof v==='object'&&!Array.isArray(v)&&
  (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null)&&
  Reflect.ownKeys(v).length===keys.length&&keys.every(k=>
   Object.hasOwn(Object.getOwnPropertyDescriptors(v)[k]??{},'value'));
@@ -14,7 +15,7 @@ const path=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!v.startsWith('/
 const pos=n=>Number.isSafeInteger(n)&&n>0;
 const nonneg=n=>Number.isSafeInteger(n)&&n>=0;
 const dense=(v,max)=>{
- if(!Array.isArray(v)||v.length>max)return false;
+ if(isProxy(v)||!Array.isArray(v)||Object.getPrototypeOf(v)!==Array.prototype||v.length>max)return false;
  const keys=Reflect.ownKeys(v);
  if(keys.length!==v.length+1)return false;
  const descriptors=Object.getOwnPropertyDescriptors(v);
