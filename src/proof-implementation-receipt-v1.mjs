@@ -1,0 +1,100 @@
+// Structural proof-to-implementation receipt validation only.
+// This module does NOT authenticate a solver, workflow, source checkout, or binary.
+const SHA1=/^[0-9a-f]{40}$/;
+const SHA256=/^[0-9a-f]{64}$/;
+const BACKENDS=new Set(['java','llvm','net','wasm','forge','cranelift']);
+const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&
+ (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null)&&
+ Reflect.ownKeys(v).length===keys.length&&keys.every(k=>
+  Object.hasOwn(Object.getOwnPropertyDescriptors(v)[k]??{},'value'));
+const hash=(v,re)=>typeof v==='string'&&re.test(v)&&!/^0+$/.test(v);
+const repo=(v)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(v);
+const path=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!v.startsWith('/')&&
+ !v.includes('\\')&&!v.split('/').some(x=>!x||x==='.'||x==='..')&&!/[\u0000-\u001f\u007f]/.test(v);
+const pos=n=>Number.isSafeInteger(n)&&n>0;
+const nonneg=n=>Number.isSafeInteger(n)&&n>=0;
+const fail=m=>{throw new Error('proof implementation receipt rejected: '+m);};
+function run(r,label){
+ if(!exact(r,['repository','head','runId','attempt','jobId','executedSteps','status','conclusion'])||
+  !repo(r.repository)||!hash(r.head,SHA1)||!pos(r.runId)||!pos(r.attempt)||
+  !pos(r.jobId)||!pos(r.executedSteps)||r.status!=='completed'||r.conclusion!=='success')
+  fail(label+' must bind a completed successful nonzero-step job');
+}
+function manifest(m,label){
+ if(!exact(m,['repository','commit','treeSha','blobManifestSha256','paths'])||
+  !repo(m.repository)||!hash(m.commit,SHA1)||!hash(m.treeSha,SHA1)||
+  !hash(m.blobManifestSha256,SHA256)||!Array.isArray(m.paths)||m.paths.length<1||
+  m.paths.length>10000||!m.paths.every(path)||new Set(m.paths).size!==m.paths.length)
+  fail(label+' has invalid source manifest');
+}
+export function validateProofImplementationReceipt(r){
+ if(!exact(r,['schema','claim','proof','implementation','refinement','mutationControls']))
+  fail('receipt must have exact top-level fields');
+ if(r.schema!=='attolang.proof-implementation/1'||
+  !['MODEL_ONLY','MODEL_PLUS_IMPLEMENTATION_TESTS','MUTATION_SENSITIVE'].includes(r.claim))
+  fail('unsupported schema or claim');
+ const p=r.proof;
+ if(!exact(p,['id','kind','modelRepository','modelCommit','modelPath','modelSha256',
+  'solver','expectedUnsat','observedUnsat','expectedSat','observedSat','transcriptSha256','run']))
+  fail('invalid proof section');
+ if(!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(p.id)||!['smt-lib','bounded-model','theorem-prover'].includes(p.kind)||
+  !repo(p.modelRepository)||!hash(p.modelCommit,SHA1)||!path(p.modelPath)||
+  !hash(p.modelSha256,SHA256)||!text(p.solver)||!text(p.solverVersion)||
+  !nonneg(p.expectedUnsat)||!nonneg(p.observedUnsat)||!nonneg(p.expectedSat)||
+  !nonneg(p.observedSat)||!hash(p.transcriptSha256,SHA256))
+  fail('invalid proof identity or verdict counts');
+ // solverVersion is mandatory even though text(solverVersion) is checked above.
+ run(p.run,'proof solver run');
+ if(p.run.repository!==p.modelRepository||p.run.head!==p.modelCommit)
+  fail('solver run must bind exact model repository and commit');
+ if(p.expectedUnsat!==p.observedUnsat||p.expectedSat!==p.observedSat)
+  fail('proof verdict counts differ from the declared ordered expectation');
+ const i=r.implementation;
+ if(!exact(i,['backend','source','compilerCommit','compilerBinarySha256','testsExecuted',
+  'testsPassed','testsFailed','testManifestSha256','run']))
+  fail('invalid implementation section');
+ if(!BACKENDS.has(i.backend)||!exact(i.source,['repository','commit','treeSha','blobManifestSha256','paths']))
+  fail('invalid implementation identity');
+ manifest(i.source,'implementation source');
+ if(!hash(i.compilerCommit,SHA1)||!hash(i.compilerBinarySha256,SHA256)||
+  !pos(i.testsExecuted)||!nonneg(i.testsPassed)||!nonneg(i.testsFailed)||
+  i.testsPassed+i.testsFailed!==i.testsExecuted||i.testsFailed!==0||
+  !hash(i.testManifestSha256,SHA256))
+  fail('implementation tests must be complete and passing');
+ run(i.run,'implementation test run');
+ if(i.run.repository!==i.source.repository||i.run.head!==i.source.commit)
+  fail('implementation run must bind exact source repository and commit');
+ const f=r.refinement;
+ if(!exact(f,['crosswalkPath','crosswalkSha256','proofObligations','implementationAssertions','reviewStatus']))
+  fail('invalid refinement crosswalk');
+ if(!path(f.crosswalkPath)||!hash(f.crosswalkSha256,SHA256)||!Array.isArray(f.proofObligations)||
+  !Array.isArray(f.implementationAssertions)||f.proofObligations.length<1||
+  f.proofObligations.length>256||f.implementationAssertions.length<1||
+  f.implementationAssertions.length>256||!f.proofObligations.every(x=>text(x,160))||
+  !f.implementationAssertions.every(x=>text(x,160))||f.reviewStatus!=='UNREVIEWED')
+  fail('invalid or overclaimed refinement mapping');
+ if(r.claim==='MODEL_ONLY'&&(i.testsExecuted!==0||r.mutationControls.length!==0))
+  fail('MODEL_ONLY cannot claim implementation execution or mutations');
+ if(r.claim==='MODEL_PLUS_IMPLEMENTATION_TESTS'&&i.testsExecuted<1)
+  fail('implementation-test claim requires executed tests');
+ const controls=r.mutationControls;
+ if(!Array.isArray(controls)||controls.length>128)fail('mutationControls must be bounded');
+ if(r.claim==='MUTATION_SENSITIVE'&&controls.length<1)
+  fail('mutation-sensitive claim requires at least one mutation control');
+ const ids=new Set();
+ for(const c of controls){
+  if(!exact(c,['id','targetPath','mutatedBlobSha256','expectedInvariant','outcome','run'])||
+   !/^[a-z0-9][a-z0-9._-]{0,99}$/.test(c.id)||ids.has(c.id)||!path(c.targetPath)||
+   !hash(c.mutatedBlobSha256,SHA256)||!text(c.expectedInvariant,160)||c.outcome!=='KILLED')
+   fail('invalid or surviving mutation control');
+  ids.add(c.id);run(c.run,'mutation control run');
+  if(c.run.repository!==i.source.repository||c.run.head!==i.source.commit)
+   fail('mutation run must bind implementation source head');
+ }
+ return {ok:true,structuralOnly:true,authenticated:false,proofSoundnessCertified:false,
+  implementationRefinementCertified:false,releaseTrusted:false,claim:r.claim,
+  backend:i.backend,proofId:p.id,proofObligations:p.expectedUnsat+p.expectedSat,
+  implementationTests:i.testsExecuted,mutations:controls.length,
+  refinementStatus:f.reviewStatus};
+}
+function text(v,max=200){return typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);}

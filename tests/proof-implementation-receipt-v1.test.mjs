@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateProofImplementationReceipt as validate} from '../src/proof-implementation-receipt-v1.mjs';
+const a='1'.repeat(40),b='2'.repeat(40),d='a'.repeat(64),e='b'.repeat(64);
+const run=(repository,head,id)=>({repository,head,runId:id,attempt:1,jobId:id+1,executedSteps:7,status:'completed',conclusion:'success'});
+const fixture=()=>({
+ schema:'attolang.proof-implementation/1',claim:'MUTATION_SENSITIVE',
+ proof:{id:'owner-permit-bounds-v1',kind:'smt-lib',modelRepository:'atto-lang/atto-platform-conformance',
+  modelCommit:a,modelPath:'formal/inline-product-v1/owner-logical-length-permit.smt2',modelSha256:d,
+  solver:'z3',solverVersion:'4.13.3',expectedUnsat:5,observedUnsat:5,expectedSat:4,observedSat:4,
+  transcriptSha256:e,run:run('atto-lang/atto-platform-conformance',a,10)},
+ implementation:{backend:'llvm',source:{repository:'atto-lang/atto-source.llvm',commit:b,treeSha:a,
+  blobManifestSha256:d,paths:['src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp',
+   'src/main/cpp/oreslang/types/InvertedPhysicalLayoutV1.hpp']},
+  compilerCommit:b,compilerBinarySha256:e,testsExecuted:8,testsPassed:8,testsFailed:0,
+  testManifestSha256:d,run:run('atto-lang/atto-source.llvm',b,20)},
+ refinement:{crosswalkPath:'formal/inline-product-v1/implementation-crosswalk.json',
+  crosswalkSha256:e,proofObligations:['row-within-capacity','physical-byte-range-within-allocation'],
+  implementationAssertions:['access-permit-checks-row','access-permit-checks-physical-end'],reviewStatus:'UNREVIEWED'},
+ mutationControls:[{id:'remove-capacity-check',targetPath:'src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp',
+  mutatedBlobSha256:d,expectedInvariant:'row-within-capacity',outcome:'KILLED',
+  run:run('atto-lang/atto-source.llvm',b,30)}]
+});
+test('accepts a complete model + implementation + mutation evidence structure',()=>{
+ const r=validate(fixture());assert.equal(r.ok,true);assert.equal(r.authenticated,false);
+ assert.equal(r.proofSoundnessCertified,false);assert.equal(r.implementationRefinementCertified,false);
+ assert.equal(r.mutations,1);assert.equal(r.refinementStatus,'UNREVIEWED');
+});
+test('rejects SAT/UNSAT verdict count drift',()=>{
+ const r=fixture();r.proof.observedSat=3;assert.throws(()=>validate(r),/verdict counts/);
+});
+test('rejects zero-step, failed, or wrong-head solver and implementation runs',()=>{
+ for(const mutate of [r=>r.proof.run.executedSteps=0,r=>r.implementation.run.conclusion='failure',
+  r=>r.implementation.run.head='3'.repeat(40)]){
+  const r=fixture();mutate(r);assert.throws(()=>validate(r));
+ }
+});
+test('rejects manifest path traversal, duplicates and malformed source digests',()=>{
+ for(const mutate of [r=>r.implementation.source.paths.push('../escape'),
+  r=>r.implementation.source.paths.push(r.implementation.source.paths[0]),
+  r=>r.implementation.source.blobManifestSha256='0'.repeat(64)]){
+  const r=fixture();mutate(r);assert.throws(()=>validate(r));
+ }
+});
+test('rejects failing or incomplete implementation test accounting',()=>{
+ for(const change of [{testsPassed:7,testsFailed:1},{testsExecuted:9},{testsExecuted:0}]){
+  const r=fixture();Object.assign(r.implementation,change);assert.throws(()=>validate(r));
+ }
+});
+test('rejects missing refinement links and surviving mutations',()=>{
+ const a=fixture();a.refinement.proofObligations=[];assert.throws(()=>validate(a));
+ const b=fixture();b.mutationControls[0].outcome='SURVIVED';assert.throws(()=>validate(b));
+});
+test('MODEL_ONLY cannot smuggle implementation or mutation claims',()=>{
+ const r=fixture();r.claim='MODEL_ONLY';assert.throws(()=>validate(r));
+});
+test('MODEL_PLUS_IMPLEMENTATION_TESTS requires a real test count',()=>{
+ const r=fixture();r.claim='MODEL_PLUS_IMPLEMENTATION_TESTS';r.mutationControls=[];
+ r.implementation.testsExecuted=0;r.implementation.testsPassed=0;
+ assert.throws(()=>validate(r));
+});

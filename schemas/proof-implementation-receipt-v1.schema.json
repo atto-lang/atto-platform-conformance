@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttoLang proof-to-implementation receipt v1 (structural only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "claim",
+    "proof",
+    "implementation",
+    "refinement",
+    "mutationControls"
+  ],
+  "properties": {
+    "schema": {
+      "const": "attolang.proof-implementation/1"
+    },
+    "claim": {
+      "enum": [
+        "MODEL_ONLY",
+        "MODEL_PLUS_IMPLEMENTATION_TESTS",
+        "MUTATION_SENSITIVE"
+      ]
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "modelRepository",
+        "modelCommit",
+        "modelPath",
+        "modelSha256",
+        "solver",
+        "solverVersion",
+        "expectedUnsat",
+        "observedUnsat",
+        "expectedSat",
+        "observedSat",
+        "transcriptSha256",
+        "run"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$"
+        },
+        "kind": {
+          "enum": [
+            "smt-lib",
+            "bounded-model",
+            "theorem-prover"
+          ]
+        },
+        "modelRepository": {
+          "type": "string"
+        },
+        "modelCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "modelPath": {
+          "type": "string"
+        },
+        "modelSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "solver": {
+          "type": "string"
+        },
+        "solverVersion": {
+          "type": "string"
+        },
+        "expectedUnsat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedUnsat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expectedSat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedSat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transcriptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "run": {
+          "$ref": "#/$defs/run"
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "source",
+        "compilerCommit",
+        "compilerBinarySha256",
+        "testsExecuted",
+        "testsPassed",
+        "testsFailed",
+        "testManifestSha256",
+        "run"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "java",
+            "llvm",
+            "net",
+            "wasm",
+            "forge",
+            "cranelift"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "compilerCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "compilerBinarySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "testsExecuted": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "testsPassed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "testsFailed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "testManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "run": {
+          "$ref": "#/$defs/run"
+        }
+      }
+    },
+    "refinement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crosswalkPath",
+        "crosswalkSha256",
+        "proofObligations",
+        "implementationAssertions",
+        "reviewStatus"
+      ],
+      "properties": {
+        "crosswalkPath": {
+          "type": "string"
+        },
+        "crosswalkSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "proofObligations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string"
+          }
+        },
+        "implementationAssertions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string"
+          }
+        },
+        "reviewStatus": {
+          "const": "UNREVIEWED"
+        }
+      }
+    },
+    "mutationControls": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "targetPath",
+          "mutatedBlobSha256",
+          "expectedInvariant",
+          "outcome",
+          "run"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "targetPath": {
+            "type": "string"
+          },
+          "mutatedBlobSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "expectedInvariant": {
+            "type": "string"
+          },
+          "outcome": {
+            "const": "KILLED"
+          },
+          "run": {
+            "$ref": "#/$defs/run"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "head",
+        "runId",
+        "attempt",
+        "jobId",
+        "executedSteps",
+        "status",
+        "conclusion"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "runId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "jobId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "executedSteps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "const": "completed"
+        },
+        "conclusion": {
+          "const": "success"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "treeSha",
+        "blobManifestSha256",
+        "paths"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "treeSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "blobManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
