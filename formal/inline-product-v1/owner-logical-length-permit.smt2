@@ -2,6 +2,7 @@
 ; QF_BV offsets are unsigned. The 16 MiB bound excludes arithmetic wrap.
 (set-logic QF_BV)
 (declare-const cap (_ BitVec 32))
+(declare-const owner_cap (_ BitVec 32))
 (declare-const logical (_ BitVec 32))
 (declare-const issued_len (_ BitVec 32))
 (declare-const owner_len (_ BitVec 32))
@@ -29,6 +30,7 @@
        (bvule total budget)))
 (define-fun permit () Bool
   (and shape
+       (= owner_cap cap)
        (= issued_len logical)
        (= owner_len issued_len)
        (= owner_epoch issued_epoch)
@@ -95,6 +97,18 @@
 (assert (= row (_ bv1 32)))
 (assert (= issued_epoch (_ bv7 32)))
 (assert (= owner_epoch (_ bv8 32)))
+(assert (not permit))
+(check-sat)
+(pop)
+; 9. Positive witness: equal schemas and logical length do not authorize a different allocation capacity.
+(push)
+(assert (= cap (_ bv5 32)))
+(assert (= owner_cap (_ bv1 32)))
+(assert (= logical (_ bv1 32)))
+(assert (= issued_len logical))
+(assert (= owner_len logical))
+(assert (= row (_ bv0 32)))
+(assert (= issued_epoch owner_epoch))
 (assert (not permit))
 (check-sat)
 (pop)
