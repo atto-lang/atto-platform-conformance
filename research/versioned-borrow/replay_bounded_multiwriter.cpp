@@ -56,10 +56,10 @@ public:
   if(generation_.load(SC)!=g){token.store(0,SC);return std::nullopt;}
   return Guard(this,id,g);
  }
- Result publish(const Batch& batch){
+ // Pass by value so post-entry caller mutation cannot alter the admitted log.
+ // Caller must not concurrently mutate the source Batch while the argument is copied.
+ Result publish(Batch batch){
   if(batch.size==0||batch.size>MAX_LOG)return Result::invalid;
-  // Validate the input batch against the current visible payload before waiting for the writer lock.
-  // It is revalidated under the lock because another writer may publish first.
   if(writer_.test_and_set(SC))return Result::busy;
   struct Unlock{std::atomic_flag& f;~Unlock(){f.clear(SC);}} unlock{writer_};
   U g=generation_.load(SC);if(g==UINT64_MAX-1)return Result::exhausted;
@@ -84,7 +84,6 @@ static void deterministic(){
  assert((current->snapshot()==State{2,3}));current.reset();
  auto now=r.read(0);assert((now&&now->snapshot()==State{15,3}));
 }
-
 static std::optional<U> eval_field(U base,const Batch& b,unsigned field,size_t end){
  size_t last_set=0;bool has_set=false;U value=base;
  for(size_t i=0;i<end;i++)if(b.ops[i].field==field&&b.ops[i].kind==Kind::set){last_set=i;has_set=true;value=b.ops[i].value;}
@@ -118,7 +117,7 @@ static void variable_batch_differential(){
   auto latest=r.read(1);assert(latest&&latest->snapshot()==expected&&latest->generation()==generation);
  }
  assert(ok>0&&denied>0&&ok+denied==cases);
- std::printf("VARIABLE_BATCH cases=%llu accepted=%llu rejected=%llu\\n",(unsigned long long)cases,(unsigned long long)ok,(unsigned long long)denied);
+ std::printf("VARIABLE_BATCH cases=%llu accepted=%llu rejected=%llu\n",(unsigned long long)cases,(unsigned long long)ok,(unsigned long long)denied);
 }
 static void multiwriter_stress(){
  Replay r;std::atomic<bool> start{false};std::atomic<U> accepted{0},busy{0},invalid{0},sum_a{0},sum_b{0};
@@ -129,6 +128,6 @@ static void multiwriter_stress(){
  for(size_t id=0;id<readers.size();id++)readers[id]=std::thread([&,id]{while(!start.load())std::this_thread::yield();do{auto g=r.read(id);if(g){auto s=g->snapshot();assert(s.a<=WRITERS*EACH*3);assert(s.b<=WRITERS*EACH*5);++counts[id];}}while(!done.load());});
  start.store(true);for(auto& t:writers)t.join();done.store(true);for(auto& t:readers)t.join();
  auto final=r.read(0);assert(final&&final->generation()==WRITERS*EACH);State s=final->snapshot();U total=accepted.load();assert(total==WRITERS*EACH);assert(s.a==sum_a.load()&&s.b==sum_b.load());U nr=0;for(auto n:counts){assert(n>0);nr+=n;}
- std::printf("MULTIWRITER publications=%llu reads=%llu writer_busy=%llu invalid=%llu final=(%llu,%llu)\\n",(unsigned long long)total,(unsigned long long)nr,(unsigned long long)busy.load(),(unsigned long long)invalid.load(),(unsigned long long)s.a,(unsigned long long)s.b);
+ std::printf("MULTIWRITER publications=%llu reads=%llu writer_busy=%llu invalid=%llu final=(%llu,%llu)\n",(unsigned long long)total,(unsigned long long)nr,(unsigned long long)busy.load(),(unsigned long long)invalid.load(),(unsigned long long)s.a,(unsigned long long)s.b);
 }
 int main(){deterministic();variable_batch_differential();multiwriter_stress();}
