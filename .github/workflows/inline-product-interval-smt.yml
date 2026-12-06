@@ -72,4 +72,4 @@ jobs:
           printf '%s\n' "$actual"
           expected="$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat sat)"
           test "$actual" = "$expected"
-          git hash-object formal/inline-product-v1/owner-logical-length-permit.smt2
+          test "$(git hash-object formal/inline-product-v1/owner-logical-length-permit.smt2)" = "f14f095000627798d51e6eba08d0a9712caef3e0"
