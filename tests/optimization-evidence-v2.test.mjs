@@ -56,13 +56,13 @@ test('keeps not-measured and simulated-only evidence distinct from native measur
  r.measurements.steadyStateLatencyNs=[];r.measurements.throughputOpsPerSec=[];
  r.measurements.allocationsBytesPerOp=[];r.measurements.compileTimeNs=null;
  r.measurements.firstExecutionNs=null;r.measurements.codeSizeBytes=null;
- r.measurements.peakResidentBytes=null;r.correctness.status='NOT_RUN';
+ r.measurements.peakResidentBytes=null;r.correctness.status='NOT_RUN';r.correctness.stdoutSha256=null;
  assert.equal(validate(r).performanceClaimCertified,false);
  const forged=sample('llvm');forged.status='NOT_MEASURED';forged.workload.sampleCount=0;
  forged.measurements.steadyStateLatencyNs=[];forged.measurements.throughputOpsPerSec=[];
  forged.measurements.allocationsBytesPerOp=[];forged.measurements.compileTimeNs=123;
  forged.measurements.firstExecutionNs=null;forged.measurements.codeSizeBytes=null;
- forged.measurements.peakResidentBytes=null;forged.correctness.status='NOT_RUN';
+ forged.measurements.peakResidentBytes=null;forged.correctness.status='NOT_RUN';forged.correctness.stdoutSha256=null;
  assert.throws(()=>validate(forged),/null metrics/);
  const s=sample('forge');s.status='SIMULATED_ONLY';s.correctness.status='NOT_RUN';
  assert.equal(validate(s).status,'SIMULATED_ONLY');
