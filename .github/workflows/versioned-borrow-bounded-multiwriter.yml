@@ -32,6 +32,7 @@ jobs:
           "$CXX" -std=c++17 -O"$OPT" -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie research/versioned-borrow/replay_bounded_multiwriter.cpp -o /tmp/replay
           timeout 90 /tmp/replay
           node research/versioned-borrow/multiwriter_serialization.mjs
+          node research/versioned-borrow/acquire_release_litmus.mjs
   tsan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
