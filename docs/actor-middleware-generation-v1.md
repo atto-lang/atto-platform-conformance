@@ -76,3 +76,17 @@ Required additional runtime traces:
 - No incarnation replacement or physical retirement before pending receipts and cleanup for the target set have drained. Stale and duplicate events do not consume credit or mutate a new actor.
 
 All applicable atto-source.* backends must use the same observable traces and report PASS/FAIL/NOT_EXECUTED with actual execution provenance. These finite models are independent of compiler implementation; no guest parity, real memory-ordering proof, unbounded-tree theorem or liveness proof is claimed. Use existing Java supervisor reducer/trace models as integration points; do not create a second supervisor authority.
+
+
+## Theatre placement authority and middleware refinement
+
+Complement existing [Theatre release contract #545](https://github.com/atto-lang/atto-spec/pull/545), [idle migration model #1468](https://github.com/atto-lang/atto-platform-conformance/pull/1468), and [CONTROL reconciliation #2590](https://github.com/atto-lang/atto-source.java/pull/2590). Do not introduce another directory or supervisor authority.
+
+- Logical actor identity, incarnation, code generation, composite middleware snapshot and placement epoch are distinct. The effect sink must enforce a current placement fencing token atomically with effect commitment; checking a cached lease before calling an unfenced sink does not suffice.
+- Coordinated migration freezes admission and waits for live work and cleanup. Forced relocation must first establish exclusive fencing at the authoritative directory/effect sinks. Unresolved old work is explicitly uncertain, not automatically failed or replayed. Reconciliation requires trusted evidence of the effect outcome, not a timeout or acknowledgement of notice delivery.
+- Preserve old middleware pins through suspension and pending reconciliation/cleanup. Do not equate directory publication, cancellation or reconciliation with proof of physical reclamation at the old node.
+- New invocations acquire the compatible effective policy of the current logical supervisor; migration must not weaken mandatory ancestor authorization. Network partition alone is not proof of a failed process or released ownership.
+
+Run `node models/theatre-supervisor-placement-policy-v1.mjs`: 2,828 states / 59,388 transitions, no baseline violations, 8/8 injected faults detected in JS isolate. The model covers two nodes, one logical actor, two request slots, two placement and policy generations, one migration and atomic authoritative effect fencing. Forced relocation requires prior cooperative freeze; unexpected failure without that freeze, quorum and lease protocols, real network transport, persistent atomicity, external effects, proof of physical reclamation, simultaneous supervisor ownership changes and liveness remain outside scope. Its resolution transition assumes authoritative no-effect evidence; it does not implement reconciliation. Policy pins model logical work, not remote memory reclamation. Reachability flags are not a proof of eventual completion.
+
+Required cross-backend traces: old owner reconnects and attempts stale commit; partition without current effect authority; migration with suspended or unresolved work; reconciliation without duplicate effect; inherited policy change during migration; new owner acquires new compatible snapshot; old code/policy retained until physical cleanup. All require actual execution and exact source/compiler identity. HDL/realtime may explicitly reject unsupported distributed profiles.
