@@ -1,0 +1,37 @@
+name: Shutdown generation ledger reference
+on:
+  pull_request:
+    paths:
+      - 'formal/ShutdownGenerationLedger*'
+      - '.github/workflows/shutdown-generation-ledger.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Execute exact finite model and inductive SMT obligations
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/ShutdownGenerationLedgerReference.mjs)" = 4eb1c4331d1e0c725c9719b9f7d5ddb96ef47639
+          test "$(git hash-object formal/ShutdownGenerationLedgerInduction.smt2)" = 43435cff563a9f2310a0c009fb4c78359fd616a7
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          timeout 60s z3 -smt2 formal/ShutdownGenerationLedgerInduction.smt2 > "$RUNNER_TEMP/proof.out" 2> "$RUNNER_TEMP/proof.err"
+          test ! -s "$RUNNER_TEMP/proof.err"
+          cat "$RUNNER_TEMP/proof.out"
+          { for i in {1..10}; do echo unsat; done; for i in {1..6}; do echo sat; done; } | diff - "$RUNNER_TEMP/proof.out"
+          actual="$(timeout 30s node formal/ShutdownGenerationLedgerReference.mjs)"
+          printf '%s\n' "$actual"
+          test "$actual" = '{"states":75,"edges":8250,"accepted":117,"rejected":8133,"staleDenied":6600,"exhaustedDenied":9,"mutants":{"stale":468,"overwrite":252,"early":21,"prematureRestart":32,"wrap":9}}'
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
