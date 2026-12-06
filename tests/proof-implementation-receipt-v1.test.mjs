@@ -8,7 +8,8 @@ const fixture=()=>({
  proof:{id:'owner-permit-bounds-v1',kind:'smt-lib',modelRepository:'atto-lang/atto-platform-conformance',
   modelCommit:a,modelPath:'formal/inline-product-v1/owner-logical-length-permit.smt2',modelSha256:d,
   solver:'z3',solverVersion:'4.13.3',expectedUnsat:5,observedUnsat:5,expectedSat:4,observedSat:4,
-  transcriptSha256:e,run:run('atto-lang/atto-platform-conformance',a,10)},
+  expectedVerdicts:[...Array(5).fill('UNSAT'),...Array(4).fill('SAT')],
+  observedVerdicts:[...Array(5).fill('UNSAT'),...Array(4).fill('SAT')],transcriptSha256:e,run:run('atto-lang/atto-platform-conformance',a,10)},
  implementation:{backend:'llvm',source:{repository:'atto-lang/atto-source.llvm',commit:b,treeSha:a,
   blobManifestSha256:d,paths:['src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp',
    'src/main/cpp/oreslang/types/InvertedPhysicalLayoutV1.hpp']},
@@ -27,6 +28,10 @@ test('accepts a complete model + implementation + mutation evidence structure',(
  const r=validate(fixture());assert.equal(r.ok,true);assert.equal(r.authenticated,false);
  assert.equal(r.proofSoundnessCertified,false);assert.equal(r.implementationRefinementCertified,false);
  assert.equal(r.mutations,1);assert.equal(r.refinementStatus,'UNREVIEWED');
+});
+test('rejects reordered SAT/UNSAT verdicts even when aggregate counts match',()=>{
+ const r=fixture();r.proof.observedVerdicts=[...Array(4).fill('UNSAT'),'SAT','UNSAT',...Array(3).fill('SAT')];
+ assert.throws(()=>validate(r),/ordered proof verdict sequence/);
 });
 test('rejects SAT/UNSAT verdict count drift',()=>{
  const r=fixture();r.proof.observedSat=3;assert.throws(()=>validate(r),/verdict counts/);
