@@ -6,6 +6,7 @@ on:
       - 'models/theatre-subscription-credit-epoch-v1.mjs'
       - 'models/theatre-publication-ticket-v1.mjs'
       - 'formal/theatre-credit-conservation/model.smt2'
+      - 'models/theatre-reliable-fanout-interleavings-v1.mjs'
       - 'docs/THEATRE_PUBSUB_SUPERVISION_COMPOSITION_V1.md'
       - '.github/workflows/theatre-pubsub-supervision-composition.yml'
 permissions:
@@ -32,10 +33,12 @@ jobs:
           test "$(git hash-object models/theatre-pubsub-supervision-composition-v1.mjs)" = a24db6b72f9f5a7ff8dc997a65a4e88abcd36370
           test "$(git hash-object models/theatre-subscription-credit-epoch-v1.mjs)" = 247b24f7fdf2171918dae6ab607a2f9c9d4a5d7a
           test "$(git hash-object models/theatre-publication-ticket-v1.mjs)" = 6bf398d89833e55cde5d20967a95264d6220345b
+          test "$(git hash-object models/theatre-reliable-fanout-interleavings-v1.mjs)" = 85201712022654f7cebf6004f064178a5a57fc0b
           node --version
           node models/theatre-pubsub-supervision-composition-v1.mjs
           node models/theatre-subscription-credit-epoch-v1.mjs
           node models/theatre-publication-ticket-v1.mjs
+          node models/theatre-reliable-fanout-interleavings-v1.mjs
           echo 'BOUNDED_HOST_MODEL_ONLY; compiled guests NOT_EXECUTED'
       - name: Verify arbitrary-capacity credit invariant with SMT
         run: |
