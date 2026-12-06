@@ -9,6 +9,9 @@ on:
       - 'lib/compound-dimension-corpus.mjs'
       - 'lib/measurement-profile-identity.test.mjs'
       - 'lib/compound-dimension-reference.test.mjs'
+      - 'tests/actor-service-receipt.test.mjs'
+      - 'contracts/history/actor-service-v1-2a845353f587b87fe1d6f3b839f8aeea5a70d8e9.json'
+      - '.github/workflows/actor-service-historical-shape.yml'
       - 'tests/verified-core-quantity-expansion.test.mjs'
       - '.github/workflows/quantity-profile-restoration.yml'
 permissions:
@@ -40,5 +43,7 @@ jobs:
       - name: Run real filesystem and digest regressions
         run: |
           node --version
-          node --test lib/measurement-profile-identity.test.mjs lib/compound-dimension-reference.test.mjs tests/verified-core-quantity-expansion.test.mjs
-          echo HOST_CORPUS_ONLY_GUEST_NOT_EXECUTED
+          test "$(git hash-object tests/actor-service-receipt.test.mjs)" = 7c50fefed774fd7e0b367863401646d36ed59184
+          node --test lib/measurement-profile-identity.test.mjs lib/compound-dimension-reference.test.mjs tests/verified-core-quantity-expansion.test.mjs tests/actor-service-receipt.test.mjs | tee "$RUNNER_TEMP/quantity"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/quantity"
+          echo HOST_CORPUS_AND_HISTORICAL_RECEIPT_ONLY_GUEST_NOT_EXECUTED
