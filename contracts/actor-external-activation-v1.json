@@ -56,84 +56,228 @@
       "name": "Enqueue while actor process is absent",
       "expected": "A durable activation obligation remains and an external adapter eventually arranges a new execution under stated liveness assumptions.",
       "positive_control": "Stop the actor process, enqueue a message, then activate a replacement execution that reads the authoritative mailbox.",
-      "negative_control": "Remove the external activation adapter and prove the absent process makes no progress; do not count a local callback or polling loop as activation."
+      "negative_control": "Remove the external activation adapter and prove the absent process makes no progress; do not count a local callback or polling loop as activation.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA02",
       "name": "Atomic mailbox check and waiter registration",
       "expected": "An enqueue racing with transition-to-idle is either observed by the check or creates a durable waiter notification; it cannot be stranded.",
       "positive_control": "Explore enqueue-before-check, check-before-enqueue and concurrently ordered check/register traces.",
-      "negative_control": "Split check-empty and register-waiter into independent operations and demonstrate a lost-wakeup counterexample."
+      "negative_control": "Split check-empty and register-waiter into independent operations and demonstrate a lost-wakeup counterexample.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA03",
       "name": "Crash after enqueue before notification",
       "expected": "Accepted message and activation obligation survive a crash even if the best-effort notification was never published.",
       "positive_control": "Commit enqueue plus durable activation obligation, crash before publishing the hint, then reconcile and activate.",
-      "negative_control": "Commit only the message and crash before a non-transactional notification; demonstrate that work can remain undiscovered without reconciliation."
+      "negative_control": "Commit only the message and crash before a non-transactional notification; demonstrate that work can remain undiscovered without reconciliation.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA04",
       "name": "Dropped wake hint and reconciliation",
       "expected": "A dropped hint does not lose work; reconciliation rediscovers pending authoritative work and reissues activation.",
       "positive_control": "Drop all transient hints while retaining the durable activation obligation, then run a fair reconciler.",
-      "negative_control": "Remove reconciliation and show that safety remains but eventual activation is no longer established."
+      "negative_control": "Remove reconciliation and show that safety remains but eventual activation is no longer established.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA05",
       "name": "Duplicate, delayed and coalesced hints",
       "expected": "Multiple hints for one logical actor are idempotently coalesced into bounded activation work.",
       "positive_control": "Deliver duplicate and reordered hints while one activation is pending; assert bounded actor execution count.",
-      "negative_control": "Spawn one execution per hint and demonstrate activation amplification under a hint storm."
+      "negative_control": "Spawn one execution per hint and demonstrate activation amplification under a hint storm.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA06",
       "name": "Wake arrives after mailbox becomes empty",
       "expected": "The activated worker rechecks the authoritative mailbox and returns idle without inventing a message.",
       "positive_control": "Acknowledge the last message before a delayed wake arrives, then activate and verify empty pull.",
-      "negative_control": "Treat the hint itself as proof of a deliverable message and assert a phantom delivery is rejected."
+      "negative_control": "Treat the hint itself as proof of a deliverable message and assert a phantom delivery is rejected.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA07",
       "name": "Active-but-idle placement",
       "expected": "A live actor placement may remain active after draining its current mailbox; empty queue does not imply process termination.",
       "positive_control": "Drain a batch while retaining the current placement, then enqueue another message and deliver it to that placement.",
-      "negative_control": "Conflate empty mailbox with stopped process and incorrectly allocate a conflicting second placement."
+      "negative_control": "Conflate empty mailbox with stopped process and incorrectly allocate a conflicting second placement.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA08",
       "name": "Stale execution acknowledgement after takeover",
       "expected": "An old execution epoch cannot acknowledge or consume a message after a newer placement acquires authority.",
       "positive_control": "Acquire epoch N+1 and verify an ack using N is rejected at the authoritative commit point.",
-      "negative_control": "Remove epoch validation from ack and demonstrate unauthorized consumption by a stale worker."
+      "negative_control": "Remove epoch validation from ack and demonstrate unauthorized consumption by a stale worker.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA09",
       "name": "Conditional activation-obligation clearing",
       "expected": "A worker may clear only the activation revision it observed; a newer enqueue obligation remains pending.",
       "positive_control": "Observe revision R, enqueue revision R+1, then attempt to clear R and verify R+1 remains.",
-      "negative_control": "Use unconditional boolean clearing and demonstrate erasure of the newer activation obligation."
+      "negative_control": "Use unconditional boolean clearing and demonstrate erasure of the newer activation obligation.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA10",
       "name": "Process crash after claim before acknowledgement",
       "expected": "An unacknowledged delivery becomes eligible for redelivery under the declared lease policy.",
       "positive_control": "Claim a delivery, terminate the worker before ack, expire/release the lease and process it under a new execution.",
-      "negative_control": "Delete or permanently hide the message at claim time without a durable settlement record and demonstrate message loss."
+      "negative_control": "Delete or permanently hide the message at claim time without a durable settlement record and demonstrate message loss.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA11",
       "name": "Bounded batch under a message surge",
       "expected": "One activation may process a bounded batch; queue depth cannot force unbounded concurrent invocations or memory admission.",
       "positive_control": "Enqueue more messages than the configured batch/concurrency limits and verify backpressure and bounded admitted work.",
-      "negative_control": "Create one invocation per message/hint or allocate an unbounded batch, then demonstrate budget violation."
+      "negative_control": "Create one invocation per message/hint or allocate an unbounded batch, then demonstrate budget violation.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     },
     {
       "id": "AA12",
       "name": "Stop or cancel races with in-flight activation",
       "expected": "A stopped actor incarnation cannot be resurrected by a delayed activation; cancellation and stop fences remain authoritative.",
       "positive_control": "Stop an incarnation while activation is queued and verify the activation is rejected or redirected to a new incarnation by policy.",
-      "negative_control": "Allow a delayed activation with stale incarnation metadata to recreate the stopped actor."
+      "negative_control": "Allow a delayed activation with stale incarnation metadata to recreate the stopped actor.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
     }
   ]
 }
