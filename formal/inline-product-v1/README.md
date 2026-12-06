@@ -45,15 +45,15 @@ SHA-256: 6d91b064496e4f1bf6b634cc036434b5b51c5a0c2f3b63f7a15eb0f294de66db.
 
 `owner-logical-length-permit.smt2` models the physical scalar cell byte range
 under an owner-issued typed access receipt. It binds the receipt to the current
-logical length and operation epoch, not merely the allocated capacity. With a
-fixed 8-byte row stride and field interval, it proves: an admitted row is
-within capacity; the complete scalar interval is inside the allocation; the
-16 MiB budget is respected; and a changed owner length or operation epoch
-cannot leave the receipt valid. SAT controls show an allocated but
-uninitialized tail row, a stale receipt after logical length grows, and a
-stale receipt after another owner operation. This is an abstract invariant
-model, not a proof of the C++ implementation or LLVM lowering.
+logical length, operation epoch and exact allocated capacity. With a fixed
+8-byte row stride and field interval, it proves: an admitted row is within
+capacity; the complete scalar interval is inside the allocation; the 16 MiB
+budget is respected; and changed owner length, operation epoch or physical
+capacity cannot leave the receipt valid. SAT controls show an allocated but
+uninitialized tail row, a stale receipt after logical length grows, a stale
+receipt after another owner operation, and a permit paired with a different
+physical capacity. This is an abstract invariant model, not a proof of the
+C++ implementation or LLVM lowering.
 
-Local actual Z3 4.13.3.0 execution: 5 UNSAT and 3 SAT, in order.
-Verified Git blob: 3fb5eca1ea69480ab050f168ca6366ecfc750af9.
-SHA-256: 2a6abb8bb46045a6d8f42453d4ff09aab557cd80313f0081752c063f610f7d5f.
+Local actual Z3 4.13.3.0 execution: 5 UNSAT and 4 SAT, in order.
+Verified Git blob: addd9e2f4648346ea01320e0c9f1ff661e8c3815.
