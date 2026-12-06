@@ -58,8 +58,13 @@ test('rejects missing refinement links and surviving mutations',()=>{
  const a=fixture();a.refinement.proofObligations=[];assert.throws(()=>validate(a));
  const b=fixture();b.mutationControls[0].outcome='SURVIVED';assert.throws(()=>validate(b));
 });
-test('MODEL_ONLY cannot smuggle implementation or mutation claims',()=>{
- const r=fixture();r.claim='MODEL_ONLY';assert.throws(()=>validate(r));
+test('MODEL_ONLY is valid without compiler execution or mutation claims',()=>{
+ const r=fixture();r.claim='MODEL_ONLY';r.mutationControls=[];
+ r.implementation.compilerBinarySha256=null;r.implementation.testsExecuted=0;
+ r.implementation.testsPassed=0;r.implementation.testsFailed=0;r.implementation.run=null;
+ const result=validate(r);assert.equal(result.claim,'MODEL_ONLY');
+ assert.equal(result.implementationTests,0);assert.equal(result.mutations,0);
+ const bad=fixture();bad.claim='MODEL_ONLY';assert.throws(()=>validate(bad));
 });
 test('rejects empty proof obligations and sparse path/refinement/mutation arrays',()=>{
  const a=fixture();a.proof.expectedUnsat=0;a.proof.observedUnsat=0;
