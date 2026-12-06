@@ -35,8 +35,52 @@
     }
   ],
   "observations": {
-    "status": "NOT_EXECUTED",
-    "backend_execution": []
+    "status": "PARTIAL_EXECUTED",
+    "backend_execution": [
+      {
+        "backend": "rs",
+        "profile": "native Rust compiler to Wasm; Node execution",
+        "compiler_head": "5b1b7e1a69cf3ddb964c68ae085ad84a3bc32b34",
+        "compiler_tree": "c0da35ea35934c4e65f686d90caeb26114c1a18d",
+        "job_id": 145934270645,
+        "toolchain": "rustc 1.100.1; Node 22.23.5",
+        "outcome": "value",
+        "value": 42,
+        "fixture_blob": "621a33412afa577026c31485824258cb84c672bc",
+        "carrier_repository": "networking-components/atto-ci",
+        "carrier_head": "f73da4f9cc0715ede2787e3209af96b05b1ce037",
+        "run_id": 47602686703,
+        "run_url": "https://github.com/networking-components/atto-ci/actions/runs/47602686703/job/145934270645",
+        "status": "PASS"
+      },
+      {
+        "backend": "js",
+        "profile": "program-v2 checked IR to ESM; Node execution",
+        "compiler_head": "d92a623c88eb80aa8c84d8243b400b16056360a5",
+        "compiler_tree": "6387392066bbadcb2b3701ba9a410404d20467de",
+        "job_id": 145934270434,
+        "toolchain": "Node 22.23.5",
+        "outcome": "value",
+        "value": 42,
+        "fixture_blob": "621a33412afa577026c31485824258cb84c672bc",
+        "carrier_repository": "networking-components/atto-ci",
+        "carrier_head": "f73da4f9cc0715ede2787e3209af96b05b1ce037",
+        "run_id": 47602686703,
+        "run_url": "https://github.com/networking-components/atto-ci/actions/runs/47602686703/job/145934270434",
+        "status": "PASS"
+      }
+    ],
+    "unqualified_backends": [
+      "java",
+      "llvm",
+      "net",
+      "forge",
+      "cranelift",
+      "wasm",
+      "hdl",
+      "wasmtime",
+      "realtime"
+    ]
   },
   "limitations": [
     "No concurrent dispatch, atomic ledger implementation, durable storage, authorization or AOT proof",
