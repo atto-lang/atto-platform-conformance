@@ -1,7 +1,7 @@
 name: SPSC unsigned counter wrap reference
 on:
   pull_request:
-    paths: ['formal/spsc-u32-counter-wrap-v1.*','formal/spsc-u32-any-power-of-two-v1.*','.github/workflows/spsc-u32-counter-wrap.yml']
+    paths: ['formal/spsc-u32-counter-wrap-v1.*','formal/spsc-u32-any-power-of-two-v1.*','formal/spsc-u64-any-power-of-two-v1.*','.github/workflows/spsc-u32-counter-wrap.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Check both fixed and symbolic capacity obligations
+      - name: Check fixed and symbolic 32/64-bit capacity obligations
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           z3 --version
-          for model in formal/spsc-u32-counter-wrap-v1.smt2 formal/spsc-u32-any-power-of-two-v1.smt2; do
+          for model in formal/spsc-u32-counter-wrap-v1.smt2 formal/spsc-u32-any-power-of-two-v1.smt2 formal/spsc-u64-any-power-of-two-v1.smt2; do
             test "$(git hash-object "$model")" = "$(git rev-parse "HEAD:$model")"
             timeout 90 z3 -smt2 "$model" > "$RUNNER_TEMP/out" 2> "$RUNNER_TEMP/err"
             test ! -s "$RUNNER_TEMP/err"
