@@ -42,6 +42,14 @@ test('rejects forged/proxy-style and unknown extension fields through exact-key 
  const r=sample('java');r.extra='do-not-accept';assert.throws(()=>validate(r));
  const s=sample('wasm');s.workload.sampleCount=10001;assert.throws(()=>validate(s));
 });
+
+test('rejects sparse sample arrays and zero negative-control coverage',()=>{
+ const sparse=sample('cranelift');sparse.measurements.steadyStateLatencyNs=new Array(5);
+ assert.throws(()=>validate(sparse),/dense array/);
+ const noNegatives=sample('llvm');noNegatives.correctness.negativeCasesExecuted=0;
+ noNegatives.correctness.negativeCasesPassed=0;assert.throws(()=>validate(noNegatives),/negative controls/);
+});
+
 test('keeps not-measured and simulated-only evidence distinct from native measurements',()=>{
  const r=sample('llvm');r.status='NOT_MEASURED';r.workload.sampleCount=0;
  r.measurements.steadyStateLatencyNs=[];r.measurements.throughputOpsPerSec=[];
