@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {validateProofImplementationReceipt as validate} from '../src/proof-implementation-receipt-v1.mjs';
 const a='1'.repeat(40),b='2'.repeat(40),d='a'.repeat(64),e='b'.repeat(64);
@@ -81,4 +82,16 @@ test('MODEL_PLUS_IMPLEMENTATION_TESTS requires a real test count',()=>{
  const r=fixture();r.claim='MODEL_PLUS_IMPLEMENTATION_TESTS';r.mutationControls=[];
  r.implementation.testsExecuted=0;r.implementation.testsPassed=0;
  assert.throws(()=>validate(r));
+});
+
+test('JSON Schema agrees with all proof evidence tiers and mutation source binding',()=>{
+ const schema=JSON.parse(readFileSync(new URL('../schemas/proof-implementation-receipt-v1.schema.json',import.meta.url),'utf8'));
+ assert.equal(schema.properties.implementation.properties.testsExecuted.minimum,0);
+ assert.equal(schema.properties.implementation.properties.run.oneOf.some(x=>x.type==='null'),true);
+ assert.equal(schema.properties.proof.properties.expectedVerdicts.items.enum.includes('SAT'),true);
+ assert.equal(schema.properties.mutationControls.items.required.includes('mutatedSource'),true);
+ assert.equal(schema.allOf.find(x=>x.if?.properties?.claim?.const==='MODEL_ONLY')
+  .then.properties.implementation.properties.testsExecuted.const,0);
+ assert.equal(schema.allOf.find(x=>x.if?.properties?.claim?.const==='MUTATION_SENSITIVE')
+  .then.properties.mutationControls.minItems,1);
 });
