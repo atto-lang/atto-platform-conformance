@@ -38,6 +38,7 @@ export function validateCompilerBuildProvenance(r){
   const c=r.compiler;
   if(!exact(c,['backend','repository','commit','binarySha256','toolchainSha256',
     'lockfileSha256','targetTriple','profile'])||!BACKENDS.has(c.backend)||!repo(c.repository)||
+    c.repository!=='atto-lang/atto-source.'+c.backend||
     !sha(c.commit)||!sha(c.binarySha256,SHA256)||!sha(c.toolchainSha256,SHA256)||
     !sha(c.lockfileSha256,SHA256)||typeof c.targetTriple!=='string'||c.targetTriple.length<3||
     c.targetTriple.length>160||!['debug','release','thin-lto','full-lto','jit'].includes(c.profile))
