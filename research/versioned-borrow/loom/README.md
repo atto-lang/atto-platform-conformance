@@ -15,3 +15,8 @@ The current model additionally covers:
 The writer stages a candidate payload from the active generation before entering its bounded publication loop. This makes the missing-writer-gate mutant observable: two writers can stage the same next payload, and the second may publish it for the following generation, violating the generation/payload identity assertion.
 
 This remains a small finite Loom model. It does not prove arbitrary writer counts, fairness, cancellation, guard/container lifetime, dynamic logs, or refinement to the C++/Java host prototypes. Actual cargo test --locked execution on the exact commit is required before treating this model as passed.
+
+
+## Important distinction from the per-reader-token C++ host prototype
+
+This Loom package models a different synchronization layout: generation and both slot pin counts are packed into one atomic word, with a separate writer admission flag. Reader claim, generation validation, and writer publication/reuse all modify or compare the same packed state word. The separate-counter acquire/release stale-read litmus in the parent research package models a different layout and must not be treated as a counterexample to this packed-word protocol. Conversely, passing this packed-word Loom model does not prove the separate per-reader-token prototype's memory-order correctness.
