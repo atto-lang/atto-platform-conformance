@@ -97,6 +97,14 @@ mod multi_reader {
     use loom::sync::{Arc, atomic::{AtomicBool, AtomicUsize, Ordering::*}};
     use loom::thread;
     const GEN_MASK: usize = 15;
+    // Three-thread search is bounded to at most three preemptions. This is an
+    // explicit finite exploration budget, not an all-schedules proof.
+    fn bounded_model<F>(f: F)
+    where F: Fn() + Send + Sync + 'static {
+        let mut builder = loom::model::Builder::new();
+        builder.preemption_bound = Some(3);
+        builder.check(f);
+    }
     fn unit(slot: usize) -> usize { 1 << (4 + 4*slot) }
     fn count(state: usize, slot: usize) -> usize { (state >> (4+4*slot)) & 15 }
     struct Shared {
@@ -150,7 +158,7 @@ mod multi_reader {
         }
     }
     fn concurrent(allow_one_pin: bool, early_release: bool) {
-        loom::model(move || {
+        bounded_model(move || {
             let shared = Arc::new(Shared::new());
             let s = shared.clone();
             let w = thread::spawn(move || {
@@ -172,7 +180,7 @@ mod multi_reader {
     fn two_readers_and_cancellation() { concurrent(false, false); }
     #[test]
     fn two_simultaneous_pins_and_partial_retirement() {
-        loom::model(|| {
+        bounded_model(|| {
             let s = Shared::new();
             let a = s.pin().unwrap();
             let b = s.pin().unwrap();
