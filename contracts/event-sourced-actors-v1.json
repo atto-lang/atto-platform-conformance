@@ -1,0 +1,527 @@
+{
+  "contract": "atto-event-sourced-actors",
+  "version": 1,
+  "status": "PROPOSED_NOT_RATIFIED",
+  "normative_spec": "https://github.com/atto-lang/atto-spec/blob/main/architecture/event-sourced-actors-v1.md",
+  "evidence_policy": {
+    "allowed_statuses": [
+      "PASSED",
+      "FAILED",
+      "EXPECTED_REJECT",
+      "UNSUPPORTED",
+      "NOT_EXECUTED"
+    ],
+    "initial_status": "NOT_EXECUTED",
+    "zero_step_ci": "NOT_EXECUTED",
+    "host_model_is_guest_evidence": false,
+    "source_integrity_is_guest_evidence": false,
+    "require_exact_source_commit_and_tree": true,
+    "require_compiler_binary_digest": true,
+    "require_runtime_and_provider_version": true,
+    "require_named_test_and_raw_execution_receipt": true,
+    "require_positive_and_negative_controls": true,
+    "event_sourcing_requires_append_only_domain_events": true,
+    "snapshot_changefeed_is_not_event_sourcing": true
+  },
+  "backend_profiles": [
+    "java",
+    "rs",
+    "llvm",
+    "forge",
+    "wasm",
+    "wasmtime",
+    "net",
+    "cranelift",
+    "js",
+    "atto"
+  ],
+  "distinction": {
+    "snapshot_persistence": "Stores latest state/checkpoint and revision; it is not an event journal.",
+    "state_changefeed": "Replicates state revisions or complete snapshots; it is not necessarily a domain-event history.",
+    "event_sourcing": "Stores ordered domain events and reconstructs state using a deterministic reducer."
+  },
+  "host_reference_status": "NOT_EXECUTED",
+  "compiled_guest_status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "ES01",
+      "name": "Append one event, restart and replay",
+      "expected": "Restart restores the same state and stream sequence.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES02",
+      "name": "Atomic multi-event append",
+      "expected": "Ordered event batch is contiguous and commits all-or-none.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES03",
+      "name": "Concurrent expected-revision writers",
+      "expected": "Exactly one conflicting append commits.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES04",
+      "name": "Identical retry after lost reply",
+      "expected": "Original durable receipt is returned without a second event.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES05",
+      "name": "Operation ID reused with changed payload/schema",
+      "expected": "Reject as conflict; no state, receipt or outbox mutation.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES06",
+      "name": "Stale writer epoch",
+      "expected": "Durable sink rejects the stale append.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES07",
+      "name": "Crash before append commit",
+      "expected": "No event, receipt or outbox record is visible.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES08",
+      "name": "Crash after commit before reply",
+      "expected": "Retry returns original durable receipt.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES09",
+      "name": "Reducer replay effect isolation",
+      "expected": "Replay cannot perform external I/O, send messages or schedule timers.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES10",
+      "name": "Nondeterministic reducer",
+      "expected": "Static/effect gate rejects it or deterministic oracle finds divergence.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES11",
+      "name": "Snapshot plus suffix equivalence",
+      "expected": "Verified snapshot plus contiguous suffix equals full replay.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES12",
+      "name": "Corrupt snapshot or event gap",
+      "expected": "Recovery fails closed; actor is not made ready.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES13",
+      "name": "Unknown required event schema",
+      "expected": "Recovery fails closed rather than skipping state-affecting data.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES14",
+      "name": "Deterministic schema upcaster",
+      "expected": "Pinned historical bytes upcast to canonical expected state.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES15",
+      "name": "Outbox crash and retry",
+      "expected": "At-least-once publish plus consumer dedupe prevents duplicate logical effect.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES16",
+      "name": "Projection crash before offset commit",
+      "expected": "Event is redelivered and projection remains correct.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES17",
+      "name": "Projection cursor gap or expiry",
+      "expected": "Return explicit resync-required; do not invent a missing prefix.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES18",
+      "name": "Oversized payload, batch or replay",
+      "expected": "Bounded refusal with no partial append.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES19",
+      "name": "Cancellation during uncertain append",
+      "expected": "Outcome is unknown and resolved using the same operation identity.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES20",
+      "name": "Forged cross-tenant stream identity",
+      "expected": "Reject at trusted durable storage boundary.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES21",
+      "name": "Sequence or revision exhaustion",
+      "expected": "Explicit failure; no wraparound.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES22",
+      "name": "Compaction and dedupe horizon",
+      "expected": "No false replay or indefinite idempotency claim after expiry.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES23",
+      "name": "Snapshot-only provider",
+      "expected": "Report snapshot-only and refuse event-sourced admission.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ES24",
+      "name": "Passivation with pending outbox",
+      "expected": "Restore committed history and resume effects under stable IDs.",
+      "positive_control": "Execute the scenario and assert the expected result.",
+      "negative_control": "Mutate or forge the relevant identity, version, sequence, epoch, cursor or effect boundary and assert fail-closed behavior.",
+      "result": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      }
+    }
+  ]
+}
