@@ -6,6 +6,7 @@ on:
       - 'formal/incremental_topology_finite_oracle.mjs'
       - 'formal/incremental_publication_finite_oracle.mjs'
       - 'formal/scalar_call_slot_permutation_oracle.mjs'
+      - 'formal/scalar_call_order_shard_coverage.mjs'
       - 'formal/scalar_call_slot_relocation.smt2'
       - '.github/workflows/incremental-invalidation-finite-oracle.yml'
   workflow_dispatch:
@@ -32,6 +33,7 @@ jobs:
           node formal/incremental_topology_finite_oracle.mjs
           node formal/incremental_publication_finite_oracle.mjs
           node formal/scalar_call_slot_permutation_oracle.mjs
+          node formal/scalar_call_order_shard_coverage.mjs
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           z3 -smt2 formal/scalar_call_slot_relocation.smt2 > "$RUNNER_TEMP/slot-proof.out"
