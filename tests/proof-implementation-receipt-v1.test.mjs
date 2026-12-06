@@ -18,8 +18,10 @@ const fixture=()=>({
   crosswalkSha256:e,proofObligations:['row-within-capacity','physical-byte-range-within-allocation'],
   implementationAssertions:['access-permit-checks-row','access-permit-checks-physical-end'],reviewStatus:'UNREVIEWED'},
  mutationControls:[{id:'remove-capacity-check',targetPath:'src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp',
+  mutatedSource:{repository:'atto-lang/atto-source.llvm',commit:'4'.repeat(40),treeSha:'5'.repeat(40),
+   blobManifestSha256:e,paths:['src/main/cpp/oreslang/types/InvertedPhysicalAccessPermitV1.hpp']},
   mutatedBlobSha256:d,expectedInvariant:'row-within-capacity',outcome:'KILLED',
-  run:run('atto-lang/atto-source.llvm',b,30)}]
+  run:run('atto-lang/atto-source.llvm','4'.repeat(40),30)}]
 });
 test('accepts a complete model + implementation + mutation evidence structure',()=>{
  const r=validate(fixture());assert.equal(r.ok,true);assert.equal(r.authenticated,false);
@@ -53,6 +55,17 @@ test('rejects missing refinement links and surviving mutations',()=>{
 });
 test('MODEL_ONLY cannot smuggle implementation or mutation claims',()=>{
  const r=fixture();r.claim='MODEL_ONLY';assert.throws(()=>validate(r));
+});
+test('rejects empty proof obligations and sparse path/refinement/mutation arrays',()=>{
+ const a=fixture();a.proof.expectedUnsat=0;a.proof.observedUnsat=0;
+ a.proof.expectedSat=0;a.proof.observedSat=0;assert.throws(()=>validate(a));
+ const b=fixture();b.implementation.source.paths=new Array(1);assert.throws(()=>validate(b));
+ const c=fixture();c.refinement.proofObligations=new Array(1);assert.throws(()=>validate(c));
+ const d=fixture();d.mutationControls=new Array(1);assert.throws(()=>validate(d));
+});
+test('mutation run must execute the distinct mutated source revision',()=>{
+ const r=fixture();r.mutationControls[0].mutatedSource.commit='6'.repeat(40);
+ assert.throws(()=>validate(r),/mutation run/);
 });
 test('MODEL_PLUS_IMPLEMENTATION_TESTS requires a real test count',()=>{
  const r=fixture();r.claim='MODEL_PLUS_IMPLEMENTATION_TESTS';r.mutationControls=[];
