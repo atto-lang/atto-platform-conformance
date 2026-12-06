@@ -1,0 +1,26 @@
+# Inline product interval lemmas v1
+
+Scope: integer-offset reference model for nested inline scalar product storage,
+complementary to the homogeneous layout and typed-memory IR candidates.
+No production compiler or ABI change. This is not an allocation, atomicity,
+ownership, concurrency, pointer provenance, machine-code or backend refinement proof.
+
+Run with Z3 and check the exact ordered output (five unsat, then three sat).
+Any unknown, solver error or unexpected verdict is failure.
+
+    z3 -smt2 formal/inline-product-v1/inline-product.smt2
+
+The assumptions include positive extents and widths, checked mathematical
+offset sums, child containment, and a half-open 32-bit byte address space.
+The disjointness lemma additionally assumes disjoint parent intervals.
+The alignment lemma assumes all three components are 8-byte aligned.
+The store lemma assumes an exact-width interval write.
+
+Local actual solver receipt: Z3 4.13.3.0, 5 UNSAT and 3 SAT.
+Executed and read-back Git blob: 2ff2c1626890930d1a8e702ad6643641274de9fa.
+SHA-256: 07a0e1769bcebc8300db7f6d67244053d0162c1e4aff81a77b3e56da43da5c72.
+
+Future refinement: each compiler must show checked machine-width arithmetic,
+allocation/lifetime/borrow evidence, target ABI alignment and exact emitted
+load/store footprints. Do not treat this receipt as guest parity or authority
+to elide bounds checks.
