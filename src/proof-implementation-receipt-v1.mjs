@@ -72,15 +72,16 @@ export function validateProofImplementationReceipt(r){
  if(!BACKENDS.has(i.backend)||!exact(i.source,['repository','commit','treeSha','blobManifestSha256','paths']))
   fail('invalid implementation identity');
  manifest(i.source,'implementation source');
- if(!hash(i.compilerCommit,SHA1)||!hash(i.compilerBinarySha256,SHA256)||
-  !nonneg(i.testsExecuted)||!nonneg(i.testsPassed)||!nonneg(i.testsFailed)||
-  i.testsPassed+i.testsFailed!==i.testsExecuted||i.testsFailed!==0||
-  !hash(i.testManifestSha256,SHA256))
+ if(!hash(i.compilerCommit,SHA1)||!nonneg(i.testsExecuted)||!nonneg(i.testsPassed)||
+  !nonneg(i.testsFailed)||i.testsPassed+i.testsFailed!==i.testsExecuted||
+  i.testsFailed!==0||!hash(i.testManifestSha256,SHA256))
   fail('implementation tests must be complete and passing');
  if(r.claim==='MODEL_ONLY'){
-  if(i.testsExecuted!==0||i.testsPassed!==0||i.testsFailed!==0||i.run!==null)
-   fail('MODEL_ONLY requires zero implementation tests and a null implementation run');
+  if(i.compilerBinarySha256!==null||i.testsExecuted!==0||i.testsPassed!==0||
+   i.testsFailed!==0||i.run!==null)
+   fail('MODEL_ONLY requires no compiler artifact, zero implementation tests and a null run');
  }else{
+  if(!hash(i.compilerBinarySha256,SHA256))fail('executed implementation requires compiler binary digest');
   if(i.testsExecuted<1)fail('implementation evidence requires executed tests');
   run(i.run,'implementation test run');
   if(i.run.repository!==i.source.repository||i.run.head!==i.source.commit)
