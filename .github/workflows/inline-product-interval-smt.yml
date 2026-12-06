@@ -53,3 +53,8 @@ jobs:
           expected="$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat)"
           test "$actual" = "$expected"
           git hash-object formal/inline-product-v1/padded-tail-write.smt2
+          actual="$(z3 -smt2 formal/inline-product-v1/jvm-u32-refinement.smt2)"
+          printf '%s\n' "$actual"
+          expected="$(printf '%s\n' unsat unsat unsat unsat sat sat sat)"
+          test "$actual" = "$expected"
+          git hash-object formal/inline-product-v1/jvm-u32-refinement.smt2
