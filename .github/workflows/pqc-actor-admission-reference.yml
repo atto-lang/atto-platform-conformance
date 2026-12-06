@@ -1,0 +1,26 @@
+name: PQC actor admission reference
+on:
+  pull_request:
+    paths:
+      - 'models/pqc-actor-admission-v1.*'
+      - 'models/pqc-actor-admission-lifecycle-v1.mjs'
+      - '.github/workflows/pqc-actor-admission-reference.yml'
+permissions:
+  contents: read
+jobs:
+  finite-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Execute finite reference gates on exact head
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --version
+          node models/pqc-actor-admission-v1.mjs
+          node models/pqc-actor-admission-lifecycle-v1.mjs
