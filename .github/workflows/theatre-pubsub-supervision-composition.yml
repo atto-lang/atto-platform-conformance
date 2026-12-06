@@ -1,0 +1,32 @@
+name: Theatre pubsub and supervision bounded model
+on:
+  pull_request:
+    paths:
+      - 'models/theatre-pubsub-supervision-composition-v1.mjs'
+      - 'docs/THEATRE_PUBSUB_SUPERVISION_COMPOSITION_V1.md'
+      - '.github/workflows/theatre-pubsub-supervision-composition.yml'
+permissions:
+  contents: read
+jobs:
+  bounded-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify repository identity
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and execute model
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object models/theatre-pubsub-supervision-composition-v1.mjs)" = a24db6b72f9f5a7ff8dc997a65a4e88abcd36370
+          node --version
+          node models/theatre-pubsub-supervision-composition-v1.mjs
+          echo 'BOUNDED_HOST_MODEL_ONLY; compiled guests NOT_EXECUTED'
