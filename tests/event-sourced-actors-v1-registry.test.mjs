@@ -73,4 +73,8 @@ test('evidence policy prevents unsupported promotion and conflation', () => {
   assert.equal(policy.require_runtime_and_provider_version, true);
   assert.equal(policy.require_named_test_and_raw_execution_receipt, true);
   assert.equal(policy.require_positive_and_negative_controls, true);
+  assert.equal(policy.require_per_stream_digest_chain, true);
+  assert.equal(policy.rollback_detection_requires_independent_head_anchor, true);
+  assert.equal(policy.failover_retry_requires_current_owner_receipt_resolution, true);
+  assert.equal(policy.stale_activation_cannot_read_receipts_by_old_epoch, true);
 });
