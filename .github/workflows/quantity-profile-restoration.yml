@@ -8,6 +8,7 @@ on:
       - 'lib/implicit-refinement-corpus.mjs'
       - 'lib/compound-dimension-corpus.mjs'
       - 'lib/measurement-profile-identity.test.mjs'
+      - 'lib/compound-dimension-reference.test.mjs'
       - 'tests/verified-core-quantity-expansion.test.mjs'
       - '.github/workflows/quantity-profile-restoration.yml'
 permissions:
@@ -39,5 +40,5 @@ jobs:
       - name: Run real filesystem and digest regressions
         run: |
           node --version
-          node --test lib/measurement-profile-identity.test.mjs tests/verified-core-quantity-expansion.test.mjs
+          node --test lib/measurement-profile-identity.test.mjs lib/compound-dimension-reference.test.mjs tests/verified-core-quantity-expansion.test.mjs
           echo HOST_CORPUS_ONLY_GUEST_NOT_EXECUTED
