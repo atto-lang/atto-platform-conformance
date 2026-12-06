@@ -28,3 +28,28 @@ Java, LLVM, Rust, Cranelift, .NET, Forge, Wasm, JS and HDL each need a target ca
 ## Next proof obligations
 
 Refine load/pin/validate, writer drain and reclamation to actual atomic operations and prove happens-before ordering under each target's memory model. Add multi-operation replay with independent oracle, cancellation during suspension, overflow, duplicate retirement, writer failure, and scheduler-aware resource bounds. Use Loom or equivalent weak-memory model checking, native sanitizer stress, and actual compiler/guest differential conformance. Do not infer progress from finite safety exploration.
+
+
+## Bounded operation log and multiwriter follow-up (research PR #1544)
+
+The current C++ host prototype uses two fixed buffers, eight fixed reader slots, an eight-operation fixed log, one nonblocking atomic-flag writer admission gate, and sequentially consistent atomic operations. Supported operations in this slice are checked unsigned `add` and `set` on two scalar fields. Empty and oversized batches, invalid field/kind tags and overflowing intermediate prefixes reject without generation publication. Replay is checked against the active payload before a new batch is applied. This is not a general object graph, callback log, unbounded queue, fair writer lock, or compiler-integrated Left-Right library.
+
+### Local evidence for this revision
+
+- Deterministic tests: empty/oversized/invalid batch, snapshot preservation, publication busy while an old slot is pinned, ordered `set` followed by `add`.
+- Variable-batch differential: 20,000 deterministic randomized cases, batch lengths 1–10 (only 1–8 admitted), independent per-field prefix oracle; 10,863 accepted and 9,137 rejected in the recorded seed.
+- Multiwriter stress: four writers each successfully publish 10,000 batches; four readers concurrently acquire snapshots; final generation equals 40,000 and both fields exactly equal independent atomic sums accumulated after successful commits.
+- GCC and Clang O1/O2 ASan+UBSan configurations pass locally; GCC ThreadSanitizer passes locally. Observed reader acquisition counts and busy retries vary with host scheduling.
+- A finite two-writer state model explores lock ownership, candidate capture, commit and release. Baseline: 17 states/16 transitions, no invariant violation; removing mutual exclusion produces a counterexample immediately.
+
+These are local host tests and bounded model evidence. The repository workflow is exact-head CI but its jobs remain pending until GitHub reports nonzero executed steps. No private source mirror is authorized or attempted. No guest compiler/backend parity is certified.
+
+### Required next proof obligations
+
+1. Prove SC memory-safety refinement from atomic token registration and validation to payload read and slot reuse; then separately evaluate any weaker memory order with architecture-specific litmus/model checking.
+2. Model a writer that validates and stages from generation G, while another writer publishes G+1; prove the serialization gate prevents stale candidate commit.
+3. Specify writer starvation and retry/backoff behavior; the atomic flag is not fair or wait-free.
+4. Verify fixed log capacity and exact rejection semantics under all batch lengths, malformed opcodes and arithmetic boundaries.
+5. Prove replay equivalence for the supported operation algebra, including intermediate overflow, and define deterministic error behavior if replay invariant fails.
+6. Establish guard/container lifetime enforcement and cancellation/physical-retirement semantics.
+7. Add actual source-language borrow-escape and suspension-negative fixtures plus compiler guest adapters for each backend before claiming parity.
