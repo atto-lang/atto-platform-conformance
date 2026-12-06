@@ -6,6 +6,8 @@ on:
       - 'models/supervisor-middleware*.mjs'
       - 'models/supervisor-overlapping-failures-v1.mjs'
       - 'models/theatre-supervisor-placement-policy-v1.mjs'
+      - 'models/theatre-crash-reconciliation-v1.mjs'
+      - 'models/theatre-middleware-trace-v1.mjs'
       - '.github/workflows/actor-middleware-finite-models.yml'
   workflow_dispatch:
 permissions:
@@ -19,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Execute six source-local finite models (not compiler parity)
+      - name: Execute source-local finite models and trace tests (not compiler parity)
         shell: bash
         run: |
           set -euo pipefail
@@ -31,7 +33,9 @@ jobs:
             supervisor-middleware-v1 \
             supervisor-middleware-policy-v1 \
             supervisor-overlapping-failures-v1 \
-            theatre-supervisor-placement-policy-v1; do
+            theatre-supervisor-placement-policy-v1 \
+            theatre-crash-reconciliation-v1 \
+            theatre-middleware-trace-v1; do
             echo "HOST_ONLY $model"
             node "models/$model.mjs"
           done
