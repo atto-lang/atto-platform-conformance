@@ -5,6 +5,7 @@ on:
       - 'models/theatre-pubsub-supervision-composition-v1.mjs'
       - 'models/theatre-subscription-credit-epoch-v1.mjs'
       - 'models/theatre-publication-ticket-v1.mjs'
+      - 'formal/theatre-credit-conservation/model.smt2'
       - 'docs/THEATRE_PUBSUB_SUPERVISION_COMPOSITION_V1.md'
       - '.github/workflows/theatre-pubsub-supervision-composition.yml'
 permissions:
@@ -36,3 +37,15 @@ jobs:
           node models/theatre-subscription-credit-epoch-v1.mjs
           node models/theatre-publication-ticket-v1.mjs
           echo 'BOUNDED_HOST_MODEL_ONLY; compiled guests NOT_EXECUTED'
+      - name: Verify arbitrary-capacity credit invariant with SMT
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/theatre-credit-conservation/model.smt2)" = efad61d8e5c290c2bc1e3f12253406c6aab77e0d
+          python3 -m venv "$RUNNER_TEMP/theatre-z3"
+          "$RUNNER_TEMP/theatre-z3/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: z3-solver==4.13.3.0
+          export PATH="$RUNNER_TEMP/theatre-z3/bin:$PATH"
+          test "$(z3 -version | awk '{print $3}')" = 4.13.3
+          timeout 60s z3 -smt2 formal/theatre-credit-conservation/model.smt2 > "$RUNNER_TEMP/credit.actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/credit.expected"
+          diff -u "$RUNNER_TEMP/credit.expected" "$RUNNER_TEMP/credit.actual"
+          echo 'ABSTRACT_CREDIT_INVARIANT_PASS unsat=5 sat=3'
