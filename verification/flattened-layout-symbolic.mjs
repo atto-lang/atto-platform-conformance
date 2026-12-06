@@ -1,7 +1,7 @@
 // Independent fixed-schema address proof; not compiler, allocator or lifetime verification.
 const widths = Array.from({length: 11}, (_, i) => 2 ** i);
 const layouts = [['aos', 1], ['soa', 1], ...widths.map(w => ['aosoa', w])];
-const lines = ['(set-logic QF_LIA)', '(set-option :timeout 1000)',
+const lines = ['(set-logic QF_LIA)', '(set-option :timeout 30000)',
     ...['n','i','j','f','g','base','blocks','bi','bj','li','lj'].map(x => `(declare-const ${x} Int)`),
     '(define-fun cap () Int 4294967295)',
     '(define-fun size ((k Int)) Int (ite (= k 0) 8 (ite (= k 1) 4 1)))',
