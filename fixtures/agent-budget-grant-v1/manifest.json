@@ -123,7 +123,74 @@
       "hdl",
       "wasmtime",
       "realtime"
-    ]
+    ],
+    "partitioned_execution": [
+      {
+        "backend": "forge",
+        "compiler_head": "397e00452303eb6829fc341bff1230b2af04799f",
+        "compiler_tree": "2ed1f36a920c0e322afbeaea1bd6654ede6bfd00",
+        "job_id": 145936546753,
+        "profile": "13 separate native linked assembly guests",
+        "source_fixture_blob": "621a33412afa577026c31485824258cb84c672bc",
+        "partition_workflow_blob": "54d1eb88db685cf415359dbe2800802b919c3120",
+        "carrier_repository": "networking-components/atto-ci",
+        "carrier_head": "be75d657320f488024a180cdc5933a116450d954",
+        "run_id": 47603411093,
+        "run_url": "https://github.com/networking-components/atto-ci/actions/runs/47603411093/job/145936546753",
+        "status": "PASS",
+        "case_ids": [
+          "last-unit",
+          "rejected-overflow",
+          "zero",
+          "negative",
+          "child-cap",
+          "other-exposure",
+          "exact-child-cap",
+          "reserved-exposure",
+          "stale-first",
+          "stale-second-recheck",
+          "stale-second-smaller",
+          "signed-max-request",
+          "signed-min-request"
+        ],
+        "passed_cases": 13,
+        "expected_assertions": 39,
+        "result_each": 42
+      },
+      {
+        "backend": "cranelift",
+        "compiler_head": "3a860fa18ddfab215a14e6a0800a2cad95cbab08",
+        "compiler_tree": "57c34d046c5ae0d3505f2854b2a98d5ac938981f",
+        "job_id": 145936546545,
+        "profile": "13 separate native JIT guests",
+        "source_fixture_blob": "621a33412afa577026c31485824258cb84c672bc",
+        "partition_workflow_blob": "54d1eb88db685cf415359dbe2800802b919c3120",
+        "carrier_repository": "networking-components/atto-ci",
+        "carrier_head": "be75d657320f488024a180cdc5933a116450d954",
+        "run_id": 47603411093,
+        "run_url": "https://github.com/networking-components/atto-ci/actions/runs/47603411093/job/145936546545",
+        "status": "PASS",
+        "case_ids": [
+          "last-unit",
+          "rejected-overflow",
+          "zero",
+          "negative",
+          "child-cap",
+          "other-exposure",
+          "exact-child-cap",
+          "reserved-exposure",
+          "stale-first",
+          "stale-second-recheck",
+          "stale-second-smaller",
+          "signed-max-request",
+          "signed-min-request"
+        ],
+        "passed_cases": 13,
+        "expected_assertions": 39,
+        "result_each": 42
+      }
+    ],
+    "partitioned_scope": "Separate compilation units mechanically derived from the original source; original monolithic denials remain authoritative for that profile."
   },
   "limitations": [
     "No concurrent dispatch, atomic ledger implementation, durable storage, authorization or AOT proof",
