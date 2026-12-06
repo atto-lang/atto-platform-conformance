@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/MessagingCreditConcurrent.cpp)" = f4158792a6efbf6561bae409df82fb460a6de254
+          test "$(git hash-object formal/MessagingCreditConcurrent.cpp)" = a48a7230bac06324bb4f6cf3e47071a0b8959847
           for opt in 0 2; do
             g++ -std=c++20 -O"$opt" -Wall -Wextra -Werror -pthread formal/MessagingCreditConcurrent.cpp -o "$RUNNER_TEMP/credit"
             "$RUNNER_TEMP/credit"
