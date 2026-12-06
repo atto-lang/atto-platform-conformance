@@ -5,8 +5,8 @@ const read=name=>JSON.parse(readFileSync(new URL('../fixtures/design-pattern-gue
 const manifest=read('manifest.json'),index=read('historical-execution-index.json');
 test('historical receipt index is bound to exact case blobs and does not promote current profiles',()=>{
   assert.equal(index.schema,'atto.patterns.historical-execution-index.v1');
-  assert.equal(index.profiles.length,9);
-  assert.deepEqual(index.profiles.map(p=>p.profile),["rs-wasm","llvm","java-jvm","forge","js","net-coreclr","net-nativeaot","cranelift-object","llvm-wasm-bridge"]);
+  assert.equal(index.profiles.length,10);
+  assert.deepEqual(index.profiles.map(p=>p.profile),["rs-wasm","llvm","java-jvm","forge","js","net-coreclr","net-nativeaot","cranelift-object","llvm-wasm-bridge","rs-native-checked"]);
   assert.ok(Object.values(manifest.backendResults).every(s=>s==='NOT_EXECUTED'));
   for(const p of index.profiles){
     for(const field of ['compiler_head','compiler_tree','fixture_head','fixture_tree'])assert.match(p[field],/^[0-9a-f]{40}$/);
@@ -30,4 +30,12 @@ test('delegated Wasm bridge records separate host identity and is not an indepen
  assert.equal(p.host_tree,'ed77307124f1ee47bb2f788f522491ccab8c7236');
  assert.equal(p.compiler_head,index.profiles.find(x=>x.profile==='llvm').compiler_head);
  assert.equal(p.matched,24);
+});
+
+test('native Rust evidence is not the Rust-to-Wasm profile',()=>{
+ const p=index.profiles.find(x=>x.profile==='rs-native-checked');
+ assert.equal(p.compiler_head,'e8a44e0d961191c5284bcb58d4962b573fe633dd');
+ assert.equal(p.compiler_tree,'0bc5f9a1a1917797e1e6579ba7edad2d774e8ad2');
+ assert.equal(p.matched,5);
+ assert.notEqual(p.compiler_head,index.profiles.find(x=>x.profile==='rs-wasm').compiler_head);
 });
