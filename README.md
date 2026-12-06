@@ -30,6 +30,10 @@ The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [s
 
 Execute portable language fixtures and record target-specific results.
 
+## Event-sourced actors v1 (PROPOSED / NOT EXECUTED)
+
+The [event-sourced actor registry](contracts/event-sourced-actors-v1.json) defines ES01–ES24 positive/negative targets and starts all ten backend profiles as `NOT_EXECUTED`. The [registry integrity test](tests/event-sourced-actors-v1-registry.test.mjs) checks IDs, controls, status vocabulary and the distinction between durable snapshots, state changefeeds and append-only domain-event journals. Run `node --test tests/event-sourced-actors-v1-registry.test.mjs`. This validates registry structure only; it does not execute an AttoLang compiler, guest, event journal or storage provider. Do not count this test as event-sourcing support.
+
 ## Repository responsibilities
 
 - Keep interfaces, schemas, and behavior documented in a backend-neutral form where applicable.
