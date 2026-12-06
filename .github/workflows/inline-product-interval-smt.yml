@@ -68,3 +68,8 @@ jobs:
           expected="$(printf '%s\n' unsat unsat unsat unsat sat sat)"
           test "$actual" = "$expected"
           git hash-object formal/inline-product-v1/disjoint-mask-composition.smt2
+          actual="$(z3 -smt2 formal/inline-product-v1/js-f64-lane-rounding.smt2)"
+          printf '%s\n' "$actual"
+          expected="$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat)"
+          test "$actual" = "$expected"
+          git hash-object formal/inline-product-v1/js-f64-lane-rounding.smt2
