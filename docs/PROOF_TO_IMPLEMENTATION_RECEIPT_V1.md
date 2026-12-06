@@ -6,18 +6,18 @@
 
 A future trusted verifier must connect four distinct artifacts:
 
-1. **Model:** exact solver input blob, solver/version, expected ordered SAT/UNSAT verdict counts, transcript digest and authenticated solver run/job.
+1. **Model:** exact solver input blob, solver/version, expected and observed ordered SAT/UNSAT verdict vectors, aggregate counts, transcript digest and authenticated solver run/job.
 2. **Implementation:** exact backend repository, commit/tree, a canonical per-file blob manifest, compiler binary/toolchain identity and implementation test manifest.
 3. **Refinement crosswalk:** a reviewed mapping from each model invariant to a specific implementation assertion and source region. Merely listing similar names is not a refinement proof.
 4. **Mutation controls:** a controlled mutation of the implementation that violates a mapped invariant and is killed by the relevant test. Mutation results must be bound to an exact source head and actual run.
 
 ## Claims and limits
 
-- `MODEL_ONLY`: solver/model evidence only. No implementation execution may be claimed.
+- `MODEL_ONLY`: solver/model evidence only. No compiler artifact digest, implementation run, test execution or mutation may be claimed; implementation source identity may be pinned for future work.
 - `MODEL_PLUS_IMPLEMENTATION_TESTS`: model plus exact-head implementation tests. This is not a proof of refinement.
 - `MUTATION_SENSITIVE`: model, implementation tests and at least one killed mutation control. This demonstrates test sensitivity, not complete correctness.
 
-The schema requires complete SAT/UNSAT accounting, successful nonzero-step solver and implementation jobs, complete test accounting and exact source identities. A trusted verifier must additionally authenticate GitHub runs/jobs, recompute all source and artifact hashes, check solver binary identity, independently replay solver transcripts, verify mutation patch bytes and prove that each mutation actually violates the mapped invariant.
+The schema requires complete SAT/UNSAT accounting, successful nonzero-step solver and implementation jobs, complete test accounting and exact source identities. A trusted verifier must additionally authenticate GitHub runs/jobs, recompute all source and artifact hashes, check solver binary identity, independently replay and compare the full ordered SAT/UNSAT verdict vector, verify mutation patch bytes, and prove that each mutation actually violates the mapped invariant. Mutation test jobs must run against a distinct, pinned mutated source commit; a result from the original unmutated commit is not accepted as a mutation kill.
 
 ## Example focus: owner-issued physical access permit
 
