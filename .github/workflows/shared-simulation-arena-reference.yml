@@ -83,7 +83,7 @@ jobs:
           node formal/shared_simulation_identity.mjs
           actual="$(z3 -T:20 formal/shared_simulation_stride_residue.smt2)"
           printf '%s\n' "$actual"
-          test "$actual" = "$(printf 'unsat\nsat\nunsat')"
+          test "$actual" = "$(printf 'unsat\nunsat\nsat\nunsat')"
           echo "HOST_STRIDED_AND_IDENTITY_REFERENCE_EXECUTED=true"
       - name: Verify multi-arena identity and generation exhaustion
         run: |

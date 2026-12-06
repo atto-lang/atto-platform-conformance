@@ -5,15 +5,30 @@
 (declare-const q2 Int)
 (declare-const r1 Int)
 (declare-const r2 Int)
+(declare-const d Int)
+(declare-const product Int)
 (assert (> s 0))
 (assert (and (<= 0 r1) (< r1 s) (<= 0 r2) (< r2 s)))
-; Equality of byte addresses requires equal residues modulo common stride.
+; Lemma: a positive integral quotient difference times the stride is
+; at least one stride. Negation gives the symmetric negative bound.
 (push)
-(assert (= (+ (* q1 s) r1) (+ (* q2 s) r2)))
+(assert (>= d 1))
+(assert (< (* d s) s))
+(check-sat)
+(pop)
+; For the original address equality, d=q1-q2 and
+; product=d*s=r2-r1 by distributivity. The proved lemma (and its
+; negated instance) gives these three exhaustive sign cases.
+; This linear overapproximation contains every original solution.
+(push)
+(assert (or (and (= d 0) (= product 0))
+            (and (> d 0) (>= product s))
+            (and (< d 0) (<= product (- s)))))
+(assert (= product (- r2 r1)))
 (assert (distinct r1 r2))
 (check-sat)
 (pop)
-; Positive control: different elements can name the same byte.
+; Positive control: equal addresses with equal residues.
 (push)
 (assert (= s 4))
 (assert (= q1 2))
