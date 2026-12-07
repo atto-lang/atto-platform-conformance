@@ -59,7 +59,7 @@ function metric(metrics, key) {
   return value;
 }
 
-export function validateActorRuntimeMemoryObservation(record, expectedProcessGeneration) {
+export function validateActorRuntimeMemoryObservation(record, expectedProcessGeneration, expectedActorIdentity) {
   exactKeys(record, ["process", "actor", "sampled_at_monotonic_ns", "metrics", "attribution"], "record");
   exactKeys(record.process, ["process_id", "process_generation"], "process");
   exactKeys(record.actor, ["actor_id", "actor_generation"], "actor");
@@ -70,6 +70,15 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessGen
   if (typeof record.actor.actor_id !== "string" || !record.actor.actor_id.trim()) fail("missing actor identity");
   if (typeof record.actor.actor_generation !== "string" || !DECIMAL.test(record.actor.actor_generation)
       || BigInt(record.actor.actor_generation) === 0n) fail("actor generation must be positive");
+  exactKeys(expectedActorIdentity, ["actorId", "actorGeneration"], "expected actor identity");
+  if (typeof expectedActorIdentity.actorId !== "string" || !expectedActorIdentity.actorId.trim()
+      || typeof expectedActorIdentity.actorGeneration !== "string"
+      || !DECIMAL.test(expectedActorIdentity.actorGeneration)
+      || BigInt(expectedActorIdentity.actorGeneration) === 0n) fail("invalid expected actor identity");
+  if (record.actor.actor_id !== expectedActorIdentity.actorId
+      || record.actor.actor_generation !== expectedActorIdentity.actorGeneration) {
+    fail("stale actor incarnation");
+  }
   if (typeof record.sampled_at_monotonic_ns !== "string" || !DECIMAL.test(record.sampled_at_monotonic_ns)) {
     fail("sample time must be a canonical monotonic nanosecond string");
   }
