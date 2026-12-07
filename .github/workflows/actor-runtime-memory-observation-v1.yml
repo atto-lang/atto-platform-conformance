@@ -1,5 +1,7 @@
 name: Actor runtime memory observation v1
 on:
+  push:
+    branches: [feat/actor-runtime-memory-observation-v1]
   pull_request:
     paths:
       - 'contracts/actor-runtime-memory-observation-v1.json'
