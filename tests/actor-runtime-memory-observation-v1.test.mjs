@@ -128,6 +128,7 @@ test("aggregate must match the exact sum and reject signed-i64 overflow", () => 
 
   const overflow = sample();
   overflow.metrics.private_heap_used_bytes = supported("9223372036854775807");
+  overflow.metrics.private_heap_limit_bytes = supported("9223372036854775807");
   overflow.metrics.shared_mailbox_queued_bytes = supported(1);
   overflow.attribution = {
     disjoint:true,
