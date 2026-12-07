@@ -44,10 +44,11 @@ jobs:
       - name: Execute SMT proof obligations
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends z3
-          z3 --version
-          timeout 60s z3 -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
+          python3 -m venv "$RUNNER_TEMP/z3-venv"
+          "$RUNNER_TEMP/z3-venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: "z3-solver==4.13.3.0"
+          "$RUNNER_TEMP/z3-venv/bin/z3" --version | tee "$RUNNER_TEMP/z3-version.txt"
+          grep -F '4.13.3' "$RUNNER_TEMP/z3-version.txt"
+          timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
           test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
           cat "$RUNNER_TEMP/memory-observation-smt.log"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
