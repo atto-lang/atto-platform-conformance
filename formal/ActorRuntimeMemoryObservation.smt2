@@ -8,6 +8,8 @@
 (declare-const process-generation Int)
 (declare-const expected-generation Int)
 (declare-const actor-generation Int)
+(declare-const expected-actor-generation Int)
+(declare-const actor-id-matches Bool)
 (declare-const private-used-present Bool)
 (declare-const private-limit-present Bool)
 (declare-const private-used Int)
@@ -63,6 +65,8 @@
   (and (> process-generation 0)
        (= process-generation expected-generation)
        (> actor-generation 0)
+       (= actor-generation expected-actor-generation)
+       actor-id-matches
        (= private-used-present private-limit-present)
        (bounded private-used-present private-used)
        (bounded private-limit-present private-limit)
@@ -171,5 +175,19 @@
 (assert private-heap-present)
 (assert (= private-heap 0))
 (assert total-present)
+(check-sat)
+(pop)
+
+; P11: a positive but stale actor generation cannot be accepted.
+(push)
+(assert valid)
+(assert (distinct actor-generation expected-actor-generation))
+(check-sat)
+(pop)
+
+; P12: matching actor generation cannot compensate for a different actor ID.
+(push)
+(assert valid)
+(assert (not actor-id-matches))
 (check-sat)
 (pop)
