@@ -15,7 +15,7 @@ Only the host or authorized supervisor may obtain this information. Guest actor 
 Counters are canonical unsigned decimal strings in bytes, bounded to signed i64:
 
 - private heap used and configured limit;
-- private and shared actor-shard reservations;
+- private and shared actor-shard reservations where the backend can split them; a combined `actor_shard_reserved_bytes` may be reported when it cannot, but that combined counter is not an aggregate-eligible category;
 - shared mailbox queued bytes and actor output queued bytes;
 - directly attributed native and stack bytes;
 - actor-attributed but otherwise unclassified bytes;
