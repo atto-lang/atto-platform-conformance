@@ -102,7 +102,13 @@
       "empty": "DENY",
       "unterminated_or_overlength": "DENY",
       "denial_outputs": "all output pointers/tokens/metadata reset to zero or null"
-    }
+    },
+    "trusted_host_issue": [
+      "trusted_host_only",
+      "requires_existing_active_execution_scope",
+      "requires_open_owner",
+      "creates_owner_pin_counted_by_finish_retirement"
+    ]
   },
   "unregister": {
     "authorization": "current_owner_domain_scope_only; an existing scope may perform cleanup while the domain is RETIRING",
@@ -262,6 +268,17 @@
       ],
       "action": "request lease with 64-byte non-NUL-terminated field-name buffer",
       "expected": "DENY InvalidArgument; no pointer/token/width/extent/generation exposure"
+    },
+    {
+      "id": "trusted-host-direct-lease-during-retirement",
+      "setup": [
+        "enter domain D scope S",
+        "register owner O",
+        "begin retirement D",
+        "keep S active"
+      ],
+      "action": "trusted host issues direct owner lease L and attempts finish retirement",
+      "expected": "direct host lease may be admitted while S remains active; finish retirement is denied until L is released and all scopes/owner counts are quiescent"
     }
   ],
   "evidence_boundaries": {
