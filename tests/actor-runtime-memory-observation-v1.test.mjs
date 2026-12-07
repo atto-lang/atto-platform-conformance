@@ -3,13 +3,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   MEMORY_METRICS,
-  validateActorRuntimeMemoryObservation as validate
+  validateActorRuntimeMemoryObservation as validateObservation
 } from "../src/actor-runtime-memory-observation.mjs";
 
 const contract = JSON.parse(readFileSync(
   new URL("../contracts/actor-runtime-memory-observation-v1.json", import.meta.url), "utf8"
 ));
 const processGeneration = "550e8400-e29b-41d4-a716-446655440000";
+function validate(record, expectedGeneration = processGeneration,
+    expectedActorIdentity = {
+      actorId:record.actor.actor_id,
+      actorGeneration:record.actor.actor_generation
+    }) {
+  return validateObservation(record, expectedGeneration, expectedActorIdentity);
+}
 const supported = value => ({ state:"supported", value:String(value) });
 const unsupported = () => ({ state:"unsupported" });
 
@@ -91,6 +98,18 @@ test("stale or malformed process generations fail closed", () => {
   const malformed = sample();
   malformed.process.process_generation = "not-a-uuid";
   assert.throws(() => validate(malformed, processGeneration), /invalid process generation/);
+});
+
+test("stale actor identity and generation fail closed", () => {
+  const record = sample();
+  assert.throws(
+    () => validate(record, processGeneration, {actorId:"actor-7",actorGeneration:"6"}),
+    /stale actor incarnation/
+  );
+  assert.throws(
+    () => validate(record, processGeneration, {actorId:"reused-id",actorGeneration:"7"}),
+    /stale actor incarnation/
+  );
 });
 
 test("actor identity and sample time are explicit canonical values", () => {
