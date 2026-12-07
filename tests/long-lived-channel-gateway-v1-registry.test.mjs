@@ -10,6 +10,8 @@ test('gateway contract is versioned and remains a proposal',()=>{
  assert.equal(contract.contract,'atto-long-lived-channel-gateway');
  assert.equal(contract.version,1);
  assert.equal(contract.status,'PROPOSED_NOT_RATIFIED');
+ assert.equal(contract.normative_spec,'https://github.com/atto-lang/atto-spec/pull/586');
+ assert.equal(contract.shared_contract,'https://github.com/atto-lang/atto-common-source/pull/287');
  assert.equal(contract.evidence_policy.initial_status,'NOT_EXECUTED');
  assert.equal(contract.evidence_policy.zero_step_ci,'NOT_EXECUTED');
 });
