@@ -290,6 +290,16 @@
       ],
       "action": "guest acquires a write lease for cell C, stores a typed value, loads it, releases the exact lease token; host acquires a read lease for the same O/C",
       "expected": "guest load equals guest store; host read-back from the same owner equals that value; all leases released before scope exit; owner remains pinned until final release"
+    },
+    {
+      "id": "owner-append-preserves-all-initial-field-values",
+      "setup": [
+        "register owner O with two-i64 row schema",
+        "enter execution scope S",
+        "record current generation G"
+      ],
+      "action": "append a row through the generation-checked owner ABI using verified MIR Push operands {left=11,right=12}, then update left through a write lease",
+      "expected": "new row index and generation are returned atomically; both initial field values are stored in owner-backed memory; subsequent left update is visible; same-owner host read-back returns left=42 and right=12; all leases are released"
     }
   ],
   "evidence_boundaries": {
