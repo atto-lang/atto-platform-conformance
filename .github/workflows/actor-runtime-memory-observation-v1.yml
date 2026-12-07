@@ -29,10 +29,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain --untracked-files=all)"
-          test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'b5af8166f8b6df9bc1f9171b8d5ac34ba463ebc6'
-          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = 'ff0367a7ee5e6a9d7b7488e13b73f7bb0de59b84'
+          test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'cbf8648922983492e34ec4f7a047f85e61831fec'
+          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '4603b802fe756c719ebfcda1b28b1b1b52081b02'
           test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '225fd8dad2e679c466ce9844c1ddfdc41008d982'
-          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '800a2a35bc4d2c2c4025552f98e4023af226990d'
+          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = 'c4691a4d33ab212bff0d7fe1884e2bda991e8590'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
         run: |
