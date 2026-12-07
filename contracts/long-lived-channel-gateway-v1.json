@@ -2,8 +2,8 @@
   "contract": "atto-long-lived-channel-gateway",
   "version": 1,
   "status": "PROPOSED_NOT_RATIFIED",
-  "normative_spec": "https://github.com/atto-lang/atto-spec/pull/NEW",
-  "shared_contract": "https://github.com/atto-lang/atto-common-source/pull/NEW",
+  "normative_spec": "https://github.com/atto-lang/atto-spec/pull/586",
+  "shared_contract": "https://github.com/atto-lang/atto-common-source/pull/287",
   "backend_profiles": [
     "java",
     "llvm",
