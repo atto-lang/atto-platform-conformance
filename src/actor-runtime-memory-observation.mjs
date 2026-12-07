@@ -95,9 +95,7 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessGen
   if (categories.some(key => !ATTRIBUTION_CATEGORIES.includes(key))) fail("unknown attribution category");
 
   const total = values.attributed_total_bytes;
-  if (total === null) {
-    if (record.attribution.disjoint) fail("disjoint attribution requires a total");
-  } else {
+  if (total !== null) {
     if (!record.attribution.disjoint) fail("overlapping categories cannot have a total");
     if (categories.length === 0) fail("attributed total requires at least one category");
     let sum = 0n;
