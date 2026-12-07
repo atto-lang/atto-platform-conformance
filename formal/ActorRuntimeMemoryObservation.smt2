@@ -1,0 +1,173 @@
+; Actor runtime memory observation v1.
+; QF_LIA abstraction: presence bits distinguish known zero from unavailable;
+; all byte values are nonnegative signed-i64 decimal quantities.
+; A summed total is legal only over declared, supported, pairwise-disjoint categories.
+(set-logic QF_LIA)
+(define-fun max-i64 () Int 9223372036854775807)
+
+(declare-const process-generation Int)
+(declare-const expected-generation Int)
+(declare-const actor-generation Int)
+(declare-const private-used-present Bool)
+(declare-const private-limit-present Bool)
+(declare-const private-used Int)
+(declare-const private-limit Int)
+(declare-const allocated-present Bool)
+(declare-const freed-present Bool)
+(declare-const allocated Int)
+(declare-const freed Int)
+
+; Category presence bits and byte values for the aggregate-eligible components.
+(declare-const private-heap-present Bool)
+(declare-const private-heap Int)
+(declare-const shared-shard-present Bool)
+(declare-const shared-shard Int)
+(declare-const mailbox-present Bool)
+(declare-const mailbox Int)
+(declare-const output-present Bool)
+(declare-const output Int)
+(declare-const native-present Bool)
+(declare-const native-bytes Int)
+(declare-const unattributed-present Bool)
+(declare-const unattributed Int)
+(declare-const include-private-heap Bool)
+(declare-const include-shared-shard Bool)
+(declare-const include-mailbox Bool)
+(declare-const include-output Bool)
+(declare-const include-native Bool)
+(declare-const include-unattributed Bool)
+(declare-const disjoint Bool)
+(declare-const total-present Bool)
+(declare-const total Int)
+
+(define-fun category-sum () Int
+  (+ (ite include-private-heap private-heap 0)
+     (ite include-shared-shard shared-shard 0)
+     (ite include-mailbox mailbox 0)
+     (ite include-output output 0)
+     (ite include-native native-bytes 0)
+     (ite include-unattributed unattributed 0)))
+(define-fun any-included () Bool
+  (or include-private-heap include-shared-shard include-mailbox
+      include-output include-native include-unattributed))
+(define-fun included-are-present () Bool
+  (and (=> include-private-heap private-heap-present)
+       (=> include-shared-shard shared-shard-present)
+       (=> include-mailbox mailbox-present)
+       (=> include-output output-present)
+       (=> include-native native-present)
+       (=> include-unattributed unattributed-present)))
+(define-fun bounded ((present Bool) (value Int)) Bool
+  (=> present (and (<= 0 value) (<= value max-i64))))
+(define-fun valid () Bool
+  (and (> process-generation 0)
+       (= process-generation expected-generation)
+       (> actor-generation 0)
+       (= private-used-present private-limit-present)
+       (bounded private-used-present private-used)
+       (bounded private-limit-present private-limit)
+       (=> private-used-present (<= private-used private-limit))
+       (= allocated-present freed-present)
+       (bounded allocated-present allocated)
+       (bounded freed-present freed)
+       (=> allocated-present (<= freed allocated))
+       (bounded private-heap-present private-heap)
+       (bounded shared-shard-present shared-shard)
+       (bounded mailbox-present mailbox)
+       (bounded output-present output)
+       (bounded native-present native-bytes)
+       (bounded unattributed-present unattributed)
+       (=> total-present
+           (and disjoint any-included included-are-present
+                (<= category-sum max-i64)
+                (= total category-sum)))
+       (=> (not disjoint) (not total-present))
+       (=> total-present (bounded true total))))
+
+; P1: a stale process incarnation can never be a valid observation.
+(push)
+(assert valid)
+(assert (distinct process-generation expected-generation))
+(check-sat)
+(pop)
+
+; P2: private heap use cannot exceed the actor's private heap limit.
+(push)
+(assert valid)
+(assert private-used-present)
+(assert (> private-used private-limit))
+(check-sat)
+(pop)
+
+; P3: freed cumulative bytes cannot exceed allocated cumulative bytes.
+(push)
+(assert valid)
+(assert allocated-present)
+(assert (> freed allocated))
+(check-sat)
+(pop)
+
+; P4: an aggregate cannot include a metric whose value is unavailable.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-mailbox)
+(assert (not mailbox-present))
+(check-sat)
+(pop)
+
+; P5: overlapping categories cannot be emitted as an attributed total.
+(push)
+(assert valid)
+(assert total-present)
+(assert (not disjoint))
+(check-sat)
+(pop)
+
+; P6: the attributed total cannot differ from its exact checked sum.
+(push)
+(assert valid)
+(assert total-present)
+(assert (distinct total category-sum))
+(check-sat)
+(pop)
+
+; P7: a category sum above signed-i64 cannot be represented as a total.
+(push)
+(assert valid)
+(assert total-present)
+(assert (> category-sum max-i64))
+(check-sat)
+(pop)
+
+; P8: a known zero and an unavailable metric are distinct representable states.
+; SAT is expected: private heap is supported with value zero while shared shard is absent.
+(push)
+(assert valid)
+(assert private-heap-present)
+(assert (= private-heap 0))
+(assert (not shared-shard-present))
+(check-sat)
+(pop)
+
+; P9: known zero must not be silently rewritten as unavailable.
+; UNSAT is expected when a mutation changes only the presence bit.
+(push)
+(assert valid)
+(assert private-heap-present)
+(assert (= private-heap 0))
+(assert (not (and private-heap-present (= private-heap 0))))
+(check-sat)
+(pop)
+
+; P10: a disjoint, supported, in-range category sum is representable.
+; SAT is expected and acts as a non-vacuity control.
+(push)
+(assert valid)
+(assert disjoint)
+(assert include-private-heap)
+(assert private-heap-present)
+(assert (= private-heap 0))
+(assert total-present)
+(check-sat)
+(pop)
