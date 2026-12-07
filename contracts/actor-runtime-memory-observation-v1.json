@@ -38,7 +38,9 @@
       "stack_attributed_bytes": "stack bytes directly attributable to this actor",
       "unattributed_actor_bytes": "measured actor-scoped bytes not assignable to another category",
       "process_rss_bytes": "operating-system process resident set size; not equivalent to language heap usage",
-      "process_unattributed_bytes": "process bytes not attributed to an actor or named process category"
+      "process_unattributed_bytes": "process bytes not attributed to an actor or named process category",
+      "allocated_total_bytes": "cumulative bytes charged to this actor in the same ledger domain as freed_total_bytes",
+      "freed_total_bytes": "cumulative bytes released from that same actor ledger domain"
     },
     "availability": {
       "supported": {
