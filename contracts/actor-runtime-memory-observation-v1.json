@@ -40,7 +40,8 @@
       "process_rss_bytes": "operating-system process resident set size; not equivalent to language heap usage",
       "process_unattributed_bytes": "process bytes not attributed to an actor or named process category",
       "allocated_total_bytes": "cumulative bytes charged to this actor in the same ledger domain as freed_total_bytes",
-      "freed_total_bytes": "cumulative bytes released from that same actor ledger domain"
+      "freed_total_bytes": "cumulative bytes released from that same actor ledger domain",
+      "actor_shard_reserved_bytes": "combined actor-owned private and shared shard reservations where the backend does not expose a trustworthy split; this combined measurement is observational only and is not a disjoint aggregate category"
     },
     "availability": {
       "supported": {
@@ -82,7 +83,14 @@
   "backend_evidence": {
     "java": {
       "status": "SOURCE_AUTHORED_NOT_EXECUTED",
-      "reference": "https://github.com/atto-lang/atto-source.java/pull/3344"
+      "reference": "https://github.com/atto-lang/atto-source.java/pull/3344",
+      "source_authored_metrics": [
+        "private_heap_used_bytes",
+        "private_heap_limit_bytes",
+        "actor_shard_reserved_bytes",
+        "shared_mailbox_queued_bytes",
+        "output_queued_bytes"
+      ]
     },
     "llvm": {
       "status": "NOT_IMPLEMENTED_OR_NOT_VERIFIED"
