@@ -29,9 +29,9 @@ test('backend profiles are exact, unique and canonical', () => {
   assert.equal(new Set(registry.backend_profiles).size, EXPECTED_BACKENDS.length);
 });
 
-test('AA01-AA12 are ordered, unique and include positive/negative controls', () => {
-  assert.equal(registry.cases.length, 12);
-  assert.deepEqual(registry.cases.map(c => c.id), Array.from({ length: 12 }, (_, i) => `AA${String(i + 1).padStart(2, '0')}`));
+test('AA01-AA16 are ordered, unique and include positive/negative controls', () => {
+  assert.equal(registry.cases.length, 16);
+  assert.deepEqual(registry.cases.map(c => c.id), Array.from({ length: 16 }, (_, i) => `AA${String(i + 1).padStart(2, '0')}`));
   assert.equal(new Set(registry.cases.map(c => c.id)).size, registry.cases.length);
   for (const c of registry.cases) {
     assert.ok(c.name && c.expected, `${c.id} requires a name and expected result`);
@@ -60,4 +60,9 @@ test('evidence policy uses fail-closed statuses and denies host-to-guest promoti
   assert.equal(p.require_stale_epoch_rejection_at_ack_boundary, true);
   assert.equal(p.require_bounded_activation_under_hint_storm, true);
   assert.equal(p.require_all_required_cases_or_explicit_unsupported, true);
+  assert.equal(p.require_atomic_inbox_and_activation_wake_commit, true);
+  assert.equal(p.require_revision_fenced_wake_claim_and_ack, true);
+  assert.equal(p.require_expired_claim_token_rejection, true);
+  assert.equal(p.require_active_placement_wake_pull, true);
+  assert.equal(p.require_partial_batch_hibernation_rearm, true);
 });
