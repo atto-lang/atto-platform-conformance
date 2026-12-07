@@ -134,7 +134,7 @@ test("aggregate must match the exact sum and reject signed-i64 overflow", () => 
     disjoint:true,
     categories:["private_heap_used_bytes","shared_mailbox_queued_bytes"]
   };
-  overflow.metrics.attributed_total_bytes = unsupported();
+  overflow.metrics.attributed_total_bytes = supported("9223372036854775807");
   assert.throws(() => validate(overflow, processGeneration), /overflows signed i64/);
 });
 
