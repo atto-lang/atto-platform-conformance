@@ -27,9 +27,9 @@ test('backend list is canonical and unique',()=>{
  assert.deepEqual(contract.backend_profiles,BACKENDS);
  assert.equal(new Set(contract.backend_profiles).size,BACKENDS.length);
 });
-test('GW01-GW22 cases are ordered, complete, and fail closed',()=>{
- assert.equal(contract.cases.length,22);
- assert.deepEqual(contract.cases.map(c=>c.id),Array.from({length:22},(_,i)=>'GW'+String(i+1).padStart(2,'0')));
+test('GW01-GW27 cases are ordered, complete, and fail closed',()=>{
+ assert.equal(contract.cases.length,27);
+ assert.deepEqual(contract.cases.map(c=>c.id),Array.from({length:27},(_,i)=>'GW'+String(i+1).padStart(2,'0')));
  assert.equal(new Set(contract.cases.map(c=>c.id)).size,22);
  for(const c of contract.cases){
   assert.ok(c.name&&c.expected&&c.positive_control&&c.negative_control,c.id+' complete scenario');
@@ -44,6 +44,13 @@ test('evidence policy blocks host-to-guest and zero-step promotion',()=>{
  assert.equal(p.host_socket_tests_are_guest_evidence,false);
  assert.equal(p.source_integrity_is_guest_evidence,false);
  assert.equal(p.model_is_provider_execution_evidence,false);
+ assert.deepEqual(contract.queue_dispatch_modes,['provider_managed_event_source_or_push','atto_resident_pull_dispatcher']);
+ assert.equal(contract.queue_dispatch_minimums.provider_managed_event_source_or_push,0);
+ assert.equal(contract.queue_dispatch_minimums.atto_resident_pull_dispatcher,1);
+ assert.equal(p.require_resident_puller_has_live_minimum_capacity,true);
+ assert.equal(p.require_source_queue_ack_after_durable_worker_handoff,true);
+ assert.equal(p.require_bounded_visibility_or_ack_deadline_renewal,true);
+ assert.equal(p.require_no_unintended_dual_consumption,true);
  for(const k of ['require_exact_source_commit_tree_and_fixture_blobs','require_compiler_binary_digest','require_runtime_and_provider_version','require_real_transport_accept_and_full_duplex','require_real_worker_dispatch_and_result_correlation','require_actual_reconnect_after_disconnect','require_slow_consumer_backpressure','require_tenant_isolation_positive_and_negative','require_provider_limit_specific_tests','require_explicit_unsupported_profile_for_no_listener'])
   assert.equal(p[k],true,k);
 });
