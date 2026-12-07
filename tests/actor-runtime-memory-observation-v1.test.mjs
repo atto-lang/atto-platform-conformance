@@ -56,6 +56,16 @@ test("unsupported metric cannot carry a synthetic zero value", () => {
   assert.throws(() => validate(record, processGeneration), /forbidden fields/);
 });
 
+test("combined actor shard reservations are observable but not an aggregate category", () => {
+  const record = sample();
+  record.metrics.actor_shard_reserved_bytes = supported(32);
+  const result = validate(record, processGeneration);
+  assert.ok(result.supportedMetrics.includes("actor_shard_reserved_bytes"));
+  record.attribution = {disjoint:true,categories:["actor_shard_reserved_bytes"]};
+  record.metrics.attributed_total_bytes = supported(32);
+  assert.throws(() => validate(record, processGeneration), /unknown attribution category/);
+});
+
 test("private heap usage and limit must be paired and within bound", () => {
   const missingLimit = sample();
   missingLimit.metrics.private_heap_limit_bytes = unsupported();
