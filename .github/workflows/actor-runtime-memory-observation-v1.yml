@@ -1,0 +1,59 @@
+name: Actor runtime memory observation v1
+on:
+  pull_request:
+    paths:
+      - 'contracts/actor-runtime-memory-observation-v1.json'
+      - 'src/actor-runtime-memory-observation.mjs'
+      - 'tests/actor-runtime-memory-observation-v1.test.mjs'
+      - 'formal/ActorRuntimeMemoryObservation.smt2'
+      - 'docs/actor-runtime-memory-observation-v1.md'
+      - '.github/workflows/actor-runtime-memory-observation-v1.yml'
+permissions:
+  contents: read
+jobs:
+  reference-and-smt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Verify exact head and source blobs
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'b5af8166f8b6df9bc1f9171b8d5ac34ba463ebc6'
+          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = 'ff0367a7ee5e6a9d7b7488e13b73f7bb0de59b84'
+          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '225fd8dad2e679c466ce9844c1ddfdc41008d982'
+          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '800a2a35bc4d2c2c4025552f98e4023af226990d'
+          git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
+      - name: Execute source-free metadata mutation suite
+        run: |
+          set -euo pipefail
+          node --version
+          node --test tests/actor-runtime-memory-observation-v1.test.mjs
+      - name: Execute SMT proof obligations
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          timeout 60s z3 -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
+          test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
+          cat "$RUNNER_TEMP/memory-observation-smt.log"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
+      - name: Verify exact head and clean checkout after tests
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE_AFTER %H %T'
