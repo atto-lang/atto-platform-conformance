@@ -31,10 +31,10 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain --untracked-files=all)"
-          test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'cbf8648922983492e34ec4f7a047f85e61831fec'
-          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '4603b802fe756c719ebfcda1b28b1b1b52081b02'
-          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '5cde328d5c200cd71f13e25ea51dd0a3b31d0dce'
-          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = 'c4691a4d33ab212bff0d7fe1884e2bda991e8590'
+          test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'a669edb340655bd1b465448d285ad7e7ddf214f8'
+          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '6a999269632d58e11c3895b0382defcc3953e293'
+          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '44475c2b42061534af54f9c8b2aa68fd5f4098bc'
+          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '857e71c8fa9a238aee10c5130b988975e209f4cb'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
         run: |
@@ -50,7 +50,7 @@ jobs:
           timeout 60s z3 -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
           test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
           cat "$RUNNER_TEMP/memory-observation-smt.log"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
       - name: Verify exact head and clean checkout after tests
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
