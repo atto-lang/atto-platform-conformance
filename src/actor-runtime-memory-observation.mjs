@@ -5,6 +5,7 @@ export const MEMORY_METRICS = Object.freeze([
   "private_heap_limit_bytes",
   "private_shard_reserved_bytes",
   "shared_shard_reserved_bytes",
+  "actor_shard_reserved_bytes",
   "shared_mailbox_queued_bytes",
   "output_queued_bytes",
   "native_attributed_bytes",
