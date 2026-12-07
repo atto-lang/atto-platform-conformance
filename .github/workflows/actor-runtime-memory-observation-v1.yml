@@ -1,4 +1,5 @@
 name: Actor runtime memory observation v1
+# Proof engine: z3-solver 4.13.3.0 is pinned; the expected output is nine UNSAT safety checks followed by three SAT witnesses.
 on:
   push:
     branches: [feat/actor-runtime-memory-observation-v1]
