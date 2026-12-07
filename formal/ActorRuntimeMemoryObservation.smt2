@@ -150,19 +150,15 @@
 (check-sat)
 (pop)
 
-; P9: a supported zero and an unsupported zero-valued placeholder have
-; different encodings. SAT is expected: the numeric value can be equal while
-; the explicit availability bit distinguishes the two observations.
+; P9: a supported zero differs from an unavailable metric with no value.
+; Only the availability bit exists for the absent metric; SAT is expected.
 (declare-const comparison-present Bool)
-(declare-const comparison-value Int)
 (push)
 (assert valid)
 (assert private-heap-present)
 (assert (= private-heap 0))
 (assert (not comparison-present))
-(assert (= comparison-value 0))
-(assert (or (distinct private-heap-present comparison-present)
-            (distinct private-heap comparison-value)))
+(assert (distinct private-heap-present comparison-present))
 (check-sat)
 (pop)
 
