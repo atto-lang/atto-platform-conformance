@@ -1,0 +1,26 @@
+# Owner lease lifecycle contract v1
+
+**Status:** Candidate shared conformance contract  
+**Machine-readable contract:** `contracts/v1/owner-lease-lifecycle-v1.json`
+
+This contract standardizes the observable semantics of owner-backed storage leases across AttoLang compiler backends. It separates execution-domain identity, execution-scope identity, owner generation and lease-token identity; these identity domains must not be conflated.
+
+## Required lifecycle
+
+`ACTIVE → RETIRING → RETIRED`
+
+Retirement first prevents new execution scopes and new guest ABI acquisitions. Existing scopes must finish their current work and release every registry-managed lease. Final retirement is permitted only after scopes, registry leases and direct owner reader/writer counts are all quiescent. There is no forced reclamation of live leases.
+
+## Required lease rules
+
+A lease is bound to its owner handle and generation, execution domain, exact execution-scope token and acquiring thread. Release is single-use and must occur through that exact scope. Nested scopes for the same actor do not inherit the parent's lease authority. A scope cannot exit while it still owns registry-managed lease tokens.
+
+Guest code must use the runtime registry ABI. Direct owner lease issuance is a trusted-host primitive and must not be exposed as a guest capability. An owner may be unregistered with tracked leases outstanding only when the owner can atomically close new admission while preserving the already tracked leases; any untracked direct lease blocks unregister.
+
+## Cross-backend adoption
+
+LLVM, Rust, Cranelift, Wasm/Wasmtime, Java, .NET, Forge and JS adapters should consume the same vectors. A backend may use different physical representations and synchronization primitives, but must preserve the same authorization, failure-atomicity, exclusion and reclamation behavior.
+
+## Evidence boundary
+
+Passing the shared vectors is necessary but does not prove production scheduler integration, generated-code pointer non-escape, unbounded liveness or memory-model correctness. Each backend must report exact-head executed receipts separately from static checks, host reference models and queued/no-step workflows.
