@@ -6,7 +6,7 @@ This contract standardizes host/supervisor observation of process and actor memo
 
 ## Identity and access
 
-Every sample is bound to a stable process ID plus a fresh process-generation UUID, and an actor ID plus a positive actor-generation value. A consumer discards a sample from a different process generation. The sample time is monotonic nanoseconds. A weakly consistent observation is allowed; a globally atomic snapshot must not be claimed unless a backend proves one.
+Every sample is bound to a stable process ID plus a fresh process-generation UUID, and an actor ID plus a positive actor-generation value. A consumer compares both actor ID and actor generation against the live actor registry identity and rejects either a different actor ID or a stale actor generation. It also discards a sample from a different process generation. The sample time is monotonic nanoseconds. A weakly consistent observation is allowed; a globally atomic snapshot must not be claimed unless a backend proves one.
 
 Only the host or authorized supervisor may obtain this information. Guest actor code receives no memory-inspection capability. The payload contains scalar identity, lifecycle, queue and accounting metadata only. It never contains actor state, mailbox values, exception messages, stack traces, native addresses, heap handles or raw pointers.
 
@@ -32,6 +32,6 @@ A backend may emit `attributed_total_bytes` only when it declares the included c
 
 ## Reference and proof boundary
 
-`src/actor-runtime-memory-observation.mjs` validates the canonical metadata envelope without access to a compiler or runtime. The unit tests mutate malformed, stale, unsupported, overlapping and overflowing observations. `formal/ActorRuntimeMemoryObservation.smt2` states ten bounded arithmetic/identity obligations; the hosted workflow records the exact solver output. These artifacts prove only their abstract contract. They do not prove implementation refinement, compiler behavior, native allocations, OS RSS attribution, or guest isolation in any backend.
+`src/actor-runtime-memory-observation.mjs` validates the canonical metadata envelope without access to a compiler or runtime. The unit tests mutate malformed, stale-process, stale-actor, unsupported, overlapping and overflowing observations. `formal/ActorRuntimeMemoryObservation.smt2` states twelve bounded arithmetic/identity obligations (nine expected UNSAT safety queries and three expected SAT witness/non-vacuity queries); the hosted workflow records the exact solver output. These artifacts prove only their abstract contract. They do not prove implementation refinement, compiler behavior, native allocations, OS RSS attribution, or guest isolation in any backend.
 
 The backend inventory currently has eleven entries. Java PR #3344 is source-authored but not yet executed; all other implementations remain unverified. A backend can claim support only with exact source/tree identity, actual test steps, a runtime snapshot from that backend, a negative guest-access test, a stale-process-generation test, and per-metric unit/category provenance. Host-only reference tests and source manifests do not count as guest or runtime parity.
