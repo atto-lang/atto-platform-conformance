@@ -1,0 +1,268 @@
+{
+  "contract": "atto.owner-lease-lifecycle",
+  "version": 1,
+  "status": "candidate",
+  "scope": "Backend-neutral lifecycle and authorization semantics for owner-backed physical storage leases. This contract does not prescribe an allocator, lock implementation, LLVM lowering, or a particular scheduler.",
+  "identities": {
+    "execution_domain": {
+      "width_bits": 64,
+      "zero_reserved": true,
+      "allocation": "monotonic_process_local",
+      "reuse": false,
+      "wrap_policy": "reject_before_wrap",
+      "authority": "trusted_scheduler_only"
+    },
+    "execution_scope": {
+      "identity": "unique_monotonic_scope_token",
+      "bound_to": [
+        "execution_domain",
+        "thread"
+      ],
+      "copyable": false,
+      "movable": false,
+      "nesting": "strict_lifo",
+      "exit_requires": "no_registry_leases_acquired_by_scope"
+    },
+    "owner": {
+      "handle": "generational_or_monotonic_non_reusable_identity",
+      "generation_check_required": true
+    }
+  },
+  "domain_states": [
+    "ACTIVE",
+    "RETIRING",
+    "RETIRED"
+  ],
+  "domain_transitions": [
+    {
+      "from": "ACTIVE",
+      "event": "begin_retirement",
+      "to": "RETIRING",
+      "effects": [
+        "deny_new_execution_scopes",
+        "deny_new_guest_lease_acquisitions",
+        "allow_existing_scope_cleanup"
+      ]
+    },
+    {
+      "from": "RETIRING",
+      "event": "finish_retirement",
+      "to": "RETIRED",
+      "preconditions": [
+        "active_execution_scopes==0",
+        "registry_leases==0",
+        "all_registered_owners_quiescent"
+      ],
+      "effects": [
+        "atomically_close_owners",
+        "remove_domain_record"
+      ]
+    },
+    {
+      "from": "RETIRED",
+      "event": "activate",
+      "to": "DENY",
+      "reason": "identity is terminal and must never be reused"
+    }
+  ],
+  "lease_rules": {
+    "admission": [
+      "domain_is_ACTIVE",
+      "current_execution_scope_matches_domain",
+      "owner_handle_is_registered_in_domain",
+      "owner_generation_matches",
+      "row_and_field_are_in_bounds",
+      "access_kind_is_permitted"
+    ],
+    "token_binds": [
+      "owner_handle",
+      "owner_generation",
+      "execution_domain",
+      "execution_scope_token",
+      "thread_identity",
+      "access_kind"
+    ],
+    "release": [
+      "single_use",
+      "same_domain",
+      "same_execution_scope_token",
+      "same_thread",
+      "owner_generation_matches"
+    ],
+    "exclusion": {
+      "readers": "one_or_more_allowed_when_no_writer",
+      "writer": "exclusive_against_all_readers_and_writers"
+    },
+    "denial": "failure_atomic_no_pointer_or_token_or_extent_exposure",
+    "guest_access": "must_use_runtime_registry_abi; direct owner lease issuance is trusted-host-only",
+    "pointer_lifetime": "cell_pointer_must_not_escape_its_live_lease_or_cross_suspension_without_a_separate_pinned_continuation_contract"
+  },
+  "unregister": {
+    "authorization": "current_active_owner_domain_only",
+    "atomic_precondition": "owner_active_lease_count == registry_tracked_lease_count_for_owner",
+    "action": "atomically_close_owner_and_remove_registration",
+    "outstanding_tracked_leases": "remain_pinned_and_may_be_released_by_their_exact_acquiring_scope",
+    "direct_untracked_lease": "blocks_unregister",
+    "after_close": [
+      "deny_new_direct_issue",
+      "deny_structural_mutation"
+    ]
+  },
+  "retirement": {
+    "begin": "ACTIVE_TO_RETIRING",
+    "cleanup": "cooperative_existing_scopes_must_release_their_registry_leases_before_scope_exit",
+    "completion": "requires_zero_active_scopes_zero_registry_leases_and_quiescent_owner_reader_writer_counts",
+    "no_forced_reclamation": "never_erase_live_lease_tokens_or_free_backing_storage_before_quiescence",
+    "identity_reuse": "forbidden_even_after_domain_record_removal"
+  },
+  "safety_invariants": [
+    "A registry lease implies its acquiring execution scope is still active.",
+    "A lease can be released only by the exact acquiring domain, scope token and thread.",
+    "A lease token is consumed at most once.",
+    "A RETIRING or RETIRED domain admits no new guest ABI lease.",
+    "A RETIRED domain has zero active scopes, zero leases and no open owners.",
+    "An owner cannot be unregistered while an untracked direct lease exists.",
+    "A closed owner cannot issue new leases or accept structural mutation.",
+    "Backing storage remains alive until all reader and writer leases are released.",
+    "Denied acquisitions expose no pointer, token, extent or generation receipt.",
+    "Execution-scope exit with a live registry lease is a fail-fast lifecycle violation."
+  ],
+  "conformance_vectors": [
+    {
+      "id": "scope-nested-exact-token",
+      "setup": [
+        "enter domain D scope S1",
+        "acquire lease L in S1",
+        "enter nested scope S2 for D"
+      ],
+      "action": "release L in S2",
+      "expected": "DENY; L remains live; registry unchanged"
+    },
+    {
+      "id": "scope-exact-release",
+      "setup": [
+        "enter domain D scope S1",
+        "acquire lease L in S1"
+      ],
+      "action": "release L in S1",
+      "expected": "ALLOW exactly once"
+    },
+    {
+      "id": "cross-domain-release",
+      "setup": [
+        "acquire lease L in domain D1 scope S1",
+        "enter domain D2 scope S2"
+      ],
+      "action": "release L in S2",
+      "expected": "DENY; L remains live"
+    },
+    {
+      "id": "cross-thread-release",
+      "setup": [
+        "acquire lease L on thread T1"
+      ],
+      "action": "release L on thread T2",
+      "expected": "DENY; L remains live"
+    },
+    {
+      "id": "double-release",
+      "setup": [
+        "acquire lease L",
+        "release L"
+      ],
+      "action": "release L again",
+      "expected": "DENY"
+    },
+    {
+      "id": "retiring-denies-new-abi-lease",
+      "setup": [
+        "enter domain D",
+        "begin retirement D"
+      ],
+      "action": "acquire guest ABI lease",
+      "expected": "DENY with no pointer or token"
+    },
+    {
+      "id": "unregister-direct-lease",
+      "setup": [
+        "register owner O",
+        "acquire trusted direct lease on O"
+      ],
+      "action": "unregister O",
+      "expected": "DENY; O stays registered and open"
+    },
+    {
+      "id": "unregister-tracked-lease",
+      "setup": [
+        "register O",
+        "acquire registry lease L"
+      ],
+      "action": "unregister O",
+      "expected": "ALLOW close; L remains pinned and releasable by exact scope"
+    },
+    {
+      "id": "retirement-waits-for-scope",
+      "setup": [
+        "enter D scope S",
+        "begin retirement D",
+        "release all leases"
+      ],
+      "action": "finish retirement while S active",
+      "expected": "DENY"
+    },
+    {
+      "id": "retirement-waits-for-direct-lease",
+      "setup": [
+        "begin retirement D",
+        "leave all scopes",
+        "retain direct owner lease"
+      ],
+      "action": "finish retirement D",
+      "expected": "DENY"
+    },
+    {
+      "id": "retirement-after-quiescence",
+      "setup": [
+        "begin retirement D",
+        "leave all scopes",
+        "release all leases"
+      ],
+      "action": "finish retirement D",
+      "expected": "ALLOW; state RETIRED"
+    },
+    {
+      "id": "retired-identity-reuse",
+      "setup": [
+        "retire D"
+      ],
+      "action": "activate identity D again",
+      "expected": "DENY permanently"
+    },
+    {
+      "id": "scope-exit-with-live-lease",
+      "setup": [
+        "enter D scope S",
+        "acquire registry lease L"
+      ],
+      "action": "exit S without releasing L",
+      "expected": "FAIL_FAST; never silently strand L"
+    }
+  ],
+  "evidence_boundaries": {
+    "this_contract": "defines required observable behavior and reference vectors only",
+    "not_proved_by_contract": [
+      "implementation refinement",
+      "memory-model correctness",
+      "pointer non-escape",
+      "scheduler fairness or liveness",
+      "native AOT code-generation correctness"
+    ],
+    "backend_receipt_requirements": [
+      "exact source and fixture hashes",
+      "executed test steps",
+      "negative-control evidence",
+      "compiler and optimization configuration",
+      "sanitizer results where supported"
+    ]
+  }
+}
