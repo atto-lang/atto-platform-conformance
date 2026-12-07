@@ -150,13 +150,19 @@
 (check-sat)
 (pop)
 
-; P9: known zero must not be silently rewritten as unavailable.
-; UNSAT is expected when a mutation changes only the presence bit.
+; P9: a supported zero and an unsupported zero-valued placeholder have
+; different encodings. SAT is expected: the numeric value can be equal while
+; the explicit availability bit distinguishes the two observations.
+(declare-const comparison-present Bool)
+(declare-const comparison-value Int)
 (push)
 (assert valid)
 (assert private-heap-present)
 (assert (= private-heap 0))
-(assert (not (and private-heap-present (= private-heap 0))))
+(assert (not comparison-present))
+(assert (= comparison-value 0))
+(assert (or (distinct private-heap-present comparison-present)
+            (distinct private-heap comparison-value)))
 (check-sat)
 (pop)
 
