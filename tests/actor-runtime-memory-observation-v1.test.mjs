@@ -1,0 +1,157 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  MEMORY_METRICS,
+  validateActorRuntimeMemoryObservation as validate
+} from "../src/actor-runtime-memory-observation.mjs";
+
+const contract = JSON.parse(readFileSync(
+  new URL("../contracts/actor-runtime-memory-observation-v1.json", import.meta.url), "utf8"
+));
+const processGeneration = "550e8400-e29b-41d4-a716-446655440000";
+const supported = value => ({ state:"supported", value:String(value) });
+const unsupported = () => ({ state:"unsupported" });
+
+function sample() {
+  const metrics = Object.fromEntries(MEMORY_METRICS.map(key => [key, unsupported()]));
+  metrics.private_heap_used_bytes = supported(0);
+  metrics.private_heap_limit_bytes = supported(4096);
+  metrics.private_shard_reserved_bytes = supported(0);
+  metrics.shared_mailbox_queued_bytes = supported(0);
+  metrics.allocated_total_bytes = supported(0);
+  metrics.freed_total_bytes = supported(0);
+  return {
+    process:{process_id:"runtime-a",process_generation:processGeneration},
+    actor:{actor_id:"actor-7",actor_generation:"7"},
+    sampled_at_monotonic_ns:"123456",
+    metrics,
+    attribution:{disjoint:false,categories:[]}
+  };
+}
+
+test("contract inventory has eleven explicit backend evidence states", () => {
+  assert.equal(contract.schema, "atto.actor-runtime-memory-observation.v1");
+  assert.equal(contract.status, "TARGET_CONTRACT_ONLY_NOT_BACKEND_PARITY");
+  assert.equal(contract.backend_inventory.length, 11);
+  assert.equal(new Set(contract.backend_inventory).size, 11);
+  assert.deepEqual(Object.keys(contract.backend_evidence).sort(), [...contract.backend_inventory].sort());
+  for (const backend of contract.backend_inventory) {
+    assert.notEqual(contract.backend_evidence[backend].status, "PASS_EXECUTED");
+  }
+});
+
+test("known zero is supported and remains different from unsupported", () => {
+  const record = sample();
+  const result = validate(record, processGeneration);
+  assert.ok(result.supportedMetrics.includes("private_heap_used_bytes"));
+  assert.equal(record.metrics.private_heap_used_bytes.value, "0");
+  assert.ok(!result.supportedMetrics.includes("native_attributed_bytes"));
+  assert.deepEqual(record.metrics.native_attributed_bytes, {state:"unsupported"});
+});
+
+test("unsupported metric cannot carry a synthetic zero value", () => {
+  const record = sample();
+  record.metrics.native_attributed_bytes = {state:"unsupported",value:"0"};
+  assert.throws(() => validate(record, processGeneration), /forbidden fields/);
+});
+
+test("private heap usage and limit must be paired and within bound", () => {
+  const missingLimit = sample();
+  missingLimit.metrics.private_heap_limit_bytes = unsupported();
+  assert.throws(() => validate(missingLimit, processGeneration), /together/);
+
+  const overLimit = sample();
+  overLimit.metrics.private_heap_used_bytes = supported(4097);
+  assert.throws(() => validate(overLimit, processGeneration), /exceeds its limit/);
+});
+
+test("cumulative frees cannot exceed allocations", () => {
+  const record = sample();
+  record.metrics.allocated_total_bytes = supported(3);
+  record.metrics.freed_total_bytes = supported(4);
+  assert.throws(() => validate(record, processGeneration), /freed total exceeds allocated total/);
+});
+
+test("stale or malformed process generations fail closed", () => {
+  const stale = sample();
+  stale.process.process_generation = "550e8400-e29b-41d4-a716-446655440001";
+  assert.throws(() => validate(stale, processGeneration), /stale process incarnation/);
+
+  const malformed = sample();
+  malformed.process.process_generation = "not-a-uuid";
+  assert.throws(() => validate(malformed, processGeneration), /invalid process generation/);
+});
+
+test("actor identity and sample time are explicit canonical values", () => {
+  const actorZero = sample();
+  actorZero.actor.actor_generation = "0";
+  assert.throws(() => validate(actorZero, processGeneration), /must be positive/);
+
+  const badTime = sample();
+  badTime.sampled_at_monotonic_ns = "-1";
+  assert.throws(() => validate(badTime, processGeneration), /monotonic nanosecond/);
+});
+
+test("disjoint supported categories produce the exact checked aggregate", () => {
+  const record = sample();
+  record.metrics.shared_mailbox_queued_bytes = supported(8);
+  record.attribution = {
+    disjoint:true,
+    categories:["private_heap_used_bytes","shared_mailbox_queued_bytes"]
+  };
+  record.metrics.attributed_total_bytes = supported(8);
+  const result = validate(record, processGeneration);
+  assert.equal(result.attributedTotalBytes, "8");
+});
+
+test("overlapping categories cannot produce a total", () => {
+  const record = sample();
+  record.metrics.attributed_total_bytes = supported(0);
+  record.attribution = {disjoint:false,categories:["private_heap_used_bytes"]};
+  assert.throws(() => validate(record, processGeneration), /overlapping categories/);
+});
+
+test("unsupported categories cannot be hidden inside an aggregate", () => {
+  const record = sample();
+  record.attribution = {disjoint:true,categories:["native_attributed_bytes"]};
+  record.metrics.attributed_total_bytes = supported(0);
+  assert.throws(() => validate(record, processGeneration), /category is unsupported/);
+});
+
+test("aggregate must match the exact sum and reject signed-i64 overflow", () => {
+  const wrong = sample();
+  wrong.metrics.private_heap_used_bytes = supported(10);
+  wrong.attribution = {disjoint:true,categories:["private_heap_used_bytes"]};
+  wrong.metrics.attributed_total_bytes = supported(9);
+  assert.throws(() => validate(wrong, processGeneration), /does not equal/);
+
+  const overflow = sample();
+  overflow.metrics.private_heap_used_bytes = supported("9223372036854775807");
+  overflow.metrics.shared_mailbox_queued_bytes = supported(1);
+  overflow.attribution = {
+    disjoint:true,
+    categories:["private_heap_used_bytes","shared_mailbox_queued_bytes"]
+  };
+  overflow.metrics.attributed_total_bytes = unsupported();
+  assert.throws(() => validate(overflow, processGeneration), /overflows signed i64/);
+});
+
+test("observation envelopes reject heap handles, payloads and unknown metrics", () => {
+  const handle = sample();
+  handle.heap_handle = "0x1234";
+  assert.throws(() => validate(handle, processGeneration), /forbidden fields/);
+
+  const metric = sample();
+  metric.metrics.heap_handle = supported(8);
+  assert.throws(() => validate(metric, processGeneration), /missing or forbidden fields/);
+});
+
+test("an unknown aggregate remains unavailable rather than becoming zero", () => {
+  const record = sample();
+  record.attribution = {
+    disjoint:true,
+    categories:["private_heap_used_bytes","private_shard_reserved_bytes"]
+  };
+  assert.equal(validate(record, processGeneration).attributedTotalBytes, null);
+});
