@@ -279,6 +279,17 @@
       ],
       "action": "trusted host issues direct owner lease L and attempts finish retirement",
       "expected": "direct host lease may be admitted while S remains active; finish retirement is denied until L is released and all scopes/owner counts are quiescent"
+    },
+    {
+      "id": "generated-llvm-guest-same-owner-readback",
+      "setup": [
+        "create owner-backed allocation O",
+        "enter trusted scheduler execution scope S",
+        "register O in domain D",
+        "emit guest function with runtime lease ABI imports"
+      ],
+      "action": "guest acquires a write lease for cell C, stores a typed value, loads it, releases the exact lease token; host acquires a read lease for the same O/C",
+      "expected": "guest load equals guest store; host read-back from the same owner equals that value; all leases released before scope exit; owner remains pinned until final release"
     }
   ],
   "evidence_boundaries": {
@@ -288,7 +299,8 @@
       "memory-model correctness",
       "pointer non-escape",
       "scheduler fairness or liveness",
-      "native AOT code-generation correctness"
+      "native AOT code-generation correctness",
+      "general Atto frontend lowering to the owner lease ABI"
     ],
     "backend_receipt_requirements": [
       "exact source and fixture hashes",
