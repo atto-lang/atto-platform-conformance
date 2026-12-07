@@ -27,7 +27,12 @@
     "require_queue_authority_recheck_after_wakeup": true,
     "require_stale_epoch_rejection_at_ack_boundary": true,
     "require_bounded_activation_under_hint_storm": true,
-    "require_all_required_cases_or_explicit_unsupported": true
+    "require_all_required_cases_or_explicit_unsupported": true,
+    "require_atomic_inbox_and_activation_wake_commit": true,
+    "require_revision_fenced_wake_claim_and_ack": true,
+    "require_expired_claim_token_rejection": true,
+    "require_active_placement_wake_pull": true,
+    "require_partial_batch_hibernation_rearm": true
   },
   "backend_profiles": [
     "java",
@@ -277,6 +282,86 @@
       "expected": "A stopped actor incarnation cannot be resurrected by a delayed activation; cancellation and stop fences remain authoritative.",
       "positive_control": "Stop an incarnation while activation is queued and verify the activation is rejected or redirected to a new incarnation by policy.",
       "negative_control": "Allow a delayed activation with stale incarnation metadata to recreate the stopped actor.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      },
+      "result": "NOT_EXECUTED"
+    },
+    {
+      "id": "AA13",
+      "name": "Atomic inbox admission and wake revision",
+      "expected": "An accepted, non-duplicate inbox delivery and its activation wake revision commit atomically; a crash cannot leave durable mail without a discoverable wake obligation.",
+      "positive_control": "Commit an inbox insert and wake-revision increment in one transaction, then crash before sending a notification and verify reconciliation still finds the obligation.",
+      "negative_control": "Commit the inbox row separately from a best-effort wake publish, crash between them, and demonstrate the orphaned message.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      },
+      "result": "NOT_EXECUTED"
+    },
+    {
+      "id": "AA14",
+      "name": "Leased wake claim expiry and token fencing",
+      "expected": "A wake claim is bounded, expires on the authoritative storage clock, and can be replaced; an old token cannot acknowledge or release the replacement.",
+      "positive_control": "Claim a wake, expire the claim, reclaim with a fresh token, and verify the new token settles the revision.",
+      "negative_control": "Allow an expired worker token to acknowledge or clear a replacement claim and demonstrate the current obligation is lost.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      },
+      "result": "NOT_EXECUTED"
+    },
+    {
+      "id": "AA15",
+      "name": "Newer enqueue survives an in-flight wake acknowledgement",
+      "expected": "Acknowledging a wake revision advances only through the claimed revision; an enqueue that commits during dispatch remains pending.",
+      "positive_control": "Claim revision R, enqueue R+1, acknowledge R, and verify R+1 remains discoverable.",
+      "negative_control": "Unconditionally set delivered_revision to the latest revision and demonstrate erasure of R+1.",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED"
+      },
+      "result": "NOT_EXECUTED"
+    },
+    {
+      "id": "AA16",
+      "name": "Active placement pull and partial-batch hibernation rearm",
+      "expected": "A live placement can pull newly enqueued bounded FIFO work under its current epoch; pulling does not consume it, and hibernating with unread rows creates a fresh wake revision.",
+      "positive_control": "Keep an actor active, enqueue and pull a new message twice, commit it once, then test a partial batch hibernation and a replacement activation.",
+      "negative_control": "Treat pull as implicit acknowledgement or hibernate without rearming unread inbox work, demonstrating message loss or stranded work.",
       "backend_results": {
         "java": "NOT_EXECUTED",
         "rs": "NOT_EXECUTED",
