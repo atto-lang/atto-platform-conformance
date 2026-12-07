@@ -98,7 +98,7 @@
     "pointer_lifetime": "cell_pointer_must_not_escape_its_live_lease_or_cross_suspension_without_a_separate_pinned_continuation_contract"
   },
   "unregister": {
-    "authorization": "current_active_owner_domain_only",
+    "authorization": "current_owner_domain_scope_only; an existing scope may perform cleanup while the domain is RETIRING",
     "atomic_precondition": "owner_active_lease_count == registry_tracked_lease_count_for_owner",
     "action": "atomically_close_owner_and_remove_registration",
     "outstanding_tracked_leases": "remain_pinned_and_may_be_released_by_their_exact_acquiring_scope",
