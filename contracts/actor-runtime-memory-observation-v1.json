@@ -9,7 +9,8 @@
     "actor_id": "runtime-local actor identity",
     "actor_generation": "positive generation of the physical actor incarnation",
     "sample_generation_binding": "every actor record must carry the process generation of its containing process snapshot",
-    "stale_generation": "discard and reject records or mutation preconditions from a different process generation"
+    "stale_generation": "discard and reject records or mutation preconditions from a different process generation",
+    "actor_incarnation_fence": "Consumers must compare both actor_id and actor_generation with the live registry identity; a positive but different generation is stale and must be rejected."
   },
   "access": {
     "principal": "host or authorized supervisor only",
@@ -163,6 +164,11 @@
       "id": "guest-observation",
       "expect": "reject",
       "requirement": "Guest actor execution cannot obtain host-only diagnostic counters or capabilities."
+    },
+    {
+      "id": "stale-actor-incarnation",
+      "expect": "reject",
+      "requirement": "A record for the right actor ID but a prior actor generation, or a different actor ID with the same generation, is stale."
     }
   ],
   "execution_proof": {
@@ -177,7 +183,8 @@
       "actual_runtime_snapshot",
       "negative_guest_access_test",
       "stale_process_generation_test",
-      "metric_category_and_unit_receipts"
+      "metric_category_and_unit_receipts",
+      "stale_actor_generation_test"
     ],
     "note": "Passing the reference model proves only the stated abstract invariants; it does not prove any backend implementation."
   }
