@@ -95,7 +95,14 @@
     },
     "denial": "failure_atomic_no_pointer_or_token_or_extent_exposure",
     "guest_access": "must_use_runtime_registry_abi; direct owner lease issuance is trusted-host-only",
-    "pointer_lifetime": "cell_pointer_must_not_escape_its_live_lease_or_cross_suspension_without_a_separate_pinned_continuation_contract"
+    "pointer_lifetime": "cell_pointer_must_not_escape_its_live_lease_or_cross_suspension_without_a_separate_pinned_continuation_contract",
+    "field_names": {
+      "representation": "UTF-8 NUL-terminated host ABI string",
+      "maximum_bytes": 63,
+      "empty": "DENY",
+      "unterminated_or_overlength": "DENY",
+      "denial_outputs": "all output pointers/tokens/metadata reset to zero or null"
+    }
   },
   "unregister": {
     "authorization": "current_owner_domain_scope_only; an existing scope may perform cleanup while the domain is RETIRING",
@@ -246,6 +253,15 @@
       ],
       "action": "exit S without releasing L",
       "expected": "FAIL_FAST; never silently strand L"
+    },
+    {
+      "id": "unterminated-field-name-failure-atomicity",
+      "setup": [
+        "register owner O",
+        "enter valid execution scope"
+      ],
+      "action": "request lease with 64-byte non-NUL-terminated field-name buffer",
+      "expected": "DENY InvalidArgument; no pointer/token/width/extent/generation exposure"
     }
   ],
   "evidence_boundaries": {
