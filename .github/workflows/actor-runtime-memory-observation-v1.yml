@@ -31,7 +31,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'cbf8648922983492e34ec4f7a047f85e61831fec'
           test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '4603b802fe756c719ebfcda1b28b1b1b52081b02'
-          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '225fd8dad2e679c466ce9844c1ddfdc41008d982'
+          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '5cde328d5c200cd71f13e25ea51dd0a3b31d0dce'
           test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = 'c4691a4d33ab212bff0d7fe1884e2bda991e8590'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
