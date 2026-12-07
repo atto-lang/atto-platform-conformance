@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends z3
+          sudo apt-get install -y --no-install-recommends z3=4.8.12-3.1build1
           solver_version="$(z3 --version)"
           case "$solver_version" in
             "Z3 version 4.8.12"*) ;;
