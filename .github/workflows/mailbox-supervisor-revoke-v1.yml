@@ -7,6 +7,7 @@ on:
       - 'tests/arena-lexical-child-debt-v1.mjs'
       - 'tests/lexical-exit-receipt-v1.mjs'
       - 'tests/frame-arena-cell-lifecycle-v1.mjs'
+      - 'tests/source-task-frame-scheduler-v1.mjs'
       - 'tests/mailbox-arena-pin-v1.c'
       - 'tests/arena-multi-pin-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
@@ -129,3 +130,8 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/frame-arena-cell-lifecycle-v1.mjs)" = b71804d8b014ffad6c1491a2fd55a9f1e194b798
           node tests/frame-arena-cell-lifecycle-v1.mjs
+      - name: Replay SourceTask frame scheduler lifecycle
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/source-task-frame-scheduler-v1.mjs)" = 2d48d9a73e649f4e79f2b949eb9644e6ee328d33
+          node tests/source-task-frame-scheduler-v1.mjs
