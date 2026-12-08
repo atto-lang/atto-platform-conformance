@@ -20,7 +20,7 @@ const link = l => keys(l,['trace_id','span_id']) && hex(l.trace_id,32) && hex(l.
 function validate(r) {
   const extra = {error:['code','severity','message','frames','frames_complete'],
     span_start:['name','parent_span_id','links'],span_end:['name','parent_span_id','links','outcome'],loss:['dropped']};
-  if (!r || !Object.hasOwn(extra,r.kind) || !keys(r,[...base,...extra[r.kind]]) ||
+  if (!r || typeof r.kind !== 'string' || !Object.hasOwn(extra,r.kind) || !keys(r,[...base,...extra[r.kind]]) ||
     r.schema !== 'atto.observability.v1' || !opaque(r.runtime_id) || !opaque(r.boot_id) ||
     typeof r.build_id !== 'string' || !/^[0-9a-f]{64}$/.test(r.build_id) ||
     !opaque(r.code_generation_id) || !u64(r.seq) ||
