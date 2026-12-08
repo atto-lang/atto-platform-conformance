@@ -5,6 +5,8 @@ on:
       - 'verification/flattened-line-layout-v1.smt2'
       - 'verification/flattened-machine-refinement-v1.smt2'
       - 'verification/flattened-mixed-native-reference.c'
+      - 'verification/FlattenedLayoutReference.java'
+      - 'verification/flattened-layout-dataview.mjs'
       - 'ci/check-flattened-proof-transcripts.sh'
       - 'ci/test-flattened-proof-transcripts.sh'
       - '.github/workflows/flattened-machine-refinement.yml'
@@ -58,3 +60,16 @@ jobs:
             clang --target=wasm32-unknown-unknown -ffreestanding -nostdlib -O"$opt" -Wl,--no-entry -Wl,--export=run_layout_checks "$src" -o "$work/reference.wasm"
             node -e 'const fs=require("fs"); WebAssembly.instantiate(fs.readFileSync(process.argv[1])).then(({instance})=>{const n=instance.exports.run_layout_checks();console.log("HOST_MODEL_ONLY wasm cases="+n);if(n!==63)process.exit(1);}).catch(e=>{console.error(e);process.exit(1);})' "$work/reference.wasm"
           done
+      - name: Execute JVM and JS mixed-width host references
+        run: |
+          set -euo pipefail
+          java -version
+          javac -version
+          node --version
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git hash-object verification/FlattenedLayoutReference.java verification/flattened-layout-dataview.mjs
+          javac -Xlint:all -Werror -d "$work" verification/FlattenedLayoutReference.java
+          java -cp "$work" FlattenedLayoutReference
+          java -Xint -cp "$work" FlattenedLayoutReference
+          node verification/flattened-layout-dataview.mjs
