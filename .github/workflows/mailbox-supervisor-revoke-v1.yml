@@ -22,6 +22,7 @@ on:
       - 'formal/FrameSharedBudgetV1.smt2'
       - 'tests/frame-concurrent-budget-v1.c'
       - 'tests/frame-budget-inflight-v1.mjs'
+      - 'tests/frame-pending-budget-v1.c'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -180,3 +181,13 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/frame-budget-inflight-v1.mjs)" = 36d20838384777ff17ff5647852bc2f0527e09a2
           node tests/frame-budget-inflight-v1.mjs
+      - name: Replay pending native frame budget
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/frame-pending-budget-v1.c)" = c0357ebd6c3375197fd051df19d6b321f2637326
+          for opt in 0 3; do
+            gcc -std=c11 -Wall -Wextra -Werror -O"$opt" tests/frame-pending-budget-v1.c -o "$RUNNER_TEMP/frame-pending-$opt"
+            timeout 40 "$RUNNER_TEMP/frame-pending-$opt"
+          done
+          clang -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined tests/frame-pending-budget-v1.c -o "$RUNNER_TEMP/frame-pending-san"
+          timeout 40 "$RUNNER_TEMP/frame-pending-san"
