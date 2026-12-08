@@ -52,3 +52,7 @@ Cancellation and exit must not reopen an exited scope. An old signal can succeed
 ## Cooperative turn cancellation versus incarnation STOP
 
 A turn-local cancellation signal denies subsequent admission but does not implicitly stop the actor incarnation or invalidate its existing authorized cleanup. A later turn has independent cancellation authority. A stronger incarnation STOP may revoke access and queued work, but must still defer backing reclamation until physical quiescence. These distinct operations must not be conflated. Forge's signal primitive has local GCC and Clang ASan/UBSan execution evidence; integrated actor-host and guest execution remain separate gates.
+
+## Queue authority and invocation fault quiescence
+
+Numerically equal generations and tickets in distinct registries do not establish authority. Bind tickets to a non-reusing process-local queue identity, and reject stale/foreign claim, cancellation and completion without mutation. A failed invocation seals admission; it cannot erase claimed host work or substitute a trap for an external completion receipt. Reclaim only after the entire obligation inventory is drained. This does not specify durable cross-process ticket authentication or asynchronous interruption of a running guest.
