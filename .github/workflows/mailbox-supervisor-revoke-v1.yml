@@ -4,6 +4,7 @@ on:
     paths:
       - 'tests/mailbox-supervisor-revoke-v1.c'
       - 'tests/mailbox-arena-epoch-pins-v1.mjs'
+      - 'tests/arena-lexical-child-debt-v1.mjs'
       - 'tests/mailbox-arena-pin-v1.c'
       - 'tests/arena-multi-pin-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
@@ -98,3 +99,8 @@ jobs:
           z3 formal/ArenaPinCardinalityV1.smt2 | tee "$RUNNER_TEMP/cardinality-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/cardinality-proof-expected.txt"
           diff -u "$RUNNER_TEMP/cardinality-proof-expected.txt" "$RUNNER_TEMP/cardinality-proof.txt"
+      - name: Replay lexical child debt reference
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/arena-lexical-child-debt-v1.mjs)" = 6f852b1077156dda660a3075e3e729c5b8fc4d27
+          node tests/arena-lexical-child-debt-v1.mjs
