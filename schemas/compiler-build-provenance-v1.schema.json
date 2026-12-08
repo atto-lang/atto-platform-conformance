@@ -143,11 +143,14 @@
         "backend": {
           "enum": [
             "java",
+            "rs",
             "llvm",
             "net",
+            "cranelift",
             "wasm",
+            "js",
             "forge",
-            "cranelift"
+            "wasmtime"
           ]
         },
         "repository": {
@@ -183,7 +186,180 @@
             "jit"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "java"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.java"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "rs"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.rs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "llvm"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.llvm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "net"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.net"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "cranelift"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.cranelift"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "wasm"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.wasm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "js"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.js"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "forge"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.forge"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "wasmtime"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repository": {
+                "const": "atto-lang/atto-source.wasmtime"
+              }
+            }
+          }
+        }
+      ]
     },
     "artifact": {
       "type": "object",
