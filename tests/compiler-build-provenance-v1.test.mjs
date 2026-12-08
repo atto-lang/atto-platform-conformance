@@ -51,10 +51,19 @@ test('rejects incomplete execution accounting and any failing test',()=>{
  }
 });
 
-test('JSON Schema covers the same six canonical backend identities and exact receipt sections',()=>{
+test('JSON Schema covers the same nine canonical backend identities and exact receipt sections',()=>{
  const schema=JSON.parse(readFileSync(new URL('../schemas/compiler-build-provenance-v1.schema.json',import.meta.url),'utf8'));
  assert.deepEqual(schema.required,['schema','source','mirror','builder','compiler','artifact','execution']);
- assert.deepEqual(schema.properties.compiler.properties.backend.enum,['java','llvm','net','wasm','forge','cranelift']);
+ assert.deepEqual(schema.properties.compiler.properties.backend.enum,["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]);
  assert.equal(schema.properties.builder.properties.executedSteps.minimum,1);
  assert.equal(schema.properties.mirror.properties.parity.const,'BYTE_IDENTICAL');
+});
+
+test('all nine canonical compilers require matching repository identities',()=>{
+ for(const backend of ["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]){
+  const r=good();r.compiler.backend=backend;r.compiler.repository='atto-lang/atto-source.'+backend;
+  assert.equal(validate(r).backend,backend);
+  r.compiler.repository='other-org/atto-source.'+backend;
+  assert.throws(()=>validate(r),/compiler identity/);
+ }
 });
