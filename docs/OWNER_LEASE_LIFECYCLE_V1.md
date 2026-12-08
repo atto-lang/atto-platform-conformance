@@ -72,3 +72,7 @@ For bounded host ledgers requiring allocation-free cancellation, the ordered tra
 ## Constant-size cancellation cursor
 
 For bounded ordered ledgers, a cursor and transient per-entry marker can replace the task-count-sized stack array. Overwrite markers in parent-before-child order, publish only after collection, then clear all transient markers. Existing cancellation is monotonic but is not a membership oracle. This uses exclusive host ownership and adds one Boolean field per record; layout padding and actual compiled stack usage require measurement. The C++ independent reference passed locally; Rust and generated guests remain unqualified.
+
+## Inherited lexical admission cancellation
+
+An existing child must observe cancellation or exit of a lexical ancestor when admitting new work. An immutable retained signal chain with monotonic phases permits successful sequential scans to linearize at the first load. A failed scan denies admission conservatively. Existing leases remain independent cleanup obligations. The LLVM candidate caps lexical nesting at 64, a candidate host policy requiring compatibility review, not a universal language limit. The signal primitive was tested locally under GCC and Clang ASan/UBSan; the complete owner ABI and generated guest still require execution.

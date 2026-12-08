@@ -518,6 +518,15 @@
       ],
       "action": "cancel exact subtree using bounded cursor, repeat with another root",
       "expected": "reachability determined by current traversal, not previous marks; unrelated cancellation unchanged; all transient marks cleared before return; no task-count-sized temporary array or dynamic allocation required by this implementation"
+    },
+    {
+      "id": "lexical-ancestor-cancellation-inherited-admission",
+      "setup": [
+        "parent and already admitted child and grandchild scopes",
+        "immutable retained ancestor signal identities"
+      ],
+      "action": "cancel or exit ancestor while descendant attempts admission or creates another child",
+      "expected": "subsequent descendant admissions denied; an admission racing cancellation may linearize before the signal; unrelated roots unaffected; no implicit release of existing leases; destroyed parent state remains terminal while referenced"
     }
   ],
   "evidence_boundaries": {
