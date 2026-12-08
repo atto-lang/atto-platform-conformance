@@ -1,10 +1,10 @@
 name: Overlapping vector allocation interval qualification
 on:
   pull_request:
-    paths: ['formal/interval-vector-trace.cpp','formal/interval-vector-trace.mjs','.github/workflows/interval-vector-trace.yml']
+    paths: ['formal/interval-vector-trace.cpp','formal/interval-vector-trace.mjs', 'formal/interval-vector-trace.differential.mjs','.github/workflows/interval-vector-trace.yml']
   push:
     branches: [main]
-    paths: ['formal/interval-vector-trace.cpp','formal/interval-vector-trace.mjs','.github/workflows/interval-vector-trace.yml']
+    paths: ['formal/interval-vector-trace.cpp','formal/interval-vector-trace.mjs', 'formal/interval-vector-trace.differential.mjs','.github/workflows/interval-vector-trace.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,4 +45,7 @@ jobs:
             timeout 60 node 'formal/interval-vector-trace.mjs' "$RUNNER_TEMP/$profile.trace" | tee "$RUNNER_TEMP/$profile.out"
             node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(r.cases!==192||r.attempts!==576||r.allocs!==r.frees||r.overlap<=0||r.negative!==768)process.exit(1)' "$RUNNER_TEMP/$profile.out"
           done
+          test "$(git hash-object --no-filters formal/interval-vector-trace.differential.mjs)" = 0e054cd7257f5ba4ff023fef0debcc1eea21a02a
+          timeout 60 node 'formal/interval-vector-trace.differential.mjs' | tee "$RUNNER_TEMP/differential.out"
+          grep -Fx '{"cases":11904,"legal":2432,"illegal":9472}' "$RUNNER_TEMP/differential.out"
           git diff --exit-code HEAD --
