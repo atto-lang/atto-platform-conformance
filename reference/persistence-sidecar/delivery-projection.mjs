@@ -75,6 +75,32 @@ export class DeliveryProjection {
       return {status:'acknowledged',duplicate:false};
     });
   }
+  // Discovery is advisory; only claim() grants a lease. Restart the scan
+  // after reaching the fixed high-water mark to revisit expired busy messages.
+  discover(x) {
+    const after=x?.afterVersion??0,limit=x?.limit??16;
+    if(!uint(after)||!uint(limit)||limit<1||limit>16)fail('INVALID_DISCOVERY_CURSOR');
+    return this.#tx(x,k=>{
+      const now=this.#now(k),db=this.#db;
+      const head=db.prepare('SELECT version FROM heads WHERE tenant=? AND actor=? AND state_name=?').get(...k)?.version??0;
+      const through=x.throughVersion??head;
+      if(!uint(head)||!uint(through)||through>head||after>through)fail('INVALID_DISCOVERY_CURSOR');
+      const rows=db.prepare('SELECT op_id,last_version FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND last_version>? AND last_version<=? ORDER BY last_version,op_id LIMIT ?').all(...k,after,through,limit+1);
+      let cursor=after;const messages=[];
+      for(let i=0;i<Math.min(rows.length,limit);i++){
+        const row=rows[i];
+        if(!uint(row.last_version)||row.last_version<=cursor||rows[i+1]?.last_version===row.last_version)fail('CORRUPT_DISCOVERY_ORDER');
+        const proof=this.#proof(x,row.op_id);
+        if(proof.version!==row.last_version)fail('UNVERIFIED_COMMAND');
+        cursor=row.last_version;
+        for(let ordinal=0;ordinal<proof.messages.length;ordinal++){
+          const lease=this.#lease(k,{opId:row.op_id,ordinal});
+          if(!lease?.acked&&(!lease||now>=lease.deadline))messages.push({opId:row.op_id,ordinal,version:row.last_version});
+        }
+      }
+      return {throughVersion:through,afterVersion:cursor,done:rows.length<=limit,messages};
+    });
+  }
   #projection(k,x) {
     if(!ident(x.projection))fail('INVALID_PROJECTION');
     const row=this.#db.prepare('SELECT version,op_id,length(state) AS n,substr(state,1,1048577) AS state,digest FROM projection_state_v1 WHERE tenant=? AND actor=? AND state_name=? AND projection=?').get(...k,x.projection);

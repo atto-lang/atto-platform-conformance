@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { DeliveryProjection } from './delivery-projection.mjs';
 import {replayAndDigest,verifyAnchor} from './replay-verification.mjs';
+import {JournalChain} from './journal-chain.mjs';
 
 export class AdmissionError extends Error {
   constructor(code) { super(code); this.name = 'AdmissionError'; this.code = code; }
@@ -33,7 +34,7 @@ const digest = (e) => createHash('sha256').update(JSON.stringify([
 ])).digest('hex');
 
 export class BatchPersistenceSidecar {
-  #delivery;
+  #delivery; #chain;
   constructor({ path, tenantId, maxQueuedBytes = 4 * 1024 * 1024,
     maxPayloadBytes = 64 * 1024, maxQueuedEntries = 4096, maxBatchEntries = 256, maxBatchBytes = 1024 * 1024, maxReplayEvents = 10000, maxIndexedCommands = 262144, deliveryClock = Date.now }) {
     if (!ident(tenantId) || !ident(path)) fail('INVALID_CONFIG');
@@ -168,6 +169,8 @@ export class BatchPersistenceSidecar {
     this.pruneCheckpointEvents = this.db.prepare('DELETE FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
     this.getCheckpointManifest = this.db.prepare('SELECT version,command_count,command_digest FROM checkpoint_index_manifests WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpointManifest = this.db.prepare('INSERT INTO checkpoint_index_manifests VALUES(?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,command_count=excluded.command_count,command_digest=excluded.command_digest');
+    this.db.exec('CREATE INDEX IF NOT EXISTS command_discovery_v1 ON command_commits(tenant,actor,state_name,last_version,op_id)');
+    this.#chain=new JournalChain(this.db);
     this.#delivery = new DeliveryProjection({db:this.db,tenantId:this.tenantId,clock:deliveryClock,prove:x=>{
       const old=this.getCommand.get(x.tenantId,x.actor,x.stateName,x.opId);
       if(!old)return null;
@@ -586,6 +589,7 @@ export class BatchPersistenceSidecar {
     }catch(err){try{this.db.exec('ROLLBACK');}catch{}throw err;}
   }
   // Trusted host/control-plane APIs, never unmediated guest calls.
+  discoverOutbox(x) {return this.#delivery.discover(x)}
   claimDelivery(x) {return this.#delivery.claim(x)}
   completeDelivery(x) {return this.#delivery.complete(x)}
   readProjection(x) {return this.#delivery.readProjection(x)}
@@ -676,6 +680,10 @@ export class BatchPersistenceSidecar {
           for(let i=0;i<e.events.length;i++)
             this.putEvent.run(t,a,s,version+i+1,e.schemaVersion,o,e.events[i]);
           const next=version+e.events.length;
+          // Legacy snapshots consume a revision without an original domain event.
+          // Never label their truncated history as a verified full event chain.
+          if(!this.getLegacySnapshot.get(t,a,s))
+            this.#chain.append([t,a,s],version,e.events.map((payload,i)=>({version:version+i+1,schemaVersion:e.schemaVersion,opId:o,payload})));
           this.putHead.run(t,a,s,next);
           this.putCommand.run(t,a,s,o,e.commandHash,version+1,next,e.events.length,
             e.eventsDigest,e.resultDigest,e.resultBytes);
@@ -720,6 +728,9 @@ export class BatchPersistenceSidecar {
           if(verified.version!==version)fail('INCOMPLETE_ACTOR_JOURNAL');
         }
         const next=version+1;
+        if(e.kind==='snapshot')this.#chain.invalidate([t,a,s]);
+        else if(!this.getLegacySnapshot.get(t,a,s))
+          this.#chain.append([t,a,s],version,[{version:next,schemaVersion:e.schemaVersion,opId:o,payload:e.payload}]);
         this.putHead.run(t,a,s,next);
         if (e.kind==='snapshot') this.putSnapshot.run(t,a,s,next,e.schemaVersion,e.payload,hash_bytes(e.payload),hash);
         else this.putEvent.run(t,a,s,next,e.schemaVersion,o,e.payload);
@@ -865,6 +876,7 @@ export class BatchPersistenceSidecar {
       verified=replayAndDigest({scope:[tenantId,actor,stateName],events:history(),
         initial:replay.initial,reduce:replay.reduce,version:loaded.version,
         schemaVersion:replay.schemaVersion,checkpoint:loaded.snapshot});
+      this.#chain.verify([tenantId,actor,stateName],verified);
       if(candidate&&!verified.state.equals(candidate))fail('CHECKPOINT_REPLAY_MISMATCH');
       if(replay.anchor!==undefined)verifyAnchor(verified,replay.anchor);
     }catch(e){if(e instanceof AdmissionError)throw e;fail('REPLAY_VERIFICATION_FAILED:'+String(e.message).slice(0,128));}
