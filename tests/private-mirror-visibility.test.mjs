@@ -135,9 +135,7 @@ test("all nine unresolved incidents retain a non-authorizing transfer hold",()=>
   const actual=registry.incidents.map(x=>x.number);
   assert.equal(new Set(actual).size,actual.length,"duplicate incident identity");
   assert.deepEqual([...actual].sort((a,b)=>a-b),
-    incidents.filter(n=>n!==212).sort((a,b)=>a-b));
+    [...incidents].sort((a,b)=>a-b));
   assert.ok(registry.incidents.every(x=>x.status==="hold"));
-  // Incident #212 is an additional separately tracked P0 hold. Both exported
-  // functions deny unconditionally even if remote incident metadata is spoofed.
   assert.equal(incidents.length,9);
 });

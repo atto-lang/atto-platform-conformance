@@ -1,4 +1,5 @@
 import {test} from "node:test";
+import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import {resolve, join, relative} from "node:path";
@@ -110,7 +111,7 @@ test("old publisher's name no longer grants a Git-write exemption",()=>{
     /unreviewed direct GitHub/);
 });
 
-test("both public module APIs must reject before any executable logic",()=>{
+test("all three public module APIs must reject before any executable logic",()=>{
   for(const [path,name] of disabledEntrypoints) {
     const src=readFileSync(join(root,path),"utf8");
     lockedExport(src,name);
@@ -148,7 +149,7 @@ test("deny-only publisher imports stay built-in-only",()=>{
 
 test("the incident hold covers every PR and hard-fails external source before checkout",()=>{
   const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
-  assert.match(workflow,/on:\n(?:[^\n]*\n)*?  pull_request:\n  workflow_dispatch:/);
+  assert.match(workflow,/^on:\n(?:  #[^\n]*\n)*  pull_request:\n  push:\n    branches:\n      - main\n  workflow_dispatch:\npermissions:/m);
   assert.doesNotMatch(workflow,/^\s+paths:\s*$/m,"path-filtered security gates can be bypassed");
   assert.doesNotMatch(workflow,/^\s+if:\s+github\.event_name/m,
     "cross-repository PRs must fail instead of being skipped");
@@ -163,4 +164,19 @@ test("the incident hold covers every PR and hard-fails external source before ch
     "missing fork metadata must never default to a trusted owner");
   assert.match(workflow,/PR_HEAD_REPO_ID.*!=.*BASE_REPO_ID/,
     "numeric repository identity must be checked before checkout");
+});
+
+// Execute the actual admission shell with synthetic metadata only: no checkout or network.
+test("source admission denies missing, forked and mismatched repository identity before checkout",()=>{
+  const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
+  const part=workflow.slice(workflow.indexOf("- name: Reject cross-repository PR heads before checkout"),workflow.indexOf("- uses: actions/checkout@"));
+  const script=part.split("        run: |\n")[1];
+  assert.ok(script);
+  const run=(overrides={})=>spawnSync("bash",["-c",script],{encoding:"utf8",timeout:3000,env:{PATH:process.env.PATH,GITHUB_EVENT_NAME:"pull_request",GITHUB_REPOSITORY:"synthetic/source",GITHUB_REF:"refs/pull/1/merge",PR_HEAD_REPO:"synthetic/source",PR_HEAD_REPO_ID:"123",BASE_REPO_ID:"123",...overrides}});
+  for(const overrides of [{PR_HEAD_REPO:""},{PR_HEAD_REPO:"synthetic/fork"},{PR_HEAD_REPO_ID:""},{BASE_REPO_ID:""},{PR_HEAD_REPO_ID:"124"},{PR_HEAD_REPO_ID:"0123"},{GITHUB_EVENT_NAME:"pull_request_target"},{GITHUB_EVENT_NAME:"push",GITHUB_REF:"refs/heads/other"}]){
+    const p=run(overrides); assert.equal(p.status,78,JSON.stringify(overrides)); assert.doesNotMatch(p.stdout,/CHECKOUT_ALLOWED=true/);
+  }
+  for(const overrides of [{},{GITHUB_EVENT_NAME:"push",GITHUB_REF:"refs/heads/main"},{GITHUB_EVENT_NAME:"workflow_dispatch"}]){
+    const p=run(overrides); assert.equal(p.status,0,p.stderr); assert.match(p.stdout,/CHECKOUT_ALLOWED=true/);
+  }
 });
