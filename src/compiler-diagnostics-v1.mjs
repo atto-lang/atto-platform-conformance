@@ -1,4 +1,5 @@
 // Semantic projection oracle; not an authenticated process runner.
+import {lookupDiagnostic} from './diagnostic-registry-v1.mjs';
 import {parseStrictJsonl} from './structured-json-observability-v1.mjs';
 const keys = (o,names) => !!o && typeof o==='object' && !Array.isArray(o) &&
   Object.keys(o).length===names.length && names.every(k=>Object.hasOwn(o,k));
@@ -19,17 +20,7 @@ function spanOK(span, file, bytes) {
     span.file === file && boundary(bytes, span.startByte) &&
     boundary(bytes, span.endByte) && span.startByte <= span.endByte;
 }
-const registry = new Map([
-  [CODE, 'resolve'],
-  ['ATTO-E-SYNTAX-UNEXPECTED', 'parse'],
-  ['ATTO-E-TYPE-MISMATCH', 'type'],
-  ['ATTO-E-OWNERSHIP-MOVED', 'ownership'],
-  ['ATTO-E-LIFETIME-ESCAPE', 'lifetime'],
-  ['ATTO-E-EFFECT-UNDECLARED', 'effect'],
-  ['ATTO-E-CAPABILITY-UNSUPPORTED', 'capability'],
-  ['ATTO-E-INTERNAL', 'internal'],
-  ['ATTO-E-IO', 'io']
-]);
+
 // Deliberately narrow: one source file, one expected primary error, no fix edits.
 // Fail closed on unsupported shapes rather than claiming general profile validation.
 export function qualifiesUnresolvedName({source, file, expected, records, exitCode,
@@ -47,8 +38,7 @@ export function qualifiesUnresolvedName({source, file, expected, records, exitCo
   let total = 0, errorCount = 0;
   for (const r of records) {
     if (!keys(r,['schemaVersion','code','severity','phase','message','subject','primary','related','fixes']) ||
-        r.schemaVersion !== 1 || registry.get(r.code) !== r.phase ||
-        !registry.has(r.code) || !['error','warning','note','help'].includes(r.severity) ||
+        r.schemaVersion !== 1 || lookupDiagnostic(r.code)?.domain !== 'compiler' || lookupDiagnostic(r.code)?.phase !== r.phase || !['error','warning','note','help'].includes(r.severity) ||
         !isText(r.message) || !(r.subject === null || identifier(r.subject)) ||
         !Array.isArray(r.related) || r.related.length > 32 ||
         !Array.isArray(r.fixes) || r.fixes.length !== 0) return false;
@@ -61,7 +51,7 @@ export function qualifiesUnresolvedName({source, file, expected, records, exitCo
     for (const rel of r.related)
       if (!keys(rel,['span','message']) || !isText(rel.message) || !spanOK(rel.span, file, bytes)) return false;
     // Infrastructure and capability failures cannot be evidence even if mislabeled.
-    if (['internal','io','capability'].includes(r.phase)) return false;
+    if (!lookupDiagnostic(r.code).sourceRejection) return false;
     if (r.severity !== 'error') continue;
     errorCount++;
     if (r.code !== CODE || r.subject !== expected.subject ||
