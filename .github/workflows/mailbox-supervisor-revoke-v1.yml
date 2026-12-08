@@ -12,6 +12,7 @@ on:
       - 'formal/ArenaPinIdentityV1.smt2'
       - 'formal/ArenaPinCardinalityV1.smt2'
       - 'formal/LexicalChildDebtV1.smt2'
+      - 'formal/LexicalCancellationScanV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -112,3 +113,7 @@ jobs:
           z3 formal/LexicalChildDebtV1.smt2 | tee "$RUNNER_TEMP/lexical-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/lexical-proof-expected.txt"
           diff -u "$RUNNER_TEMP/lexical-proof-expected.txt" "$RUNNER_TEMP/lexical-proof.txt"
+          test "$(git hash-object formal/LexicalCancellationScanV1.smt2)" = b5ac6240e590d3efec6686dd315f8e2527099614
+          z3 formal/LexicalCancellationScanV1.smt2 | tee "$RUNNER_TEMP/cancel-scan-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/cancel-scan-expected.txt"
+          diff -u "$RUNNER_TEMP/cancel-scan-expected.txt" "$RUNNER_TEMP/cancel-scan-proof.txt"
