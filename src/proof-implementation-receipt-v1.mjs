@@ -3,7 +3,7 @@ import {isProxy} from 'node:util/types';
 // This module does NOT authenticate a solver, workflow, source checkout, or binary.
 const SHA1=/^[0-9a-f]{40}$/;
 const SHA256=/^[0-9a-f]{64}$/;
-const BACKENDS=new Set(['java','llvm','net','wasm','forge','cranelift']);
+const BACKENDS=new Set(["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]);
 const exact=(v,keys)=>!isProxy(v)&&v!==null&&typeof v==='object'&&!Array.isArray(v)&&
  (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null)&&
  Reflect.ownKeys(v).length===keys.length&&keys.every(k=>
@@ -47,7 +47,7 @@ export function validateProofImplementationReceipt(r){
  if(!exact(p,['id','kind','modelRepository','modelCommit','modelPath','modelSha256',
   'solver','solverVersion','expectedUnsat','observedUnsat','expectedSat','observedSat','expectedVerdicts','observedVerdicts','transcriptSha256','run']))
   fail('invalid proof section');
- if(!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(p.id)||!['smt-lib','bounded-model','theorem-prover'].includes(p.kind)||
+ if((typeof p.id!=='string'||!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(p.id))||!['smt-lib','bounded-model','theorem-prover'].includes(p.kind)||
   !repo(p.modelRepository)||!hash(p.modelCommit,SHA1)||!path(p.modelPath)||
   !hash(p.modelSha256,SHA256)||!text(p.solver)||!text(p.solverVersion)||
   !nonneg(p.expectedUnsat)||!nonneg(p.observedUnsat)||!nonneg(p.expectedSat)||
@@ -73,6 +73,8 @@ export function validateProofImplementationReceipt(r){
  if(!BACKENDS.has(i.backend)||!exact(i.source,['repository','commit','treeSha','blobManifestSha256','paths']))
   fail('invalid implementation identity');
  manifest(i.source,'implementation source');
+ if(i.source.repository!=='atto-lang/atto-source.'+i.backend||i.compilerCommit!==i.source.commit)
+  fail('backend, source repository and compiler commit must match');
  if(!hash(i.compilerCommit,SHA1)||!nonneg(i.testsExecuted)||!nonneg(i.testsPassed)||
   !nonneg(i.testsFailed)||i.testsPassed+i.testsFailed!==i.testsExecuted||
   i.testsFailed!==0||!hash(i.testManifestSha256,SHA256))
@@ -108,14 +110,15 @@ export function validateProofImplementationReceipt(r){
  const ids=new Set();
  for(const c of controls){
   if(!exact(c,['id','targetPath','mutatedSource','originalBlobSha256','mutatedBlobSha256','expectedInvariant','outcome','run'])||
-   !/^[a-z0-9][a-z0-9._-]{0,99}$/.test(c.id)||ids.has(c.id)||!path(c.targetPath)||
+   (typeof c.id!=='string'||!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(c.id))||ids.has(c.id)||!path(c.targetPath)||
    !hash(c.originalBlobSha256,SHA256)||!hash(c.mutatedBlobSha256,SHA256)||
    c.originalBlobSha256===c.mutatedBlobSha256||!text(c.expectedInvariant,160)||c.outcome!=='KILLED')
    fail('invalid or surviving mutation control');
   ids.add(c.id);manifest(c.mutatedSource,'mutated implementation source');
   if(c.mutatedSource.repository!==i.source.repository||c.mutatedSource.commit===i.source.commit||
-   !c.mutatedSource.paths.includes(c.targetPath))
-   fail('mutation source must be a distinct commit containing the mutated target');
+   !i.source.paths.includes(c.targetPath)||!c.mutatedSource.paths.includes(c.targetPath)||
+   !f.proofObligations.includes(c.expectedInvariant)||c.mutatedSource.treeSha===i.source.treeSha)
+   fail('mutation source must be a distinct tree with a target in both manifests and a mapped invariant');
   run(c.run,'mutation control run');
   if(c.run.repository!==c.mutatedSource.repository||c.run.head!==c.mutatedSource.commit)
    fail('mutation run must bind the exact mutated source head');
