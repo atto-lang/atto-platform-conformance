@@ -1,5 +1,5 @@
 name: Actor runtime memory observation v1
-# Proof engine: z3-solver 4.13.3.0 is pinned; P1-P7 and P11-P13 are UNSAT safety checks; P8-P10 are SAT witnesses.
+# Proof engine: z3-solver 4.13.3.0 is pinned; P1-P7 and P11-P17 are UNSAT safety checks; P8-P10 and P18 are SAT witnesses.
 on:
   push:
     branches: [feat/actor-runtime-memory-observation-v1]
@@ -34,8 +34,8 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = '459e465370a94dcb2982a02a4bf7f9bdce44961a'
           test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '8fa792720db1e752ea05cf4955baf18b46dffee2'
-          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '224ef8607097603332fc5c37799aea230a5b7d25'
-          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '9b04fdf2842ab4e83cf32f81c6df9e2527e91a22'
+          test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = 'dd8488e2de86b3e7199641d5caae0f682d195535'
+          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = 'f21946c3792acde102bae217a3c92b64afc4fb4d'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
         run: |
@@ -52,7 +52,7 @@ jobs:
           timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
           test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
           cat "$RUNNER_TEMP/memory-observation-smt.log"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat unsat unsat unsat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat unsat unsat unsat unsat unsat unsat unsat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
       - name: Verify exact head and clean checkout after tests
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}

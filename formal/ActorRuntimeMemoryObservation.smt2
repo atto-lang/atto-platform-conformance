@@ -21,8 +21,13 @@
 (declare-const freed Int)
 
 ; Category presence bits and byte values for the aggregate-eligible components.
-(declare-const private-heap-present Bool)
-(declare-const private-heap Int)
+; Use the same measurement for quota validation and aggregate attribution.
+(define-fun private-heap-present () Bool private-used-present)
+(define-fun private-heap () Int private-used)
+(declare-const private-shard-present Bool)
+(declare-const private-shard Int)
+(declare-const stack-present Bool)
+(declare-const stack-bytes Int)
 (declare-const shared-shard-present Bool)
 (declare-const shared-shard Int)
 (declare-const mailbox-present Bool)
@@ -34,6 +39,8 @@
 (declare-const unattributed-present Bool)
 (declare-const unattributed Int)
 (declare-const include-private-heap Bool)
+(declare-const include-private-shard Bool)
+(declare-const include-stack Bool)
 (declare-const include-shared-shard Bool)
 (declare-const include-mailbox Bool)
 (declare-const include-output Bool)
@@ -45,16 +52,20 @@
 
 (define-fun category-sum () Int
   (+ (ite include-private-heap private-heap 0)
+     (ite include-private-shard private-shard 0)
+     (ite include-stack stack-bytes 0)
      (ite include-shared-shard shared-shard 0)
      (ite include-mailbox mailbox 0)
      (ite include-output output 0)
      (ite include-native native-bytes 0)
      (ite include-unattributed unattributed 0)))
 (define-fun any-included () Bool
-  (or include-private-heap include-shared-shard include-mailbox
+  (or include-private-heap include-private-shard include-stack include-shared-shard include-mailbox
       include-output include-native include-unattributed))
 (define-fun included-are-present () Bool
   (and (=> include-private-heap private-heap-present)
+       (=> include-private-shard private-shard-present)
+       (=> include-stack stack-present)
        (=> include-shared-shard shared-shard-present)
        (=> include-mailbox mailbox-present)
        (=> include-output output-present)
@@ -77,7 +88,8 @@
        (bounded allocated-present allocated)
        (bounded freed-present freed)
        (=> allocated-present (<= freed allocated))
-       (bounded private-heap-present private-heap)
+       (bounded private-shard-present private-shard)
+       (bounded stack-present stack-bytes)
        (bounded shared-shard-present shared-shard)
        (bounded mailbox-present mailbox)
        (bounded output-present output)
@@ -198,5 +210,66 @@
 (push)
 (assert valid)
 (assert (not process-id-matches))
+(check-sat)
+(pop)
+
+; P14: an unsupported private shard cannot contribute to an attributed total.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-private-shard)
+(assert (not private-shard-present))
+(check-sat)
+(pop)
+
+; P15: an unsupported stack cannot contribute to an attributed total.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-stack)
+(assert (not stack-present))
+(check-sat)
+(pop)
+
+; P16: included private heap is the same measurement as the quota-checked value.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-private-heap)
+(assert (or (not private-used-present) (> private-heap private-limit)))
+(check-sat)
+(pop)
+
+; P17: overflow from the two newly modeled categories is rejected.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-private-shard)
+(assert include-stack)
+(assert (> (+ private-shard stack-bytes) max-i64))
+(check-sat)
+(pop)
+
+; P18: all eight supported categories can contribute exactly once.
+(push)
+(assert valid)
+(assert total-present)
+(assert include-private-heap)
+(assert include-private-shard)
+(assert include-stack)
+(assert include-shared-shard)
+(assert include-mailbox)
+(assert include-output)
+(assert include-native)
+(assert include-unattributed)
+(assert (= private-heap 1))
+(assert (= private-shard 2))
+(assert (= shared-shard 3))
+(assert (= mailbox 4))
+(assert (= output 5))
+(assert (= native-bytes 6))
+(assert (= stack-bytes 7))
+(assert (= unattributed 8))
+(assert (= total 36))
 (check-sat)
 (pop)

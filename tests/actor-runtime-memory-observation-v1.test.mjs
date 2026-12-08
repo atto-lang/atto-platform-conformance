@@ -223,3 +223,30 @@ test("a matching boot UUID cannot substitute for the expected process ID", () =>
   assert.throws(() => validateObservation(sample(), {processId:"",processGeneration}, identity), /invalid expected process identity/);
   assert.equal(validate(sample()).processId, "runtime-a");
 });
+
+
+test("all eight attribution categories contribute exactly once", () => {
+  const record = sample();
+  const categories = [
+    "private_heap_used_bytes", "private_shard_reserved_bytes",
+    "shared_shard_reserved_bytes", "shared_mailbox_queued_bytes",
+    "output_queued_bytes", "native_attributed_bytes",
+    "stack_attributed_bytes", "unattributed_actor_bytes"
+  ];
+  categories.forEach((key, i) => { record.metrics[key] = supported(i + 1); });
+  record.attribution = {disjoint:true,categories};
+  record.metrics.attributed_total_bytes = supported(36);
+  assert.equal(validate(record).attributedTotalBytes, "36");
+  for (const key of categories) {
+    const missing = JSON.parse(JSON.stringify(record));
+    missing.metrics[key] = unsupported();
+    if (key === "private_heap_used_bytes") missing.metrics.private_heap_limit_bytes = unsupported();
+    assert.throws(() => validate(missing), /category is unsupported/);
+  }
+  const overflow = sample();
+  overflow.metrics.private_shard_reserved_bytes = supported("9223372036854775807");
+  overflow.metrics.stack_attributed_bytes = supported(1);
+  overflow.metrics.attributed_total_bytes = supported("9223372036854775807");
+  overflow.attribution = {disjoint:true,categories:["private_shard_reserved_bytes","stack_attributed_bytes"]};
+  assert.throws(() => validate(overflow), /overflows signed i64/);
+});
