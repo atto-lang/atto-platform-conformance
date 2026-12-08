@@ -9,9 +9,9 @@ define struct Particle {
 }
 fnc main() -> int {
   let particles: Array<Particle, layout=aos> = [
-    Particle(x=37, y=1, velocity=2),
+    Particle(x=40, y=1, velocity=2),
     Particle(x=22, y=3, velocity=4)
   ];
-  particles[0].x += 5;
+  particles[0].x += 2;
   return particles.columns.x[0];
 }
