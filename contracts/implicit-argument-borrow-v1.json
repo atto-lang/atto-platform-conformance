@@ -18,7 +18,8 @@
     "nll": "lifetime last-use expiry closes loan interval but never grants the borrowed alias drop/move ownership",
     "escape": "no returned local/temporary, unproved await, actor crossing or captured escaping reference",
     "same_call_aliasing": "multiple ordinary readonly arguments to one owner create overlapping verified shared loans; no copy, move, refcount or Pointer<T> required",
-    "same_call_order": "a borrow then take! of one owner in later arguments conflicts with the live loan; take! then borrow is use-after-move; diagnose before any guest output"
+    "same_call_order": "a borrow then take! of one owner in later arguments conflicts with the live loan; take! then borrow is use-after-move; diagnose before any guest output",
+    "explicit_formal_forwarding": "borrow! T and borrow! mut T formal spellings designate read and exclusive write loans; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority"
   },
   "required_cases": [
     {
@@ -230,6 +231,104 @@
       "path": "fixtures/implicit-borrow/pass/mixed_readers_same_call.atto",
       "expected_exit": 42,
       "proof": "native and wasm guests compile/execute the two orderings of explicit and implicit readonly loans to one class owner; both calls retain owner identity and perform no implicit copy"
+    },
+    {
+      "id": "IB_P_13",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/canonical_formal_forward_implicit.atto",
+      "expected_exit": 42,
+      "proof": "existing incoming borrow uses implicit read loan without owner duplication"
+    },
+    {
+      "id": "IB_P_14",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/canonical_formal_forward_explicit.atto",
+      "expected_exit": 42,
+      "proof": "same program with explicit loan must have the same typed loan/behavior"
+    },
+    {
+      "id": "IB_P_15",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/canonical_formal_two_readers.atto",
+      "expected_exit": 42,
+      "proof": "two aliases of an existing readonly formal are valid, with both call loans live"
+    },
+    {
+      "id": "IB_F_19",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/canonical_formal_mutable_escalation.atto",
+      "expected_error": "E_BORROW",
+      "proof": "shared incoming formal must not be strengthened to exclusive write loan"
+    },
+    {
+      "id": "IB_F_20",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/canonical_formal_read_then_write_conflict.atto",
+      "expected_error": "E_BORROW",
+      "proof": "later exclusive loan must observe earlier implicit shared loan of the incoming mutable formal"
+    },
+    {
+      "id": "IB_P_16",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/generic_identity_two_types.atto",
+      "expected_exit": 42,
+      "proof": "GL-01: independently instantiate type and lifetime variables for two distinct types; distinguish returned owner values in call order."
+    },
+    {
+      "id": "IB_P_17",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/shared_lifetime_selector.atto",
+      "expected_exit": 42,
+      "proof": "GL-02: two input origins share a common lifetime; distinguish both branch origins with order-sensitive results."
+    },
+    {
+      "id": "IB_P_18",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/long_lifetime_binder_alias.atto",
+      "expected_exit": 42,
+      "proof": "GL-21: lifetime! is source-equivalent to lt! and retains the same result provenance."
+    },
+    {
+      "id": "IB_F_21",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_wrong_return_origin.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-05: independently quantified lifetime b cannot be widened to unrelated a."
+    },
+    {
+      "id": "IB_F_22",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_forged_static.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-07: arbitrary caller lifetime cannot be widened to verified static storage."
+    },
+    {
+      "id": "IB_F_23",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_duplicate_lifetime.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-20: duplicate binder names in the same scope are invalid."
+    },
+    {
+      "id": "IB_F_24",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/generic_unbound_lifetime.atto",
+      "expected_error": "E_LIFETIME",
+      "proof": "GL-20: named lifetime references resolve in their own namespace."
+    },
+    {
+      "id": "IB_F_25",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/rust_apostrophe_binder.atto",
+      "expected_error": "E_SYNTAX",
+      "proof": "GL-20: Rust apostrophe lifetime binders are rejected in generic declaration context."
+    },
+    {
+      "id": "IB_F_26",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/positional_lifetime_argument.atto",
+      "expected_error": "E_SYNTAX",
+      "proof": "GL-20: named lifetime arguments are required; positional lifetime arguments cannot be interpreted as type parameters."
     }
   ],
   "backend_status": {
