@@ -42,7 +42,7 @@ jobs:
             echo "z3_binary_path=$(command -v z3)"
             echo "z3_binary_sha256=$(sha256sum "$(command -v z3)" | cut -d' ' -f1)"
             echo "runner_image=ubuntu-24.04"
-          } | tee solver-provenance.txt
+          } | tee "$RUNNER_TEMP/solver-provenance.txt"
       - name: Verify exact head and execute model
         env:
           EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -60,6 +60,6 @@ jobs:
         uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
         with:
           name: pattern-layout-z3-provenance
-          path: solver-provenance.txt
+          path: ${{ runner.temp }}/solver-provenance.txt
           if-no-files-found: warn
           retention-days: 30
