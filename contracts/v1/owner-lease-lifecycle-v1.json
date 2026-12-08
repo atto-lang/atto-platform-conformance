@@ -546,6 +546,15 @@
       ],
       "action": "cancel ancestor while child holds a lease; release lease and exit child then parent; signal old handles after exit",
       "expected": "new descendant admissions denied, existing lease remains valid; old handles cannot transition exited scopes or affect replacement; borrow discipline excludes parent access while child is live"
+    },
+    {
+      "id": "cancellation-link-two-endpoint-retirement",
+      "setup": [
+        "long-lived target with cancellation subscription on a separate source",
+        "both endpoints have distinct lifetime authority"
+      ],
+      "action": "close link, race closure with delivery, or retire either endpoint concurrently with registration",
+      "expected": "no retired endpoint admits a new link; exact terminal link transition removes source and target memberships and callback capture; at most one delivery; callbacks run outside the graph gate; existing physical-child barrier remains independent"
     }
   ],
   "evidence_boundaries": {
