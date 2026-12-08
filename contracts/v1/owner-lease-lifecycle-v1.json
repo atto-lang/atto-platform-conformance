@@ -413,6 +413,25 @@
       ],
       "action": "present old epoch request or raw memory capability to replacement runtime",
       "expected": "reject stale authority; historical receipt may be returned only as logical data under explicitly authorized recovery contract"
+    },
+    {
+      "id": "scope-signal-exact-authority",
+      "setup": [
+        "old physical scope has completed",
+        "replacement scope has distinct authority"
+      ],
+      "action": "signal cancellation using old scope handle",
+      "expected": "replacement scope remains uncancelled; stale signal cannot change new scope admission"
+    },
+    {
+      "id": "cross-carrier-cancellation-not-memory-authority",
+      "setup": [
+        "scope admitted on carrier A",
+        "trusted cancellation capability on carrier B",
+        "scope holds live pins"
+      ],
+      "action": "B signals cancellation then attempts memory admission; A cleans up",
+      "expected": "signal may succeed; B receives no memory or release authority; A retains existing pins, denies new admission, and cleanup/reclamation requires physical quiescence"
     }
   ],
   "evidence_boundaries": {
