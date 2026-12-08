@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/mailbox-supervisor-revoke-v1.c'
+      - 'formal/MailboxReclamationV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -44,3 +45,13 @@ jobs:
           done
           clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-mpsc-supervisor-v1.c -o "$RUNNER_TEMP/multi-san"
           timeout 30 "$RUNNER_TEMP/multi-san"
+      - name: Replay parametric integer count proof
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          test "$(git hash-object formal/MailboxReclamationV1.smt2)" = e030620590acad7530145978d981528ae1c2ea38
+          z3 -version
+          z3 formal/MailboxReclamationV1.smt2 | tee "$RUNNER_TEMP/mailbox-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/mailbox-proof-expected.txt"
+          diff -u "$RUNNER_TEMP/mailbox-proof-expected.txt" "$RUNNER_TEMP/mailbox-proof.txt"
