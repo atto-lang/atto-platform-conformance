@@ -6,11 +6,11 @@ import {join} from 'node:path';
 import {BatchPersistenceSidecar} from './sidecar.mjs';
 
 // SQLite host contract tests; do not interpret as compiler/guest or power-loss proof.
-function fixture(run) {
+function fixture(run,options={}) {
   const dir=mkdtempSync(join(tmpdir(),'atto-command-'));
   const path=join(dir,'state.sqlite');
   const instances=[];
-  const open=()=>{const db=new BatchPersistenceSidecar({path,tenantId:'tenant-a'});instances.push(db);return db;};
+  const open=()=>{const db=new BatchPersistenceSidecar({path,tenantId:'tenant-a',...options});instances.push(db);return db;};
   try {run(open);} finally {
     for(const db of instances)try{db.close();}catch{}
     rmSync(dir,{recursive:true,force:true});
