@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/theatre-owner-bound-resource-receipts-v1.mjs'
+      - 'tests/theatre-slot-allocation-atomicity-v1.mjs'
       - '.github/workflows/theatre-owner-resource-receipts.yml'
 permissions:
   contents: read
@@ -23,3 +24,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           node tests/theatre-owner-bound-resource-receipts-v1.mjs
+          node tests/theatre-slot-allocation-atomicity-v1.mjs
