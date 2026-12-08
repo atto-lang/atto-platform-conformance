@@ -300,6 +300,43 @@
       ],
       "action": "append a row through the generation-checked owner ABI using verified MIR Push operands {left=11,right=12}, then update left through a write lease",
       "expected": "new row index and generation are returned atomically; both initial field values are stored in owner-backed memory; subsequent left update is visible; same-owner host read-back returns left=42 and right=12; all leases are released"
+    },
+    {
+      "id": "stale-token-replacement-isolation",
+      "setup": [
+        "enter scope S",
+        "acquire read L1 for O/C",
+        "release L1",
+        "acquire L2 for O/C and another read L3 for O/other"
+      ],
+      "action": "repeat release/read/write using L1 while L2 and L3 are live",
+      "expected": "DENY stale token; both live leases and values unchanged; writer still denied"
+    },
+    {
+      "id": "registry-identity-isolation",
+      "setup": [
+        "create independent registries R1 and R2 in same process",
+        "create owner/domain/scope/lease in each"
+      ],
+      "action": "present R1 identity or token to R2",
+      "expected": "DENY; no collision or mutation of R2 live lease"
+    },
+    {
+      "id": "concurrent-token-exhaustion",
+      "setup": [
+        "initialize isolated identity issuer 64 IDs below maximum",
+        "race 8 workers each requesting 16 IDs"
+      ],
+      "action": "issue until exhaustion and retry",
+      "expected": "64 distinct successful IDs, 64 denials, no wrap or zero token; subsequent issuance denied"
+    },
+    {
+      "id": "thread-bound-scope-transfer",
+      "setup": [
+        "enter execution scope on T1"
+      ],
+      "action": "attempt to transfer scope ownership or destructor execution to T2 through safe API",
+      "expected": "DENY at compile time or before migration; no scope or lease authority changes"
     }
   ],
   "evidence_boundaries": {

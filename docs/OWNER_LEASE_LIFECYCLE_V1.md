@@ -24,3 +24,7 @@ LLVM, Rust, Cranelift, Wasm/Wasmtime, Java, .NET, Forge and JS adapters should c
 ## Evidence boundary
 
 Passing the shared vectors is necessary but does not prove production scheduler integration, generated-code pointer non-escape, unbounded liveness or memory-model correctness. Each backend must report exact-head executed receipts separately from static checks, host reference models and queued/no-step workflows.
+
+## Additional freshness and thread-affinity vectors
+
+The candidate vectors require stale-token replacement isolation, cross-registry identity separation, concurrent identity exhaustion without wrap, and rejection of safe execution-scope transfer to another thread. A compile-time rejection is acceptable for thread transfer if the negative control fails for the intended thread-affinity reason. A bounded counter fixture must not reset a production global issuer. These are contract requirements, not claims of executed backend support.
