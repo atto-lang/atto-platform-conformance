@@ -44,3 +44,5 @@ test('stream order is scoped to runtime and boot; no replay or wrap',()=>{
   assert.throws(()=>parse(wire({...start,parent_span_id:start.span_id})));
   assert.throws(()=>parse(wire({...start,links:[{trace_id:'0'.repeat(32),span_id:'2'.repeat(16)}]})));
 });
+
+test('event kind is a string, not a coercible array',()=>assert.throws(()=>parse(wire({...start,kind:['span_start']}))));
