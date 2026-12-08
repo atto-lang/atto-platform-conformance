@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object tests/mailbox-mpsc-close-drain-v1.c)" = ce3f7bf31fb1f152289dd538315b8909472897a3
+          test "$(git hash-object tests/mailbox-mpsc-close-drain-v1.c)" = c277ba326d655702fc8c16336994b2c06cc73f22
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           for opt in 0 3; do
             gcc -std=c11 -O"$opt" -Wall -Wextra -Werror -pthread tests/mailbox-mpsc-close-drain-v1.c -o "$RUNNER_TEMP/mpsc-$opt"
