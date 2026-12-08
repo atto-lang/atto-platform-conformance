@@ -24,6 +24,7 @@ on:
       - 'tests/frame-budget-inflight-v1.mjs'
       - 'tests/frame-pending-budget-v1.c'
       - 'tests/frame-pending-budget-v1.mjs'
+      - 'formal/NativeFrameBudgetV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -197,3 +198,10 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/frame-pending-budget-v1.mjs)" = b9846fea13600af9cfd8e64f5425d181f5d01b19
           node tests/frame-pending-budget-v1.mjs
+      - name: Replay native frame budget SMT
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/NativeFrameBudgetV1.smt2)" = b3e7867229631980b4a3875990b74657b2cadb7c
+          z3 formal/NativeFrameBudgetV1.smt2 | tee "$RUNNER_TEMP/native-frame-budget-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/native-frame-budget-expected.txt"
+          diff -u "$RUNNER_TEMP/native-frame-budget-expected.txt" "$RUNNER_TEMP/native-frame-budget-proof.txt"
