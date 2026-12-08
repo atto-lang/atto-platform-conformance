@@ -35,3 +35,7 @@ The existing SMT model's UNSAT/SAT counts are model-level facts only. The C++ po
 ## Tests
 
 Run `node --test tests/proof-implementation-receipt-v1.test.mjs`. These tests cover structural rejection of mismatched verdicts, wrong heads, zero-step jobs, incomplete test counts, bad manifests, unmapped obligations and surviving mutations. They do not authenticate runs or prove refinement.
+
+## Nine-backend identity binding
+
+The structural validator accepts `java`, `rs`, `llvm`, `net`, `cranelift`, `wasm`, `js`, `forge`, `wasmtime` only when the source repository is the corresponding `atto-lang/atto-source.<backend>` and the compiler commit equals the source commit. Mutation controls must change the source tree, identify a path present in both manifests, and name a mapped proof obligation. These are consistency constraints, not authentication or evidence of compiled guest execution.
