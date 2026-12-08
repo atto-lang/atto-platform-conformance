@@ -28,3 +28,7 @@ Passing the shared vectors is necessary but does not prove production scheduler 
 ## Additional freshness and thread-affinity vectors
 
 The candidate vectors require stale-token replacement isolation, cross-registry identity separation, concurrent identity exhaustion without wrap, and rejection of safe execution-scope transfer to another thread. A compile-time rejection is acceptable for thread transfer if the negative control fails for the intended thread-affinity reason. A bounded counter fixture must not reset a production global issuer. These are contract requirements, not claims of executed backend support.
+
+## Multi-owner retirement atomicity
+
+A later pinned owner must never cause a failed retirement to close or unregister earlier owners. The backend must preflight all owners while excluding new direct leases, then commit closure as one retirement transition. A successful retry after every pin is released closes all owners. The shared vector does not prescribe lock acquisition or synchronization implementation.

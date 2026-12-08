@@ -337,6 +337,16 @@
       ],
       "action": "attempt to transfer scope ownership or destructor execution to T2 through safe API",
       "expected": "DENY at compile time or before migration; no scope or lease authority changes"
+    },
+    {
+      "id": "multi-owner-retirement-failure-atomicity",
+      "setup": [
+        "register two owners A then B in domain D",
+        "retain a trusted direct lease on B",
+        "begin retirement and exit all execution scopes"
+      ],
+      "action": "attempt final retirement with B pinned, then release B and retry",
+      "expected": "first DENY leaves A and B registered and open with bytes and generations unchanged; retry after quiescence atomically closes both and removes the domain"
     }
   ],
   "evidence_boundaries": {
