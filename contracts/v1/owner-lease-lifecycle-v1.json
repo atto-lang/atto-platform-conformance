@@ -527,6 +527,25 @@
       ],
       "action": "cancel or exit ancestor while descendant attempts admission or creates another child",
       "expected": "subsequent descendant admissions denied; an admission racing cancellation may linearize before the signal; unrelated roots unaffected; no implicit release of existing leases; destroyed parent state remains terminal while referenced"
+    },
+    {
+      "id": "explicit-child-dispatch-denial-preserves-mailbox",
+      "setup": [
+        "live lexical parent carrier",
+        "child actor with queued DATA",
+        "parent signal cancelled or depth exhausted"
+      ],
+      "action": "attempt explicit lexical child dispatch; then dispatch independent work",
+      "expected": "denied lexical dispatch leaves queued DATA unchanged; ordinary dispatch is not implicitly linked to the parent; existing child cleanup authority is separate"
+    },
+    {
+      "id": "borrowed-child-terminal-signal",
+      "setup": [
+        "owner storage scope and exclusively reborrowed child",
+        "signal-only handles retained by trusted caller"
+      ],
+      "action": "cancel ancestor while child holds a lease; release lease and exit child then parent; signal old handles after exit",
+      "expected": "new descendant admissions denied, existing lease remains valid; old handles cannot transition exited scopes or affect replacement; borrow discipline excludes parent access while child is live"
     }
   ],
   "evidence_boundaries": {
