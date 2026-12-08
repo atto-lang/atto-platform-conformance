@@ -7,6 +7,12 @@ on:
       - 'docs/PERSISTENCE_SIDECARS_RFC.md'
       - 'docs/PERSISTENCE_SYMBOL_MODES_V1.md'
       - '.github/workflows/persistence-sidecar-host-reference.yml'
+  push:
+    branches:
+      - 'hardening/event-sourcing-transactional-replay-20261110'
+    paths:
+      - 'reference/persistence-sidecar/**'
+      - '.github/workflows/persistence-sidecar-host-reference.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           # Record and execute the exact PR head, not a synthetic merge ref.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
