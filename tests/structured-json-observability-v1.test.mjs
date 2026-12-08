@@ -46,3 +46,29 @@ test('stream order is scoped to runtime and boot; no replay or wrap',()=>{
 });
 
 test('event kind is a string, not a coercible array',()=>assert.throws(()=>parse(wire({...start,kind:['span_start']}))));
+
+test('bounded sequence refinement: all length-three histories across two boot scopes',()=>{
+  const events=[];
+  for(const boot_id of ['boot-1','boot-2'])
+    for(const seq of ['0','1','2'])
+      for(const kind of ['error','loss'])
+        events.push(kind==='error'?{...err,boot_id,seq}:{...base,boot_id,seq,kind,dropped:'1'});
+  let checked=0, accepted=0, rejected=0, loss=0;
+  for(const a of events)for(const b of events)for(const c of events){
+    const history=[a,b,c];
+    const groups=['boot-1','boot-2'].map(id=>history.filter(e=>e.boot_id===id).map(e=>Number(e.seq)));
+    const valid=groups.every(g=>g.slice(1).every((s,i)=>s>g[i]));
+    const hasLoss=history.some(e=>e.kind==='loss')||groups.some(g=>g.slice(1).some((s,i)=>s-g[i]>1));
+    if(!valid){assert.throws(()=>parse(wire(...history)));rejected++;}
+    else{
+      const result=parse(wire(...history));
+      assert.equal(result.observedLoss,hasLoss);
+      assert.equal(result.complete,false);
+      accepted++;loss+=Number(hasLoss);
+    }
+    checked++;
+  }
+  assert.equal(checked,1728);
+  assert.equal(accepted+rejected,checked);
+  assert.ok(accepted>0&&rejected>0&&loss>0&&loss<accepted);
+});
