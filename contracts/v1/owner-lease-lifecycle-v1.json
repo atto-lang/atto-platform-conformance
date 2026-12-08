@@ -432,6 +432,15 @@
       ],
       "action": "B signals cancellation then attempts memory admission; A cleans up",
       "expected": "signal may succeed; B receives no memory or release authority; A retains existing pins, denies new admission, and cleanup/reclamation requires physical quiescence"
+    },
+    {
+      "id": "scope-exit-signal-race-terminal",
+      "setup": [
+        "active exact scope and trusted cancellation signal",
+        "physical exit is authorized only after quiescence"
+      ],
+      "action": "race cancellation signal with successful scope exit; then repeat old signal against replacement scope",
+      "expected": "both race orders end in terminal exit; cancellation cannot reopen the exited scope; replacement scope remains independent; cancelled parent cannot admit a new nested scope through the cancelled authority"
     }
   ],
   "evidence_boundaries": {

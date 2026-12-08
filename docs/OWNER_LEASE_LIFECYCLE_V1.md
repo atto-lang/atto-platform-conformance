@@ -44,3 +44,7 @@ Cancellation blocks new lease admissions but does not revoke live pins. Scope ex
 ## Exact-scope cancellation signals
 
 A trusted cancellation signal may cross carrier boundaries without transferring any memory capability. The signal is bound to the exact issued scope and is monotonic. Once that scope ends, its old signal cannot affect a replacement scope. A scope's existing pins remain live until authorized cleanup; no new admission follows the cancellation linearization point. The .NET and Cranelift draft implementations are host-side candidates; production scheduler/guest integration and executed backend qualification remain separate gates.
+
+## Terminal scope exit and signal races
+
+Cancellation and exit must not reopen an exited scope. An old signal can succeed only before its exact scope's terminal exit, and must not affect a replacement. A cancelled parent authority cannot admit a new nested scope. Already-admitted child scopes require a separately specified cancellation propagation policy; no implicit forced revocation is allowed. The LLVM host signal primitive was independently compiled and tested under GCC and Clang ASan/UBSan; the integrated owner ABI and generated guest require separate execution receipts.
