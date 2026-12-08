@@ -1,5 +1,5 @@
 name: Actor runtime memory observation v1
-# Proof engine: z3-solver 4.13.3.0 is pinned; the expected output is nine UNSAT safety checks followed by three SAT witnesses.
+# Proof engine: z3-solver 4.13.3.0 is pinned; P1-P7 and P11-P12 are UNSAT safety checks; P8-P10 are SAT witnesses.
 on:
   push:
     branches: [feat/actor-runtime-memory-observation-v1]
@@ -20,14 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
       - name: Verify exact head and source blobs
         env:
-          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
@@ -52,10 +52,10 @@ jobs:
           timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorRuntimeMemoryObservation.smt2 > "$RUNNER_TEMP/memory-observation-smt.log" 2> "$RUNNER_TEMP/memory-observation-smt.stderr"
           test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
           cat "$RUNNER_TEMP/memory-observation-smt.log"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat unsat unsat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
       - name: Verify exact head and clean checkout after tests
         env:
-          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
