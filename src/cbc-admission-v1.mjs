@@ -19,7 +19,8 @@ function snapshot(request){
 }
 export function createAdmissionGate(fetchVerifiedEvidence){
  if(typeof fetchVerifiedEvidence!=='function')throw new TypeError('trusted evidence adapter required');
- return async function admit(request){
+ const issued=new WeakMap();
+ async function admit(request){
   const deny=reason=>({admitted:false,reason});
   const q=snapshot(request);
   if(!q)return deny('invalid-request');
@@ -32,7 +33,20 @@ export function createAdmissionGate(fetchVerifiedEvidence){
     const o=v.obligations.get(id);
     if(!o||o.status!=='PROVED'||o.scope!=='implementation'||keys.some(k=>o[k]!==q[k]))return deny('required-obligation:'+id);
    }
-   return {admitted:true,reason:'scoped-policy-pass'};
+   const decision=Object.freeze({admitted:true,reason:'scoped-policy-pass',identity:q});
+   issued.set(decision,q);
+   return decision;
   }catch{return deny('evidence-unavailable');}
- };
+ }
+ // Only an actual decision from this gate can be consumed, once, for the
+ // same artifact identity. This is local policy authority, not a signature
+ // or a substitute for a trusted atomic loader/revocation boundary.
+ Object.defineProperty(admit,'consume',{value:(decision,request)=>{
+  const q=snapshot(request);
+  const bound=issued.get(decision);
+  if(!q||!bound||keys.some(k=>q[k]!==bound[k]))return false;
+  issued.delete(decision);
+  return true;
+ }});
+ return admit;
 }
