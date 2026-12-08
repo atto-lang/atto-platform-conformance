@@ -32,3 +32,4 @@ jobs:
           node --version
           node --test tests/event-sourced-actors-v1-registry.test.mjs
           node tests/event-sourced-actors-v1-state-model.mjs
+          node tests/event-sourced-actors-v1-interleaving-model.mjs
