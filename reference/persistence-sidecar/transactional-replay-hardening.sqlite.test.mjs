@@ -62,6 +62,7 @@ test('deleting a legacy operation proof fails recovery without an unsafe partial
 test('deleting a multi-event command record fails recovery (cannot trust bare events)',()=>{
   fixture(db=>{
     commit(db,command(),true);
+    db.db.exec('DROP TRIGGER IF EXISTS immutable_command_commits_update; DROP TRIGGER IF EXISTS immutable_command_commits_delete');
     db.db.prepare('DELETE FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?')
       .run(base.tenantId,base.actor,base.stateName,'command-1');
     assert.throws(()=>load(db),/INCOMPLETE_OPERATION_LEDGER/);
@@ -71,6 +72,7 @@ test('deleting a multi-event command record fails recovery (cannot trust bare ev
 test('altered command version range fails recovery even when event versions are contiguous',()=>{
   fixture(db=>{
     commit(db,command(),true);
+    db.db.exec('DROP TRIGGER IF EXISTS immutable_command_commits_update; DROP TRIGGER IF EXISTS immutable_command_commits_delete');
     db.db.prepare('UPDATE command_commits SET first_version=2 WHERE tenant=? AND actor=? AND state_name=?')
       .run(base.tenantId,base.actor,base.stateName);
     assert.throws(()=>load(db),/INCOMPLETE_OPERATION_LEDGER/);
@@ -144,6 +146,7 @@ test('valid-looking mutated domain event is denied by durable command event dige
 test('tampered command result bytes are never returned as a durable duplicate',()=>{
   fixture(db=>{
     const c=command();commit(db,c,true);
+    db.db.exec('DROP TRIGGER IF EXISTS immutable_command_commits_update; DROP TRIGGER IF EXISTS immutable_command_commits_delete');
     db.db.prepare('UPDATE command_commits SET result_bytes=? WHERE tenant=? AND actor=? AND state_name=? AND op_id=?')
       .run(Buffer.from('{"balance_cents":999}'),base.tenantId,base.actor,base.stateName,c.opId);
     assert.throws(()=>db.verifyCommand({...base,opId:c.opId,epoch:1,
@@ -155,6 +158,7 @@ test('tampered command result bytes are never returned as a durable duplicate',(
 test('old unverified command ledger entry cannot silently gain durable status',()=>{
   fixture(db=>{
     const c=command();commit(db,c,true);
+    db.db.exec('DROP TRIGGER IF EXISTS immutable_command_commits_update; DROP TRIGGER IF EXISTS immutable_command_commits_delete');
     db.db.prepare('UPDATE command_commits SET events_digest=NULL WHERE tenant=? AND actor=? AND state_name=? AND op_id=?')
       .run(base.tenantId,base.actor,base.stateName,c.opId);
     assert.throws(()=>load(db),/UNVERIFIED_COMMAND_RECORD/);

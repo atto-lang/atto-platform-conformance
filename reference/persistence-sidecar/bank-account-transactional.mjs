@@ -2,12 +2,25 @@
 // Reuses the existing sidecar's atomic multi-event command transaction and
 // durable command index; does not introduce a second persistence engine.
 import {createHash} from 'node:crypto';
-import {validate_bank_command, apply_bank_event} from './bank-account-reference.mjs';
+import {validate_bank_command} from './bank-account-reference.mjs';
 
 const deny=code=>{throw new Error(code);};
 const integer=n=>Number.isSafeInteger(n);
 const encode=v=>Buffer.from(JSON.stringify(v));
 const parse=b=>JSON.parse(b.toString('utf8'));
+// Multi-event commands share the full command's hash, not the hash of each split amount.
+// The provider verifies the ordered event batch; this reducer checks the typed event and arithmetic.
+function apply_bank_event(state,event) {
+  if(!state||!integer(state.balance_cents)||state.balance_cents<0||!event||
+     typeof event!=='object'||Array.isArray(event)||
+     Object.keys(event).sort().join(',')!=='amount_cents,command_hash,kind,schema_version'||
+     !['money_deposited','money_withdrawn'].includes(event.kind)||event.schema_version!==1||
+     !integer(event.amount_cents)||event.amount_cents<=0||
+     typeof event.command_hash!=='string'||!/^[0-9a-f]{64}$/.test(event.command_hash))deny('INVALID_EVENT');
+  const next=state.balance_cents+(event.kind==='money_deposited'?event.amount_cents:-event.amount_cents);
+  if(!integer(next)||next<0)deny('CORRUPT_ACCOUNT_JOURNAL');
+  return {balance_cents:next};
+}
 const canonical_command=command=>encode([command.kind,command.amount_cents]);
 const digest=b=>createHash('sha256').update(b).digest('hex');
 

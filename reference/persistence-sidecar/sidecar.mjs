@@ -20,6 +20,9 @@ const hash_command_attempt = (e) => hash_bytes(Buffer.from(JSON.stringify([
   e.schemaVersion,e.commandHash,e.events.map(b=>b.toString('base64')),
   e.resultBytes.toString('base64')
 ])));
+const checkpoint_hash = (e) => hash_bytes(Buffer.from(JSON.stringify([
+  e.tenantId,e.actor,e.stateName,e.version,e.schemaVersion,e.payload.toString('base64')
+])));
 const key = (e) => JSON.stringify([e.actor, e.stateName, e.opId]);
 const digest = (e) => createHash('sha256').update(JSON.stringify([
   e.tenantId,e.actor,e.stateName,e.opId,e.epoch,e.expectedVersion,
@@ -28,9 +31,12 @@ const digest = (e) => createHash('sha256').update(JSON.stringify([
 
 export class BatchPersistenceSidecar {
   constructor({ path, tenantId, maxQueuedBytes = 4 * 1024 * 1024,
-    maxPayloadBytes = 64 * 1024, maxQueuedEntries = 4096, maxBatchEntries = 256, maxBatchBytes = 1024 * 1024 }) {
+    maxPayloadBytes = 64 * 1024, maxQueuedEntries = 4096, maxBatchEntries = 256, maxBatchBytes = 1024 * 1024, maxReplayEvents = 10000, maxIndexedCommands = 262144 }) {
     if (!ident(tenantId) || !ident(path)) fail('INVALID_CONFIG');
     if (![maxQueuedBytes,maxPayloadBytes,maxQueuedEntries,maxBatchEntries,maxBatchBytes].every(n => uint(n) && n > 0)) fail('INVALID_CONFIG');
+    if(!uint(maxReplayEvents)||maxReplayEvents<1||maxReplayEvents>10000||!uint(maxIndexedCommands)||maxIndexedCommands<1||maxIndexedCommands>262144)fail('INVALID_CONFIG');
+    this.maxReplayEvents=maxReplayEvents;
+    this.maxIndexedCommands=maxIndexedCommands;
     this.tenantId = tenantId;
     this.maxQueuedBytes = maxQueuedBytes;
     this.maxPayloadBytes = maxPayloadBytes;
@@ -66,7 +72,29 @@ export class BatchPersistenceSidecar {
         first_version INTEGER NOT NULL, last_version INTEGER NOT NULL,
         event_count INTEGER NOT NULL, events_digest TEXT, result_digest TEXT,
         result_bytes BLOB NOT NULL,
-        PRIMARY KEY(tenant,actor,state_name,op_id));`);
+        PRIMARY KEY(tenant,actor,state_name,op_id));
+      -- This is distinct from a legacy snapshot event: no new stream version.
+      CREATE TABLE IF NOT EXISTS checkpoints (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, schema_version INTEGER NOT NULL,
+        payload BLOB NOT NULL, digest TEXT NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name));
+      CREATE TABLE IF NOT EXISTS checkpoint_index_manifests (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, command_count INTEGER NOT NULL,
+        command_digest TEXT NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name));
+      -- Preserve the original domain events when moving a hot replay prefix.
+      CREATE TABLE IF NOT EXISTS archived_events (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, schema_version INTEGER NOT NULL,
+        op_id TEXT NOT NULL, payload BLOB NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name,version));
+      CREATE TABLE IF NOT EXISTS checkpoint_event_manifests (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, digest TEXT NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name));
+    `);
     // Additive, fail-closed upgrade: old snapshots lacking a trusted digest
     // cannot act as checkpoints for post-compaction recovery or deduplication.
     const snapshotColumns=this.db.prepare('PRAGMA table_info(snapshots)').all().map(r=>r.name);
@@ -89,6 +117,7 @@ export class BatchPersistenceSidecar {
     // retain them but require an authenticated migration before replay.
     if(!operationColumns.includes('origin_epoch'))
       this.db.exec('ALTER TABLE operations ADD COLUMN origin_epoch INTEGER');
+    this.db.exec("CREATE TRIGGER IF NOT EXISTS immutable_command_commits_delete BEFORE DELETE ON command_commits BEGIN SELECT RAISE(ABORT,'IMMUTABLE_COMMAND_INDEX'); END; CREATE TRIGGER IF NOT EXISTS immutable_command_commits_update BEFORE UPDATE ON command_commits BEGIN SELECT RAISE(ABORT,'IMMUTABLE_COMMAND_INDEX'); END;");
     this.getFence = this.db.prepare('SELECT epoch FROM fences WHERE tenant=? AND actor=?');
     this.getOp = this.db.prepare('SELECT digest, version, kind, payload_hash, origin_epoch FROM operations WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
     this.getHead = this.db.prepare('SELECT version FROM heads WHERE tenant=? AND actor=? AND state_name=?');
@@ -108,6 +137,77 @@ export class BatchPersistenceSidecar {
     this.putOp = this.db.prepare('INSERT INTO operations(tenant,actor,state_name,op_id,digest,version,kind,payload_hash,origin_epoch) VALUES(?,?,?,?,?,?,?,?,?)');
     this.getCommand = this.db.prepare('SELECT command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
     this.putCommand = this.db.prepare('INSERT INTO command_commits(tenant,actor,state_name,op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
+    this.getCheckpoint = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
+    this.putCheckpoint = this.db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,schema_version=excluded.schema_version,payload=excluded.payload,digest=excluded.digest');
+    this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
+    this.readCheckpointEvents = this.db.prepare('SELECT version,op_id,schema_version FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? AND version<=? ORDER BY version ASC');
+    this.archiveCheckpointEvents = this.db.prepare(
+      'INSERT INTO archived_events SELECT * FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
+    this.readArchive = this.db.prepare(
+      'SELECT version,schema_version,op_id,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM archived_events WHERE tenant=? AND actor=? AND state_name=? ORDER BY version');
+    this.getArchiveManifest = this.db.prepare(
+      'SELECT version,digest FROM checkpoint_event_manifests WHERE tenant=? AND actor=? AND state_name=?');
+    this.putArchiveManifest = this.db.prepare(
+      'INSERT INTO checkpoint_event_manifests VALUES(?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,digest=excluded.digest');
+    this.pruneCheckpointEvents = this.db.prepare('DELETE FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
+    this.getCheckpointManifest = this.db.prepare('SELECT version,command_count,command_digest FROM checkpoint_index_manifests WHERE tenant=? AND actor=? AND state_name=?');
+    this.putCheckpointManifest = this.db.prepare('INSERT INTO checkpoint_index_manifests VALUES(?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,command_count=excluded.command_count,command_digest=excluded.command_digest');
+    this.readIndexedCommands = this.db.prepare('SELECT op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND last_version<=? ORDER BY first_version ASC,op_id ASC');
+  }
+  // Cover the full retained command history through the checkpoint boundary.
+  // Host-only O(N) audit, bounded to prevent unbounded checkpoint/recovery work.
+  commandIndexDigest(tenantId,actor,stateName,version) {
+    let count=0,covered=0;const h=createHash('sha256');
+    for(const row of this.readIndexedCommands.iterate(tenantId,actor,stateName,version)) {
+      if(++count>this.maxIndexedCommands)fail('COMMAND_INDEX_LIMIT_EXCEEDED');
+      if(!ident(row.op_id) || typeof row.command_hash!=='string' ||
+         !/^[0-9a-f]{64}$/.test(row.command_hash) ||
+         !uint(row.first_version) || row.first_version!==covered+1 ||
+         !uint(row.last_version) || !uint(row.event_count) ||
+         row.last_version-row.first_version+1!==row.event_count ||
+         !(row.result_bytes instanceof Uint8Array) || row.result_bytes.byteLength>1048576 || !/^[0-9a-f]{64}$/.test(row.events_digest??'') || !/^[0-9a-f]{64}$/.test(row.result_digest??'') || hash_bytes(Buffer.from(row.result_bytes))!==row.result_digest)fail('CORRUPT_COMMAND_INDEX');
+      // node:sqlite returns a Uint8Array for BLOB columns, not a Buffer.
+      h.update(JSON.stringify([row.op_id,row.command_hash,row.first_version,
+        row.last_version,row.event_count,row.events_digest,row.result_digest,Buffer.from(row.result_bytes).toString('base64')])+'\n');
+      covered=row.last_version;
+    }
+    if(covered!==version)fail('CORRUPT_COMMAND_INDEX');
+    return {commandCount:count,commandDigest:h.digest('hex')};
+  }
+  archiveDigest(tenantId,actor,stateName,version) {
+    if(!uint(version)||version>262144)fail('ARCHIVE_LIMIT_EXCEEDED');
+    let expected=1,bytes=0;
+    const hash=createHash('sha256');
+    hash.update(JSON.stringify(['atto.event.archive.v1',tenantId,actor,stateName])+'\n');
+    for(const row of this.readArchive.iterate(tenantId,actor,stateName)) {
+      if(row.version!==expected||row.version>version||!ident(row.op_id)||
+         !uint(row.schema_version)||row.schema_version<1||
+         !uint(row.bytes)||row.bytes>1048576||row.bytes>16777216-bytes||
+         !(row.payload instanceof Uint8Array)||row.payload.byteLength!==row.bytes)
+        fail('CORRUPT_EVENT_ARCHIVE');
+      bytes+=row.bytes;expected++;
+      hash.update(JSON.stringify([row.version,row.schema_version,row.op_id,
+        Buffer.from(row.payload).toString('base64')])+'\n');
+    }
+    if(expected!==version+1)fail('CORRUPT_EVENT_ARCHIVE');
+    return hash.digest('hex');
+  }
+  verifyCheckpointArchive(tenantId,actor,stateName,checkpoint) {
+    const manifest=this.getArchiveManifest.get(tenantId,actor,stateName);
+    if(!manifest||manifest.version!==checkpoint.version)
+      fail('EVENT_ARCHIVE_MANIFEST_REQUIRED');
+    if(this.archiveDigest(tenantId,actor,stateName,checkpoint.version)!==manifest.digest)
+      fail('CORRUPT_EVENT_ARCHIVE');
+  }
+  verifyCheckpointIndex(tenantId,actor,stateName,checkpoint) {
+    const manifest=this.getCheckpointManifest.get(tenantId,actor,stateName);
+    if(!manifest || manifest.version!==checkpoint.version)
+      fail('COMMAND_INDEX_MANIFEST_REQUIRED');
+    const summary=this.commandIndexDigest(tenantId,actor,stateName,checkpoint.version);
+    if(manifest.command_count!==summary.commandCount ||
+       manifest.command_digest!==summary.commandDigest)
+      fail('CORRUPT_COMMAND_INDEX');
+    this.verifyCheckpointArchive(tenantId,actor,stateName,checkpoint);
   }
   // TRUSTED CONTROL PLANE ONLY: never expose this to a guest actor.
   grantEpoch({ tenantId, actor, epoch }) {
@@ -187,14 +287,15 @@ export class BatchPersistenceSidecar {
         !events.every(Buffer.isBuffer))
       fail('INVALID_COMMAND_WRITE');
     const eventBytes=events.reduce((n,b)=>n+b.length,0);
+    const batchBytes=eventBytes+commandBytes.length+resultBytes.length;
     if (commandBytes.length>1048576 || resultBytes.length>1048576 ||
         events.some(b=>b.length>1048576) || eventBytes>16777216 ||
         commandBytes.length>this.maxPayloadBytes || resultBytes.length>this.maxPayloadBytes ||
-        events.some(b=>b.length>this.maxPayloadBytes) || eventBytes>this.maxBatchBytes)
+        events.some(b=>b.length>this.maxPayloadBytes) || batchBytes>this.maxBatchBytes)
       fail('PAYLOAD_TOO_LARGE');
     const e={tenantId,actor,stateName,opId,epoch,expectedVersion,schemaVersion,
       kind:'command',commandBytes:Buffer.from(commandBytes),
-      events:events.map(b=>Buffer.from(b)),resultBytes:Buffer.from(resultBytes),eventBytes};
+      events:events.map(b=>Buffer.from(b)),resultBytes:Buffer.from(resultBytes),eventBytes,batchBytes};
     e.commandHash=hash_bytes(e.commandBytes);
     e.eventsDigest=events_digest(e.schemaVersion,e.events);
     e.resultDigest=hash_bytes(e.resultBytes);
@@ -333,6 +434,25 @@ export class BatchPersistenceSidecar {
     return saved.version;
   }
 
+  #indexedCheckpoint(tenantId,actor,stateName,head) {
+    const cp=this.getCheckpoint.get(tenantId,actor,stateName);
+    if(!cp) {
+      if(this.getArchiveManifest.get(tenantId,actor,stateName)||
+         this.getCheckpointManifest.get(tenantId,actor,stateName)||
+         this.db.prepare('SELECT 1 FROM archived_events WHERE tenant=? AND actor=? AND state_name=? LIMIT 1').get(tenantId,actor,stateName))
+        fail('ORPHANED_EVENT_ARCHIVE');
+      return null;
+    }
+    if(this.getLegacySnapshot.get(tenantId,actor,stateName))fail('AMBIGUOUS_SNAPSHOT');
+    if(!uint(cp.version)||cp.version<1||cp.version>head||!uint(cp.schema_version)||cp.schema_version<1||
+       !uint(cp.bytes)||cp.bytes>1048576||!(cp.payload instanceof Uint8Array)||cp.payload.byteLength!==cp.bytes||
+       cp.digest!==checkpoint_hash({tenantId,actor,stateName,version:cp.version,
+         schemaVersion:cp.schema_version,payload:Buffer.from(cp.payload)}))
+      fail('CORRUPT_CHECKPOINT');
+    this.verifyCheckpointIndex(tenantId,actor,stateName,cp);
+    return cp;
+  }
+
   #commandProof(tenantId,actor,stateName,opId,commandHash,attempt=null) {
     const old=this.getCommand.get(tenantId,actor,stateName,opId);
     if(!old)return null;
@@ -361,15 +481,17 @@ export class BatchPersistenceSidecar {
       'substr(payload,1,1048577) AS payload,payload_hash,operation_digest FROM snapshots '+
       'WHERE tenant=? AND actor=? AND state_name=?'
     ).get(tenantId,actor,stateName);
-    const snapshotVersion=this.#verifySnapshot(tenantId,actor,stateName,snap);
+    const cp=this.#indexedCheckpoint(tenantId,actor,stateName,head);
+    const snapshotVersion=cp?.version??this.#verifySnapshot(tenantId,actor,stateName,snap);
     if(snapshotVersion>head||
        (old.first_version<=snapshotVersion && old.last_version>snapshotVersion))
       fail('CORRUPT_COMMAND_RECORD');
-    if(old.last_version>snapshotVersion) {
+    if(cp || old.last_version>snapshotVersion) {
+      const table=cp&&old.last_version<=cp.version?'archived_events':'events';
       const rows=this.db.prepare(
         'SELECT version,schema_version,length(payload) AS bytes,'+
         'substr(payload,1,1048577) AS payload '+
-        'FROM events WHERE tenant=? AND actor=? AND state_name=? '+
+        'FROM '+table+' WHERE tenant=? AND actor=? AND state_name=? '+
         'AND op_id=? AND version BETWEEN ? AND ? ORDER BY version ASC'
       );
       let expected=old.first_version,total=0,schemaVersion=null;
@@ -423,8 +545,9 @@ export class BatchPersistenceSidecar {
     if(!uint(newCount) || !uint(newBytes) || newCount<1 ||
        newCount>10000 || newBytes>16777216)return false;
     const snapshot=this.getReplaySnapshot.get(tenantId,actor,stateName);
-    const checkpoint=snapshot?.version??0;
     const head=this.getHead.get(tenantId,actor,stateName)?.version??0;
+    const indexed=this.#indexedCheckpoint(tenantId,actor,stateName,head);
+    const checkpoint=indexed?.version??snapshot?.version??0;
     if(!uint(checkpoint) || !uint(head) || checkpoint>head)
       fail('INVALID_ACTOR_SNAPSHOT');
     if(snapshot)this.#verifySnapshot(tenantId,actor,stateName,snapshot);
@@ -446,7 +569,7 @@ export class BatchPersistenceSidecar {
     while(count<this.queue.length) {
       const e=this.queue[count].e;
       const needed=e.kind==='command'?e.events.length:1;
-      const size=e.kind==='command'?e.eventBytes:e.payload.length;
+      const size=e.kind==='command'?e.batchBytes:e.payload.length;
       if(rows+needed>this.maxBatchEntries || bytes+size>this.maxBatchBytes)break;
       rows+=needed;bytes+=size;count++;
     }
@@ -521,6 +644,7 @@ export class BatchPersistenceSidecar {
           results.push({opId:o,status:'rejected',durable:false,code:'REPLAY_LIMIT_EXCEEDED'});continue;
         }
         if(e.kind==='snapshot') {
+          if(this.getCheckpoint.get(t,a,s))fail('AMBIGUOUS_SNAPSHOT');
           // Checkpoint publication must NOT launder missing/corrupted
           // historical events into a healthy new replay suffix. Verify
           // the FULL current tail and operation receipts inside this same
@@ -575,6 +699,81 @@ export class BatchPersistenceSidecar {
       throw err;
     }
   }
+  // Trusted-host checkpoint from already verified actor state. All-or-none
+  // provider CAS, checkpoint and pruning. The digest detects accidental
+  // corruption; it does not authenticate a compromised database writer.
+  checkpointAndCompact(input) {
+    const {tenantId,actor,stateName,epoch,expectedVersion,schemaVersion=1,payload}=input??{};
+    if(tenantId!==this.tenantId)fail('WRONG_TENANT');
+    if(!ident(actor)||!ident(stateName)||!uint(epoch)||epoch<1||
+       !uint(expectedVersion)||expectedVersion<1||!uint(schemaVersion)||
+       schemaVersion<1||!Buffer.isBuffer(payload))fail('INVALID_CHECKPOINT');
+    if(payload.length>1048576||payload.length>this.maxPayloadBytes)fail('PAYLOAD_TOO_LARGE');
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
+      const head=this.getHead.get(tenantId,actor,stateName)?.version??0;
+      if(head!==expectedVersion)fail('VERSION_CONFLICT');
+      if(this.getLegacySnapshot.get(tenantId,actor,stateName))
+        fail('LEGACY_SNAPSHOT_PRESENT');
+      const old=this.#indexedCheckpoint(tenantId,actor,stateName,head);
+      let from=0;
+      if(old) {
+        this.verifyCheckpointIndex(tenantId,actor,stateName,old);
+        const owned=Buffer.from(old.payload);
+        if(!uint(old.version)||old.version<1||old.version>head||
+           !uint(old.schema_version)||old.schema_version<1||
+           old.digest!==checkpoint_hash({tenantId,actor,stateName,version:old.version,
+             schemaVersion:old.schema_version,payload:owned}))fail('CORRUPT_CHECKPOINT');
+        if(old.schema_version!==schemaVersion)fail('SCHEMA_MIGRATION_REQUIRED');
+        if(old.version===expectedVersion) {
+          if(!owned.equals(payload))fail('CHECKPOINT_CONFLICT');
+          this.db.exec('COMMIT');
+          return {status:'committed',durable:true,duplicate:true,
+            version:expectedVersion,prunedEvents:0};
+        }
+        from=old.version;
+      }
+      // Iterate instead of materializing unbounded journal rows.
+      let count=0;
+      for(const entry of this.readCheckpointEvents.iterate(tenantId,actor,stateName,from,expectedVersion)) {
+        count++;
+        if(count>this.maxReplayEvents)fail('REPLAY_LIMIT_EXCEEDED');
+        if(entry.version!==from+count)fail('JOURNAL_GAP');
+        if(entry.schema_version!==schemaVersion)fail('SCHEMA_MIGRATION_REQUIRED');
+        const cmd=this.getCommand.get(tenantId,actor,stateName,entry.op_id);
+        if(!cmd||entry.version<cmd.first_version||entry.version>cmd.last_version||
+           !uint(cmd.event_count)||cmd.event_count<1||
+           cmd.last_version-cmd.first_version+1!==cmd.event_count)
+          fail('UNINDEXED_JOURNAL');
+      }
+      if(count!==expectedVersion-from)fail('JOURNAL_GAP');
+      // Verify every current event and original receipt before moving the prefix.
+      // This prevents a corrupt tail from being laundered into a checkpoint.
+      if(this.#readState(tenantId,actor,stateName).version!==expectedVersion)fail('JOURNAL_GAP');
+      const index=this.commandIndexDigest(tenantId,actor,stateName,expectedVersion);
+      this.putCheckpoint.run(tenantId,actor,stateName,expectedVersion,schemaVersion,
+        Buffer.from(payload),checkpoint_hash({tenantId,actor,stateName,
+          version:expectedVersion,schemaVersion,payload}));
+      this.putCheckpointManifest.run(tenantId,actor,stateName,expectedVersion,
+        index.commandCount,index.commandDigest);
+      // Archive and checkpoint publication share the same SQLite transaction.
+      // Old checkpoints without an archive manifest fail closed; no silent backfill.
+      const archived=this.archiveCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
+      if(archived.changes!==count)fail('JOURNAL_GAP');
+      this.putArchiveManifest.run(tenantId,actor,stateName,expectedVersion,
+        this.archiveDigest(tenantId,actor,stateName,expectedVersion));
+      const pruned=this.pruneCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
+      if(pruned.changes!==count)fail('JOURNAL_GAP');
+      this.db.exec('COMMIT');
+      return {status:'committed',durable:true,duplicate:false,
+        version:expectedVersion,prunedEvents:count};
+    } catch(e) {
+      try{this.db.exec('ROLLBACK');}catch{}
+      if(e instanceof AdmissionError)throw e;
+      fail('OUTCOME_UNKNOWN');
+    }
+  }
   // Fencing and the journal must be read under ONE SQLite snapshot.
   // BEGIN (deferred) pins an MVCC snapshot at the initial fence SELECT, so
   // another connection cannot swap generations halfway through replay.
@@ -616,7 +815,11 @@ export class BatchPersistenceSidecar {
       'WHERE tenant=? AND actor=? AND state_name=?'
     ).get(tenantId,actor,stateName);
     let snapshot=null, since=0;
-    if (saved) {
+    const indexed=this.#indexedCheckpoint(tenantId,actor,stateName,head);
+    if(indexed){
+      since=indexed.version;
+      snapshot={version:since,schemaVersion:indexed.schema_version,payload:Buffer.from(indexed.payload),provenance:'command_checkpoint_v1',verifiedCommandIndex:true};
+    } else if (saved) {
       if (!uint(saved.version) || saved.version < 1 || saved.version > head ||
           !uint(saved.schema_version) || saved.schema_version < 1 ||
           !uint(saved.bytes) || saved.bytes > 1048576 ||
@@ -626,7 +829,7 @@ export class BatchPersistenceSidecar {
       snapshot={version:saved.version,schemaVersion:saved.schema_version,
         payload:Buffer.from(saved.payload)};
     }
-    if (head - since > 10000) fail('ACTOR_JOURNAL_REPLAY_LIMIT');
+    if (head - since > this.maxReplayEvents) fail(this.maxReplayEvents<10000?'REPLAY_LIMIT_EXCEEDED':'ACTOR_JOURNAL_REPLAY_LIMIT');
     // LEFT JOIN both legacy single-event operations AND the newer logical
     // multi-event command index. Multiple events may share a command opId.
     // A replay event without either committed proof is corruption, not state.
@@ -660,6 +863,7 @@ export class BatchPersistenceSidecar {
                      event.command_last-event.command_first+1===event.command_count &&
                      event.command_first<=event.version &&
                      event.version<=event.command_last && event.legacy_version===null);
+      if(indexed && !command)fail('UNINDEXED_JOURNAL');
       if (!legacy && !command) fail('INCOMPLETE_OPERATION_LEDGER');
       if(command) {
         if(!ident(event.command_hash) || 

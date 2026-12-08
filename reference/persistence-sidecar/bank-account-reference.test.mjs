@@ -79,6 +79,8 @@ test('pure reducer and command validation reject invalid money and corrupt journ
     assert.throws(()=>validate_bank_command(command),/INVALID_COMMAND/);
   assert.throws(()=>apply_bank_event({balance_cents:0},{kind:'money_withdrawn',amount_cents:1,
     command_hash:'0'.repeat(64),schema_version:1}),/CORRUPT_ACCOUNT_JOURNAL/);
+  assert.throws(()=>apply_bank_event({balance_cents:0},{kind:'money_deposited',amount_cents:25,
+    command_hash:'0'.repeat(64),schema_version:1}),/CORRUPT_ACCOUNT_JOURNAL/);
 });
 
 test('must restore before accepting commands or exposing actor state',()=>{
@@ -177,4 +179,18 @@ test('cancelling a persistence wait cannot erase an unresolved write or authoriz
   assert.equal(account.reconcile_pending().status,'committed');
   assert.equal(account.balance_cents,901);
   assert.equal(account.has_pending_write,false);
+});
+
+test('bank replay rejects duplicate operation rows even with matching event hash',()=>{
+  const {account,store}=harness();account.restore();
+  committed(account,store,'dup-1',deposit(33));
+  store.events.push({...store.events[0],version:2,payload:Buffer.from(store.events[0].payload)});
+  store.version=2;
+  assert.throws(()=>harness(store).account.restore(),/INVALID_JOURNAL/);
+});
+
+test('bank adapter rejects mismatched trusted actor activation identity',()=>{
+  const store=new MemorySidecar();
+  assert.throws(()=>new BankAccountCommandReference({actor:new MemoryPolicyActor(store,2),
+    sidecar:store,tenantId:'tenant-a',actorId:'bank-a',epoch:1}),/ACTIVATION_SCOPE_MISMATCH/);
 });

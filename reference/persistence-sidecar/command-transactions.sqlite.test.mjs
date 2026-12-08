@@ -205,3 +205,29 @@ test('concurrent connections reject incompatible queued retries at flush without
     assert.equal(b.queue.length,0);
   });
 });
+
+test('batch byte budget includes canonical command and durable result payloads',()=>{
+  fixture(open=>{
+    const db=open();grant(db);
+    const over=cmd({commandBytes:Buffer.alloc(80),events:[Buffer.alloc(30)],
+      resultBytes:Buffer.alloc(30)});
+    assert.throws(()=>db.enqueueCommand(over),/PAYLOAD_TOO_LARGE/);
+    assert.equal(db.queue.length,0);
+  },{maxBatchBytes:100});
+});
+
+test('flush splits commands by TOTAL batch bytes, not event bytes alone',()=>{
+  fixture(open=>{
+    const db=open();grant(db,'bank-1');grant(db,'bank-2');
+    const common={commandBytes:Buffer.alloc(20),events:[Buffer.alloc(20)],resultBytes:Buffer.alloc(20)};
+    const first=cmd(common);
+    const second=cmd({...common,actor:'bank-2',opId:'another-command'});
+    assert.equal(db.enqueueCommand(first).status,'admitted');
+    assert.equal(db.enqueueCommand(second).status,'admitted');
+    assert.equal(db.flush().length,1);
+    assert.equal(db.verifyCommand(scope(first)).version,1);
+    assert.equal(db.verifyCommand(scope(second)),null);
+    assert.equal(db.flush().length,1);
+    assert.equal(db.verifyCommand(scope(second)).version,1);
+  },{maxBatchBytes:100});
+});
