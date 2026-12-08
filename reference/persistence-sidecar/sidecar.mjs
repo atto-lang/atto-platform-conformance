@@ -2,6 +2,7 @@
 // Node 22+ built-in SQLite, WAL and synchronous=FULL. For trusted single-writer tests.
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
+import { DeliveryProjection } from './delivery-projection.mjs';
 
 export class AdmissionError extends Error {
   constructor(code) { super(code); this.name = 'AdmissionError'; this.code = code; }
@@ -31,8 +32,9 @@ const digest = (e) => createHash('sha256').update(JSON.stringify([
 ])).digest('hex');
 
 export class BatchPersistenceSidecar {
+  #delivery;
   constructor({ path, tenantId, maxQueuedBytes = 4 * 1024 * 1024,
-    maxPayloadBytes = 64 * 1024, maxQueuedEntries = 4096, maxBatchEntries = 256, maxBatchBytes = 1024 * 1024, maxReplayEvents = 10000, maxIndexedCommands = 262144 }) {
+    maxPayloadBytes = 64 * 1024, maxQueuedEntries = 4096, maxBatchEntries = 256, maxBatchBytes = 1024 * 1024, maxReplayEvents = 10000, maxIndexedCommands = 262144, deliveryClock = Date.now }) {
     if (!ident(tenantId) || !ident(path)) fail('INVALID_CONFIG');
     if (![maxQueuedBytes,maxPayloadBytes,maxQueuedEntries,maxBatchEntries,maxBatchBytes].every(n => uint(n) && n > 0)) fail('INVALID_CONFIG');
     if(!uint(maxReplayEvents)||maxReplayEvents<1||maxReplayEvents>10000||!uint(maxIndexedCommands)||maxIndexedCommands<1||maxIndexedCommands>262144)fail('INVALID_CONFIG');
@@ -165,6 +167,12 @@ export class BatchPersistenceSidecar {
     this.pruneCheckpointEvents = this.db.prepare('DELETE FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
     this.getCheckpointManifest = this.db.prepare('SELECT version,command_count,command_digest FROM checkpoint_index_manifests WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpointManifest = this.db.prepare('INSERT INTO checkpoint_index_manifests VALUES(?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,command_count=excluded.command_count,command_digest=excluded.command_digest');
+    this.#delivery = new DeliveryProjection({db:this.db,tenantId:this.tenantId,clock:deliveryClock,prove:x=>{
+      const old=this.getCommand.get(x.tenantId,x.actor,x.stateName,x.opId);
+      if(!old)return null;
+      const proof=this.#commandProof(x.tenantId,x.actor,x.stateName,x.opId,old.command_hash);
+      return {...proof,messages:this.#outboxProof(x.tenantId,x.actor,x.stateName,x.opId).messages};
+    }});
     this.readIndexedCommands = this.db.prepare('SELECT op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND last_version<=? ORDER BY first_version ASC,op_id ASC');
   }
   // Cover the full retained command history through the checkpoint boundary.
@@ -576,6 +584,11 @@ export class BatchPersistenceSidecar {
       this.db.exec('COMMIT');return rows;
     }catch(err){try{this.db.exec('ROLLBACK');}catch{}throw err;}
   }
+  // Trusted host/control-plane APIs, never unmediated guest calls.
+  claimDelivery(x) {return this.#delivery.claim(x)}
+  completeDelivery(x) {return this.#delivery.complete(x)}
+  readProjection(x) {return this.#delivery.readProjection(x)}
+  advanceProjection(x) {return this.#delivery.advanceProjection(x)}
   #readCommandProof(tenantId,actor,stateName,opId,epoch,commandHash,attempt=null) {
     this.db.exec('BEGIN');
     try {
