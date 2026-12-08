@@ -36,3 +36,7 @@ A later pinned owner must never cause a failed retirement to close or unregister
 ## Reclamation after quiescence
 
 A successful final retirement releases target-domain owner registrations and their backing allocations, not just logical access authority. A backend may retain compact identity tombstones. Allocator capacity or RSS behavior is outside this contract. A repeated-retirement regression should check owner registrations and backing lifetime independently of process RSS.
+
+## Cancellation and request recovery (candidate extensions)
+
+Cancellation blocks new lease admissions but does not revoke live pins. Scope exit and final retirement still require quiescence. Host inputs must be checked before narrowing into guest identities. An atomic publication protocol must never expose a partial lifecycle transition after worker death. Where request receipts are supported, an exact retry of a committed request returns its recorded outcome without applying the effect again; bind caller, epoch, sequence and complete command. Durable logical state and receipts must share a transaction. Historical receipts are not authority to resurrect process-local pointers. These are candidate conformance requirements, not claims of existing production backend support. Restart-epoch fencing is a newly specified requirement and still needs independent implementation qualification.

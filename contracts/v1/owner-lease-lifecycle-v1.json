@@ -357,6 +357,62 @@
       ],
       "action": "retire each domain to completion",
       "expected": "target owner registrations and their backing allocations are released; foreign-domain state is unchanged; retired identities remain invalid; no promise of immediate allocator RSS reduction"
+    },
+    {
+      "id": "cancel-preserves-live-pins",
+      "setup": [
+        "scope has live lease"
+      ],
+      "action": "cancel scope; attempt new acquisition; release original lease",
+      "expected": "cancel retains original pin, denies new acquisition, permits authorized release; retirement cannot proceed before scope exit"
+    },
+    {
+      "id": "cancel-acquire-linearization",
+      "setup": [
+        "active scope with capacity"
+      ],
+      "action": "race cancel with acquisition",
+      "expected": "either acquisition commits first and retains its pin, or cancellation commits first and acquisition is denied"
+    },
+    {
+      "id": "host-guest-identity-narrowing",
+      "setup": [
+        "host value outside admitted index range but aliases a valid guest index after narrowing"
+      ],
+      "action": "attempt guest operation",
+      "expected": "reject before conversion; no lifecycle or receipt mutation"
+    },
+    {
+      "id": "worker-termination-atomic-publication",
+      "setup": [
+        "worker has prepared lifecycle change"
+      ],
+      "action": "terminate worker immediately before or after atomic commit",
+      "expected": "observe either original or completely committed state; never force release before trusted quiescence confirmation"
+    },
+    {
+      "id": "request-receipt-idempotence",
+      "setup": [
+        "authenticated caller, epoch and sequence; original operation committed with lost acknowledgement"
+      ],
+      "action": "retry identical request; then retry conflicting operation at same sequence",
+      "expected": "recover original result without mutation; conflicting operation denied; unrelated caller receipt unchanged"
+    },
+    {
+      "id": "durable-receipt-process-crash",
+      "setup": [
+        "transactional persistent logical state and receipt store"
+      ],
+      "action": "kill process before commit or after commit before acknowledgement",
+      "expected": "precommit recovery has neither effect nor receipt; postcommit recovery has both; no raw pointer resurrection"
+    },
+    {
+      "id": "restart-epoch-fencing",
+      "setup": [
+        "prior runtime epoch has ended and replacement epoch has distinct authority"
+      ],
+      "action": "present old epoch request or raw memory capability to replacement runtime",
+      "expected": "reject stale authority; historical receipt may be returned only as logical data under explicitly authorized recovery contract"
     }
   ],
   "evidence_boundaries": {
