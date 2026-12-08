@@ -32,3 +32,7 @@ The candidate vectors require stale-token replacement isolation, cross-registry 
 ## Multi-owner retirement atomicity
 
 A later pinned owner must never cause a failed retirement to close or unregister earlier owners. The backend must preflight all owners while excluding new direct leases, then commit closure as one retirement transition. A successful retry after every pin is released closes all owners. The shared vector does not prescribe lock acquisition or synchronization implementation.
+
+## Reclamation after quiescence
+
+A successful final retirement releases target-domain owner registrations and their backing allocations, not just logical access authority. A backend may retain compact identity tombstones. Allocator capacity or RSS behavior is outside this contract. A repeated-retirement regression should check owner registrations and backing lifetime independently of process RSS.
