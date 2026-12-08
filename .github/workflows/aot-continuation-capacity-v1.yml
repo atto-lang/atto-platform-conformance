@@ -18,6 +18,8 @@ on:
       - 'bin/aot-frame-layout-4g-v1.c'
       - 'verification/formal/frame-layout-domain.smt2'
       - 'verification/formal/continuation-admission-credit.smt2'
+      - 'verification/formal/external_lease_accounting.smt2'
+      - 'verification/formal/replay_external_lease_accounting.py'
       - 'verification/formal/scalar-call-frame-bounds.smt2'
       - 'verification/formal/split-retirement-inductive.smt2'
       - 'verification/formal/carrier-retirement-ack.smt2'
@@ -106,3 +108,5 @@ jobs:
           z3 verification/formal/control-loop-credit-v1.smt2 > "$RUNNER_TEMP/control-loop-credit.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/control-loop-credit.expected"
           diff -u "$RUNNER_TEMP/control-loop-credit.expected" "$RUNNER_TEMP/control-loop-credit.actual"
+          test "$(git hash-object verification/formal/external_lease_accounting.smt2)" = f95e64784987e3679a013ed77512ba9d8e1d7e38
+          python3 verification/formal/replay_external_lease_accounting.py
