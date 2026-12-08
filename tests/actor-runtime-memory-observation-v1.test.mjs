@@ -15,7 +15,7 @@ function validate(record, expectedGeneration = processGeneration,
       actorId:record.actor.actor_id,
       actorGeneration:record.actor.actor_generation
     }) {
-  return validateObservation(record, expectedGeneration, expectedActorIdentity);
+  return validateObservation(record, {processId:"runtime-a",processGeneration:expectedGeneration}, expectedActorIdentity);
 }
 const supported = value => ({ state:"supported", value:String(value) });
 const unsupported = () => ({ state:"unsupported" });
@@ -211,4 +211,15 @@ test("oversized decimal counters and JSON numeric substitutes fail closed", () =
   const numeric = sample();
   numeric.metrics.native_attributed_bytes = {state:"supported",value:9007199254740993};
   assert.throws(() => validate(numeric), /canonical unsigned decimal string/);
+});
+
+
+test("a matching boot UUID cannot substitute for the expected process ID", () => {
+  const record = sample();
+  record.process.process_id = "runtime-b";
+  assert.throws(() => validate(record), /stale process incarnation/);
+  const identity = {actorId:"actor-7",actorGeneration:"7"};
+  assert.throws(() => validateObservation(sample(), processGeneration, identity), /expected process identity/);
+  assert.throws(() => validateObservation(sample(), {processId:"",processGeneration}, identity), /invalid expected process identity/);
+  assert.equal(validate(sample()).processId, "runtime-a");
 });

@@ -9,7 +9,7 @@
     "actor_id": "runtime-local actor identity",
     "actor_generation": "positive generation of the physical actor incarnation",
     "sample_generation_binding": "every actor record must carry the process generation of its containing process snapshot",
-    "stale_generation": "discard and reject records or mutation preconditions from a different process generation",
+    "stale_generation": "discard and reject records or mutation preconditions from a different process ID or process generation; expected identity must originate in the trusted registry, not the record",
     "actor_incarnation_fence": "Consumers must compare both actor_id and actor_generation with the live registry identity; a positive but different generation is stale and must be rejected."
   },
   "access": {

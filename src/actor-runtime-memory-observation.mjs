@@ -63,14 +63,19 @@ function metric(metrics, key) {
   return value;
 }
 
-export function validateActorRuntimeMemoryObservation(record, expectedProcessGeneration, expectedActorIdentity) {
+export function validateActorRuntimeMemoryObservation(record, expectedProcessIdentity, expectedActorIdentity) {
   exactKeys(record, ["process", "actor", "sampled_at_monotonic_ns", "metrics", "attribution"], "record");
   exactKeys(record.process, ["process_id", "process_generation"], "process");
   exactKeys(record.actor, ["actor_id", "actor_generation"], "actor");
 
   if (typeof record.process.process_id !== "string" || !record.process.process_id.trim()) fail("missing process identity");
   if (typeof record.process.process_generation !== "string" || !UUID.test(record.process.process_generation)) fail("invalid process generation");
-  if (record.process.process_generation !== expectedProcessGeneration) fail("stale process incarnation");
+  exactKeys(expectedProcessIdentity, ["processId", "processGeneration"], "expected process identity");
+  if (typeof expectedProcessIdentity.processId !== "string" || !expectedProcessIdentity.processId.trim()
+      || typeof expectedProcessIdentity.processGeneration !== "string"
+      || !UUID.test(expectedProcessIdentity.processGeneration)) fail("invalid expected process identity");
+  if (record.process.process_id !== expectedProcessIdentity.processId
+      || record.process.process_generation !== expectedProcessIdentity.processGeneration) fail("stale process incarnation");
   if (typeof record.actor.actor_id !== "string" || !record.actor.actor_id.trim()) fail("missing actor identity");
   if (typeof record.actor.actor_generation !== "string" || !DECIMAL.test(record.actor.actor_generation)
       || BigInt(record.actor.actor_generation) === 0n) fail("actor generation must be positive");

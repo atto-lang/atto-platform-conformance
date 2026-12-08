@@ -5,6 +5,7 @@
 (set-logic QF_LIA)
 (define-fun max-i64 () Int 9223372036854775807)
 
+(declare-const process-id-matches Bool)
 (declare-const process-generation Int)
 (declare-const expected-generation Int)
 (declare-const actor-generation Int)
@@ -64,6 +65,7 @@
 (define-fun valid () Bool
   (and (> process-generation 0)
        (= process-generation expected-generation)
+       process-id-matches
        (> actor-generation 0)
        (= actor-generation expected-actor-generation)
        actor-id-matches
@@ -189,5 +191,12 @@
 (push)
 (assert valid)
 (assert (not actor-id-matches))
+(check-sat)
+(pop)
+
+; P13: a matching process generation cannot compensate for a different process ID.
+(push)
+(assert valid)
+(assert (not process-id-matches))
 (check-sat)
 (pop)
