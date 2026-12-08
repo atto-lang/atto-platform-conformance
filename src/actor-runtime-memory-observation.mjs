@@ -44,33 +44,51 @@ function exactKeys(value, expected, label) {
   if (JSON.stringify(actual) !== JSON.stringify(wanted)) fail(label + " has missing or forbidden fields");
 }
 
+// Snapshot own enumerable data fields exactly once. Accessors are not JSON
+// data; reject rather than invoking them. A hostile live Proxy is not an
+// isolation boundary: decode untrusted wire input as JSON before admission.
+function data(value, key, label) {
+  const field = Object.getOwnPropertyDescriptor(value, key);
+  if (!field || !field.enumerable || !Object.hasOwn(field, "value")) {
+    fail(label + " must use own data fields");
+  }
+  return field.value;
+}
+
+function snapshot(value, keys, label) {
+  exactKeys(value, keys, label);
+  return Object.fromEntries(keys.map(key => [key, data(value, key, label)]));
+}
+
 function metric(metrics, key) {
   const item = metrics[key];
   if (!item || typeof item !== "object" || Array.isArray(item)) fail(key + " must declare availability");
-  if (item.state === "unsupported") {
+  const state = data(item, "state", key);
+  if (state === "unsupported") {
     exactKeys(item, ["state"], key);
     return null;
   }
-  if (item.state !== "supported") fail(key + " state must be supported or unsupported");
+  if (state !== "supported") fail(key + " state must be supported or unsupported");
   exactKeys(item, ["state", "value"], key);
-  if (typeof item.value !== "string") fail(key + " value must be a canonical unsigned decimal string");
+  const raw = data(item, "value", key);
+  if (typeof raw !== "string") fail(key + " value must be a canonical unsigned decimal string");
   // Every admissible signed-i64 decimal has at most 19 digits. Reject
   // oversized input before regex scanning or BigInt conversion.
-  if (item.value.length > 19) fail(key + " exceeds signed i64");
-  if (!DECIMAL.test(item.value)) fail(key + " value must be a canonical unsigned decimal string");
-  const value = BigInt(item.value);
+  if (raw.length > 19) fail(key + " exceeds signed i64");
+  if (!DECIMAL.test(raw)) fail(key + " value must be a canonical unsigned decimal string");
+  const value = BigInt(raw);
   if (value > I64_MAX) fail(key + " exceeds signed i64");
   return value;
 }
 
 export function validateActorRuntimeMemoryObservation(record, expectedProcessIdentity, expectedActorIdentity) {
-  exactKeys(record, ["process", "actor", "sampled_at_monotonic_ns", "metrics", "attribution"], "record");
-  exactKeys(record.process, ["process_id", "process_generation"], "process");
-  exactKeys(record.actor, ["actor_id", "actor_generation"], "actor");
+  record = snapshot(record, ["process", "actor", "sampled_at_monotonic_ns", "metrics", "attribution"], "record");
+  record.process = snapshot(record.process, ["process_id", "process_generation"], "process");
+  record.actor = snapshot(record.actor, ["actor_id", "actor_generation"], "actor");
 
   if (typeof record.process.process_id !== "string" || !record.process.process_id.trim()) fail("missing process identity");
   if (typeof record.process.process_generation !== "string" || !UUID.test(record.process.process_generation)) fail("invalid process generation");
-  exactKeys(expectedProcessIdentity, ["processId", "processGeneration"], "expected process identity");
+  expectedProcessIdentity = snapshot(expectedProcessIdentity, ["processId", "processGeneration"], "expected process identity");
   if (typeof expectedProcessIdentity.processId !== "string" || !expectedProcessIdentity.processId.trim()
       || typeof expectedProcessIdentity.processGeneration !== "string"
       || !UUID.test(expectedProcessIdentity.processGeneration)) fail("invalid expected process identity");
@@ -78,12 +96,12 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessIde
       || record.process.process_generation !== expectedProcessIdentity.processGeneration) fail("stale process incarnation");
   if (typeof record.actor.actor_id !== "string" || !record.actor.actor_id.trim()) fail("missing actor identity");
   if (typeof record.actor.actor_generation !== "string" || !DECIMAL.test(record.actor.actor_generation)
-      || BigInt(record.actor.actor_generation) === 0n) fail("actor generation must be positive");
-  exactKeys(expectedActorIdentity, ["actorId", "actorGeneration"], "expected actor identity");
+      || record.actor.actor_generation === "0") fail("actor generation must be positive");
+  expectedActorIdentity = snapshot(expectedActorIdentity, ["actorId", "actorGeneration"], "expected actor identity");
   if (typeof expectedActorIdentity.actorId !== "string" || !expectedActorIdentity.actorId.trim()
       || typeof expectedActorIdentity.actorGeneration !== "string"
       || !DECIMAL.test(expectedActorIdentity.actorGeneration)
-      || BigInt(expectedActorIdentity.actorGeneration) === 0n) fail("invalid expected actor identity");
+      || expectedActorIdentity.actorGeneration === "0") fail("invalid expected actor identity");
   if (record.actor.actor_id !== expectedActorIdentity.actorId
       || record.actor.actor_generation !== expectedActorIdentity.actorGeneration) {
     fail("stale actor incarnation");
@@ -92,7 +110,7 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessIde
     fail("sample time must be a canonical monotonic nanosecond string");
   }
 
-  exactKeys(record.metrics, MEMORY_METRICS, "metrics");
+  record.metrics = snapshot(record.metrics, MEMORY_METRICS, "metrics");
   const values = Object.create(null);
   for (const key of MEMORY_METRICS) values[key] = metric(record.metrics, key);
 
@@ -106,12 +124,24 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessIde
   if ((allocated === null) !== (freed === null)) fail("allocated and freed totals must be available together");
   if (allocated !== null && freed > allocated) fail("freed total exceeds allocated total");
 
-  exactKeys(record.attribution, ["disjoint", "categories"], "attribution");
+  record.attribution = snapshot(record.attribution, ["disjoint", "categories"], "attribution");
   if (typeof record.attribution.disjoint !== "boolean") fail("attribution disjoint flag must be boolean");
   if (!Array.isArray(record.attribution.categories)) fail("attribution categories must be an array");
-  const categories = record.attribution.categories;
-  if (new Set(categories).size !== categories.length) fail("duplicate attribution category");
-  if (categories.some(key => !ATTRIBUTION_CATEGORIES.includes(key))) fail("unknown attribution category");
+  const sourceCategories = record.attribution.categories;
+  // Bound iteration and allocation before inspecting untrusted category lists.
+  const length = Object.getOwnPropertyDescriptor(sourceCategories, "length")?.value;
+  if (!Number.isInteger(length) || length < 0 || length > ATTRIBUTION_CATEGORIES.length) fail("too many attribution categories");
+  const seenCategories = new Set();
+  const categories = [];
+  for (let i = 0; i < length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(sourceCategories, String(i));
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) fail("unknown attribution category");
+    const key = descriptor.value;
+    if (!ATTRIBUTION_CATEGORIES.includes(key)) fail("unknown attribution category");
+    if (seenCategories.has(key)) fail("duplicate attribution category");
+    seenCategories.add(key);
+    categories.push(key);
+  }
 
   const total = values.attributed_total_bytes;
   if (total !== null) {
@@ -133,6 +163,9 @@ export function validateActorRuntimeMemoryObservation(record, expectedProcessIde
     actorId: record.actor.actor_id,
     actorGeneration: record.actor.actor_generation,
     sampledAtMonotonicNs: record.sampled_at_monotonic_ns,
+    // Preserve the validated values without exposing mutable source objects.
+    metricValues: Object.freeze(Object.fromEntries(MEMORY_METRICS.map(key =>
+      [key, values[key] === null ? null : values[key].toString()]))),
     supportedMetrics: Object.freeze(MEMORY_METRICS.filter(key => values[key] !== null)),
     attributedTotalBytes: total === null ? null : total.toString()
   });
