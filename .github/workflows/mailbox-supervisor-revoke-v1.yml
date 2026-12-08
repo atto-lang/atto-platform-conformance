@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tests/mailbox-supervisor-revoke-v1.c'
+      - 'tests/mailbox-mpsc-supervisor-v1.c'
+      - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
       - '.github/workflows/mailbox-supervisor-revoke-v1.yml'
   workflow_dispatch:
@@ -33,3 +35,12 @@ jobs:
           done
           clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-supervisor-revoke-v1.c -o "$RUNNER_TEMP/revoke-san"
           timeout 30 "$RUNNER_TEMP/revoke-san"
+          test "$(git hash-object tests/mailbox-mpsc-supervisor-v1.c)" = 44da889f120ef2f1f967549304371717926abb35
+          test "$(git hash-object tests/mailbox-mpsc-supervisor-model-v1.mjs)" = 1a03e527b1dcf410d233291c7b64f4154011ec1b
+          node tests/mailbox-mpsc-supervisor-model-v1.mjs
+          for opt in 0 3; do
+            gcc -std=c11 -O"$opt" -Wall -Wextra -Werror -pthread tests/mailbox-mpsc-supervisor-v1.c -o "$RUNNER_TEMP/multi-$opt"
+            timeout 30 "$RUNNER_TEMP/multi-$opt"
+          done
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-mpsc-supervisor-v1.c -o "$RUNNER_TEMP/multi-san"
+          timeout 30 "$RUNNER_TEMP/multi-san"
