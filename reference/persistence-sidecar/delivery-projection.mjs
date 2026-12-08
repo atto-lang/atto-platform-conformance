@@ -116,6 +116,7 @@ export class DeliveryProjection {
     return this.#tx(x,k=>{
       const existing=this.#db.prepare('SELECT consumer FROM delivery_route_v1 WHERE tenant=? AND actor=? AND state_name=?').get(...k);
       if(existing){if(existing.consumer!==x.consumerId)fail('DELIVERY_ROUTE_CONFLICT');return existing.consumer;}
+      if(this.#db.prepare('SELECT 1 FROM delivery_lease_v1 WHERE tenant=? AND actor=? AND state_name=? LIMIT 1').get(...k))fail('DELIVERY_ROUTE_MIGRATION_REQUIRED');
       this.#db.prepare('INSERT INTO delivery_route_v1 VALUES(?,?,?,?)').run(...k,x.consumerId);return x.consumerId;
     });
   }
