@@ -1,0 +1,33 @@
+name: Actor-service historical receipt shape (non-authorizing)
+on:
+  pull_request:
+    paths:
+      - 'contracts/actor-service-v1.json'
+      - 'contracts/history/actor-service-v1-2a845353f587b87fe1d6f3b839f8aeea5a70d8e9.json'
+      - 'bin/verify-actor-service-receipt.mjs'
+      - 'tests/actor-service-receipt.test.mjs'
+      - '.github/workflows/actor-service-historical-shape.yml'
+permissions:
+  contents: read
+jobs:
+  shape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reject foreign head
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and historical shape controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --version
+          node --test tests/actor-service-receipt.test.mjs
+          echo 'SYNTHETIC_SHAPE_ONLY; current policy stays denied; no guest or release evidence'
