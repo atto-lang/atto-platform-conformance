@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/actor-memory-growth-checkpoints-v1.mjs'
+      - 'formal/ActorMemoryGrowthCheckpointV1.smt2'
       - '.github/workflows/actor-memory-growth-checkpoints-v1.yml'
 permissions:
   contents: read
@@ -27,3 +28,12 @@ jobs:
           test "$(git hash-object formal/actor-memory-growth-checkpoints-v1.mjs)" = 'd241dff15be5c8d6261bc02778a66ed3b6085ec3'
           node formal/actor-memory-growth-checkpoints-v1.mjs | tee model-result.txt
           grep -Fx 'ACTOR_GROWTH_MODEL_PASS {"traces":78125,"checks":646925,"faultFamilies":10,"longRun":100000}' model-result.txt
+      - name: Execute exact SMT transition obligations
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/ActorMemoryGrowthCheckpointV1.smt2)" = '6eea9021f6e9c9da1f6ef2d0d087f71c2b74d220'
+          python3 -m venv "$RUNNER_TEMP/z3-venv"
+          "$RUNNER_TEMP/z3-venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: "z3-solver==4.13.3.0"
+          timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorMemoryGrowthCheckpointV1.smt2 | tee smt-result.txt
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat > expected.txt
+          diff -u expected.txt smt-result.txt
