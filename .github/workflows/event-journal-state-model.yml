@@ -35,3 +35,4 @@ jobs:
           node tests/event-sourced-actors-v1-interleaving-model.mjs
           node tests/event-sourced-actors-v1-batch-model.mjs
           node tests/event-sourced-actors-v1-schema-model.mjs
+          node tests/event-sourced-actors-v1-migration-model.mjs
