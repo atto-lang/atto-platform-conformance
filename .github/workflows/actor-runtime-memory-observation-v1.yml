@@ -9,6 +9,7 @@ on:
       - 'src/actor-runtime-memory-observation.mjs'
       - 'tests/actor-runtime-memory-observation-v1.test.mjs'
       - 'formal/ActorRuntimeMemoryObservation.smt2'
+      - 'formal/replay_actor_memory_mutations.mjs'
       - 'docs/actor-runtime-memory-observation-v1.md'
       - '.github/workflows/actor-runtime-memory-observation-v1.yml'
 permissions:
@@ -16,7 +17,7 @@ permissions:
 jobs:
   reference-and-smt:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -36,6 +37,7 @@ jobs:
           test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '8fa792720db1e752ea05cf4955baf18b46dffee2'
           test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = 'dd8488e2de86b3e7199641d5caae0f682d195535'
           test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '00bb015ad38c74b6ea13314c8f75968d5d6417b9'
+          test "$(git hash-object formal/replay_actor_memory_mutations.mjs)" = '1166ac7d2bff3e99d6380549329718b6343652a2'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
         run: |
@@ -53,6 +55,10 @@ jobs:
           test ! -s "$RUNNER_TEMP/memory-observation-smt.stderr"
           cat "$RUNNER_TEMP/memory-observation-smt.log"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat unsat unsat unsat unsat unsat unsat unsat sat | diff -u - "$RUNNER_TEMP/memory-observation-smt.log"
+      - name: Replay ten definition-only SMT mutations
+        run: |
+          set -euo pipefail
+          node formal/replay_actor_memory_mutations.mjs "$RUNNER_TEMP/z3-venv/bin/z3"
       - name: Verify exact head and clean checkout after tests
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
