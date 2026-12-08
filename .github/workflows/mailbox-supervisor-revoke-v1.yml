@@ -9,6 +9,7 @@ on:
       - 'formal/MailboxReclamationV1.smt2'
       - 'formal/MailboxSlotIdentityV1.smt2'
       - 'formal/ArenaPinIdentityV1.smt2'
+      - 'formal/ArenaPinCardinalityV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -93,3 +94,7 @@ jobs:
           z3 formal/ArenaPinIdentityV1.smt2 | tee "$RUNNER_TEMP/pin-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/pin-proof-expected.txt"
           diff -u "$RUNNER_TEMP/pin-proof-expected.txt" "$RUNNER_TEMP/pin-proof.txt"
+          test "$(git hash-object formal/ArenaPinCardinalityV1.smt2)" = 5fab66c2882ed981f3f9cca94fdd7dcd93a310d4
+          z3 formal/ArenaPinCardinalityV1.smt2 | tee "$RUNNER_TEMP/cardinality-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/cardinality-proof-expected.txt"
+          diff -u "$RUNNER_TEMP/cardinality-proof-expected.txt" "$RUNNER_TEMP/cardinality-proof.txt"
