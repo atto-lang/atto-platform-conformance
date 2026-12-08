@@ -148,6 +148,26 @@
       "id": "operation-key-mismatch",
       "scenario": "Control response identity does not match the requested key",
       "expected": "REJECT_MISMATCH_NO_EFFECT"
+    },
+    {
+      "id": "desired-revision-conflict",
+      "scenario": "Two writers submit changes from one prior desired revision",
+      "expected": "ONE_CAS_WINNER"
+    },
+    {
+      "id": "desired-pending-preserved",
+      "scenario": "New desired revision arrives while an operation is unresolved",
+      "expected": "ORIGINAL_RESERVATION_PRESERVED"
+    },
+    {
+      "id": "desired-reopen",
+      "scenario": "Controller restarts after persisting a reservation",
+      "expected": "RECOVER_ORIGINAL_KEY"
+    },
+    {
+      "id": "desired-unproven-settlement",
+      "scenario": "Settlement requested without matching converged receipt and fresh generation",
+      "expected": "REJECT_KEEP_RESERVATION"
     }
   ],
   "receipt_requirements": [
