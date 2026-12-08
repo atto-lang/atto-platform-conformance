@@ -13,6 +13,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Reject foreign or missing PR repository identity before checkout
+        env:
+          HEAD_ID: ${{ github.event.pull_request.head.repo.id }}
+          BASE_ID: ${{ github.repository_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            [[ "$HEAD_ID" =~ ^[1-9][0-9]*$ && "$BASE_ID" =~ ^[1-9][0-9]*$ && "$HEAD_ID" == "$BASE_ID" ]]
+          fi
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
