@@ -555,6 +555,16 @@
       ],
       "action": "close link, race closure with delivery, or retire either endpoint concurrently with registration",
       "expected": "no retired endpoint admits a new link; exact terminal link transition removes source and target memberships and callback capture; at most one delivery; callbacks run outside the graph gate; existing physical-child barrier remains independent"
+    },
+    {
+      "id": "lexical-child-physical-turn-reservation-debt",
+      "setup": [
+        "live authenticated parent turn on admitting carrier",
+        "distinct child arena",
+        "optional existing resource pins"
+      ],
+      "action": "reserve child admission, fail or commit it, cancel ancestor, attempt early parent exit, then physically exit child and drain pins",
+      "expected": "failure returns reservation exactly once; successful reservation blocks parent exit until child physical exit; cancellation seals descendant admission without returning child debt; pins remain independent reclamation obligations; unrelated turns unchanged"
     }
   ],
   "evidence_boundaries": {

@@ -84,3 +84,7 @@ Cancellation inheritance is explicit for nested synchronous host dispatch, not i
 ## Cancellation subscription retirement
 
 Cancellation links are not ownership edges. Admit both endpoints atomically; a retired endpoint denies admission. Close and delivery compete for one exact terminal transition, which removes both endpoint memberships and the retained callback capture before any callback invocation outside the graph gate. Cancellation notification does not discharge physical child or external work obligations. The Java candidate was exercised against its exact runtime source using OpenJDK 21 virtual threads; compiler-backed guest and full runtime qualification are separate gates.
+
+## Lexical child physical-turn reservation
+
+Explicit child admission reserves one exact obligation on the authenticated parent carrier before entering a distinct arena. Failed entry rolls back the reservation. Parent physical exit is denied while child reservations or turns remain outstanding. Return the child obligation only after its physical exit, separately from external pins which can survive that exit and prevent child-arena reclamation. Cancellation seals descendant admissions but does not return obligations. The .NET candidate uses a retained signal-only ancestor chain and a proposed depth cap of 64; it remains uncompiled locally and requires CLR and NativeAOT qualification. The abstract model does not establish the implementation's lock or memory-model refinement.
