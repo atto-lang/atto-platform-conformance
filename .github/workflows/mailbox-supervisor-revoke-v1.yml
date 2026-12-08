@@ -18,6 +18,7 @@ on:
       - 'formal/ArenaPinCardinalityV1.smt2'
       - 'formal/LexicalChildDebtV1.smt2'
       - 'formal/LexicalCancellationScanV1.smt2'
+      - 'formal/FramePreparePublishV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -147,3 +148,10 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/frame-initialization-rollback-v1.mjs)" = d42be6eee225d7ae91f9b00564b9d509f66be861
           node tests/frame-initialization-rollback-v1.mjs
+      - name: Replay frame initialization accounting proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/FramePreparePublishV1.smt2)" = a914ee4c3f89b016c8f12227e36e040090046a9f
+          z3 formal/FramePreparePublishV1.smt2 | tee "$RUNNER_TEMP/frame-prepare-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/frame-prepare-expected.txt"
+          diff -u "$RUNNER_TEMP/frame-prepare-expected.txt" "$RUNNER_TEMP/frame-prepare-proof.txt"
