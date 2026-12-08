@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - 'formal/actor-memory-growth-checkpoints-v1.mjs'
+      - 'formal/ActorMemoryGrowthAdmissionV1.smt2'
+      - 'src/actor-runtime-memory-growth-stream-v1.mjs'
+      - 'src/actor-runtime-memory-observation.mjs'
+      - 'src/actor-memory-ledger-delta-v1.mjs'
+      - 'src/actor-runtime-memory-stream-v1.mjs'
+      - 'tests/actor-runtime-memory-growth-stream-v1.test.mjs'
       - 'formal/ActorMemoryGrowthCheckpointV1.smt2'
       - '.github/workflows/actor-memory-growth-checkpoints-v1.yml'
 permissions:
@@ -37,3 +43,19 @@ jobs:
           timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorMemoryGrowthCheckpointV1.smt2 | tee smt-result.txt
           printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat sat > expected.txt
           diff -u expected.txt smt-result.txt
+      - name: Execute canonical host stream adapter
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = 'c8f91c0daa693e9071b55307df71ebf2fca63f53'
+          test "$(git hash-object src/actor-memory-ledger-delta-v1.mjs)" = 'c338c2ef60e3116a6be18b6d0ab5dc8667a49808'
+          test "$(git hash-object src/actor-runtime-memory-stream-v1.mjs)" = '7a66d829f0240843b8f121201247b30b1fb35140'
+          test "$(git hash-object src/actor-runtime-memory-growth-stream-v1.mjs)" = '2eed4f507d22dd13b508efde441cc829e5f5c3bf'
+          test "$(git hash-object tests/actor-runtime-memory-growth-stream-v1.test.mjs)" = '599a755b2a125631cd42cfe00212f39cc02a0583'
+          node tests/actor-runtime-memory-growth-stream-v1.test.mjs | tee stream-result.txt
+          grep -Fx 'ACTOR_GROWTH_STREAM_PASS {"histories":10000,"checks":106031}' stream-result.txt
+      - name: Prove admission stutter and high-water invariants
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/ActorMemoryGrowthAdmissionV1.smt2)" = '9ead3ab13ffb192073da1a6c3ea805ff764b489a'
+          timeout 60s "$RUNNER_TEMP/z3-venv/bin/z3" -smt2 formal/ActorMemoryGrowthAdmissionV1.smt2 | tee admission-result.txt
+          diff -u expected.txt admission-result.txt
