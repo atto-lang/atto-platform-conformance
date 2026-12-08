@@ -21,6 +21,7 @@ on:
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
       - 'tests/frame-concurrent-budget-v1.c'
+      - 'tests/frame-budget-inflight-v1.mjs'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -174,3 +175,8 @@ jobs:
           done
           clang -std=c11 -Wall -Wextra -Werror -pthread -O1 -g -fsanitize=address,undefined tests/frame-concurrent-budget-v1.c -o "$RUNNER_TEMP/frame-budget-san"
           timeout 40 "$RUNNER_TEMP/frame-budget-san"
+      - name: Replay in-flight frame budget model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/frame-budget-inflight-v1.mjs)" = 36d20838384777ff17ff5647852bc2f0527e09a2
+          node tests/frame-budget-inflight-v1.mjs
