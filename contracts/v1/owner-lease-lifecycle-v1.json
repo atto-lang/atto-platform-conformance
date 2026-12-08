@@ -466,6 +466,31 @@
       ],
       "action": "guest invocation fails; attempt new work and premature destruction; complete or cancel exact eligible tickets",
       "expected": "seal new admission; preserve existing obligations and retain compartment until full quiescence; claimed work needs completion receipt, unclaimed work may be cancelled; empty failed compartment may be reclaimed immediately"
+    },
+    {
+      "id": "structured-cancel-descendant-admission-race",
+      "setup": [
+        "parent and already admitted descendants",
+        "concurrent child creation and parent cancellation"
+      ],
+      "action": "race child creation with atomic subtree cancellation; attempt new work in descendants and unrelated scope",
+      "expected": "child admitted first is included in cancellation; cancellation first denies creation; existing pins survive; unrelated scope unchanged"
+    },
+    {
+      "id": "structured-exit-postorder-quiescence",
+      "setup": [
+        "parent with live child and descendant pins"
+      ],
+      "action": "attempt parent exit; release exact pins and exit descendants before parent; retry stale signal",
+      "expected": "parent exit denied until all children and local pins drained; terminal identities cannot revive; old signal cannot change replacement scope"
+    },
+    {
+      "id": "physical-completion-precedes-ticket-retirement",
+      "setup": [
+        "claimed host operation with physical task not yet exited"
+      ],
+      "action": "signal cancellation or fault; attempt completion and destruction before physical exit; confirm actual exit then finish exact ticket",
+      "expected": "fault seals admission without consuming claimed work; live task prevents completion and destruction; trusted quiescence is required before exact cleanup; ticket alone is insufficient"
     }
   ],
   "evidence_boundaries": {

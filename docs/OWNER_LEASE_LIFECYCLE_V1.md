@@ -56,3 +56,7 @@ A turn-local cancellation signal denies subsequent admission but does not implic
 ## Queue authority and invocation fault quiescence
 
 Numerically equal generations and tickets in distinct registries do not establish authority. Bind tickets to a non-reusing process-local queue identity, and reject stale/foreign claim, cancellation and completion without mutation. A failed invocation seals admission; it cannot erase claimed host work or substitute a trap for an external completion receipt. Reclaim only after the entire obligation inventory is drained. This does not specify durable cross-process ticket authentication or asynchronous interruption of a running guest.
+
+## Structured cancellation and physical completion
+
+An atomic subtree cancellation fences new descendant admissions without consuming existing pins. A racing child either enters before cancellation and is included in the cancelled inventory, or is denied. Parent exit requires all children and local pins to drain. The reference uses a serialized host gate; scheduler propagation latency and implementation refinement are not established. Claimed external work cannot be completed by a ticket or guest trap alone: the trusted broker must establish physical completion. Wasmtime's synchronous host cleanup draft assumes that evidence at the caller boundary; its smoke uses synthetic host work, not live external I/O.
