@@ -27,3 +27,12 @@ The validator's `receipt` must have all six sections: `source`, `run`, `compiler
 - Input objects should be fresh parsed JSON; arbitrary JavaScript `Proxy` objects are not a supported trust boundary.
 - The workflow `gpu-execution-evidence-v1.yml` explicitly emits **HOST_ONLY** results and cannot report physical GPU completion. Run/job `steps=null` must never be treated as a passing test.
 - A dedicated trusted receipt collector must bind GitHub job steps, compiler and device events, with independent signatures or immutable API reads, before this becomes a release gate. Actual LLVM `.atto` SAXPY lowering and physical-device execution remain unimplemented by this PR.
+
+
+## Bounded device-loss and tenant-isolation model
+
+The companion `formal/gpu-device-loss-multitenant-model-v1.mjs` explores a finite atomic reference with two fixed tenants/queues, one physical device and at most one device-loss/recovery cycle. The exact committed model was executed from its GitHub blob and produced 111 reachable states and 1,665 transitions. Seven deliberately broken variants were detected: foreign-tenant completion, stale device generation, free-on-device-loss, admission while quarantined, recovery without a quiescence proof, overlapping exclusive writers, and duplicate terminal notices.
+
+The safety rule is that device loss converts live submissions to **unknown**, retains their loans, and blocks new admission. A completion event is accepted only when tenant, device generation and queue generation match. Recovery advances the device generation and retires unknown work only after an explicit quiescence proof. Late events from the previous device generation cannot complete new work.
+
+This is a bounded, source-free model with one loss/recovery cycle. It is not a CUDA-driver model, an unbounded proof, an implementation refinement theorem, or evidence of multi-tenant isolation in a production provider. Provider identity, physical quiescence, host memory ordering, fairness and device-reset failure modes still require separate refinement and hardware tests.
