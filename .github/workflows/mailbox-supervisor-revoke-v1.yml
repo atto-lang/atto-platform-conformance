@@ -6,6 +6,7 @@ on:
       - 'tests/mailbox-arena-epoch-pins-v1.mjs'
       - 'tests/arena-lexical-child-debt-v1.mjs'
       - 'tests/lexical-exit-receipt-v1.mjs'
+      - 'tests/frame-arena-cell-lifecycle-v1.mjs'
       - 'tests/mailbox-arena-pin-v1.c'
       - 'tests/arena-multi-pin-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
@@ -123,3 +124,8 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/lexical-exit-receipt-v1.mjs)" = e320fc60659e409f3604a30b894733491c22cfd5
           node tests/lexical-exit-receipt-v1.mjs
+      - name: Replay frame arena cell lifecycle
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/frame-arena-cell-lifecycle-v1.mjs)" = b71804d8b014ffad6c1491a2fd55a9f1e194b798
+          node tests/frame-arena-cell-lifecycle-v1.mjs
