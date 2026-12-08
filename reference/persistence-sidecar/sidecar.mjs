@@ -108,9 +108,9 @@ export class BatchPersistenceSidecar {
     this.putOp = this.db.prepare('INSERT INTO operations VALUES(?,?,?,?,?,?,?)');
     this.getCommand = this.db.prepare('SELECT command_hash,first_version,last_version,event_count,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
     this.putCommand = this.db.prepare('INSERT INTO command_commits VALUES(?,?,?,?,?,?,?,?,?)');
-    this.getCheckpoint = this.db.prepare('SELECT version,schema_version,payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
+    this.getCheckpoint = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpoint = this.db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,schema_version=excluded.schema_version,payload=excluded.payload,digest=excluded.digest');
-    this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
+    this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
     this.readCheckpointEvents = this.db.prepare('SELECT version,op_id,schema_version FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? AND version<=? ORDER BY version ASC');
     this.archiveCheckpointEvents = this.db.prepare(
       'INSERT INTO archived_events SELECT * FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
@@ -468,7 +468,7 @@ export class BatchPersistenceSidecar {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
-      const state=this.load({tenantId,actor,stateName});
+      const state=this.#readState(tenantId,actor,stateName);
       this.db.exec('COMMIT');return state;
     } catch(e) {
       try{this.db.exec('ROLLBACK');}catch{}
@@ -478,12 +478,22 @@ export class BatchPersistenceSidecar {
   load({tenantId,actor,stateName}) {
     if (tenantId !== this.tenantId) fail('WRONG_TENANT');
     if (![actor,stateName].every(ident)) fail('INVALID_READ');
+    this.db.exec('BEGIN');
+    try {
+      const state=this.#readState(tenantId,actor,stateName);
+      this.db.exec('COMMIT');return state;
+    }catch(e){try{this.db.exec('ROLLBACK')}catch{}throw e;}
+  }
+  // One bounded, consistent read transaction for both legacy and command streams.
+  #readState(tenantId,actor,stateName) {
     const version=this.getHead.get(tenantId,actor,stateName)?.version??0;
+    if(!uint(version))fail('INCOMPLETE_ACTOR_JOURNAL');
     const checkpoint=this.getCheckpoint.get(tenantId,actor,stateName);
     const legacy=this.getLegacySnapshot.get(tenantId,actor,stateName);
     if(checkpoint&&legacy)fail('AMBIGUOUS_SNAPSHOT');
     let snapshot=null;
     if(checkpoint) {
+      if(!uint(checkpoint.bytes)||checkpoint.bytes>1048576||!(checkpoint.payload instanceof Uint8Array)||checkpoint.payload.byteLength!==checkpoint.bytes)fail('CORRUPT_CHECKPOINT');
       const owned=Buffer.from(checkpoint.payload);
       if(!uint(checkpoint.version)||checkpoint.version<1||checkpoint.version>version||
          !uint(checkpoint.schema_version)||checkpoint.schema_version<1||
@@ -497,23 +507,27 @@ export class BatchPersistenceSidecar {
               this.db.prepare('SELECT 1 FROM archived_events WHERE tenant=? AND actor=? AND state_name=? LIMIT 1').get(tenantId,actor,stateName)) {
       fail('ORPHANED_EVENT_ARCHIVE');
     } else if(legacy) {
+      if(!uint(legacy.version)||legacy.version<1||legacy.version>version||!uint(legacy.schema_version)||legacy.schema_version<1||!uint(legacy.bytes)||legacy.bytes>1048576||!(legacy.payload instanceof Uint8Array)||legacy.payload.byteLength!==legacy.bytes)fail('INVALID_ACTOR_SNAPSHOT');
       snapshot={version:legacy.version,schemaVersion:legacy.schema_version,
         payload:Buffer.from(legacy.payload)};
     }
     const since=snapshot?.version??0;
-    const events=this.db.prepare('SELECT version,schema_version,op_id,payload FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? ORDER BY version ASC LIMIT ?').all(tenantId,actor,stateName,since,this.maxReplayEvents+1);
-    if(events.length>this.maxReplayEvents)fail('REPLAY_LIMIT_EXCEEDED');
-    if(checkpoint) {
-      // A legacy/unindexed write after compaction must not become replayable.
-      for(const e of events) {
-        const cmd=this.getCommand.get(tenantId,actor,stateName,e.op_id);
-        if(!cmd || e.version<cmd.first_version || e.version>cmd.last_version ||
-           cmd.last_version-cmd.first_version+1!==cmd.event_count)
-          fail('UNINDEXED_JOURNAL');
-      }
+    if(version-since>10000)fail('ACTOR_JOURNAL_REPLAY_LIMIT');
+    if(version-since>this.maxReplayEvents)fail('REPLAY_LIMIT_EXCEEDED');
+    const rows=this.db.prepare('SELECT version,schema_version,op_id,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? ORDER BY version');
+    const events=[];let expected=since+1,total=0;
+    for(const e of rows.iterate(tenantId,actor,stateName,since)){
+      if(e.version!==expected||e.version>version)fail('JOURNAL_GAP');
+      if(!uint(e.schema_version)||e.schema_version<1||!uint(e.bytes)||e.bytes>1048576||e.bytes>16777216-total||!(e.payload instanceof Uint8Array)||e.payload.byteLength!==e.bytes)fail('INVALID_ACTOR_EVENT');
+      const op=this.getOp.get(tenantId,actor,stateName,e.op_id),cmd=this.getCommand.get(tenantId,actor,stateName,e.op_id);
+      const legacyOk=!!op&&!cmd&&op.kind==='event'&&op.version===e.version;
+      const commandOk=!!cmd&&!op&&uint(cmd.first_version)&&uint(cmd.last_version)&&uint(cmd.event_count)&&cmd.event_count>0&&cmd.last_version-cmd.first_version+1===cmd.event_count&&cmd.first_version>since&&cmd.first_version<=e.version&&e.version<=cmd.last_version&&cmd.last_version<=version;
+      if(checkpoint&&!commandOk)fail('UNINDEXED_JOURNAL');
+      if(!ident(e.op_id)||(!legacyOk&&!commandOk))fail('INCOMPLETE_OPERATION_LEDGER');
+      total+=e.bytes;expected++;events.push({version:e.version,schemaVersion:e.schema_version,opId:e.op_id,payload:Buffer.from(e.payload)});
     }
-    return {version,snapshot,events:events.map(x=>({version:x.version,
-      schemaVersion:x.schema_version,opId:x.op_id,payload:Buffer.from(x.payload)}))};
+    if(expected!==version+1)fail('JOURNAL_GAP');
+    return {version,snapshot,events};
   }
   close() { this.db.close(); }
 }
