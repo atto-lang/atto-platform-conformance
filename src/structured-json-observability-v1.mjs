@@ -1,4 +1,5 @@
 // Strict bounded host export profile; not a runtime recorder, OTLP or proof of delivery.
+import {lookupDiagnostic} from './diagnostic-registry-v1.mjs';
 const utf8 = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
 const bytes = s => Buffer.byteLength(s,'utf8');
 const clean = (s,n) => typeof s === 'string' && s.trim().length > 0 &&
@@ -30,7 +31,7 @@ function validate(r) {
     !nullable(r.actor_id,opaque) || !nullable(r.actor_generation,positive) ||
     (r.actor_id===null)!==(r.actor_generation===null)) return false;
   if (r.kind==='loss') return positive(r.dropped);
-  if (r.kind==='error') return ['ATTO-R-ACTOR-PANIC','ATTO-R-IO'].includes(r.code) &&
+  if (r.kind==='error') return lookupDiagnostic(r.code)?.domain==='runtime' &&
     r.severity==='error' && clean(r.message,4096) && Array.isArray(r.frames) &&
     r.frames.length<=32 && r.frames.every(frame) && typeof r.frames_complete==='boolean';
   return r.trace_id!==null && clean(r.name,256) &&
