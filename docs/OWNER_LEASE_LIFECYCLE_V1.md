@@ -64,3 +64,7 @@ An atomic subtree cancellation fences new descendant admissions without consumin
 ## Task ledger receipt issuer isolation
 
 Logical wake and cleanup receipts bind the issuing ledger, not merely actor incarnation, task number and generation or ordinal. Process-local issuer exhaustion must not wrap. Authentication of the actual physical carrier and completion remains a scheduler responsibility. Ordered subtree traversal may exploit strictly increasing child identities and the invariant that parents cannot retire before children; this is not a scheduler latency guarantee. The Rust host candidate requires executed current-head qualification.
+
+## Bounded cancellation scratch
+
+For bounded host ledgers requiring allocation-free cancellation, the ordered traversal may use a fixed-capacity scratch prefix, sized to the maximum admitted task count. Compute descendant membership independently of pre-existing cancellation marks and complete inventory before publishing the marks. The Rust candidate uses 1,024 64-bit task IDs (8 KiB stack scratch); this is a host implementation choice, not a universal stack budget or measured latency guarantee. The equivalent independent C++ traversal was executed under GCC and Clang ASan/UBSan; Rust execution remains required.

@@ -500,6 +500,15 @@
       ],
       "action": "submit the first ledger's wake or cleanup receipt to the second",
       "expected": "foreign issuer receipt denied without stage or debt mutation; locally issued receipt remains usable only after independent trusted physical-return authentication"
+    },
+    {
+      "id": "bounded-cancellation-scratch-full-capacity",
+      "setup": [
+        "bounded ordered task ledger at its maximum admitted size",
+        "existing cancellation marks outside selected subtree"
+      ],
+      "action": "cancel exact subtree at full capacity and repeat cancellation",
+      "expected": "complete descendant inventory collected without dynamic allocation in the bounded traversal; scratch writes remain in bounds; existing unrelated marks and all resource obligations preserved; repeated cancellation is inert"
     }
   ],
   "evidence_boundaries": {
