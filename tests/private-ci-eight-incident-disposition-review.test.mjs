@@ -27,15 +27,18 @@ const expected = [
   { number: 172, issue_id: 6042602777, status: "hold" },
   { number: 198, issue_id: 6070465058, status: "hold" },
   { number: 200, issue_id: 6071264936, status: "hold" },
+  { number: 212, issue_id: 6087989978, status: "hold" },
   { number: 252, issue_id: 6129229261, status: "hold" },
 ];
 
-test("eight-incident registry is exact and non-authorizing", () => {
+test("nine-incident registry is exact and non-authorizing", () => {
   assert.equal(registry.schema, "oreslang-private-ci-incident-disposition-review-v1");
   assert.equal(registry.status, "NON_AUTHORIZING_REVIEW_ONLY");
   assert.equal(registry.incident_repository, "ores-truffle-oreslang/oreslang-platform-conformance");
   assert.equal(registry.incident_repository_id, 1413795502);
-  assert.deepEqual(registry.independent_reviewer, { login: "ORESoftware", user_id: 11139560 });
+  assert.deepEqual(registry.independent_reviewer, { status: "UNASSIGNED_PENDING_EXTERNAL_SECURITY_REVIEW", login: null, user_id: null });
+  assert.deepEqual(registry.disposition_contact,{login:"ORESoftware",user_id:11139560,qualifies_as_independent_authorization_reviewer:false});
+  assert.deepEqual(registry.independent_review_policy,{excluded_operator_user_ids:[2148448,11139560],protected_source_main_required:true,exact_authorization_head_approval_required:true,disposition_issue_closure_alone_never_authorizes_export:true});
   assert.equal(registry.source_transfer_authorized, false);
   assert.equal(
     registry.resolution_marker_template,
@@ -50,7 +53,7 @@ test("eight-incident registry is exact and non-authorizing", () => {
   assert.ok(registry.incidents.every((entry) => typeof entry.packet === "string" && entry.packet.length > 0));
 });
 
-test("closure contract requires same independent identity and protected registry update", () => {
+test("closure contract separates disposition contact from independent authorization and requires protected registry update", () => {
   assert.deepEqual(registry.closure_contract, {
     issue_state: "closed",
     state_reason: "completed",
@@ -58,6 +61,7 @@ test("closure contract requires same independent identity and protected registry
     closed_by_user_id: 11139560,
     pinned_exact_resolution_comment_required: true,
     registry_must_be_updated_on_protected_source_main: true,
+    disposition_contact_not_authorization_approver: true,
   });
   assert.equal(registry.required_independent_disposition_fields.length, 9);
 });
@@ -66,7 +70,8 @@ test("review packet cannot be mistaken for transfer authorization", () => {
   assert.match(packet, /NON-AUTHORIZING \/ REVIEW ONLY/);
   assert.match(packet, /All eight incidents remain `hold`/);
   assert.match(packet, /No source transfer is authorized/);
-  for (const number of expected.map(({ number }) => number)) {
+  // The prose packet is historical; the current nine-entry registry is checked above.
+  for (const number of expected.map(({ number }) => number).filter(n=>n!==212)) {
     assert.match(packet, new RegExp("#" + number));
   }
   assert.match(packet, /PRIVATE_CI_INCIDENT_DISPOSITION_RESOLVED issue=#<NUMBER>/);
