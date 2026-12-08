@@ -3,7 +3,7 @@ import {isProxy} from 'node:util/types';
  // Actions, signatures, runner identity, or artifact contents.
 const SHA1=/^[0-9a-f]{40}$/;
 const SHA256=/^[0-9a-f]{64}$/;
-const BACKENDS=new Set(['java','llvm','net','wasm','forge','cranelift']);
+const BACKENDS=new Set(["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]);
 const REPO=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
 const plain=(v)=>!isProxy(v)&&v!==null&&typeof v==='object'&&!Array.isArray(v)&&
   (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
