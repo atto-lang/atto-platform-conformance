@@ -15,10 +15,11 @@ const hash_bytes = (b) => createHash('sha256').update(b).digest('hex');
 const events_digest = (schemaVersion, events) => hash_bytes(Buffer.from(JSON.stringify([
   schemaVersion,events.map(b=>b.toString('base64'))
 ])));
+const outbox_digest = messages => hash_bytes(Buffer.from(JSON.stringify(['atto.command.outbox.v1',messages.map(b=>b.toString('base64'))])));
 const hash_command_attempt = (e) => hash_bytes(Buffer.from(JSON.stringify([
   e.tenantId,e.actor,e.stateName,e.opId,e.epoch,e.expectedVersion,
   e.schemaVersion,e.commandHash,e.events.map(b=>b.toString('base64')),
-  e.resultBytes.toString('base64')
+  e.resultBytes.toString('base64'),e.outboxDigest
 ])));
 const checkpoint_hash = (e) => hash_bytes(Buffer.from(JSON.stringify([
   e.tenantId,e.actor,e.stateName,e.version,e.schemaVersion,e.payload.toString('base64')
@@ -73,6 +74,14 @@ export class BatchPersistenceSidecar {
         event_count INTEGER NOT NULL, events_digest TEXT, result_digest TEXT,
         result_bytes BLOB NOT NULL,
         PRIMARY KEY(tenant,actor,state_name,op_id));
+      CREATE TABLE IF NOT EXISTS command_outbox_batches (
+        tenant TEXT NOT NULL,actor TEXT NOT NULL,state_name TEXT NOT NULL,
+        op_id TEXT NOT NULL,message_count INTEGER NOT NULL,digest TEXT NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name,op_id));
+      CREATE TABLE IF NOT EXISTS command_outbox (
+        tenant TEXT NOT NULL,actor TEXT NOT NULL,state_name TEXT NOT NULL,
+        op_id TEXT NOT NULL,ordinal INTEGER NOT NULL,payload BLOB NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name,op_id,ordinal));
       -- This is distinct from a legacy snapshot event: no new stream version.
       CREATE TABLE IF NOT EXISTS checkpoints (
         tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
@@ -137,6 +146,10 @@ export class BatchPersistenceSidecar {
     this.putOp = this.db.prepare('INSERT INTO operations(tenant,actor,state_name,op_id,digest,version,kind,payload_hash,origin_epoch) VALUES(?,?,?,?,?,?,?,?,?)');
     this.getCommand = this.db.prepare('SELECT command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
     this.putCommand = this.db.prepare('INSERT INTO command_commits(tenant,actor,state_name,op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
+    this.putOutboxBatch=this.db.prepare('INSERT INTO command_outbox_batches VALUES(?,?,?,?,?,?)');
+    this.putOutboxMessage=this.db.prepare('INSERT INTO command_outbox VALUES(?,?,?,?,?,?)');
+    this.getOutboxBatch=this.db.prepare('SELECT message_count,digest FROM command_outbox_batches WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
+    this.getOutboxMessages=this.db.prepare('SELECT ordinal,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM command_outbox WHERE tenant=? AND actor=? AND state_name=? AND op_id=? ORDER BY ordinal');
     this.getCheckpoint = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpoint = this.db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,schema_version=excluded.schema_version,payload=excluded.payload,digest=excluded.digest');
     this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
@@ -277,25 +290,27 @@ export class BatchPersistenceSidecar {
   // Guest-supplied tenant and epoch are NEVER trusted production authority.
   enqueueCommand(input) {
     const {tenantId,actor,stateName,opId,epoch,expectedVersion,
-      schemaVersion=1,commandBytes,events,resultBytes=Buffer.from('null')}=input??{};
+      schemaVersion=1,commandBytes,events,resultBytes=Buffer.from('null'),outboxMessages=[]}=input??{};
     if (tenantId!==this.tenantId) fail('WRONG_TENANT');
     if (![actor,stateName,opId].every(ident) || !uint(epoch) || epoch<1 ||
         !uint(expectedVersion) || !uint(schemaVersion) || schemaVersion<1 ||
         !Buffer.isBuffer(commandBytes) || !Buffer.isBuffer(resultBytes) ||
         !Array.isArray(events) || events.length<1 ||
         events.length>this.maxBatchEntries || events.length>10000 ||
-        !events.every(Buffer.isBuffer))
+        !events.every(Buffer.isBuffer) || !Array.isArray(outboxMessages) || outboxMessages.length>256 || !outboxMessages.every(Buffer.isBuffer) || events.length+outboxMessages.length>this.maxBatchEntries)
       fail('INVALID_COMMAND_WRITE');
     const eventBytes=events.reduce((n,b)=>n+b.length,0);
-    const batchBytes=eventBytes+commandBytes.length+resultBytes.length;
+    const outboxBytes=outboxMessages.reduce((n,b)=>n+b.length,0);
+    const batchBytes=eventBytes+commandBytes.length+resultBytes.length+outboxBytes;
     if (commandBytes.length>1048576 || resultBytes.length>1048576 ||
         events.some(b=>b.length>1048576) || eventBytes>16777216 ||
         commandBytes.length>this.maxPayloadBytes || resultBytes.length>this.maxPayloadBytes ||
-        events.some(b=>b.length>this.maxPayloadBytes) || batchBytes>this.maxBatchBytes)
+        events.some(b=>b.length>this.maxPayloadBytes) || outboxMessages.some(b=>b.length>1048576||b.length>this.maxPayloadBytes) || outboxBytes>16777216 || batchBytes>this.maxBatchBytes)
       fail('PAYLOAD_TOO_LARGE');
     const e={tenantId,actor,stateName,opId,epoch,expectedVersion,schemaVersion,
       kind:'command',commandBytes:Buffer.from(commandBytes),
-      events:events.map(b=>Buffer.from(b)),resultBytes:Buffer.from(resultBytes),eventBytes,batchBytes};
+      events:events.map(b=>Buffer.from(b)),resultBytes:Buffer.from(resultBytes),outboxMessages:outboxMessages.map(b=>Buffer.from(b)),eventBytes,batchBytes};
+    e.outboxDigest=outbox_digest(e.outboxMessages);
     e.commandHash=hash_bytes(e.commandBytes);
     e.eventsDigest=events_digest(e.schemaVersion,e.events);
     e.resultDigest=hash_bytes(e.resultBytes);
@@ -311,7 +326,7 @@ export class BatchPersistenceSidecar {
     }
     const charge=128+Buffer.byteLength(actor)+Buffer.byteLength(stateName)+
       Buffer.byteLength(opId)+e.commandBytes.length+e.resultBytes.length+
-      eventBytes+64*e.events.length;
+      eventBytes+outboxBytes+64*(e.events.length+e.outboxMessages.length);
     if(this.queue.length>=this.maxQueuedEntries || charge>this.maxQueuedBytes-this.queuedBytes)
       fail('BACKPRESSURE');
     this.queue.push({e,hash:attemptHash,k,charge});
@@ -453,6 +468,23 @@ export class BatchPersistenceSidecar {
     return cp;
   }
 
+  #outboxProof(tenantId,actor,stateName,opId) {
+    const batch=this.getOutboxBatch.get(tenantId,actor,stateName,opId);
+    // Pre-upgrade rows are not automatically certified as empty-outbox commands.
+    if(!batch||!uint(batch.message_count)||batch.message_count>256||
+       !/^[0-9a-f]{64}$/.test(batch.digest??''))fail('UNVERIFIED_COMMAND_OUTBOX');
+    const messages=[];let bytes=0;
+    for(const row of this.getOutboxMessages.iterate(tenantId,actor,stateName,opId)){
+      if(row.ordinal!==messages.length||messages.length>=batch.message_count||
+         !uint(row.bytes)||row.bytes>1048576||row.bytes>16777216-bytes||
+         !(row.payload instanceof Uint8Array)||row.payload.byteLength!==row.bytes)
+        fail('CORRUPT_COMMAND_OUTBOX');
+      messages.push(Buffer.from(row.payload));bytes+=row.bytes;
+    }
+    if(messages.length!==batch.message_count||outbox_digest(messages)!==batch.digest)
+      fail('CORRUPT_COMMAND_OUTBOX');
+    return {digest:batch.digest,messages};
+  }
   #commandProof(tenantId,actor,stateName,opId,commandHash,attempt=null) {
     const old=this.getCommand.get(tenantId,actor,stateName,opId);
     if(!old)return null;
@@ -472,10 +504,11 @@ export class BatchPersistenceSidecar {
       fail('UNVERIFIED_COMMAND_RECORD');
     if(hash_bytes(Buffer.from(old.result_bytes))!==old.result_digest)
       fail('CORRUPT_COMMAND_RESULT');
-    // An append retry must match the original schema, ordered events and result.
+    const outbox=this.#outboxProof(tenantId,actor,stateName,opId);
+    // An append retry must match the original schema, ordered events, result and outbox.
     // Receipt-only lookup deliberately needs only the original command bytes.
     if(attempt && (attempt.eventsDigest!==old.events_digest ||
-       attempt.resultDigest!==old.result_digest)) fail('OP_ID_CONFLICT');
+       attempt.resultDigest!==old.result_digest || attempt.outboxDigest!==outbox.digest)) fail('OP_ID_CONFLICT');
     const snap=this.db.prepare(
       'SELECT version,schema_version,length(payload) AS bytes,'+
       'substr(payload,1,1048577) AS payload,payload_hash,operation_digest FROM snapshots '+
@@ -526,6 +559,23 @@ export class BatchPersistenceSidecar {
       fail('INVALID_COMMAND_PROOF');
     return this.#readCommandProof(tenantId,actor,stateName,opId,epoch,hash_bytes(commandBytes));
   }
+  // Trusted host API. Reads immutable messages under the same fenced transaction
+  // as receipt verification. Delivery is at-least-once; consumers dedupe by
+  // (tenant,actor,state_name,op_id,ordinal). No external delivery ACK is implied.
+  readCommandOutbox({tenantId,actor,stateName,opId,epoch,commandBytes}={}) {
+    if(tenantId!==this.tenantId)fail('WRONG_TENANT');
+    if(![actor,stateName,opId].every(ident)||!uint(epoch)||epoch<1||
+       !Buffer.isBuffer(commandBytes)||commandBytes.length>this.maxPayloadBytes)
+      fail('INVALID_COMMAND_PROOF');
+    this.db.exec('BEGIN');
+    try{
+      if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
+      const proof=this.#commandProof(tenantId,actor,stateName,opId,hash_bytes(commandBytes));
+      if(!proof){this.db.exec('COMMIT');return null;}
+      const rows=this.#outboxProof(tenantId,actor,stateName,opId).messages.map((payload,ordinal)=>({ordinal,payload}));
+      this.db.exec('COMMIT');return rows;
+    }catch(err){try{this.db.exec('ROLLBACK');}catch{}throw err;}
+  }
   #readCommandProof(tenantId,actor,stateName,opId,epoch,commandHash,attempt=null) {
     this.db.exec('BEGIN');
     try {
@@ -568,7 +618,7 @@ export class BatchPersistenceSidecar {
     let bytes=0,count=0,rows=0;
     while(count<this.queue.length) {
       const e=this.queue[count].e;
-      const needed=e.kind==='command'?e.events.length:1;
+      const needed=e.kind==='command'?e.events.length+e.outboxMessages.length:1;
       const size=e.kind==='command'?e.batchBytes:e.payload.length;
       if(rows+needed>this.maxBatchEntries || bytes+size>this.maxBatchBytes)break;
       rows+=needed;bytes+=size;count++;
@@ -615,6 +665,9 @@ export class BatchPersistenceSidecar {
           this.putHead.run(t,a,s,next);
           this.putCommand.run(t,a,s,o,e.commandHash,version+1,next,e.events.length,
             e.eventsDigest,e.resultDigest,e.resultBytes);
+          this.putOutboxBatch.run(t,a,s,o,e.outboxMessages.length,e.outboxDigest);
+          for(let i=0;i<e.outboxMessages.length;i++)
+            this.putOutboxMessage.run(t,a,s,o,i,e.outboxMessages[i]);
           results.push({opId:o,status:'committed',durable:true,duplicate:false,
             firstVersion:version+1,version:next,eventCount:e.events.length,
             resultBytes:Buffer.from(e.resultBytes)});

@@ -231,3 +231,41 @@ test('flush splits commands by TOTAL batch bytes, not event bytes alone',()=>{
     assert.equal(db.verifyCommand(scope(second)).version,1);
   },{maxBatchBytes:100});
 });
+
+test('command outbox publishes only with the journal and preserves immutable ordered bytes on retry',()=>{
+  fixture(open=>{
+    const db=open();grant(db);
+    const e=cmd({outboxMessages:[Buffer.from('notify'),Buffer.from('audit')]});
+    db.enqueueCommand(e);assert.equal(db.readCommandOutbox(scope(e)),null);
+    e.outboxMessages[0].fill(0);
+    assert.equal(db.flush()[0].status,'committed');
+    assert.deepEqual(db.readCommandOutbox(scope(e)).map(r=>[r.ordinal,r.payload.toString()]),[[0,'notify'],[1,'audit']]);
+    assert.equal(db.enqueueCommand(cmd({outboxMessages:[Buffer.from('notify'),Buffer.from('audit')]})).duplicate,true);
+    assert.throws(()=>db.enqueueCommand(cmd({outboxMessages:[Buffer.from('audit'),Buffer.from('notify')]})),/OP_ID_CONFLICT/);
+    grant(db,'bank-1',2);
+    assert.throws(()=>db.readCommandOutbox(scope(e)),/STALE_EPOCH/);
+    assert.equal(db.readCommandOutbox(scope(cmd({epoch:2}))).length,2);
+  });
+});
+test('outbox insertion failure rolls back journal, head and command receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db);
+    const e=cmd({outboxMessages:[Buffer.from('notify')]});
+    db.db.exec("CREATE TRIGGER deny_outbox BEFORE INSERT ON command_outbox BEGIN SELECT RAISE(ABORT,'injected'); END");
+    db.enqueueCommand(e);assert.throws(()=>db.flush(),/OUTCOME_UNKNOWN/);
+    for(const table of ['events','heads','command_commits','command_outbox','command_outbox_batches'])
+      assert.equal(db.db.prepare('SELECT count(*) n FROM '+table).get().n,0);
+    db.db.exec('DROP TRIGGER deny_outbox');assert.equal(db.flush()[0].status,'committed');
+    assert.equal(db.readCommandOutbox(scope(e)).length,1);
+  });
+});
+test('corrupted outbox payload and missing manifest cannot authorize a receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db);const e=cmd({outboxMessages:[Buffer.from('notify')]});
+    db.enqueueCommand(e);db.flush();
+    db.db.prepare('UPDATE command_outbox SET payload=?').run(Buffer.from('changed'));
+    assert.throws(()=>db.verifyCommand(scope(e)),/CORRUPT_COMMAND_OUTBOX/);
+    db.db.exec('DELETE FROM command_outbox_batches');
+    assert.throws(()=>db.readCommandOutbox(scope(e)),/UNVERIFIED_COMMAND_OUTBOX/);
+  });
+});
