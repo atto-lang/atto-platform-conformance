@@ -61,24 +61,32 @@ function checkGrammar(s) {
     }
     if(s[i]==='"'){str();return;}
     const t=token(/(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/y);
-    if(!['true','false','null'].includes(t)&&!Number.isFinite(Number(t)))fail();
+    if(!['true','false','null'].includes(t)&&(!/^(0|[1-9][0-9]*)$/.test(t)||!Number.isSafeInteger(Number(t))))fail();
   }
   value(1);ws();if(i!==s.length)fail();
 }
-export function parseObservabilityChunk(input){
+// Both v1 profiles use only canonical nonnegative safe integer JSON numbers.
+// Larger counters are decimal strings. Reject rounding aliases before JSON.parse.
+export function parseStrictJsonl(input){
   if(!(input instanceof Uint8Array)||input.length===0||input.length>1048576||
     input[input.length-1]!==10)throw new Error('INVALID_CHUNK');
   const s=utf8.decode(input);
   if(s.startsWith('\uFEFF'))throw new Error('BOM');
   const lines=s.slice(0,-1).split('\n');
   if(lines.length>256)throw new Error('TOO_MANY_RECORDS');
-  const records=[];
-  const last=new Map();
-  let observedLoss=false;
-  for(const line of lines){
+  return lines.map(line=>{
     if(!line||line.endsWith('\r')||bytes(line)>65536)throw new Error('INVALID_RECORD');
     checkGrammar(line);
     const r=JSON.parse(line);
+    if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('INVALID_RECORD');
+    return r;
+  });
+}
+export function parseObservabilityChunk(input){
+  const records=[];
+  const last=new Map();
+  let observedLoss=false;
+  for(const r of parseStrictJsonl(input)){
     if(!validate(r))throw new Error('INVALID_PROFILE');
     const stream=JSON.stringify([r.runtime_id,r.boot_id]);
     const seq=BigInt(r.seq);
