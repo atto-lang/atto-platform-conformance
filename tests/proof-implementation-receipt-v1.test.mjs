@@ -105,3 +105,34 @@ test('JSON Schema agrees with all proof evidence tiers and mutation source bindi
  assert.equal(schema.allOf.find(x=>x.if?.properties?.claim?.const==='MUTATION_SENSITIVE')
   .then.properties.mutationControls.minItems,1);
 });
+
+test('all nine backend identities are accepted only with matching source and compiler commit',()=>{
+ for(const backend of ["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]){
+  const r=fixture();r.implementation.backend=backend;
+  const repo='atto-lang/atto-source.'+backend;
+  r.implementation.source.repository=repo;r.implementation.run.repository=repo;
+  r.mutationControls[0].mutatedSource.repository=repo;r.mutationControls[0].run.repository=repo;
+  assert.equal(validate(r).backend,backend);
+  const wrong=structuredClone(r);wrong.implementation.compilerCommit='9'.repeat(40);
+  assert.throws(()=>validate(wrong),/backend, source repository and compiler commit/);
+  r.implementation.source.repository='atto-lang/atto-source.unknown';
+  assert.throws(()=>validate(r),/backend, source repository and compiler commit/);
+ }
+});
+test('rejects mutations outside original manifest, unmapped invariant and unchanged source tree',()=>{
+ for(const change of [
+  r=>r.implementation.source.paths.shift(),
+  r=>r.mutationControls[0].expectedInvariant='unmapped-invariant',
+  r=>r.mutationControls[0].mutatedSource.treeSha=r.implementation.source.treeSha
+ ]){const r=fixture();change(r);assert.throws(()=>validate(r),/mapped invariant/);}
+});
+test('rejects coercible non-string proof and mutation identifiers without invoking conversion',()=>{
+ let invoked=false;const id={toString(){invoked=true;return 'apparently-valid';}};
+ for(const change of [r=>r.proof.id=id,r=>r.mutationControls[0].id=id]){
+  const r=fixture();change(r);assert.throws(()=>validate(r));assert.equal(invoked,false);
+ }
+});
+test('schema and runtime share all nine backend names',()=>{
+ const schema=JSON.parse(readFileSync(new URL('../schemas/proof-implementation-receipt-v1.schema.json',import.meta.url),'utf8'));
+ assert.deepEqual(schema.properties.implementation.properties.backend.enum,["java","rs","llvm","net","cranelift","wasm","js","forge","wasmtime"]);
+});
