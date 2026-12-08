@@ -74,6 +74,7 @@
     "net",
     "forge",
     "wasm",
+    "wasmtime",
     "rs",
     "cranelift",
     "js",
@@ -100,6 +101,9 @@
       "status": "NOT_IMPLEMENTED_OR_NOT_VERIFIED"
     },
     "wasm": {
+      "status": "NOT_IMPLEMENTED_OR_NOT_VERIFIED"
+    },
+    "wasmtime": {
       "status": "NOT_IMPLEMENTED_OR_NOT_VERIFIED"
     },
     "net": {

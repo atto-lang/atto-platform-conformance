@@ -12,8 +12,8 @@ const contract = JSON.parse(readFileSync(
 const processGeneration = "550e8400-e29b-41d4-a716-446655440000";
 function validate(record, expectedGeneration = processGeneration,
     expectedActorIdentity = {
-      actorId:record.actor.actor_id,
-      actorGeneration:record.actor.actor_generation
+      actorId:"actor-7",
+      actorGeneration:"7"
     }) {
   return validateObservation(record, {processId:"runtime-a",processGeneration:expectedGeneration}, expectedActorIdentity);
 }
@@ -37,11 +37,12 @@ function sample() {
   };
 }
 
-test("contract inventory has eleven explicit backend evidence states", () => {
+test("contract inventory names all nine compiler backends and three additional profiles", () => {
   assert.equal(contract.schema, "atto.actor-runtime-memory-observation.v1");
   assert.equal(contract.status, "TARGET_CONTRACT_ONLY_NOT_BACKEND_PARITY");
-  assert.equal(contract.backend_inventory.length, 11);
-  assert.equal(new Set(contract.backend_inventory).size, 11);
+  const required = ["java", "llvm", "net", "forge", "wasm", "wasmtime", "rs", "cranelift", "js", "atto", "hdl", "realtime"];
+  assert.deepEqual([...contract.backend_inventory].sort(), required.sort());
+  assert.equal(new Set(contract.backend_inventory).size, 12);
   assert.deepEqual(Object.keys(contract.backend_evidence).sort(), [...contract.backend_inventory].sort());
   for (const backend of contract.backend_inventory) {
     assert.notEqual(contract.backend_evidence[backend].status, "PASS_EXECUTED");
