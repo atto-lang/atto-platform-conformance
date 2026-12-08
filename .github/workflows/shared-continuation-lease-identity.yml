@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'bin/shared-continuation-lease-identity-v1.mjs'
+      - 'bin/shared-continuation-lease-linearizability-v1.mjs'
       - 'verification/formal/external_lease_accounting.smt2'
       - 'verification/formal/replay_external_lease_accounting.py'
       - '.github/workflows/shared-continuation-lease-identity.yml'
@@ -10,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'bin/shared-continuation-lease-identity-v1.mjs'
+      - 'bin/shared-continuation-lease-linearizability-v1.mjs'
       - 'verification/formal/external_lease_accounting.smt2'
       - 'verification/formal/replay_external_lease_accounting.py'
       - '.github/workflows/shared-continuation-lease-identity.yml'
@@ -37,6 +39,8 @@ jobs:
           test "$(git hash-object verification/formal/external_lease_accounting.smt2)" = f95e64784987e3679a013ed77512ba9d8e1d7e38
           node bin/shared-continuation-lease-identity-v1.mjs | tee "$RUNNER_TEMP/identity.json"
           grep -Fx '{"scope":"BOUNDED_SHARED_CAPACITY_IDENTITY_MODEL_ONLY","states":418,"transitions":34694,"deniedReleases":9592,"reclaimed":20,"conditionalDrain":144,"mutationsDetected":6,"backendRefinement":"NOT_VERIFIED"}' "$RUNNER_TEMP/identity.json"
+          node bin/shared-continuation-lease-linearizability-v1.mjs | tee "$RUNNER_TEMP/linearizability.json"
+          grep -Fx '{"scope":"BOUNDED_ABSTRACT_HISTORY_LINEARIZABILITY_ONLY","cases":8,"schedulesPerCase":924,"histories":7392,"mutantsDetected":4,"counterexamples":{"split-admission":{"case":0,"schedule":"000010011111"},"stop-refund":{"case":1,"schedule":"000000111111"},"early-reclaim":{"case":1,"schedule":"000000111111"},"stale-release":{"case":4,"schedule":"000000111111"}},"productionRefinement":"NOT_VERIFIED"}' "$RUNNER_TEMP/linearizability.json"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           python3 verification/formal/replay_external_lease_accounting.py
