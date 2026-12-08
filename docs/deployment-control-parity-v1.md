@@ -1,0 +1,3 @@
+# Deployment control parity v1
+
+Candidate portable host reference for nine runtime backends. The JSON registry contains fourteen cases; the executable model covers only exact retry, key rebinding, stale process generation, restart and durable effect count. It assumes atomic durable settlement, two keys, two generations and two payloads. It does not model network, persistence failure, authorization, placement or migration. Other cases are required future runtime/provider tests, not passes. Run `node tests/deployment-control-parity-v1.model.mjs`. Backend status remains NOT_EXECUTED until exact-head compiled runtime tests and negative controls are recorded. No private source or implementation copied here.
