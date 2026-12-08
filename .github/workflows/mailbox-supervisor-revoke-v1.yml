@@ -4,6 +4,7 @@ on:
     paths:
       - 'tests/mailbox-supervisor-revoke-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
+      - 'formal/MailboxSlotIdentityV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -55,3 +56,7 @@ jobs:
           z3 formal/MailboxReclamationV1.smt2 | tee "$RUNNER_TEMP/mailbox-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/mailbox-proof-expected.txt"
           diff -u "$RUNNER_TEMP/mailbox-proof-expected.txt" "$RUNNER_TEMP/mailbox-proof.txt"
+          test "$(git hash-object formal/MailboxSlotIdentityV1.smt2)" = 51ea412dacc46e89f71864598239f9f672cfa5e1
+          z3 formal/MailboxSlotIdentityV1.smt2 | tee "$RUNNER_TEMP/slot-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/slot-proof-expected.txt"
+          diff -u "$RUNNER_TEMP/slot-proof-expected.txt" "$RUNNER_TEMP/slot-proof.txt"
