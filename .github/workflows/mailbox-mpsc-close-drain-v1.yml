@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/mailbox-mpsc-close-drain-v1.c'
+      - 'tests/mailbox-mpsc-cancel-rank-v1.mjs'
       - '.github/workflows/mailbox-mpsc-close-drain-v1.yml'
   workflow_dispatch:
 permissions:
@@ -30,3 +31,4 @@ jobs:
           done
           clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-mpsc-close-drain-v1.c -o "$RUNNER_TEMP/mpsc-san"
           timeout 40 "$RUNNER_TEMP/mpsc-san"
+          node tests/mailbox-mpsc-cancel-rank-v1.mjs
