@@ -1,0 +1,32 @@
+name: MPSC mailbox close and drain host reference
+on:
+  pull_request:
+    paths:
+      - 'tests/mailbox-mpsc-close-drain-v1.c'
+      - '.github/workflows/mailbox-mpsc-close-drain-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Execute exact-head host reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object tests/mailbox-mpsc-close-drain-v1.c)" = ce3f7bf31fb1f152289dd538315b8909472897a3
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          for opt in 0 3; do
+            gcc -std=c11 -O"$opt" -Wall -Wextra -Werror -pthread tests/mailbox-mpsc-close-drain-v1.c -o "$RUNNER_TEMP/mpsc-$opt"
+            timeout 40 "$RUNNER_TEMP/mpsc-$opt"
+          done
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-mpsc-close-drain-v1.c -o "$RUNNER_TEMP/mpsc-san"
+          timeout 40 "$RUNNER_TEMP/mpsc-san"
