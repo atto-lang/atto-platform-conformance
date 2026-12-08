@@ -21,7 +21,7 @@ check() {
 }
 check checked-first-fault.smt2 d2a27002fe62f993f7b99951de2ec3c734864047 3 3
 check binary64-truncation.smt2 77beafaa84e5c290dbb341ecaa853cced351b637 9 4
-check arithmetic-refinement.smt2 b5f957ed6a8a713ed59207d7d66732a10f92e5ba 7 5
+check arithmetic-refinement.smt2 d1fd975a258cb577b67ccb289f998ca57720c6ce 7 5
 check outcome-refinement.smt2 7040423081312d78afd616e5174ef00d0e7bfd16 8 4
 check typed-effects.smt2 1c6ff39cbaecbb9a4590e3d4197d32c2c582b221 10 5
 test "$total" -eq 58

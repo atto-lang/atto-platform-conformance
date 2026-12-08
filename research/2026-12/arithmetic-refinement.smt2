@@ -11,8 +11,8 @@
 (define-fun add-over () Bool (distinct (bvadd (wide a) (wide b)) (wide (bvadd a b))))
 (define-fun sub-over () Bool (distinct (bvsub (wide a) (wide b)) (wide (bvsub a b))))
 (define-fun sign ((x (_ BitVec 64))) (_ BitVec 1) ((_ extract 63 63) x))
-(push) (assert (distinct add-over (and (= (sign a) (sign b)) (distinct (sign a) (sign (bvadd a b)))))) (check-sat) (pop)
-(push) (assert (distinct sub-over (and (distinct (sign a) (sign b)) (distinct (sign a) (sign (bvsub a b)))))) (check-sat) (pop)
+(push) (assert (distinct add-over (and (= (sign a) (sign b)) (distinct (sign a) (sign (bvadd a b)))))) (check-sat-using (then simplify bit-blast sat)) (pop)
+(push) (assert (distinct sub-over (and (distinct (sign a) (sign b)) (distinct (sign a) (sign (bvsub a b)))))) (check-sat-using (then simplify bit-blast sat)) (pop)
 ; Div/rem instruction safety guards on actual 64-bit patterns.
 (define-fun special () Bool (and (= a min64) (= b neg1)))
 (define-fun reaches-divrem () Bool (and (distinct b z) (not special)))
