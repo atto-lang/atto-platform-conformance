@@ -82,6 +82,16 @@ export class BatchPersistenceSidecar {
         version INTEGER NOT NULL, command_count INTEGER NOT NULL,
         command_digest TEXT NOT NULL,
         PRIMARY KEY(tenant,actor,state_name));
+      -- Preserve the original domain events when moving a hot replay prefix.
+      CREATE TABLE IF NOT EXISTS archived_events (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, schema_version INTEGER NOT NULL,
+        op_id TEXT NOT NULL, payload BLOB NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name,version));
+      CREATE TABLE IF NOT EXISTS checkpoint_event_manifests (
+        tenant TEXT NOT NULL, actor TEXT NOT NULL, state_name TEXT NOT NULL,
+        version INTEGER NOT NULL, digest TEXT NOT NULL,
+        PRIMARY KEY(tenant,actor,state_name));
       -- Stable command receipts must not disappear after compaction.
       CREATE TRIGGER IF NOT EXISTS immutable_command_commits_delete
         BEFORE DELETE ON command_commits
@@ -102,6 +112,14 @@ export class BatchPersistenceSidecar {
     this.putCheckpoint = this.db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,schema_version=excluded.schema_version,payload=excluded.payload,digest=excluded.digest');
     this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
     this.readCheckpointEvents = this.db.prepare('SELECT version,op_id,schema_version FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? AND version<=? ORDER BY version ASC');
+    this.archiveCheckpointEvents = this.db.prepare(
+      'INSERT INTO archived_events SELECT * FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
+    this.readArchive = this.db.prepare(
+      'SELECT version,schema_version,op_id,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM archived_events WHERE tenant=? AND actor=? AND state_name=? ORDER BY version');
+    this.getArchiveManifest = this.db.prepare(
+      'SELECT version,digest FROM checkpoint_event_manifests WHERE tenant=? AND actor=? AND state_name=?');
+    this.putArchiveManifest = this.db.prepare(
+      'INSERT INTO checkpoint_event_manifests VALUES(?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,digest=excluded.digest');
     this.pruneCheckpointEvents = this.db.prepare('DELETE FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
     this.getCheckpointManifest = this.db.prepare('SELECT version,command_count,command_digest FROM checkpoint_index_manifests WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpointManifest = this.db.prepare('INSERT INTO checkpoint_index_manifests VALUES(?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,command_count=excluded.command_count,command_digest=excluded.command_digest');
@@ -127,6 +145,31 @@ export class BatchPersistenceSidecar {
     if(covered!==version)fail('CORRUPT_COMMAND_INDEX');
     return {commandCount:count,commandDigest:h.digest('hex')};
   }
+  archiveDigest(tenantId,actor,stateName,version) {
+    if(!uint(version)||version>262144)fail('ARCHIVE_LIMIT_EXCEEDED');
+    let expected=1,bytes=0;
+    const hash=createHash('sha256');
+    hash.update(JSON.stringify(['atto.event.archive.v1',tenantId,actor,stateName])+'\n');
+    for(const row of this.readArchive.iterate(tenantId,actor,stateName)) {
+      if(row.version!==expected||row.version>version||!ident(row.op_id)||
+         !uint(row.schema_version)||row.schema_version<1||
+         !uint(row.bytes)||row.bytes>1048576||row.bytes>16777216-bytes||
+         !(row.payload instanceof Uint8Array)||row.payload.byteLength!==row.bytes)
+        fail('CORRUPT_EVENT_ARCHIVE');
+      bytes+=row.bytes;expected++;
+      hash.update(JSON.stringify([row.version,row.schema_version,row.op_id,
+        Buffer.from(row.payload).toString('base64')])+'\n');
+    }
+    if(expected!==version+1)fail('CORRUPT_EVENT_ARCHIVE');
+    return hash.digest('hex');
+  }
+  verifyCheckpointArchive(tenantId,actor,stateName,checkpoint) {
+    const manifest=this.getArchiveManifest.get(tenantId,actor,stateName);
+    if(!manifest||manifest.version!==checkpoint.version)
+      fail('EVENT_ARCHIVE_MANIFEST_REQUIRED');
+    if(this.archiveDigest(tenantId,actor,stateName,checkpoint.version)!==manifest.digest)
+      fail('CORRUPT_EVENT_ARCHIVE');
+  }
   verifyCheckpointIndex(tenantId,actor,stateName,checkpoint) {
     const manifest=this.getCheckpointManifest.get(tenantId,actor,stateName);
     if(!manifest || manifest.version!==checkpoint.version)
@@ -135,6 +178,7 @@ export class BatchPersistenceSidecar {
     if(manifest.command_count!==summary.commandCount ||
        manifest.command_digest!==summary.commandDigest)
       fail('CORRUPT_COMMAND_INDEX');
+    this.verifyCheckpointArchive(tenantId,actor,stateName,checkpoint);
   }
   // TRUSTED CONTROL PLANE ONLY: never expose this to a guest actor.
   grantEpoch({ tenantId, actor, epoch }) {
@@ -235,6 +279,8 @@ export class BatchPersistenceSidecar {
     const old=this.getCommand.get(tenantId,actor,stateName,opId);
     if(!old)return null;
     if(old.command_hash!==hash_bytes(commandBytes))fail('OP_ID_CONFLICT');
+    const checkpoint=this.getCheckpoint.get(tenantId,actor,stateName);
+    if(checkpoint)this.verifyCheckpointIndex(tenantId,actor,stateName,checkpoint);
     if(!uint(old.first_version)||old.first_version<1||!uint(old.last_version)||
        !uint(old.event_count)||old.event_count<1||
        old.last_version-old.first_version+1!==old.event_count ||
@@ -397,6 +443,12 @@ export class BatchPersistenceSidecar {
           version:expectedVersion,schemaVersion,payload}));
       this.putCheckpointManifest.run(tenantId,actor,stateName,expectedVersion,
         index.commandCount,index.commandDigest);
+      // Archive and checkpoint publication share the same SQLite transaction.
+      // Old checkpoints without an archive manifest fail closed; no silent backfill.
+      const archived=this.archiveCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
+      if(archived.changes!==count)fail('JOURNAL_GAP');
+      this.putArchiveManifest.run(tenantId,actor,stateName,expectedVersion,
+        this.archiveDigest(tenantId,actor,stateName,expectedVersion));
       const pruned=this.pruneCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
       if(pruned.changes!==count)fail('JOURNAL_GAP');
       this.db.exec('COMMIT');
@@ -441,6 +493,9 @@ export class BatchPersistenceSidecar {
       this.verifyCheckpointIndex(tenantId,actor,stateName,checkpoint);
       snapshot={version:checkpoint.version,schemaVersion:checkpoint.schema_version,
         payload:owned,provenance:'command_checkpoint_v1',verifiedCommandIndex:true};
+    } else if(this.getArchiveManifest.get(tenantId,actor,stateName) ||
+              this.db.prepare('SELECT 1 FROM archived_events WHERE tenant=? AND actor=? AND state_name=? LIMIT 1').get(tenantId,actor,stateName)) {
+      fail('ORPHANED_EVENT_ARCHIVE');
     } else if(legacy) {
       snapshot={version:legacy.version,schemaVersion:legacy.schema_version,
         payload:Buffer.from(legacy.payload)};

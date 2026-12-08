@@ -359,3 +359,30 @@ test('corrupt command version range cannot generate a durable duplicate receipt'
       events:[Buffer.from('{}')],resultBytes:Buffer.from('null')}),/CORRUPT_COMMAND_RECORD/);
   });
 });
+
+test('checkpoint moves domain events into a retained byte-exact archive; corrupted archive denies recovery and receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db,'account',1);
+    const a=bank(db);a.restore();
+    do_commit(a,db,'d1',deposit(10));do_commit(a,db,'d2',deposit(20));
+    const original=db.db.prepare('SELECT version,schema_version,op_id,hex(payload) AS payload FROM events ORDER BY version').all();
+    assert.equal(a.checkpoint_and_compact().prunedEvents,2);
+    assert.deepEqual(db.db.prepare('SELECT version,schema_version,op_id,hex(payload) AS payload FROM archived_events ORDER BY version').all(),original);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM events').get().n,0);
+    assert.equal(db.verifyCommand(scope(1,'d1','deposit',10)).version,1);
+    db.db.prepare('UPDATE archived_events SET payload=? WHERE version=1').run(Buffer.from('{}'));
+    assert.throws(()=>read(db),/CORRUPT_EVENT_ARCHIVE/);
+    assert.throws(()=>db.verifyCommand(scope(1,'d1','deposit',10)),/CORRUPT_EVENT_ARCHIVE/);
+  });
+});
+test('failure while pruning hot events rolls back archive, manifest and checkpoint together',()=>{
+  fixture(open=>{
+    const db=open();grant(db,'account',1);
+    const a=bank(db);a.restore();do_commit(a,db,'d1',deposit(10));
+    db.db.exec("CREATE TRIGGER abort_archive_move BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'test'); END");
+    assert.throws(()=>a.checkpoint_and_compact(),/OUTCOME_UNKNOWN/);
+    for(const table of ['archived_events','checkpoint_event_manifests','checkpoints'])
+      assert.equal(db.db.prepare('SELECT count(*) n FROM '+table).get().n,0);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM events').get().n,1);
+  });
+});
