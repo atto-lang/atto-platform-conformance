@@ -589,6 +589,7 @@ export class BatchPersistenceSidecar {
     }catch(err){try{this.db.exec('ROLLBACK');}catch{}throw err;}
   }
   // Trusted host/control-plane APIs, never unmediated guest calls.
+  bindDeliveryConsumer(x) {return this.#delivery.bindConsumer(x)}
   discoverOutbox(x) {return this.#delivery.discover(x)}
   claimDelivery(x) {return this.#delivery.claim(x)}
   completeDelivery(x) {return this.#delivery.complete(x)}

@@ -13,6 +13,9 @@ export class DeliveryProjection {
     this.#db=db;this.#tenant=tenantId;this.#prove=prove;this.#clock=clock;
     db.exec(`CREATE TABLE IF NOT EXISTS delivery_clock_v1(tenant TEXT,actor TEXT,state_name TEXT,now_ms INTEGER NOT NULL,PRIMARY KEY(tenant,actor,state_name));
       CREATE TABLE IF NOT EXISTS delivery_lease_v1(tenant TEXT,actor TEXT,state_name TEXT,op_id TEXT,ordinal INTEGER,owner TEXT NOT NULL,epoch INTEGER NOT NULL,generation INTEGER NOT NULL,deadline INTEGER NOT NULL,acked INTEGER NOT NULL,PRIMARY KEY(tenant,actor,state_name,op_id,ordinal));
+      CREATE TABLE IF NOT EXISTS delivery_route_v1(tenant TEXT NOT NULL,actor TEXT NOT NULL,state_name TEXT NOT NULL,consumer TEXT NOT NULL,PRIMARY KEY(tenant,actor,state_name));
+      CREATE TRIGGER IF NOT EXISTS delivery_route_no_update BEFORE UPDATE ON delivery_route_v1 BEGIN SELECT RAISE(ABORT,'IMMUTABLE_DELIVERY_ROUTE'); END;
+      CREATE TRIGGER IF NOT EXISTS delivery_route_no_delete BEFORE DELETE ON delivery_route_v1 BEGIN SELECT RAISE(ABORT,'IMMUTABLE_DELIVERY_ROUTE'); END;
       CREATE TABLE IF NOT EXISTS projection_state_v1(tenant TEXT,actor TEXT,state_name TEXT,projection TEXT,version INTEGER NOT NULL,op_id TEXT NOT NULL,state BLOB NOT NULL,digest TEXT NOT NULL,PRIMARY KEY(tenant,actor,state_name,projection));`);
   }
   #scope(x) {
@@ -33,6 +36,11 @@ export class DeliveryProjection {
     const p=this.#prove({...x,opId});
     if(!p||!uint(p.firstVersion)||p.firstVersion<1||!uint(p.version)||p.version<p.firstVersion||!Array.isArray(p.messages)||p.messages.length>256||!p.messages.every(bytes))fail('UNVERIFIED_COMMAND');
     return p;
+  }
+  #requireRoute(k,x) {
+    const row=this.#db.prepare('SELECT consumer FROM delivery_route_v1 WHERE tenant=? AND actor=? AND state_name=?').get(...k);
+    if(row&&row.consumer!==x.consumerId)fail('DELIVERY_ROUTE_CONFLICT');
+    if(!row&&x.consumerId!==undefined)fail('DELIVERY_ROUTE_REQUIRED');
   }
   #message(x) {
     const p=this.#proof(x,x.opId);
@@ -55,6 +63,7 @@ export class DeliveryProjection {
   claim(x) {
     if(!x||!ident(x.owner)||!uint(x.ttlMs)||x.ttlMs<1||x.ttlMs>86400000)fail('INVALID_LEASE');
     return this.#tx(x,k=>{
+      this.#requireRoute(k,x);
       const payload=this.#message(x),now=this.#now(k),old=this.#lease(k,x);
       if(old?.acked)return {status:'acknowledged'};
       if(old&&now<old.deadline)return {status:'busy',deadline:old.deadline};
@@ -67,6 +76,7 @@ export class DeliveryProjection {
   complete(x) {
     if(!x||!ident(x.owner)||!uint(x.generation)||x.generation<1)fail('INVALID_LEASE');
     return this.#tx(x,k=>{
+      this.#requireRoute(k,x);
       this.#message(x);const now=this.#now(k),old=this.#lease(k,x);
       if(!old||old.owner!==x.owner||old.epoch!==x.epoch||old.generation!==x.generation)return {status:'stale_lease'};
       if(now>=old.deadline)return {status:'expired'};
@@ -99,6 +109,14 @@ export class DeliveryProjection {
         }
       }
       return {throughVersion:through,afterVersion:cursor,done:rows.length<=limit,messages};
+    });
+  }
+  bindConsumer(x) {
+    if(!ident(x?.consumerId))fail('INVALID_CONSUMER');
+    return this.#tx(x,k=>{
+      const existing=this.#db.prepare('SELECT consumer FROM delivery_route_v1 WHERE tenant=? AND actor=? AND state_name=?').get(...k);
+      if(existing){if(existing.consumer!==x.consumerId)fail('DELIVERY_ROUTE_CONFLICT');return existing.consumer;}
+      this.#db.prepare('INSERT INTO delivery_route_v1 VALUES(?,?,?,?)').run(...k,x.consumerId);return x.consumerId;
     });
   }
   #projection(k,x) {
