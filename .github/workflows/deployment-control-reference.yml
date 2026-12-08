@@ -21,3 +21,4 @@ jobs:
           node tests/deployment-control-parity-v1.model.mjs
           node tests/deployment-control-recovery-v1.model.mjs
           node tests/deployment-control-desired-v1.model.mjs
+          node tests/deployment-control-freshness-v1.model.mjs

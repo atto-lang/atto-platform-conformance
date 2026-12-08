@@ -168,6 +168,26 @@
       "id": "desired-unproven-settlement",
       "scenario": "Settlement requested without matching converged receipt and fresh generation",
       "expected": "REJECT_KEEP_RESERVATION"
+    },
+    {
+      "id": "observation-future",
+      "scenario": "Runtime observation timestamp is later than the controller clock",
+      "expected": "REJECT_NO_MUTATION"
+    },
+    {
+      "id": "observation-expired",
+      "scenario": "Runtime observation exceeds configured freshness budget",
+      "expected": "REJECT_NO_MUTATION"
+    },
+    {
+      "id": "settlement-sample-replay",
+      "scenario": "Settlement reuses or predates reservation observation or runtime acceptance",
+      "expected": "REJECT_KEEP_RESERVATION"
+    },
+    {
+      "id": "competing-reservation",
+      "scenario": "Two controllers reserve the same desired revision concurrently",
+      "expected": "ONE_RESERVATION_SAME_RECOVERY_KEY"
     }
   ],
   "receipt_requirements": [
