@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/theatre-shard-fence-model-v1.mjs'
+      - 'tests/theatre-shard-recovery-model-v2.mjs'
       - '.github/workflows/theatre-shard-fence-model-v1.yml'
 permissions:
   contents: read
@@ -23,3 +24,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           node tests/theatre-shard-fence-model-v1.mjs
+          node tests/theatre-shard-recovery-model-v2.mjs
