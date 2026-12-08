@@ -491,6 +491,15 @@
       ],
       "action": "signal cancellation or fault; attempt completion and destruction before physical exit; confirm actual exit then finish exact ticket",
       "expected": "fault seals admission without consuming claimed work; live task prevents completion and destruction; trusted quiescence is required before exact cleanup; ticket alone is insufficient"
+    },
+    {
+      "id": "task-ledger-wake-cleanup-authority",
+      "setup": [
+        "two ledgers with equal actor incarnation and local task identifiers",
+        "same wake generation or cleanup ordinal"
+      ],
+      "action": "submit the first ledger's wake or cleanup receipt to the second",
+      "expected": "foreign issuer receipt denied without stage or debt mutation; locally issued receipt remains usable only after independent trusted physical-return authentication"
     }
   ],
   "evidence_boundaries": {

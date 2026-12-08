@@ -60,3 +60,7 @@ Numerically equal generations and tickets in distinct registries do not establis
 ## Structured cancellation and physical completion
 
 An atomic subtree cancellation fences new descendant admissions without consuming existing pins. A racing child either enters before cancellation and is included in the cancelled inventory, or is denied. Parent exit requires all children and local pins to drain. The reference uses a serialized host gate; scheduler propagation latency and implementation refinement are not established. Claimed external work cannot be completed by a ticket or guest trap alone: the trusted broker must establish physical completion. Wasmtime's synchronous host cleanup draft assumes that evidence at the caller boundary; its smoke uses synthetic host work, not live external I/O.
+
+## Task ledger receipt issuer isolation
+
+Logical wake and cleanup receipts bind the issuing ledger, not merely actor incarnation, task number and generation or ordinal. Process-local issuer exhaustion must not wrap. Authentication of the actual physical carrier and completion remains a scheduler responsibility. Ordered subtree traversal may exploit strictly increasing child identities and the invariant that parents cannot retire before children; this is not a scheduler latency guarantee. The Rust host candidate requires executed current-head qualification.
