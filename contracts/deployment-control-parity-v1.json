@@ -128,6 +128,26 @@
       "id": "resource-overflow",
       "scenario": "Requested resources exceed representable or admitted limit",
       "expected": "REJECT_NO_EFFECT"
+    },
+    {
+      "id": "operation-key-lookup",
+      "scenario": "Authenticated operator looks up its original idempotency key after losing a response",
+      "expected": "ORIGINAL_LOCAL_RECORD_NO_EFFECT"
+    },
+    {
+      "id": "operation-key-unknown",
+      "scenario": "Lookup key has no durable local record",
+      "expected": "UNKNOWN_NOT_PROOF_NO_EFFECT"
+    },
+    {
+      "id": "operation-key-unauthorized",
+      "scenario": "Unauthenticated lookup of any key",
+      "expected": "REJECT_NO_DISCLOSURE_NO_EFFECT"
+    },
+    {
+      "id": "operation-key-mismatch",
+      "scenario": "Control response identity does not match the requested key",
+      "expected": "REJECT_MISMATCH_NO_EFFECT"
     }
   ],
   "receipt_requirements": [
