@@ -16,7 +16,7 @@ Bind one canonical source tree to a token-free alternate-runner mirror and to a 
 - Artifact SHA-256 and size are bound to the output.
 - Test accounting must be complete: executed = passed + failed, with zero failures.
 
-Supported backends: Java, LLVM, .NET, Wasm, Forge and Cranelift.
+Supported backends: Java, Rust, LLVM, .NET, Cranelift, Wasm, JavaScript, Forge and Wasmtime. Canonical repository identity is required for each. This list denotes receipt support, not executable compiler qualification.
 
 ## Trust boundary
 
@@ -25,7 +25,7 @@ The receipt's strings, hashes and status fields are untrusted until a separate v
 ## Alternate-runner procedure
 
 1. Resolve the source repository's exact commit, tree, path list and blob SHA values.
-2. Mirror the Git tree into a permitted carrier repository without exporting credentials or private source secrets.
+2. Only when the source-export policy explicitly permits the exact destination and source scope, mirror the Git tree without credentials. Incident holds and deny-by-default rules take precedence; otherwise use source-local execution. A structural receipt never authorizes transfer.
 3. Recompute every blob SHA and the complete tree SHA on the carrier.
 4. Require exact equality of tree SHA and canonical blob-manifest SHA before scheduling the build.
 5. Run the carrier workflow against its local mirror commit using its own Actions identity and budget.
