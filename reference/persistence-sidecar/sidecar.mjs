@@ -201,8 +201,7 @@ export class BatchPersistenceSidecar {
     // Fence before dedup: stale actors cannot retrieve a prior success receipt.
     if(this.getFence.get(tenantId,actor)?.epoch!==epoch) fail('STALE_EPOCH');
     if(this.getCommand.get(tenantId,actor,stateName,opId))
-      return this.verifyCommand({tenantId,actor,stateName,opId,epoch,
-        commandBytes:e.commandBytes});
+      return this.#readCommandProof(tenantId,actor,stateName,opId,epoch,e.commandHash,e);
     if(this.getOp.get(tenantId,actor,stateName,opId))fail('OP_ID_CONFLICT');
     const k=key(e),attemptHash=hash_command_attempt(e),pending=this.pending.get(k);
     if(pending) {
@@ -334,7 +333,7 @@ export class BatchPersistenceSidecar {
     return saved.version;
   }
 
-  #commandProof(tenantId,actor,stateName,opId,commandHash) {
+  #commandProof(tenantId,actor,stateName,opId,commandHash,attempt=null) {
     const old=this.getCommand.get(tenantId,actor,stateName,opId);
     if(!old)return null;
     if(old.command_hash!==commandHash)fail('OP_ID_CONFLICT');
@@ -353,6 +352,10 @@ export class BatchPersistenceSidecar {
       fail('UNVERIFIED_COMMAND_RECORD');
     if(hash_bytes(Buffer.from(old.result_bytes))!==old.result_digest)
       fail('CORRUPT_COMMAND_RESULT');
+    // An append retry must match the original schema, ordered events and result.
+    // Receipt-only lookup deliberately needs only the original command bytes.
+    if(attempt && (attempt.eventsDigest!==old.events_digest ||
+       attempt.resultDigest!==old.result_digest)) fail('OP_ID_CONFLICT');
     const snap=this.db.prepare(
       'SELECT version,schema_version,length(payload) AS bytes,'+
       'substr(payload,1,1048577) AS payload,payload_hash,operation_digest FROM snapshots '+
@@ -399,10 +402,13 @@ export class BatchPersistenceSidecar {
     if(![actor,stateName,opId].every(ident) || !uint(epoch) || epoch<1 ||
        !Buffer.isBuffer(commandBytes) || commandBytes.length>this.maxPayloadBytes)
       fail('INVALID_COMMAND_PROOF');
+    return this.#readCommandProof(tenantId,actor,stateName,opId,epoch,hash_bytes(commandBytes));
+  }
+  #readCommandProof(tenantId,actor,stateName,opId,epoch,commandHash,attempt=null) {
     this.db.exec('BEGIN');
     try {
       if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
-      const proof=this.#commandProof(tenantId,actor,stateName,opId,hash_bytes(commandBytes));
+      const proof=this.#commandProof(tenantId,actor,stateName,opId,commandHash,attempt);
       this.db.exec('COMMIT');
       return proof;
     } catch(err) {
@@ -458,8 +464,13 @@ export class BatchPersistenceSidecar {
           if(old) {
             if(old.command_hash!==e.commandHash)
               results.push({opId:o,status:'rejected',durable:false,code:'OP_ID_CONFLICT'});
-            else
-              results.push(this.#commandProof(t,a,s,o,e.commandHash));
+            else {
+              try { results.push(this.#commandProof(t,a,s,o,e.commandHash,e)); }
+              catch(err) {
+                if(!(err instanceof AdmissionError) || err.code!=='OP_ID_CONFLICT')throw err;
+                results.push({opId:o,status:'rejected',durable:false,code:'OP_ID_CONFLICT'});
+              }
+            }
             continue;
           }
           if(this.getOp.get(t,a,s,o)) {

@@ -173,3 +173,35 @@ test('multiple commands on one actor preserve version order in one batch',()=>{
     assert.equal(state(db,cmd()).events.length,3);
   });
 });
+
+test('committed append retries bind schema, ordered event bytes and result after failover',()=>{
+  fixture(open=>{
+    const db=open();grant(db);db.enqueueCommand(cmd());db.flush();grant(db,'bank-1',2);
+    const retry=cmd({epoch:2});
+    for(const changed of [
+      {...retry,schemaVersion:2},
+      {...retry,events:[...retry.events].reverse()},
+      {...retry,resultBytes:Buffer.from('{"balance_cents":999}')},
+    ]) assert.throws(()=>db.enqueueCommand(changed),/OP_ID_CONFLICT/);
+    assert.equal(db.enqueueCommand(retry).duplicate,true);
+    assert.equal(db.verifyCommand(scope(retry)).resultBytes.toString(),retry.resultBytes.toString());
+    assert.equal(state(db,retry).version,2);
+    assert.equal(db.flush().length,0);
+  });
+});
+
+test('concurrent connections reject incompatible queued retries at flush without starving unrelated writes',()=>{
+  fixture(open=>{
+    const a=open(),b=open();grant(a);grant(a,'bank-2');
+    const original=cmd(),changed=cmd({schemaVersion:2});
+    a.enqueueCommand(original);b.enqueueCommand(changed);
+    b.enqueueCommand(cmd({actor:'bank-2',opId:'independent'}));
+    assert.equal(a.flush()[0].status,'committed');
+    const result=b.flush();
+    assert.deepEqual(result[0],{opId:original.opId,status:'rejected',durable:false,code:'OP_ID_CONFLICT'});
+    assert.equal(result[1].status,'committed');
+    assert.equal(state(b,original).version,2);
+    assert.equal(state(b,cmd({actor:'bank-2'})).version,2);
+    assert.equal(b.queue.length,0);
+  });
+});
