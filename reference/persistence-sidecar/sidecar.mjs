@@ -137,7 +137,7 @@ export class BatchPersistenceSidecar {
     this.putHead = this.db.prepare('INSERT INTO heads VALUES(?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version');
     this.getReplaySnapshot = this.db.prepare(
       'SELECT version,schema_version,length(payload) AS bytes,'+
-      'substr(payload,1,1048577) AS payload,payload_hash,operation_digest '+
+      'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,payload_hash,operation_digest '+
       'FROM snapshots WHERE tenant=? AND actor=? AND state_name=?'
     );
     this.getReplayUsage = this.db.prepare(
@@ -148,20 +148,20 @@ export class BatchPersistenceSidecar {
     this.putSnapshot = this.db.prepare('INSERT INTO snapshots(tenant,actor,state_name,version,schema_version,payload,payload_hash,operation_digest) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version, schema_version=excluded.schema_version, payload=excluded.payload, payload_hash=excluded.payload_hash, operation_digest=excluded.operation_digest');
     this.putEvent = this.db.prepare('INSERT INTO events VALUES(?,?,?,?,?,?,?)');
     this.putOp = this.db.prepare('INSERT INTO operations(tenant,actor,state_name,op_id,digest,version,kind,payload_hash,origin_epoch) VALUES(?,?,?,?,?,?,?,?,?)');
-    this.getCommand = this.db.prepare('SELECT command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
+    this.getCommand = this.db.prepare('SELECT command_hash,first_version,last_version,event_count,events_digest,result_digest,length(result_bytes) AS result_length,CASE WHEN typeof(result_bytes)=\'blob\' THEN coalesce(substr(result_bytes,1,1048577),zeroblob(0)) ELSE NULL END AS result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
     this.putCommand = this.db.prepare('INSERT INTO command_commits(tenant,actor,state_name,op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
     this.putOutboxBatch=this.db.prepare('INSERT INTO command_outbox_batches VALUES(?,?,?,?,?,?)');
     this.putOutboxMessage=this.db.prepare('INSERT INTO command_outbox VALUES(?,?,?,?,?,?)');
     this.getOutboxBatch=this.db.prepare('SELECT message_count,digest FROM command_outbox_batches WHERE tenant=? AND actor=? AND state_name=? AND op_id=?');
-    this.getOutboxMessages=this.db.prepare('SELECT ordinal,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM command_outbox WHERE tenant=? AND actor=? AND state_name=? AND op_id=? ORDER BY ordinal');
-    this.getCheckpoint = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
+    this.getOutboxMessages=this.db.prepare('SELECT ordinal,length(payload) AS bytes,CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload FROM command_outbox WHERE tenant=? AND actor=? AND state_name=? AND op_id=? ORDER BY ordinal');
+    this.getCheckpoint = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,digest FROM checkpoints WHERE tenant=? AND actor=? AND state_name=?');
     this.putCheckpoint = this.db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,actor,state_name) DO UPDATE SET version=excluded.version,schema_version=excluded.schema_version,payload=excluded.payload,digest=excluded.digest');
-    this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
+    this.getLegacySnapshot = this.db.prepare('SELECT version,schema_version,length(payload) AS bytes,CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?');
     this.readCheckpointEvents = this.db.prepare('SELECT version,op_id,schema_version FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? AND version<=? ORDER BY version ASC');
     this.archiveCheckpointEvents = this.db.prepare(
       'INSERT INTO archived_events SELECT * FROM events WHERE tenant=? AND actor=? AND state_name=? AND version<=?');
     this.readArchive = this.db.prepare(
-      'SELECT version,schema_version,op_id,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM archived_events WHERE tenant=? AND actor=? AND state_name=? ORDER BY version');
+      'SELECT version,schema_version,op_id,length(payload) AS bytes,CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload FROM archived_events WHERE tenant=? AND actor=? AND state_name=? ORDER BY version');
     this.getArchiveManifest = this.db.prepare(
       'SELECT version,digest FROM checkpoint_event_manifests WHERE tenant=? AND actor=? AND state_name=?');
     this.putArchiveManifest = this.db.prepare(
@@ -177,7 +177,7 @@ export class BatchPersistenceSidecar {
       const proof=this.#commandProof(x.tenantId,x.actor,x.stateName,x.opId,old.command_hash);
       return {...proof,messages:this.#outboxProof(x.tenantId,x.actor,x.stateName,x.opId).messages};
     }});
-    this.readIndexedCommands = this.db.prepare('SELECT op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND last_version<=? ORDER BY first_version ASC,op_id ASC');
+    this.readIndexedCommands = this.db.prepare('SELECT op_id,command_hash,first_version,last_version,event_count,events_digest,result_digest,length(result_bytes) AS result_length,CASE WHEN typeof(result_bytes)=\'blob\' THEN coalesce(substr(result_bytes,1,1048577),zeroblob(0)) ELSE NULL END AS result_bytes FROM command_commits WHERE tenant=? AND actor=? AND state_name=? AND last_version<=? ORDER BY first_version ASC,op_id ASC');
   }
   // Cover the full retained command history through the checkpoint boundary.
   // Host-only O(N) audit, bounded to prevent unbounded checkpoint/recovery work.
@@ -190,7 +190,7 @@ export class BatchPersistenceSidecar {
          !uint(row.first_version) || row.first_version!==covered+1 ||
          !uint(row.last_version) || !uint(row.event_count) ||
          row.last_version-row.first_version+1!==row.event_count ||
-         !(row.result_bytes instanceof Uint8Array) || row.result_bytes.byteLength>1048576 || !/^[0-9a-f]{64}$/.test(row.events_digest??'') || !/^[0-9a-f]{64}$/.test(row.result_digest??'') || hash_bytes(Buffer.from(row.result_bytes))!==row.result_digest)fail('CORRUPT_COMMAND_INDEX');
+         !uint(row.result_length) || row.result_length>1048576 || !(row.result_bytes instanceof Uint8Array) || row.result_bytes.byteLength!==row.result_length || !/^[0-9a-f]{64}$/.test(row.events_digest??'') || !/^[0-9a-f]{64}$/.test(row.result_digest??'') || hash_bytes(Buffer.from(row.result_bytes))!==row.result_digest)fail('CORRUPT_COMMAND_INDEX');
       // node:sqlite returns a Uint8Array for BLOB columns, not a Buffer.
       h.update(JSON.stringify([row.op_id,row.command_hash,row.first_version,
         row.last_version,row.event_count,row.events_digest,row.result_digest,this.#outboxProof(tenantId,actor,stateName,row.op_id).digest,Buffer.from(row.result_bytes).toString('base64')])+'\n');
@@ -368,7 +368,7 @@ export class BatchPersistenceSidecar {
     if(e.kind==='event') {
       const event=this.db.prepare(
         'SELECT schema_version,length(payload) AS bytes,'+
-        'substr(payload,1,1048577) AS payload,op_id FROM events '+
+        'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,op_id FROM events '+
         'WHERE tenant=? AND actor=? AND state_name=? AND version=?'
       ).get(e.tenantId,e.actor,e.stateName,op.version);
       if(event) {
@@ -393,7 +393,7 @@ export class BatchPersistenceSidecar {
     } else {
       const snapshot=this.db.prepare(
         'SELECT version,schema_version,length(payload) AS bytes,'+
-        'substr(payload,1,1048577) AS payload,payload_hash,'+
+        'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,payload_hash,'+
         'operation_digest FROM snapshots '+
         'WHERE tenant=? AND actor=? AND state_name=?'
       ).get(e.tenantId,e.actor,e.stateName);
@@ -506,8 +506,8 @@ export class BatchPersistenceSidecar {
        !uint(old.last_version)||old.last_version>head||
        !uint(old.event_count)||old.event_count<1||old.event_count>10000||
        old.last_version-old.first_version+1!==old.event_count||
-       !(old.result_bytes instanceof Uint8Array)||
-       old.result_bytes.byteLength>1048576)
+       !uint(old.result_length)||old.result_length>1048576||!(old.result_bytes instanceof Uint8Array)||
+       old.result_bytes.byteLength!==old.result_length)
       fail('CORRUPT_COMMAND_RECORD');
     if(typeof old.events_digest!=='string' ||
        !/^[0-9a-f]{64}$/.test(old.events_digest) ||
@@ -523,7 +523,7 @@ export class BatchPersistenceSidecar {
        attempt.resultDigest!==old.result_digest || attempt.outboxDigest!==outbox.digest)) fail('OP_ID_CONFLICT');
     const snap=this.db.prepare(
       'SELECT version,schema_version,length(payload) AS bytes,'+
-      'substr(payload,1,1048577) AS payload,payload_hash,operation_digest FROM snapshots '+
+      'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,payload_hash,operation_digest FROM snapshots '+
       'WHERE tenant=? AND actor=? AND state_name=?'
     ).get(tenantId,actor,stateName);
     const cp=this.#indexedCheckpoint(tenantId,actor,stateName,head);
@@ -535,7 +535,7 @@ export class BatchPersistenceSidecar {
       const table=cp&&old.last_version<=cp.version?'archived_events':'events';
       const rows=this.db.prepare(
         'SELECT version,schema_version,length(payload) AS bytes,'+
-        'substr(payload,1,1048577) AS payload '+
+        'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload '+
         'FROM '+table+' WHERE tenant=? AND actor=? AND state_name=? '+
         'AND op_id=? AND version BETWEEN ? AND ? ORDER BY version ASC'
       );
@@ -931,7 +931,7 @@ export class BatchPersistenceSidecar {
     if (!uint(head)) fail('INCOMPLETE_ACTOR_JOURNAL');
     const saved = this.db.prepare(
       'SELECT version,schema_version,length(payload) AS bytes,' +
-      'substr(payload,1,1048577) AS payload,payload_hash,operation_digest FROM snapshots ' +
+      'CASE WHEN typeof(payload)=\'blob\' THEN coalesce(substr(payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,payload_hash,operation_digest FROM snapshots ' +
       'WHERE tenant=? AND actor=? AND state_name=?'
     ).get(tenantId,actor,stateName);
     let snapshot=null, since=0;
@@ -957,7 +957,7 @@ export class BatchPersistenceSidecar {
     let expected=since+1, aggregateBytes=0;
     const rows=this.db.prepare(
       'SELECT e.version,e.schema_version,e.op_id,length(e.payload) AS bytes,' +
-      'substr(e.payload,1,1048577) AS payload,' +
+      'CASE WHEN typeof(e.payload)=\'blob\' THEN coalesce(substr(e.payload,1,1048577),zeroblob(0)) ELSE NULL END AS payload,' +
       'o.version AS legacy_version,o.kind AS legacy_kind,' +
       'o.payload_hash AS legacy_payload_hash,' +
       'o.origin_epoch AS legacy_epoch,o.digest AS legacy_digest,' +

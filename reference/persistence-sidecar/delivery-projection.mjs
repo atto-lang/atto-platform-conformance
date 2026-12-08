@@ -121,7 +121,7 @@ export class DeliveryProjection {
   }
   #projection(k,x) {
     if(!ident(x.projection))fail('INVALID_PROJECTION');
-    const row=this.#db.prepare('SELECT version,op_id,length(state) AS n,substr(state,1,1048577) AS state,digest FROM projection_state_v1 WHERE tenant=? AND actor=? AND state_name=? AND projection=?').get(...k,x.projection);
+    const row=this.#db.prepare('SELECT version,op_id,length(state) AS n,CASE WHEN typeof(state)=\'blob\' THEN coalesce(substr(state,1,1048577),zeroblob(0)) ELSE NULL END AS state,digest FROM projection_state_v1 WHERE tenant=? AND actor=? AND state_name=? AND projection=?').get(...k,x.projection);
     if(!row)return {version:0,opId:null,state:null};
     if(!uint(row.version)||row.version<1||!ident(row.op_id)||!uint(row.n)||row.n>1048576||!(row.state instanceof Uint8Array)||row.state.length!==row.n)fail('CORRUPT_PROJECTION');
     const state=Buffer.from(row.state);
