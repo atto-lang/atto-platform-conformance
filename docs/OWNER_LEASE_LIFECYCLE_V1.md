@@ -68,3 +68,7 @@ Logical wake and cleanup receipts bind the issuing ledger, not merely actor inca
 ## Bounded cancellation scratch
 
 For bounded host ledgers requiring allocation-free cancellation, the ordered traversal may use a fixed-capacity scratch prefix, sized to the maximum admitted task count. Compute descendant membership independently of pre-existing cancellation marks and complete inventory before publishing the marks. The Rust candidate uses 1,024 64-bit task IDs (8 KiB stack scratch); this is a host implementation choice, not a universal stack budget or measured latency guarantee. The equivalent independent C++ traversal was executed under GCC and Clang ASan/UBSan; Rust execution remains required.
+
+## Constant-size cancellation cursor
+
+For bounded ordered ledgers, a cursor and transient per-entry marker can replace the task-count-sized stack array. Overwrite markers in parent-before-child order, publish only after collection, then clear all transient markers. Existing cancellation is monotonic but is not a membership oracle. This uses exclusive host ownership and adds one Boolean field per record; layout padding and actual compiled stack usage require measurement. The C++ independent reference passed locally; Rust and generated guests remain unqualified.

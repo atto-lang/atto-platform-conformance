@@ -509,6 +509,15 @@
       ],
       "action": "cancel exact subtree at full capacity and repeat cancellation",
       "expected": "complete descendant inventory collected without dynamic allocation in the bounded traversal; scratch writes remain in bounds; existing unrelated marks and all resource obligations preserved; repeated cancellation is inert"
+    },
+    {
+      "id": "ordered-cancellation-cursor-transient-mark-isolation",
+      "setup": [
+        "ordered task forest at full capacity",
+        "preexisting cancellation marks and stale scratch markers"
+      ],
+      "action": "cancel exact subtree using bounded cursor, repeat with another root",
+      "expected": "reachability determined by current traversal, not previous marks; unrelated cancellation unchanged; all transient marks cleared before return; no task-count-sized temporary array or dynamic allocation required by this implementation"
     }
   ],
   "evidence_boundaries": {
