@@ -5,6 +5,7 @@ on:
       - 'tests/mailbox-supervisor-revoke-v1.c'
       - 'tests/mailbox-arena-epoch-pins-v1.mjs'
       - 'tests/mailbox-arena-pin-v1.c'
+      - 'tests/arena-multi-pin-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
       - 'formal/MailboxSlotIdentityV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
@@ -74,3 +75,13 @@ jobs:
           done
           clang -std=c11 -Wall -Wextra -Werror -O1 -g -pthread -fsanitize=address,undefined tests/mailbox-arena-pin-v1.c -o "$RUNNER_TEMP/arena-pin-san"
           timeout 30 "$RUNNER_TEMP/arena-pin-san"
+      - name: Replay concurrent multi-pin reclamation
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/arena-multi-pin-v1.c)" = 6bd114577c4002092c9fc4b815f1340a788bac9a
+          for opt in 0 3; do
+            gcc -std=c11 -Wall -Wextra -Werror -O"$opt" -pthread tests/arena-multi-pin-v1.c -o "$RUNNER_TEMP/multi-pin-$opt"
+            timeout 30 "$RUNNER_TEMP/multi-pin-$opt"
+          done
+          clang -std=c11 -Wall -Wextra -Werror -O1 -g -pthread -fsanitize=address,undefined tests/arena-multi-pin-v1.c -o "$RUNNER_TEMP/multi-pin-san"
+          timeout 30 "$RUNNER_TEMP/multi-pin-san"
