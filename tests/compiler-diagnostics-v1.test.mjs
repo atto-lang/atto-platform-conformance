@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {qualifiesUnresolvedName as qualifies} from '../src/compiler-diagnostics-v1.mjs';
+import {qualifiesUnresolvedName as qualifies, qualifiesUnresolvedNameJsonl as wireQualifies} from '../src/compiler-diagnostics-v1.mjs';
 const file = 'src/main.atto', source = '// é\r\nmissing';
 const startByte = Buffer.byteLength('// é\r\n'), endByte = startByte + 7;
 const primary = {file,startByte,endByte};
@@ -67,4 +67,44 @@ test('bounded exhaustive perturbation of primary range and subject',()=>{
       }
   assert.equal(accepted,1);
   assert.equal(cases,3*(endByte+2)**2);
+});
+
+test('strict wire admission, independent of stdout and parsed-record claims',()=>{
+  const line=JSON.stringify(record);
+  const run=stderrBytes=>wireQualifies({...candidate,stderrBytes});
+  assert.equal(run(Buffer.from(line+'\n')),true);
+  for(const bad of [
+    line, line+'\r\n', '\ufeff'+line+'\n',
+    line.replace('"schemaVersion":1','"schemaVersion":1.00000000000000001')+'\n',
+    line.replace('"schemaVersion":1','"schemaVersion":1e0')+'\n',
+    line.replace('"schemaVersion":1','"schemaVersion":1,"schemaVersion":1')+'\n',
+    line.replace('"subject":"missing"','"subject":"other","subj\\u0065ct":"missing"')+'\n',
+    line.replace('"startByte":'+startByte,'"startByte":'+startByte+'.00000000000000001')+'\n',
+    line.replace('"related":[]','"related":[],"payload":"secret"')+'\n',
+    line.replace('"fixes":[]','"fixes":[],"unknown":true')+'\n',
+    line.replace('"message":','"message":"\\ud800","oldMessage":')+'\n',
+    line+'\n'+line+'\n'
+  ])assert.equal(run(Buffer.from(bad)),false,bad);
+  assert.equal(run(Buffer.from([0xff,10])),false);
+  assert.equal(wireQualifies({...candidate,stderrBytes:Buffer.alloc(0),stdout:line}),false);
+});
+test('bounded Cartesian admission model: each independent predicate is mandatory',()=>{
+  let count=0, accepted=0;
+  for(const exitCode of [0,1,null])
+  for(const signal of [null,'SIGKILL'])
+  for(const processError of [null,'ENOENT'])
+  for(const artifactPublished of [false,true,undefined])
+  for(const diagnosticsComplete of [false,true])
+  for(const severity of ['error','warning'])
+  for(const subject of ['missing','other'])
+  for(const framing of ['valid','truncated','duplicate']){
+    const line=JSON.stringify({...record,severity,subject});
+    const raw=framing==='valid'?line+'\n':framing==='truncated'?line:line.replace('"schemaVersion":1','"schemaVersion":1,"schemaVersion":1')+'\n';
+    const result=wireQualifies({...candidate,exitCode,signal,processError,artifactPublished,diagnosticsComplete,stderrBytes:Buffer.from(raw)});
+    const expected=exitCode===1&&signal===null&&processError===null&&artifactPublished===false&&diagnosticsComplete&&severity==='error'&&subject==='missing'&&framing==='valid';
+    assert.equal(result,expected);
+    count++;accepted+=Number(result);
+  }
+  assert.equal(count,864);
+  assert.equal(accepted,1);
 });
