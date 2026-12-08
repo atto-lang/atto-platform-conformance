@@ -185,3 +185,30 @@ test("an unknown aggregate remains unavailable rather than becoming zero", () =>
   };
   assert.equal(validate(record, processGeneration).attributedTotalBytes, null);
 });
+
+
+test("signed-i64 wire counters preserve precision above the JS safe integer boundary", () => {
+  for (const amount of ["9007199254740991", "9007199254740992", "9007199254740993", "9223372036854775807"]) {
+    const record = sample();
+    record.metrics.shared_mailbox_queued_bytes = supported(amount);
+    record.metrics.attributed_total_bytes = supported(amount);
+    record.attribution = {disjoint:true,categories:["shared_mailbox_queued_bytes"]};
+    assert.equal(validate(JSON.parse(JSON.stringify(record))).attributedTotalBytes, amount);
+  }
+  const rounded = sample();
+  rounded.metrics.shared_mailbox_queued_bytes = supported("9007199254740993");
+  rounded.metrics.attributed_total_bytes = supported("9007199254740992");
+  rounded.attribution = {disjoint:true,categories:["shared_mailbox_queued_bytes"]};
+  assert.throws(() => validate(rounded), /does not equal/);
+});
+
+test("oversized decimal counters and JSON numeric substitutes fail closed", () => {
+  for (const amount of ["9223372036854775808", "9".repeat(100000)]) {
+    const record = sample();
+    record.metrics.native_attributed_bytes = supported(amount);
+    assert.throws(() => validate(record), /exceeds signed i64/);
+  }
+  const numeric = sample();
+  numeric.metrics.native_attributed_bytes = {state:"supported",value:9007199254740993};
+  assert.throws(() => validate(numeric), /canonical unsigned decimal string/);
+});

@@ -33,9 +33,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain --untracked-files=all)"
           test "$(git hash-object contracts/actor-runtime-memory-observation-v1.json)" = 'a669edb340655bd1b465448d285ad7e7ddf214f8'
-          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '6a999269632d58e11c3895b0382defcc3953e293'
+          test "$(git hash-object src/actor-runtime-memory-observation.mjs)" = '31790242cb9cb51ae3b4932d1dbbe42320aa56f3'
           test "$(git hash-object formal/ActorRuntimeMemoryObservation.smt2)" = '44475c2b42061534af54f9c8b2aa68fd5f4098bc'
-          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '857e71c8fa9a238aee10c5130b988975e209f4cb'
+          test "$(git hash-object tests/actor-runtime-memory-observation-v1.test.mjs)" = '6ff4290389a0bbc025a1fc133c4bdf06d5b8437b'
           git log -1 --format='SOURCE_HEAD_TREE_BEFORE %H %T'
       - name: Execute source-free metadata mutation suite
         run: |

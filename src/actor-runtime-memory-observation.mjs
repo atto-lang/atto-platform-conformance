@@ -53,7 +53,11 @@ function metric(metrics, key) {
   }
   if (item.state !== "supported") fail(key + " state must be supported or unsupported");
   exactKeys(item, ["state", "value"], key);
-  if (typeof item.value !== "string" || !DECIMAL.test(item.value)) fail(key + " value must be a canonical unsigned decimal string");
+  if (typeof item.value !== "string") fail(key + " value must be a canonical unsigned decimal string");
+  // Every admissible signed-i64 decimal has at most 19 digits. Reject
+  // oversized input before regex scanning or BigInt conversion.
+  if (item.value.length > 19) fail(key + " exceeds signed i64");
+  if (!DECIMAL.test(item.value)) fail(key + " value must be a canonical unsigned decimal string");
   const value = BigInt(item.value);
   if (value > I64_MAX) fail(key + " exceeds signed i64");
   return value;
