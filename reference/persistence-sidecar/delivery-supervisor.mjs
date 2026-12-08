@@ -39,8 +39,8 @@ export class TransportGate {
   }
 }
 export class DeliverySupervisor {
-  #routes;#gate;#parallel;#running=false;#stopped=false;#stop=new AbortController();#offset=0;
-  constructor({routes,maxConcurrent=4,timeoutMs=1000}){
+  #routes;#gate;#parallel;#running=false;#stopped=false;#stop=new AbortController();#offset=0;#retry;
+  constructor({routes,maxConcurrent=4,timeoutMs=1000,retrySchedule}){
     if(!Array.isArray(routes)||routes.length<1||routes.length>256||!uint(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)fail('INVALID_SUPERVISOR_CONFIG');
     const seen=new Set();
     this.#routes=routes.map(r=>{
@@ -48,8 +48,10 @@ export class DeliverySupervisor {
       const {tenantId,actor,stateName,epoch}=r.scope;
       if(![tenantId,actor,stateName,r.consumerId,r.owner].every(v=>typeof v==='string'&&v.length>0&&Buffer.byteLength(v)<=128)||!uint(epoch)||epoch<1)fail('INVALID_ROUTE');
       const key=JSON.stringify([tenantId,actor,stateName]);if(seen.has(key))fail('DUPLICATE_ROUTE');seen.add(key);
-      return {config:Object.freeze({...r,scope:Object.freeze({...r.scope})}),afterVersion:0,throughVersion:undefined};
+      return {key:JSON.stringify([tenantId,actor,stateName,r.consumerId]),config:Object.freeze({...r,scope:Object.freeze({...r.scope})}),afterVersion:0,throughVersion:undefined};
     });
+    if(retrySchedule!==undefined&&(!retrySchedule||typeof retrySchedule.inspect!=='function'||typeof retrySchedule.record!=='function'))fail('INVALID_RETRY_CONFIG');
+    this.#retry=retrySchedule;
     this.#parallel=maxConcurrent;this.#gate=new TransportGate({limit:maxConcurrent,timeoutMs});
   }
   get activeTransports(){return this.#gate.active}
@@ -65,14 +67,21 @@ export class DeliverySupervisor {
       while(!combined.aborted&&next<n){
         const i=(start+next++)%n,r=this.#routes[i];
         if(!this.#gate.available){results.push({route:i,status:'backpressure'});continue;}
+        let ticket;
         try{
+          if(this.#retry){ticket=this.#retry.inspect(r.key);if(!ticket.ready){results.push({route:i,status:'retry_deferred',due:ticket.due});continue;}}
           const p=await dispatchPage({...r.config,afterVersion:r.afterVersion,throughVersion:r.throughVersion,signal:combined,canSend:()=>this.#gate.available,send:(m,s)=>this.#gate.send(r.config.send,m,s)});
           if(p.done){r.afterVersion=0;r.throughVersion=undefined;}else{r.afterVersion=p.afterVersion;r.throughVersion=p.throughVersion;}
-          results.push({route:i,status:p.interrupted?'interrupted':'scanned',page:p});
+          // Cancellation does not manufacture a success; empty pages do not clear a prior failure.
+          const failed=p.interrupted||p.results.some(x=>x.status!=='acknowledged');
+          const retry=ticket&&!combined.aborted&&(failed||p.results.length>0)?this.#retry.record(ticket,failed):undefined;
+          results.push({route:i,status:p.interrupted?'interrupted':'scanned',page:p,...(retry?{retry}: {})});
         }catch(e){
           // No cursor advancement on provider/authorization failures. Avoid
           // unbounded retries: the caller schedules the next bounded round.
-          results.push({route:i,status:'fault',code:String(e?.message??'UNKNOWN').slice(0,128)});
+          let retry;
+          if(ticket&&!combined.aborted)try{retry=this.#retry.record(ticket,true)}catch{}
+          results.push({route:i,status:'fault',code:String(e?.message??'UNKNOWN').slice(0,128),...(retry?{retry}: {})});
         }
       }
     };
