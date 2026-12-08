@@ -3,6 +3,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { DeliveryProjection } from './delivery-projection.mjs';
+import {replayAndDigest,verifyAnchor} from './replay-verification.mjs';
 
 export class AdmissionError extends Error {
   constructor(code) { super(code); this.name = 'AdmissionError'; this.code = code; }
@@ -189,7 +190,7 @@ export class BatchPersistenceSidecar {
          !(row.result_bytes instanceof Uint8Array) || row.result_bytes.byteLength>1048576 || !/^[0-9a-f]{64}$/.test(row.events_digest??'') || !/^[0-9a-f]{64}$/.test(row.result_digest??'') || hash_bytes(Buffer.from(row.result_bytes))!==row.result_digest)fail('CORRUPT_COMMAND_INDEX');
       // node:sqlite returns a Uint8Array for BLOB columns, not a Buffer.
       h.update(JSON.stringify([row.op_id,row.command_hash,row.first_version,
-        row.last_version,row.event_count,row.events_digest,row.result_digest,Buffer.from(row.result_bytes).toString('base64')])+'\n');
+        row.last_version,row.event_count,row.events_digest,row.result_digest,this.#outboxProof(tenantId,actor,stateName,row.op_id).digest,Buffer.from(row.result_bytes).toString('base64')])+'\n');
       covered=row.last_version;
     }
     if(covered!==version)fail('CORRUPT_COMMAND_INDEX');
@@ -769,7 +770,7 @@ export class BatchPersistenceSidecar {
   // provider CAS, checkpoint and pruning. The digest detects accidental
   // corruption; it does not authenticate a compromised database writer.
   checkpointAndCompact(input) {
-    const {tenantId,actor,stateName,epoch,expectedVersion,schemaVersion=1,payload}=input??{};
+    const {tenantId,actor,stateName,epoch,expectedVersion,schemaVersion=1,payload,replay}=input??{};
     if(tenantId!==this.tenantId)fail('WRONG_TENANT');
     if(!ident(actor)||!ident(stateName)||!uint(epoch)||epoch<1||
        !uint(expectedVersion)||expectedVersion<1||!uint(schemaVersion)||
@@ -794,6 +795,7 @@ export class BatchPersistenceSidecar {
         if(old.schema_version!==schemaVersion)fail('SCHEMA_MIGRATION_REQUIRED');
         if(old.version===expectedVersion) {
           if(!owned.equals(payload))fail('CHECKPOINT_CONFLICT');
+          this.#verifyFullReplay(tenantId,actor,stateName,this.#readState(tenantId,actor,stateName),replay,payload);
           this.db.exec('COMMIT');
           return {status:'committed',durable:true,duplicate:true,
             version:expectedVersion,prunedEvents:0};
@@ -816,8 +818,10 @@ export class BatchPersistenceSidecar {
       if(count!==expectedVersion-from)fail('JOURNAL_GAP');
       // Verify every current event and original receipt before moving the prefix.
       // This prevents a corrupt tail from being laundered into a checkpoint.
-      if(this.#readState(tenantId,actor,stateName).version!==expectedVersion)fail('JOURNAL_GAP');
+      const loaded=this.#readState(tenantId,actor,stateName);
+      if(loaded.version!==expectedVersion)fail('JOURNAL_GAP');
       const index=this.commandIndexDigest(tenantId,actor,stateName,expectedVersion);
+      this.#verifyFullReplay(tenantId,actor,stateName,loaded,replay,payload);
       this.putCheckpoint.run(tenantId,actor,stateName,expectedVersion,schemaVersion,
         Buffer.from(payload),checkpoint_hash({tenantId,actor,stateName,
           version:expectedVersion,schemaVersion,payload}));
@@ -840,10 +844,46 @@ export class BatchPersistenceSidecar {
       fail('OUTCOME_UNKNOWN');
     }
   }
+  // The full historical audit is deliberately bounded and host-only.
+  // A caller-supplied external anchor must be authenticated out of band.
+  #verifyFullReplay(tenantId,actor,stateName,loaded,replay,candidate=null) {
+    if(!replay||typeof replay.reduce!=='function'||!Buffer.isBuffer(replay.initial))
+      fail('REPLAY_VERIFIER_REQUIRED');
+    if(loaded.snapshot&&loaded.snapshot.provenance!=='command_checkpoint_v1')
+      fail('LEGACY_SNAPSHOT_PRESENT');
+    const self=this;
+    function* history(){
+      for(const row of self.readArchive.iterate(tenantId,actor,stateName)){
+        if(!uint(row.bytes)||row.bytes>1048576||!(row.payload instanceof Uint8Array)||row.payload.byteLength!==row.bytes)
+          fail('CORRUPT_EVENT_ARCHIVE');
+        yield {version:row.version,schemaVersion:row.schema_version,opId:row.op_id,payload:Buffer.from(row.payload)};
+      }
+      yield* loaded.events;
+    }
+    let verified;
+    try {
+      verified=replayAndDigest({scope:[tenantId,actor,stateName],events:history(),
+        initial:replay.initial,reduce:replay.reduce,version:loaded.version,
+        schemaVersion:replay.schemaVersion,checkpoint:loaded.snapshot});
+      if(candidate&&!verified.state.equals(candidate))fail('CHECKPOINT_REPLAY_MISMATCH');
+      if(replay.anchor!==undefined)verifyAnchor(verified,replay.anchor);
+    }catch(e){if(e instanceof AdmissionError)throw e;fail('REPLAY_VERIFICATION_FAILED:'+String(e.message).slice(0,128));}
+    return verified;
+  }
+  auditReplay({tenantId,actor,stateName,epoch,replay}={}){
+    if(tenantId!==this.tenantId)fail('WRONG_TENANT');
+    if(!ident(actor)||!ident(stateName)||!uint(epoch)||epoch<1)fail('INVALID_READ');
+    this.db.exec('BEGIN');
+    try{
+      if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
+      const result=this.#verifyFullReplay(tenantId,actor,stateName,this.#readState(tenantId,actor,stateName),replay);
+      this.db.exec('COMMIT');return result;
+    }catch(e){try{this.db.exec('ROLLBACK')}catch{}throw e;}
+  }
   // Fencing and the journal must be read under ONE SQLite snapshot.
   // BEGIN (deferred) pins an MVCC snapshot at the initial fence SELECT, so
   // another connection cannot swap generations halfway through replay.
-  loadFenced({tenantId,actor,stateName,epoch}={}) {
+  loadFenced({tenantId,actor,stateName,epoch,replay}={}) {
     if (tenantId !== this.tenantId) fail('WRONG_TENANT');
     if (!ident(actor) || !ident(stateName) || !uint(epoch) || epoch < 1)
       fail('INVALID_READ');
@@ -851,6 +891,7 @@ export class BatchPersistenceSidecar {
     try {
       if (this.getFence.get(tenantId,actor)?.epoch !== epoch) fail('STALE_EPOCH');
       const loaded = this.#readState(tenantId,actor,stateName);
+      if(replay&&loaded.snapshot?.provenance==='command_checkpoint_v1')this.#verifyFullReplay(tenantId,actor,stateName,loaded,replay);
       this.db.exec('COMMIT');
       return loaded;
     } catch (err) {

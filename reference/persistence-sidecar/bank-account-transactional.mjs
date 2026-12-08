@@ -47,7 +47,7 @@ export class TransactionalBankAccountReference {
   // partially replayed balance, even if the snapshot is otherwise valid.
   restore() {
     if(this.#ready || this.#pending)deny('INVALID_RECOVERY_STATE');
-    const loaded=this.#store.loadFenced(this.#scope);
+    const loaded=this.#store.loadFenced({...this.#scope,replay:{initial:encode({balance_cents:0}),schemaVersion:1,reduce:(state,event)=>encode(apply_bank_event(parse(state),parse(event)))}});
     if(!integer(loaded.version) || loaded.version<0 ||
        !Array.isArray(loaded.events))deny('INVALID_JOURNAL');
     let state={balance_cents:0},version=0;
