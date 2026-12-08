@@ -1,10 +1,13 @@
-// Semantic projection oracle, not a JSONL parser or authenticated process runner.
+// Semantic projection oracle; not an authenticated process runner.
+import {parseStrictJsonl} from './structured-json-observability-v1.mjs';
+const keys = (o,names) => !!o && typeof o==='object' && !Array.isArray(o) &&
+  Object.keys(o).length===names.length && names.every(k=>Object.hasOwn(o,k));
 // The caller must separately authenticate exact source/executable/exit/artifact evidence.
 const CODE = 'ATTO-E-NAME-UNRESOLVED';
 const encoder = new TextEncoder();
 const byteLength = s => encoder.encode(s).length;
 const isText = s => typeof s === 'string' && s.trim().length > 0 &&
-  byteLength(s) <= 4096 && !/[\u0000-\u001f\u007f-\u009f]/u.test(s);
+  byteLength(s) <= 4096 && new TextDecoder('utf-8',{ignoreBOM:true}).decode(encoder.encode(s))===s && !/[\u0000-\u001f\u007f-\u009f]/u.test(s);
 const identifier = s => typeof s === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(s);
 const fileId = s => typeof s === 'string' && s.length <= 512 &&
   !/[\\:\u0000-\u001f\u007f-\u009f]/u.test(s) &&
@@ -12,7 +15,7 @@ const fileId = s => typeof s === 'string' && s.length <= 512 &&
 const boundary = (b, i) => Number.isSafeInteger(i) && i >= 0 && i <= b.length &&
   (i === b.length || (b[i] & 0xc0) !== 0x80);
 function spanOK(span, file, bytes) {
-  return span && typeof span === 'object' && !Array.isArray(span) &&
+  return keys(span,['file','startByte','endByte']) &&
     span.file === file && boundary(bytes, span.startByte) &&
     boundary(bytes, span.endByte) && span.startByte <= span.endByte;
 }
@@ -43,7 +46,7 @@ export function qualifiesUnresolvedName({source, file, expected, records, exitCo
   if (new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes) !== source) return false;
   let total = 0, errorCount = 0;
   for (const r of records) {
-    if (!r || typeof r !== 'object' || Array.isArray(r) ||
+    if (!keys(r,['schemaVersion','code','severity','phase','message','subject','primary','related','fixes']) ||
         r.schemaVersion !== 1 || registry.get(r.code) !== r.phase ||
         !registry.has(r.code) || !['error','warning','note','help'].includes(r.severity) ||
         !isText(r.message) || !(r.subject === null || identifier(r.subject)) ||
@@ -56,7 +59,7 @@ export function qualifiesUnresolvedName({source, file, expected, records, exitCo
     if (size > 65536 || total > 1048576) return false;
     if (!spanOK(r.primary, file, bytes)) return false;
     for (const rel of r.related)
-      if (!rel || !isText(rel.message) || !spanOK(rel.span, file, bytes)) return false;
+      if (!keys(rel,['span','message']) || !isText(rel.message) || !spanOK(rel.span, file, bytes)) return false;
     // Infrastructure and capability failures cannot be evidence even if mislabeled.
     if (['internal','io','capability'].includes(r.phase)) return false;
     if (r.severity !== 'error') continue;
@@ -67,4 +70,11 @@ export function qualifiesUnresolvedName({source, file, expected, records, exitCo
       return false;
   }
   return errorCount === 1;
+}
+
+// Wire admission is separate from parsed-record semantic checks. Do not let
+// stdout, JSON.parse rounding, duplicate keys or incomplete framing qualify.
+export function qualifiesUnresolvedNameJsonl({stderrBytes, ...observation} = {}) {
+  try { return qualifiesUnresolvedName({...observation,records:parseStrictJsonl(stderrBytes)}); }
+  catch { return false; }
 }
