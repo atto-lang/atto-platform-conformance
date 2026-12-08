@@ -26,5 +26,15 @@ test('caller cannot choose obligations, forge evidence, use accessors or change 
  for(const q of [{...req,required:[]},{...req,required:[REQUIRED[0]]},{...req,evidence:evidence(req)},{...req,backend:'unknown'},{...req,head:'0'.repeat(40)},new Proxy(req,{})])assert.equal((await g(q)).admitted,false);
  let touched=false;const getter={...req};Object.defineProperty(getter,'head',{get(){touched=true;return req.head;}});assert.equal((await g(getter)).admitted,false);assert.equal(touched,false);
  const r={...req};const admit=createAdmissionGate(async q=>{r.head='d'.repeat(40);assert.equal(q.head,req.head);assert.ok(Object.isFrozen(q.required));return evidence(q);});
- assert.equal((await admit(r)).admitted,true);
+ const decision=await admit(r);assert.equal(decision.admitted,true);
+ assert.equal(decision.identity.head,req.head);assert.ok(Object.isFrozen(decision.identity));
+ assert.equal(admit.consume(decision,r),false);assert.equal(admit.consume(decision,req),true);assert.equal(admit.consume(decision,req),false);
+});
+
+test('only original gate decisions can be consumed, exactly once',async()=>{
+ const a=gate(evidence(req)),b=gate(evidence(req));const d=await a(req);
+ assert.equal(b.consume(d,req),false);assert.equal(a.consume({...d},req),false);
+ assert.equal(a.consume({admitted:true,identity:req},req),false);
+ assert.equal(a.consume(d,{...req,artifact:'d'.repeat(64)}),false);
+ assert.equal(a.consume(d,req),true);assert.equal(a.consume(d,req),false);
 });
