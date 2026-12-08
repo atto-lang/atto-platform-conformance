@@ -48,3 +48,7 @@ A trusted cancellation signal may cross carrier boundaries without transferring 
 ## Terminal scope exit and signal races
 
 Cancellation and exit must not reopen an exited scope. An old signal can succeed only before its exact scope's terminal exit, and must not affect a replacement. A cancelled parent authority cannot admit a new nested scope. Already-admitted child scopes require a separately specified cancellation propagation policy; no implicit forced revocation is allowed. The LLVM host signal primitive was independently compiled and tested under GCC and Clang ASan/UBSan; the integrated owner ABI and generated guest require separate execution receipts.
+
+## Cooperative turn cancellation versus incarnation STOP
+
+A turn-local cancellation signal denies subsequent admission but does not implicitly stop the actor incarnation or invalidate its existing authorized cleanup. A later turn has independent cancellation authority. A stronger incarnation STOP may revoke access and queued work, but must still defer backing reclamation until physical quiescence. These distinct operations must not be conflated. Forge's signal primitive has local GCC and Clang ASan/UBSan execution evidence; integrated actor-host and guest execution remain separate gates.

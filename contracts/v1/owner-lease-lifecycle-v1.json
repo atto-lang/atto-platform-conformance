@@ -441,6 +441,15 @@
       ],
       "action": "race cancellation signal with successful scope exit; then repeat old signal against replacement scope",
       "expected": "both race orders end in terminal exit; cancellation cannot reopen the exited scope; replacement scope remains independent; cancelled parent cannot admit a new nested scope through the cancelled authority"
+    },
+    {
+      "id": "cooperative-turn-cancellation-distinct-from-incarnation-stop",
+      "setup": [
+        "active physical turn with existing heap and frame authority",
+        "queued work for same actor incarnation"
+      ],
+      "action": "signal cancellation of exact turn, attempt new admission, finish authorized cleanup, then admit next turn; separately stop incarnation while carrier active",
+      "expected": "turn signal denies new allocation/frame admission, preserves authorized existing cleanup and leaves next turn independent; STOP revokes new incarnation work and defers backing reclamation until physical quiescence; cancellation alone is not STOP"
     }
   ],
   "evidence_boundaries": {
