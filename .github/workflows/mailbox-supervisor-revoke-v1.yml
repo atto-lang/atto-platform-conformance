@@ -1,0 +1,35 @@
+name: Supervisor mailbox revocation reference
+on:
+  pull_request:
+    paths:
+      - 'tests/mailbox-supervisor-revoke-v1.c'
+      - 'tests/mailbox-supervisor-revoke-v1.mjs'
+      - '.github/workflows/mailbox-supervisor-revoke-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Replay exact-head native and abstract reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object tests/mailbox-supervisor-revoke-v1.c)" = 21b60c96e9183dc4e3f1de31a306cb313ee9893a
+          test "$(git hash-object tests/mailbox-supervisor-revoke-v1.mjs)" = ecc017c8b6fb112db3e4b084e50dcd7ea57b59e4
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          node tests/mailbox-supervisor-revoke-v1.mjs
+          for opt in 0 3; do
+            gcc -std=c11 -O"$opt" -Wall -Wextra -Werror -pthread tests/mailbox-supervisor-revoke-v1.c -o "$RUNNER_TEMP/revoke-$opt"
+            timeout 30 "$RUNNER_TEMP/revoke-$opt"
+          done
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined tests/mailbox-supervisor-revoke-v1.c -o "$RUNNER_TEMP/revoke-san"
+          timeout 30 "$RUNNER_TEMP/revoke-san"
