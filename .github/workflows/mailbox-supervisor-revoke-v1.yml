@@ -11,6 +11,7 @@ on:
       - 'formal/MailboxSlotIdentityV1.smt2'
       - 'formal/ArenaPinIdentityV1.smt2'
       - 'formal/ArenaPinCardinalityV1.smt2'
+      - 'formal/LexicalChildDebtV1.smt2'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -104,3 +105,10 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/arena-lexical-child-debt-v1.mjs)" = 6f852b1077156dda660a3075e3e729c5b8fc4d27
           node tests/arena-lexical-child-debt-v1.mjs
+      - name: Replay lexical child debt SMT obligations
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/LexicalChildDebtV1.smt2)" = d9349a554843703045dfe3ce5529e6e89f4f9ee5
+          z3 formal/LexicalChildDebtV1.smt2 | tee "$RUNNER_TEMP/lexical-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/lexical-proof-expected.txt"
+          diff -u "$RUNNER_TEMP/lexical-proof-expected.txt" "$RUNNER_TEMP/lexical-proof.txt"
