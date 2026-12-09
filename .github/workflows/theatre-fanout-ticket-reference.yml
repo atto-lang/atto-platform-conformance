@@ -17,6 +17,7 @@ on:
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
+      - 'formal/TheatreTreePathBackingReference.mjs'
       - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
@@ -40,6 +41,7 @@ on:
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
+      - 'formal/TheatreTreePathBackingReference.mjs'
       - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
@@ -227,4 +229,11 @@ jobs:
           test ! -s "$RUNNER_TEMP/theatre-hier-induct.err"
           printf '%s\n' reserve_child unsat reserve_local unsat refund_child unsat refund_local unsat nonfinal_finish unsat final_finish unsat seal_retains_active unsat seal_no_active_refund unsat skip_ancestor_mutant sat ancestor_limit_bypass_mutant sat double_refund_mutant sat early_seal_refund_mutant sat > "$RUNNER_TEMP/theatre-hier-induct.expected"
           diff -u "$RUNNER_TEMP/theatre-hier-induct.expected" "$RUNNER_TEMP/theatre-hier-induct.out"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Verify nested and branched quota paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreTreePathBackingReference.mjs)" = 376c8ec691055c4da21223a1b5bc41d3bb97bb75
+          timeout 60s node formal/TheatreTreePathBackingReference.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
