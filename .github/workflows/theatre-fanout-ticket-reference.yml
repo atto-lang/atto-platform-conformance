@@ -25,13 +25,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
+      - name: Verify exact head and four input blobs
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          test "$(git hash-object --no-filters -- 'formal/TheatreAtomicFanoutReference.mjs')" = "c060b130f7c5845c4e4530553fcbbd92079d3211"
+          test "$(git hash-object --no-filters -- 'formal/TheatreFanoutReservationReference.mjs')" = "5ef06e771c58422cbe8071afbcc7acfb26ca5464"
+          test "$(git hash-object --no-filters -- 'formal/TheatreReusableFanoutTicketReference.mjs')" = "0971d16c4d35b865351e450f51aa3f4057547e32"
+          test "$(git hash-object --no-filters -- 'fixtures/theatre-fanout-ticket-v1/traces.json')" = "0e4bf18d82e71ff3b858a14cc1b455d117baa56d"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
       - name: Execute all three bounded references and bind portable vectors
         run: |
-          node formal/TheatreAtomicFanoutReference.mjs
-          node formal/TheatreFanoutReservationReference.mjs
-          node formal/TheatreReusableFanoutTicketReference.mjs > "$RUNNER_TEMP/theatre-ticket-result.json"
+          set -euo pipefail
+          timeout 60s node formal/TheatreAtomicFanoutReference.mjs
+          timeout 60s node formal/TheatreFanoutReservationReference.mjs
+          timeout 60s node formal/TheatreReusableFanoutTicketReference.mjs > "$RUNNER_TEMP/theatre-ticket-result.json"
           node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const a=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const b=JSON.parse(fs.readFileSync("fixtures/theatre-fanout-ticket-v1/traces.json","utf8")); assert.equal(b.version,1); assert.deepEqual(a.bounds,b.bounds); assert.deepEqual(a.cases,b.cases); assert.equal(a.traceSteps,20); assert.equal(Object.keys(a.negative).length,5); console.log(JSON.stringify(a,null,2));' "$RUNNER_TEMP/theatre-ticket-result.json"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
