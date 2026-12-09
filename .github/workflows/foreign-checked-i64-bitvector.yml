@@ -4,6 +4,8 @@ on:
     paths:
       - 'verification/foreign-checked-i64/checked_i64_bv.smt2'
       - 'verification/foreign-checked-i64/expected-bv.txt'
+      - 'verification/foreign-checked-i64/checked_i64_guard_refinement.smt2'
+      - 'verification/foreign-checked-i64/expected-guard-refinement.txt'
       - '.github/workflows/foreign-checked-i64-bitvector.yml'
   workflow_dispatch:
 permissions:
@@ -33,3 +35,7 @@ jobs:
           z3 -smt2 checked_i64_bv.smt2 > "$actual"
           cat "$actual"
           diff -u expected-bv.txt "$actual"
+          test "$(git hash-object checked_i64_guard_refinement.smt2)" = a9f4501ceea39ab8d2390b74e3ce5a0d5acc43cd
+          z3 -smt2 checked_i64_guard_refinement.smt2 > "$actual"
+          cat "$actual"
+          diff -u expected-guard-refinement.txt "$actual"
