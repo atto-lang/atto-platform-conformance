@@ -14,6 +14,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
+      - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -31,6 +32,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
+      - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -155,4 +157,16 @@ jobs:
           set -euo pipefail
           test "$(git hash-object --no-filters -- formal/TheatreBoundedProducerFairnessReference.mjs)" = 4cd771312e5aee7ba05c460ca08ffb32311107b7
           timeout 60s node formal/TheatreBoundedProducerFairnessReference.mjs
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native bounded producer admission reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_producer_fifo_v1.cpp)" = 38870ec8e6bafa836464d55c088a29cf923377b3
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_producer_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-fifo"
+          timeout 30s "$RUNNER_TEMP/theatre-fifo"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_producer_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-fifo-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-fifo-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_producer_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-fifo-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-fifo-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
