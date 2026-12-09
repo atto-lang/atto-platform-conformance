@@ -221,7 +221,7 @@ jobs:
       - name: Replay physical mailbox reconciliation proof
         run: |
           set -euo pipefail
-          test "$(git hash-object formal/PhysicalMailboxBoundaryV1.smt2)" = aaa6b0e2a3ad7047d8203594f925092852b07141
+          test "$(git hash-object formal/PhysicalMailboxBoundaryV1.smt2)" = dc9c7389517ba74c32d69464435de1b46e9f0f91
           z3 formal/PhysicalMailboxBoundaryV1.smt2 | tee "$RUNNER_TEMP/physical-mailbox-proof.txt"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/physical-mailbox-expected.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat > "$RUNNER_TEMP/physical-mailbox-expected.txt"
           diff -u "$RUNNER_TEMP/physical-mailbox-expected.txt" "$RUNNER_TEMP/physical-mailbox-proof.txt"
