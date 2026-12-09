@@ -30,3 +30,31 @@ jobs:
           z3 foreign_math_profiles.smt2 > "$RUNNER_TEMP/foreign-math-profiles.txt"
           diff -u expected.txt "$RUNNER_TEMP/foreign-math-profiles.txt"
           sha256sum foreign_math_profiles.smt2 expected.txt
+  host-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Compare Java and JS host reference profiles
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+          LC_ALL: C.UTF-8
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          java -version
+          node --version
+          cd verification/foreign-math-profiles
+          java -Duser.language=en -Duser.country=US MathProfile.java > "$RUNNER_TEMP/java.csv" 2> "$RUNNER_TEMP/java-counts"
+          node math-profile.mjs > "$RUNNER_TEMP/js.csv" 2> "$RUNNER_TEMP/js-counts"
+          cmp "$RUNNER_TEMP/java.csv" "$RUNNER_TEMP/js.csv"
+          cmp "$RUNNER_TEMP/java-counts" "$RUNNER_TEMP/js-counts"
+          test "$(wc -l < "$RUNNER_TEMP/java.csv")" -eq 1331
+          grep -Fx 'cases=1331 checked_failures=121' "$RUNNER_TEMP/java-counts"
+          printf '%s  %s\n' '5d38a894e10a0a0a2e22ae416c492908a35f5217ab479726b3f357685fb73ba2' "$RUNNER_TEMP/java.csv" | sha256sum -c -
+          sha256sum MathProfile.java math-profile.mjs
