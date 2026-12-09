@@ -22,6 +22,7 @@ on:
       - 'formal/ScopeSignalSettlementV1.smt2'
       - 'formal/ScopeSignalFrameV1.smt2'
       - 'formal/MailboxValueEnvelopeV1.smt2'
+      - 'formal/FlatCopyFieldIsolationV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -257,3 +258,10 @@ jobs:
           z3 formal/MailboxValueEnvelopeV1.smt2 | tee "$RUNNER_TEMP/value-envelope-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat > "$RUNNER_TEMP/value-envelope-expected.txt"
           diff -u "$RUNNER_TEMP/value-envelope-expected.txt" "$RUNNER_TEMP/value-envelope-proof.txt"
+      - name: Replay flat copy field isolation model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/FlatCopyFieldIsolationV1.smt2)" = 4a802efa208891bcfe5ed5c2539898fe83c54d4a
+          z3 formal/FlatCopyFieldIsolationV1.smt2 | tee "$RUNNER_TEMP/flat-copy-field-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/flat-copy-field-expected.txt"
+          diff -u "$RUNNER_TEMP/flat-copy-field-expected.txt" "$RUNNER_TEMP/flat-copy-field-proof.txt"
