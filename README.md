@@ -26,6 +26,10 @@ The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [s
 
 [Ten candidate `.atto` fixtures](fixtures/markers-brands-v1/manifest.json) pin source blobs for nominal and cross-nominal same-brand admission, wrong-brand and missing-marker negatives, anonymous shapes, `structural`/`~` aliases, integer complement and distinct class instances. [Source integrity tests](tests/markers-brands-v1-source.test.mjs) check paired controls, exact bytes and fail-closed evidence labels; run `node --test tests/markers-brands-v1-source.test.mjs`. The syntax remains provisional under [spec #273](https://github.com/atto-lang/atto-spec/pull/273). A compiler that merely rejects the new syntax has not passed a semantic negative. All eleven profiles remain NOT_EXECUTED; no compiler or guest parity is implied.
 
+## Design-pattern guest candidates v1 (NOT_EXECUTED on new backends)
+
+[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins 48 public playground pattern inputs: 36 from [original browser run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077), plus eight from [intermediate browser run 46537588661](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46537588661), plus four from [stacked browser run 46541260878](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46541260878). Each source has a pinned Git blob and receipt group. The source-local integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`; it cannot certify new compiler execution. All 12 fresh target profiles (11 repositories, with Rust native/Wasm separate) remain NOT_EXECUTED; native AOT and zero-GC evidence must be independently demonstrated.
+
 ## Purpose
 
 Execute portable language fixtures and record target-specific results.

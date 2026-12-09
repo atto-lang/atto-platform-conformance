@@ -41,17 +41,31 @@ jobs:
           test "$(git rev-parse --verify HEAD)" = "$EXPECTED_HEAD"
           # New DOP test files must receive a reviewed workflow update: never
           # silently omit an added identity/provenance test from CI.
-          suite_count="$(find tests -maxdepth 1 -type f -name 'dop-*.test.mjs' | wc -l)"
-          test "$suite_count" -eq 8
-          timeout 240s node --test \
-            tests/dop-scalar-guest-v1.test.mjs \
-            tests/dop-github-run-snapshot-v1.test.mjs \
-            tests/dop-github-api-v1.test.mjs \
-            tests/dop-evidence-file-v1.test.mjs \
-            tests/dop-execution-profile-v1.test.mjs \
-            tests/dop-execution-integration-v1.test.mjs \
-            tests/dop-workflow-identity-v1.test.mjs \
+          expected_suites=(
+            tests/dop-evidence-file-v1.test.mjs
+            tests/dop-execution-integration-v1.test.mjs
+            tests/dop-execution-profile-v1.test.mjs
+            tests/dop-four-layout-input-security.test.mjs
+            tests/dop-github-api-v1.test.mjs
+            tests/dop-github-run-snapshot-v1.test.mjs
+            tests/dop-heterogeneous-soa-quota-v1.test.mjs
+            tests/dop-inverted-bool-i64-v1.test.mjs
+            tests/dop-inverted-mixed-v1.test.mjs
+            tests/dop-layout-topology-v1.test.mjs
+            tests/dop-physical-layout-v1.test.mjs
+            tests/dop-runner-job-evidence-v1.test.mjs
+            tests/dop-scalar-guest-v1.test.mjs
+            tests/dop-workflow-identity-v1.test.mjs
             tests/dop-workflow-source-v1.test.mjs
+          )
+          # Check exact paths, not just a count: a replacement or symlink must fail.
+          actual_suites="$(find tests -maxdepth 1 -name 'dop-*.test.mjs' -print | LC_ALL=C sort)"
+          expected_inventory="$(printf '%s\n' "${expected_suites[@]}")"
+          test "$actual_suites" = "$expected_inventory"
+          for suite in "${expected_suites[@]}"; do
+            test -f "$suite" && test ! -L "$suite"
+          done
+          timeout 240s node --test "${expected_suites[@]}"
           test "$(git rev-parse --verify HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
           echo 'DOP_HOST_RECEIPT_SECURITY_TESTS_PASSED_NON_PROMOTING=true'
