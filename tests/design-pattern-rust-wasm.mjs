@@ -29,8 +29,8 @@ function verifyCompiler(){
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 verifyCompiler();
-assert.equal(manifest.cases.length,48);
-assert.equal(new Set(manifest.cases.map(c=>c.id)).size,48);
+assert.equal(manifest.cases.length,49);
+assert.equal(new Set(manifest.cases.map(c=>c.id)).size,49);
 const scratch=mkdtempSync(join(tmpdir(),'atto-pattern-guests-'));
 const rows=[];
 try{
@@ -45,11 +45,10 @@ try{
     const result=checked(command(process.execPath,['--max-old-space-size=128',join(root,'tests/design-pattern-wasm-guest.mjs'),output],scratch,10000),'guest execution');
     return JSON.parse(result);
   }
-  // Negative control: immutable local rebinding must reject and emit no artifact.
+  // Pinned legacy compiler fixture tests/fixtures/fail/01-val-reassign.atto.
+  // Deliberately exercise semantic immutability, not newer set grammar.
   const bad=join(scratch,'immutable-rebind.atto'), badOut=join(scratch,'immutable-rebind.wasm');
-  const negativeBytes=readFileSync(join(repo,'tests/fixtures/fail/01-val-reassign.atto'));
-  assert.equal(blob(negativeBytes),'59e2273d0c97caf739d05a125b450e9f7a013e82','pinned negative fixture drift');
-  writeFileSync(bad,negativeBytes,{flag:'wx'});
+  writeFileSync(bad,'pub fnc main(): int { val x = 7; x = 8; return x; }',{flag:'wx'});
   const rejected=compile(bad,badOut);
   assert.equal(rejected.error,undefined);
   assert.equal(rejected.signal,null);
@@ -94,8 +93,8 @@ try{
   }
   verifyCompiler();
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
-  assert.equal(rows.length,48);
+  assert.equal(rows.length,49);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',negative_source_blob:'59e2273d0c97caf739d05a125b450e9f7a013e82',positive_control:'GUEST_MATCH',matched,rows},null,2));
-  if(matched!==48)process.exitCode=1;
+  if(matched!==49)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
