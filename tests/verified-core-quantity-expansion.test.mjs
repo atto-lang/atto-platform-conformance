@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { expandQuantityCases } from "../lib/verified-core-quantity-expansion.mjs";
+import { expandQuantityCases, selectQuantityProfile } from "../lib/verified-core-quantity-expansion.mjs";
 
 const original = fileURLToPath(new URL("../fixtures/verified-core-quantities-v1/", import.meta.url));
 const manifest = JSON.parse(readFileSync(join(original, "cases.json"), "utf8"));
@@ -74,4 +74,51 @@ test("compound profile materializes all 36 exact cases and refuses mixed profile
     rmSync(work1, {recursive:true,force:true});
     rmSync(work2, {recursive:true,force:true});
   }
+});
+
+test("derived profile fails closed before materializing fixtures", () => {
+  const names = ["ATTO_VERIFIED_DERIVED_LINEAR", "ATTO_VERIFIED_COMPOUND_DIMENSIONS",
+    "ATTO_VERIFIED_CAST_ASCRIPTION", "ATTO_CANONICAL_MEASURE_SOURCE", "ATTO_DERIVED_LINEAR_SOURCE",
+    "ATTO_VERIFIED_CANONICAL_MEASURE", "ATTO_VERIFIED_SI_PREFIXES",
+    "ATTO_VERIFIED_IMPLICIT_MEASURE", "ATTO_VERIFIED_IMPLICIT_REFINEMENTS"];
+  const saved = names.map(n => [n, process.env[n]]);
+  const work = mkdtempSync(join(tmpdir(), "derived-linear-deny-"));
+  try {
+    for (const n of names) delete process.env[n];
+    process.env.ATTO_VERIFIED_DERIVED_LINEAR = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /explicit canonical catalog path required/);
+    process.env.ATTO_CANONICAL_MEASURE_SOURCE = join(work,"missing-base");
+    assert.throws(() => expandQuantityCases(original, work, manifest), /explicit derived catalog path required/);
+    process.env.ATTO_DERIVED_LINEAR_SOURCE = join(work,"missing-extension");
+    assert.throws(() => expandQuantityCases(original, work, manifest), {code:"ENOENT"});
+    process.env.ATTO_VERIFIED_COMPOUND_DIMENSIONS = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /choose exactly one/);
+    delete process.env.ATTO_VERIFIED_COMPOUND_DIMENSIONS;
+    process.env.ATTO_VERIFIED_CAST_ASCRIPTION = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /choose exactly one/);
+    delete process.env.ATTO_VERIFIED_CAST_ASCRIPTION;
+    assert.throws(() => expandQuantityCases(original, work, {profile:"other",cases:[]}));
+    assert.deepEqual(readdirSync(work), []);
+  } finally {
+    for (const [n,v] of saved) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
+    rmSync(work,{recursive:true,force:true});
+  }
+});
+
+test("derived selector preserves centralized fail-closed profile admission", () => {
+  const d = "ATTO_VERIFIED_DERIVED_LINEAR";
+  const t = "ATTO_VERIFIED_TYPED_BINDINGS";
+  const profile = "verified-core-quantities-v1";
+  assert.equal(selectQuantityProfile(profile, {[d]:"1"}), "derived-linear");
+  assert.equal(selectQuantityProfile(profile, {[d]:"1",[t]:"1"}), "derived-linear");
+  for (const value of ["true","2","-1","false"," 1"]) {
+    assert.throws(() => selectQuantityProfile(profile,{[d]:value}), /invalid corpus selector/);
+  }
+  for (const flag of ["ATTO_VERIFIED_CANONICAL_MEASURE","ATTO_VERIFIED_SI_PREFIXES",
+    "ATTO_VERIFIED_IMPLICIT_MEASURE","ATTO_VERIFIED_IMPLICIT_REFINEMENTS",
+    "ATTO_VERIFIED_COMPOUND_DIMENSIONS","ATTO_VERIFIED_CAST_ASCRIPTION"]) {
+    assert.throws(() => selectQuantityProfile(profile,{[d]:"1",[flag]:"1"}), /choose exactly one/);
+  }
+  assert.throws(() => selectQuantityProfile("verified-core-refinements-v1",{[d]:"1"}));
+  for (const value of ["","0"]) assert.equal(selectQuantityProfile(profile,{[d]:value}),"default");
 });
