@@ -1,4 +1,4 @@
-// HOST_ONLY: differential Java contract adapter; no Atto guest/runtime certification.
+// HOST_ONLY: differential compiled contract adapters; no Atto guest/runtime certification.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 const CAP=2, MAX=3, EPOCH=1;
@@ -41,7 +41,11 @@ assert.equal(states.length,2236);assert.equal(inputs.length,96148);
 const baseline={ok:5228,empty:16640,epoch_exhausted:1648,occupied:3640,stale_identity:58240,still_live:356,not_quiet:1998,stale_epoch:428,terminal:5712,already_quiet:1642,identity_exhausted:616};
 assert.deepEqual(counts,baseline);
 function run(mutant){
-  const child=spawnSync('java',['-cp',process.argv[2]||'.','TheatreQuiescenceHost',...(mutant?[mutant]:[])],{input:inputs.join('\n')+'\n',encoding:'utf8',maxBuffer:32*1024*1024});
+  const native=process.argv[2]==='--native';
+  const command=native?process.argv[3]:'java';
+  const args=native?[]:['-cp',process.argv[2]||'.','TheatreQuiescenceHost'];
+  assert.ok(command,'adapter executable required');
+  const child=spawnSync(command,[...args,...(mutant?[mutant]:[])],{input:inputs.join('\n')+'\n',encoding:'utf8',maxBuffer:32*1024*1024});
   if(child.error)throw child.error;
   assert.equal(child.status,0,child.stderr);assert.equal(child.signal,null);
   const actual=child.stdout.trimEnd().split('\n');assert.equal(actual.length,outputs.length);
