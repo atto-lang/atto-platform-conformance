@@ -10,6 +10,7 @@ on:
       - 'formal/owner-terminal-counter-bounds.smt2'
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
+      - 'formal/OwnerFencedRetirement.java'
       - 'formal/owner_terminal_publication.rs'
       - 'formal/OwnerTerminalPublication.cs'
       - 'formal/OwnerTerminalPublication.csproj'
@@ -133,6 +134,19 @@ jobs:
           set -eu
           test "$(git hash-object formal/verify-owner-fenced-retirement.mjs)" = 0fac74000ee752d441933cfa73d42c82ed7922cb
           node formal/verify-owner-fenced-retirement.mjs
+
+      - name: Execute JVM opaque retirement capability tests
+        run: |
+          set -eu
+          test "$(git hash-object formal/OwnerFencedRetirement.java)" = 3fcadcf81775abb691cd6e3d47da246600bbb297
+          mkdir -p "$RUNNER_TEMP/fenced-jvm"
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP/fenced-jvm" formal/OwnerFencedRetirement.java
+          printf '%s\n' 'FENCED_RETIREMENT_PASS races=256 attempts=1024 wins=256 denials=768' > "$RUNNER_TEMP/fenced-expected.log"
+          timeout 90 java -cp "$RUNNER_TEMP/fenced-jvm" OwnerFencedRetirement > "$RUNNER_TEMP/fenced-normal.log"
+          timeout 90 java -Xint -cp "$RUNNER_TEMP/fenced-jvm" OwnerFencedRetirement > "$RUNNER_TEMP/fenced-interpreted.log"
+          diff -u "$RUNNER_TEMP/fenced-expected.log" "$RUNNER_TEMP/fenced-normal.log"
+          diff -u "$RUNNER_TEMP/fenced-expected.log" "$RUNNER_TEMP/fenced-interpreted.log"
+          cat "$RUNNER_TEMP/fenced-normal.log" "$RUNNER_TEMP/fenced-interpreted.log"
 
   dotnet-publication:
     runs-on: ubuntu-24.04
