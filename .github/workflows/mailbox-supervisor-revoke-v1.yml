@@ -230,9 +230,9 @@ jobs:
       - name: Replay scope signal settlement model
         run: |
           set -euo pipefail
-          test "$(git hash-object formal/ScopeSignalSettlementV1.smt2)" = 9c7a3f4f8f50a57dfee3289ddb3675f3ac002ffb
+          test "$(git hash-object formal/ScopeSignalSettlementV1.smt2)" = 1a088685f533b19b54e812aa51d47d039dcf588a
           z3 formal/ScopeSignalSettlementV1.smt2 | tee "$RUNNER_TEMP/scope-signal-proof.txt"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/scope-signal-expected.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/scope-signal-expected.txt"
           diff -u "$RUNNER_TEMP/scope-signal-expected.txt" "$RUNNER_TEMP/scope-signal-proof.txt"
       - name: Replay native owner close snapshot model
         run: |
