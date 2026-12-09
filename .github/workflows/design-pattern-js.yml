@@ -15,10 +15,16 @@ jobs:
     steps:
       - name: Admit same-repository PR only
         env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           HEAD_ID: ${{ github.event.pull_request.head.repo.id }}
           REPO_ID: ${{ github.repository_id }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then test "$HEAD_ID" = "$REPO_ID"; fi
+          set -eu
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test -n "$HEAD_ID"
+            test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+            test "$HEAD_ID" = "$REPO_ID"
+          fi
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
