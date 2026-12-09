@@ -42,3 +42,29 @@
 (push) (assert (= initial 2)) (assert (= first 0)) (assert (< (bad-step initial first) initial)) (check-sat) (pop)
 ; 12 mutant: a child signal incorrectly seals its parent and sibling admission.
 (push) (assert (= root 0)) (assert (= sibling 0)) (assert (= initial 0)) (assert (= first 0)) (assert (not (admits mid sibling))) (check-sat) (pop)
+; Induction over any number of serialized cancel/exit calls from an active scope.
+(declare-const phase Int)
+(declare-const count Int)
+(declare-const action Int)
+(define-fun history ((p Int)(w Int)) Bool
+ (and (<= 0 p 2) (<= 0 w 1) (=> (= p 0) (= w 0)) (=> (= p 1) (= w 1))))
+(define-fun phase-next () Int (step phase action))
+(define-fun count-next () Int (+ count (win phase action)))
+(assert (<= 0 action 1))
+; Base and induction: any serialized history has at most one winning cancellation.
+(push) (assert (not (history 0 0))) (check-sat) (pop)
+(push) (assert (history phase count)) (assert (not (history phase-next count-next))) (check-sat) (pop)
+; Invariant is not vacuous; cancellation after exit cannot report success.
+(push) (assert (history phase count)) (assert (= phase 2)) (assert (= action 0)) (assert (not (= count-next count))) (check-sat) (pop)
+; Four competing calls with no intervening exit: one winner and cancelled phase.
+(define-fun c1 () Int (step 0 0))
+(define-fun c2 () Int (step c1 0))
+(define-fun c3 () Int (step c2 0))
+(define-fun c4 () Int (step c3 0))
+(define-fun four-wins () Int (+ (win 0 0) (win c1 0) (win c2 0) (win c3 0)))
+(push) (assert (or (not (= four-wins 1)) (not (= c4 1)))) (check-sat) (pop)
+; Nonvacuity: active history, winning call, and exited-without-cancel history.
+(push) (assert (history phase count)) (assert (= phase 0)) (assert (= action 0)) (assert (= count-next 1)) (check-sat) (pop)
+(push) (assert (history phase count)) (assert (= phase 2)) (assert (= count 0)) (check-sat) (pop)
+; Defective winner accounting increments on a repeated cancel.
+(push) (assert (history phase count)) (assert (= phase 1)) (assert (= action 0)) (assert (not (history phase-next (+ count (bad-win action))))) (check-sat) (pop)
