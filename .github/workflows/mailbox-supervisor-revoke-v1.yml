@@ -20,6 +20,7 @@ on:
       - 'formal/LexicalChildDebtV1.smt2'
       - 'formal/LexicalCancellationScanV1.smt2'
       - 'formal/ScopeSignalSettlementV1.smt2'
+      - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
       - 'tests/frame-concurrent-budget-v1.c'
@@ -233,3 +234,10 @@ jobs:
           z3 formal/ScopeSignalSettlementV1.smt2 | tee "$RUNNER_TEMP/scope-signal-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/scope-signal-expected.txt"
           diff -u "$RUNNER_TEMP/scope-signal-expected.txt" "$RUNNER_TEMP/scope-signal-proof.txt"
+      - name: Replay native owner close snapshot model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/OwnerCloseSnapshotV1.smt2)" = 8bc891d4f15b4be13673b9c3751e14874a092308
+          z3 formal/OwnerCloseSnapshotV1.smt2 | tee "$RUNNER_TEMP/owner-close-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/owner-close-expected.txt"
+          diff -u "$RUNNER_TEMP/owner-close-expected.txt" "$RUNNER_TEMP/owner-close-proof.txt"
