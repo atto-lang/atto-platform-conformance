@@ -10,6 +10,7 @@ CASES = {
     'main_literal': ('fnc main(): int { return 42; }\n', [['function','main/0','main',0,'top','int',False]]),
     'main_arithmetic': ('fnc main(): int { return (2 + 3) * 4; }\n', [['function','main/0','main',0,'top','int',False]]),
     'int_order': ('fnc choose(int first, int second): int { return first - second; }\nfnc main(): int { return choose(42, 21); }\n', [['function','choose/2','choose',2,'top','int',False],['function','main/0','main',0,'top','int',False],['param','choose/2#first@0','choose/2','first','int',0,False],['param','choose/2#second@0','choose/2','second','int',1,False]]),
+    'scalar_chain': ('fnc increment(int input): int { return input + 1; }\nfnc twice(int input): int { return input + input; }\nfnc main(): int { return twice(increment(10)); }\n', [['function','increment/1','increment',1,'top','int',False],['function','twice/1','twice',1,'top','int',False],['function','main/0','main',0,'top','int',False],['param','increment/1#input@0','increment/1','input','int',0,False],['param','twice/1#input@0','twice/1','input','int',0,False]]),
 }
 
 
@@ -41,12 +42,27 @@ def bounded(path):
     return value
 
 
+def valid_unit(unit):
+    if type(unit) is not str or not unit:
+        return False
+    try:
+        unit.encode('utf-8', 'strict')
+    except UnicodeError:
+        return False
+    return (all(p not in ('', '.', '..') for p in unit.split('/')) and
+            all(not (ord(c) <= 31 or 127 <= ord(c) <= 159 or c in ':\\') for c in unit))
+
+
 def verify(producer, case, unit, source, facts, *, cases=CASES):
+    require(valid_unit(unit), 'invalid logical unit identity')
     require(producer in PRODUCERS and case in cases, 'unknown producer or fixture')
     expected_source, expected_rows = cases[case]
     require(source == expected_source.encode('utf-8'), 'fixture bytes differ')
     require(0 < len(facts) <= MAX_BYTES, 'empty or oversized facts')
-    records = [json.loads(line, object_pairs_hook=strict_pairs, parse_constant=reject_constant) for line in facts.decode('utf-8', 'strict').split('\n') if line.strip()]
+    require(facts.endswith(b'\n'), 'missing JSONL terminator')
+    lines = facts.decode('utf-8', 'strict')[:-1].split('\n')
+    require(all(line.strip() for line in lines), 'blank JSONL record')
+    records = [json.loads(line, object_pairs_hook=strict_pairs, parse_constant=reject_constant) for line in lines]
     require(records and all(type(r) is dict for r in records), 'invalid fact records')
     header = records[0]
     source_hash = hashlib.sha256(source).hexdigest()
@@ -58,6 +74,7 @@ def verify(producer, case, unit, source, facts, *, cases=CASES):
         kind = r.get('kind')
         require(type(kind) is str and kind != 'unit', 'invalid or duplicate unit record')
         if kind == 'function':
+            require(r.get('rejected') is None, 'rejected function in accepted declaration inventory')
             rows.append(['function'] + [r[k] for k in ('id','qname','arity','owner','ret','suspends')])
         elif kind == 'binding' and r.get('role') == 'param':
             rows.append(['param'] + [r[k] for k in ('id','fn','name','type','param_index','mutable')])
