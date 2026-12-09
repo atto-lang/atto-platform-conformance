@@ -19,6 +19,7 @@ on:
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
+      - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
       - 'tests/theatre_tree_lease_v2.cpp'
@@ -47,6 +48,7 @@ on:
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
+      - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
       - 'tests/theatre_tree_lease_v2.cpp'
@@ -285,4 +287,16 @@ jobs:
           set -euo pipefail
           test "$(git hash-object --no-filters -- formal/TheatreStickyProducerWakeReference.mjs)" = 0bb8b5547c72304b44154247e3c0210d23b49ceb
           timeout 60s node formal/TheatreStickyProducerWakeReference.mjs
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native predicate based producer wakeups
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_producer_wake_v1.cpp)" = 9b87ec6b7799aae33fea34168071c5b013c43ebc
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_producer_wake_v1.cpp -o "$RUNNER_TEMP/theatre-wake"
+          timeout 30s "$RUNNER_TEMP/theatre-wake"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_producer_wake_v1.cpp -o "$RUNNER_TEMP/theatre-wake-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-wake-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread -no-pie tests/theatre_producer_wake_v1.cpp -o "$RUNNER_TEMP/theatre-wake-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-wake-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
