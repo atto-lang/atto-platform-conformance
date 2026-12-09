@@ -11,6 +11,7 @@ on:
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
       - 'formal/OwnerFencedRetirement.java'
+      - 'formal/owner_fenced_retirement.cpp'
       - 'formal/owner_terminal_publication.rs'
       - 'formal/OwnerTerminalPublication.cs'
       - 'formal/OwnerTerminalPublication.csproj'
@@ -147,6 +148,32 @@ jobs:
           diff -u "$RUNNER_TEMP/fenced-expected.log" "$RUNNER_TEMP/fenced-normal.log"
           diff -u "$RUNNER_TEMP/fenced-expected.log" "$RUNNER_TEMP/fenced-interpreted.log"
           cat "$RUNNER_TEMP/fenced-normal.log" "$RUNNER_TEMP/fenced-interpreted.log"
+
+  native-fenced-retirement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Execute fixed-capacity native retirement reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/owner_fenced_retirement.cpp)" = a0ed78133fe57d19c04dcf0fc3299c5256346c5b
+          g++ --version
+          clang++ --version
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread formal/owner_fenced_retirement.cpp -o "$RUNNER_TEMP/fenced-native"
+          clang++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer formal/owner_fenced_retirement.cpp -o "$RUNNER_TEMP/fenced-native-san"
+          printf '%s\n' 'FENCED_NATIVE_PASS races=256 attempts=1024 wins=256 denials=768 reuse=256' > "$RUNNER_TEMP/fenced-native-expected.log"
+          timeout 90 "$RUNNER_TEMP/fenced-native" > "$RUNNER_TEMP/fenced-native.log"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout 90 "$RUNNER_TEMP/fenced-native-san" > "$RUNNER_TEMP/fenced-native-san.log"
+          diff -u "$RUNNER_TEMP/fenced-native-expected.log" "$RUNNER_TEMP/fenced-native.log"
+          diff -u "$RUNNER_TEMP/fenced-native-expected.log" "$RUNNER_TEMP/fenced-native-san.log"
+          cat "$RUNNER_TEMP/fenced-native.log" "$RUNNER_TEMP/fenced-native-san.log"
 
   dotnet-publication:
     runs-on: ubuntu-24.04
