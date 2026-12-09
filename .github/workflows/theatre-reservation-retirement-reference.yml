@@ -6,6 +6,8 @@ on:
       - 'formal/TheatrePhysicalRetirementReference.mjs'
       - 'formal/TheatreReusableAdmissionReference.mjs'
       - 'formal/TheatreQuiescenceTraceReference.mjs'
+      - 'formal/TheatreQuiescenceHost.java'
+      - 'formal/TheatreQuiescenceHostCheck.mjs'
       - '.github/workflows/theatre-reservation-retirement-reference.yml'
 permissions:
   contents: read
@@ -30,3 +32,7 @@ jobs:
           node formal/TheatrePhysicalRetirementReference.mjs
           node formal/TheatreReusableAdmissionReference.mjs
           node formal/TheatreQuiescenceTraceReference.mjs
+          javac -version
+          mkdir -p "$RUNNER_TEMP/theatre-host"
+          javac -d "$RUNNER_TEMP/theatre-host" formal/TheatreQuiescenceHost.java
+          node formal/TheatreQuiescenceHostCheck.mjs "$RUNNER_TEMP/theatre-host"
