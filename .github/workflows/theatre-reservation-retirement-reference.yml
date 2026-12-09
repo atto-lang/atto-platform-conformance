@@ -7,6 +7,7 @@ on:
       - 'formal/TheatreReusableAdmissionReference.mjs'
       - 'formal/TheatreQuiescenceTraceReference.mjs'
       - 'formal/TheatreQuiescenceHost.java'
+      - 'formal/TheatreQuiescenceHost.cpp'
       - 'formal/TheatreQuiescenceHostCheck.mjs'
       - '.github/workflows/theatre-reservation-retirement-reference.yml'
 permissions:
@@ -36,3 +37,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/theatre-host"
           javac -d "$RUNNER_TEMP/theatre-host" formal/TheatreQuiescenceHost.java
           node formal/TheatreQuiescenceHostCheck.mjs "$RUNNER_TEMP/theatre-host"
+          g++ --version
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O2 formal/TheatreQuiescenceHost.cpp -o "$RUNNER_TEMP/theatre-host/native"
+          node formal/TheatreQuiescenceHostCheck.mjs --native "$RUNNER_TEMP/theatre-host/native"
+          clang++ --version
+          clang++ -std=c++17 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer formal/TheatreQuiescenceHost.cpp -o "$RUNNER_TEMP/theatre-host/native-san"
+          ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 node formal/TheatreQuiescenceHostCheck.mjs --native "$RUNNER_TEMP/theatre-host/native-san"
