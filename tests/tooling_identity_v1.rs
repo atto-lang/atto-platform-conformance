@@ -76,3 +76,42 @@ fn bounded_counter_never_wraps_and_reports_overflow() {
         if !saturated { assert_eq!(next - count, 1); }
     }
 }
+
+// Independent stream identity and sticky loss reference; a gap invalidates
+// continuity until an explicitly new observation session, never by a later hit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Event { instance: u8, boot: u8, stream: u8, seq: u8 }
+fn extend(previous: Event, next: Event, lost: bool, prior_gap: bool) -> bool {
+    !prior_gap && !lost && previous.instance != 0 && previous.boot != 0
+        && previous.stream != 0 && previous.instance == next.instance
+        && previous.boot == next.boot && previous.stream == next.stream
+        && previous.seq.checked_add(1) == Some(next.seq)
+}
+#[test]
+fn independent_stream_and_sticky_gap() {
+    for instance in 0..=2 {
+        for boot in 0..=2 {
+            for stream in 0..=2 {
+                for seq in 0..=3 {
+                    for lost in [false,true] {
+                        for prior_gap in [false,true] {
+                            let a = Event { instance:1, boot:1, stream:1, seq:1 };
+                            let b = Event { instance, boot, stream, seq };
+                            assert_eq!(extend(a,b,lost,prior_gap),
+                                (instance,boot,stream,seq,lost,prior_gap)==(1,1,1,2,false,false));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for seq in 0..=u8::MAX {
+        let a=Event {instance:1,boot:1,stream:1,seq:u8::MAX};
+        assert!(!extend(a,Event{seq,..a},false,false));
+    }
+    for missing in 0..3 {
+        let a=Event{instance: u8::from(missing!=0),boot:u8::from(missing!=1),
+            stream:u8::from(missing!=2),seq:0};
+        assert!(!extend(a,Event{seq:1,..a},false,false));
+    }
+}
