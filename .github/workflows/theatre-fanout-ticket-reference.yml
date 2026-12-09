@@ -8,6 +8,7 @@ on:
       - 'formal/TheatreMulticastByteBudget.smt2'
       - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
+      - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -19,6 +20,7 @@ on:
       - 'formal/TheatreMulticastByteBudget.smt2'
       - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
+      - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -82,4 +84,14 @@ jobs:
           set -euo pipefail
           test "$(git hash-object --no-filters -- formal/TheatreSharedPayloadLifetimeReference.mjs)" = a1fbe101a1c98d89b95bde811367f7ab42abe37c
           timeout 60s node formal/TheatreSharedPayloadLifetimeReference.mjs
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Prove parameterized shared backing conservation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreSharedPayloadCountInduction.smt2)" = 7446ff70c3a822fd5c4f16630109b187bd01bb5b
+          timeout 30s z3 -smt2 formal/TheatreSharedPayloadCountInduction.smt2 > "$RUNNER_TEMP/theatre-backing.out" 2> "$RUNNER_TEMP/theatre-backing.err"
+          test ! -s "$RUNNER_TEMP/theatre-backing.err"
+          printf '%s\n' reserve_one_backing unsat commit_retains_backing unsat claim_retains_backing unsat cancel_or_allocation_failure unsat finish_last_or_nonlast unsat discard_last_or_nonlast unsat other_backing_charge unsat early_free_mutant sat last_release_leak_mutant sat double_release_mutant sat capacity_bypass_mutant sat per_recipient_backing_charge_mutant sat > "$RUNNER_TEMP/theatre-backing.expected"
+          diff -u "$RUNNER_TEMP/theatre-backing.expected" "$RUNNER_TEMP/theatre-backing.out"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
