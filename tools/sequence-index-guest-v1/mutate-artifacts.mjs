@@ -7,8 +7,8 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-const [backend,compilerArg,fixtureArg]=process.argv.slice(2);
-assert.ok(['js','llvm'].includes(backend)&&compilerArg&&fixtureArg);
+const [backend,compilerArg,fixtureArg,cc='cc']=process.argv.slice(2);
+assert.ok(['js','llvm','forge'].includes(backend)&&compilerArg&&fixtureArg);
 const compiler=resolve(compilerArg),root=resolve(fixtureArg);
 const manifest=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
 assert.equal(manifest.cases.length,12);
@@ -49,6 +49,17 @@ const variants=[
   js:s=>once(s,'if(i0<0n || i0>=2n)return 10;',''),
   llvm:s=>once(s,'  br i1 %ok0, label %dispatch0, label %index_denied','  br label %dispatch0')}
 ];
+
+const forgeMutations={
+ narrow_first:s=>once(s,'  movq -8(%rbp), %rax\n  cmpq $0, %rax','  movslq -8(%rbp), %rax\n  cmpq $0, %rax'),
+ wrong_write_slot:s=>once(s,'.Lseq_0_1:\n  movabsq $42, %rax\n  movq %rax, -24(%rbp)','.Lseq_0_1:\n  movabsq $42, %rax\n  movq %rax, -16(%rbp)'),
+ wrong_read_slot:s=>once(s,'.Lseq_0_1:\n  movq -24(%rbp), %rsi','.Lseq_0_1:\n  movq -16(%rbp), %rsi'),
+ premature_output:s=>once(s,'  movq -8(%rbp), %rax\n  cmpq $0, %rax','  movq -16(%rbp), %rsi\n  leaq .Lseq_fmt(%rip), %rdi\n  xorl %eax, %eax\n  call printf@PLT\n  movq -8(%rbp), %rax\n  cmpq $0, %rax'),
+ wrong_denial_status:s=>once(s,'.Lseq_denied:\n  movl $10, %eax','.Lseq_denied:\n  movl $11, %eax'),
+ wrong_success_status:s=>once(s,'.Lseq_next_0:\n  xorl %eax, %eax','.Lseq_next_0:\n  movl $10, %eax'),
+ redundant_guard_control:s=>once(s,'  cmpq $0, %rax\n  jl .Lseq_denied\n  cmpq $2, %rax\n  jge .Lseq_denied\n','')
+};
+
 const driver=join(dir,'driver.c');
 writeFileSync(driver,'#include <stdint.h>\n#include <stdlib.h>\n#include <errno.h>\nextern int atto_sequence_run(int64_t);\nint main(int argc,char**argv){if(argc!=2)return 99;char*end=0;errno=0;long long v=strtoll(argv[1],&end,10);if(errno||end==argv[1]||*end)return 99;return atto_sequence_run((int64_t)v);}\n');
 let executions=0,killed=0,controls=0,baselines=0;
@@ -60,6 +71,14 @@ async function evaluate(id,name,code,opt){
   const guest=await import(pathToFileURL(artifact).href);
   assert.deepEqual(Object.keys(guest).sort(),['main','sequence_run']);
   execute=i=>{let stdout='';const status=guest.sequence_run(i,v=>{assert.equal(typeof v,'bigint');stdout+=String(v)+'\n';});assert.ok(Number.isInteger(status));return {status,stdout};};
+ }else if(backend==='forge'){
+  const asm=prefix+'.s',obj=prefix+'.o';artifact=prefix+'.elf';
+  writeFileSync(asm,code);
+  ok(cc,['-c',asm,'-o',obj]);
+  ok('objcopy',['--redefine-sym','main=atto_fixture_closed_main',obj]);
+  ok(cc,[driver,obj,'-o',artifact]);
+  assert.equal(readFileSync(artifact).subarray(0,4).toString('hex'),'7f454c46');
+  execute=i=>{const r=run(artifact,[String(i)]);assert.equal(r.stderr,'');assert.ok(Number.isInteger(r.status));return {status:r.status,stdout:r.stdout};};
  }else{
   const ir=prefix+'.ll',obj=prefix+'.o';artifact=prefix+'.elf';
   writeFileSync(ir,code);
@@ -86,18 +105,18 @@ try{
   if(backend==='js'){
    const {compileBoundedSequenceV1}=await import(pathToFileURL(compiler).href);
    code=compileBoundedSequenceV1(new TextDecoder('utf-8',{fatal:true}).decode(bytes),{allowStdio:true});
-  }else{const ir=join(dir,id+'.ll');ok(compiler,[file,'-o',ir,'--emit-llvm']);code=readFileSync(ir,'utf8');}
-  for(const opt of backend==='js'?['']:['-O0','-O2']){
+  }else if(backend==='forge'){code=ok(compiler,['emit-sequence-asm','x86_64',file]).stdout;}else{const ir=join(dir,id+'.ll');ok(compiler,[file,'-o',ir,'--emit-llvm']);code=readFileSync(ir,'utf8');}
+  for(const opt of backend==='llvm'?['-O0','-O2']:['']){
    assert.deepEqual(await evaluate(id,'baseline',code,opt),[]);baselines++;
    for(const v of variants.filter(x=>x.id===id)){
-    const mutant=v[backend](code);assert.notEqual(mutant,code);
+    const mutant=(backend==='forge'?forgeMutations[v.name]:v[backend])(code);assert.notEqual(mutant,code);
     const d=await evaluate(id,v.name,mutant,opt);
     if(v.control){assert.deepEqual(d,[]);controls++;}
     else{assert.ok(d.some(x=>x.input===String(v.witness)),v.name+' expected witness absent');killed++;}
    }
   }
  }
- const factor=backend==='js'?1:2;
+ const factor=backend==='llvm'?2:1;
  assert.deepEqual([baselines,killed,controls,executions],[2*factor,6*factor,factor,450*factor]);
  console.log('SEQUENCE_ARTIFACT_MUTATION_PASS '+JSON.stringify({backend,baselines,killed,controls,executions}));
 }finally{rmSync(dir,{recursive:true,force:true});}
