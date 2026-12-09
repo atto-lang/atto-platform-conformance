@@ -1,0 +1,32 @@
+name: Foreign Math profile semantics
+on:
+  pull_request:
+    paths:
+      - 'verification/foreign-math-profiles/**'
+      - '.github/workflows/foreign-math-profiles.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  symbolic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y z3
+      - name: Verify exact source and solver transcript
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          z3 --version
+          cd verification/foreign-math-profiles
+          z3 foreign_math_profiles.smt2 > "$RUNNER_TEMP/foreign-math-profiles.txt"
+          diff -u expected.txt "$RUNNER_TEMP/foreign-math-profiles.txt"
+          sha256sum foreign_math_profiles.smt2 expected.txt
