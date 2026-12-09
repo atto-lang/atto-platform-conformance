@@ -9,6 +9,7 @@ on:
       - 'formal/owner-terminal-accounting.smt2'
       - 'formal/owner-terminal-counter-bounds.smt2'
       - 'formal/owner_terminal_publication.cpp'
+      - 'formal/OwnerTerminalPublication.java'
       - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
@@ -94,3 +95,18 @@ jobs:
           timeout 90 "$RUNNER_TEMP/terminal-publication"
           clang++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer formal/owner_terminal_publication.cpp -o "$RUNNER_TEMP/terminal-publication-sanitized"
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout 90 "$RUNNER_TEMP/terminal-publication-sanitized"
+
+      - name: Execute JVM terminal publication parity
+        run: |
+          set -eu
+          test "$(git hash-object formal/OwnerTerminalPublication.java)" = 36cc991f37fa98f2519209a2bd5f10eb31fb8668
+          java -version
+          javac -version
+          mkdir -p "$RUNNER_TEMP/terminal-jvm"
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP/terminal-jvm" formal/OwnerTerminalPublication.java
+          timeout 90 java -cp "$RUNNER_TEMP/terminal-jvm" OwnerTerminalPublication > "$RUNNER_TEMP/terminal-jvm-normal.log"
+          timeout 90 java -Xint -cp "$RUNNER_TEMP/terminal-jvm" OwnerTerminalPublication > "$RUNNER_TEMP/terminal-jvm-interpreted.log"
+          printf '%s\n' 'TERMINAL_PUBLICATION_PASS rounds=512 contenders=2048 readers=1024 stable_reads=32768 late_denials=2048' > "$RUNNER_TEMP/terminal-jvm-expected.log"
+          diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-jvm-normal.log"
+          diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-jvm-interpreted.log"
+          cat "$RUNNER_TEMP/terminal-jvm-normal.log" "$RUNNER_TEMP/terminal-jvm-interpreted.log"
