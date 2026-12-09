@@ -10,6 +10,7 @@ on:
       - 'formal/owner-terminal-counter-bounds.smt2'
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
+      - 'formal/owner_terminal_publication.rs'
       - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
@@ -110,3 +111,16 @@ jobs:
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-jvm-normal.log"
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-jvm-interpreted.log"
           cat "$RUNNER_TEMP/terminal-jvm-normal.log" "$RUNNER_TEMP/terminal-jvm-interpreted.log"
+
+      - name: Execute Rust terminal publication parity
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner_terminal_publication.rs)" = 3468dd1c55d62bb574b9540b12bc706b7d217046
+          rustc --version
+          rustc --edition=2021 -D warnings -C opt-level=0 -C overflow-checks=yes formal/owner_terminal_publication.rs -o "$RUNNER_TEMP/terminal-rust-debug"
+          rustc --edition=2021 -D warnings -C opt-level=3 -C overflow-checks=yes formal/owner_terminal_publication.rs -o "$RUNNER_TEMP/terminal-rust-release"
+          timeout 90 "$RUNNER_TEMP/terminal-rust-debug" > "$RUNNER_TEMP/terminal-rust-debug.log"
+          timeout 90 "$RUNNER_TEMP/terminal-rust-release" > "$RUNNER_TEMP/terminal-rust-release.log"
+          diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-debug.log"
+          diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-release.log"
+          cat "$RUNNER_TEMP/terminal-rust-debug.log" "$RUNNER_TEMP/terminal-rust-release.log"
