@@ -18,6 +18,7 @@ on:
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
       - 'formal/TheatreTreePathBackingReference.mjs'
+      - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
       - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
@@ -43,6 +44,7 @@ on:
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'formal/TheatreHierarchicalBackingInduction.smt2'
       - 'formal/TheatreTreePathBackingReference.mjs'
+      - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
       - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
@@ -250,4 +252,14 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-tree-san"
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_tree_path_backing_v1.cpp -o "$RUNNER_TEMP/theatre-tree-tsan"
           TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-tree-tsan"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Prove checked uint64 tree quota arithmetic
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreTreeQuotaU64.smt2)" = a7a75ed887243c49490436ff11bbf4cf77483e7f
+          timeout 45s z3 -smt2 formal/TheatreTreeQuotaU64.smt2 > "$RUNNER_TEMP/theatre-tree-u64.out" 2> "$RUNNER_TEMP/theatre-tree-u64.err"
+          test ! -s "$RUNNER_TEMP/theatre-tree-u64.err"
+          printf '%s\n' checked_reserve_no_wrap unsat checked_reserve_within_cap unsat checked_refund_no_wrap unsat checked_refund_within_cap unsat reserve_refund_inverse unsat wrapping_add_guard_mutant sat unchecked_refund_mutant sat > "$RUNNER_TEMP/theatre-tree-u64.expected"
+          diff -u "$RUNNER_TEMP/theatre-tree-u64.expected" "$RUNNER_TEMP/theatre-tree-u64.out"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
