@@ -27,6 +27,7 @@ on:
       - 'formal/StructuralProjectionAtomicV1.smt2'
       - 'formal/MailboxCallerReceiveV1.smt2'
       - 'formal/MailboxValueReceiptV1.smt2'
+      - 'formal/MailboxPackedBatchV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -297,3 +298,10 @@ jobs:
           z3 formal/MailboxValueReceiptV1.smt2 | tee "$RUNNER_TEMP/value-receipt-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/value-receipt-expected.txt"
           diff -u "$RUNNER_TEMP/value-receipt-expected.txt" "$RUNNER_TEMP/value-receipt-proof.txt"
+      - name: Replay packed batch resource accounting proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/MailboxPackedBatchV1.smt2)" = ce915de667a7380816d75b72d8ac2b270517c0de
+          z3 formal/MailboxPackedBatchV1.smt2 | tee "$RUNNER_TEMP/packed-batch-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/packed-batch-expected.txt"
+          diff -u "$RUNNER_TEMP/packed-batch-expected.txt" "$RUNNER_TEMP/packed-batch-proof.txt"
