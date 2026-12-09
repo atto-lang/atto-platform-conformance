@@ -25,6 +25,7 @@ on:
       - 'formal/FlatCopyFieldIsolationV1.smt2'
       - 'formal/ArraySlotProjectionFrameV1.smt2'
       - 'formal/StructuralProjectionAtomicV1.smt2'
+      - 'formal/MailboxCallerReceiveV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -281,3 +282,10 @@ jobs:
           z3 formal/StructuralProjectionAtomicV1.smt2 | tee "$RUNNER_TEMP/structural-atomic-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/structural-atomic-expected.txt"
           diff -u "$RUNNER_TEMP/structural-atomic-expected.txt" "$RUNNER_TEMP/structural-atomic-proof.txt"
+      - name: Replay caller-owned mailbox receive proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/MailboxCallerReceiveV1.smt2)" = 888eb0b9de83ef8d5e08b7b770d4d93e3e8cd535
+          z3 formal/MailboxCallerReceiveV1.smt2 | tee "$RUNNER_TEMP/caller-receive-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/caller-receive-expected.txt"
+          diff -u "$RUNNER_TEMP/caller-receive-expected.txt" "$RUNNER_TEMP/caller-receive-proof.txt"
