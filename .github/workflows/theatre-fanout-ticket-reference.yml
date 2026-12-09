@@ -15,6 +15,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
+      - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
@@ -35,6 +36,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
+      - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
@@ -192,4 +194,11 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-weighted-san"
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_weighted_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-weighted-tsan"
           TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-weighted-tsan"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Verify hierarchical backing credit and supervisor sealing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreHierarchicalFifoBackingReference.mjs)" = a54410fec1fa3bd9d91cf633d5bdd2e17bf58891
+          timeout 60s node formal/TheatreHierarchicalFifoBackingReference.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
