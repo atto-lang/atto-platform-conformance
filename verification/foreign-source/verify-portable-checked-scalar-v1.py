@@ -63,6 +63,20 @@ def main():
         require(oracle(expression) == expected, f"{ident}: expected {expected}")
         counts[expected[0]] += 1
     require(counts == [6, 7, 3], f"unexpected coverage {counts}")
+    # Require the exact projection when validating the checked-in fixture.
+    # Custom JSON input still supports isolated oracle mutation tests.
+    if len(sys.argv) == 1:
+        import hashlib
+        raw = path.read_bytes()
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        rows = ["# atto.portable-checked-scalar.v1",
+                "# source JSON git blob: " + blob,
+                "id\texpression\tstatus\tvalue"]
+        for case in data["cases"]:
+            rows.append("\t".join([case["id"], case["expression"], str(case["status"]),
+                                   case["value"] if case["status"] == 0 else "-"]))
+        projection = ("\n".join(rows) + "\n").encode("utf-8")
+        require(path.with_suffix(".tsv").read_bytes() == projection, "TSV projection drift")
     print("PORTABLE_CHECKED_SCALAR_ORACLE_PASS cases=16 success=6 overflow=7 division_by_zero=3")
 
 if __name__ == "__main__":
