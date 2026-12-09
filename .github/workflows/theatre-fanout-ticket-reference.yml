@@ -9,6 +9,7 @@ on:
       - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
+      - 'tests/theatre_fixed_payload_pool_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -21,6 +22,7 @@ on:
       - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
+      - 'tests/theatre_fixed_payload_pool_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -94,4 +96,14 @@ jobs:
           test ! -s "$RUNNER_TEMP/theatre-backing.err"
           printf '%s\n' reserve_one_backing unsat commit_retains_backing unsat claim_retains_backing unsat cancel_or_allocation_failure unsat finish_last_or_nonlast unsat discard_last_or_nonlast unsat other_backing_charge unsat early_free_mutant sat last_release_leak_mutant sat double_release_mutant sat capacity_bypass_mutant sat per_recipient_backing_charge_mutant sat > "$RUNNER_TEMP/theatre-backing.expected"
           diff -u "$RUNNER_TEMP/theatre-backing.expected" "$RUNNER_TEMP/theatre-backing.out"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native fixed payload pool reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_fixed_payload_pool_v1.cpp)" = f582f1ef7e5907964d1eaf920834bcc2bac90a38
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_fixed_payload_pool_v1.cpp -o "$RUNNER_TEMP/theatre-pool"
+          timeout 30s "$RUNNER_TEMP/theatre-pool"
+          clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_fixed_payload_pool_v1.cpp -o "$RUNNER_TEMP/theatre-pool-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-pool-san"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
