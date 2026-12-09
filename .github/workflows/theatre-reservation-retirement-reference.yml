@@ -5,6 +5,7 @@ on:
       - 'formal/TheatreFanoutReservationReference.mjs'
       - 'formal/TheatrePhysicalRetirementReference.mjs'
       - 'formal/TheatreReusableAdmissionReference.mjs'
+      - 'formal/TheatreQuiescenceTraceReference.mjs'
       - '.github/workflows/theatre-reservation-retirement-reference.yml'
 permissions:
   contents: read
@@ -28,3 +29,4 @@ jobs:
           node formal/TheatreFanoutReservationReference.mjs
           node formal/TheatrePhysicalRetirementReference.mjs
           node formal/TheatreReusableAdmissionReference.mjs
+          node formal/TheatreQuiescenceTraceReference.mjs
