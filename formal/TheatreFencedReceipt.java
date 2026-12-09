@@ -73,7 +73,10 @@ public final class TheatreFencedReceipt {
         final int rounds=1000; var l=new TheatreFencedReceipt(); var other=new TheatreFencedReceipt();
         Ticket previous=null; int stale=0, exceptions=0, transfers=0;
         for(int n=0;n<rounds;n++) {
-            long base=16L*n; Ticket t=l.publish(base); check(t!=null); check(other.acquire(t,0)==null);
+            long base=16L*n; Ticket t=l.publish(base); check(t!=null);
+            Ticket foreign=other.publish(base+100); check(foreign!=null && foreign.id==t.id);
+            check(other.acquire(t,0)==null && l.acquire(foreign,0)==null);
+            other.closeAdmission(); check(other.retire() && other.rotate());
             if(previous!=null) { check(l.acquire(previous,0)==null); stale++; }
             Pin[] pins=new Pin[8]; for(int i=0;i<8;i++){pins[i]=l.acquire(t,i);check(pins[i]!=null);check(l.acquire(t,i)==null);}
             var failure=new AtomicReference<Throwable>(); Pin handed=pins[0];
@@ -84,6 +87,6 @@ public final class TheatreFencedReceipt {
             check(l.retire()); Ticket next=l.publish(base+8); check(next!=null); check(l.acquire(t,0)==null); stale++;
             Pin held=l.acquire(next,0);check(held!=null);l.closeAdmission();check(l.acquire(next,1)==null);check(!l.retire()&&!l.rotate());check(held.read(0)==base+8);held.close();check(l.retire()&&l.rotate()); previous=next;
         }
-        System.out.printf("rounds=%d pins=%d stale=%d foreign=%d transfers=%d exception_releases=%d rotations=%d%n",rounds,9*rounds,stale,rounds,transfers,exceptions,rounds);
+        System.out.printf("rounds=%d pins=%d stale=%d foreign=%d transfers=%d exception_releases=%d rotations=%d%n",rounds,9*rounds,stale,2*rounds,transfers,exceptions,rounds);
     }
 }
