@@ -12,6 +12,7 @@ on:
       - 'formal/OwnerTerminalPublication.java'
       - 'formal/OwnerFencedRetirement.java'
       - 'formal/owner_fenced_retirement.cpp'
+      - 'formal/owner_fenced_retirement_alloc.cpp'
       - 'formal/owner_terminal_publication.rs'
       - 'formal/OwnerTerminalPublication.cs'
       - 'formal/OwnerTerminalPublication.csproj'
@@ -163,7 +164,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/owner_fenced_retirement.cpp)" = a0ed78133fe57d19c04dcf0fc3299c5256346c5b
+          test "$(git hash-object formal/owner_fenced_retirement.cpp)" = 4502caa0d8ff848fe51fbc47e55fee6c0eb2bc4b
           g++ --version
           clang++ --version
           g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread formal/owner_fenced_retirement.cpp -o "$RUNNER_TEMP/fenced-native"
@@ -174,6 +175,25 @@ jobs:
           diff -u "$RUNNER_TEMP/fenced-native-expected.log" "$RUNNER_TEMP/fenced-native.log"
           diff -u "$RUNNER_TEMP/fenced-native-expected.log" "$RUNNER_TEMP/fenced-native-san.log"
           cat "$RUNNER_TEMP/fenced-native.log" "$RUNNER_TEMP/fenced-native-san.log"
+
+      - name: Measure allocations in initialized retirement gate
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner_fenced_retirement.cpp)" = 4502caa0d8ff848fe51fbc47e55fee6c0eb2bc4b
+          test "$(git hash-object formal/owner_fenced_retirement_alloc.cpp)" = 284afe156beb5f72dc4de7076d7afded6a1d2b75
+          printf '%s\n' 'FENCED_ALLOC_PASS cycles=16384 races=128 attempts=512 controls=9 intercepted_allocations=0' > "$RUNNER_TEMP/fenced-alloc-expected.log"
+          flags=(-std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=aligned_alloc -Wl,--wrap=posix_memalign)
+          for profile in gcc-o0 gcc-o2 clang-o2; do
+            case "$profile" in
+              gcc-o0) compiler=g++; optimization=-O0 ;;
+              gcc-o2) compiler=g++; optimization=-O2 ;;
+              clang-o2) compiler=clang++; optimization=-O2 ;;
+            esac
+            "$compiler" "${flags[@]}" "$optimization" formal/owner_fenced_retirement_alloc.cpp -o "$RUNNER_TEMP/fenced-alloc-$profile"
+            timeout 90 "$RUNNER_TEMP/fenced-alloc-$profile" > "$RUNNER_TEMP/fenced-alloc-$profile.log"
+            diff -u "$RUNNER_TEMP/fenced-alloc-expected.log" "$RUNNER_TEMP/fenced-alloc-$profile.log"
+            cat "$RUNNER_TEMP/fenced-alloc-$profile.log"
+          done
 
   dotnet-publication:
     runs-on: ubuntu-24.04
