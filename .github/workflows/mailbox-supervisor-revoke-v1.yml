@@ -19,6 +19,7 @@ on:
       - 'formal/ArenaPinCardinalityV1.smt2'
       - 'formal/LexicalChildDebtV1.smt2'
       - 'formal/LexicalCancellationScanV1.smt2'
+      - 'formal/ScopeSignalSettlementV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
       - 'tests/frame-concurrent-budget-v1.c'
@@ -225,3 +226,10 @@ jobs:
           z3 formal/PhysicalMailboxBoundaryV1.smt2 | tee "$RUNNER_TEMP/physical-mailbox-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat > "$RUNNER_TEMP/physical-mailbox-expected.txt"
           diff -u "$RUNNER_TEMP/physical-mailbox-expected.txt" "$RUNNER_TEMP/physical-mailbox-proof.txt"
+      - name: Replay scope signal settlement model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/ScopeSignalSettlementV1.smt2)" = 9c7a3f4f8f50a57dfee3289ddb3675f3ac002ffb
+          z3 formal/ScopeSignalSettlementV1.smt2 | tee "$RUNNER_TEMP/scope-signal-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/scope-signal-expected.txt"
+          diff -u "$RUNNER_TEMP/scope-signal-expected.txt" "$RUNNER_TEMP/scope-signal-proof.txt"
