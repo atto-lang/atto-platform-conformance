@@ -11,6 +11,7 @@
 (declare-const ticket (Array Int Int))
 (declare-const owner (Array Int Int))
 (declare-const pending (Array Int Bool))
+(declare-const has-value Bool)
 (declare-const a Int)
 (declare-const p Int)
 (declare-const op Int)
@@ -38,7 +39,7 @@
      (= op 5)))
 (define-fun hn () Int (+ h (ite (= op 4) 1 0)))
 (define-fun tn () Int (+ t (ite (= op 0) 1 0)))
-(define-fun vn () Int (ite (= op 0) 1 (ite (= op 1) 2 (ite (= op 2) (ite (= v 1) 4 2) (ite (= op 3) (ite (select pending j) 4 3) (ite (= op 4) 0 v))))))
+(define-fun vn () Int (ite (= op 0) 1 (ite (= op 1) 2 (ite (= op 2) (ite (= v 1) 4 2) (ite (= op 3) (ite (or (select pending j) (not has-value)) 4 3) (ite (= op 4) 0 v))))))
 (define-fun phn () (Array Int Int) (store phase j vn))
 (define-fun tkn () (Array Int Int) (ite (= op 0) (store ticket j t) ticket))
 (define-fun own () (Array Int Int) (ite (= op 0) (store owner j p) owner))
@@ -66,9 +67,19 @@
 (push) (assert enabled) (assert (= op 4)) (assert (not (= (select ticket j) h))) (check-sat) (pop)
 ; 9 ring mapping injective within live window
 (push) (declare-const x Int) (declare-const y Int) (assert (and (<= h x) (< x y t) (= (slot x) (slot y)))) (check-sat) (pop)
+; Empty writer settlement cancels, even without revocation.
+(push) (assert enabled) (assert (= op 3)) (assert (not has-value)) (assert (not (= (select phn j) 4))) (check-sat) (pop)
+; Unrevoked writer with a staged value publishes exactly once.
+(push) (assert enabled) (assert (= op 3)) (assert has-value) (assert (not (select pending j))) (assert (not (= (select phn j) 3))) (check-sat) (pop)
+; Pending metadata is cleared at terminal settlement, not just drain.
+(push) (assert enabled) (assert (= op 3)) (assert (select pdn j)) (check-sat) (pop)
 ; 10 negative control: omit owner check, foreign writer begins
 (push) (assert (= op 1)) (assert (= v 1)) (assert (= (select ticket j) a)) (assert (not (= (select owner j) p))) (check-sat) (pop)
 ; 11 negative control: immediate active-writer cancel admits reclamation
 (push) (assert (= op 2)) (assert exact) (assert (= v 2)) (assert (= (select (store phase j 4) j) 4)) (check-sat) (pop)
 ; 12 negative control: capacity guard omitted permits modulo alias
 (push) (assert (= (- t h) 8)) (assert (< t lim)) (assert (= (slot t) (slot h))) (check-sat) (pop)
+; Negative control: ignoring absence of a staged value would publish an empty writer.
+(push) (assert enabled) (assert (= op 3)) (assert (not has-value)) (assert (not (select pending j))) (assert (= (ite (select pending j) 4 3) 3)) (check-sat) (pop)
+; Negative control: retaining pending after finish violates the slot invariant.
+(push) (assert enabled) (assert (= op 3)) (assert (select pending j)) (assert (not (at phn tkn pending hn tn j))) (check-sat) (pop)
