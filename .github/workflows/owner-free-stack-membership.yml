@@ -7,6 +7,7 @@ on:
       - 'formal/owner-slot-membership.smt2'
       - 'formal/owner-free-stack-refinement.smt2'
       - 'formal/owner-terminal-accounting.smt2'
+      - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
   contents: read
@@ -65,3 +66,9 @@ jobs:
           { for i in $(seq 1 11); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/terminal-expected"
           diff -u "$RUNNER_TEMP/terminal-expected" "$RUNNER_TEMP/terminal-verdicts"
           cat "$RUNNER_TEMP/terminal-verdicts"
+
+      - name: Replay coupled terminal identity and count model
+        run: |
+          set -eu
+          test "$(git hash-object formal/verify-owner-terminal-identity.mjs)" = abf221e261d1690cf0551d9139d42bf8b0207754
+          node formal/verify-owner-terminal-identity.mjs
