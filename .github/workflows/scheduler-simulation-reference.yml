@@ -6,6 +6,7 @@ on:
       - 'tests/simulation-time-policy-v1.test.mjs'
       - 'scripts/scheduler-config-policy-v1.mjs'
       - 'tests/scheduler-config-policy-v1.test.mjs'
+      - 'tests/scheduler-mode-selection-v1.test.mjs'
       - 'verification/formal/simulation-release-v1.smt2'
       - 'verification/formal/simulation-edf-v1.smt2'
       - 'verification/formal/scheduler-budget-lifecycle-v1.mjs'
@@ -20,6 +21,7 @@ on:
       - 'tests/simulation-time-policy-v1.test.mjs'
       - 'scripts/scheduler-config-policy-v1.mjs'
       - 'tests/scheduler-config-policy-v1.test.mjs'
+      - 'tests/scheduler-mode-selection-v1.test.mjs'
       - 'verification/formal/simulation-release-v1.smt2'
       - 'verification/formal/simulation-edf-v1.smt2'
       - 'verification/formal/scheduler-budget-lifecycle-v1.mjs'
@@ -42,7 +44,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run source-free scheduler reference tests (NOT guest parity)
-        run: node --test tests/simulation-time-policy-v1.test.mjs tests/scheduler-config-policy-v1.test.mjs tests/scheduler-budget-lifecycle-v1.test.mjs tests/scheduler-multi-actor-v1.test.mjs
+        run: node --test tests/scheduler-mode-selection-v1.test.mjs tests/simulation-time-policy-v1.test.mjs tests/scheduler-config-policy-v1.test.mjs tests/scheduler-budget-lifecycle-v1.test.mjs tests/scheduler-multi-actor-v1.test.mjs
   formal-model:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
