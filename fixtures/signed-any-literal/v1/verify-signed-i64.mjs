@@ -9,6 +9,7 @@ const cases = [
   ['signed-i64-bitvector.smt2', '3532e0ae96c2b25dc295d76953505c27a378e4828e9ac1b83033d46d9ae2a212', 8, 3],
   ['checked-i64-add-sub-neg.smt2', 'd19cf92b9daae6ca29e4578cf7bdc836848c28ef0d61802d3cb24c407358caae', 6, 3],
   ['checked-i64-shift.smt2', '65f72beedd7cbc67ed902dc0716b7d3fff37c15c2c5fa2e292526dcfcd7cdf50', 6, 3],
+  ['checked-i64-reassociation.smt2', '9f7281b71eb6c5822c75ffa5571bfd338461de29fb8cda911d7311065a00b712', 6, 3],
 ];
 for (const [name, hash, unsat, sat] of cases) {
   const path = fileURLToPath(new URL(name, import.meta.url));
