@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/ActorLocalMailboxQuota.smt2'
       - 'formal/ActorStoreRetirementInductive.smt2'
+      - 'formal/AttoActorGenerationProfile.smt2'
       - 'formal/ActorMailboxMoveQuota.smt2'
       - 'formal/ActorMailboxReceiptSettlement.smt2'
       - 'formal/ActorMailboxRefundReservation.smt2'
@@ -38,8 +39,17 @@ jobs:
           timeout 60s z3 -smt2 formal/ActorLocalMailboxQuota.smt2 > "$RUNNER_TEMP/quota.actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/quota.expected"
           diff -u "$RUNNER_TEMP/quota.expected" "$RUNNER_TEMP/quota.actual"
-          git diff --exit-code
-          echo 'ACTOR_LOCAL_MAILBOX_QUOTA_REFERENCE_ONLY_PASS unsat=8 sat=4'
+      - name: Verify actor generation profile induction
+        run: |
+          set -euo pipefail
+          src=formal/AttoActorGenerationProfile.smt2
+          test "$(git hash-object "$src")" = 02df48933347f374d4a5b045cfcfce6e02254e86
+          timeout 60s z3 -smt2 "$src" > "$RUNNER_TEMP/generation-profile.actual" 2> "$RUNNER_TEMP/generation-profile.err"
+          test ! -s "$RUNNER_TEMP/generation-profile.err"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat | diff -u - "$RUNNER_TEMP/generation-profile.actual"
+          cat "$RUNNER_TEMP/generation-profile.actual"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'ATTO_ACTOR_GENERATION_PROFILE_REFERENCE_PASS unsat=11 sat=6'
       - name: Verify cross-actor ownership move quota conservation
         run: |
           set -euo pipefail
