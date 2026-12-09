@@ -29,6 +29,8 @@ jobs:
           cd verification/foreign-math-profiles
           z3 foreign_math_profiles.smt2 > "$RUNNER_TEMP/foreign-math-profiles.txt"
           diff -u expected.txt "$RUNNER_TEMP/foreign-math-profiles.txt"
+          z3 guarded_magnitude.smt2 > "$RUNNER_TEMP/guarded-magnitude.txt"
+          diff -u expected-guarded-magnitude.txt "$RUNNER_TEMP/guarded-magnitude.txt"
           sha256sum foreign_math_profiles.smt2 expected.txt
   host-parity:
     runs-on: ubuntu-24.04
