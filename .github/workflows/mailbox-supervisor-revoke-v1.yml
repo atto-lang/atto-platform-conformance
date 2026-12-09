@@ -21,6 +21,7 @@ on:
       - 'formal/LexicalCancellationScanV1.smt2'
       - 'formal/ScopeSignalSettlementV1.smt2'
       - 'formal/ScopeSignalFrameV1.smt2'
+      - 'formal/MailboxValueEnvelopeV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -249,3 +250,10 @@ jobs:
           z3 formal/ScopeSignalFrameV1.smt2 | tee "$RUNNER_TEMP/scope-frame-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/scope-frame-expected.txt"
           diff -u "$RUNNER_TEMP/scope-frame-expected.txt" "$RUNNER_TEMP/scope-frame-proof.txt"
+      - name: Replay value envelope ownership model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/MailboxValueEnvelopeV1.smt2)" = 5f8269a61e59c95b4e4be6f0378150c8e658ab65
+          z3 formal/MailboxValueEnvelopeV1.smt2 | tee "$RUNNER_TEMP/value-envelope-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat sat > "$RUNNER_TEMP/value-envelope-expected.txt"
+          diff -u "$RUNNER_TEMP/value-envelope-expected.txt" "$RUNNER_TEMP/value-envelope-proof.txt"
