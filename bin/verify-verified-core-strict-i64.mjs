@@ -1,7 +1,6 @@
 // Explicit target adapters only; a missing adapter or unsupported source is
 // not a passed test. Run from a trusted checkout, not a privileged workflow.
 import assert from "node:assert/strict";
-import {runStrictGuest} from "./strict-guest-process.mjs";
 import {validateStrictManifest} from "./verified-strict-manifest.mjs";
 import {readFileSync,writeFileSync,mkdtempSync,rmSync,existsSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -10,7 +9,7 @@ import {pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 const [target,path,tier="all",bridgePath,pin]=process.argv.slice(2);
-if(!["rs","js","wasm","forge","cranelift","java","llvm"].includes(target)||!path||!["arithmetic","control-flow","loops","boundaries","guards","lazy-helpers","full-width","mutable-rebinding","mutable-joins","loop-backedges","loop-adversarial","array-bounds","array-adversarial","loop-exits","exit-adversarial","explicit-init","all"].includes(tier))throw Error("usage: node bin/verify-verified-core-strict-i64.mjs rs|js|wasm|forge|cranelift|java|llvm <compiler binary or checkout> [arithmetic|control-flow|loops|boundaries|guards|lazy-helpers|full-width|mutable-rebinding|mutable-joins|loop-backedges|loop-adversarial|array-bounds|array-adversarial|loop-exits|exit-adversarial|explicit-init|all] [Wasm bridge checkout or Forge include path] [compiler sha256]");
+if(!["rs","js","wasm","forge","cranelift","java","llvm"].includes(target)||!path||!["arithmetic","control-flow","loops","boundaries","guards","lazy-helpers","full-width","mutable-rebinding","mutable-joins","loop-backedges","loop-adversarial","all"].includes(tier))throw Error("usage: node bin/verify-verified-core-strict-i64.mjs rs|js|wasm|forge|cranelift|java|llvm <compiler binary or checkout> [arithmetic|control-flow|loops|boundaries|guards|lazy-helpers|full-width|mutable-rebinding|mutable-joins|loop-backedges|loop-adversarial|all] [Wasm bridge checkout or Forge include path] [compiler sha256]");
 if(target==="wasm"&&(!bridgePath||!/^[a-f0-9]{64}$/.test(pin??"")))throw Error("Wasm requires exact compiler digest and bridge checkout");
 const manifest=JSON.parse(readFileSync(new URL("../fixtures/verified-core-strict-i64-v1/cases.json",import.meta.url),"utf8"));
 validateStrictManifest(manifest);
@@ -29,16 +28,7 @@ try {
   const build=spawnSync("mvn",["-q","-DskipTests","compile","dependency:build-classpath","-Dmdep.outputFile="+dep],{cwd:checkout,encoding:"utf8",timeout:240000,maxBuffer:8*1024*1024});
   if(build.error)throw build.error;
   assert.equal(build.status,0,build.stdout+build.stderr);
-  // JDK 24+ warns when Truffle uses the transitional Unsafe memory API.
-  // Configure the launcher explicitly; never strip guest stderr or relax result checks.
-  const version=spawnSync("java",["-version"],{encoding:"utf8",timeout:10000});
-  if(version.error)throw version.error;
-  assert.equal(version.status,0,"java version probe failed");
-  assert.equal(version.signal,null);
-  const feature=version.stderr.match(/(?:openjdk|java) version "([0-9]+)(?:[.\-+][^"]*)?"/)?.[1];
-  assert.ok(feature,"unrecognized Java version");
-  const jvmFlags=Number(feature)>=24?["--sun-misc-unsafe-memory-access=allow"]:[];
-  javaArgs=[...jvmFlags,"--enable-native-access=ALL-UNNAMED","-Dpolyglot.engine.WarnInterpreterOnly=false","-cp",join(checkout,"target/classes")+delimiter+readFileSync(dep,"utf8").trim(),"dev.oreslang.launcher.OresMain","--verify=strict"];
+  javaArgs=["--enable-native-access=ALL-UNNAMED","-Dpolyglot.engine.WarnInterpreterOnly=false","-cp",join(checkout,"target/classes")+delimiter+readFileSync(dep,"utf8").trim(),"dev.oreslang.launcher.OresMain","--verify=strict"];
  }
  let browser=null;
  if(target==="wasm"){
@@ -51,7 +41,7 @@ try {
   const {createCompiler}=await import(pathToFileURL(join(resolve(bridgePath),"src/canonical-browser-compiler.mjs")).href);
   browser=await createCompiler(bytes);
  }
- let passed=0,failed=0;
+ let passed=0,failed=0;const failures=[];
  for(const {id,source,expected,tier:caseTier} of cases){
   try {
   assert.match(id,/^[a-z0-9-]+$/);
@@ -154,19 +144,28 @@ try {
     assert.equal(g.status,0,id+": "+g.stderr);
     assert.equal(g.stderr,"",id);
     assert.equal(g.stdout,expected.decimal+"\n",id);
+   }else if(target==="rs"||target==="wasm"){
+    const m=new WebAssembly.Module(artifact);
+    assert.deepEqual(WebAssembly.Module.imports(m),[],id);
+    const g=new WebAssembly.Instance(m,{});
+    assert.equal(g.exports.main(),BigInt(expected.decimal),id);
+    assert.equal(g.exports.panic_code.value,0,id);
    }else{
-    runStrictGuest(artifact,target==="js"?"js":"wasm",expected.decimal,id);
+    const g=await import("data:text/javascript;base64,"+Buffer.from(artifact).toString("base64"));
+    assert.equal(g.main(),BigInt(expected.decimal),id);
    }
   }
   console.log("PASS",target,id,"source",hash(source),"artifact",artifact===null?"none":hash(artifact));
   passed++;
   } catch (error) {
-   failed++;
+   failed++;failures.push(id);
    console.error("CASE_FAIL",target,id,"source",hash(source),String(error?.stack??error));
   }
  }
  console.log("STRICT_CENSUS",target,tier,"total",cases.length,"passed",passed,"failed",failed);
+ console.log("STRICT_CENSUS_JSON",JSON.stringify({target,tier,passed,total:cases.length,failures}));
  assert.equal(passed+failed,cases.length,"census lost a case");
+ assert.equal(failures.length,failed,"census lost a failure identity");
  if(failed){process.exitCode=1;}
  else {console.log("VERIFIED_STRICT_I64",target,tier,cases.length);}
 }finally{rmSync(dir,{recursive:true,force:true});}
