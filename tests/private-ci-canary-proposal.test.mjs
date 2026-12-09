@@ -23,8 +23,8 @@ function fixture(overrides={},calls=[]){
         full_name:destination,private:true,visibility:"private",archived:false,disabled:false,
         id:destinationId,permissions:{push:true}
       },
-      ["https://api.github.com/repos/"+source+"/git/commits/"+sourceCommit]:{
-        sha:sourceCommit,tree:{sha:sourceTree}
+      ["https://api.github.com/repos/"+source+"/commits/"+sourceCommit+"?per_page=1"]:{
+        sha:sourceCommit,commit:{tree:{sha:sourceTree}},files:[{patch:"must-not-appear-in-proposal"}]
       },
       ["https://api.github.com/repos/"+source+"/compare/"+sourceCommit+"...main"]:{
         status:"ahead"
@@ -75,6 +75,13 @@ test("produces exact proposal lines without writing anything",async()=>{
   });
   assert.equal(calls.length,4);
   assert.equal(calls.every(x=>x.options.method==="GET"),true);
+  assert.deepEqual(calls.map(x=>x.url),[
+    "https://api.github.com/repos/"+source,
+    "https://api.github.com/repos/"+destination,
+    "https://api.github.com/repos/"+source+"/commits/"+sourceCommit+"?per_page=1",
+    "https://api.github.com/repos/"+source+"/compare/"+sourceCommit+"...main"
+  ]);
+  assert.equal(JSON.stringify(result).includes("must-not-appear-in-proposal"),false);
 });
 
 test("rejects public, internal, archived, disabled or unwritable destination",async()=>{
@@ -108,12 +115,17 @@ test("rejects malformed or mismatched source metadata",async()=>{
 });
 
 test("requires exact source commit and verified root tree",async()=>{
-  const url="https://api.github.com/repos/"+source+"/git/commits/"+sourceCommit;
+  const url="https://api.github.com/repos/"+source+"/commits/"+sourceCommit+"?per_page=1";
   await assert.rejects(proposeCanary({
     source,destination,sourceCommit:"bad",token:"test-token",fetchImpl:fixture()
   }),/exact source commit/);
-  await assert.rejects(run({[url]:{sha:sourceCommit,tree:{sha:"bad"}}}),/commit\/root-tree/);
-  await assert.rejects(run({[url]:{sha:"c".repeat(40),tree:{sha:sourceTree}}}),/commit\/root-tree/);
+  for(const bad of [
+    {sha:sourceCommit,commit:{tree:{sha:"bad"}}},
+    {sha:"c".repeat(40),commit:{tree:{sha:sourceTree}}},
+    {sha:sourceCommit,tree:{sha:sourceTree}},
+    {sha:sourceCommit,commit:{}},
+    {sha:sourceCommit,commit:{tree:{sha:sourceTree.toUpperCase()}}}
+  ]) await assert.rejects(run({[url]:bad}),/commit\/root-tree/);
 });
 
 test("detached or unrelated source commit cannot become a proposal",async()=>{
