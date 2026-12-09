@@ -16,6 +16,7 @@ on:
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
+      - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
@@ -37,6 +38,7 @@ on:
       - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'formal/TheatreWeightedFifoFanoutReference.mjs'
       - 'formal/TheatreHierarchicalFifoBackingReference.mjs'
+      - 'tests/theatre_hierarchical_fifo_v1.cpp'
       - 'tests/theatre_weighted_fifo_v1.cpp'
       - 'tests/theatre_producer_fifo_v1.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
@@ -201,4 +203,16 @@ jobs:
           set -euo pipefail
           test "$(git hash-object --no-filters -- formal/TheatreHierarchicalFifoBackingReference.mjs)" = a54410fec1fa3bd9d91cf633d5bdd2e17bf58891
           timeout 60s node formal/TheatreHierarchicalFifoBackingReference.mjs
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native hierarchical quota and shutdown reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_hierarchical_fifo_v1.cpp)" = efdcdf3b07a083a57c7b0c0a705206e1a3316785
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_hierarchical_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-hier"
+          timeout 30s "$RUNNER_TEMP/theatre-hier"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_hierarchical_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-hier-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-hier-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_hierarchical_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-hier-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-hier-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
