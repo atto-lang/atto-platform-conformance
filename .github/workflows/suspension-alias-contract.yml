@@ -1,0 +1,32 @@
+name: Suspension aliases contract (host only)
+on:
+  pull_request:
+    paths:
+      - 'contracts/susp-effect-alias-v1.json'
+      - 'fixtures/susp/**'
+      - 'tests/susp_effect_alias_registry.test.mjs'
+      - '.github/workflows/suspension-alias-contract.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify same repository head
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact head and suspension contract
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node --version
+          node --test tests/susp_effect_alias_registry.test.mjs
+          echo 'HOST_CONTRACT_ONLY; all compiled guest statuses remain NOT_EXECUTED'

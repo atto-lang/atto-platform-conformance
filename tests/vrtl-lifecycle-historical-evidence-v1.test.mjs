@@ -71,6 +71,54 @@ function check(d) {
     }
     assert.equal(o.result,'HISTORICAL_TARGETED_PASS');
   }
+  // Separate profile observations: a derived positive or native rejection
+  // must never replace a canonical positive observation or widen its scope.
+  const extra = d.additional_profile_observations;
+  assert.deepEqual(extra.map(o=>o.backend).sort(),['java','net','rs']);
+  const tuples = {
+    java: [1448697198,2164,'b580d2eaba86660f2559c58c16220623e231d2a9','165c5674e2d2e1e8ba02f802e86ac06ede4ab544',4552,'8e7338667f24e4d3543d513fa92a126749778bec','066b20b8b4da51fe8279a661711c6ed532fef8eb',46555489041,142329354695,1000001689,7],
+    rs: [1448702852,undefined,'3178f3cd8ac673f487a2ffc79fd704cd3729f0c5','5dc14709fbaf81e95bee1693643fff41ea450f12',1847,'73d3e0a5e91abf039970c3724fd0742711c42bfc','bdd7219a953fbc78211dd6613876fe1d3d40a909',46554955865,142327571186,1000001686,5],
+    net: [1448702222,462,'fbcd13a1000b04fb69a4e13085359218f46b4ec4','8ebf3677e0b5e5c93b24a9276bf910199696af29',2042,'bc32b8024eb2c97cbcd54fdcd38f780d493cad33','28f5444375cb5547007129b8d6272f61edb4e49b',46555726562,142330167097,1000001693,9]
+  };
+  for (const o of extra) {
+    assert.deepEqual([o.repository_id,o.pr,o.source_commit,o.source_tree,o.source_blob_count,o.carrier_commit,o.carrier_workflow_blob,o.run_id,o.job_id,o.runner_id,o.successful_steps],tuples[o.backend]);
+    assert.equal(o.repository,'atto-lang/atto-source.'+o.backend);
+    assert.equal(o.carrier_repository,'ores-data-platform/atto-ci');
+    assert.equal(o.carrier_repository_id,1459286271);
+    assert.equal(o.attempt,1);
+    assert.equal(o.fixture_blob,d.fixture_blob);
+    assert.equal(o.fixture_path,o.backend==='net'?'contracts/atto-parity-v1/vrtl_lifecycle.atto':'tests/vrtl-lifecycle/lifecycle.atto');
+    assert.equal(o.zero_gc,'NOT_CERTIFIED');
+    assert.ok(!jobs.has(o.job_id)); jobs.add(o.job_id);
+    if(o.backend==='java'){
+      assert.equal(o.execution_profile,'derived_strict_i32_static_native_aot');
+      assert.equal(o.input_relation,'derived_not_byte_identical');
+      assert.equal(o.execution_step,'Execute derived strict i32 guest Native Image');
+      assert.equal(o.derived_source_sha256,'7675db765740667f2363737e3b3d00c00368f22233bab129ae74f5dd63e1385c');
+      assert.equal(o.classfile_sha256,'26d61fe2d0be664d64c1859382fb684d59e1da371fe3464c04366cdbde108390');
+      assert.equal(o.native_guest_sha256,'c1eef8c1674da456f4e53a3ba3bafef6b018507b01e759fd52c780554ed968c8');
+      assert.deepEqual([o.fixture_checks,o.matrix_cases,o.negative_admissions,o.verified_methods],[13,36,2,3]);
+      assert.equal(o.result,'HISTORICAL_DERIVED_TARGETED_PASS');
+      assert.equal(o.canonical_int_native_aot,'NOT_CERTIFIED');
+    } else if(o.backend==='rs'){
+      assert.equal(o.execution_profile,'rust_native_strict_aot');
+      assert.equal(o.input_relation,'canonical_fixture_plus_entry');
+      assert.equal(o.execution_step,'Execute native positive control and classify canonical lifecycle admission');
+      assert.equal(o.positive_control_exit,42);
+      assert.equal(o.diagnostic,'syntax_error at byte 783: unsupported token');
+      assert.equal(o.result,'HISTORICAL_COMPILER_REJECTED');
+      assert.equal(o.canonical_int_native_aot,'NOT_EXECUTED');
+      assert.equal(o.fixture_checks,undefined);
+      assert.equal(o.matrix_cases,undefined);
+    } else {
+      assert.equal(o.execution_profile,'dotnet_native_aot');
+      assert.equal(o.input_relation,'canonical_fixture_plus_entry_and_matrix');
+      assert.equal(o.execution_step,'Execute exact lifecycle and matrix on child');
+      assert.deepEqual([o.fixture_checks,o.matrix_cases,o.negative_admissions,o.admission_guest_result],[13,36,1,42]);
+      assert.equal(o.result,'HISTORICAL_TARGETED_PASS');
+      assert.equal(o.canonical_int_native_aot,'SCOPED_OBSERVED');
+    }
+  }
 }
 test('seven compiler roles with source-owned and alternate historical observations, eleven source roles, no qualification',()=>check(data));
 for(const [name, mutate] of [
@@ -104,3 +152,20 @@ for (const [name,mutate] of [
 ]) test('reject '+name,()=>{const d=structuredClone(data);mutate(d.alternate_public_observations[0]);assert.throws(()=>check(d));});
 test('reject alternate Cranelift JIT substitution',()=>{const d=structuredClone(data);d.alternate_public_observations.find(o=>o.backend==='cranelift').execution_profile='jit';assert.throws(()=>check(d));});
 test('reject alternate Cranelift test summary inflation',()=>{const d=structuredClone(data);d.alternate_public_observations.find(o=>o.backend==='cranelift').test_summary='170 passed';assert.throws(()=>check(d));});
+
+for(const [name,backend,mutate] of [
+ ['derived Java promoted to canonical','java',o=>o.canonical_int_native_aot='SCOPED_OBSERVED'],
+ ['derived Java falsely byte-identical','java',o=>o.input_relation='canonical_fixture_plus_entry'],
+ ['derived source digest substituted','java',o=>o.derived_source_sha256='0'.repeat(64)],
+ ['derived Java method count inflated','java',o=>o.verified_methods=4],
+ ['derived Java native image digest substituted','java',o=>o.native_guest_sha256='0'.repeat(64)],
+ ['Rust rejection promoted to execution','rs',o=>o.result='HISTORICAL_TARGETED_PASS'],
+ ['Rust positive-control substituted for lifecycle','rs',o=>o.fixture_checks=13],
+ ['Rust diagnostic substituted','rs',o=>o.diagnostic='unknown'],
+ ['NET stale head substitution','net',o=>o.source_commit='f0e39b7707ffa29e8e1d72dec7a84b2367d20c37'],
+ ['NET wrong job','net',o=>o.job_id=142330166638],
+ ['NET zero steps','net',o=>o.successful_steps=0],
+ ['NET zero-GC inflation','net',o=>o.zero_gc='CERTIFIED'],
+ ['NET carrier tree substitution','net',o=>o.source_tree=o.carrier_commit],
+ ['NET matrix inflation','net',o=>o.matrix_cases=37]
+]) test('reject '+name,()=>{const d=structuredClone(data);mutate(d.additional_profile_observations.find(o=>o.backend===backend));assert.throws(()=>check(d));});
