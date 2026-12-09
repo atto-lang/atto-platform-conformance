@@ -10,9 +10,10 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const manifest=JSON.parse(readFileSync(join(root,'fixtures/design-pattern-guests-v1/manifest.json'),'utf8'));
-const pin={head:'f1698af42b908058d1ae09957e2c4bf3fe370f8d',tree:'052811b8ea1fe98879e09f90842113bd623dac02'};
 const mode=process.argv[2];
-assert.ok(['jvm','native-image-launcher'].includes(mode),'choose jvm or native-image-launcher');
+const strict=mode==='jvm-strict-standalone';
+const pin=strict?{head:'230d14e732ffddc8b58bf7e4ba3c590f04daafe6',tree:'0e776c7e5ec0d1a5f8a975fe2145aaece6faae39'}:{head:'f1698af42b908058d1ae09957e2c4bf3fe370f8d',tree:'052811b8ea1fe98879e09f90842113bd623dac02'};
+assert.ok(['jvm','native-image-launcher','jvm-strict-standalone'].includes(mode),'choose jvm, jvm-strict-standalone or native-image-launcher');
 assert.ok(process.env.ATTO_COMPILER_REPO,'ATTO_COMPILER_REPO required');
 assert.equal(process.env.ORESLANG_JAVA_BINARY,undefined,'prebuilt override prohibited');
 const repo=realpathSync(process.env.ATTO_COMPILER_REPO);
@@ -57,21 +58,28 @@ try{
   checked(command('mvn',[...buildArgs,'clean','package'],repo,2400000),'fresh Java backend build');
   verify();
   let invoke, fingerprint;
-  if(mode==='jvm'){
+  if(mode==='jvm'||strict){
     const cpPath=join(scratch,'classpath.txt');
     checked(command('mvn',['-B','-ntp','-q','dependency:build-classpath','-Dmdep.outputFile='+cpPath],repo,300000),'resolve Maven classpath');
     const deps=readFileSync(cpPath,'utf8').trim().split(delimiter);
     assert.ok(deps.length>0 && deps.every(x=>isAbsolute(x)&&lstatSync(x).isFile()),'invalid dependency classpath');
     const classes=join(repo,'target','classes');
     fingerprint=()=>hash(JSON.stringify({classes:treeDigest(classes),dependencies:deps.map(p=>[p,hash(readFileSync(p))])}));
-    invoke=(source,check,id)=>command('java',['-XX:+UnlockExperimentalVMOptions','-XX:+EnableJVMCI','--sun-misc-unsafe-memory-access=allow','--enable-native-access=ALL-UNNAMED','-Dpolyglot.log.file='+join(scratch,id+'.engine.log'),'-cp',[classes,...deps].join(delimiter),'dev.oreslang.launcher.OresMain',...(check?['--check']:[]),source],repo);
+    invoke=(source,check,id)=>command('java',['-XX:+UnlockExperimentalVMOptions','-XX:+EnableJVMCI','--sun-misc-unsafe-memory-access=allow','--enable-native-access=ALL-UNNAMED','-Dpolyglot.log.file='+join(scratch,id+'.engine.log'),'-cp',[classes,...deps].join(delimiter),'dev.oreslang.launcher.OresMain',...(check?['--check']:[]),...(source?[...(strict?['--strict-atto-standalone']:[]),source]:['--build-info'])],repo);
   }else{
     const launcher=join(repo,'target','ores-aot');
     assert.ok(lstatSync(launcher).isFile(),'missing Native Image launcher');
     fingerprint=()=>hash(readFileSync(launcher));
-    invoke=(source,check,id)=>command(launcher,[...(check?['--check']:[]),source],repo);
+    invoke=(source,check,id)=>command(launcher,[...(check?['--check']:[]),...(source?[source]:['--build-info'])],repo);
   }
   const digest=fingerprint();
+  const info=JSON.parse(checked(invoke(null,false,'build-info'),'launcher build info'));
+  assert.equal(info.full_guest_aot_proven,false,'unexpected guest AOT metadata: require independent evidence');
+  assert.equal(info.zero_guest_tracing_gc_proven,false,'unexpected guest GC metadata: require independent evidence');
+  if(mode==='native-image-launcher'){
+    assert.equal(info.build_mode,'aot');
+    assert.equal(info.guest_execution,'interpreter-no-jit');
+  }
   function observe(p,label){
     assert.equal(p.error,undefined,label+': process error');
     assert.equal(p.signal,null,label+': terminated');
@@ -95,6 +103,19 @@ try{
   writeFileSync(good,'pub fnc main(): int { return 42; }');
   checked(invoke(good,true,'control-check'),'positive source check');
   expectGuest(good,'control','');
+  if(strict){
+    const nested=join(scratch,'nested-conditional.atto');
+    writeFileSync(nested,'pub fnc main(): int { do if true then if false { return 7; } fi if true { return 42; } return 0; }');
+    checked(invoke(nested,true,'nested-check'),'strict nested conditional check');
+    expectGuest(nested,'nested','');
+  }
+  // Prevent a 298 -> 42 POSIX exit-status truncation false positive.
+  const wrap=join(scratch,'out-of-range.atto');
+  writeFileSync(wrap,'pub fnc main(): int { return 298; }');
+  const overflowExit=invoke(wrap,false,'out-of-range');
+  observe(overflowExit,'out-of-range result');
+  assert.equal(overflowExit.status,1,'out-of-range guest return must reject instead of truncating');
+  assert.match(overflowExit.stderr,/0\.\.255|exit status.*range/i);
   for(const c of manifest.cases){
     assert.match(c.id,/^[a-z0-9-]+$/);
     assert.equal(c.path,c.id+'.atto');
@@ -122,6 +143,6 @@ try{
   assert.equal(fingerprint(),digest,'launcher/dependency fingerprint changed');
   assert.equal(rows.length,51);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
-  console.log(JSON.stringify({schema:'atto.patterns.java-launcher-receipt.v1',backend:'java-graalvm',mode,guest_native_aot:'NOT_PROVEN',result_channel:'bounded-exit-status-42',compiler_head:pin.head,compiler_tree:pin.tree,launcher_fingerprint_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'SOURCE_REJECTED',positive_control:'GUEST_MATCH',matched,rows},null,2));
+  console.log(JSON.stringify({schema:'atto.patterns.java-launcher-receipt.v1',backend:'java-graalvm',mode,launcher_build_info:info,guest_native_aot:'NOT_PROVEN',result_channel:'bounded-exit-status-42',compiler_head:pin.head,compiler_tree:pin.tree,launcher_fingerprint_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'SOURCE_REJECTED',exit_range_control:'REJECTED_298',positive_control:'GUEST_MATCH',matched,rows},null,2));
   if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
