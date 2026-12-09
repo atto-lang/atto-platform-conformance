@@ -26,6 +26,7 @@ on:
       - 'formal/ArraySlotProjectionFrameV1.smt2'
       - 'formal/StructuralProjectionAtomicV1.smt2'
       - 'formal/MailboxCallerReceiveV1.smt2'
+      - 'formal/MailboxValueReceiptV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -289,3 +290,10 @@ jobs:
           z3 formal/MailboxCallerReceiveV1.smt2 | tee "$RUNNER_TEMP/caller-receive-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/caller-receive-expected.txt"
           diff -u "$RUNNER_TEMP/caller-receive-expected.txt" "$RUNNER_TEMP/caller-receive-proof.txt"
+      - name: Replay native mailbox value receipt proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/MailboxValueReceiptV1.smt2)" = c814d08c82eaf8d8de3f705d549299b55a3529ed
+          z3 formal/MailboxValueReceiptV1.smt2 | tee "$RUNNER_TEMP/value-receipt-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/value-receipt-expected.txt"
+          diff -u "$RUNNER_TEMP/value-receipt-expected.txt" "$RUNNER_TEMP/value-receipt-proof.txt"
