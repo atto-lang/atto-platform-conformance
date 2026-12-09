@@ -6,6 +6,7 @@ on:
       - 'formal/owner-slot-generation.smt2'
       - 'formal/owner-slot-membership.smt2'
       - 'formal/owner-free-stack-refinement.smt2'
+      - 'formal/owner-terminal-accounting.smt2'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
   contents: read
@@ -55,3 +56,12 @@ jobs:
           { for i in $(seq 1 8); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/stack-expected"
           diff -u "$RUNNER_TEMP/stack-expected" "$RUNNER_TEMP/stack-verdicts"
           cat "$RUNNER_TEMP/stack-verdicts"
+
+      - name: Execute terminal message accounting induction
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner-terminal-accounting.smt2)" = 1f5abbcc7acd60a40467d9401d3ae747a9af5760
+          z3 -T:20 formal/owner-terminal-accounting.smt2 > "$RUNNER_TEMP/terminal-verdicts"
+          { for i in $(seq 1 11); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/terminal-expected"
+          diff -u "$RUNNER_TEMP/terminal-expected" "$RUNNER_TEMP/terminal-verdicts"
+          cat "$RUNNER_TEMP/terminal-verdicts"
