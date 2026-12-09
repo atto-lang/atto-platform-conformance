@@ -70,3 +70,32 @@ test('cached declarations cannot bypass nested field path limit',()=>{
  assert.throws(()=>deriveMemoryLayouts(d),/E_MEMORY_IR/);
  assert.throws(()=>deriveMemoryLayouts(d.toReversed()),/E_MEMORY_IR/);
 });
+
+test('projection receipt binds exact owner and generation across reconstruction',()=>{
+ const body=[...start,...init,store('commit'),op('slot',{slot:'p',type:'outer'}),
+   op('bind',{slot:'p',store:'s'}),op('copy_field',{slot:'p',path:['payload','value']}),op('detach',{slot:'p'}),
+   ...destroy,store('begin'),...init,store('commit'),op('bind',{slot:'p',store:'s'}),
+   op('copy_field',{slot:'p',path:['payload','value']}),op('detach',{slot:'p'}),op('end_slot',{slot:'p'}),...end];
+ const receipt=verifyMemoryIr(make([block('entry',body)]));
+ assert.deepEqual(receipt.projections.map(p=>[p.slot,p.store,p.generation,p.offset,p.size,p.align]),[
+   ['p','s',1,16,8,8],['p','s',2,16,8,8]]);
+ for(const p of receipt.projections){
+   assert.equal(body[p.sourceOperation].op,'copy_field');
+   assert.throws(()=>{p.store='foreign';},TypeError);
+   assert.throws(()=>{p.path[0]='forged';},TypeError);
+ }
+ assert.throws(()=>receipt.projections.pop(),TypeError);
+ assert.throws(()=>{receipt.layouts[0].leaves[0].offset=999;},TypeError);
+});
+test('same nominal layout does not conflate distinct owners or branch sites',()=>{
+ const other=o=>({...o,store:'t'});
+ const owner2=[...start,...init,store('commit')].map(other);
+ const entry=[...start,...init,store('commit'),...owner2,op('slot',{slot:'p',type:'outer'})];
+ const branch=s=>[op('bind',{slot:'p',store:s}),op('copy_field',{slot:'p',path:['tag']}),op('detach',{slot:'p'})];
+ const p=make([block('entry',entry,['left','right']),block('right',branch('t'),['join']),
+   block('left',branch('s'),['join']),block('join',[op('end_slot',{slot:'p'}),...end,...end.map(other)])]);
+ const receipt=verifyMemoryIr(p);
+ assert.deepEqual(receipt.projections.map(w=>[w.block,w.store,w.generation,w.offset,w.size,w.align]),[
+   ['right','t',1,0,2,2],['left','s',1,0,2,2]]);
+ p.blocks[1].ops[0].store='unknown';reject(p);
+});
