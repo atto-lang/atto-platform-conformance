@@ -11,6 +11,7 @@ on:
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'tests/theatre_fixed_payload_pool_v1.cpp'
       - 'tests/theatre_fixed_payload_pool_v2.cpp'
+      - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -25,6 +26,7 @@ on:
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'tests/theatre_fixed_payload_pool_v1.cpp'
       - 'tests/theatre_fixed_payload_pool_v2.cpp'
+      - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -118,4 +120,16 @@ jobs:
           timeout 30s "$RUNNER_TEMP/theatre-pool-v2"
           clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_fixed_payload_pool_v2.cpp -o "$RUNNER_TEMP/theatre-pool-v2-san"
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-pool-v2-san"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute concurrent payload pool reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_fixed_payload_pool_v3.cpp)" = 871996f0fe53f092774df4227e964a3181641e93
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_fixed_payload_pool_v3.cpp -o "$RUNNER_TEMP/theatre-pool-v3"
+          timeout 60s "$RUNNER_TEMP/theatre-pool-v3"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_fixed_payload_pool_v3.cpp -o "$RUNNER_TEMP/theatre-pool-v3-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 60s "$RUNNER_TEMP/theatre-pool-v3-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_fixed_payload_pool_v3.cpp -o "$RUNNER_TEMP/theatre-pool-v3-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 90s "$RUNNER_TEMP/theatre-pool-v3-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
