@@ -60,6 +60,7 @@ test("real nonzero integer exit with explicit unresolved-name diagnostic remains
   });
   assert.equal(r.ok, false);
   assert.equal(r.verified, 1);
+  assert.equal(r.unsupported, 3);
   assert.equal(r.failed, r.results.length - 1);
   const unresolved = r.results.find(x => x.id === "unresolved-identifier");
   assert.ok(unresolved, "missing unresolved-identifier fixture");

@@ -22,9 +22,21 @@ Required later: compile the same source blob with every declared backend, execut
 
 The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [source-free BigInt-based oracle test](tests/numeric-semantics-v1.test.mjs) check proposed integer, decimal, fixed-point, vector and dimensional results. The separate [11-fixture guest-source manifest](fixtures/numeric-guest-v1/manifest.json) pins candidate `.atto` quotient/remainder, `trap`, NaN, signed-zero and exact integer-vs-float comparison cases; [source-integrity tests](tests/numeric-guest-source-v1.test.mjs) reject duplicate IDs and mismatched Git blob identities. Run `node --test tests/numeric-semantics-v1.test.mjs tests/numeric-guest-source-v1.test.mjs`. **These tests do not execute an AttoLang compiler or prove full guest AOT; every backend remains not_executed until authenticated guest evidence is added.**
 
+## Markers and brands guest candidates (NOT EXECUTED)
+
+[Ten candidate `.atto` fixtures](fixtures/markers-brands-v1/manifest.json) pin source blobs for nominal and cross-nominal same-brand admission, wrong-brand and missing-marker negatives, anonymous shapes, `structural`/`~` aliases, integer complement and distinct class instances. [Source integrity tests](tests/markers-brands-v1-source.test.mjs) check paired controls, exact bytes and fail-closed evidence labels; run `node --test tests/markers-brands-v1-source.test.mjs`. The syntax remains provisional under [spec #273](https://github.com/atto-lang/atto-spec/pull/273). A compiler that merely rejects the new syntax has not passed a semantic negative. All eleven profiles remain NOT_EXECUTED; no compiler or guest parity is implied.
+
+## Design-pattern guest candidates v1 (NOT_EXECUTED on new backends)
+
+[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins 48 public playground pattern inputs: 36 from [original browser run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077), plus eight from [intermediate browser run 46537588661](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46537588661), plus four from [stacked browser run 46541260878](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46541260878). Each source has a pinned Git blob and receipt group. The source-local integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`; it cannot certify new compiler execution. All 12 fresh target profiles (11 repositories, with Rust native/Wasm separate) remain NOT_EXECUTED; native AOT and zero-GC evidence must be independently demonstrated.
+
 ## Purpose
 
 Execute portable language fixtures and record target-specific results.
+
+## Event-sourced actors v1 (PROPOSED / NOT EXECUTED)
+
+The [event-sourced actor registry](contracts/event-sourced-actors-v1.json) defines ES01–ES24 positive/negative targets and starts all ten backend profiles as `NOT_EXECUTED`. The [registry integrity test](tests/event-sourced-actors-v1-registry.test.mjs) checks IDs, controls, status vocabulary and the distinction between durable snapshots, state changefeeds and append-only domain-event journals. Run `node --test tests/event-sourced-actors-v1-registry.test.mjs`. This validates registry structure only; it does not execute an AttoLang compiler, guest, event journal or storage provider. Do not count this test as event-sourcing support.
 
 ## Repository responsibilities
 
@@ -412,3 +424,9 @@ This is **not** native AttoLang codec execution or five-backend runtime parity e
 ## New proposed contracts
 
 - [Bitwise operators v1](contracts/bitwise-operators-v1.json) — pinned portable `<<< >>> ashr`, integer bitwise and compound-assignment fixtures; backend execution remains NOT_EXECUTED.
+
+## External actor activation and scale-to-zero (proposed; all backends NOT_EXECUTED)
+
+[Activation conformance registry v1](contracts/actor-external-activation-v1.json) defines 12 cross-backend scenarios for actors whose processes may be absent: enqueue while asleep, atomic check/register, crash before notification, lost/duplicate hints, stale acknowledgements, activation-revision clearing, bounded batches and stop/cancel races. The registry starts all ten backend profiles at `NOT_EXECUTED`; its [integrity test](tests/actor-external-activation-v1-registry.test.mjs) validates evidence metadata only, not compiler or guest support.
+
+Normative proposal: [atto-spec #574](https://github.com/atto-lang/atto-spec/pull/574). Shared mailbox contract: [atto-common-source #284](https://github.com/atto-lang/atto-common-source/pull/284). Bounded activation model: [atto-formal-verification #4](https://github.com/atto-lang/atto-formal-verification/pull/4). A host model or passing registry test cannot be promoted to guest evidence; every backend requires exact-source compiled execution and positive/negative controls.
