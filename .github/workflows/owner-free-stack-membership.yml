@@ -14,6 +14,7 @@ on:
       - 'formal/OwnerTerminalPublication.cs'
       - 'formal/OwnerTerminalPublication.csproj'
       - 'formal/verify-owner-terminal-identity.mjs'
+      - 'formal/verify-owner-fenced-retirement.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
   contents: read
@@ -126,6 +127,12 @@ jobs:
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-debug.log"
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-release.log"
           cat "$RUNNER_TEMP/terminal-rust-debug.log" "$RUNNER_TEMP/terminal-rust-release.log"
+
+      - name: Replay owner and incarnation fenced retirement contract
+        run: |
+          set -eu
+          test "$(git hash-object formal/verify-owner-fenced-retirement.mjs)" = 0fac74000ee752d441933cfa73d42c82ed7922cb
+          node formal/verify-owner-fenced-retirement.mjs
 
   dotnet-publication:
     runs-on: ubuntu-24.04
