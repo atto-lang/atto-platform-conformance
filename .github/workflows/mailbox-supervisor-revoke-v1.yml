@@ -78,9 +78,9 @@ jobs:
           z3 formal/MailboxReclamationV1.smt2 | tee "$RUNNER_TEMP/mailbox-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/mailbox-proof-expected.txt"
           diff -u "$RUNNER_TEMP/mailbox-proof-expected.txt" "$RUNNER_TEMP/mailbox-proof.txt"
-          test "$(git hash-object formal/MailboxSlotIdentityV1.smt2)" = 51ea412dacc46e89f71864598239f9f672cfa5e1
+          test "$(git hash-object formal/MailboxSlotIdentityV1.smt2)" = 77f089c2856b2be6fcc59df25a2796623ed6a1fb
           z3 formal/MailboxSlotIdentityV1.smt2 | tee "$RUNNER_TEMP/slot-proof.txt"
-          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/slot-proof-expected.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat sat > "$RUNNER_TEMP/slot-proof-expected.txt"
           diff -u "$RUNNER_TEMP/slot-proof-expected.txt" "$RUNNER_TEMP/slot-proof.txt"
       - name: Replay arena lifetime authority reference
         run: |
