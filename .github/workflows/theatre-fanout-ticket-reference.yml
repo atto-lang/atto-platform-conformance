@@ -6,6 +6,7 @@ on:
       - 'formal/TheatreFanoutReservationReference.mjs'
       - 'formal/TheatreReusableFanoutTicketReference.mjs'
       - 'formal/TheatreMulticastByteBudget.smt2'
+      - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -15,6 +16,7 @@ on:
       - 'formal/TheatreFanoutReservationReference.mjs'
       - 'formal/TheatreReusableFanoutTicketReference.mjs'
       - 'formal/TheatreMulticastByteBudget.smt2'
+      - 'formal/TheatreMulticastPolicyBudgetReference.mjs'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -64,4 +66,11 @@ jobs:
           test ! -s "$RUNNER_TEMP/theatre-byte-budget.err"
           printf '%s\n' atomic_batch_reserve unsat publish_retains_bytes unsat dispatch_retains_bytes unsat cancel_refunds_reserved unsat finish_refunds_active unsat stop_retains_active unsat aggregate_batch_refund unsat local_only_admission_mutant sat double_refund_mutant sat early_release_mutant sat partial_batch_mutant sat > "$RUNNER_TEMP/theatre-byte-budget.expected"
           diff -u "$RUNNER_TEMP/theatre-byte-budget.expected" "$RUNNER_TEMP/theatre-byte-budget.out"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Verify optional multicast byte queue policies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreMulticastPolicyBudgetReference.mjs)" = 2f409ff86848b666ad9e4bd736835ef3b80ae320
+          timeout 60s node formal/TheatreMulticastPolicyBudgetReference.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
