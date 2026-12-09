@@ -78,6 +78,7 @@ public:
     }
 };
 static void check(bool b){if(!b)std::abort();}
+#ifndef ATTO_RETIREMENT_ALLOCATION_TEST
 int main(){
     constexpr unsigned rounds=128, contenders=4;
     constexpr auto max=std::numeric_limits<std::uint64_t>::max();
@@ -118,3 +119,4 @@ int main(){
     }
     std::printf("FENCED_NATIVE_PASS races=%u attempts=%u wins=%u denials=%u reuse=%u\n",races,races*contenders,wins,denials,reuse);
 }
+#endif
