@@ -48,12 +48,12 @@ try{
   // Pinned legacy compiler fixture tests/fixtures/fail/01-val-reassign.atto.
   // Deliberately exercise semantic immutability, not newer set grammar.
   const bad=join(scratch,'immutable-rebind.atto'), badOut=join(scratch,'immutable-rebind.wasm');
-  writeFileSync(bad,'pub fnc main(): int { val x = 7; x = 8; return x; }');
+  writeFileSync(bad,'pub fnc main(): int { val x = 7; x = 8; return x; }',{flag:'wx'});
   const rejected=compile(bad,badOut);
   assert.equal(rejected.error,undefined);
   assert.equal(rejected.signal,null);
   assert.equal(rejected.status,1,'invalid source must be a compiler rejection');
-  assert.match(rejected.stderr,/E_IMMUTABLE/);
+  assert.match(rejected.stderr,/\bE_IMMUTABLE\b/);
   assert.equal(existsSync(badOut),false,'invalid source emitted guest');
   // Positive control also checks compiler recovery.
   const good=join(scratch,'control.atto'), goodOut=join(scratch,'control.wasm');
@@ -95,6 +95,6 @@ try{
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
   assert.equal(rows.length,49);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
-  console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',positive_control:'GUEST_MATCH',matched,rows},null,2));
+  console.log(JSON.stringify({schema:'atto.patterns.rust-wasm-receipt.v1',backend:'rs-wasm',compiler_host:'native',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ARTIFACT',negative_source_blob:'59e2273d0c97caf739d05a125b450e9f7a013e82',positive_control:'GUEST_MATCH',matched,rows},null,2));
   if(matched!==49)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
