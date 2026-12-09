@@ -26,6 +26,7 @@ on:
       - 'tests/frame-pending-budget-v1.mjs'
       - 'formal/NativeFrameBudgetV1.smt2'
       - 'tests/native-frame-incarnation-budget-v1.mjs'
+      - 'tests/native-execution-lifo-v1.mjs'
       - 'tests/mailbox-mpsc-supervisor-v1.c'
       - 'tests/mailbox-mpsc-supervisor-model-v1.mjs'
       - 'tests/mailbox-supervisor-revoke-v1.mjs'
@@ -211,3 +212,8 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/native-frame-incarnation-budget-v1.mjs)" = f4c9e7d37ed74a50725349995b0762f0ab2faf6f
           node tests/native-frame-incarnation-budget-v1.mjs
+      - name: Replay native execution LIFO model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/native-execution-lifo-v1.mjs)" = a0c61033249e3fc5455a990400b65c9ecfc88c62
+          node tests/native-execution-lifo-v1.mjs
