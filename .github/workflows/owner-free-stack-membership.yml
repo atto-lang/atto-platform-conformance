@@ -11,6 +11,8 @@ on:
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
       - 'formal/owner_terminal_publication.rs'
+      - 'formal/OwnerTerminalPublication.cs'
+      - 'formal/OwnerTerminalPublication.csproj'
       - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
@@ -124,3 +126,33 @@ jobs:
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-debug.log"
           diff -u "$RUNNER_TEMP/terminal-jvm-expected.log" "$RUNNER_TEMP/terminal-rust-release.log"
           cat "$RUNNER_TEMP/terminal-rust-debug.log" "$RUNNER_TEMP/terminal-rust-release.log"
+
+  dotnet-publication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Execute exact-head .NET publication in debug and release modes
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/OwnerTerminalPublication.cs)" = 5ccedbf23b8a418403536a9b586b44684536ecc9
+          test "$(git hash-object formal/OwnerTerminalPublication.csproj)" = 410c7eda2a1590db2a3366799c0b23832169c422
+          dotnet --info
+          dotnet --list-sdks
+          mkdir -p "$RUNNER_TEMP/terminal-dotnet"
+          cp formal/OwnerTerminalPublication.cs formal/OwnerTerminalPublication.csproj "$RUNNER_TEMP/terminal-dotnet/"
+          cd "$RUNNER_TEMP/terminal-dotnet"
+          printf '%s\n' 'TERMINAL_PUBLICATION_PASS rounds=512 contenders=2048 readers=1024 stable_reads=32768 late_denials=2048' > expected.log
+          for configuration in Debug Release; do
+            dotnet build OwnerTerminalPublication.csproj --configuration "$configuration" --nologo
+            timeout 90 dotnet "bin/$configuration/net8.0/OwnerTerminalPublication.dll" > "$configuration.log"
+            diff -u expected.log "$configuration.log"
+            cat "$configuration.log"
+          done
