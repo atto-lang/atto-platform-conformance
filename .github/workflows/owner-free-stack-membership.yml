@@ -11,6 +11,7 @@ on:
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
       - 'formal/OwnerFencedRetirement.java'
+      - 'formal/OwnerBoundedRetirement.java'
       - 'formal/owner_fenced_retirement.cpp'
       - 'formal/owner_fenced_retirement_alloc.cpp'
       - 'formal/owner_terminal_publication.rs'
@@ -224,3 +225,29 @@ jobs:
             diff -u expected.log "$configuration.log"
             cat "$configuration.log"
           done
+
+  jvm-bounded-retirement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Execute measured JVM retirement allocation gate
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/OwnerBoundedRetirement.java)" = 6d18b00c321e70445acfe69a1eafe37667039545
+          java -version
+          javac -version
+          mkdir -p "$RUNNER_TEMP/bounded-retirement"
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP/bounded-retirement" formal/OwnerBoundedRetirement.java
+          printf '%s\n' 'BOUNDED_JVM_PASS cycles=16384 races=128 attempts=512 allocation_controls=1 allocated_bytes=0 concurrent_bytes=0' > "$RUNNER_TEMP/bounded-expected.log"
+          timeout 90 java -cp "$RUNNER_TEMP/bounded-retirement" OwnerBoundedRetirement > "$RUNNER_TEMP/bounded-normal.log"
+          timeout 90 java -Xint -cp "$RUNNER_TEMP/bounded-retirement" OwnerBoundedRetirement > "$RUNNER_TEMP/bounded-interpreted.log"
+          diff -u "$RUNNER_TEMP/bounded-expected.log" "$RUNNER_TEMP/bounded-normal.log"
+          diff -u "$RUNNER_TEMP/bounded-expected.log" "$RUNNER_TEMP/bounded-interpreted.log"
+          cat "$RUNNER_TEMP/bounded-normal.log" "$RUNNER_TEMP/bounded-interpreted.log"
