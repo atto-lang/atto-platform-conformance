@@ -1,0 +1,23 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const cases = [
+  ['signed-i64-reference.smt2', '039af00bf4ac4a8a7560e86e824c46869ba033f6238100dccfd98e559f79d5c4', 7, 3],
+  ['signed-i64-bitvector.smt2', '3532e0ae96c2b25dc295d76953505c27a378e4828e9ac1b83033d46d9ae2a212', 8, 3],
+];
+for (const [name, hash, unsat, sat] of cases) {
+  const path = fileURLToPath(new URL(name, import.meta.url));
+  const bytes = readFileSync(path);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, `${name}: source hash`);
+  const r = spawnSync(process.env.Z3 || 'z3', ['-smt2', path], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 });
+  assert.ifError(r.error);
+  assert.equal(r.status, 0, `${name}: solver failed (${r.signal ?? r.stderr})`);
+  assert.equal(r.stderr.trim(), '', `${name}: unexpected solver stderr`);
+  const expected = [...Array(unsat).fill('unsat'), ...Array(sat).fill('sat')];
+  assert.deepEqual(r.stdout.trim().split(/\s+/), expected, `${name}: exact proof/control sequence`);
+  console.log(`${name}: ${unsat} UNSAT, ${sat} SAT controls`);
+}
+console.log('Reference proofs only; no compiler execution or parity certification.');
