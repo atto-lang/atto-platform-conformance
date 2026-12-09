@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/verify-owner-free-stack-membership.mjs'
       - 'formal/owner-slot-generation.smt2'
+      - 'formal/owner-slot-membership.smt2'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
   contents: read
@@ -35,3 +36,12 @@ jobs:
           { for i in $(seq 1 9); do echo unsat; done; for i in $(seq 1 3); do echo sat; done; } > "$RUNNER_TEMP/slot-expected"
           diff -u "$RUNNER_TEMP/slot-expected" "$RUNNER_TEMP/slot-verdicts"
           cat "$RUNNER_TEMP/slot-verdicts"
+
+      - name: Execute parametric per-slot membership induction
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner-slot-membership.smt2)" = f5a8915b99d930674044c5c6638093ce60ae5c68
+          z3 -T:20 formal/owner-slot-membership.smt2 > "$RUNNER_TEMP/membership-verdicts"
+          { for i in $(seq 1 8); do echo unsat; done; for i in $(seq 1 5); do echo sat; done; } > "$RUNNER_TEMP/membership-expected"
+          diff -u "$RUNNER_TEMP/membership-expected" "$RUNNER_TEMP/membership-verdicts"
+          cat "$RUNNER_TEMP/membership-verdicts"
