@@ -7,6 +7,7 @@ on:
       - 'formal/owner-slot-membership.smt2'
       - 'formal/owner-free-stack-refinement.smt2'
       - 'formal/owner-terminal-accounting.smt2'
+      - 'formal/owner-terminal-counter-bounds.smt2'
       - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
@@ -72,3 +73,12 @@ jobs:
           set -eu
           test "$(git hash-object formal/verify-owner-terminal-identity.mjs)" = abf221e261d1690cf0551d9139d42bf8b0207754
           node formal/verify-owner-terminal-identity.mjs
+
+      - name: Prove unsigned 64-bit terminal counter bounds
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner-terminal-counter-bounds.smt2)" = 8d9b7c3453b55c96509e1fb6390a97d37b94a8f8
+          z3 -T:20 formal/owner-terminal-counter-bounds.smt2 > "$RUNNER_TEMP/counter-verdicts"
+          { for i in $(seq 1 10); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/counter-expected"
+          diff -u "$RUNNER_TEMP/counter-expected" "$RUNNER_TEMP/counter-verdicts"
+          cat "$RUNNER_TEMP/counter-verdicts"
