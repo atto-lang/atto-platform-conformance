@@ -10,6 +10,7 @@ on:
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'tests/theatre_fixed_payload_pool_v1.cpp'
+      - 'tests/theatre_fixed_payload_pool_v2.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -23,6 +24,7 @@ on:
       - 'formal/TheatreSharedPayloadLifetimeReference.mjs'
       - 'formal/TheatreSharedPayloadCountInduction.smt2'
       - 'tests/theatre_fixed_payload_pool_v1.cpp'
+      - 'tests/theatre_fixed_payload_pool_v2.cpp'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -106,4 +108,14 @@ jobs:
           timeout 30s "$RUNNER_TEMP/theatre-pool"
           clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_fixed_payload_pool_v1.cpp -o "$RUNNER_TEMP/theatre-pool-san"
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-pool-san"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute incarnation fenced move-only payload reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_fixed_payload_pool_v2.cpp)" = c6a6441293019c166d3629b9b97b5ccc5b052ca0
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_fixed_payload_pool_v2.cpp -o "$RUNNER_TEMP/theatre-pool-v2"
+          timeout 30s "$RUNNER_TEMP/theatre-pool-v2"
+          clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_fixed_payload_pool_v2.cpp -o "$RUNNER_TEMP/theatre-pool-v2-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-pool-v2-san"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
