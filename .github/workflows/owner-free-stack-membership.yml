@@ -8,6 +8,7 @@ on:
       - 'formal/owner-free-stack-refinement.smt2'
       - 'formal/owner-terminal-accounting.smt2'
       - 'formal/owner-terminal-counter-bounds.smt2'
+      - 'formal/owner-ticket-identity-bv.smt2'
       - 'formal/owner_terminal_publication.cpp'
       - 'formal/OwnerTerminalPublication.java'
       - 'formal/OwnerFencedRetirement.java'
@@ -251,3 +252,26 @@ jobs:
           diff -u "$RUNNER_TEMP/bounded-expected.log" "$RUNNER_TEMP/bounded-normal.log"
           diff -u "$RUNNER_TEMP/bounded-expected.log" "$RUNNER_TEMP/bounded-interpreted.log"
           cat "$RUNNER_TEMP/bounded-normal.log" "$RUNNER_TEMP/bounded-interpreted.log"
+
+  ticket-identity-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify full-width ticket matching and exhaustion
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/owner-ticket-identity-bv.smt2)" = 568de445b6d6e8e98657758ff8e4b73ca998b9af
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 -version
+          z3 -T:20 formal/owner-ticket-identity-bv.smt2 > "$RUNNER_TEMP/ticket-verdicts"
+          { for i in $(seq 1 13); do echo unsat; done; for i in $(seq 1 5); do echo sat; done; } > "$RUNNER_TEMP/ticket-expected"
+          diff -u "$RUNNER_TEMP/ticket-expected" "$RUNNER_TEMP/ticket-verdicts"
+          cat "$RUNNER_TEMP/ticket-verdicts"
