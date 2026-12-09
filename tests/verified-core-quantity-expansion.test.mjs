@@ -40,3 +40,63 @@ test("nonquantity profiles are not changed", () => {
   const other = {profile:"verified-core-refinements-v1",cases:[]};
   assert.deepEqual(expandQuantityCases(original, "unused", other), {fixtures:original,cases:[]});
 });
+
+test("opt-in typed binding corpus includes standard measure cases without changing default matrix", () => {
+  const prior = process.env.ATTO_VERIFIED_TYPED_BINDINGS;
+  const work = mkdtempSync(join(tmpdir(), "verified-measure-"));
+  try {
+    process.env.ATTO_VERIFIED_TYPED_BINDINGS = "1";
+    const {fixtures,cases} = expandQuantityCases(original, work, manifest);
+    assert.equal(cases.length,36);
+    assert.equal(new Set(cases.map(c=>c.source)).size,36);
+    const measure = cases.filter(c=>c.source.startsWith("generated-binding-measure-"));
+    assert.equal(measure.length,12);
+    assert.equal(measure.filter(c=>c.expected.kind==="value").length,6);
+    assert.equal(measure.filter(c=>c.expected.kind==="diagnostic").length,6);
+    for(const entry of measure) {
+      const input=readFileSync(join(fixtures,entry.source),"utf8");
+      assert.match(input,/define unit Centimeter: Length = Meter \/ 100;/);
+      assert.match(input,/type NegativeInt = int where self < 0;/);
+      assert.match(input,/pub fnc main\(\) -> int/);
+    }
+  } finally {
+    if(prior===undefined) delete process.env.ATTO_VERIFIED_TYPED_BINDINGS;
+    else process.env.ATTO_VERIFIED_TYPED_BINDINGS=prior;
+    rmSync(work,{recursive:true,force:true});
+  }
+});
+
+test("compound profile materializes all 36 exact cases and refuses mixed profiles", () => {
+  const key = "ATTO_VERIFIED_COMPOUND_DIMENSIONS";
+  const conflict = "ATTO_VERIFIED_CAST_ASCRIPTION";
+  const old = process.env[key], oldConflict = process.env[conflict];
+  const work1 = mkdtempSync(join(tmpdir(), "compound-quantities-"));
+  const work2 = mkdtempSync(join(tmpdir(), "compound-quantities-"));
+  try {
+    process.env[key] = "1";
+    delete process.env[conflict];
+    const a = expandQuantityCases(original, work1, manifest);
+    const b = expandQuantityCases(original, work2, manifest);
+    assert.equal(a.cases.length, 36);
+    assert.deepEqual(a.cases, b.cases);
+    assert.equal(new Set(a.cases.map(c => c.source)).size, 36);
+    assert.equal(a.cases.filter(c => c.expected.kind === "value").length, 18);
+    assert.equal(a.cases.filter(c => c.expected.kind === "arithmeticFailure").length, 2);
+    assert.equal(a.cases.filter(c => c.expected.kind === "diagnostic").length, 16);
+    for (const c of a.cases) {
+      const bytes = readFileSync(join(a.fixtures, c.source));
+      assert.deepEqual(bytes, readFileSync(join(b.fixtures, c.source)));
+      assert.ok(bytes.includes("pub fnc main()"));
+    }
+    assert.ok(readdirSync(original).every(name => !name.startsWith("generated-")));
+    process.env[conflict] = "1";
+    assert.throws(() => expandQuantityCases(original, work1, manifest), /choose exactly one/);
+    delete process.env[conflict];
+    assert.throws(() => expandQuantityCases(original, work1, {profile:"verified-core-refinements-v1",cases:[]}));
+  } finally {
+    if (old === undefined) delete process.env[key]; else process.env[key] = old;
+    if (oldConflict === undefined) delete process.env[conflict]; else process.env[conflict] = oldConflict;
+    rmSync(work1, {recursive:true,force:true});
+    rmSync(work2, {recursive:true,force:true});
+  }
+});
