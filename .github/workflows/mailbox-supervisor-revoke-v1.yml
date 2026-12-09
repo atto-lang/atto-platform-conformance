@@ -24,6 +24,7 @@ on:
       - 'formal/MailboxValueEnvelopeV1.smt2'
       - 'formal/FlatCopyFieldIsolationV1.smt2'
       - 'formal/ArraySlotProjectionFrameV1.smt2'
+      - 'formal/StructuralProjectionAtomicV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -273,3 +274,10 @@ jobs:
           z3 formal/ArraySlotProjectionFrameV1.smt2 | tee "$RUNNER_TEMP/array-frame-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/array-frame-expected.txt"
           diff -u "$RUNNER_TEMP/array-frame-expected.txt" "$RUNNER_TEMP/array-frame-proof.txt"
+      - name: Replay atomic structural projection proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/StructuralProjectionAtomicV1.smt2)" = 104c47faf089e082425a45f2dbecfaf990699e2d
+          z3 formal/StructuralProjectionAtomicV1.smt2 | tee "$RUNNER_TEMP/structural-atomic-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/structural-atomic-expected.txt"
+          diff -u "$RUNNER_TEMP/structural-atomic-expected.txt" "$RUNNER_TEMP/structural-atomic-proof.txt"
