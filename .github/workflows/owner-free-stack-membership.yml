@@ -8,6 +8,7 @@ on:
       - 'formal/owner-free-stack-refinement.smt2'
       - 'formal/owner-terminal-accounting.smt2'
       - 'formal/owner-terminal-counter-bounds.smt2'
+      - 'formal/owner_terminal_publication.cpp'
       - 'formal/verify-owner-terminal-identity.mjs'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
@@ -15,7 +16,7 @@ permissions:
 jobs:
   model:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -82,3 +83,14 @@ jobs:
           { for i in $(seq 1 10); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/counter-expected"
           diff -u "$RUNNER_TEMP/counter-expected" "$RUNNER_TEMP/counter-verdicts"
           cat "$RUNNER_TEMP/counter-verdicts"
+
+      - name: Execute concurrent terminal publication reference
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner_terminal_publication.cpp)" = e67fda8be6ca8f4743c40730f01910716d847333
+          g++ --version
+          clang++ --version
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread formal/owner_terminal_publication.cpp -o "$RUNNER_TEMP/terminal-publication"
+          timeout 90 "$RUNNER_TEMP/terminal-publication"
+          clang++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer formal/owner_terminal_publication.cpp -o "$RUNNER_TEMP/terminal-publication-sanitized"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout 90 "$RUNNER_TEMP/terminal-publication-sanitized"
