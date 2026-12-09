@@ -41,6 +41,7 @@ jobs:
           check proofs/checked-i32-negative-literal-v1.smt2 607b6cff7ee70658e131e28fe8b3318d32ecaf89 'unsat unsat unsat sat sat'
           check proofs/checked-i32-sequential-path-join-v1.smt2 f64c8ec9d1ef227aee68661733e5c033b778b779 'unsat unsat unsat unsat sat sat'
           check proofs/checked-i32-explicit-bottom-v1.smt2 a7994496c111a8f86a6a602feab56cd67f90dca1 'unsat unsat unsat unsat unsat sat sat'
+          check proofs/checked-i32-disequality-meet-v1.smt2 00d6231493440129c0965519f1d6d89da345d512 'unsat unsat unsat unsat sat sat'
           git diff --exit-code HEAD --
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
-          echo 'CHECKED_I32_SMT_PASS obligations=30 controls=14'
+          echo 'CHECKED_I32_SMT_PASS obligations=34 controls=16'
