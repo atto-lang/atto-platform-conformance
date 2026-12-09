@@ -28,6 +28,7 @@ on:
       - 'formal/MailboxCallerReceiveV1.smt2'
       - 'formal/MailboxValueReceiptV1.smt2'
       - 'formal/MailboxPackedBatchV1.smt2'
+      - 'formal/MailboxBatchSlotFrameV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -305,3 +306,10 @@ jobs:
           z3 formal/MailboxPackedBatchV1.smt2 | tee "$RUNNER_TEMP/packed-batch-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/packed-batch-expected.txt"
           diff -u "$RUNNER_TEMP/packed-batch-expected.txt" "$RUNNER_TEMP/packed-batch-proof.txt"
+      - name: Replay per-slot batch frame proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/MailboxBatchSlotFrameV1.smt2)" = 91f7042dfb5076df22d42776320df3de56c2bcd2
+          z3 formal/MailboxBatchSlotFrameV1.smt2 | tee "$RUNNER_TEMP/batch-slot-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/batch-slot-expected.txt"
+          diff -u "$RUNNER_TEMP/batch-slot-expected.txt" "$RUNNER_TEMP/batch-slot-proof.txt"
