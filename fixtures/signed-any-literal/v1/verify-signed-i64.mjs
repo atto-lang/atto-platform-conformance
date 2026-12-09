@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 const cases = [
   ['signed-i64-reference.smt2', '039af00bf4ac4a8a7560e86e824c46869ba033f6238100dccfd98e559f79d5c4', 7, 3],
   ['signed-i64-bitvector.smt2', '3532e0ae96c2b25dc295d76953505c27a378e4828e9ac1b83033d46d9ae2a212', 8, 3],
+  ['checked-i64-add-sub-neg.smt2', 'd19cf92b9daae6ca29e4578cf7bdc836848c28ef0d61802d3cb24c407358caae', 6, 3],
 ];
 for (const [name, hash, unsat, sat] of cases) {
   const path = fileURLToPath(new URL(name, import.meta.url));
