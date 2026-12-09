@@ -41,6 +41,31 @@ test("nonquantity profiles are not changed", () => {
   assert.deepEqual(expandQuantityCases(original, "unused", other), {fixtures:original,cases:[]});
 });
 
+test("opt-in typed binding corpus includes standard measure cases without changing default matrix", () => {
+  const prior = process.env.ATTO_VERIFIED_TYPED_BINDINGS;
+  const work = mkdtempSync(join(tmpdir(), "verified-measure-"));
+  try {
+    process.env.ATTO_VERIFIED_TYPED_BINDINGS = "1";
+    const {fixtures,cases} = expandQuantityCases(original, work, manifest);
+    assert.equal(cases.length,36);
+    assert.equal(new Set(cases.map(c=>c.source)).size,36);
+    const measure = cases.filter(c=>c.source.startsWith("generated-binding-measure-"));
+    assert.equal(measure.length,12);
+    assert.equal(measure.filter(c=>c.expected.kind==="value").length,6);
+    assert.equal(measure.filter(c=>c.expected.kind==="diagnostic").length,6);
+    for(const entry of measure) {
+      const input=readFileSync(join(fixtures,entry.source),"utf8");
+      assert.match(input,/define unit Centimeter: Length = Meter \/ 100;/);
+      assert.match(input,/type NegativeInt = int where self < 0;/);
+      assert.match(input,/pub fnc main\(\) -> int/);
+    }
+  } finally {
+    if(prior===undefined) delete process.env.ATTO_VERIFIED_TYPED_BINDINGS;
+    else process.env.ATTO_VERIFIED_TYPED_BINDINGS=prior;
+    rmSync(work,{recursive:true,force:true});
+  }
+});
+
 test("compound profile materializes all 36 exact cases and refuses mixed profiles", () => {
   const key = "ATTO_VERIFIED_COMPOUND_DIMENSIONS";
   const conflict = "ATTO_VERIFIED_CAST_ASCRIPTION";
@@ -73,5 +98,34 @@ test("compound profile materializes all 36 exact cases and refuses mixed profile
     if (oldConflict === undefined) delete process.env[conflict]; else process.env[conflict] = oldConflict;
     rmSync(work1, {recursive:true,force:true});
     rmSync(work2, {recursive:true,force:true});
+  }
+});
+
+test("derived profile fails closed before materializing fixtures", () => {
+  const names = ["ATTO_VERIFIED_DERIVED_LINEAR", "ATTO_VERIFIED_COMPOUND_DIMENSIONS",
+    "ATTO_VERIFIED_CAST_ASCRIPTION", "ATTO_CANONICAL_MEASURE_SOURCE", "ATTO_DERIVED_LINEAR_SOURCE",
+    "ATTO_VERIFIED_CANONICAL_MEASURE", "ATTO_VERIFIED_SI_PREFIXES",
+    "ATTO_VERIFIED_IMPLICIT_MEASURE", "ATTO_VERIFIED_IMPLICIT_REFINEMENTS"];
+  const saved = names.map(n => [n, process.env[n]]);
+  const work = mkdtempSync(join(tmpdir(), "derived-linear-deny-"));
+  try {
+    for (const n of names) delete process.env[n];
+    process.env.ATTO_VERIFIED_DERIVED_LINEAR = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /explicit canonical catalog path required/);
+    process.env.ATTO_CANONICAL_MEASURE_SOURCE = join(work,"missing-base");
+    assert.throws(() => expandQuantityCases(original, work, manifest), /explicit derived catalog path required/);
+    process.env.ATTO_DERIVED_LINEAR_SOURCE = join(work,"missing-extension");
+    assert.throws(() => expandQuantityCases(original, work, manifest), {code:"ENOENT"});
+    process.env.ATTO_VERIFIED_COMPOUND_DIMENSIONS = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /choose exactly one/);
+    delete process.env.ATTO_VERIFIED_COMPOUND_DIMENSIONS;
+    process.env.ATTO_VERIFIED_CAST_ASCRIPTION = "1";
+    assert.throws(() => expandQuantityCases(original, work, manifest), /choose exactly one/);
+    delete process.env.ATTO_VERIFIED_CAST_ASCRIPTION;
+    assert.throws(() => expandQuantityCases(original, work, {profile:"other",cases:[]}));
+    assert.deepEqual(readdirSync(work), []);
+  } finally {
+    for (const [n,v] of saved) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
+    rmSync(work,{recursive:true,force:true});
   }
 });
