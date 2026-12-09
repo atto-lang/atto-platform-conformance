@@ -14,6 +14,7 @@ on:
       - 'tests/arena-multi-pin-v1.c'
       - 'formal/MailboxReclamationV1.smt2'
       - 'formal/MailboxSlotIdentityV1.smt2'
+      - 'formal/PhysicalMailboxBoundaryV1.smt2'
       - 'formal/ArenaPinIdentityV1.smt2'
       - 'formal/ArenaPinCardinalityV1.smt2'
       - 'formal/LexicalChildDebtV1.smt2'
@@ -217,3 +218,10 @@ jobs:
           set -euo pipefail
           test "$(git hash-object tests/native-execution-lifo-v1.mjs)" = a0c61033249e3fc5455a990400b65c9ecfc88c62
           node tests/native-execution-lifo-v1.mjs
+      - name: Replay physical mailbox reconciliation proof
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/PhysicalMailboxBoundaryV1.smt2)" = aaa6b0e2a3ad7047d8203594f925092852b07141
+          z3 formal/PhysicalMailboxBoundaryV1.smt2 | tee "$RUNNER_TEMP/physical-mailbox-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/physical-mailbox-expected.txt"
+          diff -u "$RUNNER_TEMP/physical-mailbox-expected.txt" "$RUNNER_TEMP/physical-mailbox-proof.txt"
