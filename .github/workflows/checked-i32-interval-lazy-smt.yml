@@ -47,6 +47,7 @@ jobs:
           check proofs/checked-i32-cartesian-witness-v1.smt2 933944b33678367cde8a0dc01f45dc6ebf9b5fb3 'unsat unsat unsat unsat unsat unsat sat sat'
           check proofs/checked-i32-meet-monotonicity-v1.smt2 1567e2f7fa4da753a6ffec576cb904deb6a58f90 'unsat unsat unsat sat sat'
           check proofs/checked-i32-bottom-join-lattice-v1.smt2 ced63318f60f5471cb9d0f001561dc609e15aef5 'unsat unsat unsat unsat unsat unsat unsat sat sat'
+          check proofs/checked-i32-finite-height-rank-v1.smt2 e15d2c44e23493b5978845d2ed55c1af7f2839a3 'unsat unsat unsat unsat unsat sat sat'
           git diff --exit-code HEAD --
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
-          echo 'CHECKED_I32_SMT_PASS obligations=60 controls=26'
+          echo 'CHECKED_I32_SMT_PASS obligations=65 controls=28'
