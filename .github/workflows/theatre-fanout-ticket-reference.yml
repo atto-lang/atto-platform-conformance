@@ -20,6 +20,7 @@ on:
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
+      - 'tests/theatre_continuation_dispatch_v1.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
@@ -50,6 +51,7 @@ on:
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
+      - 'tests/theatre_continuation_dispatch_v1.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
@@ -308,4 +310,16 @@ jobs:
           set -euo pipefail
           test "$(git hash-object --no-filters -- formal/TheatreContinuationDispatchReference.mjs)" = d47cf20a2d7938e933f9030fa948722131705dea
           timeout 60s node formal/TheatreContinuationDispatchReference.mjs
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native targeted continuation dispatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_continuation_dispatch_v1.cpp)" = e652d14ae8ec351d7ae83840c2627b36add349f0
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_continuation_dispatch_v1.cpp -o "$RUNNER_TEMP/theatre-dispatch"
+          timeout 30s "$RUNNER_TEMP/theatre-dispatch"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_continuation_dispatch_v1.cpp -o "$RUNNER_TEMP/theatre-dispatch-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-dispatch-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread -no-pie tests/theatre_continuation_dispatch_v1.cpp -o "$RUNNER_TEMP/theatre-dispatch-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-dispatch-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
