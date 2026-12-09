@@ -13,6 +13,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v2.cpp'
       - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
+      - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   push:
@@ -29,6 +30,7 @@ on:
       - 'tests/theatre_fixed_payload_pool_v2.cpp'
       - 'tests/theatre_fixed_payload_pool_v3.cpp'
       - 'tests/theatre_fixed_payload_pool_v4.cpp'
+      - 'formal/TheatreBoundedProducerFairnessReference.mjs'
       - 'fixtures/theatre-fanout-ticket-v1/**'
       - '.github/workflows/theatre-fanout-ticket-reference.yml'
   workflow_dispatch:
@@ -37,7 +39,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -146,4 +148,11 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 60s "$RUNNER_TEMP/theatre-pool-v4-san"
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread tests/theatre_fixed_payload_pool_v4.cpp -o "$RUNNER_TEMP/theatre-pool-v4-tsan"
           TSAN_OPTIONS=halt_on_error=1 timeout 90s "$RUNNER_TEMP/theatre-pool-v4-tsan"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Verify bounded producer FIFO and cancellation rank
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreBoundedProducerFairnessReference.mjs)" = 4cd771312e5aee7ba05c460ca08ffb32311107b7
+          timeout 60s node formal/TheatreBoundedProducerFairnessReference.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
