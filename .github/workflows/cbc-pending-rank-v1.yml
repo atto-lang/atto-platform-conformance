@@ -4,6 +4,7 @@ on:
     paths:
       - 'tests/cbc-pending-rank-v1.cpp'
       - 'formal/CbcPendingRankV1.smt2'
+      - 'formal/CbcRankEditV1.smt2'
       - '.github/workflows/cbc-pending-rank-v1.yml'
 permissions:
   contents: read
@@ -38,3 +39,10 @@ jobs:
           z3 formal/CbcPendingRankV1.smt2 > "$RUNNER_TEMP/actual"
           cat "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - name: Replay fixed-node rank reuse obligations
+        run: |
+          set -euo pipefail
+          printf 'unsat\nunsat\nsat\nsat\nunsat\n' > "$RUNNER_TEMP/edit-expected"
+          z3 formal/CbcRankEditV1.smt2 > "$RUNNER_TEMP/edit-actual"
+          cat "$RUNNER_TEMP/edit-actual"
+          diff -u "$RUNNER_TEMP/edit-expected" "$RUNNER_TEMP/edit-actual"
