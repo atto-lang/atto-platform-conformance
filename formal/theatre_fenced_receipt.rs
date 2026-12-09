@@ -11,6 +11,7 @@ fn identity(s:u64)->u64 {s&((1<<40)-1)}
 pub struct Ledger {state:AtomicU64, data:[AtomicU64;8]}
 #[derive(Clone,Copy)]
 pub struct Ticket<'a> {owner:&'a Ledger,id:u64}
+#[must_use = "dropping the pin releases the reader obligation"]
 pub struct Pin<'a> {owner:&'a Ledger,id:u64,reader:u32}
 impl Default for Ledger {fn default()->Self {Self::new()}}
 impl Ledger {
@@ -72,7 +73,7 @@ mod tests {
     #[test]
     fn unwind_releases_pin(){
         let l=Ledger::new();let t=l.publish(17).unwrap();let p=l.acquire(&t,0).unwrap();
-        let result=std::panic::catch_unwind(move || {let _p=p;panic!("intentional");});
+        let result=std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {let _p=p;panic!("intentional");}));
         assert!(result.is_err());l.close();assert!(l.retire()&&l.rotate());
     }
 }
