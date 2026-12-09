@@ -23,6 +23,7 @@ on:
       - 'formal/ScopeSignalFrameV1.smt2'
       - 'formal/MailboxValueEnvelopeV1.smt2'
       - 'formal/FlatCopyFieldIsolationV1.smt2'
+      - 'formal/ArraySlotProjectionFrameV1.smt2'
       - 'formal/OwnerCloseSnapshotV1.smt2'
       - 'formal/FramePreparePublishV1.smt2'
       - 'formal/FrameSharedBudgetV1.smt2'
@@ -265,3 +266,10 @@ jobs:
           z3 formal/FlatCopyFieldIsolationV1.smt2 | tee "$RUNNER_TEMP/flat-copy-field-proof.txt"
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat sat > "$RUNNER_TEMP/flat-copy-field-expected.txt"
           diff -u "$RUNNER_TEMP/flat-copy-field-expected.txt" "$RUNNER_TEMP/flat-copy-field-proof.txt"
+      - name: Replay array projection frame model
+        run: |
+          set -euo pipefail
+          test "$(git hash-object formal/ArraySlotProjectionFrameV1.smt2)" = f2b7571a364ed0661792bda61d9f5802faf77b01
+          z3 formal/ArraySlotProjectionFrameV1.smt2 | tee "$RUNNER_TEMP/array-frame-proof.txt"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/array-frame-expected.txt"
+          diff -u "$RUNNER_TEMP/array-frame-expected.txt" "$RUNNER_TEMP/array-frame-proof.txt"
