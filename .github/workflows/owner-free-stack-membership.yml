@@ -5,6 +5,7 @@ on:
       - 'formal/verify-owner-free-stack-membership.mjs'
       - 'formal/owner-slot-generation.smt2'
       - 'formal/owner-slot-membership.smt2'
+      - 'formal/owner-free-stack-refinement.smt2'
       - '.github/workflows/owner-free-stack-membership.yml'
 permissions:
   contents: read
@@ -45,3 +46,12 @@ jobs:
           { for i in $(seq 1 8); do echo unsat; done; for i in $(seq 1 5); do echo sat; done; } > "$RUNNER_TEMP/membership-expected"
           diff -u "$RUNNER_TEMP/membership-expected" "$RUNNER_TEMP/membership-verdicts"
           cat "$RUNNER_TEMP/membership-verdicts"
+
+      - name: Execute free-stack prefix refinement
+        run: |
+          set -eu
+          test "$(git hash-object formal/owner-free-stack-refinement.smt2)" = 575dba758c77335110feb76c52adc7c8f8eba7ef
+          z3 -T:20 formal/owner-free-stack-refinement.smt2 > "$RUNNER_TEMP/stack-verdicts"
+          { for i in $(seq 1 8); do echo unsat; done; for i in $(seq 1 4); do echo sat; done; } > "$RUNNER_TEMP/stack-expected"
+          diff -u "$RUNNER_TEMP/stack-expected" "$RUNNER_TEMP/stack-verdicts"
+          cat "$RUNNER_TEMP/stack-verdicts"
