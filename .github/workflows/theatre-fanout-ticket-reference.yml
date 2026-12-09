@@ -1,0 +1,37 @@
+name: "Theatre atomic multicast ticket reference (HOST ONLY)"
+on:
+  pull_request:
+    paths:
+      - 'formal/TheatreAtomicFanoutReference.mjs'
+      - 'formal/TheatreFanoutReservationReference.mjs'
+      - 'formal/TheatreReusableFanoutTicketReference.mjs'
+      - 'fixtures/theatre-fanout-ticket-v1/**'
+      - '.github/workflows/theatre-fanout-ticket-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/TheatreAtomicFanoutReference.mjs'
+      - 'formal/TheatreFanoutReservationReference.mjs'
+      - 'formal/TheatreReusableFanoutTicketReference.mjs'
+      - 'fixtures/theatre-fanout-ticket-v1/**'
+      - '.github/workflows/theatre-fanout-ticket-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Execute all three bounded references and bind portable vectors
+        run: |
+          node formal/TheatreAtomicFanoutReference.mjs
+          node formal/TheatreFanoutReservationReference.mjs
+          node formal/TheatreReusableFanoutTicketReference.mjs > "$RUNNER_TEMP/theatre-ticket-result.json"
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const a=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const b=JSON.parse(fs.readFileSync("fixtures/theatre-fanout-ticket-v1/traces.json","utf8")); assert.equal(b.version,1); assert.deepEqual(a.bounds,b.bounds); assert.deepEqual(a.cases,b.cases); assert.equal(a.traceSteps,20); assert.equal(Object.keys(a.negative).length,5); console.log(JSON.stringify(a,null,2));' "$RUNNER_TEMP/theatre-ticket-result.json"
