@@ -1,0 +1,36 @@
+name: Tooling identity host reference
+on:
+  pull_request:
+    paths:
+      - 'tests/tooling_identity_v1.rs'
+      - 'tests/tooling_coverage_profiles_v1.rs'
+      - 'contracts/tooling-qualification-targets-v1.json'
+      - '.github/workflows/tooling-identity-host-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/tooling_identity_v1.rs'
+      - 'tests/tooling_coverage_profiles_v1.rs'
+      - 'contracts/tooling-qualification-targets-v1.json'
+      - '.github/workflows/tooling-identity-host-reference.yml'
+permissions:
+  contents: read
+jobs:
+  host-reference-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run bounded Rust host tests (not guest qualification)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          for source in tests/tooling_identity_v1.rs tests/tooling_coverage_profiles_v1.rs; do
+            bin="$(mktemp)"
+            rustc --edition=2021 --test "$source" -o "$bin"
+            "$bin"
+            rm -f "$bin"
+          done
