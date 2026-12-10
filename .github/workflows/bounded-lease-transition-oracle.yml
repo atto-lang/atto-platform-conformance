@@ -1,0 +1,78 @@
+name: Bounded lease transition oracle (host model only)
+on:
+  pull_request:
+    paths:
+      - 'verification/lease_state_model.cpp'
+      - 'verification/lease_acceptance_oracle.cpp'
+      - 'verification/lease_reachability.cpp'
+      - 'verification/lease_u64.smt2'
+      - 'verification/lease_inductive.smt2'
+      - 'verification/lease_signed_refinement.smt2'
+      - 'verification/lease_concurrent.cpp'
+      - 'verification/publication_fixed.cpp'
+      - 'verification/check_publication_interleavings.py'
+      - '.github/workflows/bounded-lease-transition-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and execute bounded model and oracle
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_state_model.cpp -o "$RUNNER_TEMP/lease-model"
+          "$RUNNER_TEMP/lease-model"
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_acceptance_oracle.cpp -o "$RUNNER_TEMP/lease-oracle"
+          "$RUNNER_TEMP/lease-oracle"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_acceptance_oracle.cpp -o "$RUNNER_TEMP/lease-oracle-ubsan"
+          "$RUNNER_TEMP/lease-oracle-ubsan"
+
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_reachability.cpp -o "$RUNNER_TEMP/lease-reach"
+          "$RUNNER_TEMP/lease-reach"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_reachability.cpp -o "$RUNNER_TEMP/lease-reach-ubsan"
+          "$RUNNER_TEMP/lease-reach-ubsan"
+      - name: Replay full-width unsigned lease arithmetic SMT obligations
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          z3 verification/lease_u64.smt2 > "$RUNNER_TEMP/lease-smt-results"
+          cat "$RUNNER_TEMP/lease-smt-results"
+          { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/lease-smt-expected"
+          diff -u "$RUNNER_TEMP/lease-smt-expected" "$RUNNER_TEMP/lease-smt-results"
+          z3 verification/lease_inductive.smt2 > "$RUNNER_TEMP/lease-inductive-results"
+          cat "$RUNNER_TEMP/lease-inductive-results"
+          { for i in {1..9}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/lease-inductive-expected"
+          diff -u "$RUNNER_TEMP/lease-inductive-expected" "$RUNNER_TEMP/lease-inductive-results"
+          z3 verification/lease_signed_refinement.smt2 > "$RUNNER_TEMP/lease-signed-results"
+          cat "$RUNNER_TEMP/lease-signed-results"
+          { for i in {1..9}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/lease-signed-expected"
+          diff -u "$RUNNER_TEMP/lease-signed-expected" "$RUNNER_TEMP/lease-signed-results"
+      - name: Execute bounded concurrent history qualification
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_concurrent.cpp -o "$RUNNER_TEMP/lease-concurrent"
+          "$RUNNER_TEMP/lease-concurrent"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_concurrent.cpp -o "$RUNNER_TEMP/lease-concurrent-ubsan"
+          "$RUNNER_TEMP/lease-concurrent-ubsan"
+      - name: Execute fixed storage publication and bounded lock model
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread publication_fixed.cpp -o "$RUNNER_TEMP/publication-fixed"
+          "$RUNNER_TEMP/publication-fixed"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all publication_fixed.cpp -o "$RUNNER_TEMP/publication-fixed-ubsan"
+          "$RUNNER_TEMP/publication-fixed-ubsan"
+          python3 check_publication_interleavings.py
