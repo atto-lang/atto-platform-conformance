@@ -41,7 +41,7 @@
 (push)
 (assert reserve-ok)
 (assert (distinct ((_ zero_extend 1) used-after-reserve)
-                  (bvadd ((_ zero_extend 1) used) ((_ zero_extend 1) req)))
+                  (bvadd ((_ zero_extend 1) used) ((_ zero_extend 1) req))))
 (check-sat)
 (pop)
 ; An authorized reclaim preserves bounds and is exact subtraction.
