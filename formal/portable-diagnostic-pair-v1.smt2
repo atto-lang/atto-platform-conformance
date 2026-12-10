@@ -9,11 +9,13 @@
 (declare-const no_workspace_changes Bool)
 (declare-const stdout_empty Bool)
 (declare-const exit_zero Bool)
+(declare-const exit_one Bool)
+(assert (not (and exit_zero exit_one)))
 (declare-const stderr_empty Bool)
 (declare-const exact_error Bool)
 (define-fun safe () Bool (and source_pinned executable_pinned process_complete no_workspace_changes stdout_empty))
 (define-fun positive_ok () Bool (and safe exit_zero stderr_empty))
-(define-fun negative_ok () Bool (and safe (not exit_zero) exact_error (not stderr_empty)))
+(define-fun negative_ok () Bool (and safe exit_one exact_error (not stderr_empty)))
 (define-fun next () (_ BitVec 2)
  (ite (= state #b11) #b11
   (ite (= state #b00) (ite (and positive_event positive_ok) #b01 #b11)
@@ -40,7 +42,7 @@
 ; A failed integrity gate, wrong error or successful negative cannot qualify.
 (push)
 (assert (= next #b10))
-(assert (or (not safe) (not exact_error) exit_zero stderr_empty))
+(assert (or (not safe) (not exact_error) (not exit_one) stderr_empty))
 (check-sat)
 (pop)
 ; A malformed positive cannot authorize a later negative.
@@ -58,6 +60,15 @@
 (pop)
 (push)
 (assert (= state #b01))
+(assert (= next #b10))
+(check-sat)
+(pop)
+
+; Any nonzero exit other than the designated source rejection cannot qualify.
+(push)
+(assert (= state #b01))
+(assert (not exit_zero))
+(assert (not exit_one))
 (assert (= next #b10))
 (check-sat)
 (pop)
