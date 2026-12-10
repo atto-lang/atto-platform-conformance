@@ -29,6 +29,8 @@ on:
       - 'verification/reclamation.smt2'
       - 'verification/heap_lifetime.cpp'
       - 'verification/auto_collect.smt2'
+      - 'verification/fenced_reclaim.cpp'
+      - 'verification/fenced_reclaim_model.py'
       - 'verification/OwnerIdentity.java'
       - 'verification/owner_identity.smt2'
       - 'verification/pin_lifetime_model.py'
@@ -216,3 +218,12 @@ jobs:
           cat "$RUNNER_TEMP/auto-collect-results"
           { for i in {1..7}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/auto-collect-expected"
           diff -u "$RUNNER_TEMP/auto-collect-expected" "$RUNNER_TEMP/auto-collect-results"
+      - name: Replay integrated generation-fenced publication and reclamation
+        run: |
+          set -euo pipefail
+          cd verification
+          python3 fenced_reclaim_model.py
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread fenced_reclaim.cpp -o "$RUNNER_TEMP/fenced-reclaim"
+          "$RUNNER_TEMP/fenced-reclaim"
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-sanitize-recover=all fenced_reclaim.cpp -o "$RUNNER_TEMP/fenced-reclaim-san"
+          "$RUNNER_TEMP/fenced-reclaim-san"
