@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { gitBlobSha, validateContract } from './full-aot-execution-model.mjs';
 import { requireLinuxX64Elf, expectedProcessExit } from './full-aot-native-elf.mjs';
 import { requireCompleteNativeCases } from './full-aot-native-completion.mjs';
+import { requireForgeGuestOutput } from './full-aot-forge-output.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(readFileSync(join(root, 'contracts/full-aot-executable-gates-v1.json'), 'utf8'));
@@ -26,7 +27,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 function parseArgs(argv) {
   const args = {};
   const required = ['profile', 'attoc', 'source-repo', 'checkout-head', 'source-head', 'source-tree', 'receipt'];
-  const valid = new Set([...required, 'source-original-tree', 'source-blob-lock']);
+  const valid = new Set([...required, 'source-original-tree', 'source-blob-lock', 'cxx']);
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i];
     if (!key?.startsWith('--') || !valid.has(key.slice(2)) ||
@@ -47,14 +48,17 @@ function parseArgs(argv) {
       throw new Error('invalid expected SHA for ' + name);
     }
   }
-  if (!['rust-source-wasm', 'llvm-native'].includes(args.profile)) {
+  if (!['rust-source-wasm', 'llvm-native', 'forge-native'].includes(args.profile)) {
     throw new Error('AOT backend has no executable adapter yet: ' + args.profile);
   }
-  if (args.profile === 'llvm-native' && (process.platform !== 'linux' || process.arch !== 'x64')) {
-    throw new Error('LLVM native adapter supports only Linux x64');
+  if (args.profile !== 'rust-source-wasm' && (process.platform !== 'linux' || process.arch !== 'x64')) {
+    throw new Error('native adapter supports only Linux x64');
   }
-  if (args.profile === 'llvm-native' && args['source-blob-lock']) {
-    throw new Error('LLVM native adapter requires full tree provenance');
+  if (args.profile !== 'rust-source-wasm' && args['source-blob-lock']) {
+    throw new Error('native adapter requires full tree provenance');
+  }
+  if ((args.profile === 'forge-native') !== Object.hasOwn(args, 'cxx')) {
+    throw new Error('Forge requires an explicit --cxx executable; other profiles do not accept it');
   }
   return args;
 }
@@ -140,13 +144,50 @@ function compiledNativeCase(attoc, c, source, temp) {
     artifact_format: 'ELF64-x86_64', deterministic: true };
 }
 
-function rejectedCase(attoc, c, source, temp, native = false) {
+function compiledForgeCase(attoc, cxx, repo, c, source, temp) {
+  const cpp = join(temp, c.id + '.cpp');
+  const artifact = join(temp, c.id + '.elf');
+  const pristine = readFileSync(source);
+  const cppHashes = [], binaryHashes = [];
+  // Reuse the same isolated output filename for both compilations: some
+  // native toolchains embed the translation unit basename in ELF metadata.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.ok(!pathEntryExists(cpp) && !pathEntryExists(artifact), c.id + ': stale Forge output');
+    const emitted = run(attoc, [source, '-o', cpp], { cwd: temp });
+    assert.equal(emitted.status, 0, c.id + ': Forge source lowering failed: ' + emitted.stderr);
+    assert.ok(lstatSync(cpp).isFile(), c.id + ': missing regular generated C++');
+    const cppHash = sha256(readFileSync(cpp));
+    const linked = run(cxx, ['-std=c++20', '-Wall', '-Wextra', '-Werror', '-O2',
+      '-I' + join(repo, 'include'), cpp, '-o', artifact], { cwd: temp });
+    assert.equal(linked.status, 0, c.id + ': generated C++ link failed: ' + linked.stderr);
+    assert.ok(lstatSync(artifact).isFile(), c.id + ': missing regular native executable');
+    const image = readFileSync(artifact);
+    requireLinuxX64Elf(image);
+    const digest = sha256(image);
+    const guest = run(artifact, [], { cwd: temp });
+    requireForgeGuestOutput(c.expected_main_i64, guest.status, guest.stdout, guest.stderr);
+    assert.ok(lstatSync(cpp).isFile() && lstatSync(artifact).isFile(), c.id + ': output entry replaced');
+    assert.equal(sha256(readFileSync(cpp)), cppHash, c.id + ': generated source changed');
+    assert.equal(sha256(readFileSync(artifact)), digest, c.id + ': executable changed');
+    assert.deepEqual(readFileSync(source), pristine, c.id + ': fixture mutated');
+    cppHashes.push(cppHash);
+    binaryHashes.push(digest);
+    rmSync(cpp); rmSync(artifact);
+  }
+  assert.equal(cppHashes[0], cppHashes[1], c.id + ': nondeterministic generated C++');
+  assert.equal(binaryHashes[0], binaryHashes[1], c.id + ': nondeterministic native binary');
+  return {id:c.id, result:'passed', guest_executed:true, source_blob_sha:c.git_blob_sha,
+    source_sha256:sha256(pristine), artifact_sha256:binaryHashes[0], generated_cpp_sha256:cppHashes[0],
+    process_exit:0, main_i64:c.expected_main_i64, artifact_format:'ELF64-x86_64', deterministic:true};
+}
+
+function rejectedCase(attoc, c, source, temp, native = false, forge = false) {
   let firstCode;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const artifact = join(temp, c.id + '-attempt-' + attempt + (native ? '.elf' : '.wasm'));
+    const artifact = join(temp, c.id + '-attempt-' + attempt + (forge ? '.cpp' : native ? '.elf' : '.wasm'));
     assert.ok(!pathEntryExists(artifact), c.id + ': stale negative output');
     const result = run(attoc, [source, '-o', artifact], native ? { cwd: temp } : {});
-    assert.equal(result.status, 1, c.id + ': unsupported source unexpectedly admitted');
+    assert.equal(result.status, forge ? 2 : 1, c.id + ': unsupported source unexpectedly admitted');
     assert.equal(result.stdout, '', c.id + ': rejected compilation emitted bytes to stdout');
     assert.ok(!pathEntryExists(artifact), c.id + ': compiler left an artifact entry after rejection');
     const match = result.stderr.match(/\bE_[A-Z0-9_]+\b/);
@@ -161,10 +202,13 @@ function rejectedCase(attoc, c, source, temp, native = false) {
 function main() {
   const cases = validateContract(manifest);
   const params = parseArgs(process.argv.slice(2));
-  const native = params.profile === 'llvm-native';
+  const forge = params.profile === 'forge-native';
+  const native = forge || params.profile === 'llvm-native';
   const repo = realpathSync(resolve(params['source-repo']));
   const attoc = realpathSync(resolve(params.attoc));
   const receipt = resolve(params.receipt);
+  const cxx = forge ? realpathSync(resolve(params.cxx)) : null;
+  const cxxHash = forge ? sha256(readFileSync(cxx)) : null;
   assert.ok(attoc.startsWith(repo + sep), 'compiler executable must be inside exact checkout');
   assert.ok(!pathEntryExists(receipt), 'refuse to overwrite an existing evidence receipt');
   assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'checkout SHA mismatch');
@@ -220,13 +264,14 @@ function main() {
     for (const c of cases) {
       const src = requireExactFixture(c);
       results.push(c.kind === 'compiled_guest'
-        ? (native ? compiledNativeCase(attoc, c, src, temp) : compiledWasmCase(attoc, c, src, temp))
-        : rejectedCase(attoc, c, src, temp, native));
+        ? (forge ? compiledForgeCase(attoc, cxx, repo, c, src, temp) : native ? compiledNativeCase(attoc, c, src, temp) : compiledWasmCase(attoc, c, src, temp))
+        : rejectedCase(attoc, c, src, temp, native, forge));
       requireExactFixture(c);
     }
     assert.equal(sha256(readFileSync(attoc)), compilerHash, 'compiler changed during execution');
     if (native) {
-      requireCompleteNativeCases(cases, results);
+      requireCompleteNativeCases(cases, results, params.profile);
+      if (forge) assert.equal(sha256(readFileSync(cxx)), cxxHash, 'C++ compiler changed during execution');
       for (const c of cases) requireExactFixture(c);
       assert.equal(git(repo, ['status', '--porcelain', '--untracked-files=normal']), '', 'compiler checkout changed');
       assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'compiler head changed');
@@ -243,7 +288,8 @@ function main() {
       verified_source_blob_count: verifiedSourceBlobCount,
       source_blob_lock_sha256: lockFileSha256,
       compiler_executable_sha256: compilerHash,
-      actual_invocation: native ? 'atto-llvm <source.atto> -o <guest.elf>; execute guest.elf directly' : 'native attoc -o <guest.wasm>; WebAssembly.Instance(...).exports.main()',
+      ...(forge ? {linker_driver_sha256:cxxHash} : {}),
+      actual_invocation: forge ? 'forge_scalar <source.atto> -o <guest.cpp>; c++ -std=c++20 -O2 -I<checkout/include> <guest.cpp> -o <guest.elf>; execute guest.elf directly' : native ? 'atto-llvm <source.atto> -o <guest.elf>; execute guest.elf directly' : 'native attoc -o <guest.wasm>; WebAssembly.Instance(...).exports.main()',
       runtime_engine_jit_policy: native ? 'not-independently-verified' : 'engine-dependent',
       ...(native ? { native_target: 'linux-x64', toolchain_free_execution_verified: false, linked_dependency_inventory_verified: false, native_guest_executed: true } : {}),
       native_aot_proven: false,

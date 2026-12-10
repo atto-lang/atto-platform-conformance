@@ -162,3 +162,41 @@ test('native receipt completion exhaustively rejects missing or substituted case
     x=>{x[4].diagnostic_code='';},x=>{x[0].artifact_sha256='0'.repeat(64);}
   ]) {const copy=structuredClone(good);mutate(copy);assert.throws(()=>requireCompleteNativeCases(cases,copy));}
 });
+
+test('Forge observes exact full-i64 stdout, not the process exit byte', async () => {
+  const {requireForgeGuestOutput} = await import('../bin/full-aot-forge-output.mjs');
+  for(let n=-32768;n<=32767;n++){
+    const expected=String(n);
+    assert.equal(requireForgeGuestOutput(expected,0,expected+'\n',''),expected);
+    assert.throws(()=>requireForgeGuestOutput(expected,0,String(n+256)+'\n',''));
+    assert.throws(()=>requireForgeGuestOutput(expected,1,expected+'\n',''));
+  }
+  for(const n of ['-9223372036854775808','9223372036854775807']){
+    assert.equal(requireForgeGuestOutput(n,0,n+'\n',''),n);
+    for(const out of [n,n+'\n\n',' '+n+'\n',n+'\r\n',n+'\nextra'])
+      assert.throws(()=>requireForgeGuestOutput(n,0,out,''));
+    assert.throws(()=>requireForgeGuestOutput(n,0,n+'\n','E_FAILURE'));
+  }
+  for(const n of ['-9223372036854775809','9223372036854775808','-0','00','+42',' 42','42.0','1e2'])
+    assert.throws(()=>requireForgeGuestOutput(n,0,n+'\n',''));
+});
+
+test('native completion keeps Forge stdout and LLVM exit profiles distinct', async () => {
+  const {requireCompleteNativeCases} = await import('../bin/full-aot-native-completion.mjs');
+  const cases=validateContract(manifest);
+  const good=cases.map((c,i)=>c.kind==='compiled_guest'?
+    {id:c.id,result:'passed',source_blob_sha:c.git_blob_sha,source_sha256:'a'.repeat(64),
+     artifact_sha256:String(i+1).repeat(64),guest_executed:true,deterministic:true,
+     artifact_format:'ELF64-x86_64',process_exit:0,main_i64:c.expected_main_i64,
+     generated_cpp_sha256:'b'.repeat(64)}:
+    {id:c.id,result:'passed',source_blob_sha:c.git_blob_sha,guest_executed:false,
+     no_artifact:true,diagnostic_code:'E_UNSUPPORTED'});
+  assert.doesNotThrow(()=>requireCompleteNativeCases(cases,good,'forge-native'));
+  assert.throws(()=>requireCompleteNativeCases(cases,good,'llvm-native'));
+  assert.throws(()=>requireCompleteNativeCases(cases,good,'net-native'));
+  for(const mutate of [
+    x=>{x[0].process_exit=42;}, x=>{x[0].main_i64='298';},
+    x=>{delete x[0].generated_cpp_sha256;}, x=>{x[0].artifact_sha256=x[1].artifact_sha256;},
+    x=>{x[4].main_i64='42';}, x=>{x[4].generated_cpp_sha256='b'.repeat(64);}
+  ]){const copy=structuredClone(good);mutate(copy);assert.throws(()=>requireCompleteNativeCases(cases,copy,'forge-native'));}
+});
