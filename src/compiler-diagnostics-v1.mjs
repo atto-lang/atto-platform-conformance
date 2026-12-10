@@ -10,10 +10,12 @@ const byteLength = s => encoder.encode(s).length;
 const isText = s => typeof s === 'string' && s.trim().length > 0 &&
   byteLength(s) <= 4096 && new TextDecoder('utf-8',{ignoreBOM:true}).decode(encoder.encode(s))===s && !/[\u0000-\u001f\u007f-\u009f]/u.test(s);
 const identifier = s => typeof s === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(s);
+// Same logical-unit byte budget as the source-bound preview contract.
 const fileId = s => typeof s === 'string' && s.length <= 512 &&
+  byteLength(s) <= 512 && new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(encoder.encode(s))===s &&
   !/[\\:\u0000-\u001f\u007f-\u009f]/u.test(s) &&
   s.split('/').every(p => p !== '' && p !== '.' && p !== '..');
-const boundary = (b, i) => Number.isSafeInteger(i) && i >= 0 && i <= b.length &&
+const boundary = (b, i) => Number.isSafeInteger(i) && !Object.is(i,-0) && i >= 0 && i <= b.length &&
   (i === b.length || (b[i] & 0xc0) !== 0x80);
 function spanOK(span, file, bytes) {
   return keys(span,['file','startByte','endByte']) &&
