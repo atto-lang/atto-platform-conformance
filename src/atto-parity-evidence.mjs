@@ -22,7 +22,15 @@ function requireEvidence(ok, what) {
   if (!ok) throw Error('parity evidence rejected: ' + what);
 }
 function validTime(t) {
-  return typeof t === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(t) && Number.isFinite(Date.parse(t));
+  // GitHub Actions timestamps are UTC RFC 3339 values. Do not admit
+  // timezone-less, truncated, normalized-invalid or suffix-bearing dates.
+  if (typeof t !== 'string') return false;
+  const match=/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/.exec(t);
+  if (!match) return false;
+  const millis=Date.parse(t);
+  if (!Number.isFinite(millis)) return false;
+  return new Date(millis).toISOString() ===
+    match[1]+'.'+(match[2]??'').padEnd(3,'0')+'Z';
 }
 
 export function crossCheckParityReceiptEvidence(receipt, evidence) {
@@ -55,14 +63,22 @@ export function crossCheckParityReceiptEvidence(receipt, evidence) {
   requireEvidence(Array.isArray(job.steps) && job.steps.length > 0 && job.steps.length <= 500,
     'step metadata required');
   const uniqueNumbers = new Set();
+  let expectedStep = 1;
   let completed = 0;
   let actualUserSteps = 0;
   for (const s of job.steps) {
     requireEvidence(isObject(s) && positiveInt(s.number) && !uniqueNumbers.has(s.number) &&
       typeof s.name === 'string' && s.name.length > 0 && s.name.length <= 512,
       'step identity');
+    // GitHub job step numbers must form an unbroken, ordered sequence.
+    // A missing step could otherwise hide a failed or skipped compiler action.
+    requireEvidence(s.number === expectedStep++, 'discontinuous job step sequence');
+    requireEvidence(!/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/.test(s.name),
+      'unsafe job step name');
     uniqueNumbers.add(s.number);
-    requireEvidence(['completed','queued','in_progress','pending'].includes(s.status), 'step status');
+    // A completed GitHub Actions job cannot certify a still-pending step.
+    // A forged extra pending step previously passed when one user step succeeded.
+    requireEvidence(s.status === 'completed', 'unfinished step in completed job');
     requireEvidence(s.conclusion === 'success' || s.conclusion === 'skipped' || s.conclusion === 'neutral' ||
       s.conclusion === null, 'step conclusion');
     if (s.status === 'completed' && s.conclusion === 'success') {

@@ -68,3 +68,45 @@ const failures=[
 for(const [name,mutate] of failures)test('reject '+name,()=>{
   const v=good(); mutate(v); assert.throws(()=>crossCheckParityReceiptEvidence(v.receipt,v.evidence),/rejected/);
 });
+
+test('GitHub evidence timestamps must be canonical UTC and calendar-valid',()=>{
+ for(const invalid of [
+  '2026-02-30T20:00:00Z','2026-11-03T20:00:00',
+  '2026-11-03T20:00:00+02:00','2026-11-03T20:00:00Z injected',
+  '2026-11-03T25:00:00Z','2026-11-03T20:00:00.0000Z'
+ ]){
+  const v=good();v.evidence.job.started_at=invalid;
+  assert.throws(()=>crossCheckParityReceiptEvidence(v.receipt,v.evidence),/job timing/,invalid);
+ }
+ for(const valid of ['2024-02-29T20:00:00Z','2026-11-03T20:00:00.123Z']){
+  const v=good();v.evidence.job.started_at=valid;
+  // The year-2024 fixture must end after its own start.
+  v.evidence.job.completed_at=valid;
+  assert.equal(crossCheckParityReceiptEvidence(v.receipt,v.evidence).publicly_promotable,false);
+ }
+});
+
+test('reject a successful job with an additional pending or running step',()=>{
+ for(const status of ['pending','queued','in_progress']){
+  const v=good();
+  v.evidence.job.steps.push({number:3,name:'Run unexecuted guest',status,conclusion:null});
+  assert.throws(()=>crossCheckParityReceiptEvidence(v.receipt,v.evidence),
+    /unfinished step in completed job/,status);
+ }
+ const v=good();
+ v.evidence.job.steps.push({number:3,name:'Optional cleanup',status:'completed',conclusion:'skipped'});
+ assert.equal(crossCheckParityReceiptEvidence(v.receipt,v.evidence).publicly_promotable,false);
+});
+
+test('job step evidence requires consecutive ordered numbers and inert labels',()=>{
+ const baseline=good();assert.equal(crossCheckParityReceiptEvidence(baseline.receipt,baseline.evidence).publicly_promotable,false);
+ for(const numbers of [[1,3],[2,3],[2,1]]){
+  const v=good();
+  v.evidence.job.steps.forEach((s,i)=>{s.number=numbers[i]});
+  assert.throws(()=>crossCheckParityReceiptEvidence(v.receipt,v.evidence),/discontinuous job step sequence/);
+ }
+ for(const label of ['Run guest\u202ePASS','Run guest\u0085PASS','Run guest\nPASS','\u001b[32mPASS']){
+  const v=good();v.evidence.job.steps[1].name=label;
+  assert.throws(()=>crossCheckParityReceiptEvidence(v.receipt,v.evidence),/unsafe job step name/);
+ }
+});
