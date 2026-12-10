@@ -16,6 +16,9 @@ function assertCoverage(report,backend,expected) {
     assert.equal(row.status,"UNSUPPORTED",id);
     assert.equal(row.exitCode,null,id);
     assert.equal(row.executableSha256Before,null,id);
+    assert.equal(row.executableSha256After,null,id);
+    assert.equal(row.executableResolvedPathBefore,null,id);
+    assert.equal(row.executableResolvedPathAfter,null,id);
   }
   for(const id of admitted) assert.equal(byId.get(id).status,expected(id),id);
   assert.equal(report.unsupported,3);
@@ -57,6 +60,7 @@ test("real nonzero integer exit with explicit unresolved-name diagnostic remains
   });
   assert.equal(r.ok, false);
   assert.equal(r.verified, 1);
+  assert.equal(r.unsupported, 3);
   assert.equal(r.failed, r.results.length - 1);
   const unresolved = r.results.find(x => x.id === "unresolved-identifier");
   assert.ok(unresolved, "missing unresolved-identifier fixture");

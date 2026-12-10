@@ -16,6 +16,9 @@ function assertCoverage(report,backend,expected) {
     assert.equal(row.status,"UNSUPPORTED",id);
     assert.equal(row.exitCode,null,id);
     assert.equal(row.executableSha256Before,null,id);
+    assert.equal(row.executableSha256After,null,id);
+    assert.equal(row.executableResolvedPathBefore,null,id);
+    assert.equal(row.executableResolvedPathAfter,null,id);
   }
   for(const id of admitted) assert.equal(byId.get(id).status,expected(id),id);
   assert.equal(report.unsupported,3);
