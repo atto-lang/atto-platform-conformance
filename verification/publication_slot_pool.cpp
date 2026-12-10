@@ -72,6 +72,7 @@ public:
 };
 static_assert(!std::is_copy_constructible_v<Pool::Pin> && std::is_nothrow_move_constructible_v<Pool::Pin>);
 constexpr uint64_t payload(uint64_t v){return v*0x9e3779b97f4a7c15ULL;}
+#ifndef PUBLICATION_SLOT_POOL_NO_MAIN
 int main(){
   using S=Pool::Status;
   Pool p({0,0});auto a=p.pin();check(a&&a->read()==Snapshot{0,0});
@@ -95,3 +96,4 @@ int main(){
   start.store(true,std::memory_order_release);for(auto& t:writers)t.join();done.store(true,std::memory_order_release);for(auto& t:readers)t.join();
   check(box.read()==Snapshot{40000,payload(40000)});std::cout<<"published=40000 stale="<<stale<<" full="<<full<<" retained_reads="<<reads<<"\n";
 }
+#endif
