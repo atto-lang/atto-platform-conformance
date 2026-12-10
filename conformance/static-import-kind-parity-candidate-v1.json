@@ -220,6 +220,43 @@
         "reject": true,
         "reason": "mixed-duplicate-binding"
       }
+    },
+    {
+      "id": "module-alias-order-forward",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import module Alpha as Beta from './alpha.atto'; import module Beta as Gamma from './beta.atto'; pub fnc main(): int { let Beta.Point p = Beta.origin(); let Gamma.Point q = Gamma.origin(); return p.x+q.x; }",
+        "alpha.atto": "export pub module Alpha; define module Alpha as pub define class Point as pub int x: 42; end pub fnc origin(): Point { return new Point(); } end",
+        "beta.atto": "export pub module Beta; define module Beta as pub define class Point as pub int x: 7; end pub fnc origin(): Point { return new Point(); } end"
+      },
+      "expected": {
+        "return_i64": "49"
+      }
+    },
+    {
+      "id": "module-alias-order-reverse",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import module Beta as Gamma from './beta.atto'; import module Alpha as Beta from './alpha.atto'; pub fnc main(): int { let Beta.Point p = Beta.origin(); let Gamma.Point q = Gamma.origin(); return p.x+q.x; }",
+        "alpha.atto": "export pub module Alpha; define module Alpha as pub define class Point as pub int x: 42; end pub fnc origin(): Point { return new Point(); } end",
+        "beta.atto": "export pub module Beta; define module Beta as pub define class Point as pub int x: 7; end pub fnc origin(): Point { return new Point(); } end"
+      },
+      "expected": {
+        "return_i64": "49"
+      }
+    },
+    {
+      "id": "module-alias-distinct-nominal",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import module Alpha as Beta from './alpha.atto'; import module Beta as Gamma from './beta.atto'; pub fnc main(): int { let Beta.Point p = Gamma.origin(); return p.x; }",
+        "alpha.atto": "export pub module Alpha; define module Alpha as pub define class Point as pub int x: 42; end pub fnc origin(): Point { return new Point(); } end",
+        "beta.atto": "export pub module Beta; define module Beta as pub define class Point as pub int x: 7; end pub fnc origin(): Point { return new Point(); } end"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "distinct nominal provider identity"
+      }
     }
   ]
 }
