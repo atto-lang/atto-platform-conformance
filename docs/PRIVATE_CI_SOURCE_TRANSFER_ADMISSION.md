@@ -4,8 +4,8 @@
 
 ## Two distinct checks
 
-1. `bin/require-private-mirror.mjs` verifies an authenticated GitHub source/destination name, `private:true`, `visibility:"private"`, destination write access and a caller allowlist. A pass means **destination visibility only**, never approval to export code.
-2. `bin/require-private-transfer-approval.mjs` requires an independently reviewed source-organization policy before any source tree/blob can be read. The actual publisher `bin/private-mirror-publish.mjs` checks this after obtaining immutable commit metadata, and rechecks it before **each** destination Git-object mutation and branch creation.
+1. `bin/require-private-mirror.mjs` originally verified an authenticated GitHub source/destination name, `private:true`, `visibility:"private"`, destination write access and a caller allowlist. A pass meant **destination visibility only**, never approval to export code. It has since been retired to the unconditional denial gate `PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL` (deny-only incident containment).
+2. `bin/require-private-transfer-approval.mjs` requires an independently reviewed source-organization policy before any source tree/blob can be read. When the publisher `bin/private-mirror-publish.mjs` is re-activated, it must check this after obtaining immutable commit metadata, and recheck it before **each** destination Git-object mutation and branch creation; the publisher is currently the disabled stub `bin/private-mirror-publish.mjs`, and the approval module stands as the staged fail-closed gate with its own direct tests.
 
 The independent approval guard requires:
 
@@ -27,7 +27,7 @@ When an approval is eventually permitted, security review must bind its **exact*
 
 - `tests/private-transfer-approval.test.mjs` tests the strict approval structure and refusal mutations.
 - `tests/private-transfer-approval-github.test.mjs` uses mock GitHub API responses to exercise protection, issue, destination and canonical-ledger rejection; it never fetches actual source blobs.
-- `tests/private-mirror-publish.test.mjs` exercises the publisher with mocked source and destination Git objects, including rejection before any real source tree read and before Git writes. Its positive synthetic fixture is **not** an authorized transfer.
+- `tests/private-mirror-publish.test.mjs` now exercises the unconditional denial matrix for the retired publisher (denial precedes any source/object request). The publisher-plus-approval integration fixture staged here is **not** an authorized transfer and is re-attached when the publisher is re-activated.
 - Source-org GitHub Actions runs are still zero-step/runner_id=0. Real funded alternate runner [public source-free run 41231141067](https://github.com/gha-indie-worker/gha-indie-worker-e2e/actions/runs/41231141067) passed 10 synthetic admission tests, but copied **zero** private source blobs; it did not execute these private JavaScript tests.
 
 **Promotion gate:** independent security review of #22/#77, verified protected main and review provenance, approved private destination/trust boundary, exact source snapshot, and actual approved CI execution. Until all gates pass: **no private export and no merge/promotion**.
