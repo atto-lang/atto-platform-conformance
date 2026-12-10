@@ -10,9 +10,10 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const manifest=JSON.parse(readFileSync(join(root,'fixtures/design-pattern-guests-v1/manifest.json'),'utf8'));
-const pin={head:'f1698af42b908058d1ae09957e2c4bf3fe370f8d',tree:'052811b8ea1fe98879e09f90842113bd623dac02'};
 const mode=process.argv[2];
-assert.ok(['jvm','native-image-launcher'].includes(mode),'choose jvm or native-image-launcher');
+const strict=mode==='jvm-strict-standalone';
+const pin=strict?{head:'230d14e732ffddc8b58bf7e4ba3c590f04daafe6',tree:'0e776c7e5ec0d1a5f8a975fe2145aaece6faae39'}:{head:'f1698af42b908058d1ae09957e2c4bf3fe370f8d',tree:'052811b8ea1fe98879e09f90842113bd623dac02'};
+assert.ok(['jvm','native-image-launcher','jvm-strict-standalone'].includes(mode),'choose jvm, jvm-strict-standalone or native-image-launcher');
 assert.ok(process.env.ATTO_COMPILER_REPO,'ATTO_COMPILER_REPO required');
 assert.equal(process.env.ORESLANG_JAVA_BINARY,undefined,'prebuilt override prohibited');
 const repo=realpathSync(process.env.ATTO_COMPILER_REPO);
@@ -57,14 +58,14 @@ try{
   checked(command('mvn',[...buildArgs,'clean','package'],repo,2400000),'fresh Java backend build');
   verify();
   let invoke, fingerprint;
-  if(mode==='jvm'){
+  if(mode==='jvm'||strict){
     const cpPath=join(scratch,'classpath.txt');
     checked(command('mvn',['-B','-ntp','-q','dependency:build-classpath','-Dmdep.outputFile='+cpPath],repo,300000),'resolve Maven classpath');
     const deps=readFileSync(cpPath,'utf8').trim().split(delimiter);
     assert.ok(deps.length>0 && deps.every(x=>isAbsolute(x)&&lstatSync(x).isFile()),'invalid dependency classpath');
     const classes=join(repo,'target','classes');
     fingerprint=()=>hash(JSON.stringify({classes:treeDigest(classes),dependencies:deps.map(p=>[p,hash(readFileSync(p))])}));
-    invoke=(source,check,id)=>command('java',['-XX:+UnlockExperimentalVMOptions','-XX:+EnableJVMCI','--sun-misc-unsafe-memory-access=allow','--enable-native-access=ALL-UNNAMED','-Dpolyglot.log.file='+join(scratch,id+'.engine.log'),'-cp',[classes,...deps].join(delimiter),'dev.oreslang.launcher.OresMain',...(check?['--check']:[]),...(source?[source]:['--build-info'])],repo);
+    invoke=(source,check,id)=>command('java',['-XX:+UnlockExperimentalVMOptions','-XX:+EnableJVMCI','--sun-misc-unsafe-memory-access=allow','--enable-native-access=ALL-UNNAMED','-Dpolyglot.log.file='+join(scratch,id+'.engine.log'),'-cp',[classes,...deps].join(delimiter),'dev.oreslang.launcher.OresMain',...(check?['--check']:[]),...(source?[...(strict?['--strict-atto-standalone']:[]),source]:['--build-info'])],repo);
   }else{
     const launcher=join(repo,'target','ores-aot');
     assert.ok(lstatSync(launcher).isFile(),'missing Native Image launcher');
@@ -102,6 +103,12 @@ try{
   writeFileSync(good,'pub fnc main(): int { return 42; }');
   checked(invoke(good,true,'control-check'),'positive source check');
   expectGuest(good,'control','');
+  if(strict){
+    const nested=join(scratch,'nested-conditional.atto');
+    writeFileSync(nested,'pub fnc main(): int { do if true then if false { return 7; } fi if true { return 42; } return 0; }');
+    checked(invoke(nested,true,'nested-check'),'strict nested conditional check');
+    expectGuest(nested,'nested','');
+  }
   // Prevent a 298 -> 42 POSIX exit-status truncation false positive.
   const wrap=join(scratch,'out-of-range.atto');
   writeFileSync(wrap,'pub fnc main(): int { return 298; }');
