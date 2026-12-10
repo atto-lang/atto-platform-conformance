@@ -26,6 +26,7 @@ public:
   }
 };
 constexpr std::uint64_t payload(std::uint64_t v) { return v*0x9e3779b97f4a7c15ULL; }
+#ifndef PUBLICATION_FIXED_NO_MAIN
 int main() {
   Publication edge({cap-1,42});
   auto retained=edge.read();
@@ -58,3 +59,4 @@ int main() {
   check(!box.publish(s.version-1,0,true).accepted && box.read()==s);
   std::cout<<"published="<<s.version<<" rejected="<<rejected<<" reads="<<reads<<" snapshot_bytes="<<sizeof(Snapshot)<<" object_bytes="<<sizeof(Publication)<<'\n';
 }
+#endif
