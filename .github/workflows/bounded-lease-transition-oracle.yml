@@ -21,6 +21,8 @@ on:
       - 'verification/handle_generation.py'
       - 'verification/handle_generation.smt2'
       - 'verification/owner_fence.smt2'
+      - 'verification/owner_identity.cpp'
+      - 'verification/owner_identity.smt2'
       - 'verification/pin_lifetime_model.py'
       - 'verification/publication_allocations.cpp'
       - 'verification/publication_fixed.cpp'
@@ -151,3 +153,15 @@ jobs:
           cat "$RUNNER_TEMP/owner-fence-results"
           { for i in {1..6}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/owner-fence-expected"
           diff -u "$RUNNER_TEMP/owner-fence-expected" "$RUNNER_TEMP/owner-fence-results"
+      - name: Execute owner identity allocation and full-width proof
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread owner_identity.cpp -o "$RUNNER_TEMP/owner-identity"
+          "$RUNNER_TEMP/owner-identity"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all owner_identity.cpp -o "$RUNNER_TEMP/owner-identity-ubsan"
+          "$RUNNER_TEMP/owner-identity-ubsan"
+          z3 owner_identity.smt2 > "$RUNNER_TEMP/owner-identity-results"
+          cat "$RUNNER_TEMP/owner-identity-results"
+          { for i in {1..7}; do echo unsat; done; for i in {1..4}; do echo sat; done; } > "$RUNNER_TEMP/owner-identity-expected"
+          diff -u "$RUNNER_TEMP/owner-identity-expected" "$RUNNER_TEMP/owner-identity-results"
