@@ -20,6 +20,7 @@ on:
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
+      - 'formal/TheatreAbandonedDispatchRecoveryReference.mjs'
       - 'tests/theatre_continuation_dispatch_v1.cpp'
       - 'tests/theatre_continuation_recovery_v2.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
@@ -52,6 +53,7 @@ on:
       - 'formal/TheatreTreePathBackingReference.mjs'
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
+      - 'formal/TheatreAbandonedDispatchRecoveryReference.mjs'
       - 'tests/theatre_continuation_dispatch_v1.cpp'
       - 'tests/theatre_continuation_recovery_v2.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
@@ -336,4 +338,11 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-recovery-san"
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread -no-pie tests/theatre_continuation_recovery_v2.cpp -o "$RUNNER_TEMP/theatre-recovery-tsan"
           TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-recovery-tsan"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Verify abandoned dispatch and physical exit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- formal/TheatreAbandonedDispatchRecoveryReference.mjs)" = 37fecd267e2a0cd1c19968b8da667e2a6688fdb3
+          timeout 60s node formal/TheatreAbandonedDispatchRecoveryReference.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
