@@ -36,8 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           git clone --no-checkout https://github.com/atto-lang/atto-source.forge.git "$RUNNER_TEMP/pattern-forge"
-          git -C "$RUNNER_TEMP/pattern-forge" checkout --detach 830018d85320d1c1893c7327fbf6ea11ff341602
-          test "$(git -C "$RUNNER_TEMP/pattern-forge" rev-parse HEAD^{tree})" = 57039e57b187aee32a9704b5009615974bdade27
+          git -C "$RUNNER_TEMP/pattern-forge" checkout --detach 44a1f3f53755f46ad609f5571c4df6ce8af3edf0
+          test "$(git -C "$RUNNER_TEMP/pattern-forge" rev-parse HEAD^{tree})" = 9b7d54468f20c198e38548bbeab7840d8f1f95df
       - name: Execute real compiler and native guests
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
