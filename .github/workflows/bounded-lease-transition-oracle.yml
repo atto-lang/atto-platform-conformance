@@ -27,6 +27,8 @@ on:
       - 'verification/lifetime.cpp'
       - 'verification/reclamation.py'
       - 'verification/reclamation.smt2'
+      - 'verification/heap_lifetime.cpp'
+      - 'verification/auto_collect.smt2'
       - 'verification/OwnerIdentity.java'
       - 'verification/owner_identity.smt2'
       - 'verification/pin_lifetime_model.py'
@@ -202,3 +204,15 @@ jobs:
           cat "$RUNNER_TEMP/reclamation-results"
           { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/reclamation-expected"
           diff -u "$RUNNER_TEMP/reclamation-expected" "$RUNNER_TEMP/reclamation-results"
+      - name: Replay automatic heap destruction and inductive lifetime invariant
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread heap_lifetime.cpp -o "$RUNNER_TEMP/heap-lifetime"
+          "$RUNNER_TEMP/heap-lifetime"
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-sanitize-recover=all heap_lifetime.cpp -o "$RUNNER_TEMP/heap-lifetime-san"
+          "$RUNNER_TEMP/heap-lifetime-san"
+          z3 auto_collect.smt2 > "$RUNNER_TEMP/auto-collect-results"
+          cat "$RUNNER_TEMP/auto-collect-results"
+          { for i in {1..7}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/auto-collect-expected"
+          diff -u "$RUNNER_TEMP/auto-collect-expected" "$RUNNER_TEMP/auto-collect-results"
