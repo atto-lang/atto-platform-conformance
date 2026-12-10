@@ -15,7 +15,10 @@ function validate(trace) {
   const known=new Map(),latest=new Map(),tickets=new Map(),notices=new Map(),faults=new Set();
   const noticeByFailure=new Map();
   const key=(a,g)=>a+"@"+g;
-  const inc=e=>{const x=known.get(key(e.actor,e.generation));if(!x)fail("unknown epoch");return x;};
+  const validIdentity=e=>typeof e.actor==="string"&&/^[a-z0-9_]+$/.test(e.actor)&&
+    e.actor!=="root"&&Number.isSafeInteger(e.generation)&&e.generation>0;
+  const inc=e=>{if(!validIdentity(e))fail("bad identity");
+    const x=known.get(key(e.actor,e.generation));if(!x)fail("unknown epoch");return x;};
   function below(child,parent) {
     let x=child,depth=0;
     while(x?.parentKey) {
@@ -44,9 +47,7 @@ function validate(trace) {
     }
     switch(e.kind) {
       case "PUBLISH": {
-        if(!/^[a-z0-9_]+$/.test(e.actor??"")||e.actor==="root"||
-           !Number.isSafeInteger(e.generation)||e.generation<=0||
-           known.has(key(e.actor,e.generation)))fail("bad identity");
+        if(!validIdentity(e)||known.has(key(e.actor,e.generation)))fail("bad identity");
         const parent=e.parent==="root"?null:latest.get(e.parent);
         if(e.parent!=="root"&&(!parent||parent.fenced||parent.retired))fail("fenced parent");
         const old=latest.get(e.actor);
@@ -56,8 +57,12 @@ function validate(trace) {
           if(e.generation<=old.generation||!old.retired||!old.released)
             fail("restart before physical release");
           for(const c of known.values())if(below(c,old)&&!c.released)fail("orphan descendant");
-          for(const n of notices.values())
-            if(n.failed===old.key&&!n.acked)fail("unacknowledged supervisor restart");
+          // A missing notice is not equivalent to an acknowledged notice.
+          if(faults.has(old.key)&&!notices.get(noticeByFailure.get(old.key))?.acked)
+            fail("unacknowledged supervisor restart");
+          for(const c of known.values())if(below(c,old)&&faults.has(c.key)&&
+              !notices.get(noticeByFailure.get(c.key))?.acked)
+            fail("unacknowledged descendant restart");
           restarts++;
         }
         const node={key:key(e.actor,e.generation),actor:e.actor,
@@ -76,7 +81,8 @@ function validate(trace) {
         if(!p||p.actor!==inc(e)||p.settled||
            !["processed","aborted"].includes(e.outcome))fail("unaccounted DATA");
         p.settled=true;
-        if(e.actor==="b1"&&e.outcome==="processed"&&e.seq>firstFence)sibling=true;
+        if(e.actor==="b1"&&e.outcome==="processed"&&e.seq>firstFence&&
+           !p.actor.fenced&&!p.actor.retired&&latest.get(e.actor)===p.actor)sibling=true;
         break;
       }
       case "FAIL": {
@@ -173,6 +179,20 @@ const targetedMutations=[
   }],
   ["post-fence DATA", t=>{
     t.events.splice(17,0,{kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"stale"});
+  }],
+  ["unacknowledged supervisor restart", t=>{
+    const control=t.events.filter(e=>["CONTROL_NOTICE","DECISION","CONTROL_ACK"].includes(e.kind));
+    t.events=t.events.filter(e=>!control.includes(e));
+    t.events.splice(t.events.length-2,0,...control);
+  }],
+  ["bad identity", t=>{t.events.find(e=>e.kind==="DATA_SETTLE").generation="2";}],
+  ["bad identity", t=>{t.events.find(e=>e.kind==="DATA_SETTLE").actor=["a1"];}],
+  ["missing terminal/sibling/restart witness", t=>{
+    t.events.find(e=>e.kind==="PUBLISH"&&e.actor==="b1").parent="s1";
+    const admit=t.events.splice(17,1)[0];const settle=t.events.splice(17,1)[0];
+    t.events.splice(5,0,admit);
+    t.events.splice(9,0,settle,{kind:"RETIRE",actor:"b1",generation:4},
+      {kind:"PHYSICAL_RELEASE",actor:"b1",generation:4,active_loans:0,receipt_source:"synthetic"});
   }]
 ];
 for(const [reason,edit] of targetedMutations) {
@@ -181,6 +201,50 @@ for(const [reason,edit] of targetedMutations) {
   let actual;try{validate(altered);}catch(e){actual=e.message;}
   if(actual!=="BAD_TRACE: "+reason)throw Error("wrong rejection: "+reason+" => "+actual);
 }
+// Exhaustively permute the five restart observations after physical release.
+// The reference requires notice -> decision -> ACK -> parent publish -> child publish.
+function* permutations(items) {
+  if(!items.length){yield [];return;}
+  for(let i=0;i<items.length;i++)
+    for(const rest of permutations(items.filter((_,j)=>j!==i)))yield [items[i],...rest];
+}
+const restartKinds=new Set(["CONTROL_NOTICE","DECISION","CONTROL_ACK"]);
+const restartEvent=e=>restartKinds.has(e.kind)||(e.kind==="PUBLISH"&&e.generation>=5);
+const moving=reference.events.filter(restartEvent);
+if(moving.length!==5)throw Error("unexpected restart fixture");
+let orders=0,acceptedOrders=0;
+for(const order of permutations(moving)) {
+  const t=JSON.parse(JSON.stringify(reference));
+  t.events=t.events.filter(e=>!restartEvent(e));
+  t.events.splice(t.events.length-2,0,...order.map(e=>({...e})));
+  t.events.forEach((e,i)=>e.seq=i+1);
+  let accepted=false;try{validate(t);accepted=true;}catch(e){
+    if(!e.message.startsWith("BAD_TRACE: "))throw e;
+  }
+  const expected=order.every((e,i)=>e===moving[i]);
+  if(accepted!==expected)throw Error("restart ordering mismatch");
+  orders++;if(accepted)acceptedOrders++;
+}
+if(orders!==120||acceptedOrders!==1)throw Error("incomplete restart permutation coverage");
+// A later legitimate failure of the same logical actor has a fresh notice.
+const reincarnated=JSON.parse(JSON.stringify(reference));
+reincarnated.events.push(
+  {kind:"FAIL",actor:"s1",generation:5,failure_kind:"PANIC"},
+  {kind:"FENCE",actor:"s1",generation:5},
+  {kind:"CONTROL_NOTICE",actor:"s1",generation:5,controller:"root",notice:"n-s1-next"},
+  {kind:"RETIRE",actor:"a1",generation:6},
+  {kind:"PHYSICAL_RELEASE",actor:"a1",generation:6,active_loans:0,receipt_source:"synthetic"},
+  {kind:"RETIRE",actor:"s1",generation:5},
+  {kind:"PHYSICAL_RELEASE",actor:"s1",generation:5,active_loans:0,receipt_source:"synthetic"},
+  {kind:"DECISION",notice:"n-s1-next",controller:"root",decision:"restart"},
+  {kind:"CONTROL_ACK",notice:"n-s1-next",controller:"root"},
+  {kind:"PUBLISH",actor:"s1",generation:7,parent:"root"},
+  {kind:"PUBLISH",actor:"a1",generation:8,parent:"s1"}
+);
+reincarnated.events.forEach((e,i)=>e.seq=i+1);
+if(validate(reincarnated).restarts!==4)throw Error("second generation recovery rejected");
 console.log("PASS supervisor differential trace: events="+positive.events+
-  " mutations="+(mutations.length+targetedMutations.length)+" status="+positive.classification);
+  " mutations="+(mutations.length+targetedMutations.length)+" restart_orders="+orders+
+  " accepted_orders="+acceptedOrders+" reincarnation_events="+reincarnated.events.length+
+  " status="+positive.classification);
 if(process.argv[2])console.log(JSON.stringify(validate(JSON.parse(readFileSync(process.argv[2],"utf8")))));
