@@ -24,6 +24,9 @@ on:
       - 'verification/owner_identity.cpp'
       - 'verification/fenced_pool.cpp'
       - 'verification/retirement.smt2'
+      - 'verification/lifetime.cpp'
+      - 'verification/reclamation.py'
+      - 'verification/reclamation.smt2'
       - 'verification/OwnerIdentity.java'
       - 'verification/owner_identity.smt2'
       - 'verification/pin_lifetime_model.py'
@@ -186,3 +189,16 @@ jobs:
           cat "$RUNNER_TEMP/retirement-results"
           { for i in {1..8}; do echo unsat; done; for i in {1..4}; do echo sat; done; } > "$RUNNER_TEMP/retirement-expected"
           diff -u "$RUNNER_TEMP/retirement-expected" "$RUNNER_TEMP/retirement-results"
+      - name: Replay in-flight lifetime and reclamation checks
+        run: |
+          set -euo pipefail
+          cd verification
+          python3 reclamation.py
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread lifetime.cpp -o "$RUNNER_TEMP/lifetime"
+          "$RUNNER_TEMP/lifetime"
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-sanitize-recover=all lifetime.cpp -o "$RUNNER_TEMP/lifetime-san"
+          "$RUNNER_TEMP/lifetime-san"
+          z3 reclamation.smt2 > "$RUNNER_TEMP/reclamation-results"
+          cat "$RUNNER_TEMP/reclamation-results"
+          { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/reclamation-expected"
+          diff -u "$RUNNER_TEMP/reclamation-expected" "$RUNNER_TEMP/reclamation-results"
