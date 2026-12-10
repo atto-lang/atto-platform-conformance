@@ -3,8 +3,8 @@
 export function checkVC(vc,evidence) {
   const fail = reason => ({status:"INVALID",reason});
   const exact = (x,keys) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === keys.length && keys.every(k => Object.hasOwn(x,k));
-  const decimal = x => typeof x === "string" && x.length <= 80 && /^(0|-?[1-9][0-9]*)$/.test(x);
-  const id = x => typeof x === "string" && x.length <= 96 && /^[A-Za-z][A-Za-z0-9_.:-]*$/.test(x);
+  const decimal = x => typeof x === "string" && x.length <= 80 && x.trim() === x && /^(0|-?[1-9][0-9]*)$/.test(x);
+  const id = x => typeof x === "string" && x.length <= 96 && x.trim() === x && /^[A-Za-z][A-Za-z0-9_.:-]*$/.test(x);
   if (!exact(vc,["version","theory","id","variables","assumptions","goal"]) || vc.version !== 1 || vc.theory !== "affine-int-ge0" || !id(vc.id)) return fail("VC_HEADER");
   if (!Array.isArray(vc.variables) || vc.variables.length < 1 || vc.variables.length > 16 || !Array.from(vc.variables).every(id) || new Set(vc.variables).size !== vc.variables.length) return fail("VARIABLES");
   if (!Array.isArray(vc.assumptions) || vc.assumptions.length > 64) return fail("ASSUMPTIONS");
