@@ -16,3 +16,6 @@ Node v22.16.0 local run: four binding test groups passed (8 context/VC changes, 
 - formal/cbc-proof-invalidation-v1.mjs c56dedfe03939c9b8ae65fd969d04afaa858abde
 - tests/cbc-proof-invalidation-v1.test.mjs c416030a11119245ff0493853f3ca771c3731366
 Underlying affine checker tested at blob dda02ea71a445a18ccdd0a8e9f983a42b8ca8449. Reproduce on conformance draft: node --test tests/cbc-affine-binding-v1.test.mjs tests/cbc-proof-invalidation-v1.test.mjs. No exact-head Actions result or backend parity claim.
+
+## Finite symbolic model
+`node formal/cbc-invalidation-four-node-v1.mjs` emits the four-node QF_UF model with independent old/new directed edges (excluding self edges) and arbitrary seed sets. Z3 4.13.3.0 via local C API returned sat, unsat, unsat, unsat, unsat, sat: nonempty seeds possible; no missing seeds, no missing reachable nodes, no extra nodes relative to simple-path union reachability, fixed point after three expansions, and one-pass mutation counterexample. Generator blob 436d5f80252ae405cf5473d7433b36c915f612b8 matched local bytes. Reproduce with `node formal/cbc-invalidation-four-node-v1.mjs | z3 -in`. This proves the finite model only, not the JavaScript implementation or general compiler invalidation. No independent proof certificate.
