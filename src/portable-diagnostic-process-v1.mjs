@@ -1,4 +1,5 @@
 import {qualifiesUnresolvedNameJsonl} from './compiler-diagnostics-v1.mjs';
+import {positiveProcessOK,negativeProcessOK} from './portable-diagnostic-outcome-v1.mjs';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,readFileSync,readdirSync,lstatSync,rmSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node:fs';
@@ -36,9 +37,9 @@ export function runPortablePair({executable,expectedExecutableSha256,positive,ne
   }
   try{
     const good=check('valid.atto',positive);
-    const goodOK=good.exitCode===0&&good.signal===null&&good.processError===null&&good.diagnosticsComplete&&good.artifactPublished===false&&good.stdoutEmpty&&good.stderrBytes.length===0;
+    const goodOK=positiveProcessOK(good);
     const bad=goodOK?check('unresolved.atto',negative):null;
-    const badOK=!!bad&&bad.stdoutEmpty&&qualifiesUnresolvedNameJsonl({...bad,source:negative.toString('utf8'),file:'unresolved.atto',expected:{subject:'nonexistent_symbol',startByte:31,endByte:49}})===true;
+    const badOK=negativeProcessOK(bad)&&qualifiesUnresolvedNameJsonl({...bad,source:negative.toString('utf8'),file:'unresolved.atto',expected:{subject:'nonexistent_symbol',startByte:31,endByte:49}})===true;
     const stable=executableHash(binary)===expectedExecutableSha256;
     return {schema:'atto.portable-diagnostic-process.v1',scope:'LOCAL_CHECK_ONLY_UNATTESTED',executableSha256:expectedExecutableSha256,positiveSha256:sha256(positive),negativeSha256:sha256(negative),positiveAccepted:goodOK,negativeAccepted:badOK,executableStable:stable,qualified:goodOK&&badOK&&stable};
   }finally{rmSync(root,{recursive:true,force:true});}
