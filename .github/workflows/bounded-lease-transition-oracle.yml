@@ -31,6 +31,7 @@ on:
       - 'verification/auto_collect.smt2'
       - 'verification/fenced_reclaim.cpp'
       - 'verification/fenced_reclaim_model.py'
+      - 'verification/fenced_reclaim_induction.smt2'
       - 'verification/OwnerIdentity.java'
       - 'verification/owner_identity.smt2'
       - 'verification/pin_lifetime_model.py'
@@ -227,3 +228,10 @@ jobs:
           "$RUNNER_TEMP/fenced-reclaim"
           clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-sanitize-recover=all fenced_reclaim.cpp -o "$RUNNER_TEMP/fenced-reclaim-san"
           "$RUNNER_TEMP/fenced-reclaim-san"
+      - name: Replay full-width integrated lifecycle invariant
+        run: |
+          set -euo pipefail
+          z3 verification/fenced_reclaim_induction.smt2 > "$RUNNER_TEMP/fenced-induction-results"
+          cat "$RUNNER_TEMP/fenced-induction-results"
+          { for i in {1..8}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/fenced-induction-expected"
+          diff -u "$RUNNER_TEMP/fenced-induction-expected" "$RUNNER_TEMP/fenced-induction-results"
