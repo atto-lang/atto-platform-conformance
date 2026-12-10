@@ -257,6 +257,53 @@
         "reject": true,
         "reason": "distinct nominal provider identity"
       }
+    },
+    {
+      "id": "class-explicit-alias",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point as P from './lib.atto'; pub fnc main(): int { let p = new P(); return p.x; }",
+        "lib.atto": "pub define class Point as pub int x: 42; end"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "class-private-declaration",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point from './lib.atto'; pub fnc main(): int { return 42; }",
+        "lib.atto": "define class Point as pub int x: 42; end"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "private declaration"
+      }
+    },
+    {
+      "id": "class-wrong-declaration-name",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point from './lib.atto'; pub fnc main(): int { return 42; }",
+        "lib.atto": "pub define class Other as pub int x: 42; end"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "absent selected declaration"
+      }
+    },
+    {
+      "id": "class-private-field",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point from './lib.atto'; pub fnc main(): int { let p = new Point(); return p.x; }",
+        "lib.atto": "pub define class Point as int x: 42; end"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "private field access"
+      }
     }
   ]
 }
