@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitBlobSha, validateContract } from '../bin/full-aot-execution-model.mjs';
+import { requireLinuxX64Elf, expectedProcessExit } from '../bin/full-aot-native-elf.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(readFileSync(resolve(root, 'contracts/full-aot-executable-gates-v1.json'), 'utf8'));
@@ -69,7 +70,7 @@ test('executor refuses unsupported native AOT adapter before claiming success', 
   const sha = 'a'.repeat(40);
   const result = spawnSync(process.execPath,
     [resolve(root, 'bin/run-full-aot-executable-gates.mjs'),
-      '--profile', 'llvm-native',
+      '--profile', 'net-native',
       '--attoc', '/tmp/attoc-does-not-exist',
       '--source-repo', '/tmp/atto-source-not-present',
       '--checkout-head', sha,
@@ -99,4 +100,29 @@ test('subset mode refuses an original-tree assertion without the exact source bl
   assert.equal(result.status, 1);
   assert.match(result.stderr, /both original source tree and exact source-blob lock/i);
   assert.doesNotMatch(result.stdout, /passed/i);
+});
+
+test('native ELF header sanity rejects wrong class, machine, object, entry and bounds', () => {
+  const elf = Buffer.alloc(128);
+  Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]).copy(elf);
+  elf.writeUInt16LE(2,16); elf.writeUInt16LE(62,18); elf.writeUInt32LE(1,20);
+  elf.writeBigUInt64LE(0x400078n,24); elf.writeBigUInt64LE(64n,32);
+  elf.writeUInt16LE(64,52); elf.writeUInt16LE(56,54); elf.writeUInt16LE(1,56);
+  elf.writeUInt32LE(1,64); elf.writeUInt32LE(5,68);
+  elf.writeBigUInt64LE(0x400000n,80); elf.writeBigUInt64LE(128n,96);
+  elf.writeBigUInt64LE(128n,104);
+  assert.doesNotThrow(() => requireLinuxX64Elf(elf));
+  for (const mutate of [
+    b => {b[4]=1;}, b => b.writeUInt16LE(183,18), b => b.writeUInt16LE(1,16),
+    b => b.writeBigUInt64LE(0n,24), b => b.writeBigUInt64LE(999n,32),
+    b => b.writeUInt32LE(4,68), b => b.writeBigUInt64LE(999n,96),
+    b => b.writeBigUInt64LE(0x400080n,24)
+  ]) { const b=Buffer.from(elf); mutate(b); assert.throws(()=>requireLinuxX64Elf(b)); }
+  assert.throws(()=>requireLinuxX64Elf(elf.subarray(0,32)));
+});
+
+test('native exit oracle never truncates a full i64 into a misleading pass', () => {
+  for (const n of ['0','42','55','255']) assert.equal(expectedProcessExit(n), Number(n));
+  for (const n of ['256','298','-1','042','+42','9223372036854775807',42])
+    assert.throws(()=>expectedProcessExit(n));
 });

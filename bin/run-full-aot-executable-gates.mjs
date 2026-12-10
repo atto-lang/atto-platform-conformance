@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Portable first executor for the Rust -> Wasm full-AOT *source lowering* subset.
-// Does not certify LLVM/Graal/.NET/Forge/native-Wasmtime AOT, or disabled engine JIT.
+// Rust -> Wasm and Linux x64 LLVM native guest smoke adapters.
+// Neither adapter independently certifies compiler provenance, runtime closure or release eligibility.
 // Usage:
 // node bin/run-full-aot-executable-gates.mjs \
 //   --profile rust-source-wasm --attoc /repo/target/release/attoc \
@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { resolve, dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitBlobSha, validateContract } from './full-aot-execution-model.mjs';
+import { requireLinuxX64Elf, expectedProcessExit } from './full-aot-native-elf.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(readFileSync(join(root, 'contracts/full-aot-executable-gates-v1.json'), 'utf8'));
@@ -45,8 +46,14 @@ function parseArgs(argv) {
       throw new Error('invalid expected SHA for ' + name);
     }
   }
-  if (args.profile !== 'rust-source-wasm') {
+  if (!['rust-source-wasm', 'llvm-native'].includes(args.profile)) {
     throw new Error('AOT backend has no executable adapter yet: ' + args.profile);
+  }
+  if (args.profile === 'llvm-native' && (process.platform !== 'linux' || process.arch !== 'x64')) {
+    throw new Error('LLVM native adapter supports only Linux x64');
+  }
+  if (args.profile === 'llvm-native' && args['source-blob-lock']) {
+    throw new Error('LLVM native adapter requires full tree provenance');
   }
   return args;
 }
@@ -97,11 +104,39 @@ function compiledWasmCase(attoc, c, source, temp) {
     main_i64: c.expected_main_i64, import_count: 0, deterministic: true };
 }
 
-function rejectedCase(attoc, c, source, temp) {
+function compiledNativeCase(attoc, c, source, temp) {
+  const first = join(temp, c.id + '.elf');
+  const second = join(temp, c.id + '-again.elf');
+  const expected = expectedProcessExit(c.expected_main_i64);
+  const pristine = readFileSync(source);
+  const hashes = [];
+  for (const artifact of [first, second]) {
+    const built = run(attoc, [source, '-o', artifact], { cwd: temp });
+    assert.equal(built.status, 0, c.id + ': native compilation failed: ' + built.stderr);
+    assert.ok(existsSync(artifact), c.id + ': missing native executable');
+    const image = readFileSync(artifact);
+    requireLinuxX64Elf(image);
+    const digest = sha256(image);
+    const guest = run(artifact, [], { cwd: temp });
+    assert.equal(guest.status, expected, c.id + ': native guest exit mismatch');
+    assert.equal(guest.stdout, '', c.id + ': unexpected native guest stdout');
+    assert.equal(guest.stderr, '', c.id + ': unexpected native guest stderr');
+    assert.equal(sha256(readFileSync(artifact)), digest, c.id + ': artifact changed during execution');
+    assert.deepEqual(readFileSync(source), pristine, c.id + ': source mutated');
+    hashes.push(digest);
+  }
+  assert.equal(hashes[0], hashes[1], c.id + ': native image differs on repeat compilation');
+  return { id: c.id, result: 'passed', guest_executed: true,
+    source_blob_sha: c.git_blob_sha, source_sha256: sha256(pristine),
+    artifact_sha256: hashes[0], process_exit: expected,
+    artifact_format: 'ELF64-x86_64', deterministic: true };
+}
+
+function rejectedCase(attoc, c, source, temp, native = false) {
   let firstCode;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const artifact = join(temp, c.id + '-attempt-' + attempt + '.wasm');
-    const result = run(attoc, [source, '-o', artifact]);
+    const artifact = join(temp, c.id + '-attempt-' + attempt + (native ? '.elf' : '.wasm'));
+    const result = run(attoc, [source, '-o', artifact], { cwd: temp });
     assert.equal(result.status, 1, c.id + ': unsupported source unexpectedly admitted');
     assert.equal(result.stdout, '', c.id + ': rejected compilation emitted bytes to stdout');
     assert.ok(!existsSync(artifact), c.id + ': compiler left an artifact after rejection');
@@ -117,12 +152,16 @@ function rejectedCase(attoc, c, source, temp) {
 function main() {
   const cases = validateContract(manifest);
   const params = parseArgs(process.argv.slice(2));
+  const native = params.profile === 'llvm-native';
   const repo = realpathSync(resolve(params['source-repo']));
   const attoc = realpathSync(resolve(params.attoc));
   const receipt = resolve(params.receipt);
   assert.ok(attoc.startsWith(repo + sep), 'compiler executable must be inside exact checkout');
   assert.ok(!existsSync(receipt), 'refuse to overwrite an existing evidence receipt');
   assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'checkout SHA mismatch');
+  if (native) {
+    assert.equal(git(repo, ['status', '--porcelain', '--untracked-files=normal']), '', 'dirty compiler checkout');
+  }
   const checkoutTree = git(repo, ['rev-parse', 'HEAD^{tree}']);
   assert.equal(checkoutTree, params['source-tree'], 'exact checkout tree mismatch');
   // In a full-tree mirror, checkoutTree must equal the original source tree.
@@ -172,13 +211,23 @@ function main() {
     for (const c of cases) {
       const src = requireExactFixture(c);
       results.push(c.kind === 'compiled_guest'
-        ? compiledWasmCase(attoc, c, src, temp)
-        : rejectedCase(attoc, c, src, temp));
+        ? (native ? compiledNativeCase(attoc, c, src, temp) : compiledWasmCase(attoc, c, src, temp))
+        : rejectedCase(attoc, c, src, temp, native));
+      requireExactFixture(c);
+    }
+    assert.equal(sha256(readFileSync(attoc)), compilerHash, 'compiler changed during execution');
+    if (native) {
+      const positives = results.filter(x => x.guest_executed);
+      for (const a of positives) for (const b of positives) {
+        if (a.process_exit !== b.process_exit) assert.notEqual(a.artifact_sha256, b.artifact_sha256, 'distinct guest results share native image');
+      }
+      assert.equal(git(repo, ['status', '--porcelain', '--untracked-files=normal']), '', 'compiler checkout changed');
+      assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'compiler head changed');
     }
     const output = {
       schema: 'atto.full-aot-execution-receipt.v1',
       profile: params.profile,
-      status: 'executed_guest_smokes_not_native_aot_certified',
+      status: native ? 'executed_native_guest_smokes_not_release_certified' : 'executed_guest_smokes_not_native_aot_certified',
       compiler_source_head_sha: params['source-head'],
       compiler_checkout_head_sha: params['checkout-head'],
       compiler_source_tree_sha: originalTree,
@@ -187,8 +236,9 @@ function main() {
       verified_source_blob_count: verifiedSourceBlobCount,
       source_blob_lock_sha256: lockFileSha256,
       compiler_executable_sha256: compilerHash,
-      actual_invocation: 'native attoc -o <guest.wasm>; WebAssembly.Instance(...).exports.main()',
-      runtime_engine_jit_policy: 'engine-dependent',
+      actual_invocation: native ? 'atto-llvm <source.atto> -o <guest.elf>; execute guest.elf directly' : 'native attoc -o <guest.wasm>; WebAssembly.Instance(...).exports.main()',
+      runtime_engine_jit_policy: native ? 'not-independently-verified' : 'engine-dependent',
+      ...(native ? { native_target: 'linux-x64', toolchain_free_execution_verified: false, linked_dependency_inventory_verified: false, native_guest_executed: true } : {}),
       native_aot_proven: false,
       independent_provenance_check_required: true,
       guest_executed: true,
