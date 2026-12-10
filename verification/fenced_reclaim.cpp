@@ -65,6 +65,7 @@ public:
   std::optional<Op> begin(){std::lock_guard lock(c->gate);if(c->retired||c->ops==2)return {};check(bool(c->storage));++c->ops;return Op(c);}
   void retire(){std::lock_guard lock(c->gate);c->retired=true;c->collect();}
 };
+#ifndef FENCED_RECLAIM_NO_MAIN
 int main(){using S=Op::Status;auto counts=std::make_shared<Census>();
   {Endpoint e(counts),other(counts);auto op=e.begin(),foreign=other.begin();auto a=op->pin();auto old=a->token();check(!foreign->read_token(old));check(op->publish(0,11)==S::ok);auto b=op->pin();check(!op->pin());check(op->publish(1,22)==S::ok);check(op->publish(2,33)==S::full);check(a->read()==Snapshot{0,0}&&b->read()==Snapshot{1,11});check(a->reset()&&!a->reset()&&!op->read_token(old));auto fresh=op->pin();check(fresh&&fresh->token().generation==old.generation+1&&!op->read_token(old));e.retire();check(!e.begin()&&!op->pin()&&op->publish(2,33)==S::retired);op.reset();check(counts->freed==0&&fresh->read()==Snapshot{2,22});b.reset();check(counts->freed==0);fresh.reset();check(counts->freed==1);}
   {Endpoint e(counts,top-1);auto op=e.begin();auto a=op->pin();check(a&&a->token().generation==top);a.reset();auto b=op->pin();check(b&&b->token().generation==top);b.reset();check(!op->pin());}
@@ -80,3 +81,4 @@ int main(){using S=Op::Status;auto counts=std::make_shared<Census>();
   check(counts->alloc==304&&counts->freed==304&&pub+ret==300&&admit+reject==300);
   std::cout<<"races=300 allocated="<<counts->alloc<<" freed="<<counts->freed<<" published="<<pub<<" retired="<<ret<<" admitted="<<admit<<" rejected="<<reject<<'\n';
 }
+#endif
