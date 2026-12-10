@@ -10,12 +10,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, realpathSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, realpathSync, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitBlobSha, validateContract } from './full-aot-execution-model.mjs';
 import { requireLinuxX64Elf, expectedProcessExit } from './full-aot-native-elf.mjs';
+import { requireCompleteNativeCases } from './full-aot-native-completion.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(readFileSync(join(root, 'contracts/full-aot-executable-gates-v1.json'), 'utf8'));
@@ -104,6 +105,11 @@ function compiledWasmCase(attoc, c, source, temp) {
     main_i64: c.expected_main_i64, import_count: 0, deterministic: true };
 }
 
+function pathEntryExists(path) {
+  try { lstatSync(path); return true; }
+  catch (e) { if (e.code === 'ENOENT') return false; throw e; }
+}
+
 function compiledNativeCase(attoc, c, source, temp) {
   const first = join(temp, c.id + '.elf');
   const second = join(temp, c.id + '-again.elf');
@@ -111,9 +117,10 @@ function compiledNativeCase(attoc, c, source, temp) {
   const pristine = readFileSync(source);
   const hashes = [];
   for (const artifact of [first, second]) {
+    assert.ok(!pathEntryExists(artifact), c.id + ': stale artifact before compilation');
     const built = run(attoc, [source, '-o', artifact], { cwd: temp });
     assert.equal(built.status, 0, c.id + ': native compilation failed: ' + built.stderr);
-    assert.ok(existsSync(artifact), c.id + ': missing native executable');
+    assert.ok(pathEntryExists(artifact) && lstatSync(artifact).isFile(), c.id + ': missing regular native executable');
     const image = readFileSync(artifact);
     requireLinuxX64Elf(image);
     const digest = sha256(image);
@@ -121,6 +128,7 @@ function compiledNativeCase(attoc, c, source, temp) {
     assert.equal(guest.status, expected, c.id + ': native guest exit mismatch');
     assert.equal(guest.stdout, '', c.id + ': unexpected native guest stdout');
     assert.equal(guest.stderr, '', c.id + ': unexpected native guest stderr');
+    assert.ok(lstatSync(artifact).isFile(), c.id + ': artifact replaced during execution');
     assert.equal(sha256(readFileSync(artifact)), digest, c.id + ': artifact changed during execution');
     assert.deepEqual(readFileSync(source), pristine, c.id + ': source mutated');
     hashes.push(digest);
@@ -136,10 +144,11 @@ function rejectedCase(attoc, c, source, temp, native = false) {
   let firstCode;
   for (let attempt = 0; attempt < 2; attempt++) {
     const artifact = join(temp, c.id + '-attempt-' + attempt + (native ? '.elf' : '.wasm'));
-    const result = run(attoc, [source, '-o', artifact], { cwd: temp });
+    assert.ok(!pathEntryExists(artifact), c.id + ': stale negative output');
+    const result = run(attoc, [source, '-o', artifact], native ? { cwd: temp } : {});
     assert.equal(result.status, 1, c.id + ': unsupported source unexpectedly admitted');
     assert.equal(result.stdout, '', c.id + ': rejected compilation emitted bytes to stdout');
-    assert.ok(!existsSync(artifact), c.id + ': compiler left an artifact after rejection');
+    assert.ok(!pathEntryExists(artifact), c.id + ': compiler left an artifact entry after rejection');
     const match = result.stderr.match(/\bE_[A-Z0-9_]+\b/);
     assert.ok(match, c.id + ': no stable diagnostic code: ' + result.stderr);
     if (firstCode) assert.equal(match[0], firstCode, c.id + ': nondeterministic rejection');
@@ -157,7 +166,7 @@ function main() {
   const attoc = realpathSync(resolve(params.attoc));
   const receipt = resolve(params.receipt);
   assert.ok(attoc.startsWith(repo + sep), 'compiler executable must be inside exact checkout');
-  assert.ok(!existsSync(receipt), 'refuse to overwrite an existing evidence receipt');
+  assert.ok(!pathEntryExists(receipt), 'refuse to overwrite an existing evidence receipt');
   assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'checkout SHA mismatch');
   if (native) {
     assert.equal(git(repo, ['status', '--porcelain', '--untracked-files=normal']), '', 'dirty compiler checkout');
@@ -217,10 +226,8 @@ function main() {
     }
     assert.equal(sha256(readFileSync(attoc)), compilerHash, 'compiler changed during execution');
     if (native) {
-      const positives = results.filter(x => x.guest_executed);
-      for (const a of positives) for (const b of positives) {
-        if (a.process_exit !== b.process_exit) assert.notEqual(a.artifact_sha256, b.artifact_sha256, 'distinct guest results share native image');
-      }
+      requireCompleteNativeCases(cases, results);
+      for (const c of cases) requireExactFixture(c);
       assert.equal(git(repo, ['status', '--porcelain', '--untracked-files=normal']), '', 'compiler checkout changed');
       assert.equal(git(repo, ['rev-parse', 'HEAD']), params['checkout-head'], 'compiler head changed');
     }

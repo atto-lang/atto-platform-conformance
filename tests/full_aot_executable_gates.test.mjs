@@ -126,3 +126,39 @@ test('native exit oracle never truncates a full i64 into a misleading pass', () 
   for (const n of ['256','298','-1','042','+42','9223372036854775807',42])
     assert.throws(()=>expectedProcessExit(n));
 });
+
+test('native receipt completion exhaustively rejects missing or substituted cases', async () => {
+  const {requireCompleteNativeCases} = await import('../bin/full-aot-native-completion.mjs');
+  const cases = validateContract(manifest);
+  const good = cases.map((c,i) => c.kind === 'compiled_guest' ?
+    {id:c.id,result:'passed',source_blob_sha:c.git_blob_sha,source_sha256:'a'.repeat(64),
+     artifact_sha256:String(i+1).repeat(64),guest_executed:true,deterministic:true,
+     artifact_format:'ELF64-x86_64',process_exit:Number(c.expected_main_i64)} :
+    {id:c.id,result:'passed',source_blob_sha:c.git_blob_sha,guest_executed:false,
+     no_artifact:true,diagnostic_code:'E_UNSUPPORTED'});
+  // 3 states per case: absent, substituted source, correct. Exactly one accepts.
+  let accepted=0;
+  for(let state=0;state<3**cases.length;state++){
+    let n=state;
+    const witness=[];
+    for(const r of good){
+      const digit=n%3;n=Math.floor(n/3);
+      if(digit===1) witness.push({...r,source_blob_sha:'0'.repeat(40)});
+      if(digit===2) witness.push({...r});
+    }
+    if(state===3**cases.length-1){
+      assert.doesNotThrow(()=>requireCompleteNativeCases(cases,witness));accepted++;
+    }else assert.throws(()=>requireCompleteNativeCases(cases,witness));
+  }
+  assert.equal(accepted,1);
+  for(let i=0;i<good.length;i++) for(let j=0;j<good.length;j++) if(i!==j){
+    const duplicate=structuredClone(good);duplicate[i]=duplicate[j];
+    assert.throws(()=>requireCompleteNativeCases(cases,duplicate));
+  }
+  for(const mutate of [
+    x=>{x[0].process_exit+=256;},x=>{x[0].guest_executed=false;},
+    x=>{x[0].deterministic=false;},x=>{x[0].artifact_sha256=x[1].artifact_sha256;},
+    x=>{x[4].artifact_sha256='f'.repeat(64);},x=>{x[4].no_artifact=false;},
+    x=>{x[4].diagnostic_code='';},x=>{x[0].artifact_sha256='0'.repeat(64);}
+  ]) {const copy=structuredClone(good);mutate(copy);assert.throws(()=>requireCompleteNativeCases(cases,copy));}
+});
