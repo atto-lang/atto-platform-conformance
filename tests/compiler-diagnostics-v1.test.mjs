@@ -108,3 +108,28 @@ test('bounded Cartesian admission model: each independent predicate is mandatory
   assert.equal(count,864);
   assert.equal(accepted,1);
 });
+
+test('direct semantic coordinates and logical file IDs match canonical byte budget',()=>{
+  const source='missing',expected={subject:source,startByte:0,endByte:7};
+  const run=(file,primaryStart=0,expectedStart=0)=>{
+    const primary={file,startByte:primaryStart,endByte:7};
+    return qualifies({...candidate,source,file,expected:{...expected,startByte:expectedStart},
+      records:[{...record,primary}]});
+  };
+  for(const [file,ok] of [
+    ['x'.repeat(507)+'.atto',true],
+    ['x'.repeat(508)+'.atto',false],
+    ['é'.repeat(253)+'x.atto',true],
+    ['é'.repeat(254)+'.atto',false],
+    ['😀'.repeat(126)+'x.atto',true],
+    ['😀'.repeat(127)+'.atto',false],
+    ['bad\ud800.atto',false],
+    ['bad\udc00.atto',false],
+    ['src/../main.atto',false],
+    ['src/main.atto',true]
+  ])assert.equal(run(file),ok,JSON.stringify(file));
+  assert.equal(run('main.atto',-0,0),false);
+  assert.equal(run('main.atto',0,-0),false);
+  assert.equal(run('main.atto',-0,-0),false);
+  assert.equal(run('main.atto',0,0),true);
+});
