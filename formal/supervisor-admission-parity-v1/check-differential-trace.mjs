@@ -13,6 +13,7 @@ function validate(trace) {
   if (!Array.isArray(trace.events) || trace.events.length < 10 ||
       trace.events.length > 4096) fail("event count");
   const known=new Map(),latest=new Map(),tickets=new Map(),notices=new Map(),faults=new Set();
+  const noticeByFailure=new Map();
   const key=(a,g)=>a+"@"+g;
   const inc=e=>{const x=known.get(key(e.actor,e.generation));if(!x)fail("unknown epoch");return x;};
   function below(child,parent) {
@@ -96,8 +97,10 @@ function validate(trace) {
       }
       case "CONTROL_NOTICE": {
         const x=inc(e);
-        if(!faults.has(x.key)||typeof e.notice!=="string"||
+        if(!faults.has(x.key)||typeof e.notice!=="string"||!e.notice.trim()||
            notices.has(e.notice)||e.controller!=="root")fail("forged notice");
+        if(noticeByFailure.has(x.key))fail("duplicate terminal notice for epoch");
+        noticeByFailure.set(x.key,e.notice);
         notices.set(e.notice,{failed:x.key,controller:e.controller,decided:false,acked:false});
         break;
       }
@@ -146,8 +149,8 @@ const mutations=[
   t=>t.events[16].parent="s2",
   t=>t.events.splice(14,1),
   t=>t.events[2].generation=0,
-  t=>t.events.splice(17,0,{seq:17.5,kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"fake"}),
-  t=>t.events.splice(6,0,{seq:6.5,kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"between-fail-and-fence"})
+  t=>{t.events.splice(17,0,{kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"fake"});t.events.forEach((e,i)=>e.seq=i+1);},
+  t=>{t.events.splice(6,0,{kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"between-fail-and-fence"});t.events.forEach((e,i)=>e.seq=i+1);}
 ];
 for(const edit of mutations) {
   const altered=JSON.parse(JSON.stringify(reference));
@@ -155,6 +158,29 @@ for(const edit of mutations) {
   let rejected=false;try{validate(altered);}catch{rejected=true;}
   if(!rejected)throw Error("unsafe trace mutation accepted");
 }
+// Complete, integer-sequenced traces exercise the intended semantic guards,
+// rather than failing merely because a sequence number is malformed.
+const targetedMutations=[
+  ["duplicate terminal notice for epoch", t=>{
+    t.events.splice(8,0,{...t.events[7],notice:"n-duplicate"});
+    t.events.splice(16,0,{kind:"DECISION",notice:"n-duplicate",controller:"root",decision:"restart"},
+      {kind:"CONTROL_ACK",notice:"n-duplicate",controller:"root"});
+  }],
+  ["forged notice", t=>{for(const e of t.events)if(e.notice==="n-s1")e.notice="";}],
+  ["forged notice", t=>{for(const e of t.events)if(e.notice==="n-s1")e.notice=" ";}],
+  ["terminal failure and ancestor fence must be atomic", t=>{
+    t.events.splice(6,0,{kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"gap"});
+  }],
+  ["post-fence DATA", t=>{
+    t.events.splice(17,0,{kind:"DATA_ADMIT",actor:"a1",generation:2,ticket:"stale"});
+  }]
+];
+for(const [reason,edit] of targetedMutations) {
+  const altered=JSON.parse(JSON.stringify(reference));
+  edit(altered); altered.events.forEach((e,i)=>e.seq=i+1);
+  let actual;try{validate(altered);}catch(e){actual=e.message;}
+  if(actual!=="BAD_TRACE: "+reason)throw Error("wrong rejection: "+reason+" => "+actual);
+}
 console.log("PASS supervisor differential trace: events="+positive.events+
-  " mutations="+mutations.length+" status="+positive.classification);
+  " mutations="+(mutations.length+targetedMutations.length)+" status="+positive.classification);
 if(process.argv[2])console.log(JSON.stringify(validate(JSON.parse(readFileSync(process.argv[2],"utf8")))));
