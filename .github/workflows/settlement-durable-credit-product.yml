@@ -1,0 +1,18 @@
+name: Bounded durable settlement credit product
+on:
+  pull_request:
+    paths:
+      - 'tests/settlement-durable-credit-product.bounded.mjs'
+      - '.github/workflows/settlement-durable-credit-product.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tests/settlement-durable-credit-product.bounded.mjs
