@@ -151,6 +151,75 @@
         "reject": true,
         "reason": "wrong declaration kind"
       }
+    },
+    {
+      "id": "mixed-namespace-function-parens",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import (namespace math, fnc double as calc) from './lib.atto'; pub fnc main(): int { return math.double(10)+calc(11); }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "mixed-namespace-function-brackets",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import [fnc double as calc, namespace math] from './lib.atto'; pub fnc main(): int { return math.double(10)+calc(11); }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "mixed-namespace-function-undelimited",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import namespace math, fnc double as calc from './lib.atto'; pub fnc main(): int { return math.double(10)+calc(11); }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "mixed-private-function",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import (namespace math, fnc hidden as calc) from './lib.atto'; pub fnc main(): int { return 42; }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "mixed-private-function"
+      }
+    },
+    {
+      "id": "mixed-absent-function",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import (namespace math, fnc absent as calc) from './lib.atto'; pub fnc main(): int { return 42; }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "mixed-absent-function"
+      }
+    },
+    {
+      "id": "mixed-duplicate-binding",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import (namespace math, fnc double as math) from './lib.atto'; pub fnc main(): int { return 42; }",
+        "lib.atto": "pub fnc double(int x): int { return x+x; } fnc hidden(int x): int { return x; }"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "mixed-duplicate-binding"
+      }
     }
   ]
 }
