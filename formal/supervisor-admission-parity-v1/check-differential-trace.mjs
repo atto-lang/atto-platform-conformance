@@ -296,6 +296,68 @@ for(const order of permutations(operations)) {
   nestedOrders++;if(accepted)nestedAccepted++;
 }
 if(nestedOrders!==24||nestedAccepted!==6)throw Error("incomplete nested decision permutation coverage");
+// Two independently failing children under a fenced parent. Each child has
+// its own admitted DATA, physical release and terminal CONTROL receipt.
+// The bounded fixture has a trusted root and no controller reassignment.
+const twoChildren=JSON.parse(JSON.stringify(nestedFailure));
+function insertBefore(t,predicate,...events) {
+  const i=t.events.findIndex(predicate);
+  if(i<0)throw Error("missing fixture insertion point");
+  t.events.splice(i,0,...events);
+}
+const isParentFailure=e=>e.kind==="FAIL"&&e.actor==="s1";
+insertBefore(twoChildren,isParentFailure,
+  {kind:"PUBLISH",actor:"a2",generation:9,parent:"s1"},
+  {kind:"DATA_ADMIT",actor:"a2",generation:9,ticket:"t-a2"});
+insertBefore(twoChildren,e=>e.kind==="DATA_SETTLE"&&e.actor==="a1",
+  {kind:"FAIL",actor:"a2",generation:9,failure_kind:"UNCAUGHT_THROW"},
+  {kind:"FENCE",actor:"a2",generation:9},
+  {kind:"CONTROL_NOTICE",actor:"a2",generation:9,controller:"root",notice:"n-a2"});
+insertBefore(twoChildren,e=>e.kind==="PHYSICAL_RELEASE"&&e.actor==="s1",
+  {kind:"DATA_SETTLE",actor:"a2",generation:9,ticket:"t-a2",outcome:"aborted"},
+  {kind:"RETIRE",actor:"a2",generation:9},
+  {kind:"PHYSICAL_RELEASE",actor:"a2",generation:9,active_loans:0,receipt_source:"synthetic"});
+insertBefore(twoChildren,e=>e.kind==="PUBLISH"&&e.actor==="s1"&&e.generation===5,
+  {kind:"DECISION",notice:"n-a2",controller:"root",decision:"restart"},
+  {kind:"CONTROL_ACK",notice:"n-a2",controller:"root"});
+insertBefore(twoChildren,e=>e.kind==="DATA_ADMIT"&&e.actor==="b1",
+  {kind:"PUBLISH",actor:"a2",generation:10,parent:"s1"});
+twoChildren.events.forEach((e,i)=>e.seq=i+1);
+if(validate(twoChildren).restarts!==3)throw Error("two-child recovery rejected");
+const twoChildMutations=[
+  ["unaccounted DATA",t=>{t.events.find(e=>e.kind==="DATA_SETTLE"&&e.actor==="a2").ticket="t-a1";}],
+  ["forged notice",t=>{t.events.find(e=>e.kind==="CONTROL_NOTICE"&&e.actor==="a2").notice="n-a1";}],
+  ["unacknowledged descendant restart",t=>{const i=t.events.findIndex(e=>e.kind==="CONTROL_ACK"&&e.notice==="n-a2");const [ack]=t.events.splice(i,1);t.events.push(ack);}],
+  ["physical release before descendant release",t=>{const i=t.events.findIndex(e=>e.kind==="PHYSICAL_RELEASE"&&e.actor==="a2");const [rel]=t.events.splice(i,1);t.events.splice(t.events.findIndex(e=>e.kind==="PHYSICAL_RELEASE"&&e.actor==="s1")+1,0,rel);}],
+  ["stale ACK",t=>{const i=t.events.findIndex(e=>e.kind==="CONTROL_ACK"&&e.notice==="n-a2");t.events.splice(i+1,0,{...t.events[i]});}],
+  ["post-fence DATA",t=>{insertBefore(t,e=>e.kind==="DATA_ADMIT"&&e.actor==="b1",{kind:"DATA_ADMIT",actor:"a2",generation:9,ticket:"stale-a2"});}]
+];
+for(const [reason,edit] of twoChildMutations) {
+  const t=JSON.parse(JSON.stringify(twoChildren));edit(t);t.events.forEach((e,i)=>e.seq=i+1);
+  let actual;try{validate(t);}catch(e){actual=e.message;}
+  if(actual!=="BAD_TRACE: "+reason)throw Error("wrong two-child rejection: "+reason+" => "+actual);
+}
+// All 6! orderings of three independent decision/ACK pairs, after physical
+// release and before parent publication. Exactly 6!/2^3 are valid.
+const threePairs=twoChildren.events.filter(e=>e.kind==="DECISION"||e.kind==="CONTROL_ACK");
+let multiOrders=0,multiAccepted=0;
+for(const order of permutations(threePairs)) {
+  const t=JSON.parse(JSON.stringify(twoChildren));
+  t.events=t.events.filter(e=>e.kind!=="DECISION"&&e.kind!=="CONTROL_ACK");
+  insertBefore(t,e=>e.kind==="PUBLISH"&&e.actor==="s1"&&e.generation===5,...order.map(e=>({...e})));
+  t.events.forEach((e,i)=>e.seq=i+1);
+  const expected=["n-s1","n-a1","n-a2"].every(n=>order.findIndex(e=>e.notice===n&&e.kind==="DECISION")<order.findIndex(e=>e.notice===n&&e.kind==="CONTROL_ACK"));
+  let accepted=false;try{validate(t);accepted=true;}catch(e){if(!e.message.startsWith("BAD_TRACE: "))throw e;}
+  if(accepted!==expected)throw Error("three-pair decision ordering mismatch");
+  multiOrders++;if(accepted)multiAccepted++;
+}
+if(multiOrders!==720||multiAccepted!==90)throw Error("incomplete three-pair coverage");
+// Backend-tagged synthetic copies remain explicitly unverified traces.
+for(const backend of ["java","llvm","net","wasm","forge"]) {
+  const t=JSON.parse(JSON.stringify(twoChildren));t.backend=backend;t.execution_class="UNVERIFIED_BACKEND_TRACE";
+  if(validate(t).classification!=="ORDERING_ONLY_NOT_CERTIFIED")throw Error("backend evidence misclassified");
+}
+console.log("PASS two-child supervisor trace: events="+twoChildren.events.length+" mutations="+twoChildMutations.length+" orders="+multiOrders+" accepted="+multiAccepted+" backend_profiles=5 UNVERIFIED");
 console.log("PASS nested supervisor trace: events="+nestedFailure.events.length+" mutations="+nestedMutations.length+" orders="+nestedOrders+" accepted="+nestedAccepted);
 console.log("PASS supervisor differential trace: events="+positive.events+
   " mutations="+(mutations.length+targetedMutations.length)+" restart_orders="+orders+
