@@ -11,6 +11,8 @@ on:
       - 'verification/lease_concurrent.cpp'
       - 'verification/lease_three.cpp'
       - 'verification/publication_u64.smt2'
+      - 'verification/publication_slots.py'
+      - 'verification/publication_allocations.cpp'
       - 'verification/publication_fixed.cpp'
       - 'verification/check_publication_interleavings.py'
       - '.github/workflows/bounded-lease-transition-oracle.yml'
@@ -90,3 +92,12 @@ jobs:
           cat "$RUNNER_TEMP/publication-u64-results"
           { for i in {1..7}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/publication-u64-expected"
           diff -u "$RUNNER_TEMP/publication-u64-expected" "$RUNNER_TEMP/publication-u64-results"
+      - name: Execute slot lifetime model and allocation instrumentation
+        run: |
+          set -euo pipefail
+          cd verification
+          python3 publication_slots.py
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread publication_allocations.cpp -o "$RUNNER_TEMP/publication-allocations"
+          "$RUNNER_TEMP/publication-allocations"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all publication_allocations.cpp -o "$RUNNER_TEMP/publication-allocations-ubsan"
+          "$RUNNER_TEMP/publication-allocations-ubsan"
