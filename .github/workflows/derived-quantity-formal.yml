@@ -1,0 +1,38 @@
+name: Derived quantity corpus and formal model
+on:
+  pull_request:
+    paths:
+      - 'lib/derived-linear-corpus.mjs'
+      - 'lib/verified-core-quantity-expansion.mjs'
+      - 'tests/verified-core-quantity-expansion.test.mjs'
+      - 'formal/quantity-algebra-v1.smt2'
+      - 'formal/check-quantity-algebra-v1.mjs'
+      - '.github/workflows/derived-quantity-formal.yml'
+permissions:
+  contents: read
+jobs:
+  host-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact source head
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          git log -1 --format='%H %T'
+      - name: Host fixture regression (NOT guest parity)
+        run: node --test tests/verified-core-quantity-expansion.test.mjs
+      - name: Install solver and execute abstract model
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          sha256sum formal/quantity-algebra-v1.smt2
+          node formal/check-quantity-algebra-v1.mjs
