@@ -6,6 +6,7 @@ on:
       - 'verification/lease_acceptance_oracle.cpp'
       - 'verification/lease_reachability.cpp'
       - 'verification/lease_u64.smt2'
+      - 'verification/lease_inductive.smt2'
       - '.github/workflows/bounded-lease-transition-oracle.yml'
 permissions:
   contents: read
@@ -46,3 +47,7 @@ jobs:
           cat "$RUNNER_TEMP/lease-smt-results"
           { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/lease-smt-expected"
           diff -u "$RUNNER_TEMP/lease-smt-expected" "$RUNNER_TEMP/lease-smt-results"
+          z3 verification/lease_inductive.smt2 > "$RUNNER_TEMP/lease-inductive-results"
+          cat "$RUNNER_TEMP/lease-inductive-results"
+          { for i in {1..9}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/lease-inductive-expected"
+          diff -u "$RUNNER_TEMP/lease-inductive-expected" "$RUNNER_TEMP/lease-inductive-results"
