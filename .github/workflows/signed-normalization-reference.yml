@@ -35,16 +35,22 @@ jobs:
               san) cc=clang; flags=(-O1 -fsanitize=address,undefined -fno-sanitize-recover=all);;
             esac
             "$cc" -std=c11 -Wall -Wextra -Werror "${flags[@]}" normalize.c -o "$RUNNER_TEMP/ref-$mode"
-            test "$(timeout 60s "$RUNNER_TEMP/ref-$mode")" = 'NORMALIZATION_NATIVE_PASS cases=250169'
+            result=$(timeout 60s "$RUNNER_TEMP/ref-$mode")
+            test "$result" = 'NORMALIZATION_NATIVE_PASS cases=250169'
           done
           clang --target=wasm32 -O2 -nostdlib -Wl,--no-entry -Wl,--export=normalize normalize.c -o "$RUNNER_TEMP/ref.wasm"
-          test "$(timeout 60s node test.mjs "$RUNNER_TEMP/ref.wasm")" = 'NORMALIZATION_WASM_PASS cases=250169'
+          result=$(timeout 60s node test.mjs "$RUNNER_TEMP/ref.wasm")
+          test "$result" = 'NORMALIZATION_WASM_PASS cases=250169'
           for mutant in OMIT_ADJUSTMENT WRONG_SIGN; do
             gcc -std=c11 -O2 -D"$mutant" normalize.c -o "$RUNNER_TEMP/mutant"
-            if timeout 60s "$RUNNER_TEMP/mutant" > "$RUNNER_TEMP/native.log" 2>&1; then exit 1; fi
+            rc=0
+            timeout 60s "$RUNNER_TEMP/mutant" > "$RUNNER_TEMP/native.log" 2>&1 || rc=$?
+            test "$rc" = 1
             grep -Fx NORMALIZATION_MISMATCH "$RUNNER_TEMP/native.log"
             clang --target=wasm32 -O2 -nostdlib -D"$mutant" -Wl,--no-entry -Wl,--export=normalize normalize.c -o "$RUNNER_TEMP/mutant.wasm"
-            if timeout 60s node test.mjs "$RUNNER_TEMP/mutant.wasm" > "$RUNNER_TEMP/wasm.log" 2>&1; then exit 1; fi
+            rc=0
+            timeout 60s node test.mjs "$RUNNER_TEMP/mutant.wasm" > "$RUNNER_TEMP/wasm.log" 2>&1 || rc=$?
+            test "$rc" = 1
             grep -F 'AssertionError [ERR_ASSERTION]: NORMALIZATION_MISMATCH' "$RUNNER_TEMP/wasm.log"
           done
           test -z "$(git status --porcelain --untracked-files=all)"
