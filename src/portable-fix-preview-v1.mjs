@@ -11,7 +11,7 @@ function bytes(s, max) {
   return b;
 }
 function boundary(b, i) {
-  return Number.isSafeInteger(i) && i >= 0 && i <= b.length &&
+  return Number.isSafeInteger(i) && !Object.is(i, -0) && i >= 0 && i <= b.length &&
     (i === b.length || (b[i] & 192) !== 128) &&
     !(i > 0 && b[i-1] === 13 && b[i] === 10);
 }

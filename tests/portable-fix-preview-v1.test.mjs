@@ -45,3 +45,11 @@ test('bounded independent two-edit oracle and order invariance',()=>{
   }
   assert.equal(cases,784);assert.equal(accepted,364);
 });
+
+test('canonical integer coordinates and exact size boundaries',()=>{
+  for(const [a,b] of [[-0,1],[0,-0],[NaN,1],[0,Infinity],[0,1.5],[0,Number.MAX_SAFE_INTEGER+1]])
+    assert.throws(()=>preview(request('ab',[edit(a,b,'x')])),/INVALID_SPAN/);
+  assert.equal(preview(request('a',[edit(0,1,'x'.repeat(65536))])).proposedSource.length,65536);
+  assert.equal(preview(request('a'.repeat(65536),[edit(0,65536,'x')])).proposedSource,'x');
+  assert.throws(()=>preview(request('a'.repeat(65537),[edit(0,1,'x')])),/INVALID_TEXT/);
+});
