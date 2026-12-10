@@ -10,3 +10,6 @@ Executed local file Git blob identities match committed content fetched through 
 - Node: 59e3f184f6ee97885b1621e5be001fdb53d280f7
 
 The three candidate runtime guests are separately pinned in fixtures/cbc-checked-withdraw-v1/manifest.json; they have not been executed. Their comparison-only postcondition intentionally does not claim full functional correctness. Static verification and runtime guards have distinct admission expectations. No run URL, toolchain/artifact receipt or independent compiler proof exists yet. Do not upgrade registry status based on this receipt.
+
+## Additional machine arithmetic model
+Z3 4.13.3.0 also executed `formal/cbc-checked-withdraw-machine-v1.smt2` (QF_BV; blob e8c239e4d24a2833c228911254ca22e9c3ac78af, matched local execution bytes). Results: sat, unsat, unsat, sat, sat. The admitted signed i64 subtraction equals sign-extended 65-bit subtraction and cannot be negative; addition mutation and missing amount refinement have witnesses. This is an abstract bitvector model, not actual emitted IR validation. Total: 12/12 expected solver outcomes across both scripts. No independently checked certificates or compiler execution.
