@@ -40,7 +40,12 @@ try{
     const path=join(scratch,fixture.id+'.atto');
     writeFileSync(path,fixture.source);
     const guest=run('java',['--enable-native-access=ALL-UNNAMED','-Dpolyglot.engine.WarnInterpreterOnly=false','--class-path',cp,probe,path],120000);
-    assert.equal(guest.status,0,guest.stderr);assert.equal(guest.stderr,'');
+    assert.equal(guest.status,0,guest.stderr);
+    // JDK 25 emits this exact four-line Truffle dependency warning outside
+    // the guest Context.err stream. Retain it in CI logs; reject other stderr.
+    const warning=/^WARNING: A terminally deprecated method in sun\.misc\.Unsafe has been called\r?\nWARNING: sun\.misc\.Unsafe::objectFieldOffset has been called by com\.oracle\.truffle\.api\.nodes\.NodeClassImpl\$NodeFieldData \(file:[^\r\n]+\/truffle-api-[^/\r\n]+\.jar\)\r?\nWARNING: Please consider reporting this to the maintainers of class com\.oracle\.truffle\.api\.nodes\.NodeClassImpl\$NodeFieldData\r?\nWARNING: sun\.misc\.Unsafe::objectFieldOffset will be removed in a future release\r?\n$/;
+    if(guest.stderr!==''&&!warning.test(guest.stderr))assert.fail(guest.stderr);
+    if(guest.stderr)console.error('JDK dependency warning for '+fixture.id+': '+guest.stderr.trim());
     const line=guest.stdout.trim();let observed;
     if(line==='REJECT')observed={compile:'reject',guest_artifact:false};
     else if(line==='OVERFLOW')observed={compile:'accept',outcome:'trap',reason:'checked-i64-overflow'};
