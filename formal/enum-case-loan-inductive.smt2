@@ -20,7 +20,7 @@
 (define-fun step () Bool
   (or (and (= op 0) (= active (- 1)) (>= root 0) (select live root)
            (= live2 live) (= active2 root) (= epoch2 (+ epoch 1)))
-      (and (= op 1) (>= active 0) (= live2 live) (= active2 (- 1)) (= epoch2 epoch))
+      (and (= op 1) read-ok (= live2 live) (= active2 (- 1)) (= epoch2 epoch))
       (and (= op 2) (>= root 0) (select live root) (distinct active root)
            (= live2 (store live root false)) (= active2 active) (= epoch2 epoch))
       (and (= op 3) read-ok unchanged)
@@ -42,9 +42,9 @@
       (and (distinct op 0) (distinct epoch2 epoch)))))
 (check-sat) ; UNSAT
 (pop)
-; Root/epoch authentication and older-token exclusion on read.
+; Root/epoch authentication and older-token exclusion on read or release.
 (push)
-(assert (and (inv live active epoch) step (= op 3)
+(assert (and (inv live active epoch) step (or (= op 1) (= op 3))
   (or (distinct root active) (distinct token epoch) (not (select live root)))))
 (check-sat) ; UNSAT
 (pop)
@@ -91,5 +91,12 @@
 ; Mutant: removing suspend guard admits active loan suspension.
 (push)
 (assert (and (inv live active epoch) (>= active 0) unchanged))
+(check-sat) ; SAT
+(pop)
+; Mutant: unauthenticated release consumes the live lease on a stale token.
+(push)
+(assert (and (inv live active epoch) (>= active 0) (= root active)
+  (>= token 0) (< token epoch) (= live2 live) (= active2 (- 1)) (= epoch2 epoch)
+  (not read-ok)))
 (check-sat) ; SAT
 (pop)
