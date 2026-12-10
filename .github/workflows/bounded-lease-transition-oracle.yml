@@ -17,6 +17,7 @@ on:
       - 'verification/SlotPool.java'
       - 'verification/slot_pool_trace.cpp'
       - 'verification/verify_slot_traces.py'
+      - 'verification/slot_capacity.smt2'
       - 'verification/pin_lifetime_model.py'
       - 'verification/publication_allocations.cpp'
       - 'verification/publication_fixed.cpp'
@@ -125,3 +126,10 @@ jobs:
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all slot_pool_alloc.cpp -o "$RUNNER_TEMP/slot-pool-alloc-ubsan"
           "$RUNNER_TEMP/slot-pool-alloc-ubsan"
           python3 verify_slot_traces.py
+      - name: Replay slot capacity and pin accounting SMT
+        run: |
+          set -euo pipefail
+          z3 verification/slot_capacity.smt2 > "$RUNNER_TEMP/slot-capacity-results"
+          cat "$RUNNER_TEMP/slot-capacity-results"
+          { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/slot-capacity-expected"
+          diff -u "$RUNNER_TEMP/slot-capacity-expected" "$RUNNER_TEMP/slot-capacity-results"
