@@ -61,6 +61,14 @@
       "repository": "atto-lang/atto-source.wasmtime",
       "role": "wasm-runtime",
       "artifact": "precompiled-wasm-guest"
+    },
+    {
+      "id": "hdl",
+      "repository": "atto-lang/atto-source.hdl",
+      "role": "hardware-compiler",
+      "artifact": "emitted-systemverilog",
+      "qualificationScope": "synthesizable-subset-only",
+      "executionEvidence": "compiled RTL simulation; synthesis and equivalence reported separately; never native AOT or Wasmtime credit"
     }
   ],
   "features": [
@@ -593,6 +601,60 @@
     },
     {
       "backend": "wasmtime",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
       "feature": "zero-guest-gc",
       "status": "NOT_EXECUTED",
       "receipt": null
