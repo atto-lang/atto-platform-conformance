@@ -19,10 +19,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          test "$(git hash-object formal/multi-pool-ledger-transition-v1.smt2)" = 856e9a6d5c008341660fb9b265442c1d27a01856
+          test "$(git hash-object formal/multi-pool-ledger-transition-v1.smt2)" = 234625e6e32da62d0198609d7cbd8f444ab9f7f9
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
-          timeout 60 z3 formal/multi-pool-ledger-transition-v1.smt2 > "$RUNNER_TEMP/actual"
+          timeout 60 z3 formal/multi-pool-ledger-transition-v1.smt2 > "$RUNNER_TEMP/actual" 2> "$RUNNER_TEMP/stderr" || { cat "$RUNNER_TEMP/stderr"; cat "$RUNNER_TEMP/actual"; exit 1; }
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/expected"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat "$RUNNER_TEMP/actual"
