@@ -54,6 +54,26 @@ test("real-process report is internally consistent but never promotes itself", (
     assert.equal(result.publicly_promotable, false);
   }
 });
+test("malformed compiler case structures fail closed with controlled errors", () => {
+  const badCases = [
+    [null, {}],
+    [{}, null],
+    [[], {}],
+    [{}, []],
+    ["positive", {}],
+    [true, {}],
+    [{ id: "positive" }, { id: "negative" }],
+  ];
+  for (const backend of ["llvm", "java"]) {
+    for (const cases of badCases) {
+      const r = fixture(backend);
+      r.cases = cases;
+      assert.throws(() => validateRealCompilerReport(r),
+        /untrusted compiler evidence:/);
+    }
+  }
+});
+
 test("native runtime processes legitimately have one argv element", () => {
   const r = fixture("llvm");
   assert.deepEqual(r.cases[0].execution.argv, ["/tmp/app"]);
@@ -160,5 +180,67 @@ test("report CLI processes bounded files without granting provenance", () => {
     }
   } finally {
     rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+
+test("positive compile, link and runtime must not report errors with success-like exit codes", () => {
+  for (const backend of ["java", "llvm"]) {
+    for (const phase of ["compile", "execution", ...(backend === "llvm" ? ["link"] : [])]) {
+      const r = fixture(backend);
+      r.cases[0][phase].stderr = "src/main.ores:2: error: unknown identifier other_symbol";
+      assert.throws(() => validateRealCompilerReport(r),
+        /untrusted compiler evidence:/, backend + " " + phase);
+    }
+  }
+});
+
+test("negative evidence rejects echoed source, filenames and secondary-hint spoofing", () => {
+  const attacks = [
+    "error: unresolved identifier other_symbol; hint: nonexistent_symbol undefined",
+    "/work/nonexistent_symbol.ores:2: error: unresolved identifier other_symbol",
+    "error: failed reading nonexistent_symbol.ores",
+    "error: cannot find name another_symbol; maybe nonexistent_symbol?",
+    "warning: unknown identifier nonexistent_symbol",
+    "error: inaccessible source; return nonexistent_symbol;",
+    "error: unknown symbol other_symbol\\nsource: nonexistent_symbol"
+  ];
+  for (const backend of ["java", "llvm"]) {
+    for (const spoof of attacks) {
+      const r = fixture(backend);
+      r.cases[1].compile.stderr = spoof;
+      assert.throws(() => validateRealCompilerReport(r),
+        /negative source not rejected/, backend + ": " + spoof);
+    }
+  }
+});
+
+test("primary compiler rejection still validates on both real-report backends", () => {
+  for (const backend of ["java", "llvm"]) {
+    for (const diagnostic of [
+      "error: unknown identifier nonexistent_symbol",
+      "src/main.ores:2:7: error: use of undeclared identifier 'nonexistent_symbol'",
+      "error[E0425]: cannot find name nonexistent_symbol"
+    ]) {
+      const r = fixture(backend);
+      r.cases[1].compile.stderr = diagnostic;
+      assert.equal(validateRealCompilerReport(r).consistency_valid, true);
+    }
+  }
+});
+
+
+test("real-report positive phases reject indented or fatal errors on zero exit", () => {
+  for (const backend of ["java", "llvm"]) {
+    for (const stderr of [
+      "  error: unresolved identifier other_symbol",
+      "fatal error: failed to initialize compiler",
+      "src/main.ores:4:9: fatal error: malformed input"
+    ]) {
+      const r = fixture(backend);
+      r.cases[0].compile.stderr = stderr;
+      assert.throws(() => validateRealCompilerReport(r),
+        /positive source was not accepted/, backend + ": " + stderr);
+    }
   }
 });
