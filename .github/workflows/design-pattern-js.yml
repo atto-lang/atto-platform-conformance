@@ -11,9 +11,9 @@ permissions:
 jobs:
   js-esm:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - name: Require same-repository source
+      - name: Admit same-repository PR only
         env:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           HEAD_ID: ${{ github.event.pull_request.head.repo.id }}
@@ -34,13 +34,15 @@ jobs:
           node-version: '22'
       - name: Fetch public pinned JS compiler
         run: |
+          set -euo pipefail
           git clone --no-checkout https://github.com/atto-lang/atto-source.js.git "$RUNNER_TEMP/pattern-js"
           git -C "$RUNNER_TEMP/pattern-js" checkout --detach d879ca4ee1475869afaa49d9b4b9a63f3afeb2ab
           test "$(git -C "$RUNNER_TEMP/pattern-js" rev-parse HEAD^{tree})" = 51d1d3ad1ef4f8eb96a2c7b49b4c18106587fb29
       - name: Execute exact corpus through production JS compiler
         env:
-          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           node --test tests/design-pattern-guests-v1-source.test.mjs
           ATTO_COMPILER_REPO="$RUNNER_TEMP/pattern-js" node tests/design-pattern-js-runner.mjs

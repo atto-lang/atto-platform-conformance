@@ -9,6 +9,14 @@ const sorted=m=>[...m].sort(([a],[b])=>a<b?-1:a>b?1:0);
 const key=s=>JSON.stringify([sorted(s.stores),sorted(s.slots),sorted(s.loans)]);
 const copy=s=>({stores:new Map([...s.stores].map(([k,v])=>[k,{...v}])),slots:new Map([...s.slots].map(([k,v])=>[k,{...v}])),loans:new Map([...s.loans].map(([k,v])=>[k,{...v}]))});
 export function verifyTypedPointerCfg(program){
+  return verify(program,false);
+}
+// Receipt produced by the same independent lifecycle replay. It is not a
+// transferable capability: consumers must verify their own typed program.
+export function verifyTypedPointerCfgWithWitnesses(program){
+  return verify(program,true);
+}
+function verify(program,capture){
   require(program&&id(program.actor)&&Array.isArray(program.types)&&program.types.length<=64&&Array.isArray(program.blocks)&&program.blocks.length>0&&program.blocks.length<=128&&id(program.entry),'invalid envelope');
   const types=new Map(),blocks=new Map();
   for(const t of program.types){require(validLayout(t)&&!types.has(t.id),'invalid or duplicate type');types.set(t.id,{...t});}
@@ -17,6 +25,7 @@ export function verifyTypedPointerCfg(program){
   for(const b of blocks.values())for(const n of b.next)require(blocks.has(n),'unknown successor');
   const incoming=new Map([[program.entry,{stores:new Map(),slots:new Map(),loans:new Map()}]]),queue=[program.entry];
   let exits=0,processed=0;
+  const reads=[];
   while(queue.length){
     const b=blocks.get(queue.shift()),s=copy(incoming.get(b.id));processed++;
     const get=(m,k)=>{require(id(k)&&m.has(k),'unknown authority');return m.get(k);};
@@ -25,7 +34,7 @@ export function verifyTypedPointerCfg(program){
     const liveLoans=k=>[...s.loans.values()].filter(l=>l.store===k);
     const occupied=k=>active(k)||liveLoans(k).length>0;
     const bound=k=>{const p=get(s.slots,k);require(p.store!==null,'empty slot');const a=get(s.stores,p.store);require(a.phase==='live'&&a.gen===p.gen&&a.type===p.type,'stale or mistyped slot');return [p,a];};
-    for(const o of b.ops){
+    for(const [operation,o] of b.ops.entries()){
       require(o&&typeof o.op==='string','invalid operation');
       // This closed model has one actor domain and does not admit external provenance.
       if('actor' in o)require(o.actor===program.actor,'cross actor');
@@ -66,7 +75,9 @@ export function verifyTypedPointerCfg(program){
         }
         case 'copy_read':{
           const [p,a]=bound(o.slot);
-          require(get(types,a.type).copy&&!liveLoans(p.store).some(l=>l.mutable),'not Copy or mutable loan live');break;
+          require(get(types,a.type).copy&&!liveLoans(p.store).some(l=>l.mutable),'not Copy or mutable loan live');
+          if(capture)reads.push(Object.freeze({block:b.id,operation,slot:o.slot,store:p.store,type:a.type,generation:a.gen}));
+          break;
         }
         case 'loan':{
           fresh(s.loans,o.loan);const [p]=bound(o.slot);
@@ -102,5 +113,6 @@ export function verifyTypedPointerCfg(program){
     for(const n of b.next){const prior=incoming.get(n);if(prior)require(key(prior)===key(s),'incompatible CFG join or loop state');else{incoming.set(n,copy(s));queue.push(n);}}
   }
   require(processed===blocks.size&&exits>0,'unreachable blocks or no exit');
-  return {blocks:processed,exits};
+  const summary={blocks:processed,exits};
+  return capture?Object.freeze({...summary,reads:Object.freeze(reads)}):summary;
 }
