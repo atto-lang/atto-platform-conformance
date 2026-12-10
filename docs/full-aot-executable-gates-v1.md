@@ -10,7 +10,7 @@ Nine portable \`.atto\` sources cover:
 
 Every fixture has an exact Git blob SHA stored in \`contracts/full-aot-executable-gates-v1.json\`. The shared registry enumerates six target profiles, **all initially \`not_executed\`**. A contract-test pass must never promote any feature or backend to executable parity.
 
-## Real executable runner (Rust -> Wasm adapter only)
+## Real executable runner (Rust -> Wasm and Linux x64 LLVM adapters)
 
 First, independently build the native \`attoc\` compiler from an exact source checkout of \`atto-lang/atto-source.rs\`. Then run:
 
@@ -61,3 +61,24 @@ If full-tree Actions cannot start, a temporary carrier can assemble only the com
 ```
 
 The runner verifies both SHA identities independently, verifies the original source-head/tree metadata in the lock, checks every listed file's Git blob hash, and writes a distinct `source_blob_pinned_subset_not_full_tree` provenance classification with the original source tree and actual checkout tree recorded separately. It rejects a partial flag pair or fewer than 35 source blobs. Native AOT certification remains false in both modes.
+
+## Linux x64 LLVM native candidate adapter
+
+Build `target/release/atto-llvm` from the independently verified complete LLVM compiler checkout (see its `docs/native-aot.md`). Invoke the same runner with `--profile llvm-native --attoc /path/to/checkout/target/release/atto-llvm` and the same exact checkout/source/tree/receipt arguments. Subset mode is refused for this adapter.
+
+All nine unchanged sources are required; currently unsupported positive syntax must fail the suite rather than be silently skipped. Each positive compiles twice, validates ELF64 x86-64 executable/PIE structure, runs the linked image directly, checks the exact representable process exit, empty streams, identical repeated artifact hashes and unchanged source. Different expected exits must not share an artifact digest. Five negative cases must produce stable diagnostics and no artifact. The ELF check is not an authenticity or loader proof. No full-i64 claim is made from a process exit code. The receipt remains explicitly non-certified: independent compiler provenance, dependency inventory, toolchain-free execution, guest JIT exclusion and CI evidence are outstanding. No new target is certified by adding this adapter.
+
+## Forge Linux x64 native adapter
+
+Use the independently built `forge_scalar` and explicit absolute C++ driver path:
+`--profile forge-native --attoc /checkout/build/forge_scalar --cxx /usr/bin/c++`,
+with the same full-tree identity arguments as LLVM. The documented Forge stage-0
+CLI emits C++ and rejects unsupported source with status 2. The harness compiles
+the generated translation unit using C++20, O2 and the checkout's include
+directory; it verifies and executes the native ELF twice and requires identical
+generated C++ and native image digests. The Forge guest prints an exact signed
+i64 followed by one LF with exit zero and empty stderr. LLVM's exit-code oracle
+is deliberately separate. The C++ driver binary hash is recorded; its dependency
+chain, toolchain-free runtime and actual compiler provenance remain independent
+qualification gates. All nine canonical cases must pass; no unsupported positive
+is silently skipped. These adapters remain non-certifying smoke infrastructure.
