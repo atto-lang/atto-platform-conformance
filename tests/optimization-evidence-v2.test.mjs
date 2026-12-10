@@ -83,7 +83,11 @@ test('JSON Schema mirrors measured and not-measured runtime admission',()=>{
  assert.equal(measured.then.properties.correctness.properties.negativeCasesExecuted.minimum,1);
  assert.equal(measured.then.properties.measurements.properties.codeSizeBytes.minimum,1);
  assert.equal(measured.then.properties.measurements.properties.steadyStateLatencyNs.minItems,5);
- const unmeasured=schema.allOf.find(x=>x.if?.properties?.status?.const==='NOT_MEASURED');
+ // NOT_MEASURED is admitted by two allOf entries: one pins sampleCount to 0,
+ // the other nulls the metric fields. Select each by its then-clause shape.
+ const zeroSample=schema.allOf.find(x=>x.if?.properties?.status?.const==='NOT_MEASURED'&&x.then?.properties?.workload?.properties?.sampleCount?.const===0);
+ assert.ok(zeroSample,'NOT_MEASURED zero-sample admission entry exists');
+ const unmeasured=schema.allOf.find(x=>x.if?.properties?.status?.const==='NOT_MEASURED'&&x.then?.properties?.measurements);
  assert.equal(unmeasured.then.properties.measurements.properties.compileTimeNs.type,'null');
  assert.equal(unmeasured.then.properties.measurements.properties.steadyStateLatencyNs.maxItems,0);
  assert.equal(unmeasured.then.properties.correctness.properties.stdoutSha256.type,'null');

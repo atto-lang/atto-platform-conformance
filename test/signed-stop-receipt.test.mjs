@@ -87,6 +87,6 @@ test('a STOP uncertain after supervisor shutdown needs the signed external proof
   const forged={...doc,events:events.map(e=>e.op==='stop.proof'
     ? {...e,evidenceId:'forged'}:e)};
   assert.throws(()=>verifySupervisorTrace(forged,{
-    expectedSourceSha:sourceSha,verifyProof:makeVerifier()
+    expectedSourceSha:sourceSha,expectedBackend:'llvm',verifyProof:makeVerifier()
   }),/independent host proof rejected/);
 });

@@ -30,9 +30,14 @@ function validate(r, c = existing) {
   if (JSON.stringify(r.sources.conformance.incident_numbers) !==
       JSON.stringify(conformanceGates))
     throw Error("conformance eight-gate evidence drift");
-  if (JSON.stringify(c.incidents.map(x => [x.number, x.issue_id])) !==
+  // The disposition registry has since grown beyond the eight conformance gates
+  // (llvm-gated #212 was registered there too), so require its conformance-gate
+  // rows to match exactly and every registry row to sit inside the union.
+  if (JSON.stringify(c.incidents.filter(x => conformanceGates.includes(x.number)).map(x => [x.number, x.issue_id])) !==
       JSON.stringify(expected.filter(x => conformanceGates.includes(x[0]))))
     throw Error("existing eight-gate registry mismatch");
+  if (!c.incidents.every(x => union.includes(x.number)))
+    throw Error("existing registry row outside cross-policy union");
   if (JSON.stringify(r.incidents.map(x => [x.number, x.issue_id])) !==
       JSON.stringify(expected))
     throw Error("cross-policy incident identity drift");
