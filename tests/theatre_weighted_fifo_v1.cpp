@@ -64,7 +64,7 @@ public:
     }
     bool read(Ticket t,unsigned r,unsigned i,unsigned char& out) {
         std::lock_guard<std::mutex> l(mu_);auto* s=lookup(t);
-        if(!s||r>=2||!(s->active&(1u<<r))||i>=profiles[t.producer].size)return false;
+        if(!s||r>=2||!(s->active&(1u<<r))||i>=s->data.size()||i>=profiles[t.producer].size)return false;
         out=s->data[i];return true;
     }
     bool finish(Ticket t,unsigned r) {

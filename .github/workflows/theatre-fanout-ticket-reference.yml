@@ -211,7 +211,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object --no-filters -- tests/theatre_weighted_fifo_v1.cpp)" = 4a862cd9fe6618873ed2992a667845b54e3d0a61
+          test "$(git hash-object --no-filters -- tests/theatre_weighted_fifo_v1.cpp)" = dd2c9d09900e9b5e7727a7bc085db460ac13f570
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_weighted_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-weighted"
           timeout 30s "$RUNNER_TEMP/theatre-weighted"
           clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_weighted_fifo_v1.cpp -o "$RUNNER_TEMP/theatre-weighted-san"
