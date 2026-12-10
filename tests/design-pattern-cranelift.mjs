@@ -21,7 +21,7 @@ const git=(dir,...args)=>str(checked(cmd('git',['-C',dir,...args],dir),'git')).t
 function verify(){assert.equal(git(repo,'rev-parse','HEAD'),pin.head);assert.equal(git(repo,'rev-parse','HEAD^{tree}'),pin.tree);assert.equal(git(repo,'status','--porcelain','--untracked-files=all'),'');assert.equal(git(root,'status','--porcelain','--untracked-files=all'),'');}
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-assert.equal(manifest.cases.length,48);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,48);
+assert.equal(manifest.cases.length,51);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 verify();
 const scratch=mkdtempSync(join(tmpdir(),'atto-cranelift-pattern-'));const rows=[];
 try{
@@ -72,7 +72,7 @@ try{
    rows.push({id:c.id,source_blob:c.blob,...execute(c.id,local,{value:c.expected.value,stdout:c.expected.stdout})});
  }
  verify();assert.equal(hash(readFileSync(compiler)),compilerDigest);assert.equal(hash(readFileSync(driver)),driverDigest);
- assert.equal(rows.length,48);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
+ assert.equal(rows.length,51);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
  console.log(JSON.stringify({schema:'atto.patterns.cranelift-receipt.v1',backend:'cranelift',mode,compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:compilerDigest,driver_sha256:driverDigest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_OUTPUT',positive_control:'GUEST_MATCH',matched,rows},null,2));
- if(matched!==48)process.exitCode=1;
+ if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
