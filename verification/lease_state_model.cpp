@@ -33,6 +33,7 @@ bool invariant(State s, Request r, Result v){
   if(r.op==Op::Complete)return t.settled && t.deadline==s.deadline;
   return !t.settled && t.deadline==r.arg && t.deadline>s.deadline;
 }
+#ifndef LEASE_MODEL_NO_MAIN
 int main(){
   std::uint64_t states=0,cases=0,accepted=0;std::array<std::uint64_t,6> caught{};
   for(int w=0;w<=max_time;++w)for(int d=0;d<=max_time;++d)for(int e=0;e<=max_epoch;++e)for(bool settled:{false,true}){
@@ -47,3 +48,4 @@ int main(){
   for(auto n:caught)assert(n>0);
   std::cout<<"states="<<states<<" transitions="<<cases<<" accepted="<<accepted<<" rejected="<<cases-accepted<<" mutants=";for(auto n:caught)std::cout<<n<<' ';std::cout<<"\n";
 }
+#endif
