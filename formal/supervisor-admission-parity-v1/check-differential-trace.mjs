@@ -38,7 +38,8 @@ function validate(trace) {
   for(const e of trace.events) {
     if(!Number.isSafeInteger(e.seq)||e.seq<=seq)fail("nonmonotonic sequence");
     seq=e.seq;
-    if(awaitingFence !== null) {
+    const expectedFence=awaitingFence !== null;
+    if(expectedFence) {
       if(e.kind !== "FENCE" || e.actor !== awaitingFence.actor ||
          e.generation !== awaitingFence.generation) {
         fail("terminal failure and ancestor fence must be atomic");
@@ -90,13 +91,17 @@ function validate(trace) {
         if(x.retired||faults.has(x.key)||
            !["PANIC","RAISE","UNCAUGHT_THROW","STACK_OVERFLOW"].includes(e.failure_kind))
           fail("forged terminal");
+        // In this DATA-inflight scenario, an inherited fence does not cancel
+        // a failure already in flight. Require an unsettled pre-fence ticket.
+        if(x.fenced&&![...tickets.values()].some(p=>p.actor===x&&!p.settled))
+          fail("fenced failure without inflight DATA");
         faults.add(x.key);
         awaitingFence = {actor:e.actor,generation:e.generation};
         break;
       }
       case "FENCE": {
         const x=inc(e);
-        if(!faults.has(x.key)||x.fenced)fail("unauthorized fence");
+        if(!expectedFence||!faults.has(x.key))fail("unauthorized fence");
         firstFence=Math.min(firstFence,e.seq);
         for(const c of known.values())if(c===x||below(c,x))c.fenced=true;
         break;
@@ -117,8 +122,10 @@ function validate(trace) {
       case "PHYSICAL_RELEASE": {
         const x=inc(e);
         if(!x.retired||x.released||e.active_loans!==0||
-           typeof e.receipt_source!=="string"||!e.receipt_source)fail("unsafe physical receipt");
+           typeof e.receipt_source!=="string"||!e.receipt_source.trim())fail("unsafe physical receipt");
         for(const p of tickets.values())if(p.actor===x&&!p.settled)fail("outstanding DATA");
+        for(const c of known.values())if(below(c,x)&&!c.released)
+          fail("physical release before descendant release");
         x.released=true;break;
       }
       case "DECISION": {
@@ -243,6 +250,53 @@ reincarnated.events.push(
 );
 reincarnated.events.forEach((e,i)=>e.seq=i+1);
 if(validate(reincarnated).restarts!==4)throw Error("second generation recovery rejected");
+// A descendant may fail while pre-fence DATA is still in flight. In this
+// projection root is the controller; delivery reassignment is out of scope.
+const nestedFailure=(t=>{t.events.splice(8,0,{kind:"FAIL",actor:"a1",generation:2,failure_kind:"RAISE"},{kind:"FENCE",actor:"a1",generation:2},{kind:"CONTROL_NOTICE",actor:"a1",generation:2,controller:"root",notice:"n-a1"});const i=t.events.findIndex(e=>e.kind==="PUBLISH"&&e.generation===5);t.events.splice(i,0,{kind:"DECISION",notice:"n-a1",controller:"root",decision:"restart"},{kind:"CONTROL_ACK",notice:"n-a1",controller:"root"});t.events.forEach((e,i)=>e.seq=i+1);return t;})(JSON.parse(JSON.stringify(reference)));
+if(validate(nestedFailure).restarts!==2)throw Error("nested failure positive rejected");
+const nestedMutations=[
+  ["fenced failure without inflight DATA", t=>{
+    const i=t.events.findIndex(e=>e.kind==="DATA_SETTLE"&&e.actor==="a1");
+    const [settle]=t.events.splice(i,1);
+    t.events.splice(t.events.findIndex(e=>e.kind==="FAIL"&&e.actor==="a1"),0,settle);
+  }],
+  ["unauthorized fence", t=>{
+    const i=t.events.findIndex(e=>e.kind==="FENCE"&&e.actor==="a1");
+    t.events.splice(i+1,0,{...t.events[i]});
+  }],
+  ["unacknowledged descendant restart", t=>{
+    const i=t.events.findIndex(e=>e.kind==="CONTROL_ACK"&&e.notice==="n-a1");
+    const [ack]=t.events.splice(i,1);
+    t.events.splice(t.events.length-2,0,ack);
+  }],
+  ["physical release before descendant release", t=>{
+    const i=t.events.findIndex(e=>e.kind==="PHYSICAL_RELEASE"&&e.actor==="a1");
+    const [release]=t.events.splice(i,1);
+    t.events.splice(t.events.findIndex(e=>e.kind==="PHYSICAL_RELEASE"&&e.actor==="s1")+1,0,release);
+  }],
+  ["unsafe physical receipt", t=>{t.events.find(e=>e.kind==="PHYSICAL_RELEASE").receipt_source=" ";}]
+];
+for(const [reason,edit] of nestedMutations) {
+  const t=JSON.parse(JSON.stringify(nestedFailure));edit(t);t.events.forEach((e,i)=>e.seq=i+1);
+  let actual;try{validate(t);}catch(e){actual=e.message;}
+  if(actual!=="BAD_TRACE: "+reason)throw Error("wrong nested rejection: "+reason+" => "+actual);
+}
+// After all physical releases, decisions and ACKs for distinct notices can
+// interleave freely, but each decision must precede its own ACK.
+const operations=nestedFailure.events.filter(e=>e.kind==="DECISION"||e.kind==="CONTROL_ACK");
+let nestedOrders=0,nestedAccepted=0;
+for(const order of permutations(operations)) {
+  const t=JSON.parse(JSON.stringify(nestedFailure));
+  t.events=t.events.filter(e=>e.kind!=="DECISION"&&e.kind!=="CONTROL_ACK");
+  t.events.splice(t.events.findIndex(e=>e.kind==="PUBLISH"&&e.generation===5),0,...order.map(e=>({...e})));
+  t.events.forEach((e,i)=>e.seq=i+1);
+  const expected=["n-s1","n-a1"].every(n=>order.findIndex(e=>e.notice===n&&e.kind==="DECISION")<order.findIndex(e=>e.notice===n&&e.kind==="CONTROL_ACK"));
+  let accepted=false;try{validate(t);accepted=true;}catch(e){if(!e.message.startsWith("BAD_TRACE: "))throw e;}
+  if(accepted!==expected)throw Error("nested decision ordering mismatch");
+  nestedOrders++;if(accepted)nestedAccepted++;
+}
+if(nestedOrders!==24||nestedAccepted!==6)throw Error("incomplete nested decision permutation coverage");
+console.log("PASS nested supervisor trace: events="+nestedFailure.events.length+" mutations="+nestedMutations.length+" orders="+nestedOrders+" accepted="+nestedAccepted);
 console.log("PASS supervisor differential trace: events="+positive.events+
   " mutations="+(mutations.length+targetedMutations.length)+" restart_orders="+orders+
   " accepted_orders="+acceptedOrders+" reincarnation_events="+reincarnated.events.length+
