@@ -21,6 +21,7 @@ on:
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
       - 'tests/theatre_continuation_dispatch_v1.cpp'
+      - 'tests/theatre_continuation_recovery_v2.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
@@ -52,6 +53,7 @@ on:
       - 'formal/TheatreStickyProducerWakeReference.mjs'
       - 'formal/TheatreContinuationDispatchReference.mjs'
       - 'tests/theatre_continuation_dispatch_v1.cpp'
+      - 'tests/theatre_continuation_recovery_v2.cpp'
       - 'tests/theatre_producer_wake_v1.cpp'
       - 'formal/TheatreTreeQuotaU64.smt2'
       - 'tests/theatre_tree_path_backing_v1.cpp'
@@ -322,4 +324,16 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-dispatch-san"
           g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread -no-pie tests/theatre_continuation_dispatch_v1.cpp -o "$RUNNER_TEMP/theatre-dispatch-tsan"
           TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-dispatch-tsan"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Execute native continuation abandonment recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters -- tests/theatre_continuation_recovery_v2.cpp)" = 812bad4c8e49b6e6575d52ec916a32b2ef7cf41a
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O2 tests/theatre_continuation_recovery_v2.cpp -o "$RUNNER_TEMP/theatre-recovery"
+          timeout 30s "$RUNNER_TEMP/theatre-recovery"
+          clang++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/theatre_continuation_recovery_v2.cpp -o "$RUNNER_TEMP/theatre-recovery-san"
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-recovery-san"
+          g++ -std=c++17 -pthread -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread -no-pie tests/theatre_continuation_recovery_v2.cpp -o "$RUNNER_TEMP/theatre-recovery-tsan"
+          TSAN_OPTIONS=halt_on_error=1 timeout 30s "$RUNNER_TEMP/theatre-recovery-tsan"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
