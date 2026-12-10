@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const manifest=JSON.parse(readFileSync(join(root,'fixtures/design-pattern-guests-v1/manifest.json'),'utf8'));
-const pin={head:'830018d85320d1c1893c7327fbf6ea11ff341602',tree:'57039e57b187aee32a9704b5009615974bdade27'};
+const pin={head:'44a1f3f53755f46ad609f5571c4df6ce8af3edf0',tree:'9b7d54468f20c198e38548bbeab7840d8f1f95df'};
 assert.equal(process.platform,'linux');
 assert.equal(process.arch,'x64');
 assert.ok(process.env.ATTO_COMPILER_REPO,'ATTO_COMPILER_REPO is required');
@@ -31,8 +31,8 @@ function verifyCompiler(){
 }
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-assert.equal(manifest.cases.length,49);
-assert.equal(new Set(manifest.cases.map(c=>c.id)).size,49);
+assert.equal(manifest.cases.length,51);
+assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 assert.equal(git(root,'status','--porcelain','--untracked-files=all'),'','dirty corpus checkout');
 verifyCompiler();
 const scratch=mkdtempSync(join(tmpdir(),'atto-forge-patterns-'));
@@ -108,8 +108,8 @@ try{
   verifyCompiler();
   assert.equal(hash(readFileSync(compiler)),digest,'compiler binary changed');
   assert.equal(hash(readFileSync(driver)),driverDigest,'entry driver changed');
-  assert.equal(rows.length,49);
+  assert.equal(rows.length,51);
   const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
   console.log(JSON.stringify({schema:'atto.patterns.forge-native-receipt.v1',backend:'forge',target:'linux-x86_64-scalar-entry',compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,driver_sha256:driverDigest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ASSEMBLY',positive_control:'GUEST_MATCH',matched,rows},null,2));
-  if(matched!==49)process.exitCode=1;
+  if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}

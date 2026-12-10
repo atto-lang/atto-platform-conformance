@@ -21,6 +21,9 @@ compiler/linker, and executes the guest.
 
 ## Parity matrix (2026-11-22, Linux aarch64, local runs)
 
+For later runs that verify pinned shared library source as well as guest
+behavior, see [shared standard library rollout evidence](shared-stdlib.md).
+
 PASS = compiled/linked/executed (or correctly rejected). UNSUPPORTED = the
 backend fails closed with an explicit "not implemented" diagnostic.
 
