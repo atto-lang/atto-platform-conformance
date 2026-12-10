@@ -9,6 +9,8 @@ on:
       - 'verification/lease_inductive.smt2'
       - 'verification/lease_signed_refinement.smt2'
       - 'verification/lease_concurrent.cpp'
+      - 'verification/lease_three.cpp'
+      - 'verification/publication_u64.smt2'
       - 'verification/publication_fixed.cpp'
       - 'verification/check_publication_interleavings.py'
       - '.github/workflows/bounded-lease-transition-oracle.yml'
@@ -76,3 +78,15 @@ jobs:
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all publication_fixed.cpp -o "$RUNNER_TEMP/publication-fixed-ubsan"
           "$RUNNER_TEMP/publication-fixed-ubsan"
           python3 check_publication_interleavings.py
+      - name: Replay three-operation concurrency and publication counter proof
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_three.cpp -o "$RUNNER_TEMP/lease-three"
+          "$RUNNER_TEMP/lease-three"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_three.cpp -o "$RUNNER_TEMP/lease-three-ubsan"
+          "$RUNNER_TEMP/lease-three-ubsan"
+          z3 publication_u64.smt2 > "$RUNNER_TEMP/publication-u64-results"
+          cat "$RUNNER_TEMP/publication-u64-results"
+          { for i in {1..7}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/publication-u64-expected"
+          diff -u "$RUNNER_TEMP/publication-u64-expected" "$RUNNER_TEMP/publication-u64-results"
