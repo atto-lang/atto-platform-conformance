@@ -12,6 +12,8 @@ on:
       - 'verification/lease_three.cpp'
       - 'verification/publication_u64.smt2'
       - 'verification/publication_slots.py'
+      - 'verification/publication_slot_pool.cpp'
+      - 'verification/pin_lifetime_model.py'
       - 'verification/publication_allocations.cpp'
       - 'verification/publication_fixed.cpp'
       - 'verification/check_publication_interleavings.py'
@@ -101,3 +103,12 @@ jobs:
           "$RUNNER_TEMP/publication-allocations"
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all publication_allocations.cpp -o "$RUNNER_TEMP/publication-allocations-ubsan"
           "$RUNNER_TEMP/publication-allocations-ubsan"
+      - name: Execute concrete slot pool and move-only pin lifetime model
+        run: |
+          set -euo pipefail
+          cd verification
+          python3 pin_lifetime_model.py
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread publication_slot_pool.cpp -o "$RUNNER_TEMP/publication-slot-pool"
+          "$RUNNER_TEMP/publication-slot-pool"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-sanitize-recover=all publication_slot_pool.cpp -o "$RUNNER_TEMP/publication-slot-pool-san"
+          "$RUNNER_TEMP/publication-slot-pool-san"
