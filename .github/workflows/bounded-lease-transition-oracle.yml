@@ -31,6 +31,9 @@ on:
       - 'verification/auto_collect.smt2'
       - 'verification/fenced_reclaim.cpp'
       - 'verification/fenced_reclaim_model.py'
+      - 'verification/lifecycle_trace.cpp'
+      - 'verification/LifecycleTrace.java'
+      - 'verification/verify_lifecycle_traces.py'
       - 'verification/fenced_reclaim_induction.smt2'
       - 'verification/OwnerIdentity.java'
       - 'verification/owner_identity.smt2'
@@ -235,3 +238,7 @@ jobs:
           cat "$RUNNER_TEMP/fenced-induction-results"
           { for i in {1..8}; do echo unsat; done; for i in {1..6}; do echo sat; done; } > "$RUNNER_TEMP/fenced-induction-expected"
           diff -u "$RUNNER_TEMP/fenced-induction-expected" "$RUNNER_TEMP/fenced-induction-results"
+      - name: Replay native and Java integrated lifecycle traces
+        run: |
+          set -euo pipefail
+          python3 verification/verify_lifecycle_traces.py
