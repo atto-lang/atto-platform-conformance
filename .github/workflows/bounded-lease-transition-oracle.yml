@@ -18,6 +18,8 @@ on:
       - 'verification/slot_pool_trace.cpp'
       - 'verification/verify_slot_traces.py'
       - 'verification/slot_capacity.smt2'
+      - 'verification/handle_generation.py'
+      - 'verification/handle_generation.smt2'
       - 'verification/pin_lifetime_model.py'
       - 'verification/publication_allocations.cpp'
       - 'verification/publication_fixed.cpp'
@@ -133,3 +135,11 @@ jobs:
           cat "$RUNNER_TEMP/slot-capacity-results"
           { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/slot-capacity-expected"
           diff -u "$RUNNER_TEMP/slot-capacity-expected" "$RUNNER_TEMP/slot-capacity-results"
+      - name: Replay handle generation fencing and exhaustion
+        run: |
+          set -euo pipefail
+          python3 verification/handle_generation.py
+          z3 verification/handle_generation.smt2 > "$RUNNER_TEMP/handle-generation-results"
+          cat "$RUNNER_TEMP/handle-generation-results"
+          { for i in {1..6}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/handle-generation-expected"
+          diff -u "$RUNNER_TEMP/handle-generation-expected" "$RUNNER_TEMP/handle-generation-results"
