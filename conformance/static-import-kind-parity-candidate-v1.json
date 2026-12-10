@@ -304,6 +304,40 @@
         "reject": true,
         "reason": "private field access"
       }
+    },
+    {
+      "id": "class-type-first-alias",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point as P from './lib.atto'; pub fnc main(): int { let P p = new P(); return p.x; }",
+        "lib.atto": "pub define class Point as pub int x: 42; end"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "class-name-first-alias",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point as P from './lib.atto'; pub fnc main(): int { let p: P = new P(); return p.x; }",
+        "lib.atto": "pub define class Point as pub int x: 42; end"
+      },
+      "expected": {
+        "return_i64": "42"
+      }
+    },
+    {
+      "id": "class-typed-incompatible-initializer",
+      "entry": "main.atto",
+      "files": {
+        "main.atto": "import class Point as P from './lib.atto'; pub fnc main(): int { let P p = 42; return 0; }",
+        "lib.atto": "pub define class Point as pub int x: 42; end"
+      },
+      "expected": {
+        "reject": true,
+        "reason": "incompatible nominal initializer"
+      }
     }
   ]
 }
