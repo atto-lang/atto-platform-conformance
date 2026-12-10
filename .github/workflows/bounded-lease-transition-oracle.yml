@@ -5,6 +5,7 @@ on:
       - 'verification/lease_state_model.cpp'
       - 'verification/lease_acceptance_oracle.cpp'
       - 'verification/lease_reachability.cpp'
+      - 'verification/lease_u64.smt2'
       - '.github/workflows/bounded-lease-transition-oracle.yml'
 permissions:
   contents: read
@@ -35,3 +36,13 @@ jobs:
           "$RUNNER_TEMP/lease-reach"
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_reachability.cpp -o "$RUNNER_TEMP/lease-reach-ubsan"
           "$RUNNER_TEMP/lease-reach-ubsan"
+      - name: Replay full-width unsigned lease arithmetic SMT obligations
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          z3 verification/lease_u64.smt2 > "$RUNNER_TEMP/lease-smt-results"
+          cat "$RUNNER_TEMP/lease-smt-results"
+          { for i in {1..8}; do echo unsat; done; for i in {1..5}; do echo sat; done; } > "$RUNNER_TEMP/lease-smt-expected"
+          diff -u "$RUNNER_TEMP/lease-smt-expected" "$RUNNER_TEMP/lease-smt-results"
