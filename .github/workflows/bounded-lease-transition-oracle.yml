@@ -1,0 +1,31 @@
+name: Bounded lease transition oracle (host model only)
+on:
+  pull_request:
+    paths:
+      - 'verification/lease_state_model.cpp'
+      - 'verification/lease_acceptance_oracle.cpp'
+      - '.github/workflows/bounded-lease-transition-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact head and execute bounded model and oracle
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_state_model.cpp -o "$RUNNER_TEMP/lease-model"
+          "$RUNNER_TEMP/lease-model"
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror lease_acceptance_oracle.cpp -o "$RUNNER_TEMP/lease-oracle"
+          "$RUNNER_TEMP/lease-oracle"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_acceptance_oracle.cpp -o "$RUNNER_TEMP/lease-oracle-ubsan"
+          "$RUNNER_TEMP/lease-oracle-ubsan"
