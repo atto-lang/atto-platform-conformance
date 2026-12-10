@@ -9,6 +9,8 @@ on:
       - 'verification/lease_inductive.smt2'
       - 'verification/lease_signed_refinement.smt2'
       - 'verification/lease_concurrent.cpp'
+      - 'verification/publication_fixed.cpp'
+      - 'verification/check_publication_interleavings.py'
       - '.github/workflows/bounded-lease-transition-oracle.yml'
 permissions:
   contents: read
@@ -65,3 +67,12 @@ jobs:
           "$RUNNER_TEMP/lease-concurrent"
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all lease_concurrent.cpp -o "$RUNNER_TEMP/lease-concurrent-ubsan"
           "$RUNNER_TEMP/lease-concurrent-ubsan"
+      - name: Execute fixed storage publication and bounded lock model
+        run: |
+          set -euo pipefail
+          cd verification
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -pthread publication_fixed.cpp -o "$RUNNER_TEMP/publication-fixed"
+          "$RUNNER_TEMP/publication-fixed"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=undefined -fno-sanitize-recover=all publication_fixed.cpp -o "$RUNNER_TEMP/publication-fixed-ubsan"
+          "$RUNNER_TEMP/publication-fixed-ubsan"
+          python3 check_publication_interleavings.py
