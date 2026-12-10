@@ -22,7 +22,7 @@ test('missing and unreviewed proof files rejected',()=>{
   assert.throws(()=>requireInventory(names.slice(1)));
   assert.throws(()=>requireInventory([...names,'new.smt2']));
 });
-test('inventory has nine files and 64 expected outcomes',()=>{
-  assert.equal(new Set(names).size,9);
-  assert.equal(proofs.reduce((n,p)=>n+p[2].length,0),64);
+test('inventory has ten files and 72 expected outcomes',()=>{
+  assert.equal(new Set(names).size,10);
+  assert.equal(proofs.reduce((n,p)=>n+p[2].length,0),72);
 });

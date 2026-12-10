@@ -16,6 +16,7 @@ export const proofs = Object.freeze([
   ['add-reassociation.smt2','5a8074fd9184ff6e029b9f95417f1f4980242d80','UUUUSSSS'],
   ['add-trap-ordinal.smt2','5a8da4d7da25aadf5c7069aa59a8d0ae1a48e2f4','UUUSSSSS'],
   ['checked-shift-candidate.smt2','a4757039856d9c8d5e4613d91818cb56b730d426','UUUUSSSS'],
+  ['right-shift-candidate.smt2','297ce86d68bffdff5127438a7aa2be76d533a533','UUUUSSSS'],
 ].map(Object.freeze));
 
 export function blobId(bytes) {
