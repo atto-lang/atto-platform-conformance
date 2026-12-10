@@ -3,7 +3,8 @@
 All runs below used a macOS arm64 host. The JVM cases executed through
 GraalVM 25.0.4. The LLVM cases compiled and linked against LLVM 20.1.8 and
 Apple Clang, then ran the native guest. The Rust compiler used Rust 1.99.1
-and executed the emitted Wasm in Node 24. The host checked the shared source
+and executed the emitted Wasm in Node 24. The .NET compiler used SDK
+10.0.405 and executed the emitted CIL on CoreCLR. The host checked the shared source
 against the upstream Git objects before running the guest corpus. The results
 include expected compiler diagnostics for the negative cases.
 
@@ -21,12 +22,18 @@ existing backend-specific extensions. Rust compiles the entire shared file.
 | JVM | `3544089c933f7a93a27d695a52f6affc1cf2358b` | `88999590d32e96c68929077b3f75edabe1bb7faa` | 18/18 |
 | LLVM native | `ad196749550a0efb9771fb0cc702116fd6e7cecd` | `4349075d29d6cb780700ff7d390f94c337a52267` | 26/26 |
 | Rust-generated Wasm | `4bc6ed01044682589f69cc4075f767fb7673c339` | `84f6600976a0850ee4a1e18e3289a5023f3ce4d7` | 17/17 |
+| .NET CIL | `fe95162a62bb31d48d2ddf09a29c7f5e0bbfff11` | `a295653588ab7dc7fd5eddf59239791c3b74b9c2` | 4 executed, 7 rejected, 7 explicitly unsupported |
 
 Review: [specification](https://github.com/atto-lang/atto-spec/pull/626),
 [shared source](https://github.com/atto-lang/atto-common-source/pull/310),
 [Java](https://github.com/atto-lang/atto-source.java/pull/3510),
 [LLVM](https://github.com/atto-lang/atto-source.llvm/pull/2056), and
-[Rust](https://github.com/atto-lang/atto-source.rs/pull/1819).
+[Rust](https://github.com/atto-lang/atto-source.rs/pull/1819), and
+[.NET](https://github.com/atto-lang/atto-source.net/pull/993).
+
+The .NET run exercised the existing comparison exports through the normal
+compiler registry and CIL runner. The full suite reported 129 checks and
+zero failures with `TMPDIR=/tmp` for macOS domain-socket path length.
 
 ## Core, alloc and std expansion
 
