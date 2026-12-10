@@ -74,6 +74,10 @@ node tests/typed-patterns-cross-backend-guests.mjs forge-native
 The runner produces a machine-readable receipt **only after all eight compiled guests truly execute**. It will reject a missing or failed fresh compiler build, a prebuilt-compiler override, an unpinned or dirty compiler tree, incorrect output, or failed overflow checks. Hashes attest the just-built compiler executable, not merely the source inputs. Java, LLVM, .NET and the other backend roles have not yet supplied a compatible compiler adapter, and must remain `NOT_EXECUTED`. A passing host-only registry integrity test is **not** this execution proof.
 
 
+## JS backend target inventory (NOT EXECUTED)
+
+The versioned fixture manifest (`fixtures/manifest.json`) and minimal positive/negative `.ores` sources target **six compiler backends** (`java`, `llvm`, `net`, `wasm`, `forge`, `js`); this is a target inventory, not a parity claim. See [docs/JS_BACKEND.md](docs/JS_BACKEND.md) and [docs/SCALAR_INT64_V1.md](docs/SCALAR_INT64_V1.md) for the Java/JS scalar-int64 contract and differential-evidence procedure.
+
 ## Sequence pattern v2 target registry
 
 [Sequence matching v2 registry](contracts/sequence-pattern-v2-registry.json) pins 40 proposed positive/negative semantics (20 match and 20 parse-reject targets). Every backend result is explicitly **NOT_EXECUTED** until an independent compiler executes its source-derived guest fixture; [the registry integrity suite](tests/sequence-pattern-v2-registry.test.mjs) is host-only and cannot certify parity. Contract [atto-spec #59](https://github.com/atto-lang/atto-spec/pull/59); compiler tracking [atto-source.rs #123](https://github.com/atto-lang/atto-source.rs/issues/123).
