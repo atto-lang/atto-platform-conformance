@@ -31,3 +31,11 @@ test('delegated Wasm bridge records separate host identity and is not an indepen
  assert.equal(p.compiler_head,index.profiles.find(x=>x.profile==='llvm').compiler_head);
  assert.equal(p.matched,24);
 });
+
+test('native Rust evidence is not the Rust-to-Wasm profile',()=>{
+ const p=index.profiles.find(x=>x.profile==='rs-native-checked');
+ assert.equal(p.compiler_head,'e8a44e0d961191c5284bcb58d4962b573fe633dd');
+ assert.equal(p.compiler_tree,'0bc5f9a1a1917797e1e6579ba7edad2d774e8ad2');
+ assert.equal(p.matched,5);
+ assert.notEqual(p.compiler_head,index.profiles.find(x=>x.profile==='rs-wasm').compiler_head);
+});
