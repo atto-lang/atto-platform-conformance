@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(git hash-object models/stage-command-epoch-fencing-v1.mjs)" = 9967487c00fd78bed1d242dda9cbc134f65d3a50
-          test "$(git hash-object models/stage-membership-debt-fencing-v1.mjs)" = 8e5564e787ea68fd0059d0b85e3d4d0f38c4bd01
+          test "$(git hash-object models/stage-membership-debt-fencing-v1.mjs)" = e793a25746cc022aff897cbe30d6937a46dd3760
           test "$(git hash-object formal/TheatreMembershipPhysicalDebtInduction.smt2)" = a31060d83997a8c8d974e7c488ab19eeeb61f4af
           node models/stage-command-epoch-fencing-v1.mjs
           node models/stage-membership-debt-fencing-v1.mjs
