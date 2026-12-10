@@ -32,7 +32,7 @@ if(mode==='stdout_only')process.stdout.write(line+'\n');
 else if(mode==='truncated')process.stderr.write(line);
 else if(mode==='duplicate')process.stderr.write(line.replace('"schemaVersion":1','"schemaVersion":1,"schemaVersion":1')+'\n');
 else process.stderr.write(line+'\n');
-process.exitCode=mode==='zero_exit'?0:1;
+process.exitCode=mode==='zero_exit'?0:mode==='usage_exit'?2:mode==='crash_exit'?101:1;
 `;
   writeFileSync(executable,script,{mode:0o700});
   return runPortablePair({executable,expectedExecutableSha256:createHash('sha256').update(script).digest('hex'),positive,negative,timeoutMs:1000,...options});
@@ -41,7 +41,7 @@ process.exitCode=mode==='zero_exit'?0:1;
 test('accept paired process evidence but never claim authenticated backend qualification',t=>{
   const r=run(t,'good');assert.equal(r.qualified,true);assert.equal(r.scope,'LOCAL_CHECK_ONLY_UNATTESTED');
 });
-for(const mode of ['bad_positive','positive_stdout','artifact','mutated_source','wrong_subject','wrong_span','capability','stdout_only','truncated','duplicate','zero_exit','timeout','signal','overflow'])test('reject '+mode,t=>assert.equal(run(t,mode).qualified,false));
+for(const mode of ['bad_positive','positive_stdout','artifact','mutated_source','wrong_subject','wrong_span','capability','stdout_only','truncated','duplicate','zero_exit','usage_exit','crash_exit','timeout','signal','overflow'])test('reject '+mode,t=>assert.equal(run(t,mode).qualified,false));
 test('reject wrong fixture and executable hashes before execution',t=>{
   assert.throws(()=>run(t,'good',{positive:Buffer.from('bad')}),/FIXTURE_MISMATCH/);
   assert.throws(()=>run(t,'good',{expectedExecutableSha256:'0'.repeat(64)}),/EXECUTABLE_MISMATCH/);
