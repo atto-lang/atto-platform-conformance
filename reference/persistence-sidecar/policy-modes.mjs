@@ -255,6 +255,10 @@ export class PolicyActorReference {
   }
   // Checkpoint from our verified committed state, never caller-provided bytes.
   // No mutable state reference is exposed or held across the provider operation.
+  #replayVerifier() {
+    return {initial:encode(this.initialState),schemaVersion:this.schemaVersion,
+      reduce:(state,event)=>encode(synchronous(x=>this.reducer(decode(state),x),decode(event)))};
+  }
   checkpoint_and_compact() {
     return this.#withScope(() => {
       if(this.policy.storageKind!=='event')deny('WRONG_STORAGE_KIND');
@@ -265,7 +269,7 @@ export class PolicyActorReference {
       const result=this.sidecar.checkpointAndCompact({tenantId:this.tenantId,
         actor:this.actor,stateName:this.stateName,epoch:this.epoch,
         expectedVersion:this.#version,schemaVersion:this.schemaVersion,
-        payload:encode(this.#state)});
+        payload:encode(this.#state),replay:this.#replayVerifier()});
       if(!result||result.status!=='committed'||result.durable!==true||
          result.version!==this.#version)deny('UNVERIFIABLE_CHECKPOINT');
       return result;
@@ -276,7 +280,7 @@ export class PolicyActorReference {
     if (this.#pending) deny('PENDING_OUTCOME_MUST_RESOLVE');
     if (this.policy.mode === '#none') { this.#state = clone_json(this.initialState); this.#version = 0; return; }
     if (typeof this.sidecar.loadFenced !== 'function') deny('UNVERIFIABLE_RESTORE');
-    const loaded = this.sidecar.loadFenced({tenantId:this.tenantId,actor:this.actor,stateName:this.stateName,epoch:this.epoch});
+    const loaded = this.sidecar.loadFenced({tenantId:this.tenantId,actor:this.actor,stateName:this.stateName,epoch:this.epoch,...(this.policy.storageKind==='event'?{replay:this.#replayVerifier()}: {})});
     let value = clone_json(this.initialState), version = 0;
     if (loaded.snapshot) {
       if (loaded.snapshot.schemaVersion !== this.schemaVersion) deny('SCHEMA_MIGRATION_REQUIRED');
