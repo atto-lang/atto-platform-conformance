@@ -4,6 +4,16 @@
 
 Cross-platform conformance tests for AttoLang compiler and runtime implementations.
 
+## Real compiler evidence adapter (proposed integration)
+
+A private compiler build can produce a narrow two-fixture JSON smoke report using the companion changes in [Java PR #953](https://github.com/ores-truffle-oreslang/oreslang-source.java/pull/953) and [LLVM PR #383](https://github.com/ores-truffle-oreslang/oreslang-source.llvm/pull/383). This repo adds a **non-promoting** consistency checker:
+
+```sh
+node bin/inspect-real-evidence.mjs /path/to/approved-report.json
+```
+
+See [the real compiler evidence policy](docs/REAL_COMPILER_EVIDENCE.md). The report must come from an independently reviewed real compiler run; the JSON adapter itself cannot authenticate an external run, and **a passing schema check does not demonstrate language correctness or parity**.
+
 ## Naming migration and language authority
 
 This repository is maintained at [atto-lang/atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance); use `https://github.com/atto-lang/atto-platform-conformance.git` for Git remotes and canonical `.atto` source examples. The normative language contract is [atto-spec](https://github.com/atto-lang/atto-spec), with executable guest evidence tracked by [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance). Follow current ownership, borrowing, effects, actor, and syntax rules there; do not infer implemented features from a README or unexecuted CI.
@@ -28,7 +38,7 @@ The [51-case exact numeric registry](contracts/numeric-semantics-v1.json) and [s
 
 ## Design-pattern guest candidates v1 (NOT_EXECUTED on new backends)
 
-[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins 49 public playground pattern inputs: 36 from [original browser run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077), eight from [intermediate browser run 46537588661](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46537588661), Closure from [run 46539216806](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46539216806), and four partial application/layout fixtures from [run 46541771819](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46541771819). Each source has a pinned Git blob and receipt group. The source-local integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`; it cannot certify new compiler execution. All 12 fresh target profiles (11 repositories, with Rust native/Wasm separate) remain NOT_EXECUTED; native AOT and zero-GC evidence must be independently demonstrated.
+[Manifest](fixtures/design-pattern-guests-v1/manifest.json) pins 51 public playground pattern inputs: 36 from [original browser run 46350788077](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46350788077), eight from [intermediate browser run 46537588661](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46537588661), Closure from [run 46539216806](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46539216806), four partial application/layout fixtures from [run 46541771819](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46541771819), and two exclusive-loan fixtures from [run 46543762173](https://github.com/atto-lang/atto-lang.github.io/actions/runs/46543762173). Each source has a pinned Git blob and receipt group. The source-local integrity test is `node --test tests/design-pattern-guests-v1-source.test.mjs`; it cannot certify new compiler execution. All 12 fresh target profiles (11 repositories, with Rust native/Wasm separate) remain NOT_EXECUTED; native AOT and zero-GC evidence must be independently demonstrated.
 
 ## Purpose
 
@@ -73,6 +83,10 @@ node tests/typed-patterns-cross-backend-guests.mjs forge-native
 
 The runner produces a machine-readable receipt **only after all eight compiled guests truly execute**. It will reject a missing or failed fresh compiler build, a prebuilt-compiler override, an unpinned or dirty compiler tree, incorrect output, or failed overflow checks. Hashes attest the just-built compiler executable, not merely the source inputs. Java, LLVM, .NET and the other backend roles have not yet supplied a compatible compiler adapter, and must remain `NOT_EXECUTED`. A passing host-only registry integrity test is **not** this execution proof.
 
+
+## JS backend target inventory (NOT EXECUTED)
+
+The versioned fixture manifest (`fixtures/manifest.json`) and minimal positive/negative `.ores` sources target **six compiler backends** (`java`, `llvm`, `net`, `wasm`, `forge`, `js`); this is a target inventory, not a parity claim. See [docs/JS_BACKEND.md](docs/JS_BACKEND.md) and [docs/SCALAR_INT64_V1.md](docs/SCALAR_INT64_V1.md) for the Java/JS scalar-int64 contract and differential-evidence procedure.
 
 ## Sequence pattern v2 target registry
 

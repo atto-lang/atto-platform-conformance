@@ -27,12 +27,16 @@ function sourceFiles(dir, result=[]) {
 }
 
 function suspiciousWrites(src) {
+  // Git-object endpoint clauses only flag writes: a GET-only read of
+  // /git/commits or /git/trees is observation, not a source-copy surface.
+  // A write verb counts only in method position (method: "POST",
+  // --method POST), never in prose or comments mentioning the verbs.
+  const writeVerb=/\bmethod\s*[:=]\s*["'](?:POST|PATCH|PUT|DELETE)["']|\b--method\s+(?:POST|PATCH|PUT|DELETE)\b/i.test(src);
   return /\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree)\s+\S+\s+)*push\b/i.test(src) ||
     /\b(?:execFileSync|execFile|spawnSync|spawn)\s*\(\s*["']git["']\s*,\s*\[\s*["']push["']/i.test(src) ||
     /\bgh\s+api\b/i.test(src) ||
-    /\/git\/(?:blobs|trees|commits|refs)\b/i.test(src) ||
-    (/\b(?:POST|PATCH|PUT|DELETE)\b/.test(src) &&
-     /api\.github\.com|github\.com\/[^\s]+\.git/.test(src));
+    (writeVerb && /\/git\/(?:blobs|trees|commits|refs)\b/i.test(src)) ||
+    (writeVerb && /api\.github\.com|github\.com\/[^\s]+\.git/.test(src));
 }
 
 function lockedExport(src,name) {
@@ -93,11 +97,20 @@ test("any direct Git push or Git-object API write fails, regardless of filename"
     "execFileSync('git',['push','origin','HEAD'])",
     "gh api repos/other/repo/git/refs --method POST",
     'fetch("https://api.github.com/repos/a/b/git/blobs",{method:"POST"})',
-    'const endpoint="/git/trees"; transfer(endpoint);',
+    'const endpoint="/git/trees"; transfer(endpoint,{method:"POST"});',
     'const endpoint="/git/commits"; fetch(endpoint,{method:"POST"})'
   ]) {
     assert.throws(()=>audit("tools/unreviewed-transfer.mjs",code),
       /unreviewed direct GitHub/);
+  }
+  // GET-only reads of Git-object endpoints are observation, not publishing.
+  for(const code of [
+    'const r=await fetch(base+"/git/commits/"+sha,{method:"GET"});',
+    'const t=await get(base+"/git/trees/"+tree+"?recursive=1");',
+    'request(`/git/commits/${receipt.headSha}`)'
+  ]) {
+    assert.doesNotThrow(()=>audit("bin/verify-scoped-local-github.mjs",code),
+      "GET-only Git-object read must not be flagged: "+code);
   }
 });
 

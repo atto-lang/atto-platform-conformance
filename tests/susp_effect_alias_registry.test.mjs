@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve, sep} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const registry = JSON.parse(await readFile(new URL('../contracts/susp-effect-alias-v1.json',import.meta.url),'utf8'));
 function validateSuspRegistry(r){
@@ -37,12 +38,42 @@ r=>r.required_cases.find(c=>c.id==="await_hourglass").expected_explicit_suspensi
 r=>r.required_cases.find(c=>c.id==="pure_partial").expected_error=""];
  for(const m of mutations){const x=structuredClone(registry);m(x);assert.throws(()=>validateSuspRegistry(x));}
 });
-test('all 21 required fixtures exist, are nonempty, and stay within the repository',async()=>{
- for(const c of registry.required_cases){
-  const full=resolve(root,c.path);assert.ok(full.startsWith(root+sep));
-  const text=await readFile(full,'utf8');assert.ok(text.includes('fnc')&&text.trim().length>25,c.id);
- }
+test('all required positive and negative fixtures exist and are nonempty',async() => {
+  const ids = new Set();
+  for (const c of registry.required_cases) {
+    assert.ok(!ids.has(c.id),'duplicate case: '+c.id);
+    ids.add(c.id);
+    assert.ok(['pass','fail'].includes(c.kind));
+    assert.ok(['frontend_parse','parse','compile','guest_jspsi'].includes(c.stage));
+    if (c.kind === 'fail') {
+      if (c.id === 'lookalike_triangle') {
+        assert.equal(c.stage,'parse');
+        assert.equal(c.expected_error,undefined);
+        assert.match(c.note,/positioned lexical or syntax diagnostic; no guest artifact/);
+      } else assert.match(c.expected_error,/^E_[A-Z_]+$/);
+    }
+    const full=resolve(root,c.path);
+    assert.ok(full.startsWith(root+sep),'no escaping fixture path');
+    const text=await readFile(full,'utf8');
+    assert.ok(text.includes('fnc'),'fixture must declare a callable');
+    assert.ok(text.trim().length>25);
+  }
+  assert.equal(ids.size,21);
+  for (const id of ['await_short','await_long','await_hourglass','await_partial',
+    'duplicate_symbol_markers','duplicate_mixed_marker','pure_hourglass','pure_partial',
+    'lookalike_triangle','unicode_trivia_and_word_boundary']) assert.ok(ids.has(id),id);
 });
+test('unverified backends cannot be presented as passing', () => {
+  for (const [name,status] of Object.entries(registry.backend_status)) {
+    assert.equal(status,'NOT_EXECUTED',name);
+  }
+  assert.equal(registry.backend_status['rs-browser'],'NOT_EXECUTED');
+  assert.match(registry.status,/NOT_EXECUTED$/);
+  assert.match(registry.focused_evidence.scope,/historical two-spelling subset only/);
+  assert.match(registry.focused_evidence.scope,/not been individually executed/);
+  assert.ok(registry.focused_evidence.mirrored_source_test_blob_count>0);
+});
+
 test('all four suspending generator fixture spellings change only the marker',async()=>{
  const pairs=[['generator_effect_parse','susp'],['generator_long_effect_parse','suspends'],['generator_hourglass_parse','⧖'],['generator_partial_parse','∂']];
  const sources=await Promise.all(pairs.map(async ([id,marker])=>{

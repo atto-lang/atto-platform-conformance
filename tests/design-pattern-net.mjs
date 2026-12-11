@@ -23,7 +23,7 @@ const git=(dir,...args)=>checked(command('git',['-C',dir,...args],dir,10000),'gi
 function verify(){assert.equal(git(repo,'rev-parse','HEAD'),pin.head);assert.equal(git(repo,'rev-parse','HEAD^{tree}'),pin.tree);assert.equal(git(repo,'status','--porcelain','--untracked-files=all'),'');assert.equal(git(root,'status','--porcelain','--untracked-files=all'),'');}
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-assert.equal(manifest.cases.length,48);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,48);
+assert.equal(manifest.cases.length,51);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 verify();
 const scratch=mkdtempSync(join(tmpdir(),'atto-net-patterns-'));
 const rows=[];
@@ -82,7 +82,7 @@ try{
    rows.push({id:c.id,source_blob:c.blob,...execute(c.id,local,c.expected.stdout)});
  }
  verify();assert.equal(hash(readFileSync(compiler)),digest);assert.equal(hash(readFileSync(driver)),driverDigest);assert.equal(hash(readFileSync(proj)),projectDigest);
- assert.equal(rows.length,48);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
+ assert.equal(rows.length,51);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
  console.log(JSON.stringify({schema:'atto.patterns.net-direct-cil-receipt.v1',backend:'net',mode,compiler_head:pin.head,compiler_tree:pin.tree,compiler_sha256:digest,driver_sha256:driverDigest,project_sha256:projectDigest,fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_CIL',stdout_control:'DENIED_NO_CIL',matched,rows},null,2));
- if(matched!==48)process.exitCode=1;
+ if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}

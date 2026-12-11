@@ -20,7 +20,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const compiler=join(repo,'src/program-v2.mjs'),worker=join(root,'tests/design-pattern-js-worker.mjs');
 verify();
-assert.equal(manifest.cases.length,48);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,48);
+assert.equal(manifest.cases.length,51);assert.equal(new Set(manifest.cases.map(c=>c.id)).size,51);
 const scratch=mkdtempSync(join(tmpdir(),'atto-js-patterns-'));
 const rows=[];
 try{
@@ -57,7 +57,7 @@ try{
    const local=join(scratch,c.path);writeFileSync(local,bytes,{flag:'wx'});
    rows.push({id:c.id,source_blob:c.blob,...execute(c.id,local,{value:c.expected.value,stdout:c.expected.stdout})});
  }
- verify();assert.equal(rows.length,48);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
+ verify();assert.equal(rows.length,51);const matched=rows.filter(x=>x.status==='GUEST_MATCH').length;
  console.log(JSON.stringify({schema:'atto.patterns.js-esm-receipt.v1',backend:'js',route:'program-v2',compiler_head:pin.head,compiler_tree:pin.tree,compiler_entry_sha256:hash(readFileSync(compiler)),worker_sha256:hash(readFileSync(worker)),fixture_head:git(root,'rev-parse','HEAD'),fixture_tree:git(root,'rev-parse','HEAD^{tree}'),negative_control:'REJECTED_NO_ESM',stdout_control:'DENIED_THEN_EXECUTED',native_aot:'NOT_PROVEN',matched,rows},null,2));
- if(matched!==48)process.exitCode=1;
+ if(matched!==51)process.exitCode=1;
 }finally{rmSync(scratch,{recursive:true,force:true});}
