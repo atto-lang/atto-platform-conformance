@@ -57,6 +57,33 @@ function firstFailedBranch(branches) {
   return index;
 }
 
+function simulateDag(tasks, workers) {
+  const done = new Set();
+  let steps = 0;
+  while (done.size < tasks.length && steps < 1000) {
+    const ready = tasks.filter(task => !done.has(task.id) && task.deps.every(dep => done.has(dep)));
+    if (ready.length === 0) return {completed: done.size, deadlock: true, steps};
+    for (const task of ready.slice(0, workers)) done.add(task.id);
+    steps++;
+  }
+  return {completed: done.size, deadlock: done.size < tasks.length, steps};
+}
+
+function drainBoundedQueue(total, capacity, budget) {
+  let admitted = 0;
+  let completed = 0;
+  const queue = [];
+  for (let step = 0; step < budget; step++) {
+    while (queue.length < capacity && admitted < total) queue.push(admitted++);
+    if (queue.length > 0) {
+      queue.shift();
+      completed++;
+    }
+    if (completed === total) break;
+  }
+  return {admitted, completed};
+}
+
 const notExecuted = () => Object.fromEntries(backends.map(backend => [backend, 'NOT_EXECUTED']));
 
 test('registry identity, spec pointer and unexecuted evidence fail closed', () => {
@@ -76,6 +103,15 @@ test('registry identity, spec pointer and unexecuted evidence fail closed', () =
   assert.equal(registry.numericPolicies['checked-integer'].overflow, 'typed failure, never wrapping');
   assert.equal(registry.numericPolicies['binary-float'].implicitReassociation, 'rejected');
   for (const value of Object.values(registry.admission)) assert.equal(value, true);
+  assert.match(registry.aotContract.runtimeCodegen, /forbidden/);
+  assert.match(registry.aotContract.workerPool, /fixed startup ceiling/);
+  assert.match(registry.aotContract.recursion, /checked finite measure/);
+  assert.match(registry.safetyModel.deadlock.waitGraph, /acyclic by construction/);
+  assert.match(registry.safetyModel.deadlock.joinPolicy, /non-blocking/);
+  assert.match(registry.safetyModel.race.partitionRule, /disjoint write set/);
+  assert.match(registry.safetyModel.race.atomics, /not admitted/);
+  assert.match(registry.safetyModel.starvation.queues, /bounded/);
+  assert.match(registry.safetyModel.starvation.reservedCapacity, /real-time/);
 });
 
 test('cases are unique, balanced and every backend remains NOT_EXECUTED', () => {
@@ -152,6 +188,37 @@ test('independent reference oracle matches the pinned semantic expectations', ()
   const override = registry.cases.find(entry => entry.name === 'sequential-override-identical');
   assert.equal(Number(checkedSum([10, 20, 12])), override.expected.value);
   assert.equal(override.expected.override, 'sequential');
+
+  const progress = registry.cases.find(entry => entry.name === 'fork-join-dag-progress');
+  const tasks = [
+    {id: 0, deps: []},
+    {id: 1, deps: [0]},
+    {id: 2, deps: [0]},
+    {id: 3, deps: [1]},
+    {id: 4, deps: [1]},
+    {id: 5, deps: [2]},
+    {id: 6, deps: [3, 4]},
+    {id: 7, deps: [5, 6]}
+  ];
+  for (const [workers, expected] of Object.entries(progress.expected.workers)) {
+    const result = simulateDag(tasks, Number(workers));
+    assert.equal(result.completed, expected, workers);
+    assert.equal(result.deadlock, progress.expected.deadlock, workers);
+    assert.equal(result.completed, tasks.length, workers);
+  }
+
+  const drain = registry.cases.find(entry => entry.name === 'bounded-queue-drain');
+  const drained = drainBoundedQueue(drain.expected.units, drain.expected.queueCapacity, 1000);
+  assert.equal(drained.admitted, drain.expected.admitted);
+  assert.equal(drained.completed, drain.expected.completed);
+  assert.equal(drain.expected.starvation, false);
+
+  const aot = registry.cases.find(entry => entry.name === 'aot-plan-fully-lowered');
+  assert.equal(aot.expected.runtimeCodegen, false);
+  assert.equal(aot.expected.manifestComplete, true);
+  assert.ok(aot.expected.precompiledKernels > 0);
+  assert.ok(aot.expected.precompiledKernels <= aot.expected.regions);
+  assert.equal(registry.aotContract.runtimeCodegen.includes('JIT'), true);
 });
 
 test('source fixtures pin exact Git blobs, markers and honest status', () => {
@@ -162,7 +229,7 @@ test('source fixtures pin exact Git blobs, markers and honest status', () => {
   assert.equal(manifest.specPr, registry.specPr);
   assert.deepEqual(Object.keys(manifest.backendResults), backends);
   for (const state of Object.values(manifest.backendResults)) assert.equal(state, 'not_executed');
-  assert.equal(manifest.fixtures.length, 16);
+  assert.equal(manifest.fixtures.length, 24);
 
   const ids = new Set();
   const paths = new Set();

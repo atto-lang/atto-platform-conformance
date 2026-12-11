@@ -151,6 +151,78 @@
       "markers": ["|x: f32|", "par on gpu"],
       "diagnostic": "E_GPU_CLOSURE",
       "status": "not_executed"
+    },
+    {
+      "id": "reject-overlapping-write",
+      "path": "reject-overlapping-write.atto",
+      "blob": "4eda3bb6d5e83425620f36bd22e733f35bd49b7f",
+      "kind": "reject",
+      "markers": ["out[0] = 1.0", "out[0] = 2.0"],
+      "diagnostic": "E_PAR_ALIAS_WRITE",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-blocking-wait",
+      "path": "reject-blocking-wait.atto",
+      "blob": "9c7612f5b173d8837d6adc4031db651e73aad8dd",
+      "kind": "reject",
+      "markers": ["await counter.next()", "branch b = 1"],
+      "diagnostic": "E_PAR_BLOCKING_WAIT",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-wait-cycle",
+      "path": "reject-wait-cycle.atto",
+      "blob": "b0e6939b22999714e1ba0d25f5118d45244048f9",
+      "kind": "reject",
+      "markers": ["second.await_value()", "first.await_value()"],
+      "diagnostic": "E_PAR_WAIT_CYCLE",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-unbounded-fanout",
+      "path": "reject-unbounded-fanout.atto",
+      "blob": "7480a12f81744a906a82a4ba78317800b8cc1536",
+      "kind": "reject",
+      "markers": ["fanout(runtime_length", "branch tree"],
+      "diagnostic": "E_PAR_FANOUT_BUDGET",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-parking-join",
+      "path": "reject-parking-join.atto",
+      "blob": "88c615a49b73cce1f113731ab1c7f582edf31ea3",
+      "kind": "reject",
+      "markers": ["join_policy: park_worker"],
+      "diagnostic": "E_PAR_BLOCKING_JOIN",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-runtime-codegen",
+      "path": "reject-runtime-codegen.atto",
+      "blob": "447289f84e96d1ba0a79cb53d52ad95c2a46b792",
+      "kind": "reject",
+      "markers": ["gpu.compile(source)", "kernel.launch()"],
+      "diagnostic": "E_AOT_RUNTIME_CODEGEN",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-device-wait-under-lock",
+      "path": "reject-device-wait-under-lock.atto",
+      "blob": "9c29e5851ff5a1a8ee2d889a7485e8a6aeb1b7c1",
+      "kind": "reject",
+      "markers": ["critical {", "await done"],
+      "diagnostic": "E_GPU_LOCK_WAIT",
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-partial-publish",
+      "path": "reject-partial-publish.atto",
+      "blob": "a3ad204480bb9b88b1d0d4a6c626a22ccd0d5c5a",
+      "kind": "reject",
+      "markers": ["out.store(1)", "out.load()"],
+      "diagnostic": "E_PAR_PARTIAL_PUBLISH",
+      "status": "not_executed"
     }
   ]
 }

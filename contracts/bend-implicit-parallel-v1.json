@@ -56,7 +56,47 @@
     "forbidsCpuFallbackOnRequiredGpu": true,
     "forbidsCrossTenantBatching": true,
     "boundedDepthAndFanOut": true,
-    "hardFuelAppliesPerUnit": true
+    "hardFuelAppliesPerUnit": true,
+    "requiresAotLowering": true,
+    "forbidsRuntimeCodegen": true,
+    "forbidsBlockingWaits": true,
+    "forbidsOverlappingMutablePartitions": true,
+    "forbidsUnboundedFanOut": true,
+    "forbidsParkingJoin": true,
+    "forbidsWaitUnderRuntimeLock": true,
+    "forbidsPartialPublishBeforeJoin": true
+  },
+  "aotContract": {
+    "compileTimeTotality": "every region is resolved, checked and lowered before artifact emission",
+    "runtimeCodegen": "forbidden (no source compiler, JIT, NVRTC, runtime PTX/SPIR-V/Metal compilation, runtime specialization or dynamic kernel load)",
+    "executionPlan": "artifact carries region identity, admitted bounds, worker-pool class, numeric mode, placement requirement and kernel/provider identity",
+    "workerPool": "fixed startup ceiling; no thread-per-branch and no runtime oversubscription",
+    "recursion": "structural descent or another checked finite measure; depth ceiling emitted by the compiler",
+    "unsupported": "fail closed with a stable diagnostic; no best-effort or deferred parallel plan"
+  },
+  "safetyModel": {
+    "deadlock": {
+      "waitGraph": "acyclic by construction; no user join, actor await, lock or device wait inside a branch",
+      "joinPolicy": "compiler-generated non-blocking work-first/helping join",
+      "lockPolicy": "runtime locks have a total order and are never held across user code, blocking allocation, device submission/fence or cancellation callback",
+      "nestedRegions": "depth-bounded; child cannot join or outlive parent; no cross-region cycle",
+      "deviceCompletion": "event-driven; no spin or park on a device queue while holding a state lock"
+    },
+    "race": {
+      "sharedMutableCaptures": "forbidden",
+      "partitionRule": "exclusive owner or compiler-proved disjoint write set",
+      "publication": "single publication after join; no branch writes a shared destination early",
+      "atomics": "not admitted in v1",
+      "requirement": "the compiler must show no conflicting unordered accesses for an admitted region or reject"
+    },
+    "starvation": {
+      "queues": "bounded, oldest-first within a priority class",
+      "fanOut": "bounded and admitted",
+      "workerPool": "fixed ceiling; helping join prevents idle-joiner carrier starvation",
+      "reservedCapacity": "supervision/CONTROL and real-time carriers",
+      "units": "hard-fuel and bounded-loop/recursion termination",
+      "telemetry": "queue wait, steal outcome, admission rejection, completion and cancellation"
+    }
   },
   "cases": [
     {
@@ -279,6 +319,75 @@
       }
     },
     {
+      "id": "IPV1-012",
+      "name": "fork-join-dag-progress",
+      "classification": "positive",
+      "fixtureId": "tree-sum-par",
+      "expected": {
+        "kind": "value",
+        "workers": {
+          "1": 8,
+          "2": 8,
+          "8": 8,
+          "64": 8
+        },
+        "deadlock": false,
+        "parkedWorkers": 0
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-013",
+      "name": "bounded-queue-drain",
+      "classification": "positive",
+      "expected": {
+        "kind": "value",
+        "units": 100,
+        "queueCapacity": 4,
+        "admitted": 100,
+        "completed": 100,
+        "starvation": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-014",
+      "name": "aot-plan-fully-lowered",
+      "classification": "positive",
+      "expected": {
+        "kind": "admitted",
+        "regions": 3,
+        "runtimeCodegen": false,
+        "precompiledKernels": 2,
+        "manifestComplete": true
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
       "id": "IPV1-101",
       "name": "reject-mutable-capture",
       "classification": "negative",
@@ -465,6 +574,166 @@
       "expected": {
         "kind": "error",
         "code": "E_PAR_DEPTH_BUDGET",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-111",
+      "name": "reject-overlapping-mutable-partitions",
+      "classification": "negative",
+      "fixtureId": "reject-overlapping-write",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_ALIAS_WRITE",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-112",
+      "name": "reject-blocking-wait-in-branch",
+      "classification": "negative",
+      "fixtureId": "reject-blocking-wait",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_BLOCKING_WAIT",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-113",
+      "name": "reject-wait-cycle",
+      "classification": "negative",
+      "fixtureId": "reject-wait-cycle",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_WAIT_CYCLE",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-114",
+      "name": "reject-unbounded-fanout",
+      "classification": "negative",
+      "fixtureId": "reject-unbounded-fanout",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_FANOUT_BUDGET",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-115",
+      "name": "reject-parking-join",
+      "classification": "negative",
+      "fixtureId": "reject-parking-join",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_BLOCKING_JOIN",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-116",
+      "name": "reject-runtime-codegen",
+      "classification": "negative",
+      "fixtureId": "reject-runtime-codegen",
+      "expected": {
+        "kind": "error",
+        "code": "E_AOT_RUNTIME_CODEGEN",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-117",
+      "name": "reject-device-wait-under-lock",
+      "classification": "negative",
+      "fixtureId": "reject-device-wait-under-lock",
+      "expected": {
+        "kind": "error",
+        "code": "E_GPU_LOCK_WAIT",
+        "guest_artifact": false
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "IPV1-118",
+      "name": "reject-partial-publish-before-join",
+      "classification": "negative",
+      "fixtureId": "reject-partial-publish",
+      "expected": {
+        "kind": "error",
+        "code": "E_PAR_PARTIAL_PUBLISH",
         "guest_artifact": false
       },
       "execution": {
