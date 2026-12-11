@@ -6,11 +6,11 @@ import {join} from 'node:path';
 import {BatchPersistenceSidecar} from './sidecar.mjs';
 
 // SQLite host contract tests; do not interpret as compiler/guest or power-loss proof.
-function fixture(run, config={}) {
+function fixture(run,options={}) {
   const dir=mkdtempSync(join(tmpdir(),'atto-command-'));
   const path=join(dir,'state.sqlite');
   const instances=[];
-  const open=()=>{const db=new BatchPersistenceSidecar({path,tenantId:'tenant-a',...config});instances.push(db);return db;};
+  const open=()=>{const db=new BatchPersistenceSidecar({path,tenantId:'tenant-a',...options});instances.push(db);return db;};
   try {run(open);} finally {
     for(const db of instances)try{db.close();}catch{}
     rmSync(dir,{recursive:true,force:true});
@@ -137,15 +137,16 @@ test('reject empty event list, oversize command and zero batch-admission bypass'
   });
 });
 
-test('dedupe index survives event pruning; replay still needs an authenticated snapshot',()=>{
+test('command dedupe index fails closed if events pruned without a durable snapshot',()=>{
   fixture(open=>{
     const db=open();grant(db);db.enqueueCommand(cmd());db.flush();
-    db.db.exec('DELETE FROM events');
+    db.db.exec('DELETE FROM events'); // Unauthorized compaction: no snapshot!
     grant(db,'bank-1',2);
     const retry=cmd({epoch:2});
-    assert.equal(db.verifyCommand(scope(retry)).version,2);
-    assert.equal(db.enqueueCommand(retry).duplicate,true);
+    assert.throws(()=>db.verifyCommand(scope(retry)),/INCOMPLETE_COMMAND_JOURNAL/);
+    assert.throws(()=>db.enqueueCommand(retry),/INCOMPLETE_COMMAND_JOURNAL/);
     assert.equal(db.flush().length,0);
+    assert.throws(()=>state(db,retry),/JOURNAL_GAP/);
   });
 });
 
@@ -173,6 +174,38 @@ test('multiple commands on one actor preserve version order in one batch',()=>{
   });
 });
 
+test('committed append retries bind schema, ordered event bytes and result after failover',()=>{
+  fixture(open=>{
+    const db=open();grant(db);db.enqueueCommand(cmd());db.flush();grant(db,'bank-1',2);
+    const retry=cmd({epoch:2});
+    for(const changed of [
+      {...retry,schemaVersion:2},
+      {...retry,events:[...retry.events].reverse()},
+      {...retry,resultBytes:Buffer.from('{"balance_cents":999}')},
+    ]) assert.throws(()=>db.enqueueCommand(changed),/OP_ID_CONFLICT/);
+    assert.equal(db.enqueueCommand(retry).duplicate,true);
+    assert.equal(db.verifyCommand(scope(retry)).resultBytes.toString(),retry.resultBytes.toString());
+    assert.equal(state(db,retry).version,2);
+    assert.equal(db.flush().length,0);
+  });
+});
+
+test('concurrent connections reject incompatible queued retries at flush without starving unrelated writes',()=>{
+  fixture(open=>{
+    const a=open(),b=open();grant(a);grant(a,'bank-2');
+    const original=cmd(),changed=cmd({schemaVersion:2});
+    a.enqueueCommand(original);b.enqueueCommand(changed);
+    b.enqueueCommand(cmd({actor:'bank-2',opId:'independent'}));
+    assert.equal(a.flush()[0].status,'committed');
+    const result=b.flush();
+    assert.deepEqual(result[0],{opId:original.opId,status:'rejected',durable:false,code:'OP_ID_CONFLICT'});
+    assert.equal(result[1].status,'committed');
+    assert.equal(state(b,original).version,2);
+    assert.equal(state(b,cmd({actor:'bank-2'})).version,2);
+    assert.equal(b.queue.length,0);
+  });
+});
+
 test('batch byte budget includes canonical command and durable result payloads',()=>{
   fixture(open=>{
     const db=open();grant(db);
@@ -197,4 +230,42 @@ test('flush splits commands by TOTAL batch bytes, not event bytes alone',()=>{
     assert.equal(db.flush().length,1);
     assert.equal(db.verifyCommand(scope(second)).version,1);
   },{maxBatchBytes:100});
+});
+
+test('command outbox publishes only with the journal and preserves immutable ordered bytes on retry',()=>{
+  fixture(open=>{
+    const db=open();grant(db);
+    const e=cmd({outboxMessages:[Buffer.from('notify'),Buffer.from('audit')]});
+    db.enqueueCommand(e);assert.equal(db.readCommandOutbox(scope(e)),null);
+    e.outboxMessages[0].fill(0);
+    assert.equal(db.flush()[0].status,'committed');
+    assert.deepEqual(db.readCommandOutbox(scope(e)).map(r=>[r.ordinal,r.payload.toString()]),[[0,'notify'],[1,'audit']]);
+    assert.equal(db.enqueueCommand(cmd({outboxMessages:[Buffer.from('notify'),Buffer.from('audit')]})).duplicate,true);
+    assert.throws(()=>db.enqueueCommand(cmd({outboxMessages:[Buffer.from('audit'),Buffer.from('notify')]})),/OP_ID_CONFLICT/);
+    grant(db,'bank-1',2);
+    assert.throws(()=>db.readCommandOutbox(scope(e)),/STALE_EPOCH/);
+    assert.equal(db.readCommandOutbox(scope(cmd({epoch:2}))).length,2);
+  });
+});
+test('outbox insertion failure rolls back journal, head and command receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db);
+    const e=cmd({outboxMessages:[Buffer.from('notify')]});
+    db.db.exec("CREATE TRIGGER deny_outbox BEFORE INSERT ON command_outbox BEGIN SELECT RAISE(ABORT,'injected'); END");
+    db.enqueueCommand(e);assert.throws(()=>db.flush(),/OUTCOME_UNKNOWN/);
+    for(const table of ['events','heads','command_commits','command_outbox','command_outbox_batches'])
+      assert.equal(db.db.prepare('SELECT count(*) n FROM '+table).get().n,0);
+    db.db.exec('DROP TRIGGER deny_outbox');assert.equal(db.flush()[0].status,'committed');
+    assert.equal(db.readCommandOutbox(scope(e)).length,1);
+  });
+});
+test('corrupted outbox payload and missing manifest cannot authorize a receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db);const e=cmd({outboxMessages:[Buffer.from('notify')]});
+    db.enqueueCommand(e);db.flush();
+    db.db.prepare('UPDATE command_outbox SET payload=?').run(Buffer.from('changed'));
+    assert.throws(()=>db.verifyCommand(scope(e)),/CORRUPT_COMMAND_OUTBOX/);
+    db.db.exec('DELETE FROM command_outbox_batches');
+    assert.throws(()=>db.readCommandOutbox(scope(e)),/UNVERIFIED_COMMAND_OUTBOX/);
+  });
 });
