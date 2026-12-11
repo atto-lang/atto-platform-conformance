@@ -371,6 +371,45 @@
       "expected": "no new overload or ordinary implicit effect inference",
       "phase": "C_OR_CROSS_CUTTING",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ESP-C45",
+      "kind": "compile_run",
+      "scenario": "nos and nosusp across all supported callable declaration/type/lambda positions",
+      "expected": "identical N effect identity and direct result; no implicit suspension",
+      "phase": "A",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ESP-C46",
+      "kind": "compile_reject",
+      "scenario": "nos nos, nos nosusp, nosusp nos, nosusp nosusp; either negative alias with each positive alias",
+      "expected": "specific duplicate/conflicting modifier diagnostic; no artifact",
+      "phase": "A",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ESP-C47",
+      "kind": "format",
+      "scenario": "nos and nosusp canonicalization, identifiers nose/nostalgia/nosuspicious, strings and comments",
+      "expected": "default nos preserves explicit intent; optional long nosusp; idempotent; whole tokens only",
+      "phase": "A",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ESP-C48",
+      "kind": "compile_reject",
+      "scenario": "nos method/routine/function and lambda explicit await or invocation of S callback",
+      "expected": "canonical lexical effect rejection even when immediately ready or unreachable",
+      "phase": "A",
+      "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "negative_suspension_aliases": {
+    "short": "nos",
+    "long": "nosusp",
+    "proposed_formatter_default": "nos",
+    "effect_identity": "N",
+    "status": "DRAFT_TARGET"
+  }
 }
