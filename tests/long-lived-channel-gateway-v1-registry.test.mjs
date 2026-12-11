@@ -30,7 +30,7 @@ test('backend list is canonical and unique',()=>{
 test('GW01-GW27 cases are ordered, complete, and fail closed',()=>{
  assert.equal(contract.cases.length,27);
  assert.deepEqual(contract.cases.map(c=>c.id),Array.from({length:27},(_,i)=>'GW'+String(i+1).padStart(2,'0')));
- assert.equal(new Set(contract.cases.map(c=>c.id)).size,22);
+ assert.equal(new Set(contract.cases.map(c=>c.id)).size,27);
  for(const c of contract.cases){
   assert.ok(c.name&&c.expected&&c.positive_control&&c.negative_control,c.id+' complete scenario');
   assert.equal(c.result,'NOT_EXECUTED',c.id+' global status');
