@@ -43,7 +43,7 @@ test('positive source has ordered open, two reads, close and completion', () => 
     assert.ok(index > prior, marker);
     prior = index;
   }
-  assert.match(source, /define state Closed as\s+terminal\s+end/);
+  assert.match(source, /state Closed as\s+terminal\s+end/);
 });
 
 const mutations = [
@@ -66,8 +66,10 @@ test('legacy spelling differs only in declaration syntax', () => {
   const good = load('file-session-static-valid');
   const legacy = good
     .replace('    sends OpenFile, ReadFile, CloseFile\n    receives OpenResult, ReadResult, CloseResult\n','')
-    .replaceAll('define state Unopened','state Unopened')
-    .replaceAll('define state Opened','state Opened')
-    .replace('    define state Closed as\n        terminal\n    end','    terminal state Closed');
+    .replace('    state Closed as\n        terminal\n    end','    terminal state Closed');
   assert.equal(load('file-session-legacy-equivalent'), legacy);
+});
+
+test('all source fixtures reserve define for file declarations', () => {
+  for (const c of contract.cases) assert.doesNotMatch(load(c.id), /^\s*define state\b/m);
 });
