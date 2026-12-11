@@ -150,3 +150,68 @@ test('reject malformed Unicode and noncanonical persistence identifiers',()=>{
     s.close();
   } finally { f.close(); }
 });
+
+test('queue accounting reserves bytes for all identifier fields',()=>{
+ const f=fixture({maxQueuedBytes:600,maxBatchBytes:200});
+ try {
+  const x=f.open(),actor='a'.repeat(128),stateName='s'.repeat(128),opId='o'.repeat(128);
+  x.grantEpoch({tenantId:'tenant-a',actor,epoch:1});
+  assert.equal(x.enqueue(write(actor,opId,{stateName,payload:Buffer.alloc(0)})).status,'admitted');
+  assert.equal(x.queuedBytes,512);
+  assert.throws(()=>x.enqueue(write(actor,'p'.repeat(128),{stateName,payload:Buffer.alloc(0)})),/BACKPRESSURE/);
+  assert.equal(x.flush()[0].status,'committed');
+  assert.equal(x.queuedBytes,0);
+  x.close();
+ } finally { f.close(); }
+});
+test('an oversized queue entry consumes no credits',()=>{
+ const f=fixture({maxQueuedBytes:400});
+ try {
+  const x=f.open(),actor='a'.repeat(128);
+  x.grantEpoch({tenantId:'tenant-a',actor,epoch:1});
+  assert.throws(()=>x.enqueue(write(actor,'o'.repeat(128),{stateName:'s'.repeat(128),payload:Buffer.alloc(0)})),/BACKPRESSURE/);
+  assert.equal(x.queuedBytes,0);assert.equal(x.queue.length,0);x.close();
+ } finally {f.close();}
+});
+
+test('truncated committed journal is rejected during restore',()=>{
+  const f=fixture();try{
+    const s=f.open();s.grantEpoch({tenantId:'tenant-a',actor:'tampered',epoch:1});
+    s.enqueue(write('tampered','first',{kind:'event',payload:Buffer.from('a')}));
+    s.flush();
+    s.enqueue(write('tampered','second',{kind:'event',expectedVersion:1,payload:Buffer.from('b')}));
+    s.flush();
+    s.db.exec("DELETE FROM events WHERE actor='tampered' AND version=1");
+    assert.throws(()=>s.load({tenantId:'tenant-a',actor:'tampered',stateName:'main'}),/INCOMPLETE_ACTOR_JOURNAL/);
+    s.close();
+  }finally{f.close();}
+});
+
+test('fenced recovery checks current epoch in same SQLite snapshot',()=>{
+  const f=fixture();try{
+    const s=f.open();s.grantEpoch({tenantId:'tenant-a',actor:'reactivated',epoch:1});
+    s.enqueue(write('reactivated','first'));assert.equal(s.flush()[0].status,'committed');
+    s.grantEpoch({tenantId:'tenant-a',actor:'reactivated',epoch:2});
+    assert.throws(()=>s.loadFenced({tenantId:'tenant-a',actor:'reactivated',stateName:'main',epoch:1}),/STALE_EPOCH/);
+    assert.equal(s.loadFenced({tenantId:'tenant-a',actor:'reactivated',stateName:'main',epoch:2}).version,1);
+    assert.throws(()=>s.loadFenced({tenantId:'tenant-a',actor:'reactivated',stateName:'main',epoch:0}),/INVALID_EPOCH/);
+    s.close();
+  }finally{f.close();}
+});
+
+test('restore rejects oversized persisted snapshot and journal event',()=>{
+  const f=fixture();try{
+    const s=f.open();
+    s.grantEpoch({tenantId:'tenant-a',actor:'oversized-snapshot',epoch:1});
+    s.enqueue(write('oversized-snapshot','snap'));
+    assert.equal(s.flush()[0].status,'committed');
+    s.db.exec("UPDATE snapshots SET payload=zeroblob(1048577) WHERE actor='oversized-snapshot'");
+    assert.throws(()=>s.loadFenced({tenantId:'tenant-a',actor:'oversized-snapshot',stateName:'main',epoch:1}),/INVALID_ACTOR_SNAPSHOT/);
+    s.grantEpoch({tenantId:'tenant-a',actor:'oversized-event',epoch:1});
+    s.enqueue(write('oversized-event','evt',{kind:'event',payload:Buffer.from('x')}));
+    assert.equal(s.flush()[0].status,'committed');
+    s.db.exec("UPDATE events SET payload=zeroblob(1048577) WHERE actor='oversized-event'");
+    assert.throws(()=>s.loadFenced({tenantId:'tenant-a',actor:'oversized-event',stateName:'main',epoch:1}),/ACTOR_EVENT_REPLAY_BYTES_LIMIT/);
+    s.close();
+  }finally{f.close();}
+});

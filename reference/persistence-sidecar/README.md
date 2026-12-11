@@ -10,13 +10,13 @@ node --disable-warning=ExperimentalWarning --test reference/persistence-sidecar/
 
 The Node built-in `DatabaseSync` uses synchronous SQLite operations: **never run this implementation on an Oreslang actor scheduler carrier**. Production sidecars require async native I/O suspension and a provider interface, plus a trusted control-plane channel for epoch grants.
 
-The [four symbol persistence modes and sealed-state contract](../../docs/PERSISTENCE_SYMBOL_MODES_V1.md) are modeled in `policy-modes.mjs`. Run all model and real SQLite host reference tests with `node --disable-warning=ExperimentalWarning --test reference/persistence-sidecar/*.test.mjs`. The policy adapter verifies the stored operation digest, current activation epoch and version before publishing committed state, and rejects nested lexical mutations. These remain **host-only** results, not source-compiled Oreslang actor or VM-isolate tests.
+The [four symbol persistence modes and sealed-state contract](../../docs/PERSISTENCE_SYMBOL_MODES_V1.md) are modeled in `policy-modes.mjs`. Run all model and real SQLite host reference tests with `node --disable-warning=ExperimentalWarning --test reference/persistence-sidecar/*.test.mjs`. The policy adapter verifies persisted operation digest, current activation epoch and version before publishing state, refuses forged duplicate receipts and post-activation policy mutation, and rejects nested lexical mutations. These remain **host-only** results, not source-compiled Oreslang actor or VM-isolate tests.
 
 ## Data and isolation
 
 One `BatchPersistenceSidecar` instance has a single configured tenant. An actor's bytes are copied on admission, not borrowed; the sidecar never obtains source actor heap pointers. The trusted directory/controller alone can invoke `grantEpoch`; the reference model does **not** expose a secure network endpoint or authenticate control-plane calls.
 
-`enqueue` returns `{status:'admitted', durable:false}` until `flush` commits a SQLite transaction. `flush` returns `committed/durable:true` or a typed rejection. Payloads are capped, queue entries are capped, and each admitted message incurs nonzero quota even for an empty payload. Writes carry an expected state version and a durable operation ID.
+`enqueue` returns `{status:'admitted', durable:false}` until `flush` commits a SQLite transaction. `flush` returns `committed/durable:true` or a typed rejection. Payloads are capped, queue entries are capped, and each admitted message reserves at least a 128-byte envelope charge **plus** its payload bytes and UTF-8 actor/state/operation identifier bytes. This is a conservative lower-bound credit charge, not a measurement of every JavaScript heap allocation. An empty payload still consumes nonzero credits. Writes carry an expected state version and a durable operation ID.
 
 SQLite is configured for WAL and `synchronous=FULL`. That is a provider-level commit contract, **not** proof of actual power-loss durability on all hardware, replicated consensus or distributed exactly-once effects. A commit exception is conservatively `OUTCOME_UNKNOWN`, to be resolved by retrying the same operation ID.
 
