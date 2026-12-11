@@ -4,6 +4,7 @@ on:
     paths:
       - 'contracts/explicit-error-disposition-logging-v1.json'
       - 'formal/ErrorDispositionConservationV1.smt2'
+      - 'formal/ErrorDispositionHistoriesV1.mjs'
       - '.github/workflows/error-disposition-conservation-v1.yml'
   workflow_dispatch:
 permissions:
@@ -46,3 +47,8 @@ jobs:
           actual="$(z3 -T:30 formal/ErrorDispositionConservationV1.smt2)"
           printf '%s\n' "$actual"
           test "$actual" = "$(printf 'unsat\n%.0s' {1..8}; printf 'sat\n%.0s' {1..5})"
+      - name: Explore reachable obligation histories and reject mutants
+        run: |
+          set -euo pipefail
+          git hash-object formal/ErrorDispositionHistoriesV1.mjs
+          node formal/ErrorDispositionHistoriesV1.mjs
