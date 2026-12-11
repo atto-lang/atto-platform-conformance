@@ -463,8 +463,8 @@ export class BatchPersistenceSidecar {
   // Loading durable actor state is activation-scoped; old epochs must not restore it.
   loadFenced({tenantId,actor,stateName,epoch}) {
     if (tenantId !== this.tenantId) fail('WRONG_TENANT');
-    if (!ident(actor) || !ident(stateName) || !uint(epoch) || epoch < 1)
-      fail('INVALID_READ');
+    if (!ident(actor) || !ident(stateName)) fail('INVALID_READ');
+    if (!uint(epoch) || epoch < 1) fail('INVALID_EPOCH');
     this.db.exec('BEGIN IMMEDIATE');
     try {
       if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('STALE_EPOCH');
@@ -517,8 +517,9 @@ export class BatchPersistenceSidecar {
     const rows=this.db.prepare('SELECT version,schema_version,op_id,length(payload) AS bytes,substr(payload,1,1048577) AS payload FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? ORDER BY version');
     const events=[];let expected=since+1,total=0;
     for(const e of rows.iterate(tenantId,actor,stateName,since)){
-      if(e.version!==expected||e.version>version)fail('JOURNAL_GAP');
-      if(!uint(e.schema_version)||e.schema_version<1||!uint(e.bytes)||e.bytes>1048576||e.bytes>16777216-total||!(e.payload instanceof Uint8Array)||e.payload.byteLength!==e.bytes)fail('INVALID_ACTOR_EVENT');
+      if(e.version!==expected||e.version>version)fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
+      if(!uint(e.schema_version)||e.schema_version<1||!(e.payload instanceof Uint8Array)||e.payload.byteLength!==e.bytes)fail('INVALID_ACTOR_EVENT');
+      if(!uint(e.bytes)||e.bytes>1048576||e.bytes>16777216-total)fail('INVALID_ACTOR_EVENT ACTOR_EVENT_REPLAY_BYTES_LIMIT');
       const op=this.getOp.get(tenantId,actor,stateName,e.op_id),cmd=this.getCommand.get(tenantId,actor,stateName,e.op_id);
       const legacyOk=!!op&&!cmd&&op.kind==='event'&&op.version===e.version;
       const commandOk=!!cmd&&!op&&uint(cmd.first_version)&&uint(cmd.last_version)&&uint(cmd.event_count)&&cmd.event_count>0&&cmd.last_version-cmd.first_version+1===cmd.event_count&&cmd.first_version>since&&cmd.first_version<=e.version&&e.version<=cmd.last_version&&cmd.last_version<=version;
@@ -526,7 +527,7 @@ export class BatchPersistenceSidecar {
       if(!ident(e.op_id)||(!legacyOk&&!commandOk))fail('INCOMPLETE_OPERATION_LEDGER');
       total+=e.bytes;expected++;events.push({version:e.version,schemaVersion:e.schema_version,opId:e.op_id,payload:Buffer.from(e.payload)});
     }
-    if(expected!==version+1)fail('JOURNAL_GAP');
+    if(expected!==version+1)fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
     return {version,snapshot,events};
   }
   close() { this.db.close(); }
