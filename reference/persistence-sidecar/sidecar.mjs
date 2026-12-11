@@ -149,54 +149,100 @@ export class BatchPersistenceSidecar {
     for (const {k,charge} of batch) { this.pending.delete(k); this.queuedBytes -= charge; }
     return results;
   }
-  loadFenced({tenantId,actor,stateName,epoch}) {
-    if(!uint(epoch) || epoch===0) fail('INVALID_EPOCH');
-    return this.load({tenantId,actor,stateName,epoch});
-  }
-  // Unfenced load is privileged host-only inspection/migration.
-  // Guest actor restoration must use loadFenced and a trusted epoch.
-  load({tenantId,actor,stateName,epoch}) {
+  // Trusted host-only commit witness: never treat a caller-supplied ACK as storage proof.
+  // An operation's persisted digest, epoch and version must match the original queued bytes.
+  verifyCommit(e) {
+    const {tenantId,actor,stateName,opId,epoch,expectedVersion,kind,schemaVersion,payload} = e ?? {};
     if (tenantId !== this.tenantId) fail('WRONG_TENANT');
-    if (![actor,stateName].every(ident)) fail('INVALID_READ');
-    // Reconstruct all fields from one SQLite read snapshot. Never publish
-    // state if any acknowledged event is missing or reordered.
+    if (![actor,stateName,opId].every(ident) || !uint(epoch) || epoch < 1 ||
+        !uint(expectedVersion) || !uint(schemaVersion) || schemaVersion < 1 ||
+        !['snapshot','event'].includes(kind) || !Buffer.isBuffer(payload)) fail('INVALID_COMMIT_PROOF');
+    if (this.getFence.get(tenantId,actor)?.epoch !== epoch) fail('STALE_EPOCH');
+    const op=this.getOp.get(tenantId,actor,stateName,opId);
+    if (!op) return null;
+    if (op.digest !== digest(e) || op.kind !== kind || op.version !== expectedVersion + 1)
+      fail('COMMIT_MISMATCH');
+    return {opId,status:'committed',durable:true,version:op.version};
+  }
+  // TRUSTED CONTROL PLANE ONLY. Epoch check, snapshot and ordered events
+  // must observe one consistent SQLite read transaction across processes.
+  loadFenced({tenantId,actor,stateName,epoch}) {
+    if (tenantId !== this.tenantId) fail('WRONG_TENANT');
+    if (!ident(actor) || !ident(stateName)) fail('INVALID_READ');
+    if (!uint(epoch) || epoch < 1) fail('INVALID_EPOCH');
     this.db.exec('BEGIN');
     try {
-      if (epoch !== undefined && this.getFence.get(tenantId,actor)?.epoch !== epoch)
-        fail('STALE_EPOCH');
-      const version=this.getHead.get(tenantId,actor,stateName)?.version??0;
-      const snapshot=this.db.prepare('SELECT version,schema_version,length(payload) AS payload_bytes,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?').get(tenantId,actor,stateName);
-      const since=snapshot?.version??0;
-      if (!uint(version) || !uint(since) || since>version ||
-          (snapshot && (!uint(snapshot.schema_version) || snapshot.schema_version===0 ||
-            !ArrayBuffer.isView(snapshot.payload))))
-        fail('INCOMPLETE_ACTOR_JOURNAL');
-      if(snapshot && (snapshot.payload_bytes>1048576 || snapshot.payload_bytes!==snapshot.payload.byteLength)) fail('INVALID_ACTOR_SNAPSHOT');
-      let expected=since, replayBytes=0;
-      const events=[];
-      // Iterate rather than .all(): avoid eagerly materializing unbounded
-      // event histories before checking admission and replay limits.
-      const query=this.db.prepare('SELECT version,schema_version,op_id,length(payload) AS payload_bytes,substr(payload,1,1048577) AS payload FROM events WHERE tenant=? AND actor=? AND state_name=? AND version>? ORDER BY version ASC');
-      for(const e of query.iterate(tenantId,actor,stateName,since)) {
-        if(!uint(e.version) || e.version!==expected+1 ||
-           !uint(e.schema_version) || e.schema_version===0 || !ArrayBuffer.isView(e.payload))
-          fail('INCOMPLETE_ACTOR_JOURNAL');
-        if(events.length>=10000) fail('ACTOR_JOURNAL_REPLAY_LIMIT');
-        if(e.payload_bytes>1048576 || e.payload_bytes!==e.payload.byteLength || e.payload_bytes>16777216-replayBytes)
-          fail('ACTOR_EVENT_REPLAY_BYTES_LIMIT');
-        replayBytes+=e.payload.byteLength;
-        events.push({version:e.version,schemaVersion:e.schema_version,opId:e.op_id,payload:Buffer.from(e.payload)});
-        expected=e.version;
-      }
-      if(expected!==version) fail('INCOMPLETE_ACTOR_JOURNAL');
-      const restored={version, snapshot:snapshot?{version:snapshot.version,schemaVersion:snapshot.schema_version,payload:Buffer.from(snapshot.payload)}:null,
-        events};
+      if (this.getFence.get(tenantId,actor)?.epoch !== epoch) fail('STALE_EPOCH');
+      const restored = this.#readState(tenantId,actor,stateName);
       this.db.exec('COMMIT');
       return restored;
     } catch (error) {
-      try {this.db.exec('ROLLBACK');}catch{}
+      try { this.db.exec('ROLLBACK'); } catch {}
       throw error;
     }
+  }
+  // Privileged host inspection path; guest actor reactivation uses loadFenced.
+  load({tenantId,actor,stateName}) {
+    if (tenantId !== this.tenantId) fail('WRONG_TENANT');
+    if (![actor,stateName].every(ident)) fail('INVALID_READ');
+    this.db.exec('BEGIN');
+    try {
+      const restored = this.#readState(tenantId,actor,stateName);
+      this.db.exec('COMMIT');
+      return restored;
+    } catch (error) {
+      try { this.db.exec('ROLLBACK'); } catch {}
+      throw error;
+    }
+  }
+  // Streaming, bounded read; rejects incomplete journals before state exposure.
+  #readState(tenantId, actor, stateName) {
+    const version = this.getHead.get(tenantId,actor,stateName)?.version ?? 0;
+    if (!uint(version)) fail('INCOMPLETE_ACTOR_JOURNAL');
+    const row = this.db.prepare(
+      'SELECT version,schema_version,length(payload) AS size,substr(payload,1,1048577) AS payload FROM snapshots WHERE tenant=? AND actor=? AND state_name=?'
+    ).get(tenantId,actor,stateName);
+    let snapshot = null, since = 0;
+    if (row) {
+      if (!uint(row.version) || row.version < 1 || row.version > version ||
+          !uint(row.schema_version) || row.schema_version < 1 ||
+          !uint(row.size) || row.size > 1048576 ||
+          !(row.payload instanceof Uint8Array) || row.payload.byteLength !== row.size)
+        fail('INVALID_ACTOR_SNAPSHOT');
+      since = row.version;
+      snapshot = {version:row.version,schemaVersion:row.schema_version,payload:Buffer.from(row.payload)};
+    }
+    if (version - since > 10000) fail('ACTOR_JOURNAL_REPLAY_LIMIT');
+    const events = [];
+    let replayBytes = 0, expected = since + 1;
+    // Every replayable event must have the matching operation ledger row
+    // atomically written at commit. A missing/altered op breaks idempotency.
+    const statement = this.db.prepare(
+      'SELECT e.version,e.schema_version,e.op_id,length(e.payload) AS size,' +
+      'substr(e.payload,1,1048577) AS payload,o.version AS op_version,o.kind AS op_kind ' +
+      'FROM events AS e LEFT JOIN operations AS o ' +
+      'ON o.tenant=e.tenant AND o.actor=e.actor AND o.state_name=e.state_name ' +
+      'AND o.op_id=e.op_id ' +
+      'WHERE e.tenant=? AND e.actor=? AND e.state_name=? AND e.version>? ' +
+      'ORDER BY e.version ASC'
+    );
+    for (const e of statement.iterate(tenantId,actor,stateName,since)) {
+      if (e.version !== expected) fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
+      if (!ident(e.op_id) || e.op_version !== e.version ||
+          e.op_kind !== 'event') fail('INCOMPLETE_OPERATION_LEDGER');
+      if (!uint(e.schema_version) || e.schema_version < 1 ||
+          !(e.payload instanceof Uint8Array) || e.payload.byteLength !== e.size)
+        fail('INVALID_ACTOR_EVENT');
+      if (e.size > 1048576 || e.size > 16777216 - replayBytes)
+        fail('INVALID_ACTOR_EVENT ACTOR_EVENT_REPLAY_BYTES_LIMIT');
+      if (events.length === 10000) fail('ACTOR_JOURNAL_REPLAY_LIMIT');
+      replayBytes += e.size;
+      events.push({version:e.version,schemaVersion:e.schema_version,
+        opId:e.op_id,payload:Buffer.from(e.payload)});
+      expected++;
+    }
+    if (expected !== version + 1) fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
+    return {version,snapshot,events};
   }
   close() { this.db.close(); }
 }
