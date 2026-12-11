@@ -64,3 +64,11 @@ test('canonical FileSession graph, duality and mutation controls', () => {
   assert.deepEqual(Object.keys(v.backend_status).sort(), ['cranelift','forge','hdl','java','js','llvm','net','rs','wasm']);
   assert.ok(Object.values(v.backend_status).every(x=>x==='NOT_VERIFIED'));
 });
+
+test('dependency-free graph fixture matches both JSON role graphs', () => {
+  const v = JSON.parse(readFileSync(new URL('../contracts/par-unary-session-graph-v1.json', import.meta.url), 'utf8'));
+  const rows = ['client','server'].flatMap(role => v[role].edges.map(([from,dir,msg,to]) =>
+    [role,from.join(':'),dir,msg,to.join(':')].join('\t'))).sort().join('\n') + '\n';
+  assert.equal(readFileSync(new URL('../fixtures/actor-protocol-typestate-v1/file-session-unary-graph-v1.tsv', import.meta.url), 'utf8'), rows);
+  assert.equal(rows.trimEnd().split('\n').length, 12);
+});
