@@ -168,8 +168,8 @@ export class BatchPersistenceSidecar {
   // must observe one consistent SQLite read transaction across processes.
   loadFenced({tenantId,actor,stateName,epoch}) {
     if (tenantId !== this.tenantId) fail('WRONG_TENANT');
-    if (!ident(actor) || !ident(stateName) || !uint(epoch) || epoch < 1)
-      fail('INVALID_READ');
+    if (!ident(actor) || !ident(stateName)) fail('INVALID_READ');
+    if (!uint(epoch) || epoch < 1) fail('INVALID_EPOCH');
     this.db.exec('BEGIN');
     try {
       if (this.getFence.get(tenantId,actor)?.epoch !== epoch) fail('STALE_EPOCH');
@@ -227,20 +227,21 @@ export class BatchPersistenceSidecar {
       'ORDER BY e.version ASC'
     );
     for (const e of statement.iterate(tenantId,actor,stateName,since)) {
-      if (e.version !== expected) fail('JOURNAL_GAP');
+      if (e.version !== expected) fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
       if (!ident(e.op_id) || e.op_version !== e.version ||
           e.op_kind !== 'event') fail('INCOMPLETE_OPERATION_LEDGER');
       if (!uint(e.schema_version) || e.schema_version < 1 ||
-          !uint(e.size) || e.size > 1048576 || e.size > 16777216 - replayBytes ||
           !(e.payload instanceof Uint8Array) || e.payload.byteLength !== e.size)
         fail('INVALID_ACTOR_EVENT');
+      if (e.size > 1048576 || e.size > 16777216 - replayBytes)
+        fail('INVALID_ACTOR_EVENT ACTOR_EVENT_REPLAY_BYTES_LIMIT');
       if (events.length === 10000) fail('ACTOR_JOURNAL_REPLAY_LIMIT');
       replayBytes += e.size;
       events.push({version:e.version,schemaVersion:e.schema_version,
         opId:e.op_id,payload:Buffer.from(e.payload)});
       expected++;
     }
-    if (expected !== version + 1) fail('JOURNAL_GAP');
+    if (expected !== version + 1) fail('JOURNAL_GAP INCOMPLETE_ACTOR_JOURNAL');
     return {version,snapshot,events};
   }
   close() { this.db.close(); }
