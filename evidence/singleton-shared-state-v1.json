@@ -21,8 +21,8 @@
     },
     "forge": {
       "status": "host-foundation-only",
-      "sourceHead": "c6d6f26000ba384a90fdbdf4353c6d0154620fba",
-      "sourceTree": "f229ce991bd86d199c1b434594b901d879804117",
+      "sourceHead": "818ac53b00165d1cf48232a9cac7cf1d422d61ea",
+      "sourceTree": "6efdf1ae08d79092f41a79b675e7fe93771d7c1e",
       "pullRequest": "ores-truffle-oreslang/oreslang-source.forge#146",
       "executedCaseIds": [],
       "hostFoundationCaseIds": [
@@ -43,7 +43,35 @@
         "singleton-domain-isolation",
         "singleton-cross-task-initialization-cycle"
       ],
-      "limitation": "Host/runtime tests now cover a bounded application-domain singleton registry, same resolved declaration ID across actors/import aliases, foreign/stale caller rejection, direct and cross-thread initializer-cycle rejection, runtime-minted table caller identity, bounded actor-owned resource registration, automatic table retirement on actor close/restart/destruction, and an explicit LeakSanitizer capability profile. Numeric domain IDs are still trusted host input in the Forge bootstrap and are not yet opaque domain-incarnation capabilities. Source `define singleton` remains intentionally unsupported, and current hosted jobs execute zero steps, so no guest or latest-head runner execution is claimed."
+      "limitation": "Current Forge exact head contains the source-local stage-0 compiler/runtime bridge for the empty `define singleton Name as end` shell, compiler-owned bootstrap declaration identity, `ORES-SINGLETON-PREPUBLICATION-ESCAPE` classification, real scalar-source initializer execution in the stage-0 harness, and concurrent registry publication logic. None is hosted exact-head execution evidence: Actions run 41158756271 created release/sanitized/sanitized-leaks jobs and all three have zero executed steps. The bootstrap declaration ID uses deterministic FNV-1a components and is not final collision-proof artifact/wire identity. Numeric domain IDs remain trusted host input. Final singleton body/member syntax, deep immutability/effects, cancellation, worker/isolate execution, shared-table guest API and hard-RT guarantees remain pending.",
+      "sourceLocalUnexecutedCaseIds": [
+        "singleton-concurrent-first-access-once",
+        "singleton-prepublication-self-escape"
+      ],
+      "latestWorkflowRun": {
+        "runId": 41158756271,
+        "runAttempt": 1,
+        "executedSteps": 0,
+        "runnerAssigned": false,
+        "jobs": [
+          {
+            "jobId": 124411318283,
+            "name": "host-runtime (release)",
+            "executedSteps": 0
+          },
+          {
+            "jobId": 124411318434,
+            "name": "host-runtime (sanitized)",
+            "executedSteps": 0
+          },
+          {
+            "jobId": 124411318482,
+            "name": "host-runtime (sanitized-leaks)",
+            "executedSteps": 0
+          }
+        ],
+        "classification": "runner-admission-non-evidence"
+      }
     }
   }
 }

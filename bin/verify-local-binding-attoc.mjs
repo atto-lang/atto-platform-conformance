@@ -3,6 +3,7 @@
 // has identical flags. Run with: ATTOC=/absolute/path/to/attoc node bin/verify-local-binding-attoc.mjs
 import assert from 'node:assert/strict';
 import { verifyRejection, validateCases, executeGuest } from './local-binding-evidence.mjs';
+import { validateCases as validateSharedCases, requireNormalExit } from './binding-runner-admission.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +20,7 @@ const contract = JSON.parse(fs.readFileSync(path.join(root, 'contracts', contrac
 const isConst = contractFile === 'local-const-evaluation-v1.json';
 assert.equal(contract.schema, isConst ? 'atto.local-const-evaluation.v1' : 'atto.local-binding-mutability.v1');
 validateCases(contract.required_cases, isConst ? 'const' : 'bindings', isConst ? 9 : 11);
+validateSharedCases(contract.required_cases);
 const compiler = process.env.ATTOC;
 if (!compiler) throw new Error('ATTOC must point to the native Atto compiler binary');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atto-bindings-'));
@@ -28,7 +30,7 @@ try {
     const source = path.join(root, item.path);
     const artifact = path.join(tmp, item.id + '.wasm');
     const run = spawnSync(compiler, [source, '-o', artifact], { encoding: 'utf8', timeout: 30_000, killSignal: 'SIGKILL', maxBuffer: 1048576 });
-    if (run.error) throw run.error;
+    requireNormalExit(run);
     if (item.kind === 'fail') {
       verifyRejection(run, fs.existsSync(artifact), item.expected_error, source);
     } else {
