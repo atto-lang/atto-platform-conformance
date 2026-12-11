@@ -3,15 +3,19 @@ on:
   pull_request:
     paths:
       - 'contracts/actor-protocol-typestate-v1.json'
+      - 'contracts/par-filesession-v1.json'
       - 'fixtures/actor-protocol-typestate-v1/**'
       - 'test/actor-protocol-typestate-fixtures.test.mjs'
+      - 'test/par-filesession-fixtures.test.mjs'
       - '.github/workflows/actor-protocol-typestate-v1.yml'
   push:
     branches: [main]
     paths:
       - 'contracts/actor-protocol-typestate-v1.json'
+      - 'contracts/par-filesession-v1.json'
       - 'fixtures/actor-protocol-typestate-v1/**'
       - 'test/actor-protocol-typestate-fixtures.test.mjs'
+      - 'test/par-filesession-fixtures.test.mjs'
       - '.github/workflows/actor-protocol-typestate-v1.yml'
 
 permissions:
@@ -27,4 +31,4 @@ jobs:
         with:
           node-version: '22'
       - name: Validate fixture manifest only — NOT backend/compiler proof
-        run: node --test test/actor-protocol-typestate-fixtures.test.mjs
+        run: node --test test/actor-protocol-typestate-fixtures.test.mjs test/par-filesession-fixtures.test.mjs
