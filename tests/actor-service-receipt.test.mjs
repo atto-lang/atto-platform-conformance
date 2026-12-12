@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
-import {verifyActorServiceReceipt} from '../bin/verify-actor-service-receipt.mjs';
+import {verifyActorServiceReceipt, verifyFile} from '../bin/verify-actor-service-receipt.mjs';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const contract = JSON.parse(fs.readFileSync(path.resolve(directory, '../contracts/actor-service-v1.json'), 'utf8'));
+// Historical v1 synthetic shape controls only. Do not use this snapshot to
+// admit current receipts or to replace the current contract in production.
+const historyPath = path.resolve(directory, '../contracts/history/actor-service-v1-2a845353f587b87fe1d6f3b839f8aeea5a70d8e9.json');
+const historicalBytes = fs.readFileSync(historyPath);
+const contract = JSON.parse(historicalBytes.toString('utf8'));
+const currentContract = JSON.parse(fs.readFileSync(path.resolve(directory, '../contracts/actor-service-v1.json'), 'utf8'));
 const hex40 = 'a'.repeat(40), hex64 = 'b'.repeat(64);
 
 // Synthetic data tests the validator only. It is NEVER a claimed GitHub run.
@@ -35,6 +42,22 @@ const fails = (name, change, profile='actor-core') => test(`reject ${name}`, () 
   const outcome=check(r);
   assert.equal(outcome.ok,false, `${name} wrongly passed`);
   assert.ok(outcome.errors.length > 0);
+});
+
+test('historical shape fixture retains its original Git blob and canonical JSON digest',()=>{
+  const header=Buffer.from('blob '+historicalBytes.length+'\0');
+  assert.equal(createHash('sha1').update(header).update(historicalBytes).digest('hex'),
+    '2a845353f587b87fe1d6f3b839f8aeea5a70d8e9');
+  assert.equal(createHash('sha256').update(JSON.stringify(contract)).digest('hex'),
+    'b52477b70f95df4a1613cdd1257f20dd7a69a6be31e65682de90a0be5b4d532b');
+});
+test('current changed registry remains rejected by immutable v1 receipt gate',()=>{
+  for (const profile of Object.keys(currentContract.profiles)) {
+    assert.deepEqual(check(synthetic(profile), currentContract), {
+      ok:false, errors:['v1 contract registry or assertions were modified']
+    });
+  }
+  assert.notDeepEqual(currentContract.cases['hostile-tenant-contained'],contract.cases['hostile-tenant-contained']);
 });
 
 for (const profile of Object.keys(contract.profiles))
@@ -77,4 +100,19 @@ test('reject downgrade by silently deleting a case from every profile',()=> {
   const corrupted=structuredClone(contract);delete corrupted.cases['supervisor-control-once'];
   for (const ids of Object.values(corrupted.profiles)) ids.splice(ids.indexOf('supervisor-control-once'),1);
   assert.equal(check(synthetic(),corrupted).ok,false);
+});
+
+test('default file verifier still rejects changed production registry',()=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'actor-service-shape-'));
+  try {
+    for(const profile of Object.keys(contract.profiles)){
+      const receiptPath=path.join(temp,profile+'.json');
+      fs.writeFileSync(receiptPath,JSON.stringify(synthetic(profile)));
+      assert.deepEqual(verifyFile(receiptPath),{
+        ok:false,errors:['v1 contract registry or assertions were modified']
+      });
+      // Explicit historical input is only a synthetic shape control, never a receipt.
+      assert.deepEqual(verifyFile(receiptPath,historyPath),{ok:true,errors:[]});
+    }
+  } finally {fs.rmSync(temp,{recursive:true,force:true});}
 });
