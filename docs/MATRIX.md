@@ -58,3 +58,31 @@ independently reviewed build and runtime evidence.
 ## JavaScript backend admission
 
 The `js` entries in `fixtures/manifest.json` are **inventory targets** only. The same two source fixtures can be checked by the isolated, experimental Oreslang JS program-v2 frontend with Node 22+ and `oreslang-jsc --program-v2 --check {file}`, using an absolute Node executable and an exact JS-source commit. The shared `runSuite` result carries `verificationScope: "compiler-source-check-only"` and `runtimeVerified: false`, even when both checks pass. A passing check cannot prove that generated ESM executes or returns integer 42, cannot attest the declared source SHA, and cannot establish Java or LLVM parity. Independent pinned GitHub runner evidence for compilation **and actual ESM execution**, diagnostic rejection, and build provenance is required before promoting any JS behavior to the supported-feature matrix.
+
+
+## Generator and async-iterator parity target
+
+The manifest now carries three positive source-admission targets for every compiler backend:
+
+- `gen* values(): Iterator<int>`
+- `async gen* values(): AsyncIterator<int>`
+- `suspend gen* values(): AsyncIterator<int>`
+
+These are **parity targets, not support claims**. The manifest carries an
+`unsupportedBackends` capability ledger for positive targets that have not landed
+in a backend's merged main. A configured run reports those rows as `UNSUPPORTED`
+without invoking the compiler for that fixture; `UNSUPPORTED` is a parity gap and
+counts non-green. It is never promoted to `VERIFIED`, and an incidental parser
+failure is never treated as proof of an intentional capability boundary.
+
+At this revision all six merged backend mains are explicitly unsupported for the
+three generator target rows. Candidate implementation PRs (for example Java #2130,
+LLVM #1075 and JS #85) do not change the shared ledger until their implementation
+actually lands. When a backend gains a target on main, remove only that backend from
+the corresponding `unsupportedBackends` row; the exact same fixture then becomes
+an executable acceptance gate.
+
+Accepting syntax without lowering lazy pulls, typed `yield`/`yield*`,
+close/cancellation cleanup, and async continuation semantics does not establish
+runtime parity. Java's public host async-generator proof remains separately blocked
+by Java #721/#883/#677.
