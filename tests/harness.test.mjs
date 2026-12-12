@@ -219,7 +219,7 @@ test("compiler deletion after prehash fails closed",async()=>{
  }finally{await rm(dir,{recursive:true,force:true})}
 });
 
-test("compiler symlink retargeting is detected",async()=>{
+test("initially symlinked compiler remains unhashable even if retargeted",async()=>{
  const dir=await mkdtemp(join(tmpdir(),"oreslang-executable-symlink-"));
  const targetA=join(dir,"compiler-A"),targetB=join(dir,"compiler-B"),executable=join(dir,"compiler");
  await writeFile(targetA,"version-A");
@@ -232,8 +232,8 @@ test("compiler symlink retargeting is detected",async()=>{
    return {status:0,signal:null,stdout:"",stderr:""};
   }});
   assert.equal(r.ok,false);
-  assert.equal(r.results[0].status,"EXECUTABLE_CHANGED");
-  assert.notEqual(r.results[0].executableResolvedPathBefore,r.results[0].executableResolvedPathAfter);
+  assert.equal(r.results[0].status,"UNHASHABLE_EXECUTABLE");
+  assert.equal(r.executableSha256,null);
   assert.ok(r.results.every(x=>x.status!=="VERIFIED"));
  }finally{await rm(dir,{recursive:true,force:true})}
 });
@@ -258,3 +258,4 @@ test("late compiler replacement revokes previous successful fixture evidence",as
   assert.notEqual(r.results[1].executableSha256Before,r.results[1].executableSha256After);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
+

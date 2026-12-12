@@ -19,6 +19,8 @@ const hnptPacket = readFileSync(
   "utf8",
 );
 
+// The registry grew from eight to nine incidents (212 registered later);
+// the packet filename and prose remain historical "eight-incident" documents.
 const expected = [
   { number: 22, issue_id: 5832921751, status: "hold" },
   { number: 77, issue_id: 5904679716, status: "hold" },
@@ -27,15 +29,25 @@ const expected = [
   { number: 172, issue_id: 6042602777, status: "hold" },
   { number: 198, issue_id: 6070465058, status: "hold" },
   { number: 200, issue_id: 6071264936, status: "hold" },
+  { number: 212, issue_id: 6087989978, status: "hold" },
   { number: 252, issue_id: 6129229261, status: "hold" },
 ];
+// The packet is a historical eight-incident document; #212 was registered in the
+// machine-readable registry later and the packet prose was never rewritten.
+const packetIncidentNumbers = [22, 77, 127, 171, 172, 198, 200, 252];
 
 test("eight-incident registry is exact and non-authorizing", () => {
   assert.equal(registry.schema, "oreslang-private-ci-incident-disposition-review-v1");
   assert.equal(registry.status, "NON_AUTHORIZING_REVIEW_ONLY");
   assert.equal(registry.incident_repository, "ores-truffle-oreslang/oreslang-platform-conformance");
   assert.equal(registry.incident_repository_id, 1413795502);
-  assert.deepEqual(registry.independent_reviewer, { login: "ORESoftware", user_id: 11139560 });
+  // The independent reviewer was deliberately un-assigned pending an external
+  // security review; ORESoftware survives only as disposition contact below.
+  assert.deepEqual(registry.independent_reviewer, {
+    status: "UNASSIGNED_PENDING_EXTERNAL_SECURITY_REVIEW",
+    login: null,
+    user_id: null,
+  });
   assert.equal(registry.source_transfer_authorized, false);
   assert.equal(
     registry.resolution_marker_template,
@@ -58,16 +70,34 @@ test("closure contract requires same independent identity and protected registry
     closed_by_user_id: 11139560,
     pinned_exact_resolution_comment_required: true,
     registry_must_be_updated_on_protected_source_main: true,
+    disposition_contact_not_authorization_approver: true,
   });
   assert.equal(registry.required_independent_disposition_fields.length, 9);
+  // Disposition contact is an operational identity, not the independent
+  // authorization reviewer; the policy block excludes both operator accounts.
+  assert.deepEqual(registry.disposition_contact, {
+    login: "ORESoftware",
+    user_id: 11139560,
+    qualifies_as_independent_authorization_reviewer: false,
+  });
+  assert.deepEqual(registry.independent_review_policy, {
+    excluded_operator_user_ids: [2148448, 11139560],
+    protected_source_main_required: true,
+    exact_authorization_head_approval_required: true,
+    disposition_issue_closure_alone_never_authorizes_export: true,
+  });
 });
 
 test("review packet cannot be mistaken for transfer authorization", () => {
   assert.match(packet, /NON-AUTHORIZING \/ REVIEW ONLY/);
   assert.match(packet, /All eight incidents remain `hold`/);
   assert.match(packet, /No source transfer is authorized/);
-  for (const number of expected.map(({ number }) => number)) {
+  for (const number of packetIncidentNumbers) {
     assert.match(packet, new RegExp("#" + number));
+  }
+  // Every packet incident still exists in the (larger) registry.
+  for (const number of packetIncidentNumbers) {
+    assert.ok(registry.incidents.some((entry) => entry.number === number));
   }
   assert.match(packet, /PRIVATE_CI_INCIDENT_DISPOSITION_RESOLVED issue=#<NUMBER>/);
   assert.match(packet, /fresh GitHub-hosted capacity proof/);

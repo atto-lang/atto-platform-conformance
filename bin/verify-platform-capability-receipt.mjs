@@ -24,6 +24,8 @@ const expectedRepositories=Object.freeze({
   asic:"ores-truffle-oreslang/oreslang-platform.asic"
 });
 
+/* v1 is a closed-world contract. Validate the policy itself, not merely the
+ * receipts: otherwise an edited registry can misrepresent a promotion gate. */
 const expectedTargetClasses=Object.freeze({
   mobile:"mobile-native",
   desktop:"desktop-native",
@@ -35,8 +37,7 @@ const expectedTargetClasses=Object.freeze({
 const expectedPromotionRules=Object.freeze({
   all:["exact-head","executed-steps","target-artifact-digest"],
   "abi-link":["abi-linked"],
-  "compiler-guest":["abi-linked","compiler-produced","compiler-source-revision",
-    "compiler-binary-digest","not-host-reference-only"],
+  "compiler-guest":["abi-linked","compiler-produced","compiler-source-revision","compiler-binary-digest","not-host-reference-only"],
   "target-execution":["target-executed"],
   "physical-hardware":["physical-hardware-evidence"]
 });
@@ -47,24 +48,30 @@ const expectedNonEvidence=Object.freeze([
   "declared-source-sha-without-binary-provenance",
   "documentation-only-claim"
 ]);
-function sameRegistryKeys(actual,expected) {
-  if(!actual || typeof actual!=="object" || Array.isArray(actual)) return false;
-  const keys=Object.keys(actual).sort();
-  const wanted=Object.keys(expected).sort();
-  return keys.length===wanted.length && keys.every((key,index)=>key===wanted[index]);
+function sameOrderedStrings(value,expected) {
+  return Array.isArray(value) && value.length===expected.length &&
+    value.every((part,index)=>part===expected[index]);
 }
-function sameSet(actual,expected) {
-  return Array.isArray(actual) &&
-    actual.length===expected.length &&
-    new Set(actual).size===expected.length &&
-    expected.every((member)=>actual.includes(member));
+function exactObjectKeys(value,expected) {
+  if(!value || typeof value!=="object" || Array.isArray(value))
+    return false;
+  const actual=Object.keys(value).sort();
+  const wanted=[...expected].sort();
+  return sameOrderedStrings(actual,wanted);
 }
+const expectedContractKeys=Object.freeze([
+  "schemaVersion","contract","stageOrder","platforms","promotionRules","nonEvidence"
+]);
+const expectedPlatformKeys=Object.freeze(["repository","targetClass"]);
+
 
 function validateContractV1(contract) {
   const errors=[];
   if(!contract || contract.schemaVersion!==1 ||
      contract.contract!=="oreslang.platform-capability/1")
     return ["unsupported or missing contract"];
+  if(!exactObjectKeys(contract,expectedContractKeys))
+    errors.push("contract top-level field registry does not match v1");
   if(!Array.isArray(contract.stageOrder) ||
      contract.stageOrder.length!==expectedStages.length ||
      contract.stageOrder.some((value,index)=>value!==expectedStages[index]))
@@ -77,21 +84,24 @@ function validateContractV1(contract) {
   for(const [name,repo] of Object.entries(expectedRepositories)) {
     if(contract.platforms?.[name]?.repository!==repo)
       errors.push(`contract repository mismatch for ${name}`);
-  }
-  for(const name of Object.keys(expectedTargetClasses)) {
     if(contract.platforms?.[name]?.targetClass!==expectedTargetClasses[name])
-      errors.push("contract targetClass mismatch for "+name);
+      errors.push(`contract targetClass mismatch for ${name}`);
+    if(!exactObjectKeys(contract.platforms?.[name],expectedPlatformKeys))
+      errors.push(`contract platform fields mismatch for ${name}`);
   }
-  // Hardcoded verifier logic does not make forged published policy metadata safe.
-  // v1 must also bind the stage requirements and the non-evidence taxonomy.
-  if(!sameRegistryKeys(contract.promotionRules,expectedPromotionRules))
-    errors.push("contract promotionRules registry does not match v1");
-  for(const [stage,members] of Object.entries(expectedPromotionRules)) {
-    if(!sameSet(contract.promotionRules?.[stage],members))
-      errors.push("contract promotionRules mismatch for "+stage);
+  const rules=contract.promotionRules;
+  const actualRuleKeys=rules && typeof rules==="object" && !Array.isArray(rules)
+    ? Object.keys(rules).sort() : [];
+  const expectedRuleKeys=Object.keys(expectedPromotionRules).sort();
+  if(!sameOrderedStrings(actualRuleKeys,expectedRuleKeys)) {
+    errors.push("contract promotionRules keys do not match v1");
   }
-  if(!sameSet(contract.nonEvidence,expectedNonEvidence))
-    errors.push("contract nonEvidence inventory does not match v1");
+  for(const [stage,expected] of Object.entries(expectedPromotionRules)) {
+    if(!sameOrderedStrings(rules?.[stage],expected))
+      errors.push(`contract promotionRules mismatch for ${stage}`);
+  }
+  if(!sameOrderedStrings(contract.nonEvidence,expectedNonEvidence))
+    errors.push("contract nonEvidence policy does not match v1");
   return errors;
 }
 
@@ -184,7 +194,7 @@ if(invoked) {
       for(const error of result.errors) console.error(`platform receipt: ${error}`);
       process.exit(1);
     }
-    console.log("platform capability receipt: PASS");
+    console.log("platform capability receipt: PASS (SCHEMA_ONLY; NOT_AUTHENTICATED; independent CI/artifact review required)");
   } catch(error) {
     console.error(`platform receipt: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
