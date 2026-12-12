@@ -4,6 +4,7 @@ on:
     paths:
       - 'tests/tenant-grant-algebra.smt2'
       - 'tests/tenant-grant-lifecycle.mjs'
+      - 'tests/tenant-operation-conservation.mjs'
       - '.github/workflows/tenant-grant-algebra.yml'
       - 'docs/TENANT_GRANT_ALGEBRA_EVIDENCE.md'
 permissions:
@@ -29,3 +30,4 @@ jobs:
         run: |
           node --version
           node tests/tenant-grant-lifecycle.mjs
+          node tests/tenant-operation-conservation.mjs
