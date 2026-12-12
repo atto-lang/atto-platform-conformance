@@ -13,6 +13,8 @@ on:
       - 'formal/check-receipt-retirement-v1.sh'
       - 'formal/completion-snapshot-refinement-v1.smt2'
       - 'formal/check-completion-snapshot-refinement-v1.sh'
+      - 'formal/mailbox-credit-refinement-v1.smt2'
+      - 'formal/check-mailbox-credit-refinement-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
   push:
@@ -29,6 +31,8 @@ on:
       - 'formal/check-receipt-retirement-v1.sh'
       - 'formal/completion-snapshot-refinement-v1.smt2'
       - 'formal/check-completion-snapshot-refinement-v1.sh'
+      - 'formal/mailbox-credit-refinement-v1.smt2'
+      - 'formal/check-mailbox-credit-refinement-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
 permissions:
@@ -59,3 +63,4 @@ jobs:
           bash formal/check-physical-retirement-debt-v1.sh
           bash formal/check-receipt-retirement-v1.sh
           bash formal/check-completion-snapshot-refinement-v1.sh
+          bash formal/check-mailbox-credit-refinement-v1.sh
