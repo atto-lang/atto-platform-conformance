@@ -1,107 +1,112 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {spawnSync} from "node:child_process";
-import {fileURLToPath} from "node:url";
+import {readFileSync} from "node:fs";
 import {publishPrivateMirror} from "../bin/private-mirror-publish.mjs";
 
-const cli = fileURLToPath(new URL("../bin/private-mirror-publish.mjs", import.meta.url));
-const source = "synthetic-source/org";
-const destination = "synthetic-test/carrier";
-const A = "a".repeat(40), B = "b".repeat(40);
-const base = {source, destination, sourceCommit:A, destinationBaseCommit:B,
-  prefix:"snapshots/test", newBranch:"ci/private-synthetic-test",
-  approvedDestinations:[destination], token:"NEVER_LOG_THIS_SYNTHETIC_SECRET"};
+// This is intentionally a denial-only contract. Legacy simulated Git object
+// writes were never proof of independent transfer approval or native CI.
+const DENIED=/PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/;
+const source="synthetic-private/source";
+const destination="synthetic-private/carrier";
+const A="a".repeat(40),B="b".repeat(40);
+const base={source,destination,sourceCommit:A,destinationBaseCommit:B,
+  prefix:"snapshots/checked",newBranch:"ci/private-test-proof",
+  approvedDestinations:[destination],token:"synthetic-test-token"};
 
-const scenarios = [
-  ["valid-looking approved request", {}],
-  ["empty request", null],
-  ["no request", undefined],
-  ["missing token", {token:undefined}],
-  ["operator allowlist", {approvedDestinations:[destination]}],
-  ["operator force flag", {force:true}],
-  ["claimed signed approval", {policyApproved:true, signedApproval:true}],
-  ["claimed independently reviewed receipt", {authorizationReceipt:{status:"approved"}}],
-  ["changed destination", {destination:"other-private/carrier"}],
-  ["public destination", {destination:"public-org/carrier"}],
-  ["unsafe path", {prefix:"../../secret"}],
-  ["main branch", {newBranch:"main"}],
-  ["exact SHA", {sourceCommit:A}],
-  ["no SHA", {sourceCommit:null}],
-  ["empty allowlist", {approvedDestinations:[]}],
-  ["simulated fresh quota", {actionsMinutesRemaining:1000}],
-  ["mock source tree", {sourceTree:{tree:[]}}],
-  ["proposed override", {overrideIncidentHold:true}],
-];
-
-for (const [name, override] of scenarios) {
-  test(`legacy publisher denies ${name} before source IO`, async () => {
-    let requests = 0;
-    const fetchImpl = async () => { requests++; throw Error("network invoked"); };
-    const options = override === undefined ? undefined : override === null ? null : {...base, ...override, fetchImpl};
-    await assert.rejects(publishPrivateMirror(options), /PRIVATE_MIRROR_SUSPENDED/);
-    assert.equal(requests, 0);
-  });
+async function deniedWithoutGitHub(modifications={}) {
+  const actions=[];
+  const fetchImpl=async(url,options)=>{
+    actions.push({url,method:options?.method});
+    throw Error("GITHUB_NETWORK_MUST_NOT_EXECUTE");
+  };
+  await assert.rejects(publishPrivateMirror({...base,...modifications,fetchImpl}),DENIED);
+  assert.deepEqual(actions,[], "must not read private source or write Git objects");
 }
 
-test("poisoned accessors and Proxy traps are not touched", async () => {
-  let getters = 0;
-  const attacker = new Proxy({}, {get() { getters++; throw Error("REQUEST_READ"); },
-    ownKeys() { getters++; throw Error("REQUEST_ENUMERATED"); }});
-  await assert.rejects(publishPrivateMirror(attacker), /PRIVATE_MIRROR_SUSPENDED/);
-  assert.equal(getters, 0);
+test("publisher cannot create source blobs, trees, commits or refs for any owner",async()=>{
+  for(const [from,to] of [
+    [source,destination],
+    ["ores-truffle-oreslang/oreslang-source.java","voxletra/carrier"],
+    ["ORES-TRUFFLE-ORESLANG/oreslang-source.llvm","ORES-TRUFFLE-ORESLANG/private-ci"],
+    ["zed-pkg-test/java-app","zed-pkg-test/java-app"],
+    ["ores-llm/ores-llm-ml-conformance-tests","ores-llm/fresh-carrier"],
+    ["unknown-relay/old-source-copy","unknown-relay/new-source-copy"],
+    ["unknown-relay/old-source-copy","other-relay/new-source-copy"],
+    [source,source]
+  ]) await deniedWithoutGitHub({source:from,destination:to,approvedDestinations:[to]});
 });
 
-test("injected source/destination fetch hooks cannot be invoked", async () => {
-  let requests = 0;
-  const denied = publishPrivateMirror({...base, fetchImpl:async () => { requests++; return {}; }});
-  await assert.rejects(denied, /PRIVATE_MIRROR_SUSPENDED/);
-  assert.equal(requests, 0);
+test("caller-controlled approvals and credentials cannot enable private mirror",async()=>{
+  for(const modifications of [
+    {approvedDestinations:[]},
+    {approvedDestinations:[destination]},
+    {approvedDestinations:[destination.toUpperCase()]},
+    {approvedDestinations:Array(100).fill(destination)},
+    {approvedDestinations:null},
+    {token:undefined},
+    {token:""},
+    {token:"different-opaque-test-token"},
+    {sourceCommit:"bad"},
+    {destinationBaseCommit:"bad"},
+    {newBranch:"main"},
+    {newBranch:"ci/private-invalid"},
+    {prefix:"../secret"},
+    {prefix:"/tmp/absolute"},
+    {source:"../../escape",destination:"x/y"}
+  ]) await deniedWithoutGitHub(modifications);
 });
 
-test("inherited request properties cannot change incident hold", async () => {
-  let touched = 0;
-  const opts = Object.create({get fetchImpl() { touched++; throw Error("READ"); }});
-  await assert.rejects(publishPrivateMirror(opts), /PRIVATE_MIRROR_SUSPENDED/);
-  assert.equal(touched, 0);
+test("attempted API mock bypass never makes a single private-source GET or POST",async()=>{
+  let calls=0;
+  const fakeSuccess=async()=>{
+    calls++;
+    return {status:200,json:async()=>({
+      id:90001,full_name:destination,private:true,visibility:"private",
+      fork:false,disabled:false,archived:false,default_branch:"main",
+      permissions:{push:true}
+    })};
+  };
+  await assert.rejects(publishPrivateMirror({...base,fetchImpl:fakeSuccess}),DENIED);
+  assert.equal(calls,0);
 });
 
-test("CLI is denied regardless of allowlist and avoids printing secrets", () => {
-  const result = spawnSync(process.execPath,
-    [cli, source, A, destination, B, "snapshots/test", "ci/private-synthetic-test"],
-    {env:{...process.env, GH_TOKEN:base.token,
-      ORES_APPROVED_PRIVATE_MIRRORS:destination}, encoding:"utf8", timeout:5000});
-  assert.equal(result.status, 1, result.error?.message);
-  assert.match(result.stderr, /PRIVATE_MIRROR_SUSPENDED/);
-  assert.doesNotMatch(result.stdout + result.stderr, /NEVER_LOG_THIS_SYNTHETIC_SECRET/);
-  assert.doesNotMatch(result.stdout + result.stderr, /PRIVATE_MIRROR_PUBLISHED/);
-});
-
-test("CLI with no arguments is denied", () => {
-  const result = spawnSync(process.execPath, [cli], {encoding:"utf8",timeout:5000});
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /PRIVATE_MIRROR_SUSPENDED/);
-});
-
-test("importing the publisher does not log or perform GitHub calls", () => {
-  const script = `globalThis.fetch = () => { throw Error("FETCH_CALLED"); };\nimport(${JSON.stringify(new URL("../bin/private-mirror-publish.mjs", import.meta.url).href)}).then(()=>console.log("IMPORT_OK"));`;
-  const result = spawnSync(process.execPath, ["--input-type=module", "-e", script],
-    {encoding:"utf8",timeout:5000});
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), "IMPORT_OK");
-  assert.equal(result.stderr, "");
-});
-
-test("programmatic rejection remains unchanged under operator flags", async () => {
-  const old = process.env.ORES_APPROVED_PRIVATE_MIRRORS;
-  const oldToken = process.env.GITHUB_TOKEN;
-  try {
-    process.env.ORES_APPROVED_PRIVATE_MIRRORS = destination;
-    process.env.GITHUB_TOKEN = base.token;
-    await assert.rejects(publishPrivateMirror(base), /PRIVATE_MIRROR_SUSPENDED/);
-  } finally {
-    if(old === undefined) delete process.env.ORES_APPROVED_PRIVATE_MIRRORS;
-    else process.env.ORES_APPROVED_PRIVATE_MIRRORS = old;
-    if(oldToken === undefined) delete process.env.GITHUB_TOKEN;
-    else process.env.GITHUB_TOKEN = oldToken;
+test("publisher's own first executable statement denies before parsing or authorizing",()=>{
+  const src=readFileSync(new URL("../bin/private-mirror-publish.mjs",import.meta.url),"utf8");
+  const fn=src.slice(src.indexOf("export async function publishPrivateMirror("));
+  assert.match(fn,/\(_untrustedOptions\) \{[\s\S]*?\/\/ Defense in depth/);
+  const lockdown=fn.indexOf('throw Error("PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL")');
+  assert.ok(lockdown>=0,"lockdown must not be removed");
+  for(const action of [
+    "sha(sourceCommit);sha(destinationBaseCommit);",
+    "await authorize();",
+    "const srcCommit=await githubRequest(",
+    'method:"POST"'
+  ]) {
+    const index=fn.indexOf(action);
+    assert.ok(index<0||lockdown<index,"publisher lockdown must precede "+action);
   }
+});
+
+test("the lower-level authorization function is also locked down",()=>{
+  const body=readFileSync(new URL("../bin/require-private-mirror.mjs",import.meta.url),"utf8");
+  assert.match(body,/PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
+});
+
+test("publisher denial happens before malicious option getters and Proxy traps",async()=>{
+  let effects=0;
+  const hostile=new Proxy({},{
+    get(){effects++;throw Error("OPTIONS_GET_TRAP_EXECUTED");},
+    ownKeys(){effects++;throw Error("OPTIONS_OWNKEYS_TRAP_EXECUTED");},
+    getOwnPropertyDescriptor(){effects++;throw Error("OPTIONS_DESCRIPTOR_TRAP_EXECUTED");},
+    getPrototypeOf(){effects++;throw Error("OPTIONS_PROTOTYPE_TRAP_EXECUTED");}
+  });
+  const getters=Object.defineProperties({},{
+    source:{enumerable:true,get(){effects++;throw Error("SOURCE_GETTER_EXECUTED");}},
+    fetchImpl:{enumerable:true,get(){effects++;throw Error("FETCH_GETTER_EXECUTED");}},
+    token:{enumerable:true,get(){effects++;throw Error("TOKEN_GETTER_EXECUTED");}}
+  });
+  for(const options of [undefined,null,hostile,getters,42,"malformed"]) {
+    await assert.rejects(publishPrivateMirror(options),DENIED);
+  }
+  assert.equal(effects,0,"zero caller-controlled option reads before lockdown");
 });

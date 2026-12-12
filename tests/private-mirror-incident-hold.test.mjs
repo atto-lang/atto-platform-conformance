@@ -20,6 +20,6 @@ test("incident hold prevents legacy CLI copy despite environment allowlist", () 
     encoding: "utf8",
   });
   assert.equal(result.status, 1, result.error?.message);
-  assert.match(result.stderr, /PRIVATE_MIRROR_SUSPENDED/);
+  assert.match(result.stderr, /PRIVATE_MIRROR_SUSPENDED|PRIVATE_MIRROR_DENIED|PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
   assert.doesNotMatch(result.stdout, /PRIVATE_MIRROR_PUBLISHED/);
 });

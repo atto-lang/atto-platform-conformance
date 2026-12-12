@@ -1,71 +1,141 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
+import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {requirePrivateMirror} from "../bin/require-private-mirror.mjs";
 
-const cli = fileURLToPath(new URL("../bin/require-private-mirror.mjs", import.meta.url));
-const source = "synthetic-source/repo", destination = "synthetic-private/repo";
-const base = {source, destination, approvedDestinations:[destination], token:"FAKE_METADATA_TEST_TOKEN"};
+// Lockdown tests are source-free. They must never fetch/transfer private
+// source, create Git objects, or certify native compiler execution.
+const DENIED = /PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/;
+const source = "synthetic-private/source";
+const destination = "synthetic-private/carrier";
+const baseline = {
+  source, destination, approvedDestinations: [destination],
+  token: "synthetic-test-token"
+};
 
-const cases = [
-  ["valid-looking private repository metadata", {}],
-  ["missing source", {source:undefined}],
-  ["missing destination", {destination:undefined}],
-  ["missing approval list", {approvedDestinations:[]}],
-  ["operator allowlist", {approvedDestinations:[destination]}],
-  ["forced allowlist", {approvedDestinations:["*",destination]}],
-  ["missing token", {token:undefined}],
-  ["untrusted token", {token:"test"}],
-  ["synthetic public source", {source:"example/public"}],
-  ["synthetic internal destination", {destination:"example/internal"}],
-  ["claimed private visibility", {sourceMetadata:{private:true},destinationMetadata:{private:true}}],
-  ["claimed incident closure", {incidentsClosed:[22,77]}],
-  ["claimed policy receipt", {policy:{enabled:true,signature:"synthetic"}}],
-  ["fresh Actions minutes", {actionsMinutesRemaining:1000}],
-];
-
-for (const [description,change] of cases) {
-  test(`legacy metadata verifier denies ${description} before IO`, async () => {
-    let requests = 0;
-    const fetchImpl = () => { requests++; throw Error("FETCH_CALLED"); };
-    await assert.rejects(requirePrivateMirror({...base,...change,fetchImpl}), /PRIVATE_MIRROR_SUSPENDED/);
-    assert.equal(requests,0);
-  });
+async function deniedBeforeNetwork(override = {}) {
+  const calls = [];
+  const fetchImpl = async (...args) => {
+    calls.push(args);
+    throw Error("NETWORK_MUST_NOT_BE_CALLED");
+  };
+  await assert.rejects(
+    requirePrivateMirror({...baseline, ...override, fetchImpl}),
+    DENIED
+  );
+  assert.equal(calls.length, 0, "GitHub lookup must never occur");
 }
 
-test("poisoned input getters are never read", async () => {
-  let accessed = 0;
-  const input = new Proxy({}, {get() {accessed++;throw Error("POISON");}});
-  await assert.rejects(requirePrivateMirror(input), /PRIVATE_MIRROR_SUSPENDED/);
-  assert.equal(accessed,0);
+test("all ordinary, cross-owner, known-carrier and unknown-relay requests are denied", async()=>{
+  const routes = [
+    [source,destination],
+    [source,source],
+    ["SYNTHETIC-PRIVATE/SOURCE",source],
+    ["ores-truffle-oreslang/oreslang-source.java","voxletra/private-ci"],
+    ["ORES-TRUFFLE-ORESLANG/oreslang-source.llvm","scintilla-run/private-ci"],
+    ["zed-pkg-test/java-app","zed-pkg-test/second-copy"],
+    ["ores-llm/ores-llm-ml-conformance-tests","ores-llm/carrier-two"],
+    ["unknown-test-owner/previous-private-source","unknown-test-owner/new-copy"],
+    ["unknown-test-owner/previous-private-source","another-owner/new-copy"],
+    ["other-private/relay","other-private/relay"]
+  ];
+  for(const [from,to] of routes) {
+    await deniedBeforeNetwork({source:from,destination:to,approvedDestinations:[to]});
+  }
 });
 
-test("undefined and null arguments fail with an incident hold", async () => {
-  await assert.rejects(requirePrivateMirror(), /PRIVATE_MIRROR_SUSPENDED/);
-  await assert.rejects(requirePrivateMirror(null), /PRIVATE_MIRROR_SUSPENDED/);
+test("env-style approvals, token shape and mock metadata cannot unlock lockdown",async()=>{
+  for(const options of [
+    {approvedDestinations:[]},
+    {approvedDestinations:[destination]},
+    {approvedDestinations:Array(100).fill(destination)},
+    {token:undefined},
+    {token:null},
+    {token:""},
+    {token:"synthetic-test-token"},
+    {token:{value:"synthetic-test-token"}},
+    {source:null},
+    {destination:null},
+    {source:"../../invalid"},
+    {destination:"a/b?public=false"},
+    {source:"x/y",destination:"x/y"}
+  ]) await deniedBeforeNetwork(options);
 });
 
-test("metadata preflight CLI is denied without credential exposure", () => {
-  const result = spawnSync(process.execPath,[cli,source,destination],{
-    encoding:"utf8",timeout:5000,env:{...process.env,
-      GH_TOKEN:base.token,ORES_APPROVED_PRIVATE_MIRRORS:destination}});
-  assert.equal(result.status,1,result.stderr);
-  assert.match(result.stderr,/PRIVATE_MIRROR_SUSPENDED/);
-  assert.doesNotMatch(result.stdout+result.stderr,/FAKE_METADATA_TEST_TOKEN|PRIVATE_MIRROR_APPROVED/);
+test("pathological metadata and hostile mock fetch never execute",async()=>{
+  for(const response of [
+    {private:true,visibility:"private",fork:false,disabled:false,
+      default_branch:"main",id:123},
+    {private:true,visibility:"public",id:123},
+    {private:false,visibility:"private",id:123},
+    {private:true,visibility:"private",fork:true,id:123},
+    {private:true,visibility:"private",id:-1}
+  ]) {
+    let lookedUp=0;
+    await assert.rejects(requirePrivateMirror({...baseline,
+      fetchImpl:async()=>{lookedUp++;return {status:200,json:async()=>response};}
+    }),DENIED);
+    assert.equal(lookedUp,0);
+  }
 });
 
-test("metadata preflight CLI denies missing arguments", () => {
-  const result = spawnSync(process.execPath,[cli],{encoding:"utf8",timeout:5000});
-  assert.equal(result.status,1,result.stderr);
-  assert.match(result.stderr,/PRIVATE_MIRROR_SUSPENDED/);
+test("CLI remains disabled even when caller supplies a destination allowlist and token",()=>{
+  const exe=fileURLToPath(new URL("../bin/require-private-mirror.mjs",import.meta.url));
+  const proc=spawnSync(process.execPath,[exe,source,destination],{
+    encoding:"utf8",timeout:3000,
+    env:{PATH:process.env.PATH,ORES_APPROVED_PRIVATE_MIRRORS:destination,
+      GH_TOKEN:"synthetic-test-token"}
+  });
+  assert.equal(proc.status,1);
+  assert.equal(proc.stdout,"");
+  assert.match(proc.stderr,DENIED);
+  assert.doesNotMatch(proc.stderr,/synthetic-test-token/);
 });
 
-test("imported metadata verifier does not run any network requests", () => {
-  const url = new URL("../bin/require-private-mirror.mjs", import.meta.url).href;
-  const script = `globalThis.fetch=()=>{throw Error("FETCH_CALLED")}; import(${JSON.stringify(url)}).then(()=>console.log("IMPORT_OK"));`;
-  const result = spawnSync(process.execPath,["--input-type=module","-e",script],{encoding:"utf8",timeout:5000});
-  assert.equal(result.status,0,result.stderr);
-  assert.equal(result.stdout.trim(),"IMPORT_OK");
-  assert.equal(result.stderr,"");
+test("disabled admission guard is the first executable operation",()=>{
+  const body=readFileSync(new URL("../bin/require-private-mirror.mjs",import.meta.url),"utf8");
+  const fn=body.slice(body.indexOf("export async function requirePrivateMirror("));
+  assert.match(fn,/\(_untrustedOptions\) \{[\s\S]*?\/\/ Incident containment LOCKDOWN/);
+  const denial=fn.indexOf('throw Error("PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL")');
+  assert.ok(denial>=0);
+  for(const action of ["repoName(source)","repoMetadata(from","fetchImpl(","await repoMetadata("]){
+    const i=fn.indexOf(action);
+    if(i>=0) assert.ok(denial<i,"lockdown must precede "+action);
+  }
+});
+
+test("denial happens before malicious option getters and Proxy traps",async()=>{
+  let effects=0;
+  const hostile=new Proxy({},{
+    get(){effects++;throw Error("OPTIONS_GET_TRAP_EXECUTED");},
+    ownKeys(){effects++;throw Error("OPTIONS_OWNKEYS_TRAP_EXECUTED");},
+    getOwnPropertyDescriptor(){effects++;throw Error("OPTIONS_DESCRIPTOR_TRAP_EXECUTED");},
+    getPrototypeOf(){effects++;throw Error("OPTIONS_PROTOTYPE_TRAP_EXECUTED");}
+  });
+  const getters=Object.defineProperties({},{
+    source:{enumerable:true,get(){effects++;throw Error("SOURCE_GETTER_EXECUTED");}},
+    fetchImpl:{enumerable:true,get(){effects++;throw Error("FETCH_GETTER_EXECUTED");}},
+    token:{enumerable:true,get(){effects++;throw Error("TOKEN_GETTER_EXECUTED");}}
+  });
+  for(const options of [undefined,null,hostile,getters,42,"malformed"]) {
+    await assert.rejects(requirePrivateMirror(options),DENIED);
+  }
+  assert.equal(effects,0,"zero caller-controlled option reads before lockdown");
+});
+
+test("all nine unresolved incidents retain a non-authorizing transfer hold",()=>{
+  const registry=JSON.parse(readFileSync(new URL(
+    "../docs/security/private-ci-incident-disposition-review-v1.json",import.meta.url),"utf8"));
+  const incidents=[22,77,127,171,172,198,200,212,252];
+  assert.equal(registry.status,"NON_AUTHORIZING_REVIEW_ONLY");
+  assert.equal(registry.source_transfer_authorized,false);
+  assert.equal(registry.incident_repository,"ores-truffle-oreslang/oreslang-platform-conformance");
+  const actual=registry.incidents.map(x=>x.number);
+  assert.equal(new Set(actual).size,actual.length,"duplicate incident identity");
+  assert.deepEqual([...actual].sort((a,b)=>a-b),
+    [...incidents].sort((a,b)=>a-b));
+  assert.ok(registry.incidents.every(x=>x.status==="hold"));
+  assert.equal(incidents.length,9);
 });

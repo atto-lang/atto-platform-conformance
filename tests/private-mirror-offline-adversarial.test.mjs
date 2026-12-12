@@ -33,7 +33,7 @@ for(let i=0;i<variations.length;i++){
       const request=value && {...value,fetchImpl(){
         calls++; throw Error("NETWORK_CALLED");
       }};
-      await assert.rejects(fn(request),/PRIVATE_MIRROR_SUSPENDED/);
+      await assert.rejects(fn(request),/PRIVATE_MIRROR_SUSPENDED|PRIVATE_MIRROR_DENIED|PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
       assert.equal(calls,0);
     });
   }
@@ -46,7 +46,7 @@ for(const [name,fn] of [["publisher",publishPrivateMirror],
       get(){probes++;throw Error("GETTER_EXECUTED");},
       ownKeys(){probes++;throw Error("OWNKEYS_EXECUTED");},
     });
-    await assert.rejects(fn(input),/PRIVATE_MIRROR_SUSPENDED/);
+    await assert.rejects(fn(input),/PRIVATE_MIRROR_SUSPENDED|PRIVATE_MIRROR_DENIED|PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
     assert.equal(probes,0);
   });
   test(name+" never performs a global fetch",async()=>{
@@ -54,7 +54,7 @@ for(const [name,fn] of [["publisher",publishPrivateMirror],
     let calls=0;
     globalThis.fetch=()=>{calls++;throw Error("FETCH_CALLED");};
     try{
-      await assert.rejects(fn(opts),/PRIVATE_MIRROR_SUSPENDED/);
+      await assert.rejects(fn(opts),/PRIVATE_MIRROR_SUSPENDED|PRIVATE_MIRROR_DENIED|PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
       assert.equal(calls,0);
     }finally{globalThis.fetch=original;}
   });
@@ -69,7 +69,7 @@ for(const [name,fn] of [["publisher",publishPrivateMirror],
         encoding:"utf8",timeout:5000,
       });
     assert.equal(result.status,1,result.error?.message);
-    assert.match(result.stderr,/PRIVATE_MIRROR_SUSPENDED/);
+    assert.match(result.stderr,/PRIVATE_MIRROR_SUSPENDED|PRIVATE_MIRROR_DENIED|PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
     assert.doesNotMatch(result.stdout+result.stderr,
       /DUMMY_SECRET_VALUE|PRIVATE_MIRROR_APPROVED|PRIVATE_MIRROR_PUBLISHED/);
   });
