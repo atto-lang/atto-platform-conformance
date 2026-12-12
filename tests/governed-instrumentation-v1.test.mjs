@@ -210,3 +210,66 @@ test("nested secret attributes and oversized telemetry cannot bypass allowlists"
   fails(() => new TelemetryBuffer({capacity: 2, allowedAttributes: new Array(65).fill("x")}),
     "INVALID_BUFFER");
 });
+
+test("issued invocation snapshots are immutable and release is exactly once", () => {
+  const r = setup();
+  const [job] = r.request(ops, "acme", ["acme.checkout"], "deep");
+  const id = r.complete(job, good("acme.checkout")).version;
+  const a = r.enter("acme.checkout"), b = r.enter("acme.checkout");
+  assert.ok(Object.isFrozen(a.version));
+  r.request(ops, "acme", ["acme.checkout"], "off");
+  r.exit(a);
+  fails(() => r.exit(a), "LEASE_UNDERFLOW");
+  fails(() => r.exit({...b}), "UNRECOGNIZED_LEASE");
+  assert.ok(r.state("acme.checkout").liveVersions.includes(id));
+  r.exit(b);
+  assert.ok(!r.state("acme.checkout").liveVersions.includes(id));
+});
+
+test("bounded generation-lease refinement: all length-five action histories", () => {
+  const actions = ["enter", "release-first", "release-last", "off", "probes", "deep"];
+  let histories = 0, transitions = 0;
+  function replay(history) {
+    const r = setup();
+    const aot = r.state("acme.checkout").activeVersion;
+    let active = aot, mode = "off";
+    const held = [];
+    for (const action of history) {
+      if (action === "enter") {
+        const lease = r.enter("acme.checkout");
+        assert.equal(lease.version.id, active);
+        assert.equal(lease.probes, mode === "probes");
+        held.push({lease, id: active, released: false});
+      } else if (action.startsWith("release")) {
+        const item = action === "release-first" ? held[0] : held.at(-1);
+        if (item) {
+          if (item.released) fails(() => r.exit(item.lease), "LEASE_UNDERFLOW");
+          else { r.exit(item.lease); item.released = true; }
+        }
+      } else {
+        const jobs = r.request(ops, "acme", ["acme.checkout"], action);
+        mode = action;
+        if (mode === "deep") {
+          assert.equal(jobs.length, 1);
+          const receipt = r.complete(jobs[0], good("acme.checkout"));
+          assert.equal(receipt.installed, true);
+          active = receipt.version;
+        } else { assert.equal(jobs.length, 0); active = aot; }
+      }
+      const expected = [...new Set([aot, active, ...held.filter(x => !x.released).map(x => x.id)])].sort((a,b)=>a-b);
+      const state = r.state("acme.checkout");
+      assert.equal(state.activeVersion, active);
+      assert.deepEqual(state.liveVersions, expected);
+      assert.equal(state.probes, mode === "probes");
+      transitions++;
+    }
+    histories++;
+  }
+  function enumerate(prefix) {
+    if (prefix.length === 5) { replay(prefix); return; }
+    for (const action of actions) enumerate([...prefix, action]);
+  }
+  enumerate([]);
+  assert.equal(histories, 7776);
+  assert.equal(transitions, 38880);
+});
