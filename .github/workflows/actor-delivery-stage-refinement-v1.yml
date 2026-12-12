@@ -5,6 +5,7 @@ on:
       - 'bin/actor-delivery-stage-refinement-v1.mjs'
       - 'bin/actor-delivery-identity-refinement-v1.mjs'
       - 'formal/ActorDeliveryStageCountsV1.smt2'
+      - 'formal/ActorDeliveryIdentityV1.smt2'
       - 'docs/ACTOR_DELIVERY_STAGE_REFINEMENT_V1.md'
       - '.github/workflows/actor-delivery-stage-refinement-v1.yml'
   workflow_dispatch:
@@ -33,3 +34,12 @@ jobs:
           for ((i=0;i<6;i++)); do echo sat; done >> "$RUNNER_TEMP/expected"
           z3 -smt2 "$model" > "$RUNNER_TEMP/actual"
           diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - name: Inductive distinguished identity obligations (MODEL_ONLY)
+        run: |
+          set -euo pipefail
+          model=formal/ActorDeliveryIdentityV1.smt2
+          echo '349cdd35ce73a3afc0d985d042f4cfc53fc4269138becc990df7fdf56de9c8e5  formal/ActorDeliveryIdentityV1.smt2' | sha256sum -c -
+          for ((i=0;i<12;i++)); do echo unsat; done > "$RUNNER_TEMP/identity-expected"
+          for ((i=0;i<18;i++)); do echo sat; done >> "$RUNNER_TEMP/identity-expected"
+          z3 -smt2 "$model" > "$RUNNER_TEMP/identity-actual"
+          diff -u "$RUNNER_TEMP/identity-expected" "$RUNNER_TEMP/identity-actual"
