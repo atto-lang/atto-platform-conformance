@@ -9,3 +9,9 @@ Graceful close stops ingress, permits draining. Abort discards queued work, fenc
 Run `node bin/actor-delivery-stage-refinement-v1.mjs`. Exact finite-state execution in the authoring JavaScript runtime: 6512 reachable states, 520960 transitions, 5 deliberately invalid transitions detected. GitHub Node CI and backend refinement remain outstanding.
 
 Required backend evidence: actual compiler-emitted sends, handler return/failure, durable storage receipt, explicit reply, graceful/forced retirement, stale completion and exact generation restart, with real guest execution. No model count is a substitute for that evidence.
+
+## Parametric count induction
+
+The companion `formal/ActorDeliveryStageCountsV1.smt2` checks a serialized aggregate count abstraction over arbitrary mathematical integers, rather than fixed queue sizes or a fixed history depth. The eight safety queries return UNSAT and three nonvacuity plus three mutation-witness queries return SAT under Z3 4.13.3.0, executed locally against SHA-256 `f72debd680c9a34d008dd934d4416224ec0317bbd28575dfdea8d6da7799c33e`.
+
+The rank 4q+3r+2p+d is nonincreasing after ingress closes, and strictly decreases on modeled productive transitions. This is conditional progress, not scheduler fairness or unconditional liveness. The count abstraction does not prove per-message identity, FIFO, finite machine integer overflow, genuine persistence, or runtime refinement. Those require separate identity-level and backend evidence.

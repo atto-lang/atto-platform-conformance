@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'bin/actor-delivery-stage-refinement-v1.mjs'
+      - 'formal/ActorDeliveryStageCountsV1.smt2'
       - 'docs/ACTOR_DELIVERY_STAGE_REFINEMENT_V1.md'
       - '.github/workflows/actor-delivery-stage-refinement-v1.yml'
   workflow_dispatch:
@@ -18,3 +19,15 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: node bin/actor-delivery-stage-refinement-v1.mjs
+      - name: Inductive count obligations (MODEL_ONLY)
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          model=formal/ActorDeliveryStageCountsV1.smt2
+          echo 'f72debd680c9a34d008dd934d4416224ec0317bbd28575dfdea8d6da7799c33e  formal/ActorDeliveryStageCountsV1.smt2' | sha256sum -c -
+          for ((i=0;i<8;i++)); do echo unsat; done > "$RUNNER_TEMP/expected"
+          for ((i=0;i<6;i++)); do echo sat; done >> "$RUNNER_TEMP/expected"
+          z3 -smt2 "$model" > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
