@@ -43,7 +43,27 @@ jobs:
         run: |
           set -euo pipefail
           node --test tests/mcp-m0-admission-ledger.test.mjs tests/mcp-m0-frame-guard.test.mjs tests/mcp-dev-control-m0-v1.test.mjs
-      - run: npm test
+      - name: Test source-free conformance and provenance validators
+        run: npm test
+      - name: Validate 52-repository candidate structure (offline only)
+        run: |
+          npm run check:integration
+          npm run check:compatibility
+          npm run check:head-snapshot
+          npm run check:ml-source-lock
+      - name: Prove unverified candidate cannot pass release gate
+        shell: bash
+        run: |
+          set +e
+          npm run gate:release > gate-output.txt 2>&1
+          gate_status=$?
+          set -e
+          cat gate-output.txt
+          if [ "$gate_status" -ne 3 ]; then
+            echo "Expected gate:release to return 3; got $gate_status" >&2
+            exit 1
+          fi
+          grep -q 'RELEASE_BLOCKED' gate-output.txt
       - name: Merge-wave exact-head Node 22 regression receipt (HOST-ONLY, NON-AUTHORIZING)
         env:
           EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
