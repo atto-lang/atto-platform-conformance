@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+<<<<<<< HEAD
  * DISABLED private source publisher. Legacy Git object/blob/ref copy logic
  * was deliberately removed after historical private-source exposure.
  *
@@ -9,6 +10,12 @@
  * performed by this module. Keep this gate fail-closed.
  */
 import {pathToFileURL} from "node:url";
+
+// Alias preserved for the legacy quarantine contract test
+// (tests/legacy-publisher-quarantine-contract.test.mjs) introduced by PR #260.
+// Same fail-closed deny message; no caller-controlled option can change it.
+export const LEGACY_PUBLISHER_HOLD =
+  "PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL";
 
 export async function publishPrivateMirror(_untrustedOptions) {
   // Do not destructure untrusted options: accessors may run before the first
