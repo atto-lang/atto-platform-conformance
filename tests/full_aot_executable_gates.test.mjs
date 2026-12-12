@@ -232,3 +232,28 @@ test('new native targets remain unexecuted until real adapters exist', () => {
     assert.doesNotMatch(result.stdout, /passed/i);
   }
 });
+
+test('all nine canonical fixture identities and expected results remain pinned', () => {
+  let rejected=0;
+  for(let i=0;i<manifest.cases.length;i++){
+    for(const mutate of [
+      c=>{c.id='substitute-'+c.id;},
+      c=>{c.feature_id='unrelated-feature';},
+      c=>{c.fixture=c.fixture.replace(/\.atto$/, '-other.atto');},
+      c=>{c.git_blob_sha='a'.repeat(40);},
+      c=>{c.expected_main_i64='999';},
+    ]){
+      const m=clone(); mutate(m.cases[i]);
+      assert.throws(()=>validateContract(m)); rejected++;
+    }
+  }
+  assert.equal(rejected,45);
+  for(const field of manifest.required_evidence){
+    const m=clone();m.required_evidence=m.required_evidence.filter(x=>x!==field);
+    assert.throws(()=>validateContract(m));
+    const replacement=clone();replacement.required_evidence[replacement.required_evidence.indexOf(field)]='irrelevant';
+    assert.throws(()=>validateContract(replacement));
+  }
+  const reorder=clone();reorder.cases.reverse();reorder.required_evidence.reverse();
+  assert.doesNotThrow(()=>validateContract(reorder));
+});
