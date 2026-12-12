@@ -87,3 +87,78 @@ function replay({ id, steps, capacity = 8 }) {
 
 for (const scenario of contract.model_scenarios)
   test(`cooperative deadlock reference: ${scenario.id}`, () => replay(scenario));
+
+test('exhaustive four-execution mandatory wait admission and handoff', () => {
+  // -2 = runnable, -1 = pending with an independent completion alternative.
+  // 0..3 = mandatory producer. The closure oracle is independent of the
+  // linked-list witness walk in replay(). No scheduler fairness is assumed.
+  const ids = ['a', 'b', 'c', 'd'];
+  const n = ids.length;
+  function cyclic(graph) {
+    const reach = graph.map(p => ids.map((_, j) => p === j));
+    for (let k = 0; k < n; k++)
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++)
+          reach[i][j] ||= reach[i][k] && reach[k][j];
+    return reach.some((row, i) => row[i]);
+  }
+  const choices = [-2, -1, 0, 1, 2, 3];
+  let cases = 0, rejected = 0, retargets = 0;
+  for (let mask = 0; mask < choices.length ** n; mask++) {
+    let value = mask;
+    const graph = ids.map(() => {
+      const p = choices[value % choices.length];
+      value = Math.floor(value / choices.length);
+      return p;
+    });
+    if (cyclic(graph)) continue;
+    const prefix = graph.flatMap((p, i) => p === -2 ? [] : [{
+      op: 'wait', waiter: ids[i], epoch: 1, producer: ids[p],
+      alternative: p === -1, expect: 'pending',
+    }]);
+    for (let i = 0; i < n; i++) {
+      for (const p of choices.slice(1)) {
+        const candidate = graph.slice();
+        candidate[i] = p;
+        const deadlock = cyclic(candidate);
+        const retarget = graph[i] !== -2;
+        let witness;
+        if (deadlock) {
+          witness = [ids[i]];
+          let current = p;
+          for (let hops = 0; hops <= n; hops++) {
+            witness.push(ids[current]);
+            if (current === i) break;
+            current = candidate[current];
+          }
+          assert.equal(witness.at(-1), ids[i]);
+          rejected++;
+        }
+        const steps = [...prefix, {
+          op: retarget ? 'retarget' : 'wait', waiter: ids[i], epoch: 1,
+          producer: ids[p], alternative: p === -1,
+          expect: deadlock ? 'deadlock' : 'pending', witness,
+        }];
+        if (deadlock) {
+          // Failed admission or handoff must leave no old edge. A stale
+          // completion cannot settle a replacement with a newer epoch.
+          steps.push({ op: 'wait', waiter: ids[i], epoch: 2,
+            alternative: true, expect: 'pending' });
+          steps.push({ op: 'settle', waiter: ids[i], epoch: 1,
+            outcome: 'cancelled', expect: 'stale' });
+        }
+        for (let j = 0; j < n; j++) {
+          if (j !== i && graph[j] === -2) continue;
+          steps.push({ op: 'settle', waiter: ids[j],
+            epoch: j === i && deadlock ? 2 : 1,
+            outcome: 'cancelled', expect: 'cancelled' });
+        }
+        replay({ id: JSON.stringify({ graph, i, p }), steps });
+        cases++;
+        if (retarget) retargets++;
+      }
+    }
+  }
+  assert.equal(cases, 8640);
+  assert.ok(rejected > 0 && retargets > 0);
+});
