@@ -59,6 +59,15 @@ compilation on the pilot base fails in `ToolManifestV1Test`. This record
 tracks local guest runs on the listed branches. Integration and hosted CI
 status belong to the associated pull requests.
 
+After switching to the canonical committed-source audit, the expanded compiler
+heads passed the following focused runs.
+
+| Target | Compiler commit | Compiler tree | Local run |
+| --- | --- | --- | --- |
+| JVM | `9796f00eba5ccd06c1483b746993166e1776557f` | `840c2da4d973269b15be8334df1f4213c6df4be7` | 3 packaged CLI guests returned 42 |
+| LLVM native | `dc91b37f37e1485f567f763773aa78d925afd0b4` | `f63137e881fd95fc64dbefee9f3134765182c4a5` | 27/27 guest or rejection cases |
+| Rust-generated Wasm | `eed7b830c7d9a022369bd6cf60f0c12e0fe7844a` | `84609fd201b2039afea9c236bbe5496f6ee7a1b8` | 18/18 guest or rejection cases with Rust 1.85.1 |
+
 ## LLVM-emitted Wasm comparison
 
 The expansion LLVM compiler emitted `wasm32-unknown-unknown` IR from the
@@ -87,6 +96,10 @@ source and emitted ESM that returned 42 in Node. On
 including alias resolution and rejection of caller-supplied comparison
 source. See [JavaScript #1048](https://github.com/atto-lang/atto-source.js/pull/1048).
 
+The [hosted comparison job](https://github.com/atto-lang/atto-source.js/actions/runs/48992322397/job/150689486503)
+ran the static-link suite at `4228eba03097351b0685efb760dac4eb16275b42`
+and tree `f5d44c3a9ff950891a4952d0b7a7f1f34d9bae10`.
+
 The browser compiler built from Rust commit
 `7cd829fa3126b86fb09cca7a5f5434a37130f79f` (tree
 `5d4398f7b40879e06f5475f6c5b83e4cc7f7a2f3`) returned 42 on the same
@@ -104,6 +117,9 @@ executed the same test at Wasm commit `0d155d4ce8d19b5500f848812ef85b534b30cbb3`
 and tree `de4fe1eaaee7a9a1a35dd084e9f59c8e6d9f5d8e`. It verified the Rust
 compiler tree and source lock, rebuilt with Rust 1.85.1, and returned 42 with zero
 imports under Node 22. The compiler and guest hashes matched the local run.
+The [rerun after the audit workflow change](https://github.com/atto-lang/atto-source.wasm/actions/runs/48991907941/job/150688177855)
+returned the same result and hashes at `2d770dd9ec12d2600b2a54e7c20a3d09ee0be4e4`
+and tree `71efe3d779cb93e2599d32945fa28fbc77d9f320`.
 
 ## .NET hosted source wrapper
 
