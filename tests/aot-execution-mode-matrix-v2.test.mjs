@@ -30,7 +30,7 @@ function check(r,admit) {
 test('all backend, mode, artifact and execution flag combinations',()=>{
   let count=0;
   for(const b of backends) for(const m of modes) for(const k of kinds) for(let mask=0;mask<32;mask++) {
-    const allowed=m==='jit' ? k===kinds[4] && (mask&9)===9
+    const allowed=m==='jit' ? k===kinds[4] && (mask&25)===9
       : k===nativeKind(b) && (mask&23)===17 && (m==='hybrid'||(mask&8)===0);
     check(claim(b,m,k,mask),allowed); count++;
   }
