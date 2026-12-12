@@ -58,3 +58,43 @@ The JVM run used the repository's CLI guest runner because Maven test
 compilation on the pilot base fails in `ToolManifestV1Test`. This record
 tracks local guest runs on the listed branches. Integration and hosted CI
 status belong to the associated pull requests.
+
+## LLVM-emitted Wasm comparison
+
+The expansion LLVM compiler emitted `wasm32-unknown-unknown` IR from the
+shared `core_cmp.atto` guest with `--library-profile=core`. LLVM Clang
+20.1.8 linked it with `-nostdlib`. The isolated runner in
+[atto-source.wasm at 7b25960](https://github.com/atto-lang/atto-source.wasm/tree/7b25960fd2897a94eb45933df5b3459c66478498)
+observed result 42, zero imports, and zero host capabilities.
+
+| Input or output | SHA-256 |
+| --- | --- |
+| LLVM compiler executable | `ac5947f384b7d4265a2cd2fb2da15eaab111ddd2e08f361db0653f9e7ddecaa4` |
+| Comparison guest source | `b384433868ebf6502fa37385bd09fc7d654ee8b542226ac6ef86ddc4b3da9fdd` |
+| Emitted Wasm | `2623df7cd761b681e23803ee27ec60b8ab1e50a9941ed6482bbbc16b581f7fea` |
+
+The ordinary `atto-source.wasm` publication bridge rejects the comparison
+fixture with `source imports require verified complete Wasm module graph`.
+The execution above covers the LLVM backend's Wasm target and isolated
+runner. Built-in import provenance through the publication bridge is pending.
+
+## JavaScript and browser compiler
+
+The JavaScript compiler's `--core-linked` path used the pinned comparison
+source and emitted ESM that returned 42 in Node. On
+`115db80f9fb4e9fb31befa3ca94e4a6f830f06bf` (tree
+`6753fb6b1abf39d1305e78c7735bc2b24c171245`), 35 focused tests passed,
+including alias resolution and rejection of caller-supplied comparison
+source. See [JavaScript #1048](https://github.com/atto-lang/atto-source.js/pull/1048).
+
+The browser compiler built from Rust commit
+`7cd829fa3126b86fb09cca7a5f5434a37130f79f` (tree
+`5d4398f7b40879e06f5475f6c5b83e4cc7f7a2f3`) returned 42 on the same
+fixture with zero imports. The test also checked reserved path and shadow
+handling and observed that hosted output required a host binding. The
+compiler binary hash was
+`c07d5e6d67b3819bb40cd9cfb333d4c52cc4151a75c6955cf23cc228ef22b508`;
+the guest hash was
+`cbb28f0c6226cc9e6952da68939437f1c667ce026eaa26a7512f64d667c6171e`.
+This ran the browser compiler's Wasm ABI under Node. See
+[Wasm #938](https://github.com/atto-lang/atto-source.wasm/pull/938).
