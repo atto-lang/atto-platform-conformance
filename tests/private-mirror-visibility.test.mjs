@@ -124,3 +124,18 @@ test("denial happens before malicious option getters and Proxy traps",async()=>{
   }
   assert.equal(effects,0,"zero caller-controlled option reads before lockdown");
 });
+
+test("all nine unresolved incidents retain a non-authorizing transfer hold",()=>{
+  const registry=JSON.parse(readFileSync(new URL(
+    "../docs/security/private-ci-incident-disposition-review-v1.json",import.meta.url),"utf8"));
+  const incidents=[22,77,127,171,172,198,200,212,252];
+  assert.equal(registry.status,"NON_AUTHORIZING_REVIEW_ONLY");
+  assert.equal(registry.source_transfer_authorized,false);
+  assert.equal(registry.incident_repository,"ores-truffle-oreslang/oreslang-platform-conformance");
+  const actual=registry.incidents.map(x=>x.number);
+  assert.equal(new Set(actual).size,actual.length,"duplicate incident identity");
+  assert.deepEqual([...actual].sort((a,b)=>a-b),
+    [...incidents].sort((a,b)=>a-b));
+  assert.ok(registry.incidents.every(x=>x.status==="hold"));
+  assert.equal(incidents.length,9);
+});
