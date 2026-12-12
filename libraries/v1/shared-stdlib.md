@@ -138,3 +138,43 @@ unsupported cases remained explicit.
 
 See the [.NET draft](https://github.com/atto-lang/atto-source.net/pull/993)
 and the [committed-source audit and wrapper draft](https://github.com/atto-lang/atto-common-source/pull/332).
+
+## Shared policy expansion
+
+These local receipts use an upstream source pin reachable from common-source
+main at `d01f0d18c96e534d2b1bc6c58adc48f1b057f7a8` and tree
+`9138cfa41b360b03dcc69fb6fd796c8c8daae239`.
+
+| Compiler draft | Commit | Tree | Execution |
+| --- | --- | --- | --- |
+| [Java #3599](https://github.com/atto-lang/atto-source.java/pull/3599) | `4e122f35965a8daca44492196d6ef81c663adf31` | `a7a453669134d81643aad8ca970be726b52726dd` | Packaged byte matches for allocator stats and logical scrub policy, four JVM guests returned 42, and three rejection controls passed. |
+| [LLVM #2167](https://github.com/atto-lang/atto-source.llvm/pull/2167) | `a967bfa13478c73a014d0576372e30c30466afed` | `ed5231b199e21a477161a175e561a056b3eff8d1` | 29 native library guest or rejection cases. The new guest imported byte budget, arena lifecycle and hosted watermarks. |
+| [Rust #1926](https://github.com/atto-lang/atto-source.rs/pull/1926) | `cdf047e7885182fe79142801fc9e53d79cc3ef30` | `4cbc097b9b177c9b03f7d0b8fb8a71bd1ee0601f` | 19 library guest or rejection cases. A separate scalar arena program exercised 56 assertions and 352 differential cases. |
+| [.NET #1044](https://github.com/atto-lang/atto-source.net/pull/1044) | `88d203375d2c83127c52ca75362b293f479ee50b` | `6777330890b3e9385b5fd947f86af691b56170f9` | 131 local tests including the compiled CIL byte-budget guest. |
+
+LLVM and .NET import the same byte-budget declarations with a generated named
+module. Rust imports the shared atomic ordering validation functions. Its arena
+program compiles the shared file-scope policy directly. None of these scalar
+guests exercises physical arena retirement or atomic storage.
+
+## Default-branch inventory
+
+The 2026-12-12 snapshot inspected 14 default-branch Git trees and found no
+tracked `vendor/atto-stdlib/lock.json` at those heads. The public snapshots below
+use the same path-based inventory as the audit and count regular tracked files.
+Some files are source candidates. Compiler registration, target capabilities
+and guest execution are established by their own evidence.
+
+| Public backend and commit | Git tree | `.atto` files in core / alloc / std | Legacy `.ores` files |
+| --- | --- | --- | ---: |
+| [java](https://github.com/atto-lang/atto-source.java/tree/b9bcec1a450bc28f377b935b7d848835927ff8c1) | `3d081e3448b0ec0f5dd03be374d6dbb130a26700` | 21 / 28 / 69 | 6 |
+| [llvm](https://github.com/atto-lang/atto-source.llvm/tree/3145d0146c0ea441d747742082737eff1556042e) | `0e40441ae78b73e40bf00686327e06601f50d8c7` | 29 / 29 / 46 | 1 |
+| [rs](https://github.com/atto-lang/atto-source.rs/tree/b66761aa5fa12b1b2fd11194641a936b194d1b4c) | `48ae8d2b22184e41fb709955f6ce860524aa789d` | 24 / 11 / 29 | 0 |
+| [cranelift](https://github.com/atto-lang/atto-source.cranelift/tree/98cec193af13757bdd8522d488104cc9bb92f433) | `82aa4ebd918230628c162fff83f20934c336d4c4` | 20 / 7 / 27 | 0 |
+| [net](https://github.com/atto-lang/atto-source.net/tree/6e94e3e7362690913ed48d18d2cc5bfccc761f07) | `3cf821dc2020bd3314d59ae4017c509fb2d4244e` | 27 / 10 / 36 | 4 |
+| [js](https://github.com/atto-lang/atto-source.js/tree/10f7f4fcbd741247c7d59143aea738829195e461) | `d74764fe30e264055064d61c48e78d1c56ee1a75` | 23 / 8 / 25 | 0 |
+| [wasm](https://github.com/atto-lang/atto-source.wasm/tree/093fe901b9643d7e68be97167c3c3844b93909f2) | `359642baf6968be1eba3fc1e4260c529404e3495` | 20 / 8 / 37 | 0 |
+| [forge](https://github.com/atto-lang/atto-source.forge/tree/97af4041a9b5b52725cbd3bf5b75f2d68aa7b7ed) | `0ab56614020d77190023aa7f767d55fbc5c4e974` | 20 / 8 / 31 | 0 |
+| [hdl](https://github.com/atto-lang/atto-source.hdl/tree/a6b2d268346af2b441f39ef6ff759ec6e1192280) | `f923bb935464dadd3b8767a4984c9af70ef2422d` | 21 / 5 / 22 | 0 |
+| [realtime](https://github.com/atto-lang/atto-source.realtime/tree/2aa12750627d2d1008596706939468f4a2f38a33) | `f38e9cdde52e37f04677d3abf0f031722e7d0cf2` | 8 / 1 / 4 | 0 |
+| [atto](https://github.com/atto-lang/atto-source.atto/tree/8b8c952070051761700b45ab85eae0a658c3c725) | `add03ba3e81d231cbc779e45066908bc96efdce3` | 8 / 1 / 4 | 0 |
