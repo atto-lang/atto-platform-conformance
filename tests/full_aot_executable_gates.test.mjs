@@ -20,10 +20,10 @@ test('nine source-only full-AOT fixture cases are pinned by Git blob SHA', () =>
   }
 });
 
-test('all six backends remain explicitly unexecuted', () => {
+test('all eight profiles remain explicitly unexecuted', () => {
   assert.deepEqual(Object.keys(manifest.profiles).sort(),
     ['forge-native', 'graal-native-image', 'llvm-native',
-     'net-native', 'rust-source-wasm', 'wasm-precompiled'].sort());
+     'net-native', 'rust-source-wasm', 'wasm-precompiled', 'rust-native', 'cranelift-native'].sort());
   assert.ok(Object.values(manifest.profiles).every(p => p.status === 'not_executed'));
 });
 
@@ -199,4 +199,36 @@ test('native completion keeps Forge stdout and LLVM exit profiles distinct', asy
     x=>{delete x[0].generated_cpp_sha256;}, x=>{x[0].artifact_sha256=x[1].artifact_sha256;},
     x=>{x[4].main_i64='42';}, x=>{x[4].generated_cpp_sha256='b'.repeat(64);}
   ]){const copy=structuredClone(good);mutate(copy);assert.throws(()=>requireCompleteNativeCases(cases,copy,'forge-native'));}
+});
+
+test('profile identity cannot be swapped, omitted or relabeled as native AOT', () => {
+  for (const name of Object.keys(manifest.profiles)) {
+    for (const mutate of [
+      m => { delete m.profiles[name]; },
+      m => { m.profiles['unknown-native'] = m.profiles[name]; delete m.profiles[name]; },
+      m => { m.profiles[name].backend = 'other'; },
+      m => { m.profiles[name].artifact_kind = 'native-host-runtime'; },
+      m => { m.profiles[name].full_native_aot = !m.profiles[name].full_native_aot; },
+      m => { m.profiles[name].runtime_engine_jit = 'allowed'; },
+      m => { m.profiles[name].status = 'passed'; },
+    ]) {
+      const altered = clone(); mutate(altered);
+      assert.throws(() => validateContract(altered), name);
+    }
+  }
+});
+
+test('new native targets remain unexecuted until real adapters exist', () => {
+  const sha = 'a'.repeat(40);
+  for (const profile of ['rust-native','cranelift-native']) {
+    const result = spawnSync(process.execPath,
+      [resolve(root, 'bin/run-full-aot-executable-gates.mjs'),
+       '--profile', profile, '--attoc', '/tmp/no-attoc',
+       '--source-repo', '/tmp/no-repo', '--checkout-head', sha,
+       '--source-head', sha, '--source-tree', sha, '--receipt', '/tmp/no-proof.json'],
+      {encoding:'utf8'});
+    assert.equal(result.status, 1, profile);
+    assert.match(result.stderr, /no executable adapter yet/i);
+    assert.doesNotMatch(result.stdout, /passed/i);
+  }
 });

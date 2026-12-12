@@ -18,7 +18,7 @@ function good(backend='llvm',mode='full-aot') {
   };
 }
 const classify=x=>check(x,expected);
-for (const backend of ['java','llvm','net','wasm','cranelift']) {
+for (const backend of ['java','llvm','net','wasm','cranelift','forge','rs']) {
   test(backend+': linked guest receipt is only structural and still needs independent review',()=>{
     const out=classify(good(backend));
     assert.equal(out.classification,'AOT_STRUCTURAL_REVIEW_REQUIRED');
@@ -34,6 +34,7 @@ test('hybrid needs a real JIT-off baseline even if optimization JIT ran',()=>{
 test('JIT-only cannot masquerade as full AOT',()=>{
   const x=good();x.mode='jit';x.artifact.kind='jit-only-guest';
   x.execution.aotBaselineRanWithoutJit=false;
+  x.execution.runtimeGuestJitUsed=true;
   x.closure.macrosEliminated=false;
   assert.equal(classify(x).classification,'JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED');
   assert.equal(classify(x).releaseQualified,false);
@@ -71,6 +72,7 @@ test('zero-step action failures are NOT_EXECUTED, not compiler test failures',()
   x.execution.guestEntrypointRan=false;x.execution.guestOutputSha256=null;
   x.execution.aotBaselineRanWithoutJit=false;
   x.sourceProgramSha256=null;x.compilerSha256=null;
+  Object.keys(x.closure).forEach(k=>{x.closure[k]=false;});
   assert.equal(classify(x).classification,'NOT_EXECUTED');
   x.status='FAILED';assert.equal(classify(x).classification,'INVALID');
 });
@@ -80,6 +82,7 @@ test('unsupported does not imply verified parity',()=>{
   x.execution.guestEntrypointRan=false;x.execution.guestOutputSha256=null;
   x.execution.aotBaselineRanWithoutJit=false;
   x.sourceProgramSha256=null;x.compilerSha256=null;
+  Object.keys(x.closure).forEach(k=>{x.closure[k]=false;});
   assert.equal(classify(x).classification,'UNSUPPORTED');
   assert.equal(classify(x).releaseQualified,false);
 });
@@ -115,7 +118,7 @@ test('no executed evidence if runner, steps or binary output is absent',()=>{
 
 test('structural review cannot be mistaken for successful release gating',()=>{
   for(const x of [good('llvm','full-aot'),good('wasm','hybrid'),good('java','jit')]) {
-    if(x.mode==='jit') { x.artifact.kind='jit-only-guest'; }
+    if(x.mode==='jit') { x.artifact.kind='jit-only-guest'; x.execution.runtimeGuestJitUsed=true; x.execution.aotBaselineRanWithoutJit=false; }
     const out=classify(x);
     assert.equal(out.ok,false);
     assert.equal(out.releaseQualified,false);
@@ -126,6 +129,7 @@ test('structural review cannot be mistaken for successful release gating',()=>{
 test('unexecuted receipt rejects forged job and output witnesses',()=>{
   const base=good();base.status='NOT_EXECUTED';
   base.sourceProgramSha256=null;base.compilerSha256=null;
+  Object.keys(base.closure).forEach(k=>{base.closure[k]=false;});
   base.artifact={kind:'none',sha256:null};
   base.execution={jobId:null,runnerName:null,completedSteps:0,
     guestEntrypointRan:false,guestOutputSha256:null,
@@ -207,3 +211,27 @@ test('frozen JSON-shaped receipt remains structurally reviewable', () => {
   assert.equal(classify(claim).classification,'AOT_STRUCTURAL_REVIEW_REQUIRED');
   assert.equal(classify(claim).releaseQualified,false);
 });
+
+test('tier request or interpreter execution cannot substitute for observed JIT execution',()=>{
+  for (const backend of ['forge','cranelift','llvm','java','net','rs','wasm']) {
+    const x=good(backend,'jit');
+    x.artifact.kind='jit-only-guest';
+    x.execution.aotBaselineRanWithoutJit=false;
+    x.execution.guestInterpreterUsed=true;
+    assert.equal(classify(x).classification,'INVALID',backend);
+    x.execution.runtimeGuestJitUsed=true;
+    assert.equal(classify(x).classification,'JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED',backend);
+    assert.equal(classify(x).releaseQualified,false);
+  }
+});
+for (const backend of ['forge','rs']) {
+  test(backend+': native AOT rejects host-only, runtime JIT and Wasm substitution',()=>{
+    for(const mutate of [
+      x=>{x.artifact.kind='native-host-runtime';},
+      x=>{x.artifact.kind='closed-guest-wasm-module';},
+      x=>{x.execution.runtimeGuestJitUsed=true;},
+      x=>{x.execution.guestInterpreterUsed=true;},
+      x=>{x.closure.ownershipChecked=false;}
+    ]) {const x=good(backend);mutate(x);assert.equal(classify(x).classification,'INVALID');}
+  });
+}
