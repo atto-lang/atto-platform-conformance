@@ -10,7 +10,7 @@ Scenario IDs:
 - RML-05: slow consumer plus disconnect: bounded retained bytes, no unbounded retry and all credits return after quiescence.
 - RML-06: a foreign unknown or conflicting critical-state borrow across suspension fails before executable IR.
 - RML-07: instrumented and uninstrumented execution return the same guest result under exporter congestion.
-- RML-08: publish READY, hold the actual worker before its guest claim, then request STOP. The old invocation may execute authorized cleanup and retains its physical credits until settlement. An independent actor must finish while that old turn remains held in a parallel profile. A late old ticket must fail against both the stopped owner and any successor. If the backend permits replacement before the earlier backing settles, exercise that overlap with separate ownership and quotas.
+- RML-08: publish READY, hold the actual worker before its guest claim, then request STOP. The old invocation may execute authorized cleanup and retains its physical credits until settlement. In the parallel case, leave an eligible carrier and capacity for an independent actor, then require that actor to finish while the old turn remains held. A late old ticket must fail against both the stopped owner and any successor. If the backend permits replacement before the earlier backing settles, exercise that overlap with separate ownership and quotas.
 
 For RML-08, capture the actor incarnation, logical execution, physical
 dispatch release, wait outcome, guest or cleanup claim, and physical
