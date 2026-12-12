@@ -1,0 +1,663 @@
+{
+  "schema": "atto.tier1-parity-inventory.v1",
+  "purpose": "Advisory target inventory; fixture families are discovery pointers, not verified fixture manifests. No promotion or release certification.",
+  "policy": {
+    "initialStatus": "NOT_EXECUTED",
+    "nativeAotSeparate": true,
+    "guestGcSeparateFromHostGc": true,
+    "independentArtifactIdentity": true
+  },
+  "lanes": [
+    {
+      "id": "java",
+      "repository": "atto-lang/atto-source.java",
+      "role": "jvm",
+      "artifact": "native-image"
+    },
+    {
+      "id": "rs",
+      "repository": "atto-lang/atto-source.rs",
+      "role": "wasm-emitter",
+      "artifact": "closed-wasm-module"
+    },
+    {
+      "id": "llvm",
+      "repository": "atto-lang/atto-source.llvm",
+      "role": "native-compiler",
+      "artifact": "linked-native-guest"
+    },
+    {
+      "id": "net",
+      "repository": "atto-lang/atto-source.net",
+      "role": "clr",
+      "artifact": "native-aot"
+    },
+    {
+      "id": "cranelift",
+      "repository": "atto-lang/atto-source.cranelift",
+      "role": "native-codegen",
+      "artifact": "linked-native-guest"
+    },
+    {
+      "id": "wasm",
+      "repository": "atto-lang/atto-source.wasm",
+      "role": "wasm-integration",
+      "artifact": "closed-wasm-module"
+    },
+    {
+      "id": "js",
+      "repository": "atto-lang/atto-source.js",
+      "role": "esm-transpiler",
+      "artifact": "emitted-esm"
+    },
+    {
+      "id": "forge",
+      "repository": "atto-lang/atto-source.forge",
+      "role": "native-compiler",
+      "artifact": "linked-native-guest"
+    },
+    {
+      "id": "wasmtime",
+      "repository": "atto-lang/atto-source.wasmtime",
+      "role": "wasm-runtime",
+      "artifact": "precompiled-wasm-guest"
+    },
+    {
+      "id": "hdl",
+      "repository": "atto-lang/atto-source.hdl",
+      "role": "hardware-compiler",
+      "artifact": "emitted-systemverilog",
+      "qualificationScope": "synthesizable-subset-only",
+      "executionEvidence": "compiled RTL simulation; synthesis and equivalence reported separately; never native AOT or Wasmtime credit"
+    }
+  ],
+  "features": [
+    {
+      "id": "checked-arithmetic",
+      "fixtureFamily": "numeric-guest-v1",
+      "acceptance": "same results and typed overflow/divide failures"
+    },
+    {
+      "id": "ownership",
+      "fixtureFamily": "existing ownership and borrow fixtures",
+      "acceptance": "move, alias rejection, stale generation, failure atomicity"
+    },
+    {
+      "id": "flattened-storage",
+      "fixtureFamily": "owner lease lifecycle (#1558)",
+      "acceptance": "layout-equivalent loads/stores, exclusion and bounds"
+    },
+    {
+      "id": "suspension-effects",
+      "fixtureFamily": "existing effect and suspension fixtures",
+      "acceptance": "typed admission and continuation lifetime"
+    },
+    {
+      "id": "cancellation",
+      "fixtureFamily": "existing Task and actor lifecycle fixtures",
+      "acceptance": "single terminal result and release of pins/resources"
+    },
+    {
+      "id": "observable-effects",
+      "fixtureFamily": "existing actor/channel fixtures",
+      "acceptance": "ordered effects, bounded mailbox and deterministic normalization"
+    },
+    {
+      "id": "compiled-guest",
+      "fixtureFamily": "existing exact-blob guest fixtures",
+      "acceptance": "program-specific artifact executes without source interpretation"
+    },
+    {
+      "id": "strict-native-aot",
+      "fixtureFamily": "AOT execution evidence (#406)",
+      "acceptance": "linked native guest, runtime guest compiler/JIT disabled"
+    },
+    {
+      "id": "zero-guest-gc",
+      "fixtureFamily": "controlled dynamism (#406)",
+      "acceptance": "guest allocation accounting and deterministic reclamation, distinct from host GC"
+    }
+  ],
+  "cells": [
+    {
+      "backend": "java",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    }
+  ]
+}
