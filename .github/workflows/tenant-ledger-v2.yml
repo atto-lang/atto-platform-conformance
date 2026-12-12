@@ -5,6 +5,8 @@ on:
       - 'src/tenant-ledger-v2.mjs'
       - 'tests/tenant-ledger-v2.test.mjs'
       - 'tests/tenant-ledger-v2-state-space.test.mjs'
+      - 'tests/tenant-ledger-v2-window-state-space.test.mjs'
+      - 'tests/tenant-ledger-v2-window.test.mjs'
       - 'tests/tenant-ledger-native-v2.cpp'
       - '.github/workflows/tenant-ledger-v2.yml'
 permissions:
@@ -20,7 +22,7 @@ jobs:
       - name: Run serialized reference tests (not guest evidence)
         run: |
           node --version
-          node --test tests/tenant-ledger-v2.test.mjs tests/tenant-ledger-v2-state-space.test.mjs
+          node --test tests/tenant-ledger-v2.test.mjs tests/tenant-ledger-v2-state-space.test.mjs tests/tenant-ledger-v2-window-state-space.test.mjs tests/tenant-ledger-v2-window.test.mjs
 
       - name: Native concurrent ledger reference (host only)
         run: |
