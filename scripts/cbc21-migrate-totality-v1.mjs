@@ -16,11 +16,29 @@ const sameSchema = (a, b) =>
     return g && f.name === g.name && f.type === g.type && !!f.linear === !!g.linear;
   });
 
-const FORBIDDEN_MIGRATE_EFFECTS = new Set(['io', 'await', 'suspend', 'alloc-unbounded', 'nondet']);
+// This descriptor oracle cannot prove that an allocation is staged/bounded.
+// Until a typed proof is supplied, accept only an empty migration effect row.
+const record = x => x !== null && typeof x === 'object' && !Array.isArray(x) &&
+  (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
+const nonblank = x => typeof x === 'string' && x.length > 0 && x.trim() === x;
+const effectsValid = x => x === undefined || (Array.isArray(x) && x.every(nonblank));
+const descriptorValid = d => record(d) && Array.isArray(d.fields) &&
+  d.fields.every(f => record(f) && nonblank(f.name) && nonblank(f.type) &&
+    (f.linear === undefined || typeof f.linear === 'boolean')) &&
+  new Set(d.fields.map(f => f.name)).size === d.fields.length && effectsValid(d.effects);
 
 export function checkUpgrade(oldDesc, newDesc, migration, admission = {}) {
   const errors = [];
   const err = (code, detail) => errors.push({ code, detail });
+
+  if (!descriptorValid(oldDesc) || !descriptorValid(newDesc) ||
+      !record(admission) || !effectsValid(admission.effects) ||
+      (migration != null && (!record(migration) || !effectsValid(migration.effects) ||
+        (migration.assign !== undefined && !record(migration.assign)) ||
+        (migration.drop !== undefined && !record(migration.drop))))) {
+    err('E_UPGRADE_INVALID_DESCRIPTOR', 'malformed or duplicate state descriptor');
+    return { ok: false, errors };
+  }
 
   // HU-E1: N+1 handler effect row must be a subset of N's plus explicit admission.
   const allowed = new Set([...(oldDesc.effects ?? []), ...(admission.effects ?? [])]);
@@ -36,7 +54,7 @@ export function checkUpgrade(oldDesc, newDesc, migration, admission = {}) {
 
   // HU-M3: migrate is pure and bounded.
   for (const e of migration.effects ?? []) {
-    if (FORBIDDEN_MIGRATE_EFFECTS.has(e)) err('E_UPGRADE_MIGRATE_IMPURE', e);
+    err('E_UPGRADE_MIGRATE_IMPURE', e);
   }
 
   const oldByName = new Map(oldDesc.fields.map(f => [f.name, f]));
@@ -46,18 +64,19 @@ export function checkUpgrade(oldDesc, newDesc, migration, admission = {}) {
 
   // HU-M1: every new field has exactly one source.
   for (const nf of newDesc.fields) {
-    const src = assign[nf.name];
-    if (!src || (('from' in src) === ('default' in src))) {
+    const src = Object.hasOwn(assign, nf.name) ? assign[nf.name] : undefined;
+    if (!record(src) || (Object.hasOwn(src, 'from') === Object.hasOwn(src, 'default'))) {
       err('E_UPGRADE_FIELD_UNSOURCED', nf.name);
       continue;
     }
-    if ('default' in src) {
+    if (Object.hasOwn(src, 'default')) {
       if (nf.linear) err('E_UPGRADE_FIELD_UNSOURCED', `${nf.name}: linear field cannot be defaulted`);
       continue;
     }
     const of = oldByName.get(src.from);
     if (!of) { err('E_UPGRADE_FIELD_UNSOURCED', `${nf.name}: unknown source ${src.from}`); continue; }
-    if (of.type !== nf.type && !src.convert) err('E_UPGRADE_FIELD_UNSOURCED', `${nf.name}: ${of.type} -> ${nf.type} needs convert`);
+    if (!!of.linear !== !!nf.linear) err('E_UPGRADE_LINEAR_FIELD_LOST', `${nf.name}: linear classification changed without a typed resource proof`);
+    if (of.type !== nf.type && !nonblank(src.convert)) err('E_UPGRADE_FIELD_UNSOURCED', `${nf.name}: ${of.type} -> ${nf.type} needs convert`);
     uses.set(of.name, uses.get(of.name) + 1);
   }
   for (const name of Object.keys(assign)) {
@@ -67,6 +86,7 @@ export function checkUpgrade(oldDesc, newDesc, migration, admission = {}) {
   // HU-M2 / HU-L2: every old field is consumed exactly once (move, convert or drop).
   for (const [name, d] of Object.entries(drop)) {
     if (!oldByName.has(name)) { err('E_UPGRADE_FIELD_UNSOURCED', `drop of unknown field ${name}`); continue; }
+    if (!record(d)) { err('E_UPGRADE_INVALID_DESCRIPTOR', `malformed drop ${name}`); continue; }
     if (oldByName.get(name).linear && d.cleanup !== 'authorized') err('E_UPGRADE_LINEAR_FIELD_LOST', `${name}: linear drop needs authorized cleanup`);
     uses.set(name, uses.get(name) + 1);
   }
