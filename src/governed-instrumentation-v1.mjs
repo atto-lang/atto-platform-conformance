@@ -14,6 +14,7 @@ export class InstrumentationReference {
   #functions = new Map(); // fnId -> record
   #compiling = new Map(); // tenant -> active compile count
   #jobs = new WeakMap(); // authenticated host-only ticket identity -> mutable state
+  #leases = new WeakMap(); // issued identity -> private invocation accounting
   #maxCompiles;
   #nextVersion = 1;
 
@@ -112,14 +113,22 @@ export class InstrumentationReference {
 
   enter(fnId) {
     const r = this.#functions.get(fnId) ?? fail("UNKNOWN_FUNCTION");
-    r.active.leases++;
-    return Object.freeze({fnId, version: r.active, probes: r.probes});
+    const v = r.active;
+    if (!Number.isSafeInteger(v.leases) || v.leases === Number.MAX_SAFE_INTEGER)
+      fail("LEASE_LIMIT");
+    const lease = Object.freeze({fnId, version: Object.freeze({id: v.id, kind: v.kind}), probes: r.probes});
+    this.#leases.set(lease, {r, v, ended: false});
+    v.leases++;
+    return lease;
   }
 
   exit(lease) {
-    const r = this.#functions.get(lease.fnId);
-    const v = lease.version;
+    const issued = this.#leases.get(lease);
+    if (!issued) fail("UNRECOGNIZED_LEASE");
+    if (issued.ended) fail("LEASE_UNDERFLOW");
+    const {r, v} = issued;
     if (v.leases <= 0) fail("LEASE_UNDERFLOW");
+    issued.ended = true;
     v.leases--;
     if (v !== r.active && v.kind !== "aot" && v.leases === 0) this.#retire(r, v);
   }

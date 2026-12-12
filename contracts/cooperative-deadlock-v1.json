@@ -1,0 +1,127 @@
+{
+  "schema": "atto.conformance.cooperative-deadlock.v1",
+  "status": "TARGET_GUEST_NOT_EXECUTED",
+  "authority": "https://github.com/atto-lang/atto-spec/blob/main/language/cooperative-deadlock-detection-v1.md",
+  "compile_cases": {
+    "mutex-async-lease-v1.json": [
+      "reject-guard-suspend", "reject-guard-ready-await",
+      "reject-guard-cooperate", "reject-nested-acquisition"
+    ],
+    "typed-actor-reply": {
+      "id": "reject-provable-serial-self-reply",
+      "kind": "compile_negative_probe",
+      "expected": "reject a self-request whose reply requires a later serial DATA turn",
+      "guest_artifact": false
+    }
+  },
+  "runtime_probes": [
+    {
+      "id": "nonparking-lock-contention",
+      "source_contract": "mutex-async-lease-v1.json#contention-nonparking",
+      "required_order": ["A_ACQUIRE", "B_PENDING", "C_PROGRESS", "A_RELEASE", "B_GRANTED", "B_RELEASE"],
+      "required": "Use two controlled carriers. C completes on B's carrier while B waits and while A still owns its guard."
+    },
+    {
+      "id": "logical-wait-cycles",
+      "required": "Reject the closing wait with a typed deadlock outcome and witness before committing that wait. Run with unrelated progress, including a cycle spanning scheduler instances in one admitted domain."
+    },
+    {
+      "id": "wait-lifecycle",
+      "required": "Race readiness and ownership handoff against registration, timeout, cancellation, and STOP. Cleanup settles only the live ticket; losing and stale notifications neither resume nor remove a newer waiter."
+    },
+    {
+      "id": "non-cycles",
+      "required": "Ready data, rt cooperate, ordinary contention, reused actor slots with new generations, external producers, and an independent select alternative produce no false cycle."
+    }
+  ],
+  "model_scenarios": [
+    {
+      "id": "self-reply",
+      "steps": [
+        {"op":"wait","waiter":"actor/5@2","epoch":1,"kind":"actor-reply","producer":"actor/5@2","expect":"deadlock","witness":["actor/5@2","actor/5@2"]}
+      ]
+    },
+    {
+      "id": "lock-contention-unrelated-progress",
+      "steps": [
+        {"op":"wait","waiter":"B","epoch":1,"kind":"lock","producer":"A","expect":"pending"},
+        {"op":"yield","waiter":"C","expect":"runnable"},
+        {"op":"settle","waiter":"B","epoch":1,"outcome":"granted","expect":"granted"}
+      ]
+    },
+    {
+      "id": "two-lock-cycle",
+      "steps": [
+        {"op":"wait","waiter":"A","epoch":1,"kind":"lock","producer":"B","expect":"pending"},
+        {"op":"wait","waiter":"B","epoch":1,"kind":"lock","producer":"A","expect":"deadlock","witness":["B","A","B"]},
+        {"op":"settle","waiter":"A","epoch":1,"outcome":"granted","expect":"granted"}
+      ]
+    },
+    {
+      "id": "mixed-cycle-across-schedulers",
+      "steps": [
+        {"op":"wait","waiter":"pool1/A","epoch":1,"kind":"future","producer":"pool2/B","expect":"pending"},
+        {"op":"wait","waiter":"pool2/B","epoch":1,"kind":"actor-reply","producer":"pool2/C","expect":"pending"},
+        {"op":"yield","waiter":"unrelated","expect":"runnable"},
+        {"op":"wait","waiter":"pool2/C","epoch":1,"kind":"lock","producer":"pool1/A","expect":"deadlock","witness":["pool2/C","pool1/A","pool2/B","pool2/C"]},
+        {"op":"settle","waiter":"pool2/B","epoch":1,"outcome":"cancelled","expect":"cancelled"},
+        {"op":"settle","waiter":"pool1/A","epoch":1,"outcome":"ready","expect":"ready"}
+      ]
+    },
+    {
+      "id": "ready-and-independent-alternatives",
+      "steps": [
+        {"op":"wait","waiter":"A","epoch":1,"kind":"future","producer":"A","ready":true,"expect":"ready"},
+        {"op":"wait","waiter":"A","epoch":2,"kind":"select","producer":"B","alternative":true,"expect":"pending"},
+        {"op":"wait","waiter":"B","epoch":1,"kind":"future","producer":"A","expect":"pending"},
+        {"op":"settle","waiter":"A","epoch":2,"outcome":"timeout","expect":"timeout"},
+        {"op":"settle","waiter":"B","epoch":1,"outcome":"ready","expect":"ready"},
+        {"op":"wait","waiter":"A","epoch":3,"kind":"future","expect":"pending"},
+        {"op":"settle","waiter":"A","epoch":3,"outcome":"ready","expect":"ready"}
+      ]
+    },
+    {
+      "id": "handoff-and-stale-notifications",
+      "steps": [
+        {"op":"wait","waiter":"B@1","epoch":1,"kind":"lock","producer":"A","expect":"pending"},
+        {"op":"wait","waiter":"C","epoch":1,"kind":"lock","producer":"A","expect":"pending"},
+        {"op":"settle","waiter":"B@1","epoch":1,"outcome":"granted","expect":"granted"},
+        {"op":"retarget","waiter":"C","epoch":1,"producer":"B@1","expect":"pending"},
+        {"op":"wait","waiter":"A","epoch":1,"kind":"future","producer":"C","expect":"pending"},
+        {"op":"wait","waiter":"B@1","epoch":2,"kind":"actor-reply","producer":"A","expect":"deadlock","witness":["B@1","A","C","B@1"]},
+        {"op":"settle","waiter":"C","epoch":1,"outcome":"cancelled","expect":"cancelled"},
+        {"op":"wait","waiter":"C","epoch":2,"kind":"lock","producer":"B@2","expect":"pending"},
+        {"op":"settle","waiter":"C","epoch":1,"outcome":"granted","expect":"stale"},
+        {"op":"retarget","waiter":"C","epoch":1,"producer":"A","expect":"stale"},
+        {"op":"settle","waiter":"C","epoch":2,"outcome":"stopped","expect":"stopped"},
+        {"op":"settle","waiter":"A","epoch":1,"outcome":"ready","expect":"ready"}
+      ]
+    },
+    {
+      "id": "cycle-on-retarget",
+      "steps": [
+        {"op":"wait","waiter":"A","epoch":1,"kind":"lock","producer":"B","expect":"pending"},
+        {"op":"wait","waiter":"C","epoch":1,"kind":"future","producer":"A","expect":"pending"},
+        {"op":"retarget","waiter":"A","epoch":1,"producer":"C","expect":"deadlock","witness":["A","C","A"]},
+        {"op":"settle","waiter":"A","epoch":1,"outcome":"granted","expect":"stale"},
+        {"op":"settle","waiter":"C","epoch":1,"outcome":"ready","expect":"ready"}
+      ]
+    },
+    {
+      "id": "bounded-admission-rollback",
+      "capacity": 1,
+      "steps": [
+        {"op":"wait","waiter":"A","epoch":1,"kind":"lock","producer":"B","expect":"pending"},
+        {"op":"wait","waiter":"C","epoch":1,"kind":"lock","producer":"B","expect":"capacity"},
+        {"op":"settle","waiter":"A","epoch":1,"outcome":"granted","expect":"granted"},
+        {"op":"wait","waiter":"C","epoch":2,"kind":"lock","producer":"B","expect":"pending"},
+        {"op":"settle","waiter":"C","epoch":2,"outcome":"cancelled","expect":"cancelled"}
+      ]
+    }
+  ],
+  "backend_guest_evidence": {
+    "atto-source.llvm": "NOT_EXECUTED",
+    "atto-source.cranelift": "NOT_EXECUTED",
+    "atto-source.net": "NOT_EXECUTED"
+  }
+}

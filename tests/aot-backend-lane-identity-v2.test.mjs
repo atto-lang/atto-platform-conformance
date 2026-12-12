@@ -8,7 +8,7 @@ import {classifyAotExecutionEvidenceForBackend as classify,
 const sourceCommit = 'a'.repeat(40);
 const sourceTree = 'b'.repeat(40);
 const digest = 'c'.repeat(64);
-const backends = ['java', 'llvm', 'net', 'wasm', 'forge', 'cranelift'];
+const backends = ['java', 'llvm', 'net', 'wasm', 'forge', 'cranelift', 'rs'];
 const sourceSelector = {sourceCommit, sourceTree};
 const expectedFor = backend => ({...sourceSelector, backend});
 function receipt(backend) {

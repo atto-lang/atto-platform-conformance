@@ -85,7 +85,7 @@ try {
     });
     if (ran.error) throw ran.error;
     const error_code = /\bE_[A-Z0-9_]+\b/.exec(ran.stderr || '')?.[0] || null;
-    const artifact_exists = existsSync(out) && statSync(out).size > 0;
+    const artifact_exists = existsSync(out);
     let status = 'FAIL', reason = '';
     let guest = null, artifact_sha256 = null;
     if (c.kind === 'compile_negative') {
@@ -97,7 +97,7 @@ try {
       }
     } else if (ran.status !== 0) {
       reason = 'positive_not_compiled:' + JSON.stringify({status:ran.status,error_code});
-    } else if (!artifact_exists) {
+    } else if (!artifact_exists || statSync(out).size === 0) {
       reason = 'compiler_succeeded_without_guest_artifact';
     } else {
       const bytes = readFileSync(out);

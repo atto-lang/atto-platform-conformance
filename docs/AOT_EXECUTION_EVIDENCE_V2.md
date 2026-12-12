@@ -29,6 +29,8 @@ Canonical receipt and selector records must have exactly their declared **own, e
 | Wasm | closed compiled guest module instantiated and executed | Wasmtime host alone | linear-memory lifetime and isolate fencing |
 | Forge | standalone linked compiled guest executable for the Forge target | inferred parity from Cranelift/LLVM output or an unlinked host model | native ownership, actor heaps and frame retirement |
 | Cranelift | linked standalone guest executable | scalar JIT or unlinked object | native ownership and actor heap safety |
+| Forge | linked program-specific native guest executable | tier request or interpreter only | actor-owned arenas, generation retirement, ownership |
+| Rust | linked program-specific native guest executable | Rust-to-Wasm or native compiler binary alone | deterministic cleanup, ownership and actor allocations |
 
 Source commit and tree identifiers reject all-zero SHA-1 placeholders; assigned runner names must be bounded, nonblank, canonical and control-character-free. These are basic structural defenses only: receipt assertions still require independent GitHub job/step/readback verification.
 
@@ -46,3 +48,7 @@ Source commit and tree identifiers reject all-zero SHA-1 placeholders; assigned 
     node --test tests/aot-execution-evidence-v2.test.mjs tests/aot-stage-evidence-negative-matrix.test.mjs tests/aot-backend-lane-identity-v2.test.mjs tests/aot-stage-execution-boundaries-v2.test.mjs
 
 These Node suites test structural classification, independent backend-lane binding, and adversarial substitution only. They do **not** execute any AttoLang compiler or guest program. Existing v1 validator remains backward-compatible and unmodified.
+
+## Reconciliation with legacy PR #406
+
+This change preserves the legacy strict backend-lane entrypoint, nonzero Git IDs, unexecuted closure constraints and JIT-only baseline exclusion while extending the independent lanes to native Rust. The associated three regression suites are carried forward; the remaining unrelated policy/documentation changes in #406 require separate review.

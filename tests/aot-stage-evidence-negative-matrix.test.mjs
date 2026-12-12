@@ -43,7 +43,7 @@ function unexecuted() {
 }
 
 test('every backend and supported profile remains structurally reviewed, never release-qualified', () => {
-  for (const backend of ['java', 'llvm', 'net', 'wasm', 'forge', 'cranelift']) {
+  for (const backend of ['java', 'llvm', 'net', 'wasm', 'forge', 'cranelift', 'rs']) {
     for (const mode of ['full-aot', 'hybrid', 'jit']) {
       const x = receipt(backend, mode);
       if (mode === 'jit') {

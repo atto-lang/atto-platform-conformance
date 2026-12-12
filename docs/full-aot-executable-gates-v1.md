@@ -8,7 +8,7 @@ Nine portable \`.atto\` sources cover:
 - Four successful source-to-Wasm compiler and actual guest executions: scalar 42, recursive 55, canonical \`|n| : int ->\` closure 42, and tagged \`Option<int>\` matching 55.
 - Five mandatory fail-closed rejections: arbitrary \`eval\`, runtime source compiler, arbitrary reflective dispatch, runtime native-symbol loading, and runtime type creation.
 
-Every fixture has an exact Git blob SHA stored in \`contracts/full-aot-executable-gates-v1.json\`. The shared registry enumerates six target profiles, **all initially \`not_executed\`**. A contract-test pass must never promote any feature or backend to executable parity.
+Every fixture has an exact Git blob SHA stored in \`contracts/full-aot-executable-gates-v1.json\`. The shared registry enumerates eight target profiles, **all initially \`not_executed\`**. A contract-test pass must never promote any feature or backend to executable parity.
 
 ## Real executable runner (Rust -> Wasm and Linux x64 LLVM adapters)
 
@@ -82,3 +82,13 @@ is deliberately separate. The C++ driver binary hash is recorded; its dependency
 chain, toolchain-free runtime and actual compiler provenance remain independent
 qualification gates. All nine canonical cases must pass; no unsupported positive
 is silently skipped. These adapters remain non-certifying smoke infrastructure.
+
+## Native Rust and Cranelift profiles
+
+The registry explicitly distinguishes Rust-to-Wasm (engine-dependent) from native
+Rust, and includes native Cranelift. Both new native profiles are unexecuted and
+have no runner adapter yet. The validator binds every profile name to its
+backend, artifact kind and JIT policy. The nine scalar/closure/ADT and rejection
+cases are smoke gates, not whole-application qualification: actors, ownership,
+exceptions, scheduling, networking and standard library integration still require
+independent executable evidence before release promotion.

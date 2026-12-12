@@ -85,6 +85,9 @@ function fixture(overrides={},calls=[],repository=repo){
       return {status:200,json:async()=>overrides.protection(protectionReads)};
     }
     const table={
+      [base+"/collaborators/ORESoftware/permission"]:overrides.permission??{
+        user:{login:"ORESoftware",id:11139560,type:"User"},permission:"admin"
+      },
       [base+"/branches/main/protection"]:overrides.protection??protection(),
       [base+"/contents/.github/CODEOWNERS?ref="+SHA]:encoded(overrides.codeowners??codeowners),
       [base+"/contents/.github/private-ci-approved-repositories.txt?ref="+SHA]:encoded(overrides.destinations??empty),
@@ -214,7 +217,7 @@ test("Java source bootstrap also pins its distinct reviewed workflow",async()=>{
 test("unprotected main fails before protection or policy files are read",async()=>{
   const calls=[];
   await assert.rejects(run({branch:{name:"main",protected:false,commit:{sha:SHA}}},calls),/main is not protected/);
-  assert.equal(calls.length,2); // identity first, then main branch; no policy read
+  assert.equal(calls.length,3); // identity first, then CODEOWNER permission revalidation, then main branch; no policy read
 });
 
 test("review, admin enforcement and bypass requirements fail closed",()=>{
