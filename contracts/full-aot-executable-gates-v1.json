@@ -53,6 +53,22 @@
       "full_native_aot": true,
       "runtime_engine_jit": "forbidden",
       "status": "not_executed"
+    },
+    "rust-native": {
+      "backend": "rs",
+      "artifact_kind": "native-executable",
+      "aot_source_lowering": true,
+      "full_native_aot": true,
+      "runtime_engine_jit": "forbidden",
+      "status": "not_executed"
+    },
+    "cranelift-native": {
+      "backend": "cranelift",
+      "artifact_kind": "native-executable",
+      "aot_source_lowering": true,
+      "full_native_aot": true,
+      "runtime_engine_jit": "forbidden",
+      "status": "not_executed"
     }
   },
   "cases": [
