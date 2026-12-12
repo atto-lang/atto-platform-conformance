@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'bin/actor-delivery-stage-refinement-v1.mjs'
+      - 'bin/actor-delivery-identity-refinement-v1.mjs'
       - 'formal/ActorDeliveryStageCountsV1.smt2'
       - 'docs/ACTOR_DELIVERY_STAGE_REFINEMENT_V1.md'
       - '.github/workflows/actor-delivery-stage-refinement-v1.yml'
@@ -19,6 +20,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: node bin/actor-delivery-stage-refinement-v1.mjs
+      - run: node bin/actor-delivery-identity-refinement-v1.mjs
       - name: Inductive count obligations (MODEL_ONLY)
         run: |
           set -euo pipefail
