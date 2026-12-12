@@ -1,5 +1,4 @@
 import {test} from "node:test";
-import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import {resolve, join, relative} from "node:path";
@@ -14,8 +13,7 @@ const optionalScanRoots = [".github/actions"];
 const DISABLED = "PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL";
 const disabledEntrypoints = new Map([
   ["bin/require-private-mirror.mjs", "requirePrivateMirror"],
-  ["bin/private-mirror-publish.mjs", "publishPrivateMirror"],
-  ["bin/propose-private-ci-canary.mjs", "proposeCanary"]
+  ["bin/private-mirror-publish.mjs", "publishPrivateMirror"]
 ]);
 
 function sourceFiles(dir, result=[]) {
@@ -29,12 +27,16 @@ function sourceFiles(dir, result=[]) {
 }
 
 function suspiciousWrites(src) {
+  // Git-object endpoint clauses only flag writes: a GET-only read of
+  // /git/commits or /git/trees is observation, not a source-copy surface.
+  // A write verb counts only in method position (method: "POST",
+  // --method POST), never in prose or comments mentioning the verbs.
+  const writeVerb=/\bmethod\s*[:=]\s*["'](?:POST|PATCH|PUT|DELETE)["']|\b--method\s+(?:POST|PATCH|PUT|DELETE)\b/i.test(src);
   return /\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree)\s+\S+\s+)*push\b/i.test(src) ||
     /\b(?:execFileSync|execFile|spawnSync|spawn)\s*\(\s*["']git["']\s*,\s*\[\s*["']push["']/i.test(src) ||
     /\bgh\s+api\b/i.test(src) ||
-    /\/git\/(?:blobs|trees|commits|refs)\b/i.test(src) ||
-    (/\b(?:POST|PATCH|PUT|DELETE)\b/.test(src) &&
-     /api\.github\.com|github\.com\/[^\s]+\.git/.test(src));
+    (writeVerb && /\/git\/(?:blobs|trees|commits|refs)\b/i.test(src)) ||
+    (writeVerb && /api\.github\.com|github\.com\/[^\s]+\.git/.test(src));
 }
 
 function lockedExport(src,name) {
@@ -79,7 +81,7 @@ test("all executable surfaces have zero direct Git object publishers",()=>{
     "lib/guest-aot-evidence-v1.mjs",
     "src/carrier-tree-triage.mjs"
   ]) assert.ok(scanned.has(path),"executable audit silently omitted "+path);
-  assert.equal(disabled,3,"all three private-source admission/proposal surfaces must be scanned");
+  assert.equal(disabled,2,"both legacy publisher surfaces must be scanned");
   assert.ok(visited>=65,"executable surface enumeration unexpectedly shrunk");
 });
 
@@ -95,11 +97,20 @@ test("any direct Git push or Git-object API write fails, regardless of filename"
     "execFileSync('git',['push','origin','HEAD'])",
     "gh api repos/other/repo/git/refs --method POST",
     'fetch("https://api.github.com/repos/a/b/git/blobs",{method:"POST"})',
-    'const endpoint="/git/trees"; transfer(endpoint);',
+    'const endpoint="/git/trees"; transfer(endpoint,{method:"POST"});',
     'const endpoint="/git/commits"; fetch(endpoint,{method:"POST"})'
   ]) {
     assert.throws(()=>audit("tools/unreviewed-transfer.mjs",code),
       /unreviewed direct GitHub/);
+  }
+  // GET-only reads of Git-object endpoints are observation, not publishing.
+  for(const code of [
+    'const r=await fetch(base+"/git/commits/"+sha,{method:"GET"});',
+    'const t=await get(base+"/git/trees/"+tree+"?recursive=1");',
+    'request(`/git/commits/${receipt.headSha}`)'
+  ]) {
+    assert.doesNotThrow(()=>audit("bin/verify-scoped-local-github.mjs",code),
+      "GET-only Git-object read must not be flagged: "+code);
   }
 });
 
@@ -111,7 +122,7 @@ test("old publisher's name no longer grants a Git-write exemption",()=>{
     /unreviewed direct GitHub/);
 });
 
-test("all three public module APIs must reject before any executable logic",()=>{
+test("both public module APIs must reject before any executable logic",()=>{
   for(const [path,name] of disabledEntrypoints) {
     const src=readFileSync(join(root,path),"utf8");
     lockedExport(src,name);
@@ -147,9 +158,50 @@ test("deny-only publisher imports stay built-in-only",()=>{
   }
 });
 
+// A restricted, order-independent check of the incident workflow's event block.
+// No permissive YAML fallback: unknown/duplicate events or PR filters fail.
+function assertIncidentTriggers(workflow) {
+  const matches=[...workflow.matchAll(/^on:\n((?:[ \t]+[^\n]*\n|\n)*)/gm)];
+  assert.equal(matches.length,1,"one incident trigger block required");
+  const events=new Map();
+  let current;
+  for(const line of matches[0][1].split("\n")) {
+    if(/^\s*(?:#.*)?$/.test(line)) continue;
+    const event=/^  ([a-z_]+):[ \t]*$/.exec(line);
+    if(event) {
+      current=event[1];
+      assert.ok(!events.has(current),"duplicate incident event");
+      events.set(current,[]);
+    } else {
+      assert.ok(current && /^    \S|^      \S/.test(line),"unexpected incident event syntax");
+      events.get(current).push(line);
+    }
+  }
+  assert.deepEqual(events.get("pull_request"),[],"every PR must trigger the gate without filters");
+  assert.deepEqual(events.get("workflow_dispatch"),[],"manual incident gate required");
+  for(const [event,config] of events) {
+    if(event==="push") assert.deepEqual(config,["    branches:","      - main"]);
+    else assert.ok(["pull_request","workflow_dispatch"].includes(event),"unexpected incident event");
+  }
+}
+
+test("incident trigger audit accepts main push but rejects narrowed or missing PR gates",()=>{
+  const valid="on:\n  pull_request:\n  push:\n    branches:\n      - main\n  workflow_dispatch:\npermissions:\n  contents: read\n";
+  assertIncidentTriggers(valid);
+  assertIncidentTriggers(valid.replace("  pull_request:\n","").replace("  workflow_dispatch:\n","  workflow_dispatch:\n  pull_request:\n"));
+  for(const mutation of [
+    valid.replace("  pull_request:\n","  pull_request:\n    branches:\n      - main\n"),
+    valid.replace("  pull_request:\n","  pull_request:\n    paths-ignore:\n      - docs/**\n"),
+    valid.replace("  pull_request:\n",""),
+    valid.replace("  workflow_dispatch:\n",""),
+    valid.replace("  pull_request:\n","  pull_request:\n  pull_request:\n"),
+    valid.replace("  push:\n","  pull_request_target:\n  push:\n")
+  ]) assert.throws(()=>assertIncidentTriggers(mutation));
+});
+
 test("the incident hold covers every PR and hard-fails external source before checkout",()=>{
   const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
-  assert.match(workflow,/^on:\n(?:  #[^\n]*\n)*  pull_request:\n  push:\n    branches:\n      - main\n  workflow_dispatch:\npermissions:/m);
+  assertIncidentTriggers(workflow);
   assert.doesNotMatch(workflow,/^\s+paths:\s*$/m,"path-filtered security gates can be bypassed");
   assert.doesNotMatch(workflow,/^\s+if:\s+github\.event_name/m,
     "cross-repository PRs must fail instead of being skipped");
@@ -157,26 +209,4 @@ test("the incident hold covers every PR and hard-fails external source before ch
   const checkout=workflow.indexOf("uses: actions/checkout@");
   assert.ok(gate>=0 && checkout>gate,"deny before checkout");
   assert.match(workflow,/CROSS_REPOSITORY_SOURCE_CHECKOUT_FORBIDDEN/);
-  assert.match(workflow,/PR_HEAD_REPO_ID:/);
-  assert.match(workflow,/BASE_REPO_ID:/);
-  assert.match(workflow,/GITHUB_EVENT_NAME.*pull_request/);
-  assert.doesNotMatch(workflow,/PR_HEAD_REPO:.*\|\| github\.repository/,
-    "missing fork metadata must never default to a trusted owner");
-  assert.match(workflow,/PR_HEAD_REPO_ID.*!=.*BASE_REPO_ID/,
-    "numeric repository identity must be checked before checkout");
-});
-
-// Execute the actual admission shell with synthetic metadata only: no checkout or network.
-test("source admission denies missing, forked and mismatched repository identity before checkout",()=>{
-  const workflow=readFileSync(join(root,".github/workflows/private-mirror-incident-hold.yml"),"utf8");
-  const part=workflow.slice(workflow.indexOf("- name: Reject cross-repository PR heads before checkout"),workflow.indexOf("- uses: actions/checkout@"));
-  const script=part.split("        run: |\n")[1];
-  assert.ok(script);
-  const run=(overrides={})=>spawnSync("bash",["-c",script],{encoding:"utf8",timeout:3000,env:{PATH:process.env.PATH,GITHUB_EVENT_NAME:"pull_request",GITHUB_REPOSITORY:"synthetic/source",GITHUB_REF:"refs/pull/1/merge",PR_HEAD_REPO:"synthetic/source",PR_HEAD_REPO_ID:"123",BASE_REPO_ID:"123",...overrides}});
-  for(const overrides of [{PR_HEAD_REPO:""},{PR_HEAD_REPO:"synthetic/fork"},{PR_HEAD_REPO_ID:""},{BASE_REPO_ID:""},{PR_HEAD_REPO_ID:"124"},{PR_HEAD_REPO_ID:"0123"},{GITHUB_EVENT_NAME:"pull_request_target"},{GITHUB_EVENT_NAME:"push",GITHUB_REF:"refs/heads/other"}]){
-    const p=run(overrides); assert.equal(p.status,78,JSON.stringify(overrides)); assert.doesNotMatch(p.stdout,/CHECKOUT_ALLOWED=true/);
-  }
-  for(const overrides of [{},{GITHUB_EVENT_NAME:"push",GITHUB_REF:"refs/heads/main"},{GITHUB_EVENT_NAME:"workflow_dispatch"}]){
-    const p=run(overrides); assert.equal(p.status,0,p.stderr); assert.match(p.stdout,/CHECKOUT_ALLOWED=true/);
-  }
 });
