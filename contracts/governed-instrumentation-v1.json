@@ -19,7 +19,8 @@
     "dispatch": "new calls switch to the new version at a safe point; the previous version stays live until its in-flight calls end; the AOT version is never discarded",
     "compileService": "compilation runs on a separate, per-tenant quota-controlled service and never on an actor turn",
     "realtime": "no deep recompilation or code switch inside real-time sections; prepare variants outside them",
-    "off": "turning instrumentation off returns dispatch to the AOT version; JIT versions are reclaimed once drained"
+    "off": "turning instrumentation off returns dispatch to the AOT version; JIT versions are reclaimed once drained",
+    "leaseAccounting": "Issued invocation identities are consumed once; exposed version metadata is immutable, and private generation accounting determines reclamation."
   },
   "telemetry": {
     "buffers": "bounded per tenant, preallocated where possible; full buffers drop and count, never block or grow",
@@ -30,12 +31,46 @@
     "links": "fan-out and batch consumption use span links rather than invented parent-child edges"
   },
   "backendProfiles": {
-    "java": {"probes": "precompiled probe nodes", "deep": "Truffle instrumentation inside the tenant's Graal isolate", "status": "NOT_EXECUTED"},
-    "llvm": {"probes": "precompiled probe sites", "deep": "trusted: LLVM ORC on retained instrumentation IR; untrusted: instrumented Wasm re-validated and re-lowered into the tenant cage", "status": "NOT_EXECUTED"},
-    "net": {"probes": "precompiled probe variants in the NativeAOT image (no CIL JIT in NativeAOT)", "deep": "untrusted tenants are Wasm on the native core, so the LLVM re-lowering path covers them", "status": "NOT_EXECUTED"},
-    "wasm": {"probes": "probe imports toggled per tenant", "deep": "instrumented module variant, re-validated, swapped through the actor version protocol", "status": "NOT_EXECUTED"},
-    "forge": {"probes": "none yet", "deep": "none until validated code generation exists", "status": "NO_DEEP_PATH"},
-    "js": {"probes": "probe calls toggled per tenant", "deep": "instrumented Wasm or JS variant instantiated by the host; V8 internals are not controlled", "status": "NOT_EXECUTED"}
+    "java": {
+      "probes": "precompiled probe nodes",
+      "deep": "Truffle instrumentation inside the tenant's Graal isolate",
+      "status": "NOT_EXECUTED"
+    },
+    "llvm": {
+      "probes": "precompiled probe sites",
+      "deep": "trusted: LLVM ORC on retained instrumentation IR; untrusted: instrumented Wasm re-validated and re-lowered into the tenant cage",
+      "status": "NOT_EXECUTED"
+    },
+    "net": {
+      "probes": "precompiled probe variants in the NativeAOT image (no CIL JIT in NativeAOT)",
+      "deep": "untrusted tenants are Wasm on the native core, so the LLVM re-lowering path covers them",
+      "status": "NOT_EXECUTED"
+    },
+    "wasm": {
+      "probes": "probe imports toggled per tenant",
+      "deep": "instrumented module variant, re-validated, swapped through the actor version protocol",
+      "status": "NOT_EXECUTED"
+    },
+    "forge": {
+      "probes": "none yet",
+      "deep": "none until validated code generation exists",
+      "status": "NO_DEEP_PATH"
+    },
+    "js": {
+      "probes": "probe calls toggled per tenant",
+      "deep": "instrumented Wasm or JS variant instantiated by the host; V8 internals are not controlled",
+      "status": "NOT_EXECUTED"
+    },
+    "cranelift": {
+      "probes": "requires independent compiled-guest evidence",
+      "deep": "no qualified runtime path declared",
+      "status": "NOT_EXECUTED"
+    },
+    "rs": {
+      "probes": "requires independent compiled-guest evidence",
+      "deep": "no qualified runtime path declared",
+      "status": "NOT_EXECUTED"
+    }
   },
   "artifacts": "a compact, signed, validated instrumentation IR is an optional build artifact, separate from minimal production AOT builds",
   "requiredScenarios": [
@@ -57,6 +92,7 @@
     "attribute-cardinality-capped",
     "invalid-traceparent-starts-fresh-trace",
     "trace-context-survives-suspension-and-migration",
-    "tracing-disabled-overhead-measured-not-assumed"
+    "tracing-disabled-overhead-measured-not-assumed",
+    "invocation-lease-exactly-once-and-generation-retirement-refinement"
   ]
 }
