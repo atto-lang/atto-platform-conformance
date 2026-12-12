@@ -1,0 +1,21 @@
+name: Tenant resource ledger v2 (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'src/tenant-ledger-v2.mjs'
+      - 'tests/tenant-ledger-v2.test.mjs'
+      - '.github/workflows/tenant-ledger-v2.yml'
+permissions:
+  contents: read
+jobs:
+  ledger-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run serialized reference tests (not guest evidence)
+        run: |
+          node --version
+          node --test tests/tenant-ledger-v2.test.mjs
