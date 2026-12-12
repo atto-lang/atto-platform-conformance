@@ -4,6 +4,8 @@ on:
     paths:
       - 'formal/stop-wake-pin-refinement-v1.mjs'
       - 'formal/stop-wake-debt-induction-v1.smt2'
+      - 'formal/seal-ledger-induction-v1.smt2'
+      - 'formal/check-seal-ledger-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
   push:
@@ -11,6 +13,8 @@ on:
     paths:
       - 'formal/stop-wake-pin-refinement-v1.mjs'
       - 'formal/stop-wake-debt-induction-v1.smt2'
+      - 'formal/seal-ledger-induction-v1.smt2'
+      - 'formal/check-seal-ledger-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
 permissions:
@@ -35,4 +39,6 @@ jobs:
           sudo apt-get install -y z3
           z3 --version
       - name: Check exact model and solver transcripts
-        run: bash formal/check-stop-wake-v1.sh
+        run: |
+          bash formal/check-stop-wake-v1.sh
+          bash formal/check-seal-ledger-v1.sh
