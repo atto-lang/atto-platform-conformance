@@ -16,7 +16,7 @@ const fits = (used, extra, max) => dimensions.every(k => extra[k] <= max[k]-used
 const add = (used, delta) => {for (const k of dimensions) used[k] += delta[k];};
 const release = (used, delta, cpu) => {for (const k of dimensions) used[k] -= delta[k]-(k==='cpu'?cpu:0);};
 export class Ledger {
-  #limit; #used=zeros(); #tenants=new Map(); #tickets=new Map(); #maxTenants; #maxTickets;
+  #limit; #used=zeros(); #tenants=new Map(); #tickets=new Map(); #maxTenants; #maxTickets; #cpuEpoch=0;
   constructor(limit,{maxTenants=32,maxTickets=128}={}) {
     if (![maxTenants,maxTickets].every(n=>Number.isSafeInteger(n)&&n>0)) throw Error('invalid capacity');
     this.#limit=checked(limit); this.#maxTenants=maxTenants; this.#maxTickets=maxTickets;
@@ -61,6 +61,19 @@ export class Ledger {
     // Cumulative CPU remains charged to host even after tenant destruction.
     this.#tenants.delete(tenant); return true;
   }
+  // Trusted scheduler calls only after the real budget window expires.
+  // Keep the full CPU reservation of every outstanding ticket, even cancelling ones.
+  advanceCpuWindow(expectedEpoch) {
+    if (expectedEpoch!==this.#cpuEpoch || this.#cpuEpoch===Number.MAX_SAFE_INTEGER) return false;
+    this.#used.cpu=0;
+    for (const t of this.#tenants.values()) t.used.cpu=0;
+    for (const e of this.#tickets.values()) {
+      this.#used.cpu+=e.delta.cpu;
+      this.#tenants.get(e.tenant).used.cpu+=e.delta.cpu;
+    }
+    this.#cpuEpoch++; return true;
+  }
+  cpuEpoch() {return this.#cpuEpoch;}
   usage(tenant) {const t=this.#tenants.get(tenant); return t?{...t.used}:null;}
   hostUsage() {return {...this.#used};}
 }
