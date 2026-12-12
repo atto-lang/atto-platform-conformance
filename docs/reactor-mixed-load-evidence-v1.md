@@ -10,6 +10,33 @@ Scenario IDs:
 - RML-05: slow consumer plus disconnect: bounded retained bytes, no unbounded retry and all credits return after quiescence.
 - RML-06: a foreign unknown or conflicting critical-state borrow across suspension fails before executable IR.
 - RML-07: instrumented and uninstrumented execution return the same guest result under exporter congestion.
+- RML-08: publish READY, hold the actual worker before its guest claim, then request STOP. The old invocation may execute authorized cleanup and retains its physical credits until settlement. In the parallel case, leave an eligible carrier and capacity for an independent actor, then require that actor to finish while the old turn remains held. A late old ticket must fail against both the stopped owner and any successor. If the backend permits replacement before the earlier backing settles, exercise that overlap with separate ownership and quotas.
+
+For RML-08, capture the actor incarnation, logical execution, physical
+dispatch release, wait outcome, guest or cleanup claim, and physical
+retirement. Use the
+[runtime lifecycle and routing contract](https://github.com/atto-lang/atto-spec/blob/main/language/runtime-control-loop-v1.md).
+At the supervisor boundary, require exactly one target-domain CONTROL
+notice after the child's terminal cleanup and physical retirement. Hold
+an independent external I/O owner beyond dispatch release and record
+that the old backing remains charged. When admission closes or the
+runtime removes the actor from its live registry, verify that the
+terminal receipt stays pending. After the exact external owner settles,
+verify the backing is reclaimed before observing the terminal receipt.
+Check both clean termination and a faulted turn wherever the runtime
+reports those outcomes.
+
+A host-only test can qualify the receipt fence. A compiled peer can
+qualify progress during the held turn. Full scenario credit needs the
+compiled actor, the actual scheduler and the real event and supervision
+paths together.
+
+Run the applicable lifecycle checks on general, caller-driven, host-tick
+and real-time profiles. Record the resolved carrier, queue and deadline
+parameters per profile. A hard-real-time timing receipt additionally
+requires the deployment target's bounds and schedulability evidence.
+Record whole-guest AOT, guest-owned heap reclamation and measured
+managed-host allocation as independent results.
 
 Evidence per scenario: exact compiler commit/tree, fixture blob, target profile, emitted artifact hash, actual commands, exit/assertion results, executed steps and raw logs; record host model, compile-only and executed guest separately. Required targets java (JIT and guest AOT separately), llvm, rs/wasm host, net NativeAOT, forge, cranelift, js; hdl/embedded where contract is applicable. Unsupported must identify profile restriction. Never mark not_executed or host-only passed for guest parity. No performance claims from this manifest.
 
