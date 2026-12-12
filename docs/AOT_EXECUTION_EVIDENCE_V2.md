@@ -12,7 +12,7 @@ Distinguish program-specific guest AOT from a Graal Native Image / .NET NativeAO
 
 - full-aot: linked program-specific native guest executable (or closed guest Wasm module), compiled guest entrypoint and output, full verified-language closure as declared, interpreter/JIT/runtime guest compiler absent, executed JIT-disabled baseline.
 - hybrid: same AOT requirements and a JIT-disabled baseline first. Optional optimization JIT may run in a separate mode. Requiring JIT for correctness fails.
-- jit: JIT-only guest claims remain JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED and never count as AOT.
+- jit: JIT-only guest claims require observed runtime guest JIT execution, not merely a requested optimization tier; they remain JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED and never count as AOT.
 - NOT_EXECUTED and UNSUPPORTED are non-promoting. FAILED with zero steps is malformed; zero-step runner admission must be NOT_EXECUTED rather than a compiler failure.
 - The closure flags are macro elimination, resolved imports, finite generics, closed actor handlers, emitted async continuations, static dispatch, effect checks, ownership checks, and absence of a runtime guest compiler.
 - Trusted/untrusted source and actor isolation (none/shared/isolated/untrusted) are independent axes. Untrusted code may use explicitly governed JIT; trusted shared and isolated actor programs must be AOT-capable.
@@ -26,6 +26,8 @@ Distinguish program-specific guest AOT from a Graal Native Image / .NET NativeAO
 | .NET NativeAOT | linked program-specific guest native methods and actor code | NativeAOT host that interprets guest source | managed vs native allocations and deterministic drop |
 | Wasm | closed compiled guest module instantiated and executed | Wasmtime host alone | linear-memory lifetime and isolate fencing |
 | Cranelift | linked standalone guest executable | scalar JIT or unlinked object | native ownership and actor heap safety |
+| Forge | linked program-specific native guest executable | tier request or interpreter only | actor-owned arenas, generation retirement, ownership |
+| Rust | linked program-specific native guest executable | Rust-to-Wasm or native compiler binary alone | deterministic cleanup, ownership and actor allocations |
 
 ## Required promotion sequence
 
@@ -40,4 +42,4 @@ Distinguish program-specific guest AOT from a Graal Native Image / .NET NativeAO
 
     node --test tests/aot-execution-evidence-v2.test.mjs
 
-The 31 authored Node cases test structural classification and adversarial substitution only. They do **not** execute any AttoLang compiler or guest program. Existing v1 validator remains backward-compatible and unmodified.
+The authored Node cases test structural classification and adversarial substitution only. They do **not** execute any AttoLang compiler or guest program. Existing v1 validator remains backward-compatible and unmodified.
