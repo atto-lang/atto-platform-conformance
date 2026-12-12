@@ -6,6 +6,8 @@ on:
       - 'formal/stop-wake-debt-induction-v1.smt2'
       - 'formal/seal-ledger-induction-v1.smt2'
       - 'formal/check-seal-ledger-v1.sh'
+      - 'formal/physical-retirement-debt-v1.smt2'
+      - 'formal/check-physical-retirement-debt-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
   push:
@@ -15,6 +17,8 @@ on:
       - 'formal/stop-wake-debt-induction-v1.smt2'
       - 'formal/seal-ledger-induction-v1.smt2'
       - 'formal/check-seal-ledger-v1.sh'
+      - 'formal/physical-retirement-debt-v1.smt2'
+      - 'formal/check-physical-retirement-debt-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
 permissions:
@@ -42,3 +46,4 @@ jobs:
         run: |
           bash formal/check-stop-wake-v1.sh
           bash formal/check-seal-ledger-v1.sh
+          bash formal/check-physical-retirement-debt-v1.sh
