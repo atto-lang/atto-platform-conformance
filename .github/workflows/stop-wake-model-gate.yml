@@ -11,6 +11,8 @@ on:
       - 'formal/generation-receipt-retirement-product-v1.mjs'
       - 'formal/receipt-slot-induction-v1.smt2'
       - 'formal/check-receipt-retirement-v1.sh'
+      - 'formal/completion-snapshot-refinement-v1.smt2'
+      - 'formal/check-completion-snapshot-refinement-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
   push:
@@ -25,6 +27,8 @@ on:
       - 'formal/generation-receipt-retirement-product-v1.mjs'
       - 'formal/receipt-slot-induction-v1.smt2'
       - 'formal/check-receipt-retirement-v1.sh'
+      - 'formal/completion-snapshot-refinement-v1.smt2'
+      - 'formal/check-completion-snapshot-refinement-v1.sh'
       - 'formal/check-stop-wake-v1.sh'
       - '.github/workflows/stop-wake-model-gate.yml'
 permissions:
@@ -54,3 +58,4 @@ jobs:
           bash formal/check-seal-ledger-v1.sh
           bash formal/check-physical-retirement-debt-v1.sh
           bash formal/check-receipt-retirement-v1.sh
+          bash formal/check-completion-snapshot-refinement-v1.sh
