@@ -32,7 +32,7 @@ test('hybrid needs a real JIT-off baseline even if optimization JIT ran',()=>{
   assert.equal(classify(x).classification,'INVALID');
 });
 test('JIT-only cannot masquerade as full AOT',()=>{
-  const x=good();x.mode='jit';x.artifact.kind='jit-only-guest';
+  const x=good();x.mode='jit';x.artifact.kind='jit-only-guest';x.execution.runtimeGuestJitUsed=true;
   x.execution.aotBaselineRanWithoutJit=false;
   x.execution.runtimeGuestJitUsed=true;
   x.closure.macrosEliminated=false;

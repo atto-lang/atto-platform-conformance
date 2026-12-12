@@ -458,3 +458,16 @@ This is **not** native AttoLang codec execution or five-backend runtime parity e
 [Activation conformance registry v1](contracts/actor-external-activation-v1.json) defines 12 cross-backend scenarios for actors whose processes may be absent: enqueue while asleep, atomic check/register, crash before notification, lost/duplicate hints, stale acknowledgements, activation-revision clearing, bounded batches and stop/cancel races. The registry starts all ten backend profiles at `NOT_EXECUTED`; its [integrity test](tests/actor-external-activation-v1-registry.test.mjs) validates evidence metadata only, not compiler or guest support.
 
 Normative proposal: [atto-spec #574](https://github.com/atto-lang/atto-spec/pull/574). Shared mailbox contract: [atto-common-source #284](https://github.com/atto-lang/atto-common-source/pull/284). Bounded activation model: [atto-formal-verification #4](https://github.com/atto-lang/atto-formal-verification/pull/4). A host model or passing registry test cannot be promoted to guest evidence; every backend requires exact-source compiled execution and positive/negative controls.
+
+[Enum semantics v1](docs/ENUM_SEMANTICS_V1.md) defines the closed, nominal case/tag,
+exhaustiveness, payload, zero-GC and actor-wire boundaries. Its
+[14 Git-blob-pinned positive/negative fixtures](contracts/enum-semantics-v1.json)
+cover Java, LLVM, Wasm, .NET and Forge as a **target** inventory.
+The Node fixture-integrity tests do not compile Oreslang, and no backend is
+marked confirmed until real exact-source compiler checks and guest execution
+produce independently reviewable evidence. Enum methods and full portable
+wire codecs remain separate implementation/verification gates.
+
+## AOT / zero-GC controlled-dynamism contract
+
+See [Executable backend conformance review gate](docs/AOT_ZERO_GC_CONTROLLED_DYNAMISM_V1.md) for proposed closed-world AOT admission, statically generated proxies, ownership/reclamation, compile-before-IR rejection and immutable per-backend execution evidence. This is a target; it is not proof of compiler support.
