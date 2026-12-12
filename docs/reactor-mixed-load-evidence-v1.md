@@ -17,10 +17,19 @@ dispatch release, wait outcome, guest or cleanup claim, and physical
 retirement. Use the
 [runtime lifecycle and routing contract](https://github.com/atto-lang/atto-spec/blob/main/language/runtime-control-loop-v1.md).
 At the supervisor boundary, require exactly one target-domain CONTROL
-notice after the child's terminal cleanup. A host-only test can qualify
-the receipt fence. A compiled peer can qualify progress during the held
-turn. Full scenario credit needs the compiled actor, the actual scheduler
-and the real event and supervision paths together.
+notice after the child's terminal cleanup and physical retirement. Hold
+an independent external I/O owner beyond dispatch release and record
+that the old backing remains charged. When admission closes or the
+runtime removes the actor from its live registry, verify that the
+terminal receipt stays pending. After the exact external owner settles,
+verify the backing is reclaimed before observing the terminal receipt.
+Check both clean termination and a faulted turn wherever the runtime
+reports those outcomes.
+
+A host-only test can qualify the receipt fence. A compiled peer can
+qualify progress during the held turn. Full scenario credit needs the
+compiled actor, the actual scheduler and the real event and supervision
+paths together.
 
 Run the applicable lifecycle checks on general, caller-driven, host-tick
 and real-time profiles. Record the resolved carrier, queue and deadline
