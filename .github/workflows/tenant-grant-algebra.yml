@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/tenant-grant-algebra.smt2'
+      - 'tests/tenant-grant-lifecycle.mjs'
       - '.github/workflows/tenant-grant-algebra.yml'
       - 'docs/TENANT_GRANT_ALGEBRA_EVIDENCE.md'
 permissions:
@@ -23,3 +24,8 @@ jobs:
           z3 --version
           z3 tests/tenant-grant-algebra.smt2 | tee /tmp/tenant-grant-algebra.txt
           test "$(grep -xE 'sat|unsat|unknown' /tmp/tenant-grant-algebra.txt | paste -sd, -)" = "unsat,unsat,unsat,unsat,unsat,sat"
+
+      - name: Execute bounded grant lifecycle model (host only)
+        run: |
+          node --version
+          node tests/tenant-grant-lifecycle.mjs
