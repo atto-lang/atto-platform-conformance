@@ -5,6 +5,7 @@ on:
       - 'src/tenant-ledger-v2.mjs'
       - 'tests/tenant-ledger-v2.test.mjs'
       - 'tests/tenant-ledger-v2-state-space.test.mjs'
+      - 'tests/tenant-ledger-native-v2.cpp'
       - '.github/workflows/tenant-ledger-v2.yml'
 permissions:
   contents: read
@@ -20,3 +21,13 @@ jobs:
         run: |
           node --version
           node --test tests/tenant-ledger-v2.test.mjs tests/tenant-ledger-v2-state-space.test.mjs
+
+      - name: Native concurrent ledger reference (host only)
+        run: |
+          g++ --version
+          g++ -std=c++17 -pthread -O2 -Wall -Wextra -Werror tests/tenant-ledger-native-v2.cpp -o /tmp/tenant-ledger
+          /tmp/tenant-ledger
+          g++ -std=c++17 -pthread -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/tenant-ledger-native-v2.cpp -o /tmp/tenant-ledger-san
+          /tmp/tenant-ledger-san
+          g++ -std=c++17 -pthread -O1 -g -fsanitize=thread tests/tenant-ledger-native-v2.cpp -o /tmp/tenant-ledger-tsan
+          /tmp/tenant-ledger-tsan
