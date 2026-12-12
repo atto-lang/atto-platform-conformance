@@ -54,6 +54,20 @@ The [event-sourced actor registry](contracts/event-sourced-actors-v1.json) defin
 - Use test fixtures and reproducible evidence to distinguish proposed behavior from implemented behavior.
 - Record breaking changes, migration notes, and dependencies on other AttoLang components.
 
+## Actor/ActorGroup portable PubSub v1 (proposed)
+
+The [portable in-memory PubSub contract](docs/ACTOR_PUBSUB_PORTABLE_V1.md) includes
+[26 deterministic reference vectors](contracts/v1/actor-pubsub/portable-v1.json)
+and a [five-backend evidence ledger](contracts/v1/actor-pubsub/backend-status.pending.json).
+The source-only Node model and bounded-registry tests run with:
+
+```sh
+node --test tests/actor-pubsub-portable-v1.test.mjs tests/actor-pubsub-evidence-v1.test.mjs tests/actor-pubsub-registry-quota.test.mjs tests/actor-pubsub-payload-graph-limits.test.mjs
+```
+
+These are reference-model tests, **not** proof of AttoLang guest compilation,
+concurrent actor-runtime execution, or cross-backend parity. The incident-hold denial remains in force; private source export is not authorized.
+
 ## Typed std.pattern fragment targets (NOT EXECUTED)
 
 [Typed pattern-fragments v1 registry](contracts/typed-pattern-fragments-v1.json) records 38 prospective cases (16 semantic matches, 22 rejection targets). Every listed backend is NOT_EXECUTED; [Node integrity tests](tests/typed-pattern-fragments-v1-registry.test.mjs) check provenance and case structure only. The canonical proposal is on [atto-spec #59](https://github.com/atto-lang/atto-spec/pull/59). This is not stdlib implementation, compiler parsing, formatter equivalence or compiled guest execution.
