@@ -1,229 +1,203 @@
 {
-  "schemaVersion": 2,
-  "phase": "wave2",
-  "status": "experimental-source-contracts-not-backend-verification",
+  "schemaVersion": 1,
+  "policy": "unattested-receipts-never-certify-parity",
   "backends": [
     "java",
     "llvm",
     "net",
-    "wasm",
-    "forge"
+    "forge",
+    "wasm"
   ],
-  "tasks": [
-    {
-      "id": 6,
-      "category": "values",
-      "leader": "java",
-      "nativeLeader": "llvm",
-      "proof": "integer arithmetic exact results and type-safe int/float division"
-    },
-    {
-      "id": 7,
-      "category": "dispatch",
-      "leader": "java",
-      "nativeLeader": "llvm",
-      "proof": "value-arm result distinct from procedural function return"
-    },
-    {
-      "id": 8,
-      "category": "capture",
-      "leader": "java",
-      "nativeLeader": "llvm",
-      "proof": "no implicit self and no borrowed escaping receiver"
-    },
-    {
-      "id": 9,
-      "category": "ownership",
-      "leader": "java",
-      "nativeLeader": "llvm",
-      "proof": "sealed state-loan scope and nonescape"
-    },
-    {
-      "id": 10,
-      "category": "effects",
-      "leader": "java",
-      "nativeLeader": "llvm",
-      "proof": "with effect upper bounds, using scoped grants, critical exclusive write"
-    }
+  "areas": [
+    "numeric",
+    "dispatch",
+    "capture",
+    "ownership",
+    "effects"
   ],
   "cases": [
     {
-      "id": "value-i64-evaluation",
-      "task": 6,
-      "category": "values",
-      "file": "value-i64-evaluation.ores",
-      "gitBlob": "a8165323a8aa40e7cec613fdb7e645c41a901965",
+      "id": "numeric-exact-integer",
+      "area": "numeric",
       "mode": "execute",
-      "expectedValue": "76",
-      "candidates": [
-        "java",
-        "llvm",
-        "net",
-        "wasm",
-        "forge"
-      ],
-      "verified": false
+      "file": "numeric-exact-integer.ores",
+      "gitBlob": "c9324c9713e8ccb1f30d01020a6dece9ba1c236c",
+      "oracle": {
+        "kind": "integer",
+        "value": 1
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "candidate",
+        "net": "candidate",
+        "forge": "candidate",
+        "wasm": "candidate"
+      }
     },
     {
-      "id": "value-int-division-reject",
-      "task": 6,
-      "category": "values",
-      "file": "value-int-division-reject.ores",
-      "gitBlob": "f405599f101013f13163a04c432d45be6e24bb0f",
-      "mode": "reject",
-      "diagnostic": "type-mismatch",
-      "candidates": [
-        "java"
-      ],
-      "verified": false
+      "id": "numeric-precedence",
+      "area": "numeric",
+      "mode": "execute",
+      "file": "numeric-precedence.ores",
+      "gitBlob": "a5c94f0ef1756f0c9637eaad9c8c23403b5fef5c",
+      "oracle": {
+        "kind": "integer",
+        "value": 42
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "candidate",
+        "net": "candidate",
+        "forge": "candidate",
+        "wasm": "candidate"
+      }
     },
     {
       "id": "dispatch-value-match",
-      "task": 7,
-      "category": "dispatch",
-      "file": "dispatch-value-match.ores",
-      "gitBlob": "a0eca6ba4511bb81fd0a2210d1b9012bcd2d0d8d",
+      "area": "dispatch",
       "mode": "execute",
-      "expectedValue": "43",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
+      "file": "dispatch-value-match.ores",
+      "gitBlob": "017ab829caefec35ef215a21ba272f704f654a08",
+      "oracle": {
+        "kind": "integer",
+        "value": 43
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "candidate",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
       "id": "dispatch-do-match",
-      "task": 7,
-      "category": "dispatch",
+      "area": "dispatch",
+      "mode": "execute",
       "file": "dispatch-do-match.ores",
-      "gitBlob": "52aaa28412a99c5587b29c1f7da49d7dc36dfa05",
-      "mode": "execute",
-      "expectedValue": "42",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
+      "gitBlob": "eaea57aecc1f809e3c63733177fe69fc6cb544b9",
+      "oracle": {
+        "kind": "integer",
+        "value": 42
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "candidate",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
-      "id": "dispatch-nonexhaustive-reject",
-      "task": 7,
-      "category": "dispatch",
-      "file": "dispatch-nonexhaustive-reject.ores",
-      "gitBlob": "a6e524f18528795a041dca601777ad3b7456d40d",
-      "mode": "reject",
-      "diagnostic": "nonexhaustive",
-      "candidates": [
-        "java"
-      ],
-      "verified": false
-    },
-    {
-      "id": "capture-allowlist-execution",
-      "task": 8,
-      "category": "capture",
-      "file": "capture-allowlist-execution.ores",
-      "gitBlob": "ac66d3ef5d4e59552f575fc505326732065f1541",
+      "id": "capture-explicit-lex",
+      "area": "capture",
       "mode": "execute",
-      "expectedValue": "79",
-      "candidates": [
-        "java"
-      ],
-      "verified": false
+      "file": "capture-explicit-lex.ores",
+      "gitBlob": "2ad91070e5413b735ca7e1fb9ad93c9cfb014539",
+      "oracle": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
       "id": "capture-implicit-self-reject",
-      "task": 8,
-      "category": "capture",
+      "area": "capture",
+      "mode": "reject",
       "file": "capture-implicit-self-reject.ores",
       "gitBlob": "99858fcb8305b7cfe52bce6b032a099a84a2385f",
-      "mode": "reject",
-      "diagnostic": "self-capture",
-      "candidates": [
-        "java"
-      ],
-      "verified": false
+      "oracle": {
+        "kind": "diagnostic",
+        "category": "capture",
+        "subject": "self"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
-      "id": "capture-escaping-self-reject",
-      "task": 8,
-      "category": "capture",
-      "file": "capture-escaping-self-reject.ores",
-      "gitBlob": "bda98aca005424b7c3b75bd65571d2fdc0ec44e4",
-      "mode": "reject",
-      "diagnostic": "receiver-borrow",
-      "candidates": [
-        "java"
-      ],
-      "verified": false
+      "id": "ownership-ended-loan",
+      "area": "ownership",
+      "mode": "execute",
+      "file": "ownership-ended-loan.ores",
+      "gitBlob": "b98aa02b6c4c9f4daa2cf07d85279e4311a64d49",
+      "oracle": {
+        "kind": "stdout",
+        "value": "71"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
-      "id": "ownership-state-read",
-      "task": 9,
-      "category": "ownership",
-      "file": "ownership-state-read.ores",
-      "gitBlob": "cdf1dfcb63db44ab4eb8dc183127cc5ddb0f0c38",
+      "id": "ownership-live-loan-reject",
+      "area": "ownership",
+      "mode": "reject",
+      "file": "ownership-live-loan-reject.ores",
+      "gitBlob": "e33a48c741b8ead1d7de1458e15c4988a202d197",
+      "oracle": {
+        "kind": "diagnostic",
+        "category": "ownership",
+        "subject": "borrow"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
+    },
+    {
+      "id": "effects-critical-write",
+      "area": "effects",
       "mode": "check",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
-    },
-    {
-      "id": "ownership-loan-escape-reject",
-      "task": 9,
-      "category": "ownership",
-      "file": "ownership-loan-escape-reject.ores",
-      "gitBlob": "3025e24ec4f6d9fa119fb79d96b8ef6cba6f1062",
-      "mode": "reject",
-      "diagnostic": "state-loan",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
-    },
-    {
-      "id": "effects-state-write",
-      "task": 10,
-      "category": "effects",
-      "file": "effects-state-write.ores",
-      "gitBlob": "02cd308d35760d5037bb3112abbe9598aa38aead",
-      "mode": "check",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
+      "file": "effects-critical-write.ores",
+      "gitBlob": "5738ca8b68ed43d8f6e22152970f569506b14b8a",
+      "oracle": {
+        "kind": "admission",
+        "value": "accepted"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     },
     {
       "id": "effects-read-mutate-reject",
-      "task": 10,
-      "category": "effects",
+      "area": "effects",
+      "mode": "reject",
       "file": "effects-read-mutate-reject.ores",
-      "gitBlob": "002bc461cd7e51bc8e84266e67edf3536b5cca2f",
-      "mode": "reject",
-      "diagnostic": "read-mutate",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
-    },
-    {
-      "id": "effects-loan-suspend-reject",
-      "task": 10,
-      "category": "effects",
-      "file": "effects-loan-suspend-reject.ores",
-      "gitBlob": "81dfa8dc4304feb89ac7d6eb54af81119d6d9a8f",
-      "mode": "reject",
-      "diagnostic": "loan-suspend",
-      "candidates": [
-        "java",
-        "llvm"
-      ],
-      "verified": false
+      "gitBlob": "2a611a093ce56c654bdca70c5dde9fda7a778187",
+      "oracle": {
+        "kind": "diagnostic",
+        "category": "effect",
+        "subject": "state"
+      },
+      "targets": {
+        "java": "candidate",
+        "llvm": "not-targeted",
+        "net": "not-targeted",
+        "forge": "not-targeted",
+        "wasm": "not-targeted"
+      }
     }
   ]
 }

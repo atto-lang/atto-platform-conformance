@@ -2,11 +2,11 @@ name: Wave 2 semantic source contracts
 on:
   push:
     paths:
-      - 'parity/wave2/**'
+      - 'parity/wave2-semantics/**'
       - '.github/workflows/wave2-semantic-contracts.yml'
   pull_request:
     paths:
-      - 'parity/wave2/**'
+      - 'parity/wave2-semantics/**'
       - '.github/workflows/wave2-semantic-contracts.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +23,6 @@ jobs:
         with:
           node-version: '22'
       - name: Validate pinned source fixtures and adversarial runner
-        run: node --test parity/wave2/tests/wave2.test.mjs
+        run: node --test parity/wave2-semantics/tests/wave2.test.mjs
       - name: Validate self-contained Wave 2 source manifest
-        run: node parity/wave2/bin/wave2.mjs --list
+        run: node parity/wave2-semantics/bin/wave2.mjs --list
