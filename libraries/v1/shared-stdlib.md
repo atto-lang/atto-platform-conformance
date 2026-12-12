@@ -1,6 +1,6 @@
 # Shared standard library rollout evidence
 
-All runs below used a macOS arm64 host. The JVM cases executed through
+The local runs below used a macOS arm64 host. The JVM cases executed through
 GraalVM 25.0.4. The LLVM cases compiled and linked against LLVM 20.1.8 and
 Apple Clang, then ran the native guest. The Rust compiler used Rust 1.99.1
 and executed the emitted Wasm in Node 24. The .NET compiler used SDK
@@ -25,7 +25,7 @@ existing backend-specific extensions. Rust compiles the entire shared file.
 | .NET CIL | `fe95162a62bb31d48d2ddf09a29c7f5e0bbfff11` | `a295653588ab7dc7fd5eddf59239791c3b74b9c2` | 4 executed, 7 rejected, 7 explicitly unsupported |
 
 Review: [specification](https://github.com/atto-lang/atto-spec/pull/626),
-[shared source](https://github.com/atto-lang/atto-common-source/pull/310),
+[shared catalog](https://github.com/atto-lang/atto-common-source/pull/330),
 [Java](https://github.com/atto-lang/atto-source.java/pull/3510),
 [LLVM](https://github.com/atto-lang/atto-source.llvm/pull/2056), and
 [Rust](https://github.com/atto-lang/atto-source.rs/pull/1819), and
@@ -98,3 +98,27 @@ the guest hash was
 `cbb28f0c6226cc9e6952da68939437f1c667ce026eaa26a7512f64d667c6171e`.
 This ran the browser compiler's Wasm ABI under Node. See
 [Wasm #938](https://github.com/atto-lang/atto-source.wasm/pull/938).
+
+The [GitHub Actions browser ABI job](https://github.com/atto-lang/atto-source.wasm/actions/runs/48990697384/job/150684305924)
+executed the same test at Wasm commit `0d155d4ce8d19b5500f848812ef85b534b30cbb3`
+and tree `de4fe1eaaee7a9a1a35dd084e9f59c8e6d9f5d8e`. It verified the Rust
+compiler tree and source lock, rebuilt with Rust 1.85.1, and returned 42 with zero
+imports under Node 22. The compiler and guest hashes matched the local run.
+
+## .NET hosted source wrapper
+
+The .NET compiler preserves the `stream_watermarks` named import by enclosing
+the shared file-scope functions in that module. Its unchanged layered guest
+calls the compiled functions through the ordinary CIL registry. At
+`ffadb57ac1a9018531190f2b70dac8861dc37bc8` and tree
+`cd969ebcd9f14bb4195f55ec9e7672d6442c6acd`, 129 self-tests passed, including
+four executed library guests and seven expected rejections. Seven existing
+unsupported cases remained explicit.
+
+| Source | SHA-256 |
+| --- | --- |
+| Upstream `stream_watermarks.atto` | `8814fd504c414006570ae06b4059b777c84ef02882f6175978bb472a2bf1e6f6` |
+| Embedded named module | `e68572c4e9af518416894bcdae6cad20bed7f9d464793f84be795e8901f60eae` |
+
+See the [.NET draft](https://github.com/atto-lang/atto-source.net/pull/993)
+and the [committed-source audit and wrapper draft](https://github.com/atto-lang/atto-common-source/pull/332).
