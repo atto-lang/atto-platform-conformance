@@ -1,6 +1,7 @@
 // M0 SOURCE-FREE REFERENCE POLICY ONLY. Not a network listener, credential issuer,
 // concurrency primitive across processes, runtime admission gate or guest proof.
 import { createHmac } from 'node:crypto';
+import { types as nodeTypes } from 'node:util';
 
 const LIMITS = Object.freeze({
   frameBytes: 32768, jsonDepth: 12, responseBytes: 65536, deadlineMs: 500,
@@ -20,6 +21,73 @@ const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const validKeys = (obj, keys) => Object.keys(obj).every(k => keys.includes(k));
 const reasonCodes = new Set(['OK','DISABLED','UNAUTHENTICATED','SCOPE','TENANT','RUNTIME','GENERATION','VERSION','REPLAY','QUOTA','MALFORMED','UNSUPPORTED','TIMEOUT','AUDIT_FAILURE','OVERFLOW','DUPLICATE_ID']);
 
+// Source-free reference admission snapshots all caller-owned values BEFORE
+// validation, audit and reservation. Accessors, cycles, exotic objects and
+// oversized input are denied before any positive audit record can be emitted.
+// The caller must separately authenticate its transport and true frame bytes.
+function snapshotAdmissionInput(input) {
+  if (input === undefined) return {};
+  const seen = new WeakSet();
+  let nodes = 0;
+  let textUnits = 0;
+  function copy(value, depth) {
+    if (++nodes > 2048 || depth > 16) throw Error('input budget');
+    // Descriptor inspection on a Proxy invokes attacker-defined traps.
+    // Deny transparent and revoked proxies before ANY property observation.
+    if (nodeTypes.isProxy(value)) throw Error('proxy admission denied');
+    if (typeof value === 'string') {
+      textUnits += value.length;
+      if (textUnits > 65536) throw Error('text budget');
+      return value;
+    }
+    if (typeof value === 'number' && !Number.isFinite(value))
+      throw Error('non-finite JSON number');
+    if (value === null || typeof value === 'number' ||
+        typeof value === 'boolean' || value === undefined) return value;
+    // Functions confer no authority. Keep an invalid scalar sentinel so
+    // malformed credential IDs still receive UNAUTHENTICATED, not a throw.
+    if (typeof value === 'function') return undefined;
+    if (typeof value !== 'object' || seen.has(value)) throw Error('non-JSON input');
+    seen.add(value);
+    const proto = Object.getPrototypeOf(value);
+    const array = Array.isArray(value);
+    if (array ? proto !== Array.prototype :
+        proto !== Object.prototype && proto !== null) throw Error('exotic object');
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const names = Reflect.ownKeys(descriptors);
+    if (array) {
+      const length = descriptors.length?.value;
+      if (!Number.isSafeInteger(length) || length > 2048 ||
+          names.length !== length + 1) throw Error('invalid array');
+      const result = [];
+      for (let i = 0; i < length; i++) {
+        const descriptor = descriptors[i];
+        if (!descriptor || !Object.hasOwn(descriptor, 'value'))
+          throw Error('accessor or sparse array');
+        result.push(copy(descriptor.value, depth + 1));
+      }
+      return result;
+    }
+    const result = Object.create(null);
+    for (const name of names) {
+      if (typeof name !== 'string') throw Error('symbol key');
+      textUnits += name.length;
+      if (textUnits > 65536) throw Error('key budget');
+      const descriptor = descriptors[name];
+      if (!Object.hasOwn(descriptor, 'value')) throw Error('accessor property');
+      Object.defineProperty(result, name, {
+        value: copy(descriptor.value, depth + 1),
+        enumerable: true, writable: true, configurable: true
+      });
+    }
+    return result;
+  }
+  const options = copy(input, 0);
+  if (options === null || typeof options !== 'object' || Array.isArray(options))
+    throw Error('invalid admission options');
+  return options;
+}
+
 export class M0AdmissionLedger {
   #states = new Map();
   #tickets = new Map();
@@ -27,6 +95,7 @@ export class M0AdmissionLedger {
   #audit;
   #auditKey;
   #globalInflight = 0;
+  #auditDepth = 0;
 
   constructor({ enabled = false, audit = null, auditKey = null } = {}) {
     // A missing or invalid synchronous audit sink or key fails closed.
@@ -41,16 +110,25 @@ export class M0AdmissionLedger {
 
   #emit(decision, reason, { credential, request, frameBytes = 0, responseBytes = 0, elapsedMs = 0, wallNowMs = null } = {}) {
     if (!this.#audit || !this.#auditKey || !reasonCodes.has(reason)) return false;
+    // Denials also generate audit records: a reentrant sink must not recurse
+    // until the JS call stack is exhausted. A bounded nested request is valid.
+    if (this.#auditDepth >= 8) return false;
+    this.#auditDepth++;
     try {
       const identity = credential || {};
+      // Never coerce a caller-owned object or invoke untrusted toString while
+      // recording a denial. Invalid scalar identities hash as "unknown".
+      const safeIdentity = v => typeof v === 'string' && ID.test(v) ? v : 'unknown';
+      const safeRequest = v => (typeof v === 'string' && v.length > 0 && v.length <= 64) ||
+                                   safeInteger(v) ? v : 'unknown';
       const method = request && METHODS.has(request.method) ? request.method : '<unsupported>';
       const record = {
         schema: 'atto.mcp.audit.v1',
         timestamp: new Date(safeInteger(wallNowMs) && wallNowMs <= 8640000000000000 ? wallNowMs : 0).toISOString(),
-        principal_hash: this.#hash(identity.principal_id ?? 'unknown'),
-        tenant_hash: this.#hash(identity.tenant_id ?? 'unknown'),
-        runtime_hash: this.#hash(identity.runtime_id ?? 'unknown'),
-        request_id_hash: this.#hash(request?.id ?? 'unknown'),
+        principal_hash: this.#hash(safeIdentity(identity.principal_id)),
+        tenant_hash: this.#hash(safeIdentity(identity.tenant_id)),
+        runtime_hash: this.#hash(safeIdentity(identity.runtime_id)),
+        request_id_hash: this.#hash(safeRequest(request?.id)),
         method, decision, reason,
         request_bytes: safeInteger(frameBytes) ? Math.min(frameBytes, LIMITS.frameBytes) : 0,
         response_bytes: safeInteger(responseBytes) ? Math.min(responseBytes, LIMITS.responseBytes) : 0,
@@ -59,9 +137,12 @@ export class M0AdmissionLedger {
       };
       if (Buffer.byteLength(JSON.stringify(record)) > LIMITS.auditBytes) return false;
       // An asynchronous Promise would mean authorization before durable audit; deny.
-      if (this.#audit(record) !== true) return false;
+      // Audit fields are scalar; freeze the record before external callbacks
+      // so the sink cannot rewrite the decision, reason or hashed identities.
+      if (this.#audit(Object.freeze(record)) !== true) return false;
       return true;
     } catch { return false; }
+    finally { this.#auditDepth--; }
   }
 
   #deny(reason, context) {
@@ -70,7 +151,15 @@ export class M0AdmissionLedger {
 
   // All lookup, check, audit and reservation work is synchronous: there is no
   // await between observing a nonce / request ID and reserving it.
-  begin({ peerAuthenticated = false, credential = null, request = null,
+  begin(options = {}) {
+    let snapshot;
+    try { snapshot = snapshotAdmissionInput(options); }
+    catch { return this.#deny('MALFORMED', {}); }
+    try { return this.#beginChecked(snapshot); }
+    catch { return this.#deny('MALFORMED', {}); }
+  }
+
+  #beginChecked({ peerAuthenticated = false, credential = null, request = null,
           hostBootId = null, hostRuntimeGeneration = NaN, wallNowMs = NaN, monotonicNowMs = NaN,
           frameBytes = NaN, jsonDepth = NaN } = {}) {
     const context = { credential, request, frameBytes, wallNowMs };
@@ -164,15 +253,30 @@ export class M0AdmissionLedger {
     if ((state?.ids.size || 0) >= LIMITS.inflight || this.#globalInflight >= LIMITS.globalInflight ||
         nonces.size >= LIMITS.replayNonces) return deny('QUOTA');
 
-    if (!this.#emit('allow','OK',context)) return { ok:false, reason:'AUDIT_FAILURE' };
+    // Reserve BEFORE calling an external audit sink: a synchronous sink can
+    // re-enter begin(). Reserving after audit admits the same nonce/ID twice,
+    // orphaning a ticket and leaking inflight quota.
     state.ids = new Map(state.ids);
     state.nonces = nonces;
-    state.nonces.set(security.nonce, monotonicNowMs + LIMITS.replayWindowMs);
+    const nonceExpiry = monotonicNowMs + LIMITS.replayWindowMs;
+    state.nonces.set(security.nonce, nonceExpiry);
     const ticket = Object.freeze(Object.create(null));
     state.ids.set(request.id, ticket);
     this.#states.set(key,state);
     this.#tickets.set(ticket,{key,id:request.id,deadline:monotonicNowMs+LIMITS.deadlineMs,generation:credential.generation,boot:credential.boot_id,expiresAtWall:credential.expires_at_ms});
     this.#globalInflight++;
+    // This provisional ticket is never returned if durable audit fails.
+    // Unlink only OUR reservation: a reentrant audit may have admitted other
+    // requests and must retain their tickets, nonces and quota.
+    if (!this.#emit('allow','OK',context)) {
+      const current = this.#states.get(key);
+      if (current?.ids.get(request.id) === ticket) current.ids.delete(request.id);
+      if (current?.nonces.get(security.nonce) === nonceExpiry)
+        current.nonces.delete(security.nonce);
+      this.#tickets.delete(ticket);
+      this.#globalInflight--;
+      return { ok:false, reason:'AUDIT_FAILURE' };
+    }
     return { ok:true,reason:'OK',ticket };
   }
 
