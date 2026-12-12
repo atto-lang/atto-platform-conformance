@@ -113,7 +113,7 @@ test('exhaustive four-execution mandatory wait admission and handoff', () => {
     });
     if (cyclic(graph)) continue;
     const prefix = graph.flatMap((p, i) => p === -2 ? [] : [{
-      op: 'wait', waiter: ids[i], epoch: 1, producer: ids[p],
+      op: 'wait', waiter: ids[i], epoch: 1, producer: ids[p === -1 ? i : p],
       alternative: p === -1, expect: 'pending',
     }]);
     for (let i = 0; i < n; i++) {
@@ -136,7 +136,7 @@ test('exhaustive four-execution mandatory wait admission and handoff', () => {
         }
         const steps = [...prefix, {
           op: retarget ? 'retarget' : 'wait', waiter: ids[i], epoch: 1,
-          producer: ids[p], alternative: p === -1,
+          producer: ids[p === -1 ? i : p], alternative: p === -1,
           expect: deadlock ? 'deadlock' : 'pending', witness,
         }];
         if (deadlock) {
