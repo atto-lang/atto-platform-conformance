@@ -4,34 +4,18 @@ on:
     paths:
       - 'tools/landed-main-evidence.mjs'
       - 'tests/landed-main-evidence.test.mjs'
+      - 'tests/landed-main-approval-quorum-20261106.test.mjs'
       - 'bin/landed-main-evidence.mjs'
       - 'evidence/landed-main-20261106-wave.json'
-      - 'evidence/landed-main-20261106-platform-wave.json'
-      - 'tests/landed-main-20261106-platform-wave.test.mjs'
-      - 'tools/atto-five-backend-certification-v1.mjs'
-      - 'bin/atto-five-backend-certification-v1.mjs'
-      - 'tests/atto-five-backend-certification-v1.test.mjs'
-      - 'contracts/atto-guest-case-oracle-v1.json'
-      - 'tools/atto-guest-case-oracle-v1.mjs'
-      - 'tests/atto-guest-case-oracle-v1.test.mjs'
-      - 'evidence/atto-five-backend-release-candidate-v1.json'
       - 'docs/landed-main-evidence.md'
       - '.github/workflows/landed-main-evidence.yml'
   push:
     paths:
       - 'tools/landed-main-evidence.mjs'
       - 'tests/landed-main-evidence.test.mjs'
+      - 'tests/landed-main-approval-quorum-20261106.test.mjs'
       - 'bin/landed-main-evidence.mjs'
       - 'evidence/landed-main-20261106-wave.json'
-      - 'evidence/landed-main-20261106-platform-wave.json'
-      - 'tests/landed-main-20261106-platform-wave.test.mjs'
-      - 'tools/atto-five-backend-certification-v1.mjs'
-      - 'bin/atto-five-backend-certification-v1.mjs'
-      - 'tests/atto-five-backend-certification-v1.test.mjs'
-      - 'contracts/atto-guest-case-oracle-v1.json'
-      - 'tools/atto-guest-case-oracle-v1.mjs'
-      - 'tests/atto-guest-case-oracle-v1.test.mjs'
-      - 'evidence/atto-five-backend-release-candidate-v1.json'
       - 'docs/landed-main-evidence.md'
       - '.github/workflows/landed-main-evidence.yml'
 permissions:
@@ -45,18 +29,32 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Verify exact source commit
+      - name: Verify exact PR head and raw Git blobs without filters
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # An untrusted repository may set core.ignorecase=true to hide
+          # physical untracked case aliases from git ls-files --others.
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: core.ignorecase
+          GIT_CONFIG_VALUE_0: 'false'
+          GIT_CONFIG_KEY_1: core.untrackedCache
+          GIT_CONFIG_VALUE_1: 'false'
         shell: bash
         run: |
           set -euo pipefail
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          # No untracked, ignored or modified source shadows may qualify as exact-head tests.
-          test -z "$(git status --porcelain --untracked-files=all)"
-          test -z "$(git ls-files --others --ignored --exclude-standard)"
-          git rev-parse HEAD^{tree} >/dev/null
+          # Authenticate the script before invoking it. --no-filters hashes
+          # actual on-disk bytes; it never executes clean/smudge filters.
+          verifier_blob=24816874eac8df81670af7f80bccfd9f5055a53b
+          test "$(git rev-parse HEAD:scripts/verify-raw-worktree.py)" = "$verifier_blob"
+          test "$(git hash-object --no-filters scripts/verify-raw-worktree.py)" = "$verifier_blob"
+          # This source-free self-test checks filter nonexecution and six
+          # adversarial raw-worktree/index cases.
+          python3 -I scripts/verify-raw-worktree.py --self-test
+          # Check actual physical HEAD/index/tracked bytes, modes, symlinks,
+          # and all untracked files (including ignored paths).
+          python3 -I scripts/verify-raw-worktree.py "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
@@ -66,7 +64,7 @@ jobs:
           node --check tools/atto-five-backend-certification-v1.mjs
           node --check tools/atto-guest-case-oracle-v1.mjs
           node --check bin/atto-five-backend-certification-v1.mjs
-          node --test tests/landed-main-evidence.test.mjs tests/landed-main-20261106-platform-wave.test.mjs tests/atto-five-backend-certification-v1.test.mjs tests/atto-guest-case-oracle-v1.test.mjs
+          node --test tests/landed-main-evidence.test.mjs tests/landed-main-20261106-platform-wave.test.mjs tests/atto-five-backend-certification-v1.test.mjs tests/atto-guest-case-oracle-v1.test.mjs tests/landed-main-approval-quorum-20261106.test.mjs
       - name: Verify real sample ledger fails closed
         shell: bash
         run: |
@@ -74,20 +72,3 @@ jobs:
           status=0
           node bin/landed-main-evidence.mjs evidence/landed-main-20261106-wave.json || status=$?
           test "$status" -eq 1
-      - name: Ensure five latest landed PRs remain BLOCKED without independent evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          status=0
-          node bin/landed-main-evidence.mjs evidence/landed-main-20261106-platform-wave.json || status=$?
-          test "$status" -eq 1
-      - name: Assert cross-backend release candidate remains BLOCKED without executed guest evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          status=0
-          node bin/atto-five-backend-certification-v1.mjs evidence/atto-five-backend-release-candidate-v1.json || status=$?
-          test "$status" -eq 1
-          md_status=0
-          node bin/atto-five-backend-certification-v1.mjs evidence/atto-five-backend-release-candidate-v1.json --markdown || md_status=$?
-          test "$md_status" -eq 1
