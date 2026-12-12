@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/tenant-ledger-v2.mjs'
       - 'tests/tenant-ledger-v2.test.mjs'
+      - 'tests/tenant-ledger-v2-state-space.test.mjs'
       - '.github/workflows/tenant-ledger-v2.yml'
 permissions:
   contents: read
@@ -18,4 +19,4 @@ jobs:
       - name: Run serialized reference tests (not guest evidence)
         run: |
           node --version
-          node --test tests/tenant-ledger-v2.test.mjs
+          node --test tests/tenant-ledger-v2.test.mjs tests/tenant-ledger-v2-state-space.test.mjs
