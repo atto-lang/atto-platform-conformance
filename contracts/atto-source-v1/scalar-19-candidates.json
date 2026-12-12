@@ -26,8 +26,8 @@
       "id": "llvm",
       "repository": "ores-truffle-oreslang/oreslang-source.llvm",
       "pr": 1348,
-      "head_sha": "b5267f63d649605ad9b4fce68e1e634835eef823",
-      "tree_sha": "370d96b6cf4432e51837d317de9907061d0f53b9",
+      "head_sha": "3976d15761cc3d2f582747ba10d55e1d2883e8e0",
+      "tree_sha": "997f62a98c1c7dd9d61dea5fdfa0176543484e26",
       "planned_scope": "native-typed-i64-10-positive-9-negative-plus-source-unit-compatibility",
       "status": "NOT_EXECUTED"
     },
