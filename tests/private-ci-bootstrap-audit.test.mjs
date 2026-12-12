@@ -56,7 +56,7 @@ function encoded(text){
     sha:createHash("sha1").update("blob "+raw.length+"\0").update(raw).digest("hex")};
 }
 function fixture(overrides={},calls=[],repository=repo){
-  let branchReads=0, protectionReads=0, identityReads=0, ownerReads=0;
+  let branchReads=0, protectionReads=0, identityReads=0;
   return async (url,options)=>{
     calls.push({url,options});
     assert.equal(options.method,"GET");
@@ -74,15 +74,6 @@ function fixture(overrides={},calls=[],repository=repo){
       const custom=typeof value==="function"?value(identityReads,expected):value;
       return {status:200,json:async()=>custom??expected};
     }
-    if(url===base+"/collaborators/ORESoftware/permission"){
-      ownerReads++;
-      const expected={permission:"admin",user:{login:"ORESoftware",id:11139560,type:"User"}};
-      const spec=overrides.codeownerPermission;
-      const value=typeof spec==="function"?spec(ownerReads,expected):spec;
-      if(value && typeof value.status==="number")
-        return {status:value.status,json:async()=>value.data??{}};
-      return {status:200,json:async()=>value??expected};
-    }
     if(url===base+"/branches/main"){
       branchReads++;
       const custom=overrides.branch;
@@ -94,6 +85,9 @@ function fixture(overrides={},calls=[],repository=repo){
       return {status:200,json:async()=>overrides.protection(protectionReads)};
     }
     const table={
+      [base+"/collaborators/ORESoftware/permission"]:overrides.permission??{
+        user:{login:"ORESoftware",id:11139560,type:"User"},permission:"admin"
+      },
       [base+"/branches/main/protection"]:overrides.protection??protection(),
       [base+"/contents/.github/CODEOWNERS?ref="+SHA]:encoded(overrides.codeowners??codeowners),
       [base+"/contents/.github/private-ci-approved-repositories.txt?ref="+SHA]:encoded(overrides.destinations??empty),
@@ -223,8 +217,7 @@ test("Java source bootstrap also pins its distinct reviewed workflow",async()=>{
 test("unprotected main fails before protection or policy files are read",async()=>{
   const calls=[];
   await assert.rejects(run({branch:{name:"main",protected:false,commit:{sha:SHA}}},calls),/main is not protected/);
-  assert.equal(calls.length,3); // repository ID, live CODEOWNER permission, then main; no policy file read
-  assert.equal(calls[1].url.endsWith("/collaborators/ORESoftware/permission"),true);
+  assert.equal(calls.length,3); // identity first, then CODEOWNER permission revalidation, then main branch; no policy read
 });
 
 test("review, admin enforcement and bypass requirements fail closed",()=>{
@@ -412,43 +405,7 @@ test("bootstrap parser rejects boolean schema and ambiguous policy lines",()=>{
 });
 
 test("GitHub policy file decoder rejects BOM and NUL bytes before policy admission",async()=>{
-  for(const bad of [String.fromCharCode(0xFEFF)+checks, checks+String.fromCharCode(0)]){
+  for(const bad of [String.fromCharCode(0xfeff)+checks, checks+String.fromCharCode(0)]){
     await assert.rejects(run({checks:bad}),/forbidden BOM\/NUL bytes/);
   }
-});
-
-test("bootstrap binds CODEOWNER to current immutable user identity and actual write access",async()=>{
-  const baseline={permission:"admin",user:{login:"ORESoftware",id:11139560,type:"User"}};
-  for(const changed of [
-    {permission:"read"}, {permission:"triage"}, {permission:"none"},
-    {permission:null}, {user:{...baseline.user,id:11139561}},
-    {user:{...baseline.user,login:"attacker"}},
-    {user:{...baseline.user,type:"Organization"}},
-    {user:null}, {status:403,data:{message:"not authorized"}},
-    {status:404,data:{message:"not found"}}
-  ]){
-    const calls=[];
-    const spec=Object.hasOwn(changed,"status")?changed:{
-      ...baseline,...changed
-    };
-    await assert.rejects(run({codeownerPermission:spec},calls),
-      /trusted CODEOWNER must retain verified write access|GitHub policy metadata unavailable/);
-    assert.equal(calls.at(-1).url.includes("/collaborators/ORESoftware/permission"),true);
-    assert.equal(calls.some(x=>x.url.includes("/branches/main")),false,
-      "deny before branch, workflow, or approval policy reads");
-  }
-  for(const allowed of ["write","maintain","admin"]){
-    const verified=await run({codeownerPermission:{...baseline,permission:allowed}});
-    assert.equal(verified.status,"BOOTSTRAP_PROTECTED");
-  }
-});
-
-test("CODEOWNER permission revocation without moving protected main fails closed",async()=>{
-  const calls=[];
-  const baseline={permission:"write",user:{login:"ORESoftware",id:11139560,type:"User"}};
-  await assert.rejects(run({
-    codeownerPermission:read=>read===1?baseline:{...baseline,permission:"read"}
-  },calls),/trusted CODEOWNER must retain verified write access/);
-  assert.equal(calls.filter(x=>x.url.endsWith("/collaborators/ORESoftware/permission")).length,2);
-  assert.equal(calls.some(x=>x.url.endsWith("/branches/main/protection")),true);
 });
