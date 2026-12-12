@@ -16,15 +16,51 @@ export function validateContract(manifest) {
       manifest.version !== 1 || manifest.status !== 'NOT_EXECUTED_ALL_BACKENDS') {
     throw new Error('invalid or promoted full-AOT contract status/schema');
   }
+  const expectedProfiles = {
+    "rust-source-wasm": [
+      "rs",
+      "webassembly-module"
+    ],
+    "llvm-native": [
+      "llvm",
+      "native-executable"
+    ],
+    "graal-native-image": [
+      "java",
+      "native-image"
+    ],
+    "net-native": [
+      "net",
+      "native-executable"
+    ],
+    "forge-native": [
+      "forge",
+      "native-executable"
+    ],
+    "wasm-precompiled": [
+      "wasm",
+      "precompiled-native-wasm"
+    ],
+    "rust-native": [
+      "rs",
+      "native-executable"
+    ],
+    "cranelift-native": [
+      "cranelift",
+      "native-executable"
+    ]
+  };
   const profiles = manifest.profiles;
-  if (!profiles || typeof profiles !== 'object' ||
-      Object.keys(profiles).length !== 6 ||
-      !Object.hasOwn(profiles, 'rust-source-wasm')) {
-    throw new Error('expected exactly six declared AOT profile types');
+  if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles) ||
+      Object.keys(profiles).length !== Object.keys(expectedProfiles).length ||
+      !Object.keys(expectedProfiles).every(name => Object.hasOwn(profiles, name))) {
+    throw new Error('expected exactly eight declared AOT profile types');
   }
-  for (const [name, profile] of Object.entries(profiles)) {
-    if (!profile || profile.status !== 'not_executed' || profile.aot_source_lowering !== true) {
-      throw new Error('source registry cannot self-certify profile ' + name);
+  for (const [name, [backend, artifactKind]] of Object.entries(expectedProfiles)) {
+    const profile = profiles[name];
+    if (!profile || profile.status !== 'not_executed' || profile.aot_source_lowering !== true ||
+        profile.backend !== backend || profile.artifact_kind !== artifactKind) {
+      throw new Error('invalid or self-certified profile ' + name);
     }
     if (name === 'rust-source-wasm') {
       if (profile.full_native_aot !== false || profile.runtime_engine_jit !== 'engine-dependent') {
