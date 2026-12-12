@@ -72,6 +72,7 @@ test('zero-step action failures are NOT_EXECUTED, not compiler test failures',()
   x.execution.guestEntrypointRan=false;x.execution.guestOutputSha256=null;
   x.execution.aotBaselineRanWithoutJit=false;
   x.sourceProgramSha256=null;x.compilerSha256=null;
+  Object.keys(x.closure).forEach(k=>{x.closure[k]=false;});
   assert.equal(classify(x).classification,'NOT_EXECUTED');
   x.status='FAILED';assert.equal(classify(x).classification,'INVALID');
 });
@@ -81,6 +82,7 @@ test('unsupported does not imply verified parity',()=>{
   x.execution.guestEntrypointRan=false;x.execution.guestOutputSha256=null;
   x.execution.aotBaselineRanWithoutJit=false;
   x.sourceProgramSha256=null;x.compilerSha256=null;
+  Object.keys(x.closure).forEach(k=>{x.closure[k]=false;});
   assert.equal(classify(x).classification,'UNSUPPORTED');
   assert.equal(classify(x).releaseQualified,false);
 });
@@ -116,7 +118,7 @@ test('no executed evidence if runner, steps or binary output is absent',()=>{
 
 test('structural review cannot be mistaken for successful release gating',()=>{
   for(const x of [good('llvm','full-aot'),good('wasm','hybrid'),good('java','jit')]) {
-    if(x.mode==='jit') { x.artifact.kind='jit-only-guest'; x.execution.runtimeGuestJitUsed=true; }
+    if(x.mode==='jit') { x.artifact.kind='jit-only-guest'; x.execution.runtimeGuestJitUsed=true; x.execution.aotBaselineRanWithoutJit=false; }
     const out=classify(x);
     assert.equal(out.ok,false);
     assert.equal(out.releaseQualified,false);
@@ -127,6 +129,7 @@ test('structural review cannot be mistaken for successful release gating',()=>{
 test('unexecuted receipt rejects forged job and output witnesses',()=>{
   const base=good();base.status='NOT_EXECUTED';
   base.sourceProgramSha256=null;base.compilerSha256=null;
+  Object.keys(base.closure).forEach(k=>{base.closure[k]=false;});
   base.artifact={kind:'none',sha256:null};
   base.execution={jobId:null,runnerName:null,completedSteps:0,
     guestEntrypointRan:false,guestOutputSha256:null,
