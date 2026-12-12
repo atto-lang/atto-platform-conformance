@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { verifyEvidenceProvenance, selfTestEvidenceProvenance } from "./evidence-provenance.mjs";
 
 const REQUIRED_BACKENDS = ["java", "llvm", "net", "wasm", "forge"];
 const ALLOWED_STATUS = new Set(["pending-guest", "host-foundation-only", "guest-partial", "guest-executed"]);
@@ -261,13 +262,23 @@ export function verify(contract, evidence) {
     for (const id of executed) if (!ids.includes(id)) errors.push(`${name}: unknown case ${id}`);
     if (new Set(executed).size !== executed.length)
       errors.push(`${name}: duplicate executed case id`);
-    if (["pending-guest", "host-foundation-only"].includes(entry.status) && executed.length !== 0)
-      errors.push(`${name}: pending/host-only backend cannot claim executed guest cases`);
-    if (entry.status === "host-foundation-only") {
-      const hostCases = entry.hostFoundationCaseIds ?? [];
-      if (!Array.isArray(hostCases) || new Set(hostCases).size !== hostCases.length ||
-          hostCases.some(id => !ids.includes(id)))
-        errors.push(`${name}: invalid host-foundation case ids`);
+    if (!["guest-executed", "guest-partial"].includes(entry.status) && executed.length !== 0)
+      errors.push(`${name}: non-guest status cannot contain executedCaseIds`);
+
+    for (const field of ["hostFoundationCaseIds", "sourceLocalUnexecutedCaseIds"]) {
+      const cases = entry[field];
+      if (cases === undefined) continue;
+      if (!Array.isArray(cases)) {
+        errors.push(`${name}: ${field} must be an array`);
+        continue;
+      }
+      if (new Set(cases).size !== cases.length)
+        errors.push(`${name}: duplicate ${field}`);
+      for (const id of cases) {
+        if (!ids.includes(id)) errors.push(`${name}: unknown ${field} case ${id}`);
+        if (executed.includes(id))
+          errors.push(`${name}: ${field} case ${id} cannot also be executed`);
+      }
     }
 
 
@@ -329,6 +340,8 @@ export function verify(contract, evidence) {
         errors.push(`${name}: ASan/UBSan evidence required`);
     }
   }
+
+  errors.push(...verifyEvidenceProvenance(contract, evidence));
 
   // This static JSON verifier cannot independently authenticate GitHub runner,
   // compiler or guest execution evidence. Promotion is deliberately disabled
@@ -398,6 +411,12 @@ function selfTest(contract, evidence) {
       workflowRun:{runnerAssigned:true, executedSteps:2}
     };
   });
+  expectReject("host foundation smuggled as executed", (_c, e) => {
+    e.backends.forge.executedCaseIds = [contract.scenarios[0].id];
+  });
+  expectReject("unknown source-local case", (_c, e) => {
+    e.backends.forge.sourceLocalUnexecutedCaseIds = ["not-a-contract-case"];
+  });
   expectReject("forged complete five-backend guest receipts cannot promote", (_c, e) => {
     e.conformant = true;
     for (const name of REQUIRED_BACKENDS) {
@@ -422,6 +441,7 @@ function selfTest(contract, evidence) {
     }
   });
   expectReject("false five-backend conformance", (_c, e) => { e.conformant = true; });
+  selfTestEvidenceProvenance(contract);
   if (failures.length) throw new Error("self-test failed to reject: " + failures.join(", "));
 }
 
