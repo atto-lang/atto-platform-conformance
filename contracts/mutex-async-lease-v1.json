@@ -61,6 +61,20 @@
       "guest_artifact": false
     },
     {
+      "id": "reject-guard-cooperate",
+      "kind": "compile_negative",
+      "source": "negative-guard-cooperate.atto",
+      "expected_diagnostic": "E_GUARD_SUSPEND",
+      "guest_artifact": false
+    },
+    {
+      "id": "reject-nested-acquisition",
+      "kind": "compile_negative",
+      "source": "negative-nested-acquisition.atto",
+      "expected_diagnostic": "E_GUARD",
+      "guest_artifact": false
+    },
+    {
       "id": "reject-guard-escape",
       "kind": "compile_negative",
       "source": "negative-guard-escape.atto",
