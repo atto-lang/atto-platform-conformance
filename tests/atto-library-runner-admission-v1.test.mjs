@@ -42,6 +42,6 @@ test("cross-attempt job substitution never promotes a source-only job",()=>{
       requiredSteps:["Checkout immutable PR head"]
     });
     assert.equal(result.classification,"UNTRUSTED_EVIDENCE");
-    assert.equal(result.reason,"JOB_RUN_ATTEMPT_OR_HEAD_MISMATCH");
+    assert.equal(result.reason,"JOB_RUN_ATTEMPT_HEAD_MISMATCH");
   }
 });

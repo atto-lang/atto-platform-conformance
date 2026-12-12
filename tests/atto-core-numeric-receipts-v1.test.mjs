@@ -47,7 +47,7 @@ test("synthetic green steps cannot self-certify independent review or parity",()
  assert.equal(qualifyAttoNumericRunV1(specimen()).classification,
   "RECEIPTS_VERIFIED_PENDING_INDEPENDENT_REVIEW");
 });
-test("deterministic 396 hostile receipt and artifact substitutions are refused",()=>{
+test("deterministic 408 hostile receipt and artifact substitutions are refused",()=>{
  const mutations=[
   v=>v.receipts.base.run_id++,v=>v.receipts.mutated.run_attempt++,
   v=>v.receipts.base.source_head="0".repeat(40),
@@ -83,7 +83,7 @@ test("deterministic 396 hostile receipt and artifact substitutions are refused",
    assert.throws(()=>verifyAttoNumericArtifactBundleV1(v));
    checked++;
   }
- assert.equal(checked,396);
+ assert.equal(checked,408);
 });
 test("graph, CIL and native differences must each have a distinct mutation digest",()=>{
  for(const field of ["graph_sha256","cil_sha256","native_binary_sha256"]){

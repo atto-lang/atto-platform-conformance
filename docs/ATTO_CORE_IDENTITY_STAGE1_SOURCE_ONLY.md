@@ -76,7 +76,7 @@ numeric guest step and source-module regressions before any receipt
 qualification. Even its strongest result is intentionally named
 `RECEIPTS_VERIFIED_PENDING_INDEPENDENT_REVIEW` and is **not**
 a claim of completed guest parity. The synthetic adversarial
-tests cover 396 deterministic tampering mutations plus zero-step,
+tests cover 408 deterministic tampering mutations plus zero-step,
 runner-identity, attempt and required-step failures. Source-owned
 .NET jobs may use this verifier locally against actual retained
 compiler and native artifact bytes; no transfer of private compiler
