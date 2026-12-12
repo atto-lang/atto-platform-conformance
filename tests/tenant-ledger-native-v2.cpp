@@ -18,7 +18,7 @@ class Ledger {
     Vec cap, used{};
     std::array<Tenant, 4> tenants{};
     std::array<Ticket, 64> tickets{};
-    Id next{1};
+    Id next{1}, cpu_epoch{0};
     Id mint() { return next == std::numeric_limits<Id>::max() ? 0 : next++; }
     Tenant* tenant(Id id) { if (id) for (auto& t: tenants) if (t.id == id) return &t; return nullptr; }
     Ticket* ticket(Id owner, Id id) { if (id && owner) for (auto& t: tickets) if (t.id == id && t.owner == owner) return &t; return nullptr; }
@@ -48,6 +48,14 @@ public:
         for(unsigned i=0;i<7;i++){auto refund=x->charge[i]-(i==0?cpu:0);t->used[i]-=refund;used[i]-=refund;} *x={}; return true;
     }
     bool destroy(Id owner) { std::lock_guard lock(mu); auto* t=tenant(owner); if(!t || t->open) return false; for(auto& x:tickets) if(x.id && x.owner==owner) return false; *t={}; return true; }
+    // Trusted scheduler supplies a due window tick; keep live CPU charges.
+    bool advance_cpu_window(Id expected) {
+        std::lock_guard lock(mu);
+        if(expected!=cpu_epoch || cpu_epoch==std::numeric_limits<Id>::max()) return false;
+        used[0]=0; for(auto& t:tenants) t.used[0]=0;
+        for(auto& x:tickets) if(x.id) {used[0]+=x.charge[0]; tenant(x.owner)->used[0]+=x.charge[0];}
+        ++cpu_epoch; return true;
+    }
     Vec host_usage() {std::lock_guard lock(mu);return used;}
 };
 int main() {
@@ -65,5 +73,18 @@ int main() {
     assert(accepted>0);assert(l.host_usage()==Vec{});assert(l.close(a)&&l.close(b));assert(l.destroy(a)&&l.destroy(b));
     // Fixed record capacity; stale IDs cannot operate on recycled slots.
     Vec big;big.fill(1000);Ledger bounded(big);auto t=bounded.create(big);std::array<Id,64> ids{};for(auto& x:ids){x=bounded.reserve(t,one);assert(x);}assert(!bounded.reserve(t,one));for(auto x:ids){assert(bounded.cancel(t,x));assert(bounded.settle(t,x,true,0));}auto fresh=bounded.reserve(t,one);assert(fresh && fresh!=ids[0]);assert(!bounded.cancel(t,ids[0]));assert(bounded.cancel(t,fresh));assert(bounded.settle(t,fresh,true,0));assert(bounded.host_usage()==Vec{});
+    // Rollover vs settlement: exactly one ordering, no loss of live reservations.
+    for(int i=0;i<200;i++) {
+        Ledger w(one); auto owner=w.create(one); auto x=w.reserve(owner,one); assert(x && w.commit(owner,x));
+        bool renewed=false,settled=false;
+        std::thread p([&]{renewed=w.advance_cpu_window(0);}),q([&]{settled=w.settle(owner,x,true,1);});
+        p.join();q.join();assert(renewed&&settled);assert(!w.advance_cpu_window(0));
+        auto u=w.host_usage();assert(u[0]<=1);for(unsigned k=1;k<7;k++)assert(u[k]==0);
+        assert(w.advance_cpu_window(1));assert(w.host_usage()==Vec{});
+    }
+    {Ledger w(one);auto owner=w.create(one);auto x=w.reserve(owner,one);assert(x);assert(w.close(owner));
+     assert(w.advance_cpu_window(0));assert(w.host_usage()==one);assert(!w.destroy(owner));
+     assert(w.settle(owner,x,true,1));assert(w.destroy(owner));assert(w.host_usage()[0]==1);
+     assert(w.advance_cpu_window(1));assert(w.host_usage()==Vec{});}
     std::cout<<"PASS: seven dimensions, 200 admission races, 200 close races, 16000 stress attempts, 64 ticket slots; accepted="<<accepted<<'\n';
 }
