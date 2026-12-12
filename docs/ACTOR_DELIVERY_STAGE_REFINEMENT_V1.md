@@ -1,0 +1,11 @@
+# Actor delivery stage refinement v1 — bounded reference only
+
+This candidate specializes the existing MAILBOX_COMPLETION_V1 contract to a durable request/reply profile. Not all application protocols require persistence or acknowledgments. It deliberately does not change source syntax or claim guest parity.
+
+A message progresses through queued, running, processed, durable and acknowledged. Failures and explicitly retired work have distinct terminal outcomes; retirement after processing or persistence preserves that distinction. An application ACK does not implicitly certify persistence in general; this profile explicitly requires persistence before ACK. Physical cleanup and actual durable storage are external authenticated obligations, represented only by abstract events here.
+
+Graceful close stops ingress, permits draining. Abort discards queued work, fences persistence and ACK, and requires explicit terminal retirement of outstanding work. Restart waits for all outstanding obligations to retire. Stale epoch events leave the state unchanged. This is a sequential two-generation, two-message-per-generation model, with at most two pending obligations and one running handler. No concurrency or unconditional liveness claim.
+
+Run `node bin/actor-delivery-stage-refinement-v1.mjs`. Exact finite-state execution in the authoring JavaScript runtime: 6512 reachable states, 520960 transitions, 5 deliberately invalid transitions detected. GitHub Node CI and backend refinement remain outstanding.
+
+Required backend evidence: actual compiler-emitted sends, handler return/failure, durable storage receipt, explicit reply, graceful/forced retirement, stale completion and exact generation restart, with real guest execution. No model count is a substitute for that evidence.
