@@ -28,7 +28,7 @@ test('approval-like environment variables cannot reactivate quarantined publishe
   process.env.ORES_APPROVED_PRIVATE_MIRRORS='sagitta-stack/sagitta-infra';
   try {
     await assert.rejects(publishPrivateMirror({reviewer:'independent',approved:true}),
-      /legacy source publisher quarantined/);
+      /PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL/);
   } finally {
     if(old===undefined) delete process.env.ORES_APPROVED_PRIVATE_MIRRORS;
     else process.env.ORES_APPROVED_PRIVATE_MIRRORS=old;

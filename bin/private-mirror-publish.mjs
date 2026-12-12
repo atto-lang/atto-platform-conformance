@@ -1,29 +1,43 @@
 #!/usr/bin/env node
 /**
- * P0 containment hold: the legacy source publisher is permanently inert.
+<<<<<<< HEAD
+ * DISABLED private source publisher. Legacy Git object/blob/ref copy logic
+ * was deliberately removed after historical private-source exposure.
  *
- * The previous entrypoint accepted caller-controlled destination approvals,
- * but did not independently attest protected-main policy, the exact source
- * snapshot, both incident resume decisions, or reviewed workflow identity.
- * A repository being PRIVATE or an Actions run passing is NOT authorization.
- *
- * This file deliberately contains no GitHub API calls, source-file reads,
- * destination writes, or opt-in environment bypass. Do not reinstate it;
- * implement any later approved publication only through a separately reviewed
- * canonical dispatcher with its own complete fail-closed authorization checks.
+ * Neither GITHUB_TOKEN, a private carrier, a source SHA, matching Git blobs,
+ * nor an environment allowlist constitutes independent protected-main
+ * transfer authorization. No network access, Git objects, or writes are
+ * performed by this module. Keep this gate fail-closed.
  */
-import { pathToFileURL } from 'node:url';
+import {pathToFileURL} from "node:url";
 
+// Alias preserved for the legacy quarantine contract test
+// (tests/legacy-publisher-quarantine-contract.test.mjs) introduced by PR #260.
+// Same fail-closed deny message; no caller-controlled option can change it.
 export const LEGACY_PUBLISHER_HOLD =
-  'legacy source publisher quarantined: independent protected-main, incident, destination, snapshot and workflow authorization is required';
+  "PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL";
 
-// Preserve the public import name so existing callers fail loudly, not silently.
-// No options (including forged receipts or environment variables) can enable it.
-export async function publishPrivateMirror(_options = {}) {
-  throw new Error(LEGACY_PUBLISHER_HOLD);
+export async function publishPrivateMirror(_untrustedOptions) {
+  // Do not destructure untrusted options: accessors may run before the first
+  // statement and could trigger an unauthorized side effect or source read.
+  // Defense in depth: unconditionally deny even a direct module import.
+  throw Error("PRIVATE_SOURCE_PUBLISH_DISABLED_PENDING_PROTECTED_MAIN_APPROVAL");
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  console.error('PRIVATE_MIRROR_DENIED: ' + LEGACY_PUBLISHER_HOLD);
-  process.exitCode = 1;
+  try {
+    // Arguments are accepted only for backward-compatible failure semantics.
+    // They never become credentials for GitHub requests or source operations.
+    if (process.argv.length !== 8) throw Error("private mirror CLI requires six arguments");
+    await publishPrivateMirror({
+      source: process.argv[2], sourceCommit: process.argv[3],
+      destination: process.argv[4], destinationBaseCommit: process.argv[5],
+      prefix: process.argv[6], newBranch: process.argv[7],
+      approvedDestinations: (process.env.ORES_APPROVED_PRIVATE_MIRRORS || "").split(",").filter(Boolean),
+      token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN
+    });
+  } catch {
+    console.error("PRIVATE_MIRROR_DENIED: confidential source copy rejected");
+    process.exitCode = 1;
+  }
 }
