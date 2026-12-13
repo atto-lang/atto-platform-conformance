@@ -34,6 +34,9 @@
 (push) (assert (distinct (reverse_bytes #x0123456789abcdef) #xefcdab8967452301)) (check-sat) (pop)
 ; 9 Signed zeros must remain distinguishable.
 (push) (assert (= (wire #x0000000000000000) (wire #x8000000000000000))) (check-sat) (pop)
-; 10-11 Nonvacuity controls: a changed NaN and an unchanged non-NaN exist.
+; 10 Infinity is preserved independently of the classifier definition.
+(push) (assert (or (distinct (norm #x7ff0000000000000) #x7ff0000000000000)
+                   (distinct (norm #xfff0000000000000) #xfff0000000000000))) (check-sat) (pop)
+; 11-12 Nonvacuity controls: a changed NaN and an unchanged non-NaN exist.
 (push) (assert (is_nan x)) (assert (distinct (norm x) x)) (check-sat) (pop)
 (push) (assert (not (is_nan x))) (assert (= (norm x) x)) (check-sat) (pop)
