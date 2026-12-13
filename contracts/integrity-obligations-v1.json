@@ -21,8 +21,22 @@
       "No blanket parity claim.",
       "Unsupported syntax does not pass semantic negatives.",
       "Host-only model checks do not certify guest execution.",
-      "Physical fault testing only within independently approved disposable isolation."
-    ]
+      "Physical fault testing only within independently approved disposable isolation.",
+      "A pass in one evidence class cannot satisfy another class.",
+      "A mitigation's build flag alone does not establish active enforcement.",
+      "A target inventory entry is not proof of a working compiler."
+    ],
+    "classes": {
+      "guest_semantics": "Compiled positive guest and observed oracle on exact compiler and fixture.",
+      "compiler_diagnostic": "Actual compiler rejection with expected diagnostic and no executable artifact; a matched positive control establishes syntax admission.",
+      "profile_admission": "Named execution profile and independently evidenced authority decision; no unauthorized execution.",
+      "runtime_lifecycle": "Observed runtime lifecycle outcome and actual resource scope; abstract models alone do not satisfy.",
+      "target_build_admission": "Required-feature admission result for named toolchain, OS, CPU, target and execution mode.",
+      "target_capability_report": "Accurate mechanism-specific requested, built and active evidence; unknown activation is not a pass.",
+      "physical_containment": "Independent containment evidence under approved isolated process policy; no same-process recovery claim.",
+      "optimized_artifact": "Exact optimized artifact provenance plus executed semantic oracle; no mere flag-based inference."
+    },
+    "applicability": "Repository list is a planning inventory, not a promise that every profile supports every scenario. Split execution modes where relevant. Require an explicit profile and reason for unsupported or inapplicable claims; no parity credit. No result is admitted by this registry."
   },
   "targets": [
     {
@@ -77,7 +91,12 @@
       "description": "Checked safe operations retain their semantics within admitted unsafe scope",
       "expected": "execute_equal",
       "relatedScenario": "INT-002",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-002",
@@ -85,7 +104,12 @@
       "description": "Unsafe callable outside its lexical context",
       "expected": "reject_no_artifact",
       "relatedScenario": "INT-001",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "compiler_diagnostic",
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-003",
@@ -93,7 +117,11 @@
       "description": "Operation lacks independently authorized host grant",
       "expected": "reject_at_admission",
       "relatedScenario": "INT-001",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-004",
@@ -101,7 +129,12 @@
       "description": "Restricted TenantVM unsafe block",
       "expected": "reject_no_artifact",
       "relatedScenario": "INT-001",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "compiler_diagnostic",
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-005",
@@ -109,7 +142,11 @@
       "description": "Compatible legitimate callable contract",
       "expected": "execute_expected",
       "relatedScenario": "INT-006",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-006",
@@ -117,7 +154,12 @@
       "description": "Incompatible callable contract or missing authority",
       "expected": "reject_at_admission",
       "relatedScenario": "INT-005",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "compiler_diagnostic",
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-007",
@@ -125,7 +167,12 @@
       "description": "Revoked lifetime for checked reference",
       "expected": "defined_rejection",
       "relatedScenario": "INT-005",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-008",
@@ -133,7 +180,12 @@
       "description": "Authorized live actor dispatch",
       "expected": "execute_expected",
       "relatedScenario": "INT-009",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-009",
@@ -141,7 +193,12 @@
       "description": "Retired incarnation reference",
       "expected": "defined_rejection",
       "relatedScenario": "INT-008",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-010",
@@ -149,7 +206,12 @@
       "description": "One valid suspension ticket completes",
       "expected": "resume_once",
       "relatedScenario": "INT-011",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-011",
@@ -157,7 +219,11 @@
       "description": "Repeated completion notification",
       "expected": "resume_at_most_once",
       "relatedScenario": "INT-010",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-012",
@@ -165,7 +231,11 @@
       "description": "Cancellation or retirement wins admission race",
       "expected": "no_unauthorized_resume",
       "relatedScenario": "INT-010",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-013",
@@ -173,7 +243,11 @@
       "description": "Outstanding continuation during code retirement",
       "expected": "retain_code_or_reject_retirement",
       "relatedScenario": "INT-010",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "runtime_lifecycle"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-014",
@@ -181,7 +255,11 @@
       "description": "Required mitigation not established",
       "expected": "reject_at_admission",
       "relatedScenario": "INT-015",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "target_build_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-015",
@@ -189,7 +267,11 @@
       "description": "Optional mitigation unavailable",
       "expected": "report_unavailable",
       "relatedScenario": "INT-014",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "target_capability_report"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-016",
@@ -197,7 +279,11 @@
       "description": "Trusted runtime integrity violation",
       "expected": "contain_at_verified_boundary",
       "relatedScenario": "INT-017",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "physical_containment"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-017",
@@ -205,7 +291,12 @@
       "description": "Ordinary capability denial",
       "expected": "defined_rejection",
       "relatedScenario": "INT-016",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "profile_admission"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     },
     {
       "id": "INT-018",
@@ -213,7 +304,12 @@
       "description": "Checked operation after optimization or inlining",
       "expected": "execute_equal",
       "relatedScenario": "INT-001",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "requiredEvidenceClasses": [
+        "guest_semantics",
+        "optimized_artifact"
+      ],
+      "applicability": "PROFILE_UNRESOLVED"
     }
   ]
 }
