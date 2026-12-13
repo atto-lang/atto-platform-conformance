@@ -24,12 +24,12 @@ jobs:
             tree: e01c85d31b7bfe14592a6aa401fd01f4d20cbd50
           - backend: rust-wasm
             compiler: atto-source.rs
-            revision: fbbe210223e9140ef04519267289fe2777f52e33
-            tree: 72584cf3e38c39f7ce9b05d5c614254d424584d9
+            revision: 5442b9bcb8a5dba7538aed5652e532121faca39e
+            tree: c521289979ab970528f8197ed6c4f7abd61eeffb
           - backend: rust-wasm
             compiler: atto-source.rs
-            revision: 8fbcdfb7f799092906ec212481bc566343f49b3f
-            tree: 546122eff4c1d6faeb9197a995d34420ae1c6780
+            revision: 49e45fef4cbb3f2a3dee2ae593aa9a5e7bc9ad12
+            tree: 15fd43c043f61ec5f130488398e4dcc1a8a11c75
           - backend: forge
             compiler: atto-source.forge
             revision: 673f8f50e193163f2042c0f9d6a0c92690e7d0aa
