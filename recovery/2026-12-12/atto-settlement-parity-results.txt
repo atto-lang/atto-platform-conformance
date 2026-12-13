@@ -1,0 +1,26 @@
+PASS n=1 {"states":20,"edges":20,"terminalStates":5,"zeroAdmissions":3,"partialAdmissions":0,"fullAdmissions":2}
+PASS n=2 {"states":86,"edges":113,"terminalStates":15,"zeroAdmissions":7,"partialAdmissions":6,"fullAdmissions":2}
+PASS n=3 {"states":428,"edges":766,"terminalStates":47,"zeroAdmissions":15,"partialAdmissions":30,"fullAdmissions":2}
+PASS n=4 {"states":2342,"edges":5611,"terminalStates":147,"zeroAdmissions":31,"partialAdmissions":114,"fullAdmissions":2}
+MUTATION REJECTED early-receipt: receipt before all physical settlements; trace=caller cancellation -> publish receipt
+MUTATION REJECTED late-claim: new claim after terminal intent; trace=caller cancellation -> claim 0
+MUTATION REJECTED recall: committed write recalled; trace=claim 0 -> caller cancellation -> commit 0 -> recall 0
+MUTATION REJECTED early-notify: notification before receipt; trace=caller cancellation -> notify observer
+MUTATION REJECTED wrong-count: incorrect committed admission count; trace=claim 0 -> commit 0 -> claim 1 -> fail 1 -> publish receipt
+JAVA n=1 states=20 edges=20 rejected=340 duplicate_replays=20
+JAVA n=2 states=86 edges=113 rejected=1865 duplicate_replays=113
+JAVA n=3 states=428 edges=766 rejected=11218 duplicate_replays=766
+JAVA n=4 states=2342 edges=5611 rejected=71675 duplicate_replays=5611
+CPP n=1 states=20 edges=20 rejected=340 duplicate_replays=20
+CPP n=2 states=86 edges=113 rejected=1865 duplicate_replays=113
+CPP n=3 states=428 edges=766 rejected=11218 duplicate_replays=766
+CPP n=4 states=2342 edges=5611 rejected=71675 duplicate_replays=5611
+40519efe4a965fe3565b7a4709960d7410049b380951a0d78e84121b0b6a644d  js-1.edges
+af594d94b226bf8cb2a101bf924584b624bba0ec55d420434ed8f0c886e8ace9  js-2.edges
+6eda2aeb617c21015f0e714ae67f4d558e61c491a6c6b5340747d524015e6657  js-3.edges
+9ad2d84a724af0506fc9002138408686d57dccaea2c37da22912c5562994b1d2  js-4.edges
+CPP n=1 states=20 edges=20 rejected=340 duplicate_replays=20
+CPP n=2 states=86 edges=113 rejected=1865 duplicate_replays=113
+CPP n=3 states=428 edges=766 rejected=11218 duplicate_replays=766
+CPP n=4 states=2342 edges=5611 rejected=71675 duplicate_replays=5611
+REFERENCE_TRANSITION_PARITY=PASS
