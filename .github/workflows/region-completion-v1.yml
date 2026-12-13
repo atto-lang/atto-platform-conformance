@@ -1,0 +1,29 @@
+name: Region completion candidate traces (HOST ONLY)
+on:
+  pull_request:
+    paths:
+      - contracts/region-completion-v1.json
+      - tests/region-completion-v1.test.mjs
+      - .github/workflows/region-completion-v1.yml
+permissions:
+  contents: read
+jobs:
+  traces:
+    if: ${{ github.event.pull_request.head.repo.id == github.repository_id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify checkout and execute trace controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          node --version
+          node tests/region-completion-v1.test.mjs
