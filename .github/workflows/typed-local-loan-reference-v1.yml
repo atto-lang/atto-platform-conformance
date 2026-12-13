@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/typed-local-loan-invariant-v1.smt2'
+      - 'formal/typed-local-loan-scope-cut-v1.smt2'
       - 'formal/typed-local-loan-cleanup-bounded-v1.js'
       - 'formal/projected-reborrow-bounded-v1.js'
       - '.github/workflows/typed-local-loan-reference-v1.yml'
@@ -66,6 +67,9 @@ jobs:
           sudo apt-get install -y z3
           z3 --version
           actual="$(timeout 60s z3 -smt2 formal/typed-local-loan-invariant-v1.smt2)"
+          printf '%s\n' "$actual"
+          test "$actual" = "$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat)"
+          actual="$(timeout 60s z3 -smt2 formal/typed-local-loan-scope-cut-v1.smt2)"
           printf '%s\n' "$actual"
           test "$actual" = "$(printf '%s\n' unsat unsat unsat unsat unsat sat sat sat)"
           git diff --exit-code HEAD --
