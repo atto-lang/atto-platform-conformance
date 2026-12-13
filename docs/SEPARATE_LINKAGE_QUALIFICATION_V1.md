@@ -52,3 +52,7 @@ LLVM [#2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) locally ex
 ## Native scalar call host reference
 
 [LLVM #2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) adds locally executed native C scalar shared-library reference fixtures: four GCC/Clang provider/consumer pairs plus Clang ASan/UBSan, 269 checks each (1,345 total); eight incompatible header signature rejections via two independent compiler toolchains. All 256 Boolean interchange bytes, i64 extrema, f64 signed zeros/infinities/NaN classification, mixed scalar and void calls checked. Exact tested blob `5a2daf425835b6d48e24617a5693e12916498b7c`. No actual Atto guest, canonical NaN wire payload, artifact admission or cross-target qualification; all guest statuses remain NOT_EXECUTED.
+
+## Scalar signature encoding reference (HOST_ONLY)
+
+[Spec #718](https://github.com/atto-lang/atto-spec/pull/718) now defines a bounded 14–79 byte scalar signature encoding, golden vector and Node reference. Local test blob `dd99edd26cf0961061c86763dff34940775aed6b` passed four test groups: 52 signatures, 2,704 pairwise identity comparisons, all truncations and 13,312 single-byte suffix negatives, invalid metadata and fixed byte/digest vector. Useful as a candidate SL07/SL09 stage witness only. Require independent compiler implementations, target-specific layout and actual guest evidence; all backend statuses remain NOT_EXECUTED. No final .attoi or cache authorization claim.
