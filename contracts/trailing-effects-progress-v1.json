@@ -802,6 +802,226 @@
         "realtime": "NOT_EXECUTED",
         "mini": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "ANNOT-01",
+      "expected": "accept",
+      "scenario": "@Effects(Throws, Raises, Suspends, Locks) equivalent to trailing clauses subject to resolved typed failure bounds",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-02",
+      "expected": "reject",
+      "scenario": "@Effects(Suspends, Locks) retains ordinary critical guard across await",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-03",
+      "expected": "accept",
+      "scenario": "same annotation with await outside guard and required capabilities",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-04",
+      "expected": "reject",
+      "scenario": "unknown annotation atom or arbitrary expression",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-05",
+      "expected": "reject",
+      "scenario": "duplicate atom within @Effects or alias with prefix/trailing effect",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-06",
+      "expected": "reject",
+      "scenario": "@Effects(Suspends) contradicts effects map suspend:false",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-07",
+      "expected": "reject",
+      "scenario": "user annotation shadowing must not erase compiler effect checking",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-08",
+      "expected": "reject",
+      "scenario": "bare failure atom cannot erase typed failure obligations or duplicate typed failure annotation",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-09",
+      "expected": "accept",
+      "scenario": "formatter preserves annotation and produces equivalent checked callable metadata",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ANNOT-10",
+      "expected": "reject",
+      "scenario": "empty annotation or trailing comma under initial grammar",
+      "status": "NOT_EXECUTED",
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED",
+        "atto": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED"
+      }
     }
   ]
 }
