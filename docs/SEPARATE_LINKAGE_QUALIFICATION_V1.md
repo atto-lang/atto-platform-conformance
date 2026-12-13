@@ -44,3 +44,7 @@ Receipt fields: exact compiler and source tree, fixture IDs and digests, interfa
 ## Related bounded host model (not guest evidence)
 
 [LLVM #2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) adds an executable three-unit dependency planner and a reverse-order fixed-point reference. Exact local tested blob `3c880e6abf2aece2cae1b155dd4441832c5e590d`: GCC optimized and Clang ASan/UBSan passed 46,656 configurations and 373,248 abstract approval masks per run. It exercises the planning portion of SL05, SL06, SL08, SL10, SL13 and SL29, not actual guest behavior or authorization. All profile statuses remain NOT_EXECUTED. Model assumes classified changes and a fixed ordered DAG; no cycles, arbitrary graphs, or real artifact admission proof.
+
+## Scalar interface descriptor host matrix
+
+LLVM [#2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) locally executed the fixed-symbol Linux x86-64 Clang AST/type-witness descriptor matrix (52 positive signatures, 17 negative, deterministic regeneration and distinct SHA-256 fingerprints within the matrix; exact tested Git blob `151656b2938ff5b74766f706d80f553626fc8fc0`). Useful host evidence for SL01/SL07/SL09; no real Atto calls, bool/f64 interchange, deployment admission, cross-target ABI or final .attoi proof. Profile statuses remain NOT_EXECUTED.
