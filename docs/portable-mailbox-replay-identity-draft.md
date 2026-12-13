@@ -9,3 +9,7 @@ The reference explores all partial permutations of three reservations (including
 Expected result: 32 schedules, 396 receipt checks, 66 matches, 330 denials. Raw serial comparison differs in 44 deliveries; payload-only comparison incorrectly aliases 44 cases; dropping incarnation admits 66 stale cases.
 
 Related: atto-source.rs #2030, atto-source.cranelift #1015, atto-source.llvm #2279 and #2280. No backend execution parity claim.
+
+## Receiver-scope negative controls
+
+The supplemental `formal/portable-mailbox-replay-scopes.mjs` reference covers two senders, two sender incarnations, two send sequences, two receivers and two receiver incarnations, with deliberately identical payloads. Physical serials are reused across receiver scopes. It compares all 1,024 candidate/committed pairs (32 matches, 992 denials), rejects 32 changed payloads and 32 unmapped serial probes, and demonstrates 32 false admissions for each of five omitted identity fields. The model assumes correctly constructed mappings; it does not prove physical concurrent publication, authorization or any guest-runtime adapter.

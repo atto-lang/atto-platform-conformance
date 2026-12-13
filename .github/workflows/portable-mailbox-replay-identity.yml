@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/portable-mailbox-replay-identity.mjs'
+      - 'formal/portable-mailbox-replay-scopes.mjs'
       - 'docs/portable-mailbox-replay-identity-draft.md'
       - '.github/workflows/portable-mailbox-replay-identity.yml'
   workflow_dispatch:
@@ -25,3 +26,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain)"
           node formal/portable-mailbox-replay-identity.mjs
+          node formal/portable-mailbox-replay-scopes.mjs
