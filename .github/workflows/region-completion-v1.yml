@@ -4,6 +4,8 @@ on:
     paths:
       - contracts/region-completion-v1.json
       - tests/region-completion-v1.test.mjs
+      - tests/region-completion-native-v1.cpp
+      - tests/region-completion-native-driver-v1.mjs
       - .github/workflows/region-completion-v1.yml
 permissions:
   contents: read
@@ -27,3 +29,12 @@ jobs:
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           node --version
           node tests/region-completion-v1.test.mjs
+      - name: Execute independent native trace oracle (HOST ONLY)
+        run: |
+          set -euo pipefail
+          for c in g++ clang++; do
+            for o in 1 2; do
+              "$c" -std=c++20 -O"$o" -Wall -Wextra -Werror -fsanitize=address,undefined -fno-pie -no-pie tests/region-completion-native-v1.cpp -o "$RUNNER_TEMP/region-native"
+              node tests/region-completion-native-driver-v1.mjs "$RUNNER_TEMP/region-native" contracts/region-completion-v1.json
+            done
+          done
