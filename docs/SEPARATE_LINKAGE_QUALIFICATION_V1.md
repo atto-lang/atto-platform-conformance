@@ -1,0 +1,42 @@
+# Separate compilation and shared linkage qualification v1
+
+**TARGET ONLY / NOT_EXECUTED.** Companion to [spec #717](https://github.com/atto-lang/atto-spec/pull/717), [incremental spec](https://github.com/atto-lang/atto-spec/blob/main/proposals/incremental-compilation-unit-boundaries-v1.md), and [CLI #61](https://github.com/atto-lang/atto-cli/pull/61). The existing foreign ABI scalar limits and guest evidence policy remain authoritative.
+
+Use separately compiled provider and normal .atto consumer fixtures. Expected output values below are target observations, not reported results. Host C tests validate platform/toolchain plumbing only. Require positive paired controls for semantic negatives; reject unsupported syntax separately from actual diagnostic. Never execute an intentionally mismatched ABI.
+
+| ID | Test | Required observation |
+| --- | --- | --- |
+| SL01 | C header scalar import and independent shared provider | guest returns 42 |
+| SL02 | static provider, same consumer | same guest result |
+| SL03 | Atto provider emitted independently | guest returns 42 |
+| SL04 | app-only edit | unchanged provider object, guest returns 43 |
+| SL05 | provider body-only edit, stable interface/ABI | provider rebuilt; dynamic consumer executable unchanged; authorized closure guest returns 43 |
+| SL06 | same edit, static | provider rebuilt, consumer relinked; guest returns 43 |
+| SL07 | public type/signature change | affected consumer retyped or rejected, no stale executable |
+| SL08 | public effect/ownership change, identical machine representation | semantic invalidation |
+| SL09 | changed calling convention/layout | incompatible ABI rejected before execution |
+| SL10 | embedded inline body change | affected consumers invalidated |
+| SL11 | specialized generic body change | affected specializations invalidated |
+| SL12 | compile-time constant change | embedding consumers invalidated |
+| SL13 | private unrelated unit edit | unrelated units reused with witnesses |
+| SL14 | namespace membership/deletion | incremental equals clean admission |
+| SL15 | formerly missing import becomes available | stale negative lookup not reused |
+| SL16 | dependency lock or target change | stage-appropriate invalidation and fresh admission |
+| SL17 | missing required shared dependency | documented startup/admission failure; no guest success |
+| SL18 | missing required export | link/admission error |
+| SL19 | different architecture | fail without executing artifact |
+| SL20 | new library bytes without authorization | reject deployment even with same interface |
+| SL21 | known compatible newly approved closure | same consumer executable may run new provider |
+| SL22 | unsupported linkage target | explicit unsupported diagnostic, no fallback |
+| SL23 | cache provenance unavailable | no trusted reuse |
+| SL24 | failed/cancelled provider build | no partial publication |
+| SL25 | mixed linkage | exact requested dependency modes, equivalent guest |
+| SL26 | warm and cold builds | same guest results and negative diagnostics |
+| SL27 | dependency cycle | reviewed SCC behavior or conservative rejection |
+| SL28 | blocking/suspending foreign call in prohibited context | compile-time effect rejection |
+| SL29 | change transitive dependency behind stable direct ABI | new closure admission, stage-correct invalidation |
+| SL30 | attempted runtime load under startup-only profile | unsupported or reject, no silent mode switch |
+
+Profiles: LLVM native, Forge, Cranelift, Rust native, Java JVM, Java Graal Native Image, .NET NativeAOT, Wasmtime, Rust/Wasm, JS/browser, embedded, HDL. Each starts NOT_EXECUTED; unsupported must be evidenced for requested profile, not assumed from name. AOT and zero-GC claims are independent of linkage. Native ELF, Mach-O and PE are separate target/toolchain receipts.
+
+Receipt fields: exact compiler and source tree, fixture IDs and digests, interface and ABI witnesses, artifact/dependency digests, toolchain, target, actual compilation/link/guest commands and nonzero steps, exit codes/stdout/diagnostics, actual rebuild counts and pre/post artifact hashes. Include paired clean and incremental outcomes; record deployment admission as separate from compiler reuse. Measure cold/warm time with same optimization, hardware, concurrency and cache conditions; separate linker time, startup, output/closure size and RSS. Report median and distribution over repeated runs, not just fastest trial. No required universal speedup. No host-only, source-free, skipped or zero-step evidence promotes guest status.
