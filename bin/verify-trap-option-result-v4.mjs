@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../fixtures/option-result-trap/v4/', import.meta.url);
-const manifest = JSON.parse(await readFile(new URL('manifest.json', root), 'utf8'));
+const manifest = JSON.parse(await readFile(new URL('manifest-three-backend.json', root), 'utf8'));
 assert.equal(manifest.format, 'atto.trap-option-result.three-backend.v1');
 assert.equal(manifest.status, 'candidate_not_certified');
 assert.equal(manifest.fixture.expected_guest_main_result, 7);
