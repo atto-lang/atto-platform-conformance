@@ -30,6 +30,10 @@ jobs:
             compiler: atto-source.rs
             revision: 8fbcdfb7f799092906ec212481bc566343f49b3f
             tree: 546122eff4c1d6faeb9197a995d34420ae1c6780
+          - backend: forge
+            compiler: atto-source.forge
+            revision: 673f8f50e193163f2042c0f9d6a0c92690e7d0aa
+            tree: e33b4771028e6dc664e757cae76acc8b238e5cf0
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -45,7 +49,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = a60d9dc3dbd400fdecb1757237a5bfa2474c5bdd
+          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = fc73515065983f70d596be851434fbec1c723468
           git init "$RUNNER_TEMP/compiler"
           git -C "$RUNNER_TEMP/compiler" fetch --no-tags --depth=1 "https://github.com/atto-lang/$COMPILER.git" "$REVISION"
           git -C "$RUNNER_TEMP/compiler" checkout --detach FETCH_HEAD
@@ -59,6 +63,13 @@ jobs:
           cd "$RUNNER_TEMP/compiler"
           rustc --version
           cargo build --locked --bin attoc
+      - name: Build Forge scalar compiler
+        if: matrix.backend == 'forge'
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/compiler"
+          mkdir -p build
+          c++ -std=c++20 -O2 -Iinclude tools/forge_scalar.cpp -o build/forge_scalar
       - name: Compile and execute exact Atto scalar guest fixtures
         env:
           BACKEND: ${{ matrix.backend }}
