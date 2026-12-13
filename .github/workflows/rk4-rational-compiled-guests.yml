@@ -34,6 +34,10 @@ jobs:
             compiler: atto-source.forge
             revision: 673f8f50e193163f2042c0f9d6a0c92690e7d0aa
             tree: e33b4771028e6dc664e757cae76acc8b238e5cf0
+          - backend: llvm
+            compiler: atto-source.llvm
+            revision: 28862acd11455904ee4250fcb9806016a50c8f06
+            tree: f2a05fc6be044ca7a0cbc4342c2bf24d79c4301c
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -49,7 +53,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = fc73515065983f70d596be851434fbec1c723468
+          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = 97bb96a8dfd2fd752402080ae3ccdfa97abdf447
           git init "$RUNNER_TEMP/compiler"
           git -C "$RUNNER_TEMP/compiler" fetch --no-tags --depth=1 "https://github.com/atto-lang/$COMPILER.git" "$REVISION"
           git -C "$RUNNER_TEMP/compiler" checkout --detach FETCH_HEAD
@@ -70,6 +74,10 @@ jobs:
           cd "$RUNNER_TEMP/compiler"
           mkdir -p build
           c++ -std=c++20 -O2 -Iinclude tools/forge_scalar.cpp -o build/forge_scalar
+      - name: Build LLVM Rust CLI
+        if: matrix.backend == 'llvm'
+        working-directory: ${{ runner.temp }}/compiler
+        run: cargo build --locked --bin atto-llvm
       - name: Compile and execute exact Atto scalar guest fixtures
         env:
           BACKEND: ${{ matrix.backend }}
