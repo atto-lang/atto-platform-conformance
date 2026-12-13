@@ -289,6 +289,50 @@
         "wasm": "NOT_EXECUTED",
         "wasmtime": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "ARCH13",
+      "name": "Explicit reader field policy",
+      "positive": "A codec that explicitly ignores unknown fields accepts an optional writer-only field",
+      "negative": "A closed reader rejects a possible unknown writer field even when optional; unspecified codec policy cannot authorize rollout",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ARCH14",
+      "name": "Graph certificate invalidation",
+      "positive": "A checked closed cut on the exact complete typed graph excludes the forbidden destination",
+      "negative": "Add a DATA edge leaving the cut or change graph provenance; reject the old no-path certificate",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
     }
   ]
 }
