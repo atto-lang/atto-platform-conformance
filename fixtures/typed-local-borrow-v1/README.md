@@ -9,3 +9,7 @@ Target contract: atto-lang/atto-spec#743. The ordinary type annotation names the
 | fail/owned-return.atto | Reject owned escape |
 | fail/wrong-referent.atto | Reject nominal mismatch |
 | fail/shared-write.atto | Reject mutation through shared loan |
+
+## Reference-model checks (not guest qualification)
+
+Run `node formal/typed-local-loan-cleanup-bounded-v1.js` from the repository root. The finite reachable-state model uses three receipt slots, two lexical scopes, a two-reader counter ceiling and two issuance generations per slot. It checks exact receipt admission, scope-local release on continue/break/return/exception/cancellation, owner move exclusion, generation exhaustion and reader-count correspondence. The executed model explores 306 states and 7,956 transitions (3,879 accepted, 4,077 denied), with zero oracle violations; each of five deliberately weakened rules is detected. This is an abstract shared-loan model; it does not establish compiler control-flow cleanup insertion, nested reborrow semantics, arbitrary generation widths, concurrent linearizability, or guest execution. The existing SMT-LIB invariant is a separate abstract model.
