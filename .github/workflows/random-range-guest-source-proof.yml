@@ -4,6 +4,7 @@ on:
     paths:
       - 'fixtures/random-range-guest-v1/**'
       - 'formal/random_range_arithmetic_bounds.smt2'
+      - 'models/random_stream_ownership_bounded_v1.mjs'
       - '.github/workflows/random-range-guest-source-proof.yml'
   push:
     branches: [proposal/security-types-conformance-v1]
@@ -58,4 +59,10 @@ jobs:
           cat "$RUNNER_TEMP/range.actual"
           diff -u "$RUNNER_TEMP/range.expected" "$RUNNER_TEMP/range.actual"
           echo EVIDENCE_SCOPE=HOST_ONLY
+          echo GUEST_CONFORMANCE=NOT_EXECUTED
+      - name: Execute bounded actor stream ownership model
+        run: |
+          set -euo pipefail
+          node models/random_stream_ownership_bounded_v1.mjs
+          echo EVIDENCE_SCOPE=HOST_ONLY_BOUNDED_MODEL
           echo GUEST_CONFORMANCE=NOT_EXECUTED
