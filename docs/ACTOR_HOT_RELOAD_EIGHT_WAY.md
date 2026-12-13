@@ -14,6 +14,14 @@ with an embedded interpreter as proof of guest native JIT. JVM/Truffle JIT,
 native host AOT with guest interpretation, native host AOT with an optimizing
 guest runtime, and LLVM ORC are different executable configurations.
 
+## Normative scope gate — actor-only live replacement (2026-12-13)
+
+The [language-owner amendment in atto-spec #744](https://github.com/atto-lang/atto-spec/pull/744) distinguishes static/dynamic package linking, actor image staging (hot loading), and same-incarnation generation publication (hot upgrade). Ordinary dynamic linkage does not confer authority to replace live code. Only actors are hot-load/upgrade targets; a supervisor qualifies only when implemented as an actor. Non-actor supervisors may orchestrate child upgrades, not replace themselves.
+
+Apply the [actor-only linkage/upgrade qualification registry](../contracts/actor-only-hot-upgrade-linkage-v1.json) separately from the historical eight-way transition matrix. Test actual requested linkage, actor scope, generation-bound helpers, rejection of independent non-actor replacement, and unchanged live state/bindings after denial. A precompiled actor image can be hot-loaded without JIT; prelinked version activation proves neither dynamic linking nor runtime image loading. Startup library replacement and process restart do not establish same-incarnation upgrade. Existing supervisor/ETS observations in UHL-1 measure coordination or actor-owned state continuity, not independent replacement of the control plane or table implementation.
+
+All new registry cases are NOT_EXECUTED; older actor evidence does not certify them. Unsupported profiles must reject explicitly and cannot be counted as positive upgrade support.
+
 ## First release slice — source-generated SHARED and PRIVATE same-domain actors
 
 Compile Oreslang Counter v1 and v2 with identical state schema, wire ABI,
