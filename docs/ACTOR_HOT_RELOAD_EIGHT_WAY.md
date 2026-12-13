@@ -22,6 +22,22 @@ Apply the [actor-only linkage/upgrade qualification registry](../contracts/actor
 
 All new registry cases are NOT_EXECUTED; older actor evidence does not certify them. Unsupported profiles must reject explicitly and cannot be counted as positive upgrade support.
 
+### Abstract admission and publication model
+
+Run `node --test tests/actor-only-hot-upgrade-linkage-model.test.mjs` (source-free; no backend certification). The model enumerates 256 Boolean gate valuations (one admitted), eight independently omitted-gate counterexamples, and 16 malformed/missing-evidence cases. Its finite transition system explores 30 reachable states and 240 edges, including four publication edges. It abstracts one actor, up to two upgrades and two pins, one immutable shared binding, and atomic actions. The invariant follows by induction in this abstraction: link, pin/unpin, stage and abort preserve the active generation; only actor commit from a staged, drained state increments it. No modeled transition mutates shared bindings or actor identity. These are model results, not proofs of concurrent native implementation refinement, real authorization, state migration, mailbox settlement or physical pin discovery.
+
+### Backend source inventory (2026-12-13; not executable evidence)
+
+| Backend | Observed current-main source anchor | Next gate |
+| --- | --- | --- |
+| LLVM | [NativeActorHotUpgradeGate.hpp](https://github.com/atto-lang/atto-source.llvm/blob/main/src/main/cpp/oreslang/runtime/NativeActorHotUpgradeGate.hpp), blob `7383a51eda7db2e8869e8053379481f932906fd3` | Host actor identity and shape gate; prove compiler-inserted pins and exact actor-private closure, shared bindings unchanged. |
+| Java | [HOTLOAD_OPERATION_SCOPE.md](https://github.com/atto-lang/atto-source.java/blob/main/docs/HOTLOAD_OPERATION_SCOPE.md), blob `7028ef525994531626f476bf515058f4f0546037` | Distinguish service/guest-root route replacement from same-incarnation actor upgrades; no state-schema or closed-world guest machine-code AOT claim. |
+| Wasm | [hot-load-abi-v1.mjs](https://github.com/atto-lang/atto-source.wasm/blob/main/src/hot-load-abi-v1.mjs), blob `8829295131e0aca4403aff3b6444baa8886b6139` | Explicit unsupported broker; preserve denial until actor lifecycle is implemented. |
+| .NET | [UniversalHotLoadV1.cs](https://github.com/atto-lang/atto-source.net/blob/main/runtime/Ores.Net.Runtime/UniversalHotLoadV1.cs), blob `1aa5d3a479eeadccc8067b1c7db8754cc240abdf` | Explicit unsupported native AOT operations; qualify an actor-image mechanism without managed JIT fallback. |
+| Forge, Cranelift, Rust, JS | No matching hot-load/upgrade/generation-lease filenames in sampled main trees | Inspect actual implementation and open work; absence of a filename is not proof of absence of capability. |
+
+All 19 guest qualification intents remain NOT_EXECUTED across every profile. This inventory is a source inspection, not a new backend result. Do not turn these observations into pass receipts.
+
 ## First release slice — source-generated SHARED and PRIVATE same-domain actors
 
 Compile Oreslang Counter v1 and v2 with identical state schema, wire ABI,
