@@ -139,7 +139,8 @@ fn explore(fault: Fault) -> Result<(usize, usize), Counterexample> {
 #[test]
 fn complete_bounded_interleavings() {
     let (states, edges) = explore(Fault::None).expect("invariant failure");
-    assert!(states > 100 && edges > states, "unexpectedly weak reachability");
+    // Independently enumerated reference counts; a lost transition must fail CI.
+    assert_eq!((states, edges), (740, 3055));
     println!("HOST_MODEL_ONLY states={states} edges={edges}");
 }
 
