@@ -26,6 +26,10 @@ jobs:
             compiler: atto-source.rs
             revision: fbbe210223e9140ef04519267289fe2777f52e33
             tree: 72584cf3e38c39f7ce9b05d5c614254d424584d9
+          - backend: rust-wasm
+            compiler: atto-source.rs
+            revision: 8fbcdfb7f799092906ec212481bc566343f49b3f
+            tree: 546122eff4c1d6faeb9197a995d34420ae1c6780
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -61,4 +65,6 @@ jobs:
         run: |
           set -eu
           node --version
-          node reference/rk4-rational-compiled-guests-v1.mjs "$BACKEND" "$RUNNER_TEMP/compiler"
+          set -o pipefail
+          node reference/rk4-rational-compiled-guests-v1.mjs "$BACKEND" "$RUNNER_TEMP/compiler" | tee "$RUNNER_TEMP/rk4-result.json"
+          node -e 'const a=require(process.argv[1]); if(a.scope!=="COMPILED_SCALAR_GUEST_ONLY"||a.backend!==process.env.BACKEND||a.compiled!==22||a.controls!==1||a.sourceDigest!=="911ea5d5d520152a060dfec0a8748dedb4e0223b104fe4f499c3c3601d4a02af")process.exit(1)' "$RUNNER_TEMP/rk4-result.json"
