@@ -5,13 +5,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const bytes=readFileSync(new URL('./scalar-wire-bit-patterns-v1.smt2',import.meta.url));
-assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'b35e7d820e0e5b10a6959f279edb2394868c8d0e');
+assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'e4eefa486afdf07feae761dc87a78aef5bbd6b61');
 const model=bytes.toString('utf8');
-const expected=[...Array(9).fill('unsat'),'sat','sat'];
+const expected=[...Array(10).fill('unsat'),'sat','sat'];
 const mutants=[
  ['preserve_nan_payload','(ite (is_nan v) #x7ff8000000000000 v)','v',2],
  ['erase_non_nan_sign','(ite (is_nan v) #x7ff8000000000000 v)','(bvand (ite (is_nan v) #x7ff8000000000000 v) #x7fffffffffffffff)',1],
- ['normalize_infinity','(distinct ((_ extract 51 0) v) #x0000000000000)','true',1],
+ ['normalize_infinity','(distinct ((_ extract 51 0) v) #x0000000000000)','true',9],
  ['reverse_wire_order','(concat ((_ extract 7 0) v) ((_ extract 15 8) v)\n          ((_ extract 23 16) v) ((_ extract 31 24) v)\n          ((_ extract 39 32) v) ((_ extract 47 40) v)\n          ((_ extract 55 48) v) ((_ extract 63 56) v))','v',7]
 ];
 const dir=mkdtempSync(join(tmpdir(),'atto-wire-proof-'));
@@ -30,6 +30,6 @@ try{
   assert.equal(solve(model.replace(old,replacement))[i],'sat',name);
   console.log('MUTATION_DETECTED '+name+' query='+(i+1));
  }
- assert.equal(count,55);
- console.log('SCALAR_WIRE_ABSTRACT_PASS queries=55 mutants=4');
+ assert.equal(count,60);
+ console.log('SCALAR_WIRE_ABSTRACT_PASS queries=60 mutants=4');
 }finally{rmSync(dir,{recursive:true,force:true});}
