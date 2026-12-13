@@ -53,7 +53,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = e7099a6a6de48b33909ff0169886b3c28f2afae2
+          test "$(git hash-object --no-filters reference/rk4-rational-compiled-guests-v1.mjs)" = c179d381cbc3505adc37019527ee04a1895b7bee
           git init "$RUNNER_TEMP/compiler"
           git -C "$RUNNER_TEMP/compiler" fetch --no-tags --depth=1 "https://github.com/atto-lang/$COMPILER.git" "$REVISION"
           git -C "$RUNNER_TEMP/compiler" checkout --detach FETCH_HEAD

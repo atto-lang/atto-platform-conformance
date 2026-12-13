@@ -52,7 +52,7 @@ async function execute(src){
    const wrappers=[...original.matchAll(/^define i32 @main\(\) \{\nentry:\n  %answer = call i64 @(atto_func_[0-9]+)\(\)\n/gm)];
    assert.equal(wrappers.length,1,'expected native Rust LLVM process wrapper ABI');
    const symbol=wrappers[0][1];
-   assert.equal([...original.matchAll(new RegExp('^define i64 @'+symbol+'\\(\\)','gm'))].length,1,'expected full-width guest definition');
+   assert.equal([...original.matchAll(new RegExp('^define internal i64 @'+symbol+'\\(\\)','gm'))].length,1,'expected full-width guest definition');
    writeFileSync(ir,original.replace(/^define i32 @main\(\)/m,'define i32 @atto_original_process_main()')+'\ndefine i64 @atto_test_entry() {\nentry:\n %result = call i64 @'+symbol+'()\n ret i64 %result\n}\n');
    writeFileSync(driver,'#include <stdint.h>\n#include <inttypes.h>\n#include <stdio.h>\nextern int64_t atto_test_entry(void);\nint main(void){printf("%" PRId64 "\\n",atto_test_entry());return 0;}\n');
    let first;
