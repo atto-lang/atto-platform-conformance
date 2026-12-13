@@ -38,7 +38,7 @@ The complementary [ticket lifecycle model](../tests/actor-only-upgrade-ticket-li
 | .NET | [UniversalHotLoadV1.cs](https://github.com/atto-lang/atto-source.net/blob/main/runtime/Ores.Net.Runtime/UniversalHotLoadV1.cs), blob `1aa5d3a479eeadccc8067b1c7db8754cc240abdf` | Explicit unsupported native AOT operations; qualify an actor-image mechanism without managed JIT fallback. |
 | Forge, Cranelift, Rust, JS | No matching hot-load/upgrade/generation-lease filenames in sampled main trees | Inspect actual implementation and open work; absence of a filename is not proof of absence of capability. |
 
-All 19 guest qualification intents remain NOT_EXECUTED across every profile. This inventory is a source inspection, not a new backend result. Do not turn these observations into pass receipts.
+All 24 guest qualification intents remain NOT_EXECUTED across every profile. This inventory is a source inspection, not a new backend result. Do not turn these observations into pass receipts.
 
 ## First release slice — source-generated SHARED and PRIVATE same-domain actors
 
