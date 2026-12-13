@@ -140,7 +140,7 @@ export function verifyPlatformCapabilityReceipt(receipt, contract) {
 
   if(!Object.hasOwn(e,"exactHead") || e.exactHead!==true) fail("exactHead must be true");
   if(!Object.hasOwn(e,"executedSteps") || !Number.isSafeInteger(e.executedSteps) || e.executedSteps<=0)
-    fail("executedSteps must be a positive integer; zero-step runs are not evidence");
+    fail("executedSteps must be a positive safe integer; zero-step runs are not evidence");
   if(!Object.hasOwn(e,"targetArtifactSha256") || typeof e.targetArtifactSha256!=="string" || !hex64.test(e.targetArtifactSha256))
     fail("targetArtifactSha256 must be 64 lowercase hexadecimal digits");
 
