@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "atto-random-range-guest-v1",
+  "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
+  "source": {
+    "repository": "atto-lang/atto-common-source",
+    "commit": "ca38087628fe44ac2cbbdc9df268b7ccf2ec09c1",
+    "path": "stdlib/core/random_range.atto",
+    "blob": "1adaf3df762ad43835e9f3c4ea5d11f6902cdd8c",
+    "integration": "byte-identical source prefix followed by candidate main; not standard library import or lockfile qualification"
+  },
+  "backendResults": {
+    "java-graalvm": "not_executed",
+    "llvm": "not_executed",
+    "wasm": "not_executed",
+    "net-nativeaot": "not_executed",
+    "forge": "not_executed",
+    "cranelift": "not_executed",
+    "rs-native": "not_executed",
+    "rs-wasm": "not_executed",
+    "js": "not_executed",
+    "hdl": "not_executed",
+    "realtime": "not_executed",
+    "atto": "not_executed",
+    "embedded": "not_executed"
+  },
+  "cases": [
+    {
+      "id": "random-u32-map",
+      "path": "random-u32-map.atto",
+      "blob": "78d3541c39677d2e67fbb63eb150a30c8706c09b",
+      "expected": {
+        "kind": "value",
+        "value": "42"
+      },
+      "status": "not_executed",
+      "coverage": "14 boundary and rejection cases; main returns case index on first mismatch"
+    }
+  ],
+  "provenance": "Host BigInt oracle independently verified expected results. No guest parse, compile, execution, provider, or AOT receipt; no bounded sampler integration or cryptographic qualification."
+}
