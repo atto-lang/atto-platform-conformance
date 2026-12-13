@@ -15,7 +15,7 @@ assert.ok(['wasm','js'].includes(target), 'unrecognized target');
 const js = target === 'js';
 const registry = JSON.parse(await readFile(new URL('../contracts/struct-with-members-conformance-v1.json', import.meta.url), 'utf8'));
 assert.equal(registry.schema, 'atto.struct.with.members.conformance.v1');
-assert.equal(registry.cases.length, 40);
+assert.equal(registry.cases.length, 43);
 const work = await mkdtemp(join(tmpdir(), 'atto-struct-portable-'));
 const receipt = { positive: 0, negative_no_artifact: 0, category_verified: 0 };
 try {
@@ -72,9 +72,9 @@ try {
         receipt.positive++;
         console.log('PORTABLE_ACTUAL_GUEST', fixture.id, JSON.stringify(stdout));
     }
-    assert.equal(receipt.positive, 14);
-    assert.equal(receipt.negative_no_artifact, 26);
-    assert.equal(receipt.category_verified, 9);
+    assert.equal(receipt.positive, 15);
+    assert.equal(receipt.negative_no_artifact, 28);
+    assert.equal(receipt.category_verified, 11);
     console.log('PORTABLE_STRUCT_RECEIPT', JSON.stringify({...receipt,target}));
 } finally {
     await rm(work, {recursive:true, force:true});

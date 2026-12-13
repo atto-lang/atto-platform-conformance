@@ -349,6 +349,32 @@
       "diagnostic_category": "bounded flattened constructor parameters",
       "no_artifact": true,
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "constructor-equal-join-after-prefix",
+      "expect": "accept",
+      "source": "type Point = struct {\n    int x;\n    int y;\n} with {\n    constructor(int x, int y) { self.x = x; if y > 0 { self.y = y; } else { self.y = 0 - y; } }\n    mtd int • sum() { return self.x + self.y; }\n    mtd int <- product() { return self.x * self.y; }\n    mtd is_origin() : bool { return self.x == 0 && self.y == 0; }\n}\npub fnc main(): int {\n    let p = Point(10, 20);\n    stdio.println(p.sum());\n    stdio.println(p.product());\n    stdio.println(p.is_origin());\n    return 0;\n}",
+      "expected_stdout": "30\n200\nfalse\n",
+      "expected_exit": 0,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "constructor-disjoint-branch-init-then-fill",
+      "expect": "reject",
+      "source": "type Point = struct {\n    int x;\n    int y;\n} with {\n    constructor(int x, int y) { if x > 0 { self.x = x; } else { self.y = y; } self.x = x; self.y = y; }\n    mtd int • sum() { return self.x + self.y; }\n    mtd int <- product() { return self.x * self.y; }\n    mtd is_origin() : bool { return self.x == 0 && self.y == 0; }\n}\npub fnc main(): int {\n    let p = Point(10, 20);\n    stdio.println(p.sum());\n    stdio.println(p.product());\n    stdio.println(p.is_origin());\n    return 0;\n}",
+      "diagnostic_category": "definite initialization",
+      "no_artifact": true,
+      "expected_code": "E_STRUCT_INIT",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "constructor-missing-else-then-repeat",
+      "expect": "reject",
+      "source": "type Point = struct {\n    int x;\n    int y;\n} with {\n    constructor(int x, int y) { if x > 0 { self.x = x; } self.x = x; self.y = y; }\n    mtd int • sum() { return self.x + self.y; }\n    mtd int <- product() { return self.x * self.y; }\n    mtd is_origin() : bool { return self.x == 0 && self.y == 0; }\n}\npub fnc main(): int {\n    let p = Point(10, 20);\n    stdio.println(p.sum());\n    stdio.println(p.product());\n    stdio.println(p.is_origin());\n    return 0;\n}",
+      "diagnostic_category": "definite initialization",
+      "no_artifact": true,
+      "expected_code": "E_STRUCT_INIT",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
