@@ -181,6 +181,46 @@
       "intent": "Report host-only loader test, zero-step CI, or unsupported profile as executed guest success",
       "expected": "EVIDENCE_REJECTED",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L20",
+      "dimension": "actor_upgrade",
+      "control": "negative",
+      "intent": "Abort a staged transaction, stage a new candidate for the same live generation, then present the old ticket for freeze, abort and commit",
+      "expected": "STALE_TICKET_DENIED_NEW_CANDIDATE_UNCHANGED",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L21",
+      "dimension": "actor_upgrade",
+      "control": "negative",
+      "intent": "Use a valid ticket from a different actor or incarnation against the active upgrade",
+      "expected": "WRONG_ACTOR_TICKET_DENIED_NO_LIVE_CHANGE",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L22",
+      "dimension": "actor_upgrade",
+      "control": "negative",
+      "intent": "Exhaust transaction identity or code-generation counter using a bounded test profile",
+      "expected": "EXHAUSTION_DENIED_NO_WRAP_NO_PUBLICATION",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L23",
+      "dimension": "actor_upgrade",
+      "control": "positive",
+      "intent": "Stage a candidate while old actor turns continue; freeze admission explicitly and drain prior turns before publication",
+      "expected": "STAGE_DISTINCT_FROM_FREEZE_AND_COMMIT",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L24",
+      "dimension": "actor_upgrade",
+      "control": "negative",
+      "intent": "Retry publication or abort with an already consumed mutation ticket after commit",
+      "expected": "CONSUMED_TICKET_CANNOT_MUTATE_LIVE_GENERATION",
+      "status": "NOT_EXECUTED"
     }
   ]
 }
