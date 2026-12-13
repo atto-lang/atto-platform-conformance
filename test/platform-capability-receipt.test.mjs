@@ -83,7 +83,7 @@ test("rejects host stub promoted as compiler guest",()=>{
   receipt.evidence.compilerProduced=false;
   const result=verifyPlatformCapabilityReceipt(receipt,contract);
   assert.equal(result.ok,false);
-  assert.match(result.errors.join("\n"),/host-reference-only/);
+  assert.match(result.errors.join("\n"),/hostReferenceOnly=false/);
   assert.match(result.errors.join("\n"),/compilerProduced/);
 });
 
@@ -219,4 +219,27 @@ test("capability CLI never logs private paths or malformed JSON payloads",()=>{
     assert.equal(bad.stdout,"");
     assert.equal(bad.stderr,safeExpected);
   }finally{fs.rmSync(work,{recursive:true,force:true})}
+});
+
+test("rejects missing and non-success workflow conclusions at every stage",()=>{
+  for(const conclusion of [undefined,null,"","queued","in_progress","failure","cancelled","skipped","timed_out","neutral"]) {
+    const receipt=baseReceipt();
+    receipt.evidence.workflowConclusion=conclusion;
+    for(const stage of ["host-reference","abi-link","compiler-guest"]) {
+      receipt.stage=stage;
+      const result=verifyPlatformCapabilityReceipt(receipt,contract);
+      assert.equal(result.ok,false,stage + " must reject " + String(conclusion));
+      assert.match(result.errors.join("\n"),/workflowConclusion/);
+    }
+  }
+});
+
+test("rejects non-safe or noninteger executedSteps even when conclusion is success",()=>{
+  for(const value of [Number.MAX_SAFE_INTEGER+1,1.5,-1,NaN,Infinity]) {
+    const receipt=baseReceipt();
+    receipt.evidence.executedSteps=value;
+    const result=verifyPlatformCapabilityReceipt(receipt,contract);
+    assert.equal(result.ok,false,String(value));
+    assert.match(result.errors.join("\n"),/executedSteps/);
+  }
 });

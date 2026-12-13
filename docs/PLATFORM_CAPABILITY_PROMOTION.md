@@ -84,6 +84,11 @@ valid receipt satisfies the verifier's hardcoded stage checks. Future policy
 changes must explicitly version the schema and update implementation/tests;
 editing a supplied JSON contract cannot weaken or silently redefine v1.
 
+The CLI prints `PASS (SCHEMA_ONLY; NOT_AUTHENTICATED; independent CI/artifact
+review required)` on a well-formed receipt. Its exit code 0 is strictly a
+syntactic/policy-shape result; it must **never** be promoted to guest compiler
+execution, physical target verification or independent artifact attestation.
+
 The contract and receipt contain **self-reported evidence metadata**, not
 trusted attestation. Never accept the schema validator alone as authorization
 to export private Git objects or as proof of a real source-compiler run.
@@ -106,3 +111,28 @@ A passing schema validation remains an assertion about evidence shape, not
 independent workflow authentication or private-source publication approval.
 
 This contract should be referenced by each platform repo as its promotion gate.
+
+## v1 contract integrity and independent attestation
+
+The **v1 policy is a closed-world contract**: the verifier must reject altered stage
+order, registered platform/repository/target-class identities, promotion-rule
+keys and ordered requirements, or the list of examples that are expressly *not*
+execution evidence. Changing one of these rules needs an explicit versioned
+policy upgrade and independently reviewed producer/consumer tests; silently
+editing a v1 JSON manifest must not weaken admission.
+
+**Receipt validation is not authentication.** Even a passing synthetic receipt
+with `exactHead=true`, `executedSteps>0` and a well-formed artifact digest
+proves only that its *fields* match the versioned schema. The values are
+self-attested until a trusted, read-only verifier independently fetches a
+completed workflow and job from GitHub, verifies the exact PR head, examines
+nonzero meaningful completed steps and trusted runner provenance, and
+authenticates the produced artifact and the exact compiler/guest source
+identities. Never promote a source-free Node test or host stub into a real
+compiler/guest or target-hardware result.
+
+A GitHub job that fails before any steps execute is **NOT_EXECUTED**, not an
+executed failing guest test. Do not erase either distinction by counting a
+synthetic positive fixture or by simply rerunning a zero-step job without
+fixing the runner admission failure. Preserve raw evidence and independent
+review before publication.
