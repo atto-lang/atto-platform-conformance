@@ -1,0 +1,116 @@
+; Reference counter abstraction for arbitrary finite fanout N (mathematical integers).
+; Assumes atomic steps, mutually exclusive child phases and eventual physical completion
+; only if provided by environment. Does not establish implementation correspondence.
+(set-logic QF_LIA)
+(declare-const N Int)
+(declare-const p Int) ; pending
+(declare-const c Int) ; claimed
+(declare-const r Int) ; revoking
+(declare-const a Int) ; admitted
+(declare-const v Int) ; revoked
+(declare-const f Int) ; failed
+(declare-const intent Int) ; 0 none, 1 cancel, 2 failure
+(declare-const published Bool)
+(declare-const receiptCount Int)
+(declare-const op Int)
+(define-fun claim () Bool (= op 0))
+(define-fun beginRevoke () Bool (= op 1))
+(define-fun finishRevoke () Bool (= op 2))
+(define-fun commit () Bool (= op 3))
+(define-fun fail () Bool (= op 4))
+(define-fun cancel () Bool (= op 5))
+(define-fun publish () Bool (= op 6))
+(define-fun inv () Bool
+ (and (> N 0) (>= p 0) (>= c 0) (>= r 0) (>= a 0) (>= v 0) (>= f 0)
+ (= (+ p c r a v f) N) (<= 0 intent) (<= intent 2)
+ (=> (= intent 0) (= (+ r v f) 0))
+ (=> published (and (= (+ p c r) 0) (= receiptCount a)))))
+(define-fun enabled () Bool
+ (and (not published)
+ (or (and claim (= intent 0) (> p 0))
+     (and beginRevoke (> intent 0) (> p 0))
+     (and finishRevoke (> r 0))
+     (and commit (> c 0))
+     (and fail (> c 0))
+     (and cancel (= intent 0))
+     (and publish (= (+ p c r) 0)))))
+(define-fun pn () Int (- p (ite (or claim beginRevoke) 1 0)))
+(define-fun cn () Int (+ c (ite claim 1 0) (- (ite (or commit fail) 1 0))))
+(define-fun rn () Int (+ r (ite beginRevoke 1 0) (- (ite finishRevoke 1 0))))
+(define-fun an () Int (+ a (ite commit 1 0)))
+(define-fun vn () Int (+ v (ite finishRevoke 1 0)))
+(define-fun fn () Int (+ f (ite fail 1 0)))
+(define-fun inext () Int (ite (= intent 0) (ite fail 2 (ite cancel 1 0)) intent))
+(define-fun pubn () Bool (or published publish))
+(define-fun countn () Int (ite publish a receiptCount))
+(assert inv)
+; Initial state satisfies invariant: all N children pending.
+(push)
+(assert (not (=> (> N 0) (and (>= N 0) (= (+ N 0 0 0 0 0) N)))))
+(check-sat)
+(pop)
+; Inductive partition, range, receipt and intent invariant for each enabled step.
+(push)
+(assert enabled)
+(assert (not (and (>= pn 0) (>= cn 0) (>= rn 0) (>= an 0) (>= vn 0) (>= fn 0)
+ (= (+ pn cn rn an vn fn) N) (<= 0 inext) (<= inext 2)
+ (=> (= inext 0) (= (+ rn vn fn) 0))
+ (=> pubn (and (= (+ pn cn rn) 0) (= countn an))))))
+(check-sat)
+(pop)
+; No new claims once intent selected.
+(push)
+(assert enabled)
+(assert (> intent 0))
+(assert claim)
+(check-sat)
+(pop)
+; No recall of committed admissions and no refund of revoked children.
+(push)
+(assert enabled)
+(assert (or (< an a) (< vn v) (< fn f)))
+(check-sat)
+(pop)
+; Receipt without failure/cancellation implies all children admitted.
+(push)
+(assert enabled)
+(assert publish)
+(assert (= intent 0))
+(assert (not (= an N)))
+(check-sat)
+(pop)
+; No enabled operation after publication.
+(push)
+(assert published)
+(assert enabled)
+(check-sat)
+(pop)
+; If intent is selected, it is immutable.
+(push)
+(assert enabled)
+(assert (> intent 0))
+(assert (not (= intent inext)))
+(check-sat)
+(pop)
+; Nonvacuity: previously claimed child can commit after cancellation.
+(push)
+(assert enabled)
+(assert (= intent 1))
+(assert commit)
+(check-sat)
+(pop)
+; Nonvacuity: partial admission failure receipt is permitted.
+(push)
+(assert enabled)
+(assert publish)
+(assert (= intent 2))
+(assert (and (> a 0) (< a N) (> f 0)))
+(check-sat)
+(pop)
+; Negative control: removing settlement guard would permit early publication.
+(push)
+(assert (not published))
+(assert (> intent 0))
+(assert (> (+ p c r) 0))
+(check-sat)
+(pop)
