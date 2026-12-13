@@ -72,6 +72,28 @@ concurrent actor-runtime execution, or cross-backend parity. The incident-hold d
 
 [Typed pattern-fragments v1 registry](contracts/typed-pattern-fragments-v1.json) records 38 prospective cases (16 semantic matches, 22 rejection targets). Every listed backend is NOT_EXECUTED; [Node integrity tests](tests/typed-pattern-fragments-v1-registry.test.mjs) check provenance and case structure only. The canonical proposal is on [atto-spec #59](https://github.com/atto-lang/atto-spec/pull/59). This is not stdlib implementation, compiler parsing, formatter equivalence or compiled guest execution.
 
+## Numeric source parity: actual guest execution
+
+The candidate 26-case Java/LLVM/.NET/LLVM-derived-Wasm source corpus is in
+[numeric-separators-source-v1.json](fixtures/numeric-separators-source-v1.json).
+An opt-in **real native LLVM -> Clang -> guest** verifier checks each exact source
+and prints full signed-i64 values (rather than truncated process exit codes):
+
+    node bin/verify-native-numeric-source.mjs \
+      --compiler=/absolute/pinned/oreslang-llvmc \
+      --compiler-sha256=64_HEX_DIGEST \
+      --clang=/absolute/pinned/clang \
+      --clang-sha256=64_HEX_DIGEST \
+      --clang-resource-dir=/reviewed/canonical/clang/resource/dir \
+      --source-commit=40_HEX_GIT_HEAD \
+      --manifest-sha256=64_HEX_REVIEWED_FIXTURE_HASH
+
+See [native evidence instructions](docs/NATIVE_NUMERIC_EVIDENCE.md).
+Missing tools **fail** (never skip); the caller-declared commit is
+**not** cryptographic compiler provenance, and this does not prove Java,
+.NET or WASM guest execution. Current GitHub Actions zero-step failures
+are not compiler execution results.
+
 The registry also pins **14 exact `.atto` guest source blobs**: two 60-result equivalence fixtures, six additional native-rest successes (0/30/7/1/3/32), one checked-overflow panic (code 1), and five compiler-reject cases. Seven new native-rest files are byte-identical to [Rust #415](https://github.com/atto-lang/atto-source.rs/pull/415) source fixtures. Rust's restricted List<int> guest compiler path is a **candidate only**; its current-head Actions ran zero steps. All backend guest statuses remain **NOT_EXECUTED** and host-only integrity checks do not establish compilation or semantic parity.
 
 The independent [Forge compiler candidate #43](https://github.com/atto-lang/atto-source.forge/pull/43) now carries **8/8 byte-identical Rust guest `.atto` fixtures**, a restricted real `forge_scalar` source-to-C++ lowering path, and native compile-and-execute tests with ASan/UBSan gates. Neither that candidate nor Rust has a current-head executing CI receipt; **Forge and all other backend roles remain NOT_EXECUTED**, not PASS. Forge's native checked-overflow exit 70 must be normalized against Rust/Wasm's panic code 1 at the semantic contract layer; never conflate their platform ABIs.
