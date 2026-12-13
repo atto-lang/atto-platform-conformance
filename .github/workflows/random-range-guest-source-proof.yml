@@ -5,6 +5,7 @@ on:
       - 'fixtures/random-range-guest-v1/**'
       - 'formal/random_range_arithmetic_bounds.smt2'
       - 'models/random_stream_ownership_bounded_v1.mjs'
+      - 'models/random_stream_ownership_bounded_v2.mjs'
       - '.github/workflows/random-range-guest-source-proof.yml'
   push:
     branches: [proposal/security-types-conformance-v1]
@@ -64,5 +65,6 @@ jobs:
         run: |
           set -euo pipefail
           node models/random_stream_ownership_bounded_v1.mjs
+          node models/random_stream_ownership_bounded_v2.mjs
           echo EVIDENCE_SCOPE=HOST_ONLY_BOUNDED_MODEL
           echo GUEST_CONFORMANCE=NOT_EXECUTED
