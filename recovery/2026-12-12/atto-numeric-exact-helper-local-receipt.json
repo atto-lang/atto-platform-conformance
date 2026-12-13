@@ -1,0 +1,30 @@
+{
+  "classification": "EXACT_GIT_BLOB_JAVA_HELPER_EXECUTED_LOCAL_ONLY",
+  "source_repo": "atto-lang/atto-source.java",
+  "pr": 1736,
+  "tested_source_blobs": {
+    "src/main/java/dev/oreslang/types/NumericValueOrdering.java": {
+      "git_blob_sha": "92e5dc1831839619a3f87054dddb80aa8a63fb56",
+      "source_sha256": "7a8de1e03b178c51b67649dff3995c27e9673e2b86cb2dec9060d0680c24b28b"
+    },
+    "src/main/java/dev/oreslang/types/NumericValueEquality.java": {
+      "git_blob_sha": "65b91d2bf82afaff39d7cc8c1685bab5005c26b3",
+      "source_sha256": "08a80a87cb0a047f0355969d03527a168a89c0d20c485eee0bfc477fd60e36e7"
+    }
+  },
+  "toolchain": "",
+  "execution": {
+    "command": "java -cp classes NumericExactStress",
+    "exit_code": 0,
+    "stdout": [
+      "EXACT_GIT_BLOB_SOURCE_COMPILED=2",
+      "NUMERIC_STRESS_PAIRS=120000",
+      "NUMERIC_STRESS_ASSERTIONS=360005",
+      "GUEST_COMPILER_EXECUTED=0"
+    ]
+  },
+  "private_cross_org_transfer": false,
+  "actual_atto_guest_compiler_executed": false,
+  "full_guest_aot_proven": false,
+  "limitations": "Two exact source helper files only; independent test harness; not full Maven, Truffle, Java compiler, actor supervision or Native Image. GitHub Actions runner admission remains blocked."
+}
