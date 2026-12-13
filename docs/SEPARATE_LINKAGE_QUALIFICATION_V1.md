@@ -48,3 +48,7 @@ Receipt fields: exact compiler and source tree, fixture IDs and digests, interfa
 ## Scalar interface descriptor host matrix
 
 LLVM [#2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) locally executed the fixed-symbol Linux x86-64 Clang AST/type-witness descriptor matrix (52 positive signatures, 17 negative, deterministic regeneration and distinct SHA-256 fingerprints within the matrix; exact tested Git blob `151656b2938ff5b74766f706d80f553626fc8fc0`). Useful host evidence for SL01/SL07/SL09; no real Atto calls, bool/f64 interchange, deployment admission, cross-target ABI or final .attoi proof. Profile statuses remain NOT_EXECUTED.
+
+## Native scalar call host reference
+
+[LLVM #2244](https://github.com/atto-lang/atto-source.llvm/pull/2244) adds locally executed native C scalar shared-library reference fixtures: four GCC/Clang provider/consumer pairs plus Clang ASan/UBSan, 269 checks each (1,345 total); eight incompatible header signature rejections via two independent compiler toolchains. All 256 Boolean interchange bytes, i64 extrema, f64 signed zeros/infinities/NaN classification, mixed scalar and void calls checked. Exact tested blob `5a2daf425835b6d48e24617a5693e12916498b7c`. No actual Atto guest, canonical NaN wire payload, artifact admission or cross-target qualification; all guest statuses remain NOT_EXECUTED.
