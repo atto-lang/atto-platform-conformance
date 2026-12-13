@@ -1,0 +1,219 @@
+{
+  "schema": "atto.integrity-obligations.v1",
+  "version": 1,
+  "status": "PROPOSED_NOT_EXECUTED",
+  "specProposal": "https://github.com/atto-lang/atto-spec/pull/715",
+  "scope": "Target obligations only; not executable guest fixtures, hardware evidence or approved changes to unsafe policy.",
+  "relatedContracts": [
+    "actor-dispatch-ticket-generation-v1.json"
+  ],
+  "evidencePolicy": {
+    "certification": false,
+    "requiredForFutureClaims": [
+      "exact source and compiler head/tree identity",
+      "compiled artifact identity when applicable",
+      "actual nonzero executed test steps",
+      "target and toolchain",
+      "mechanism-specific activation evidence when required",
+      "independently authenticated receipts"
+    ],
+    "restrictions": [
+      "No blanket parity claim.",
+      "Unsupported syntax does not pass semantic negatives.",
+      "Host-only model checks do not certify guest execution.",
+      "Physical fault testing only within independently approved disposable isolation."
+    ]
+  },
+  "targets": [
+    {
+      "repository": "atto-lang/atto-source.java",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.llvm",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.wasm",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.forge",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.net",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.cranelift",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.rs",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.js",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.hdl",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.realtime",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-lang/atto-source.atto",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "INT-001",
+      "category": "unsafe",
+      "description": "Checked safe operations retain their semantics within admitted unsafe scope",
+      "expected": "execute_equal",
+      "relatedScenario": "INT-002",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-002",
+      "category": "unsafe",
+      "description": "Unsafe callable outside its lexical context",
+      "expected": "reject_no_artifact",
+      "relatedScenario": "INT-001",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-003",
+      "category": "unsafe",
+      "description": "Operation lacks independently authorized host grant",
+      "expected": "reject_at_admission",
+      "relatedScenario": "INT-001",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-004",
+      "category": "unsafe",
+      "description": "Restricted TenantVM unsafe block",
+      "expected": "reject_no_artifact",
+      "relatedScenario": "INT-001",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-005",
+      "category": "callable",
+      "description": "Compatible legitimate callable contract",
+      "expected": "execute_expected",
+      "relatedScenario": "INT-006",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-006",
+      "category": "callable",
+      "description": "Incompatible callable contract or missing authority",
+      "expected": "reject_at_admission",
+      "relatedScenario": "INT-005",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-007",
+      "category": "reference",
+      "description": "Revoked lifetime for checked reference",
+      "expected": "defined_rejection",
+      "relatedScenario": "INT-005",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-008",
+      "category": "actor",
+      "description": "Authorized live actor dispatch",
+      "expected": "execute_expected",
+      "relatedScenario": "INT-009",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-009",
+      "category": "actor",
+      "description": "Retired incarnation reference",
+      "expected": "defined_rejection",
+      "relatedScenario": "INT-008",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-010",
+      "category": "continuation",
+      "description": "One valid suspension ticket completes",
+      "expected": "resume_once",
+      "relatedScenario": "INT-011",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-011",
+      "category": "continuation",
+      "description": "Repeated completion notification",
+      "expected": "resume_at_most_once",
+      "relatedScenario": "INT-010",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-012",
+      "category": "continuation",
+      "description": "Cancellation or retirement wins admission race",
+      "expected": "no_unauthorized_resume",
+      "relatedScenario": "INT-010",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-013",
+      "category": "continuation",
+      "description": "Outstanding continuation during code retirement",
+      "expected": "retain_code_or_reject_retirement",
+      "relatedScenario": "INT-010",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-014",
+      "category": "target",
+      "description": "Required mitigation not established",
+      "expected": "reject_at_admission",
+      "relatedScenario": "INT-015",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-015",
+      "category": "target",
+      "description": "Optional mitigation unavailable",
+      "expected": "report_unavailable",
+      "relatedScenario": "INT-014",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-016",
+      "category": "fault",
+      "description": "Trusted runtime integrity violation",
+      "expected": "contain_at_verified_boundary",
+      "relatedScenario": "INT-017",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-017",
+      "category": "fault",
+      "description": "Ordinary capability denial",
+      "expected": "defined_rejection",
+      "relatedScenario": "INT-016",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "INT-018",
+      "category": "optimization",
+      "description": "Checked operation after optimization or inlining",
+      "expected": "execute_equal",
+      "relatedScenario": "INT-001",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
