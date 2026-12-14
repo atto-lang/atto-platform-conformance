@@ -4,11 +4,21 @@ import {readFileSync} from 'node:fs';
 import {loadParityIndex, validateParityIndex} from '../lib/eleven-backend-parity-v1.mjs';
 const commonIndex=loadParityIndex();
 validateParityIndex(commonIndex);
-const inventory=JSON.parse(readFileSync(new URL('../contracts/tier1-backend-parity-v1.json',import.meta.url),'utf8'));
+function parseInventory(raw) {
+  const parsed=JSON.parse(raw);
+  if(raw!==JSON.stringify(parsed,null,2)+'\n') throw Error('noncanonical or duplicate-key inventory');
+  return parsed;
+}
+const rawInventory=readFileSync(new URL('../contracts/tier1-backend-parity-v1.json',import.meta.url),'utf8');
+const inventory=parseInventory(rawInventory);
 function validate(m) {
   const backends = ['java','rs','llvm','net','cranelift','wasm','js','forge','wasmtime','hdl','realtime'];
   const features = ['checked-arithmetic','ownership','flattened-storage','suspension-effects','cancellation','observable-effects','compiled-guest','strict-native-aot','zero-guest-gc','deterministic-scheduling','bounded-execution','rtl-synthesis','rtl-equivalence','browser-worker-isolation','javascript-interop'];
   const exact = (a,b) => Array.isArray(a) && a.length===b.length && new Set(a).size===b.length && b.every(x=>a.includes(x));
+  if (!m || !exact(Object.keys(m),['schema','purpose','policy','lanes','features','cells']) ||
+      typeof m.purpose!=='string'||!m.purpose.trim() ||
+      !m.policy||!exact(Object.keys(m.policy),['initialStatus','nativeAotSeparate','guestGcSeparateFromHostGc','independentArtifactIdentity','commonIndex']) ||
+      !Array.isArray(m.lanes)||!Array.isArray(m.features)||!Array.isArray(m.cells)) throw Error('invalid inventory shape');
   if (m.schema !== 'atto.tier1-parity-inventory.v1' ||
       m.policy?.initialStatus !== 'NOT_EXECUTED' ||
       m.policy?.nativeAotSeparate !== true ||
@@ -54,7 +64,7 @@ function validate(m) {
   for(const f of m.features) {
     if(Object.hasOwn(gates,f.id)) {if(!exact(f.targetLanes,gates[f.id])) throw Error('target scope mismatch');}
     else if(Object.hasOwn(f,'targetLanes')) throw Error('portable gate cannot narrow');
-    if(!f.fixtureFamily||!f.acceptance) throw Error('missing acceptance');
+    if(typeof f.fixtureFamily!=='string'||!f.fixtureFamily.trim()||typeof f.acceptance!=='string'||!f.acceptance.trim()) throw Error('missing acceptance');
     if(!exact(Object.keys(f),Object.hasOwn(gates,f.id)?['id','targetLanes','fixtureFamily','acceptance']:['id','fixtureFamily','acceptance'])) throw Error('unexpected feature field');
   }
   for (const l of m.lanes) {
@@ -113,6 +123,49 @@ test('HDL target gate cannot widen',()=>{const m=clone();m.features.find(f=>f.id
 test('portable gate cannot narrow',()=>{const m=clone();m.features.find(f=>f.id==='ownership').targetLanes=['java'];assert.throws(()=>validate(m));});
 test('target gate cannot self-promote',()=>{const m=clone();m.cells.find(c=>c.backend==='realtime'&&c.feature==='bounded-execution').status='PASS';assert.throws(()=>validate(m));});
 test('lane cannot add qualification claim',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').certified=true;assert.throws(()=>validate(m));});
+
+test('inventory cannot carry top-level or policy qualification claims',()=>{
+  for(const location of ['root','policy']) {
+    const m=clone();(location==='root'?m:m.policy).releaseQualified=true;
+    assert.throws(()=>validate(m));
+  }
+});
+test('duplicate JSON keys fail even when the last value is safe',()=>{
+  const forged=rawInventory.replace('"schema":','"schema": "forged",\n  "schema":');
+  assert.throws(()=>parseInventory(forged));
+});
+test('acceptance and fixture family must be nonempty text',()=>{
+  for(const f of inventory.features)for(const key of ['acceptance','fixtureFamily'])for(const value of [true,[],{},' ']){
+    const m=clone();m.features.find(x=>x.id===f.id)[key]=value;
+    assert.throws(()=>validate(m));
+  }
+});
+test('finite exhaustive cell mutation audit: every cell rejects missing, duplicate, false status and receipt',()=>{
+  let attempts=0;
+  for(let i=0;i<inventory.cells.length;i++) {
+    for(const mutate of [
+      m=>m.cells.splice(i,1),
+      m=>m.cells.push({...m.cells[i]}),
+      ...['PASS','passed','FAILED','UNSUPPORTED','SKIPPED'].map(status=>m=>{m.cells[i].status=status;}),
+      m=>{m.cells[i].receipt={steps:1,artifact:'fake'};},
+      m=>{m.cells[i].qualified=true;}
+    ]) {
+      const m=clone();mutate(m);assert.throws(()=>validate(m));attempts++;
+    }
+  }
+  assert.equal(attempts,1485);
+});
+test('finite exhaustive target scope audit: all wrong lane additions and every intended lane removal rejected',()=>{
+  let attempts=0;
+  for(const gate of inventory.features.filter(f=>f.targetLanes)){
+    for(const lane of inventory.lanes){
+      const m=clone(), targets=m.features.find(f=>f.id===gate.id).targetLanes;
+      if(targets.includes(lane.id))targets.splice(targets.indexOf(lane.id),1);else targets.push(lane.id);
+      assert.throws(()=>validate(m));attempts++;
+    }
+  }
+  assert.equal(attempts,66);
+});
 
 import {createHash} from 'node:crypto';
 // Bind the numeric family to an independently read, immutable fixture manifest.
