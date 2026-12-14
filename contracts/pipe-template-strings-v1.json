@@ -910,11 +910,11 @@
     }
   },
   "implementation_limits": {
-    "java": "Static restricted named logical schema unit and dynamic parameter-origin plan adapter staged. Static exporter still rejects holes; general expression lowering, named-schema dynamic integration, value type/effect checks, actual binding and guest execution not implemented. Existing lowercase schema identifiers retained; raw-fence mixed nesting remains restricted.",
+    "java": "Merged restricted lexer/AST and SQL checker reference; actual 13 Maven tests passed; full dynamic binding and guest lowering pending.",
     "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
-    "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending.",
-    "js": "Exact-head Node 22 suite passed 20/20 including compiled static stdout guests (seven exact records), IR roundtrip and capability/negative controls. General String, dynamic interpolation and checked-provider execution unsupported.",
-    "rs": "Static custom-delimiter recognition only; explicitly rejects dynamic holes and typed String lowering. No executed Rust witness."
+    "native": "Forge merged fail-closed actual compiler lexical admission; LLVM candidate has passing scanner witnesses but full compiler build fails; no native template guest claim.",
+    "js": "Merged restricted static String locals/equality and stdout compiled guest; dynamic interpolation and checked providers unsupported.",
+    "rs": "Merged bounded fail-closed lexer; 7 scanner/lexer tests passed; no String or checked provider lowering."
   },
   "formal_model": {
     "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
@@ -996,5 +996,62 @@
       "job_id": 151889277651,
       "scope": "Exact public source head and model blob checked; Node model and both expected Z3 solver result sequences passed (13 unsat, one sat); no runtime refinement."
     }
+  },
+  "restricted_stage_receipts": {
+    "js_static_string_locals": {
+      "backend": "js",
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "dc8f01db8449590bc7614ece14ba6ae70d023328",
+      "tree": "d3825833240408fce72606b8bda9309f35dc3c2d",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49357936708",
+      "job_id": 151896780578,
+      "tests": 9,
+      "failures": 0,
+      "scope": "Compiled static ESM locals, equality, serialized IR and stdout capability; no general dynamic or checked SQL."
+    },
+    "java_lexer_ast": {
+      "backend": "java",
+      "status": "PASSED_LEXER_ONLY",
+      "head": "26ff2cf6edcf035a3e1deb19933c0e03232ef75d",
+      "tree": "efb59d728a7d732a113ffef36cc994b5cf77e31c",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49356957073",
+      "job_id": 151893275445,
+      "tests": 13,
+      "failures": 0,
+      "scope": "Maven compiler lexer/AST only; no guest or runtime binding."
+    },
+    "rs_lexer": {
+      "backend": "rs",
+      "status": "PASSED_LEXER_ONLY",
+      "head": "cd4fa3fbc56b302d83bb5245a20d919f431d9670",
+      "tree": "e40e0976962500b33e01cf97d38e39a92f4b9ef2",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49356957073",
+      "job_id": 151893275594,
+      "tests": 7,
+      "failures": 0,
+      "scope": "Three isolated scanner and four actual lexer tests; valid templates rejected until String lowering."
+    },
+    "forge_compiler_negative": {
+      "backend": "forge",
+      "status": "PASSED_LEXER_ONLY",
+      "head": "bfceafb022269c2c27a91fa48f77de1a926e1bf4",
+      "tree": "49509b73a79782d9c3d1cd993723ea78bed13ee9",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49358756419",
+      "job_id": 151899729962,
+      "tests": 1,
+      "failures": 0,
+      "scope": "Actual built compiler reached expected fail-closed diagnostic, no IR. No String guest. GCC/Clang sanitizer witnesses separately passed."
+    }
+  },
+  "formal_sql_binding_fold": {
+    "status": "PASSED_BOUNDED_ABSTRACT_ONLY",
+    "path": "formal/sql_binding_fold_model_v1.mjs",
+    "blob": "fbd858aa5fb8469819b6ed372ce6178a24a09995",
+    "verified_head": "5d9e53ed1fa21e3fe1dbc1e3ce1d6b82d8dd8951",
+    "checked": 234050,
+    "accepted": 2033,
+    "rejected": 232017,
+    "mutantsKilled": 8,
+    "scope": "Bounded independent positional oracle, 0–4 positions; no driver or compiler refinement."
   }
 }

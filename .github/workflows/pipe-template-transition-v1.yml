@@ -6,6 +6,7 @@ on:
       - 'formal/sql_pipe_binding_protocol_v1.smt2'
       - 'formal/sql_pipe_cancellation_model_v1.mjs'
       - 'contracts/pipe-template-strings-v1.json'
+      - 'tests/pipe-template-evidence-v1.mjs'
       - '.github/workflows/pipe-template-transition-v1.yml'
   push:
     branches: [main]
@@ -14,6 +15,7 @@ on:
       - 'formal/sql_pipe_binding_protocol_v1.smt2'
       - 'formal/sql_pipe_cancellation_model_v1.mjs'
       - 'contracts/pipe-template-strings-v1.json'
+      - 'tests/pipe-template-evidence-v1.mjs'
       - '.github/workflows/pipe-template-transition-v1.yml'
 permissions:
   contents: read
@@ -51,4 +53,5 @@ jobs:
           git hash-object formal/pipe_template_transition_v1.smt2
           node formal/sql_pipe_cancellation_model_v1.mjs
           git hash-object formal/sql_pipe_cancellation_model_v1.mjs
+          node tests/pipe-template-evidence-v1.mjs
           echo 'ABSTRACT_MODEL_ONLY: no compiler refinement or guest proof'
