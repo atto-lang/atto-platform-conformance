@@ -72,7 +72,7 @@ final class ImplicitLocalLoanProfileCorpusTest {
                 var input = Source.newBuilder(OresLanguage.ID,text,unit)
                     .mimeType(OresLanguage.MIME_TYPE).cached(false).build();
                 try (var context = Context.newBuilder(OresLanguage.ID).allowAllAccess(false)
-                         .out(out).err(err).build();
+                         .out(out).err(err).logHandler(System.err).build();
                      var lease = OresLanguage.openPrecheckedProgram(unit,text,checked)) {
                     int exit = context.eval(input).asInt();
                     assertEquals(c.exit(),exit,c.path());
