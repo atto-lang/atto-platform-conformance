@@ -607,5 +607,30 @@
     ],
     "positive_control": "matching fenced pending job can settle",
     "limitations": "Atomic abstract callback, distinct keys assumed, no authenticated transport, physical device fence, concurrent implementation, compiler lowering or liveness proof."
+  },
+  "proof_binding_reference": {
+    "scope": "HOST_REFERENCE_ONLY",
+    "path": "tests/pia-par-proof-receipt-v1.test.mjs",
+    "git_blob_sha": "4137e627e045726ae236b44ddee7d84572883246",
+    "runner": "Node 22.16.0 --test (local)",
+    "passed": 35,
+    "failed": 0,
+    "positive": 1,
+    "negative": 34,
+    "trust_boundary": "Independent checker context is an input assumption. This tests proof-binding validation, not certificate parsing, authentication, provenance, or actual compiler check erasure.",
+    "bindings": [
+      "obligation",
+      "source",
+      "hir",
+      "query",
+      "dependencies",
+      "assumptions",
+      "checker",
+      "policy",
+      "target",
+      "numeric_mode",
+      "artifact"
+    ],
+    "promotion": "NONE"
   }
 }
