@@ -548,5 +548,64 @@
       }
     ],
     "limitations": "Only stated abstract obligations; no typed HIR, generated code, byte-width memory interference, solver certificate validation, real transport, device fences, or backend promotion."
+  },
+  "session_isolation_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-session-isolation-v1.smt2",
+    "git_blob_sha": "c6a8647ebbee88f06ad80c184d8b5af450d5e98a",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "claims": [
+      {
+        "ids": [
+          "G08",
+          "S07"
+        ],
+        "claim": "distinct four-component keys cannot authorize two live jobs"
+      },
+      {
+        "ids": [
+          "G08",
+          "S07"
+        ],
+        "claim": "stale epoch cannot settle current job"
+      },
+      {
+        "ids": [
+          "S09",
+          "X03"
+        ],
+        "claim": "terminal outcome remains stable"
+      },
+      {
+        "ids": [
+          "G06",
+          "G07",
+          "X02"
+        ],
+        "claim": "success requires abstract fence predicate"
+      },
+      {
+        "ids": [
+          "S08",
+          "X03"
+        ],
+        "claim": "completion cannot mutate other distinct job"
+      }
+    ],
+    "positive_control": "matching fenced pending job can settle",
+    "limitations": "Atomic abstract callback, distinct keys assumed, no authenticated transport, physical device fence, concurrent implementation, compiler lowering or liveness proof."
   }
 }
