@@ -21,5 +21,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
-          python3 formal/pool-allocation-rollback-induction-v1.py
+          rustc --edition=2021 -D warnings formal/pool-allocation-rollback-induction-v1.rs -o "$RUNNER_TEMP/proof"
+          "$RUNNER_TEMP/proof"
           test -z "$(git status --porcelain --untracked-files=all)"
