@@ -1,0 +1,4 @@
+define class Box as
+  pub let int call = 50;
+end
+pub fnc main(): int { let obj = new Box(); return obj.call - 8; }

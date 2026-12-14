@@ -1,0 +1,5 @@
+fnc foo(a: int): int { return a; }
+define class Box as
+  pub let int call = 50;
+end
+pub fnc main(): int { let foo = new Box(); return foo.call - 8; }
