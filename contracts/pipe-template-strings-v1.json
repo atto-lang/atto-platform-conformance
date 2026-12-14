@@ -910,10 +910,10 @@
     }
   },
   "implementation_limits": {
-    "java": "Merged restricted lexer/AST, actual checked static fragments and already-evaluated typed positional JDBC host binding; actual SQLite and bounded production refinement passed; dynamic expression evaluation and guest capability lowering pending.",
+    "java": "Merged checked SQL host binding and ordered synchronous evaluator with bounded production refinement. Actual SQLite integration and binder/evaluation traces passed; guest lowering and actor capability proof pending.",
     "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
     "native": "Forge merged fail-closed actual compiler lexical admission; LLVM candidate has passing scanner witnesses but full compiler build fails; no native template guest claim.",
-    "js": "Merged restricted static String locals/equality and stdout compiled guest; dynamic interpolation and checked providers unsupported.",
+    "js": "Merged restricted static String and stdio, and executable dynamic int/bool identifier interpolation in typed locals; arbitrary expressions and checked providers unsupported.",
     "rs": "Merged bounded typed static template values in real Wasm guest. Distinct value token excludes import/metadata authority; dynamic holes/providers unsupported.",
     "net": "Merged direct CIL static pipe stdio; real CoreCLR and NativeAOT output and denial tests pass. General String values and dynamic holes not yet qualified."
   },
@@ -1082,6 +1082,20 @@
       "coreclr": true,
       "nativeaot": true,
       "scope": "Nine exact static output records executed in both CoreCLR and isolated NativeAOT, seven negative source cases and permission denial. Direct stdio literal only; no general String or dynamic support."
+    },
+    "js_scalar_dynamic": {
+      "backend": "js",
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "a6f27caee48ec1dee10c85beea3277ef6d0bfd2d",
+      "tree": "2a2e5d2f614cd847690ce468318211c7eb2206a4",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49371337205",
+      "job_id": 151944653437,
+      "tests": 30,
+      "failures": 0,
+      "guest_cases": 1492,
+      "byte_limit": 256,
+      "hole_limit": 8,
+      "scope": "Actual emitted ESM for bound int/bool identifiers, width boundaries, deterministic samples, equality/inequality and IR validation; no arbitrary expressions or providers."
     }
   },
   "formal_sql_binding_fold": {
@@ -1123,5 +1137,48 @@
     "earlyDenials": 105000,
     "mutantsKilled": 8,
     "scope": "Synchronous abstract model, 1–4 holes; evaluation order, validation, budget, prepare and bind failure prefix. No guest/refinement/concurrency proof."
+  },
+  "production_sql_evaluation_prefix": {
+    "backend": "java",
+    "status": "PASSED_BOUNDED_HOST_REFINEMENT",
+    "head": "0d0e9644d0bdd65e5e18a7a274bb97e4a810b7f9",
+    "tree": "88f04eec03048a3f493552edd5efbcdbce686c14",
+    "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49370132667",
+    "job_id": 151940414006,
+    "checked": 108640,
+    "success": 104,
+    "denied": 107708,
+    "driverFailures": 828,
+    "early": 105000,
+    "tests": 42,
+    "scope": "Actual synchronous checked hole evaluator and JDBC recording proxy; nullable INSERT plans; no guest, concurrency or database execution proof from proxy."
+  },
+  "static_compiled_differential": {
+    "status": "PASSED_SCOPE_ONLY",
+    "head": "259b1b9e242e47f4876479425a0a3edf3990180e",
+    "tree": "652f3d0b35c5431f9d3f5c639835d14d99f1909f",
+    "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49370569598",
+    "job_id": 151941933736,
+    "vectors": 24,
+    "js": 48,
+    "rs": 48,
+    "denials": 12,
+    "js_head": "325c25a2a3b8338de79007ba47acaafe30ebdaa5",
+    "rs_head": "3455ca243d5d1a68f9479a12d972a26a881657db",
+    "js_tree": "e8178b95765b5b6aa23e1540ba21f9f3d53eb325",
+    "rs_tree": "827ddbdb290e882558f7660378e7df81616773b8",
+    "scope": "24 static decoded registry vectors with positive/negative equality controls, actual ESM/Wasm execution; no full profile promotion."
+  },
+  "formal_scalar_pipe_byte_bound": {
+    "status": "PASSED_CONDITIONAL_ABSTRACT_ONLY",
+    "head": "af3a3f918d08af83c0ebd305ad4813ae31bf1829",
+    "tree": "13aaa5780bf40818e4a80c351317db2ddcb7d6d5",
+    "blob": "7316c76a03323f737b2dac465197cb6952931d5f",
+    "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49371563054",
+    "job_id": 151945469954,
+    "unsat": 6,
+    "sat": 3,
+    "unknown": 0,
+    "scope": "QF_LIA induction conditional on primitive render-width assumptions and valid literal lengths; no unbounded compiler correctness claim."
   }
 }
