@@ -6,6 +6,7 @@ on:
       - 'formal/pia-par-multidim-v1.smt2'
       - 'formal/pia-par-session-isolation-v1.smt2'
       - 'formal/pia-par-signed-lane-v1.smt2'
+      - 'formal/pia-par-footprint-sweep-v1.smt2'
       - 'contracts/pia-par-heterogeneous-v1.json'
       - 'tests/pia-par-bounded-model-v1.mjs'
       - 'tests/pia-par-proof-receipt-v1.test.mjs'
@@ -45,4 +46,7 @@ jobs:
           z3 -T:90 -smt2 formal/pia-par-signed-lane-v1.smt2 > "$RUNNER_TEMP/pia-par-lane-actual"
           printf '%s\n' unsat sat unsat sat unsat sat sat > "$RUNNER_TEMP/pia-par-lane-expected"
           diff -u "$RUNNER_TEMP/pia-par-lane-expected" "$RUNNER_TEMP/pia-par-lane-actual"
+          z3 -T:90 -smt2 formal/pia-par-footprint-sweep-v1.smt2 > "$RUNNER_TEMP/pia-par-sweep-actual"
+          printf '%s\n' unsat sat sat sat unsat sat sat > "$RUNNER_TEMP/pia-par-sweep-expected"
+          diff -u "$RUNNER_TEMP/pia-par-sweep-expected" "$RUNNER_TEMP/pia-par-sweep-actual"
           echo 'HOST_ONLY: no compiler, device, or guest execution'
