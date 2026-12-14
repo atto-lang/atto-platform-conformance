@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 const registry=JSON.parse(readFileSync(new URL('../contracts/architecture-gitops-v1.json',import.meta.url),'utf8'));
 const profiles=["atto","cranelift","forge","hdl","java","js","llvm","mini","net","realtime","rs","rust","wasm","wasmtime"];
-const ids=Array.from({length:14},(_,i)=>"ARCH"+String(i+1).padStart(2,"0"));
+const ids=Array.from({length:18},(_,i)=>"ARCH"+String(i+1).padStart(2,"0"));
 const exact=(actual,expected)=>Array.isArray(actual)&&actual.length===expected.length&&new Set(actual).size===expected.length&&expected.every(x=>actual.includes(x));
 function validate_registry(r){
  if(r.status!=="PROPOSED_NOT_RATIFIED"||r.version!==1||r.evidence.host_model_is_guest_evidence!==false||r.evidence.exact_commit_tree!==true||r.evidence.compiler_digest!==true||r.evidence.positive_negative!==true||r.evidence.actual_steps!==true)throw Error("evidence gate");
