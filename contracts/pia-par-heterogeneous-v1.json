@@ -1,0 +1,413 @@
+{
+  "schema": "draft/pia-par-heterogeneous-v1",
+  "status": "PROPOSED",
+  "spec_prs": [
+    "https://github.com/atto-lang/atto-spec/pull/757",
+    "https://github.com/atto-lang/atto-spec/pull/758"
+  ],
+  "evidence_policy": {
+    "guest_status": "NOT_EXECUTED",
+    "classes": [
+      "host_model",
+      "solver_certificate",
+      "offline_device_compile",
+      "cpu_guest",
+      "physical_gpu_guest"
+    ],
+    "physical_cuda_requires": [
+      "exact compiler commit and tree",
+      "fixture blob",
+      "toolchain and flags",
+      "device and driver",
+      "stepful run",
+      "observed output and error trace",
+      "independent provenance review"
+    ],
+    "negative_policy": "Semantic negatives require paired feature-positive control; generic unsupported parser rejection is not a pass.",
+    "no_promotion": [
+      "zero-step CI",
+      "host model",
+      "offline GPU IR",
+      "emulation"
+    ]
+  },
+  "profiles": [
+    {
+      "repository": "atto-source.java",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.llvm",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.wasm",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.forge",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.net",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.cranelift",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.rs",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.js",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.hdl",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.realtime",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.atto",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    }
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "empty index range",
+      "oracle": "no writes; identity on reduction",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P02",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "ragged partition",
+      "oracle": "each index covered exactly once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P03",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "overlapping writes",
+      "oracle": "footprint conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P04",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "cross-worker read/write alias",
+      "oracle": "footprint conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P05",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "stride/offset overflow",
+      "oracle": "checked bounds before launch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P06",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "immutable prior-phase stencil",
+      "oracle": "equals sequential oracle",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P07",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "lane-dependent barrier",
+      "oracle": "collective trace divergence",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P08",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "uniform collective sequence",
+      "oracle": "all lanes publish then read",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P09",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "unordered floating addition without opt-in",
+      "oracle": "missing reduction law",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P10",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "checked sum with overflowing reassociation",
+      "oracle": "missing intermediate bounds",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P11",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "ordered checked reduction",
+      "oracle": "same value or error as reference",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P12",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "partition gap",
+      "oracle": "coverage violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G01",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "strict CUDA SAXPY on physical device",
+      "oracle": "matches declared numerical oracle",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G02",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "strict CUDA absent",
+      "oracle": "typed device unavailable; no silent fallback",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G03",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "explicit CPU fallback",
+      "oracle": "same declared result; CPU evidence only",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G04",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "host write during device loan",
+      "oracle": "authority conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G05",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "cross-stream conflicting lease",
+      "oracle": "authority conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G06",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "cancel then reuse before fence",
+      "oracle": "buffer remains quarantined",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G07",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "cancel then physical retirement",
+      "oracle": "exactly one terminal result and safe reclaim",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G08",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "stale completion after actor restart",
+      "oracle": "no authority or outcome change",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G09",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "block barrier used for grid publication",
+      "oracle": "invalid memory scope",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G10",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "missing device capability or exhausted quota",
+      "oracle": "no launch or allocation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G11",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "faulted partial output published",
+      "oracle": "poison or typed error; no success",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G12",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "offline PTX receipt promoted to physical pass",
+      "oracle": "evidence class mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S01",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "dual request/response with close",
+      "oracle": "ordered trace and no live obligation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S02",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "send after endpoint moved",
+      "oracle": "linear state violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S03",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "non-dual branch labels",
+      "oracle": "protocol mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S04",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "wrong nominal payload",
+      "oracle": "type mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S05",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "drop live endpoint or ignore error",
+      "oracle": "unsettled obligation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S06",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "full mailbox failed admission",
+      "oracle": "sender retains state and ownership",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S07",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "duplicate or stale message",
+      "oracle": "no state advance",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S08",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "wrong role or protocol version",
+      "oracle": "no delivery",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S09",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "cancel races terminal result",
+      "oracle": "single terminal settlement",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S10",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "unproven cyclic wait under strict progress profile",
+      "oracle": "progress proof missing",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S11",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "bounded acyclic pipeline",
+      "oracle": "conditional progress under declared assumptions",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S12",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "mutable state guard across suspending receive",
+      "oracle": "effect/loan violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X01",
+      "domain": "integration",
+      "expectation": "accept",
+      "scenario": "actor submits device job then explicit await",
+      "oracle": "single outcome; fence before reuse",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X02",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "GPU success notification before fence",
+      "oracle": "no host buffer authority",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X03",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "duplicate terminal notification on moved endpoint",
+      "oracle": "no second settlement",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X04",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "zero-step or parser-only evidence as guest pass",
+      "oracle": "receipt rejected",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
