@@ -12,7 +12,7 @@ export function evaluateEvidence(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return fail('invalid bundle');
   const { expected, commit, run, jobs, checkout } = input;
   if (!expected || !commit || !run || !jobs) return fail('incomplete bundle');
-  if (!/^ores-truffle-oreslang\/[a-zA-Z0-9._-]+$/.test(expected.repository || '') ||
+  if (!/^(?:ores-truffle-oreslang\/[a-zA-Z0-9._-]+|atto-lang\/[a-zA-Z0-9._-]+)$/.test(expected.repository || '') ||
       !isSha(expected.head_sha) || !isSha(expected.tree_sha) ||
       !isId(expected.run_id) || !isId(expected.attempt) ||
       typeof expected.job_name !== 'string' || !expected.job_name.trim() ||
@@ -21,15 +21,27 @@ export function evaluateEvidence(input) {
       !expected.required_steps.every(s => typeof s === 'string' && s.trim())) {
     return fail('invalid exact-source or required-step expectations');
   }
+  // Alternate execution is opt-in, with separate independently pinned carrier identity.
+  const carrier=expected.carrier;
+  if(carrier!==undefined && (!carrier || typeof carrier!=='object' || Array.isArray(carrier) ||
+      !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(carrier.repository||'') ||
+      carrier.repository===expected.repository || !isSha(carrier.head_sha) || !isSha(carrier.tree_sha)))
+    return fail('invalid carrier expectations');
   if (commit.sha !== expected.head_sha || commit.commit?.tree?.sha !== expected.tree_sha) {
     return fail('commit SHA/tree mismatch');
   }
   if (run.id !== expected.run_id || run.run_attempt !== expected.attempt ||
-      run.repository?.full_name !== expected.repository || run.status !== 'completed' ||
+      run.repository?.full_name !== (carrier?.repository??expected.repository) || run.status !== 'completed' ||
       !isSha(run.head_sha)) {
     return fail('workflow run identity/status mismatch');
   }
-  if (run.event !== 'pull_request' && run.event !== 'workflow_dispatch') {
+  if(carrier){
+    if(run.event!=='push'||run.head_sha!==carrier.head_sha||input.carrier_commit?.sha!==carrier.head_sha||input.carrier_commit?.commit?.tree?.sha!==carrier.tree_sha)
+      return fail('carrier commit or workflow mismatch');
+    // Carrier receipts are evidence candidates only, not an authorization to export private source.
+    if(run.conclusion!=='success')return fail('carrier execution not successful');
+  }
+  if (!carrier && run.event !== 'pull_request' && run.event !== 'workflow_dispatch') {
     return fail('unsupported workflow event');
   }
   if (run.event === 'pull_request' && run.head_sha !== expected.head_sha) {
@@ -38,13 +50,13 @@ export function evaluateEvidence(input) {
   // Only completed successful dispatches can produce a runner-generated checkout
   // receipt. Requiring it on a zero-step failed dispatch would make an actual
   // pre-runner admission failure impossible to classify.
-  if (run.event === 'workflow_dispatch' && run.conclusion === 'success') {
+  if (carrier || (run.event === 'workflow_dispatch' && run.conclusion === 'success')) {
     // Dispatch runs normally have main's head_sha, not the target PR head.
     // A runner-produced checkout receipt is therefore mandatory.
     if (!checkout || checkout.run_id !== run.id || checkout.attempt !== run.run_attempt ||
         checkout.repository !== expected.repository || checkout.head_sha !== expected.head_sha ||
         checkout.tree_sha !== expected.tree_sha || !isId(checkout.job_id) ||
-        !isId(checkout.step_number)) {
+        !isId(checkout.step_number) || (carrier && (checkout.carrier_repository!==carrier.repository || checkout.carrier_head_sha!==carrier.head_sha || checkout.carrier_tree_sha!==carrier.tree_sha))) {
       return fail('manual dispatch lacks exact-tree checkout receipt');
     }
   }
@@ -102,7 +114,7 @@ export function evaluateEvidence(input) {
     if (!isId(step.number) || seen.has(step.number)) return fail('missing or duplicate step number');
     seen.add(step.number);
   }
-  if (run.event === 'workflow_dispatch' &&
+  if ((carrier || run.event === 'workflow_dispatch') &&
       (checkout.job_id !== job.id ||
        !job.steps.some(s => s.number === checkout.step_number && s.conclusion === 'success'))) {
     return fail('checkout receipt not bound to successful job step');
