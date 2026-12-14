@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/reactor_eventfd_reference.cpp'
+      - 'tests/reactor_multilane_reference.cpp'
       - '.github/workflows/reactor-eventfd-reference.yml'
   workflow_dispatch:
 permissions:
@@ -38,5 +39,9 @@ jobs:
           "$compiler" -std=c++20 -Wall -Wextra -Werror -pthread "${flags[@]}" tests/reactor_eventfd_reference.cpp -o "$RUNNER_TEMP/eventfd-ref"
           timeout 60s "$RUNNER_TEMP/eventfd-ref" | tee "$RUNNER_TEMP/eventfd-results"
           test "$(grep -c '^EVENTFD_PASS' "$RUNNER_TEMP/eventfd-results")" = 8
+          test "$(git hash-object tests/reactor_multilane_reference.cpp)" = 594e091977972673b1a4bc753d8b34b747e9c043
+          "$compiler" -std=c++20 -Wall -Wextra -Werror -pthread "${flags[@]}" tests/reactor_multilane_reference.cpp -o "$RUNNER_TEMP/multilane-ref"
+          timeout 60s "$RUNNER_TEMP/multilane-ref" | tee "$RUNNER_TEMP/multilane-results"
+          test "$(grep -c '^MULTILANE_PASS' "$RUNNER_TEMP/multilane-results")" = 8
           git diff --exit-code HEAD --
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
