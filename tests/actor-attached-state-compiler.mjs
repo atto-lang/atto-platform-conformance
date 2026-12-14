@@ -9,11 +9,12 @@
 // No shell, Python, cross-org tokens, mock compiler or silent skips.
 // Status remains COMPILER_ONLY even if all source shapes compile as specified.
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, lstatSync, mkdtempSync, rmSync } from 'node:fs';
 import { resolve, join, isAbsolute } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { classify, overall, extractDiagnosticCodes } from './actor-state-admission-result.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const registry = JSON.parse(readFileSync(join(root,'contracts/actor-attached-state-v1.json'),'utf8'));
@@ -44,26 +45,16 @@ try {
     const args = argvTemplate.map(x => x.replaceAll('{source}',source).replaceAll('{artifact}',artifact));
     const run = spawnSync(compiler,args,{encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
     const diagnostics = (run.stderr ?? '')+'\n'+(run.stdout ?? '');
-    const actualCode = diagnostics.match(/\bE_[A-Z0-9_]+\b/)?.[0] ?? null;
-    const exists = existsSync(artifact) && statSync(artifact).size>0;
-    let status;
-    if (run.error || run.signal || (run.status !== 0 && run.status !== 1)) {
-      status = 'INFRA_FAILURE';
-    } else if (c.kind === 'pass') {
-      status = run.status===0 && exists ? 'COMPILED_GUEST_NOT_EXECUTED'
-        : actualCode==='E_UNSUPPORTED' || actualCode==='E_UNSUPPORTED_TYPE'
-          ? 'UNSUPPORTED' : 'FAILED';
-    } else if (run.status===0 || exists) {
-      status = 'FAILED';
-    } else if (actualCode==='E_UNSUPPORTED' || actualCode==='E_UNSUPPORTED_TYPE') {
-      status = 'UNSUPPORTED';
-    } else if (actualCode && expectedDiagnostics[c.id]===actualCode) {
-      status = 'DIAGNOSTIC_AND_ZERO_ARTIFACT_VERIFIED';
-    } else {
-      status = 'REJECTED_DIAGNOSTIC_NOT_VERIFIED';
-    }
+    // Never pick the first matching error code from ambiguous compiler output.
+    const diagnosticCodes = extractDiagnosticCodes(diagnostics);
+    const actualCode = diagnosticCodes.length === 1 ? diagnosticCodes[0] : null;
+    let info;
+    try { info = lstatSync(artifact); }
+    catch (err) { if (err.code !== 'ENOENT') throw err; }
+    const emitted = {present: !!info, regular: info?.isFile() ?? false, size: info?.size ?? 0};
+    const status = classify(c.kind, run, emitted, actualCode, expectedDiagnostics[c.id], diagnosticCodes.length);
     results.push({
-      id:c.id, kind:c.kind, status, diagnostic:actualCode, artifact_emitted:exists,
+      id:c.id, kind:c.kind, status, diagnostic:actualCode, diagnostic_codes:diagnosticCodes, artifact_emitted:emitted.present, artifact_regular:emitted.regular, artifact_bytes:emitted.size,
       process_status:run.status, process_signal:run.signal ?? null,
       error:run.error?.message ?? null
     });
@@ -76,12 +67,10 @@ const receipt={
   schema:'atto.actor.attached-state.compiler-admission-receipt.v1',
   backend, backend_source_sha:sourceSha,
   scope:'COMPILER_ONLY_NO_GUEST_EXECUTION',
-  result:results.some(r=>r.status==='FAILED'||r.status==='INFRA_FAILURE')?'FAILED'
-    :results.some(r=>r.status==='UNSUPPORTED')?'UNSUPPORTED'
-    :results.some(r=>r.status==='REJECTED_DIAGNOSTIC_NOT_VERIFIED')?'INCOMPLETE'
-    : 'COMPILER_ONLY',
+  result:overall(results.map(r=>r.status)),
   counts, results,
   warning:'Never mark backend PASS from this receipt; execute real compiled actor guest, mailbox drain and TenantVM runtime tests separately'
 };
 console.log('ATTO_ACTOR_ATTACHED_STATE_RECEIPT='+JSON.stringify(receipt));
-if (['FAILED','INCOMPLETE'].includes(receipt.result)) process.exitCode=1;
+// Unsupported is distinct from a failed compiler, but must not turn CI green.
+if (receipt.result !== 'COMPILER_ONLY') process.exitCode=1;

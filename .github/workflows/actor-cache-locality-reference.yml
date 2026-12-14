@@ -1,10 +1,10 @@
 name: Actor cache locality reference verification
 on:
   pull_request:
-    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
+    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'formal/CarrierProbeCountdown.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
   push:
     branches: [main]
-    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
+    paths: ['formal/ActorCacheBudget64.smt2', 'formal/ActorCacheRetirementCredit64.smt2', 'formal/CarrierProbeCountdown.smt2', 'tests/actor-cache-locality-*.mjs', '.github/workflows/actor-cache-locality-reference.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,4 +60,9 @@ jobs:
           test ! -s "$RUNNER_TEMP/credit.err"
           printf '%s\n' unsat unsat unsat unsat sat sat | diff - "$RUNNER_TEMP/credit.out"
           echo ACTOR_CACHE_REFERENCE_PASS unsat=8 sat=4
+          test "$(git hash-object formal/CarrierProbeCountdown.smt2)" = bdaed73808628b74f7f73e038ed8e6e9d0404460
+          timeout 60s z3 -smt2 formal/CarrierProbeCountdown.smt2 > "$RUNNER_TEMP/probe.out" 2> "$RUNNER_TEMP/probe.err"
+          test ! -s "$RUNNER_TEMP/probe.err"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat | diff - "$RUNNER_TEMP/probe.out"
+          echo CARRIER_PROBE_COUNTDOWN_PASS unsat=5 sat=3
           test -z "$(git status --porcelain --untracked-files=all)"
