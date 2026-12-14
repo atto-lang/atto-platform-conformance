@@ -138,7 +138,7 @@
       "expect": "reject_second_connection_if_unicast_port_occupied",
       "required_direction": "Producer->Consumer twice, NEVER duplex",
       "phase": "runtime_admission",
-      "source_git_blob_sha": "d738937d72c791c41d55f088eaed65a5f9ed224f"
+      "source_git_blob_sha": "dd8d56ac520d599cc37a8fb2dacf3cdd084bcaf2"
     },
     {
       "id": "actor-mixed-directions",
