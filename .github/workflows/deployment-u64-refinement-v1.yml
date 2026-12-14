@@ -5,6 +5,12 @@ on:
       - 'formal/deployment-u64-refinement-v1.smt2'
       - 'tests/deployment-u64-refinement-v1.mjs'
       - '.github/workflows/deployment-u64-refinement-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/deployment-u64-refinement-v1.smt2'
+      - 'tests/deployment-u64-refinement-v1.mjs'
+      - '.github/workflows/deployment-u64-refinement-v1.yml'
   workflow_dispatch:
 permissions:
   contents: read
