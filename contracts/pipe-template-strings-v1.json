@@ -914,7 +914,8 @@
     "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
     "native": "Forge merged fail-closed actual compiler lexical admission; LLVM candidate has passing scanner witnesses but full compiler build fails; no native template guest claim.",
     "js": "Merged restricted static String locals/equality and stdout compiled guest; dynamic interpolation and checked providers unsupported.",
-    "rs": "Merged bounded typed static template values in real Wasm guest. Distinct value token excludes import/metadata authority; dynamic holes/providers unsupported."
+    "rs": "Merged bounded typed static template values in real Wasm guest. Distinct value token excludes import/metadata authority; dynamic holes/providers unsupported.",
+    "net": "Merged direct CIL static pipe stdio; real CoreCLR and NativeAOT output and denial tests pass. General String values and dynamic holes not yet qualified."
   },
   "formal_model": {
     "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
@@ -1065,6 +1066,22 @@
       "tests": 37,
       "failures": 0,
       "scope": "Actual SQLite and driver failure controls for trusted compiler/host positional checked pipe binding; values already evaluated; no guest authority or expression evaluation."
+    },
+    "net_static_stdio": {
+      "backend": "net",
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "8eb9735b73f8b17b76d61787a47a56e00c073ec4",
+      "tree": "4441238cfabf3f145ea3af48cc71b6a5d343c59f",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49365138303",
+      "job_id": 151922629247,
+      "tests": 17,
+      "failures": 0,
+      "records": 9,
+      "negative": 7,
+      "permission_denials": 1,
+      "coreclr": true,
+      "nativeaot": true,
+      "scope": "Nine exact static output records executed in both CoreCLR and isolated NativeAOT, seven negative source cases and permission denial. Direct stdio literal only; no general String or dynamic support."
     }
   },
   "formal_sql_binding_fold": {
@@ -1094,5 +1111,17 @@
     "zero": 1,
     "nullable": 792,
     "scope": "Actual Java production binder and recording JDBC setter proxy match independent finite oracle; 0–4 positions, two names/two kinds, not unbounded, not physical database execution or guest lowering."
+  },
+  "formal_sql_evaluation_prefix": {
+    "status": "PASSED_BOUNDED_ABSTRACT_ONLY",
+    "verified_head": "7ed795bf74c466ace70dc8eeb0f6e8667bffa346",
+    "blob": "5a805c7e36d4e4bba7260258c145547a68e3a4a4",
+    "checked": 108640,
+    "success": 104,
+    "failure": 107708,
+    "driverFailures": 828,
+    "earlyDenials": 105000,
+    "mutantsKilled": 8,
+    "scope": "Synchronous abstract model, 1–4 holes; evaluation order, validation, budget, prepare and bind failure prefix. No guest/refinement/concurrency proof."
   }
 }
