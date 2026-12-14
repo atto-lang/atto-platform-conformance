@@ -231,10 +231,10 @@
     },
     {
       "id": "pair-same-key-join",
-      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val flag = true; const x := 2; val y = if flag then (a := 4) else (a := 5); return f(:y,:x); }",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { const x := 2; val y = if flag then (a := 4) else (a := 5); return f(:y,:x); } pub fnc main(): int { return g(true)+g(false); }",
       "expected": {
         "kind": "return-i64",
-        "decimal": "42"
+        "decimal": "94"
       }
     },
     {
@@ -293,7 +293,7 @@
     },
     {
       "id": "pair-const-alias-runtime",
-      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; val y = a := 4; const z = y; return f(:z,:x); }",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(int payload): int { const x := 2; val y = a := payload; const z = y; return f(:z,:x); } pub fnc main(): int { return g(4); }",
       "expected": {
         "kind": "semantic-rejection",
         "category": "constexpr",
@@ -311,7 +311,7 @@
     },
     {
       "id": "pair-runtime-key",
-      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val key = \"a\"; const x := 2; val y = Pair.of(key,4); return f(:y,:x); }",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(string key): int { const x := 2; val y = Pair.of(key,4); return f(:y,:x); } pub fnc main(): int { return g(\"a\"); }",
       "expected": {
         "kind": "semantic-rejection",
         "category": "unproved-pair-key",
@@ -338,6 +338,15 @@
     {
       "id": "pair-key-unknown-parameter",
       "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(Pair<int> y): int { const x := 2; return f(:y,:x); } pub fnc main(): int { return g(a := 4); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "unproved-pair-key",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-distinct-key-join",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { val y = if flag then (a := 4) else (x := 5); const x := 2; return f(:y,:x); } pub fnc main(): int { return g(true); }",
       "expected": {
         "kind": "semantic-rejection",
         "category": "unproved-pair-key",
