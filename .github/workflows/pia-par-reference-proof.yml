@@ -1,0 +1,33 @@
+name: Pia-Par reference proof (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'formal/pia-par-inductive-v1.smt2'
+      - 'tests/pia-par-bounded-model-v1.mjs'
+      - '.github/workflows/pia-par-reference-proof.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact source head
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - name: Install solver
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Run independent reference obligations
+        run: |
+          set -euo pipefail
+          z3 --version
+          node tests/pia-par-bounded-model-v1.mjs
+          z3 -T:90 -smt2 formal/pia-par-inductive-v1.smt2 > "$RUNNER_TEMP/pia-par-actual"
+          printf '%s\n' unsat sat unsat sat unsat sat unsat sat unsat sat > "$RUNNER_TEMP/pia-par-expected"
+          diff -u "$RUNNER_TEMP/pia-par-expected" "$RUNNER_TEMP/pia-par-actual"
+          echo 'HOST_ONLY: no compiler, device, or guest execution'
