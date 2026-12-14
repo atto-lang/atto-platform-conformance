@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory.",
   "cases": [
     {
       "id": "direct-baseline",
@@ -251,6 +251,54 @@
       "expect": "reject",
       "require_diagnostic": true,
       "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-share-scalar",
+      "path": "bare-share-scalar.atto",
+      "git_blob_sha": "68122a31472676c18b467ff0127c1c7e99b54a35",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-share-scalar",
+      "path": "direct-share-scalar.atto",
+      "git_blob_sha": "32bfbb75a60e621a850f1cbe750ddd4cf55af3c9",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-copy",
+      "path": "bare-copy.atto",
+      "git_blob_sha": "e4a539ac9381035c6d5cafa2991873c3b90fc810",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-deep-copy",
+      "path": "bare-deep-copy.atto",
+      "git_blob_sha": "23496ffb71ac91656717322ce6f1c616a25511e0",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-copy",
+      "path": "direct-copy.atto",
+      "git_blob_sha": "ed4e9bcbb47aaf1748b7f9a11ae1b7faebf01e74",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-deep-copy",
+      "path": "direct-deep-copy.atto",
+      "git_blob_sha": "446ab359408e19e6eafae9e22db95e95f07e0128",
+      "expect": "pass",
+      "exit_code": 42,
       "status": "NOT_EXECUTED"
     }
   ],
