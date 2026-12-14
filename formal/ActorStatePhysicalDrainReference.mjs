@@ -57,3 +57,54 @@ function verifyDrain(){
   return {baseline,mutations,positive:true};
 }
 console.log('ACTOR_STATE_DRAIN_MODEL_PASS HOST_ONLY',JSON.stringify(verifyDrain()));
+
+// Distinct physical turn epochs fence callbacks within one incarnation.
+function verifyTurnEpoch(){
+  const init={actor:1,phase:0,epoch:[0,0],state:[0,0],loan:[0,0]};
+  const actions=[["stop",0,0,0],["restart",0,0,0]];
+  for(let i=0;i<2;i++)for(let g=1;g<=2;g++)for(let e=1;e<=2;e++)for(const op of ["enter","read","write","release","suspend","resume","cancel","unwind","finish"])actions.push([op,i,g,e]);
+  const key=s=>JSON.stringify(s);
+  function step(s,[op,i,g,e],m){
+    const n=JSON.parse(key(s)),st=s.state[i],l=s.loan[i];let ok=false;
+    if(op==="stop"&&s.phase===0){n.phase=1;n.state=n.state.map(x=>x?3:0);return [n,true];}
+    if(op==="restart"&&s.phase===1&&s.actor<2&&(s.state.every(x=>!x)&&s.loan.every(x=>!x)||m==="early-restart")){n.actor++;n.phase=0;n.epoch=[0,0];return [n,true];}
+    if(g!==s.actor&&m!=="ignore-generation")return [n,false];
+    if(op==="enter"){if(s.phase===0&&st===0&&e===s.epoch[i]+1&&e<=2){n.epoch[i]=e;n.state[i]=1;ok=true;}return [n,ok];}
+    if(e!==s.epoch[i]&&m!=="ignore-turn-epoch")return [n,false];
+    if(op==="read"&&s.phase===0&&st===1&&!l&&(s.loan[1-i]!==2||m==="read-with-writer")){n.loan[i]=1;ok=true;}
+    if(op==="write"&&s.phase===0&&st===1&&!l&&(!s.loan[1-i]||m==="write-with-reader")){n.loan[i]=2;ok=true;}
+    if(op==="release"&&l&&(st===1||st===3)){n.loan[i]=0;ok=true;}
+    if(op==="suspend"&&s.phase===0&&st===1&&(!l||m==="suspend-with-loan")){n.state[i]=2;ok=true;}
+    if(op==="resume"&&s.phase===0&&st===2){n.state[i]=1;ok=true;}
+    if(op==="cancel"&&(st===1||st===2)){n.state[i]=3;ok=true;if(m==="cancel-releases-early")n.loan[i]=0;}
+    if(op==="unwind"&&st===3){n.loan[i]=0;n.state[i]=0;ok=true;}
+    if(op==="finish"&&st===1&&(!l||m==="finish-with-loan")){n.state[i]=0;ok=true;}
+    return [n,ok];
+  }
+  function check(s,[op,i,g,e],n,ok){
+    if(n.loan.includes(2)&&n.loan.filter(Boolean).length!==1)return "exclusive writer";
+    if(n.loan.some((l,j)=>l&&![1,3].includes(n.state[j])))return "physical loan owner";
+    if(n.phase===1&&n.state.some(x=>x===1||x===2))return "drain closes active execution";
+    if(n.actor!==s.actor&&(op!=="restart"||s.state.some(Boolean)||s.loan.some(Boolean)))return "restart before physical retirement";
+    if(ok&&g!==0&&g!==s.actor)return "stale actor generation";
+    if(ok&&g!==0&&op!=="enter"&&e!==s.epoch[i])return "stale turn epoch";
+    if(ok&&op==="enter"&&(e!==s.epoch[i]+1||n.epoch[i]!==e))return "turn epoch reuse";
+    if(!ok&&key(n)!==key(s))return "rejection mutation";
+    if((op==="stop"||op==="cancel")&&key(s.loan)!==key(n.loan))return "logical cancellation frees physical loan";
+    if(ok&&g!==0&&(s.loan[1-i]!==n.loan[1-i]||s.state[1-i]!==n.state[1-i]||s.epoch[1-i]!==n.epoch[1-i]))return "peer slot corruption";
+    return null;
+  }
+  function explore(m){
+    const seen=new Set([key(init)]),queue=[{s:init,path:[]}];let edges=0;
+    for(let j=0;j<queue.length;j++)for(const a of actions){const {s,path}=queue[j],[n,ok]=step(s,a,m);edges++;const reason=check(s,a,n,ok);if(reason)return {reason,path:[...path,a]};if(!seen.has(key(n))){seen.add(key(n));queue.push({s:n,path:[...path,a]});}}
+    return {states:seen.size,edges};
+  }
+  const baseline=explore("");if(baseline.reason)throw Error(JSON.stringify(baseline));
+  const mutants={};for(const m of ["ignore-generation","ignore-turn-epoch","early-restart","read-with-writer","write-with-reader","suspend-with-loan","cancel-releases-early","finish-with-loan"]){const v=explore(m);if(!v.reason)throw Error("survived "+m);mutants[m]=v;}
+  let s=init;for(const a of [["enter",0,1,1],["read",0,1,1],["cancel",0,1,1],["unwind",0,1,1],["enter",0,1,2],["write",0,1,2]]){const [n,ok]=step(s,a,"");if(!ok)throw Error("positive path");s=n;}
+  for(const a of [["release",0,1,1],["cancel",0,1,1],["finish",0,1,1]])if(step(s,a,"")[1])throw Error("stale turn accepted");
+  for(const a of [["stop",0,0,0],["unwind",0,1,2],["restart",0,0,0],["enter",0,2,1]]){const [n,ok]=step(s,a,"");if(!ok)throw Error("positive restart");s=n;}
+  if(step(s,["finish",0,1,1],"")[1])throw Error("stale generation accepted");
+  return {baseline,mutants,positive:true};
+}
+console.log('ACTOR_STATE_TURN_EPOCH_PASS HOST_ONLY',JSON.stringify(verifyTurnEpoch()));
