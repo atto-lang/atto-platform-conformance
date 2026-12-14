@@ -54,7 +54,8 @@
 (pop)
 ; No wrong owner/generation/serial claim, revoke or release.
 (push)
-(assert (and (<= 2 op) (<= op 5) (not identity)))
+(assert (and (<= 2 op) (<= op 5)
+             (or (distinct towner owner) (distinct tepoch epoch) (distinct tid serial))))
 (assert (or (distinct nphase phase) (distinct nserial serial) (distinct nnext next)))
 (check-sat)
 (pop)
