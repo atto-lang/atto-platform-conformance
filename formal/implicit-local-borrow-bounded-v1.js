@@ -31,7 +31,7 @@ function verifyLocalLoans() {
       case "read":return n;
       case "write":return owner&&(!hasLoans(s)||mutant==="write-with-loan")?n:null;
       case "upgrade":return mutant==="upgrade-loan"&&!owner?n:null;
-      case "escape":return owner||mutant==="escape-loan"?n:null;
+      case "escape":return (owner&&!hasLoans(s)||mutant==="escape-loan"&&!owner||mutant==="escape-owner-with-loan"&&owner)?n:null;
       case "borrow":
         if(!empty(s,j))return null;
         n.loans[j]=mutant==="wrong-root"?j:i;return n;
@@ -54,7 +54,7 @@ function verifyLocalLoans() {
       case "read":return true;
       case "borrow":return empty(s,j);
       case "write":case "drop":return unique&&!hasLoans(s);
-      case "escape":return unique;
+      case "escape":return unique&&!hasLoans(s);
       case "upgrade":return false;
       case "move":return unique&&!hasLoans(s)&&empty(s,j);
       case "release":return !unique&&!s.loans.includes(i);
@@ -68,7 +68,7 @@ function verifyLocalLoans() {
     if(n){allowed++;if(!valid(n))throw Error("invariant violation");const id=key(n);if(!seen.has(id)){seen.add(id);q.push(n);}}
     else denied++;
   }
-  const mutants=["write-with-loan","upgrade-loan","escape-loan","wrong-root","move-loan","move-with-loan","release-parent"];
+  const mutants=["write-with-loan","upgrade-loan","escape-loan","escape-owner-with-loan","wrong-root","move-loan","move-with-loan","release-parent"];
   const killed=mutants.filter(m=>q.some(s=>actions.some(a=>{const n=next(s,a,m);return Boolean(n)!==oracle(s,a)||n&&!valid(n);})));
   if(killed.length!==mutants.length)throw Error("undetected mutation");
   return {states:q.length,transitions,allowed,denied,mutants_detected:killed.length};
