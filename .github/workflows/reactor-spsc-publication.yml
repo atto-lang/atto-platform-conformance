@@ -1,0 +1,28 @@
+name: Reactor SPSC publication model
+on:
+  pull_request:
+    paths:
+      - 'formal/ReactorSpscPublicationV1.mjs'
+      - '.github/workflows/reactor-spsc-publication.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Execute exact reference and mutation controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object formal/ReactorSpscPublicationV1.mjs)" = d9fe6d76503841f00539d4adcc7742bd532c7f8f
+          node formal/ReactorSpscPublicationV1.mjs
+          git diff --exit-code HEAD --
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
