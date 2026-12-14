@@ -90,7 +90,7 @@
     {
       "id": "bare-infix-argument",
       "path": "bare-infix-argument.atto",
-      "git_blob_sha": "3be1d8ccb49f4969712650471ce2399104088b27",
+      "git_blob_sha": "342f93041ffaff825bb0c4027ab252b9aa9d981f",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -98,7 +98,7 @@
     {
       "id": "grouped-call-result",
       "path": "grouped-call-result.atto",
-      "git_blob_sha": "ec4a99a78d6996da79d327f2d14b7a270023fc81",
+      "git_blob_sha": "07430c9237eb608787d5c27045d9a5f387e63856",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
