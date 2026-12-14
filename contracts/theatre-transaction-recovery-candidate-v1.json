@@ -6,7 +6,7 @@
   "productionOwner": "atto-source.*",
   "specCandidate": {
     "pr": "https://github.com/atto-lang/atto-spec/pull/803",
-    "head": "f6db01e4700d04960a35d5ebffa8b0fa7a8163ec"
+    "head": "d0de54957b14a401e3d7625377b964fdd6a2059a"
   },
   "hostWitness": {
     "repo": "atto-lang/atto-db",
@@ -271,5 +271,19 @@
         "TXR12": "NOT_EXECUTED"
       }
     }
+  },
+  "certificateBinding": {
+    "classification": "HOST_MODEL_ONLY",
+    "model": "formal/theatre-transaction-certificate-binding.mjs",
+    "candidateHostReferences": [
+      "https://github.com/atto-lang/atto-source.rs/pull/2193",
+      "https://github.com/atto-lang/atto-source.java/pull/3839",
+      "https://github.com/atto-lang/atto-source.js/pull/1244"
+    ],
+    "planDigest": "a9dc0d8a7463981817c6c1a8a82dd9c0f3640c02d3ab33fe6aa8c83f6534ecb2",
+    "commitDigest": "6be96314ee73f01db5dab9a80ce3e01fda51d1866e7591f4a07eb530a3adfd1d",
+    "abortDigest": "99ba34bb2057b86135ec71e402405495134979933f0ff6628e53b914c358fca2",
+    "encoding": "SHA256 domain tag with NUL, domain/tenant/transaction each 16 bytes, participant count u8, sorted unique participant ID 16 bytes, epoch u64 big-endian, intent digest 32 bytes; decision tag with NUL, plan digest, outcome byte 1 commit or 2 abort",
+    "obligation": "A unique trusted decision domain, independently authenticated and durable transaction-bound prepares, and resource-side fencing are required; no assertion of guest execution."
   }
 }
