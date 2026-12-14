@@ -28,6 +28,6 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object --no-filters reference/numerical-integration-v1.mjs)" = 3d8438be8c8407c308ad9eab2051dfed47e6caa8
+          test "$(git hash-object --no-filters reference/numerical-integration-v1.mjs)" = b8dafe47a11856f1af41afd004e1706f801ef127
           node --version
           node reference/numerical-integration-v1.mjs
