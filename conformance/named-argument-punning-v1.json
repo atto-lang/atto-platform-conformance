@@ -2,7 +2,7 @@
   "schema": "atto.named-argument-punning-v1",
   "status": "TARGET_NOT_EXECUTED",
   "contract": "https://github.com/atto-lang/atto-spec/pull/753",
-  "description": "Source targets, not compiler receipts. Equals cases apply only in previously authorized profiles; grouped Record and ownership/effect cases need additional independent guest coverage.",
+  "description": "Source targets, not compiler receipts. Equals cases apply only in previously authorized profiles; grouped Record and ownership/effect cases need additional independent guest coverage. Pair cases distinguish lexical storage labels from proven nominal Pair keys; accepted targets outside a backend's executable slice require explicit unsupported diagnostics, not false success.",
   "cases": [
     {
       "id": "scalar-0",
@@ -156,6 +156,194 @@
         "kind": "return-i64",
         "decimal": "427"
       }
+    },
+    {
+      "id": "pair-derived-renamed",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; return f(:y,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-original-example",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 5; const y = a := 5; return f(:y,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "55"
+      }
+    },
+    {
+      "id": "pair-alias",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; const z = y; return f(:x,:z); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-val-alias",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val x := 2; val y = a := 4; val z = y; return f(:z,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-lexical-mixed",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; val a = 4; return f(:a,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-positional-prefix",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; return f(4,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-explicit-mixed",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; return f(:x,a:4); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-repeated-payload",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val y = a := 2+2; const x := 2; return f(:y,:x)+f(:x,:y); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "84"
+      }
+    },
+    {
+      "id": "pair-factory-key",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = Pair.of(\"a\",4); return f(:y,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-same-key-join",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val flag = true; const x := 2; val y = if flag then (a := 4) else (a := 5); return f(:y,:x); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-duplicate-explicit",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; return f(:y,a:4); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "duplicate-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-duplicate-pun",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const y = a := 4; return f(:y,:y); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "duplicate-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-positional-collision",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const y = a := 4; return f(4,:y); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "duplicate-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-unknown-key",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = z := 4; return f(:y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "unknown-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-whole-explicit-scalar",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; return f(a:y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "type-mismatch",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-whole-positional-scalar",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = a := 4; return f(y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "type-mismatch",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-const-alias-runtime",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; val y = a := 4; const z = y; return f(:z,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "constexpr",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-payload-type",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; val y = a := true; return f(:y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "type-mismatch",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-runtime-key",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { val key = \"a\"; const x := 2; val y = Pair.of(key,4); return f(:y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "unproved-pair-key",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-invalid-key",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } pub fnc main(): int { const x := 2; const y = Pair.of(\"bad-name\",4); return f(:y,:x); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "invalid-pair-key",
+        "artifact": false
+      }
+    },
+    {
+      "id": "pair-whole-passing",
+      "source": "fnc f(Pair<int> y): int { return y.value; } pub fnc main(): int { const y = a := 42; return f(y: y); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "pair-key-unknown-parameter",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(Pair<int> y): int { const x := 2; return f(:y,:x); } pub fnc main(): int { return g(a := 4); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "unproved-pair-key",
+        "artifact": false
+      }
     }
-  ]
+  ],
+  "pairContract": "https://github.com/atto-lang/atto-spec/pull/754"
 }
