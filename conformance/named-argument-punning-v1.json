@@ -231,7 +231,7 @@
     },
     {
       "id": "pair-same-key-join",
-      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { const x := 2; val y = if flag then (a := 4) else (a := 5); return f(:y,:x); } pub fnc main(): int { return g(true)+g(false); }",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { const x := 2; val y = if flag then (a := 4) else (a := 5) fi; return f(:y,:x); } pub fnc main(): int { return g(true)+g(false); }",
       "expected": {
         "kind": "return-i64",
         "decimal": "94"
@@ -346,7 +346,7 @@
     },
     {
       "id": "pair-distinct-key-join",
-      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { val y = if flag then (a := 4) else (x := 5); const x := 2; return f(:y,:x); } pub fnc main(): int { return g(true); }",
+      "source": "fnc f(int a, int x): int { return a * 10 + x; } fnc g(bool flag): int { val y = if flag then (a := 4) else (x := 5) fi; const x := 2; return f(:y,:x); } pub fnc main(): int { return g(true); }",
       "expected": {
         "kind": "semantic-rejection",
         "category": "unproved-pair-key",
