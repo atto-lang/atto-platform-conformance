@@ -1,0 +1,341 @@
+{
+  "contract": "atto.pipe-template-strings.v1",
+  "spec_pr": "https://github.com/atto-lang/atto-spec/pull/763",
+  "status": "NOT_EXECUTED",
+  "scope": "Target vectors only; fragments need actual compiler-specific wrappers and schema declarations. No guest evidence.",
+  "profiles": {
+    "java": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "net": "NOT_EXECUTED",
+    "rs": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED",
+    "hdl": "NOT_EXECUTED",
+    "realtime": "NOT_EXECUTED",
+    "atto": "NOT_EXECUTED"
+  },
+  "cases": [
+    {
+      "id": "P01",
+      "stage": "lexical",
+      "source": "@|He said \"hi\". It's `ok`.|",
+      "expect": {
+        "decoded": "He said \"hi\". It's `ok`."
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P02",
+      "stage": "lexical",
+      "source": "@|A \\| B|",
+      "expect": {
+        "decoded": "A | B"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P03",
+      "stage": "lexical",
+      "source": "@#|A || B |> f|#",
+      "expect": {
+        "decoded": "A || B |> f"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P04",
+      "stage": "lexical",
+      "source": "@##|A |# B | C|##",
+      "expect": {
+        "decoded": "A |# B | C"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P05",
+      "stage": "lexical",
+      "source": "@||",
+      "expect": {
+        "decoded": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P06",
+      "stage": "lexical",
+      "source": "@#||#",
+      "expect": {
+        "decoded": ""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P07",
+      "stage": "lexical",
+      "source": "@|\n  one\n  two\n|",
+      "expect": {
+        "decoded": "\n  one\n  two\n"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P08",
+      "stage": "lexical",
+      "source": "@|a\r\nb|",
+      "expect": {
+        "decoded": "a\r\nb"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P09",
+      "stage": "lexical",
+      "source": "@|café 漢字 😀|",
+      "expect": {
+        "decoded": "café 漢字 😀"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P10",
+      "stage": "lexical",
+      "source": "@|\\n \\d \\\\|",
+      "expect": {
+        "decoded": "\\n \\d \\"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P11",
+      "stage": "lexical",
+      "source": "@|\\${name}|",
+      "expect": {
+        "decoded": "${name}"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P12",
+      "stage": "lexical",
+      "source": "@#|\\|#|#",
+      "expect": {
+        "decoded": "|#"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P13",
+      "stage": "lexical",
+      "source": "@|\"quoted\"|",
+      "expect": {
+        "decoded": "\"quoted\""
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P14",
+      "stage": "lexical",
+      "source": "@#|x|##",
+      "expect": {
+        "decoded": "x",
+        "remaining": "#"
+      },
+      "note": " # suffix remains outside; lexical test only",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I01",
+      "source": "@|Hello ${name}!|",
+      "stage": "typed_expression",
+      "obligation": "one hole; literal segments Hello and !",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I02",
+      "source": "@|${f(\"}\")}|",
+      "stage": "typed_expression",
+      "obligation": "quoted brace cannot close hole",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I03",
+      "source": "@#|${@|nested|}|#",
+      "stage": "typed_expression",
+      "obligation": "nested template does not close outer fence",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I04",
+      "source": "@|${next()}${next()}|",
+      "stage": "runtime",
+      "obligation": "each call exactly once, in order; expected 12 with counter initially 0",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I05",
+      "source": "@|${left() | right()}|",
+      "stage": "lexical",
+      "obligation": "pipe in expression is not outer close; expression validity independently checked",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N01",
+      "source": "@|unfinished",
+      "stage": "lexical",
+      "obligation": "unterminated template",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N02",
+      "source": "@##|wrong|#",
+      "stage": "lexical",
+      "obligation": "unterminated matching fence",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N03",
+      "source": "@|${}|",
+      "stage": "parse",
+      "obligation": "empty interpolation",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N04",
+      "source": "@|${f(1)|",
+      "stage": "parse",
+      "obligation": "unclosed interpolation",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N05",
+      "source": "@|final\\",
+      "stage": "lexical",
+      "obligation": "unterminated template",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N06",
+      "source": "@#################################|x|#################################",
+      "stage": "lexical",
+      "obligation": "fence budget exceeded (proposed 32)",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C01",
+      "source": "sql<>\"SELECT 1\"",
+      "stage": "checked",
+      "obligation": "legacy positive control",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C02",
+      "source": "sql<schema=Foo>#|SELECT first_name || last_name FROM users|#",
+      "stage": "checked",
+      "obligation": "requires declared matching dialect/schema; static query",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C03",
+      "source": "sql<schema=Foo>|\"SELECT 1\"|",
+      "stage": "lexical",
+      "obligation": "decoded includes both quotes; does not imply SQL validity",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C04",
+      "source": "sql<schema=Foo>#|SELECT id FROM users WHERE id = ${id}|#",
+      "stage": "checked",
+      "obligation": "typed value slot; no text substitution",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C05",
+      "source": "sql<schema=Foo>#|SELECT * FROM ${table}|#",
+      "stage": "checked",
+      "obligation": "reject dynamic identifier",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C06",
+      "source": "sql<schema=Foo>#|SELECT '${value}'|#",
+      "stage": "checked",
+      "obligation": "reject quoted SQL hole",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C07",
+      "source": "sql<schema=Missing>|SELECT 1|",
+      "stage": "checked",
+      "obligation": "reject unresolved schema",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C08",
+      "source": "sql<schema=Foo>#|SELECT id FROM users WHERE id = ${payload}|#",
+      "stage": "checked",
+      "obligation": "payload stays data; raw string coercion rejected",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L01",
+      "source": "|| { statements; }",
+      "stage": "lexical",
+      "obligation": "existing zero-arity lambda control",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L02",
+      "source": "value |> transform",
+      "stage": "lexical",
+      "obligation": "existing pipeline control",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L03",
+      "source": "#ready",
+      "stage": "lexical",
+      "obligation": "symbol control",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L04",
+      "source": "`existing ${name}`",
+      "stage": "lexical",
+      "obligation": "existing backtick behavior unchanged",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L05",
+      "source": "@Doc",
+      "stage": "lexical",
+      "obligation": "annotation control",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
