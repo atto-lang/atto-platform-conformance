@@ -106,10 +106,12 @@ try {
         guest = guest_run(bytes);
         assert.equal(guest.exit, c.expected_exit, 'main result differs from exact fixture');
         if ('expected_stdout' in c) assert.equal(guest.stdout, c.expected_stdout);
-        if ('expected_runtime_suspensions' in c) {
-          // No synchronous Node guest runner can measure this with proof.
+        const requiredTrace = ['expected_runtime_suspensions', 'expected_acquisitions',
+          'expected_sequential_acquisitions', 'expected_releases'].filter(key => key in c);
+        if (requiredTrace.length) {
+          // Output alone cannot certify any physical acquisition/release or scheduler event.
           status = 'UNVERIFIED_SCHEDULER';
-          reason = 'guest_output_observed_but_required_scheduler_trace_absent';
+          reason = 'guest_output_observed_but_required_trace_absent:' + requiredTrace.join(',');
         } else {
           status = 'PASS';
           reason = 'real_compiler_emitted_and_executed_guest';

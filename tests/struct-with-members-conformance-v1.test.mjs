@@ -7,8 +7,8 @@ const byId = Object.fromEntries(r.cases.map(c => [c.id, c]));
 
 test('struct attachment fixture registry does not claim compiler execution', () => {
   assert.equal(r.status, 'TARGET_NOT_EXECUTED');
-  assert.equal(r.cases.length, 40);
-  assert.equal(Object.keys(byId).length, 40);
+  assert.equal(r.cases.length, 43);
+  assert.equal(Object.keys(byId).length, 43);
   assert.equal(Object.keys(r.backend_status).length, 9);
   assert.ok(Object.values(r.backend_status).every(s => s === 'NOT_EXECUTED'));
   assert.deepEqual(r.required_gates, ['parse','semantic','link','emit','guest_execute']);
@@ -76,7 +76,7 @@ test('nominal owners never become structurally interchangeable', () => {
 });
 
 test('nested layout targets preserve exact identities and bounded diagnostic codes', () => {
-  assert.equal(r.cases.filter(c => c.expected_code).length, 9);
+  assert.equal(r.cases.filter(c => c.expected_code).length, 11);
   for (const c of r.cases.filter(c => c.expected_code)) {
     assert.equal(c.expect, 'reject');
     assert.match(c.expected_code, /^E_[A-Z_]+$/);
@@ -85,4 +85,15 @@ test('nested layout targets preserve exact identities and bounded diagnostic cod
   assert.equal(byId['nested-cycle'].expected_code, 'E_STRUCT_LAYOUT_CYCLE');
   assert.equal(byId['nested-mutual-cycle'].expected_code, 'E_STRUCT_LAYOUT_CYCLE');
   assert.equal(byId['nested-slot-budget'].expected_code, 'E_SOURCE_LIMIT');
+});
+
+test('constructor branch cases preserve positive and exact negative obligations', () => {
+  const good = byId['constructor-equal-join-after-prefix'];
+  assert.equal(good.expect, 'accept');
+  assert.equal(good.expected_stdout, '30\n200\nfalse\n');
+  for (const id of ['constructor-disjoint-branch-init-then-fill','constructor-missing-else-then-repeat']) {
+    assert.equal(byId[id].expect, 'reject');
+    assert.equal(byId[id].expected_code, 'E_STRUCT_INIT');
+    assert.equal(byId[id].no_artifact, true);
+  }
 });
