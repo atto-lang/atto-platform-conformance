@@ -5,6 +5,7 @@ on:
       - 'formal/typed-local-loan-invariant-v1.smt2'
       - 'formal/typed-local-loan-scope-cut-v1.smt2'
       - 'formal/typed-local-loan-scope-identity-bounded-v1.js'
+      - 'formal/source-call-result-provenance-v1.js'
       - 'formal/typed-local-loan-cleanup-bounded-v1.js'
       - 'formal/projected-reborrow-bounded-v1.js'
       - '.github/workflows/typed-local-loan-reference-v1.yml'
@@ -42,6 +43,7 @@ jobs:
           node formal/typed-local-loan-cleanup-bounded-v1.js > "$RUNNER_TEMP/loan-cleanup.json"
           node formal/projected-reborrow-bounded-v1.js > "$RUNNER_TEMP/loan-projection.json"
           node formal/typed-local-loan-scope-identity-bounded-v1.js > "$RUNNER_TEMP/loan-scope-identity.json"
+          node formal/source-call-result-provenance-v1.js > "$RUNNER_TEMP/call-result-provenance.json"
           node --input-type=commonjs - <<'JS'
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
@@ -64,6 +66,12 @@ jobs:
           assert.deepEqual([scope.paths,scope.checks,scope.releases,scope.retained,scope.compositions,scope.violations],[31,7998,2304,5694,29118,0]);
           assert.deepEqual(Object.keys(scope.mutants).sort(),['depth-only','inclusive-cut','skip-inner']);
           console.log(JSON.stringify(scope));
+          const result = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'call-result-provenance.json'),'utf8'));
+          assert.equal(result.classification,'MODEL_ONLY');
+          assert.equal(result.checks,72);
+          assert.equal(result.violations,0);
+          assert.deepEqual(Object.keys(result.mutants).sort(),['auto-await-guest','field-loses-metadata','guard-ignored','leak-internal-task']);
+          console.log(JSON.stringify(result));
           JS
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain)"
