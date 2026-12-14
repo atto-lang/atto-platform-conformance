@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/typed-local-loan-invariant-v1.smt2'
       - 'formal/typed-local-loan-scope-cut-v1.smt2'
+      - 'formal/typed-local-loan-scope-identity-bounded-v1.js'
       - 'formal/typed-local-loan-cleanup-bounded-v1.js'
       - 'formal/projected-reborrow-bounded-v1.js'
       - '.github/workflows/typed-local-loan-reference-v1.yml'
@@ -40,6 +41,7 @@ jobs:
           node --version
           node formal/typed-local-loan-cleanup-bounded-v1.js > "$RUNNER_TEMP/loan-cleanup.json"
           node formal/projected-reborrow-bounded-v1.js > "$RUNNER_TEMP/loan-projection.json"
+          node formal/typed-local-loan-scope-identity-bounded-v1.js > "$RUNNER_TEMP/loan-scope-identity.json"
           node --input-type=commonjs - <<'JS'
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
@@ -57,6 +59,11 @@ jobs:
             assert.equal(result.accepted + result.denied, result.transitions);
             console.log(JSON.stringify({file,states,transitions,accepted,denied,mutants,classification:result.classification}));
           }
+          const scope = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'loan-scope-identity.json'),'utf8'));
+          assert.equal(scope.classification,'MODEL_ONLY');
+          assert.deepEqual([scope.paths,scope.checks,scope.releases,scope.retained,scope.compositions,scope.violations],[31,7998,2304,5694,29118,0]);
+          assert.deepEqual(Object.keys(scope.mutants).sort(),['depth-only','inclusive-cut','skip-inner']);
+          console.log(JSON.stringify(scope));
           JS
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain)"
