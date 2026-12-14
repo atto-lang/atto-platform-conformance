@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/portable-mailbox-replay-identity.mjs'
       - 'formal/portable-mailbox-replay-scopes.mjs'
+      - 'formal/portable-mailbox-replay-publication.mjs'
       - 'docs/portable-mailbox-replay-identity-draft.md'
       - '.github/workflows/portable-mailbox-replay-identity.yml'
   workflow_dispatch:
@@ -27,3 +28,4 @@ jobs:
           test -z "$(git status --porcelain)"
           node formal/portable-mailbox-replay-identity.mjs
           node formal/portable-mailbox-replay-scopes.mjs
+          node formal/portable-mailbox-replay-publication.mjs

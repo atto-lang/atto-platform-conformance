@@ -13,3 +13,7 @@ Related: atto-source.rs #2030, atto-source.cranelift #1015, atto-source.llvm #22
 ## Receiver-scope negative controls
 
 The supplemental `formal/portable-mailbox-replay-scopes.mjs` reference covers two senders, two sender incarnations, two send sequences, two receivers and two receiver incarnations, with deliberately identical payloads. Physical serials are reused across receiver scopes. It compares all 1,024 candidate/committed pairs (32 matches, 992 denials), rejects 32 changed payloads and 32 unmapped serial probes, and demonstrates 32 false admissions for each of five omitted identity fields. The model assumes correctly constructed mappings; it does not prove physical concurrent publication, authorization or any guest-runtime adapter.
+
+## Publication lifecycle model
+
+`formal/portable-mailbox-replay-publication.mjs` explores reserve, commit, rollback, FIFO delivery and receiver restart for one receiver, two generations, at most three lifetime IDs and two active slots. It explicitly tracks the publication-order mapping and checks conservation of IDs, scope fencing, FIFO ordering, and exact rejection stutter. Results: {"states":206,"edges":4120,"stutters":3736,"commits":85,"deliveries":85,"restarts":84,"rollbacks":85,"negativeControls":["publish-at-reserve","commit-without-mapping","retain-on-restart","stale-generation-dequeue","rollback-publishes","dequeue-retains-mapping"]}. Six negative controls must fail. This serialized reference does not prove real concurrent mapping publication, bounded memory reclamation or compiler guest execution.
