@@ -1,9 +1,9 @@
 // Direct worker-to-reactor handoff: bounded state exploration, no backend source.
 // Run: node formal/DirectReactorHandoffV1.mjs
-// Assumes atomic transitions, two reserved queue credits, two epochs per slot.
+// Assumes atomic transitions, three slots, two reserved queue credits, two epochs per slot.
 // No real scheduler refinement, weak memory, fairness, or timing guarantee.
 function verify() {
-  // Bounded explicit-state reference: two reservations, two generations each.
+  // Bounded explicit-state reference: three slots, two reservations, two generations each.
   // Transitions are atomic abstractions, not a weak-memory implementation.
   const fresh = () => ({g:0,p:"free",r:"none",debt:false,wakes:0});
   const key = s => JSON.stringify(s);
@@ -12,7 +12,7 @@ function verify() {
   function step(s,i,a,g,mutant) {
     const t=s.map(x=>({...x})), x=t[i];
     if(a==="admit") {
-      if(x.p==="free" && x.g<2) Object.assign(x,{g:x.g+1,p:"submitting",r:"none",debt:true,wakes:0});
+      if(x.p==="free" && x.g<2 && (s.filter(z=>z.p!=="free").length<2 || mutant==="over-admission")) Object.assign(x,{g:x.g+1,p:"submitting",r:"none",debt:true,wakes:0});
       return t;
     }
     if(x.p==="free" || (g!==x.g && mutant!=="stale-event")) return t;
@@ -45,14 +45,15 @@ function verify() {
       if(z.r==="ready" && z.debt) fail("ready completion retained debt");
     }
     // One queue slot reserved per live operation; capacity equals admission bound.
+    if(t.filter(z=>z.p!=="free").length>2) fail("reservation overflow");
     if(t.filter(z=>z.p==="queued").length>2) fail("queue overflow");
   }
   function explore(mutant) {
-    const initial=[fresh(),fresh()], todo=[initial], seen=new Set([key(initial)]);
+    const initial=[fresh(),fresh(),fresh()], todo=[initial], seen=new Set([key(initial)]);
     let edges=0;
     for(let n=0;n<todo.length;n++) {
       const s=todo[n];
-      for(let i=0;i<2;i++) for(const a of actions) for(const g of [1,2]) {
+      for(let i=0;i<3;i++) for(const a of actions) for(const g of [1,2]) {
         const t=step(s,i,a,g,mutant); edges++; check(s,t,i,a,g);
         if(!seen.has(key(t))) {seen.add(key(t));todo.push(t);}
       }
@@ -61,7 +62,7 @@ function verify() {
   }
   const result=explore("");
   const controls={};
-  for(const m of ["lost-early-wake","enqueue-before-release","premature-retire","stale-event"]) {
+  for(const m of ["lost-early-wake","enqueue-before-release","premature-retire","stale-event","over-admission"]) {
     let rejected=false;
     try {explore(m);} catch(e) {rejected=true;controls[m]=e.message;}
     if(!rejected) fail("mutant survived: "+m);
