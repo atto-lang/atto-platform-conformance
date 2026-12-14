@@ -694,5 +694,33 @@
       "discard maximum on update"
     ],
     "limitations": "Mathematical interval predicate and summary update only. Does not authenticate allocations, prove parser or machine arithmetic, ensure synchronization, or qualify physical GPU."
+  },
+  "checked_reduction_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-checked-reduction-v1.smt2",
+    "git_blob_sha": "1284089a47d59be8e1ae507c6e056b652fafe9d6",
+    "solver": "Z3 4.8.12",
+    "execution": {
+      "head": "38b25c715c709d376d44d27f1cec242910eaea6c",
+      "tree": "e4559662768212d6db1c13a9739b9ba731c0b0fd",
+      "carrier_job": "https://github.com/zed-pkg/atto-ci/actions/runs/49217501466/job/151411227490",
+      "verdicts": [
+        "sat",
+        "sat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "sat"
+      ]
+    },
+    "claims": [
+      "Checked i64 addition is not unconditionally associative; either grouping may fail while the other succeeds.",
+      "A representable final sum is insufficient.",
+      "Both groupings with all intermediate sums representable produce the same result.",
+      "Zero is identity for representable i64 values.",
+      "Nonnegative operands with representable total satisfy the intermediate range conditions."
+    ],
+    "limitations": "Mathematical three-operand reference only. A compiler must separately establish domain invariants and preserve failure ordering for the whole reference and proposed tree. No guest, compiler lowering or physical device promotion."
   }
 }
