@@ -4,11 +4,11 @@
 function verify(){
   // Two ordinary writers, independent full sinks, one guest carrier, one peer.
   // Each writer has one record. An independent driver can free either sink.
-  function explore(mutant=""){
+  function explore(mutant="",gated=false){
     const initial={owner:-1,p:["ready","ready","ready"],queue:[0,1,2],sink:[1,1],evals:[0,0],admit:[0,0],out:[0,0],peer:false};
     const key=JSON.stringify,copy=s=>JSON.parse(key(s));
     const todo=[initial],seen=new Set([key(initial)]),prev=new Map();
-    let edges=0,peerWhileParked=0,earlyCompletion=0,complete=0;
+    let edges=0,peerWhileParked=0,earlyCompletion=0,complete=0,deadEnds=0;
     function add(s,n,label){
       edges++;
       function fail(reason){let trace=[label],k=key(s);while(prev.has(k)){const a=prev.get(k);trace.push(a.label);k=a.parent;}const e=Error(reason);e.trace=trace.reverse();throw e;}
@@ -27,7 +27,7 @@ function verify(){
       const k=key(n);if(!seen.has(k)){seen.add(k);prev.set(k,{parent:key(s),label});todo.push(n);}
     }
     for(let j=0;j<todo.length;j++){
-      const s=todo[j];
+      const s=todo[j], before=edges;
       if(s.peer&&s.p.slice(0,2).includes("parked"))peerWhileParked++;
       if(s.p.slice(0,2).some((p,i)=>p==="retiring"&&s.admit[i]))earlyCompletion++;
       if(s.p.every(p=>p==="done")&&s.sink.every(x=>x===0))complete++;
@@ -50,7 +50,7 @@ function verify(){
         else n.p[i]="parked";
         add(s,n,"retire physical frame "+i);
       }
-      for(let k=0;k<2;k++)if(s.sink[k]){
+      for(let k=0;k<2;k++)if(s.sink[k]&&(!gated||s.peer)){
         const n=copy(s);n.sink[k]=0;
         if(n.admit[k])n.out[k]=1;
         else if(["retiring","parked"].includes(n.p[k])){
@@ -62,15 +62,20 @@ function verify(){
         }
         add(s,n,"independent driver drains "+k);
       }
+      if(edges===before){
+        if(!s.p.every(p=>p==="done")||s.sink.some(x=>x!==0)||s.owner!==-1||s.queue.length)throw Error("nonterminal dead end");
+        deadEnds++;
+      }
+      if(gated&&!s.peer&&(s.admit.some(Boolean)||s.out.some(Boolean)))throw Error("sink released before peer");
     }
-    if(!peerWhileParked||!earlyCompletion||!complete)throw Error("vacuous coverage");
-    return {states:seen.size,edges,peerWhileParked,earlyCompletion,complete};
+    if(!peerWhileParked||(!gated&&!earlyCompletion)||!complete||!deadEnds)throw Error("vacuous coverage");
+    return {states:seen.size,edges,peerWhileParked,earlyCompletion,complete,deadEnds};
   }
-  const baseline=explore(),controls={};
+  const baseline=explore(),gated=explore("",true),controls={};
   for(const [m,expected] of [["block-carrier","parked task retains carrier"],["lose-early-wake","lost wake"],["early-dispatch","parked task retains carrier"],["duplicate-wake","duplicate ready token"],["reevaluate","repeated evaluation or admission"]]){
     try{explore(m);}catch(e){if(e.message!==expected)throw e;controls[m]={reason:e.message,trace:e.trace};continue;}
     throw Error("mutant survived "+m);
   }
-  return {baseline,controls};
+  return {baseline,gated,controls};
 }
 console.log(JSON.stringify(verify()));
