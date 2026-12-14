@@ -5,7 +5,7 @@ pub fnc main(): int {
   let int n = 0;
   block {
     const LocalLoanItem y = v;
-    set n <- y.number;
+    set n = y.number;
   }
   v.number = 20;
   return n + v.number + 1;
