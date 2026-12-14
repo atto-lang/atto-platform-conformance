@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "atto-pia-par-verified-parallel-protocol-v1",
+  "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
+  "spec": "atto-lang/atto-spec/research/pia-par-verified-parallel-protocol-v1.md",
+  "specPr": "https://github.com/atto-lang/atto-spec/pull/756",
+  "provenance": "Source-only candidates for the proposed Pia x Par proof-obligation and device-session surface. Raw Git blob SHAs are pinned. Matching a blob does not certify parsing, obligation generation, proof, certificate checks, AOT lowering, kernel generation, protocol checking, device dispatch or execution. Every backend remains not_executed.",
+  "backendResults": {
+    "rust-wasm": "not_executed",
+    "java-graalvm": "not_executed",
+    "llvm": "not_executed",
+    "net-nativeaot": "not_executed",
+    "forge": "not_executed",
+    "cranelift": "not_executed",
+    "js": "not_executed"
+  },
+  "fixtures": [
+    {
+      "id": "par-map-disjoint",
+      "path": "par-map-disjoint.atto",
+      "blob": "eea8e0156a7169eb16bc1be9553de9696f4ab667",
+      "kind": "accept",
+      "markers": [
+        "requires xs.length <= 65536",
+        "par map xs"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "par-reduce-law",
+      "path": "par-reduce-law.atto",
+      "blob": "c936858061062665879cbe3ef872be9798d58856",
+      "kind": "accept",
+      "markers": [
+        "law associative Integer.checked_add",
+        "law identity Integer.checked_add 0",
+        "par reduce"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "gpu-session-submit",
+      "path": "gpu-session-submit.atto",
+      "blob": "2d3b2b7260e03f7dc24e55613c8d38cc5445443d",
+      "kind": "accept",
+      "markers": [
+        "define protocol DeviceKernel",
+        "on Submit -> Submitted replies Admitted",
+        "on Fence -> Completed replies Completed"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "interval-bounds",
+      "path": "interval-bounds.atto",
+      "blob": "d17ab0ee4e6f2842af31c887a4693009f928b06d",
+      "kind": "accept",
+      "markers": [
+        "requires a + b <= 255",
+        "ensures 2 * result <= a + b"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "presburger-tile",
+      "path": "presburger-tile.atto",
+      "blob": "cc316aca55fd8f0c24eb3186a50d26c62e49aa03",
+      "kind": "accept",
+      "markers": [
+        "2 * i",
+        "2 * i + 1",
+        "par on gpu"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "tree-fanin",
+      "path": "tree-fanin.atto",
+      "blob": "ae97289c1466e819d64f02d8dcf2b32fba1be501",
+      "kind": "accept",
+      "markers": [
+        "branch left",
+        "branch right",
+        "yield Integer.checked_add"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "cancel-fence",
+      "path": "cancel-fence.atto",
+      "blob": "f1cbc5b26a0c1a03e99c3f690da5db4a266ca35f",
+      "kind": "accept",
+      "markers": [
+        "session.cancel!",
+        "session.fence!",
+        "fnc void <- abandon"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "erasure-bounds",
+      "path": "erasure-bounds.atto",
+      "blob": "152e5daf04e7247a2343865032828261e54c2069",
+      "kind": "accept",
+      "markers": [
+        "requires i < xs.length",
+        "O3 and O2 proved",
+        "erased"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-unproved-obligation",
+      "path": "reject-unproved-obligation.atto",
+      "blob": "e58e08b13ab2ce16a0b321e1609d6d0e13b2a644",
+      "kind": "reject",
+      "markers": [
+        "par reduce",
+        "|a: i64, b: i64|"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-shared-write",
+      "path": "reject-shared-write.atto",
+      "blob": "b1e7af547454cd3d4d5e725bf47b49359eb50d27",
+      "kind": "reject",
+      "markers": [
+        "out[0] = xs[0]",
+        "out[0] = xs[1]"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-lease-copy",
+      "path": "reject-lease-copy.atto",
+      "blob": "b3266929a668aab3b665c373b9c4fb75a4d530db",
+      "kind": "reject",
+      "markers": [
+        "let copy = lease",
+        "let again = lease"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-protocol-cycle",
+      "path": "reject-protocol-cycle.atto",
+      "blob": "06140304d94ed939b00861a693f9345f5c3c9de1",
+      "kind": "reject",
+      "markers": [
+        "on Pong -> Waiting",
+        "initial Waiting"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-reply-without-submit",
+      "path": "reject-reply-without-submit.atto",
+      "blob": "9cb4a842c1cf2e588178a0733f09c030fc0c7642",
+      "kind": "reject",
+      "markers": [
+        "session.complete!"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-runtime-nvrtc",
+      "path": "reject-runtime-nvrtc.atto",
+      "blob": "74347dc5d5d1360315f4f3e238f75a5b078772de",
+      "kind": "reject",
+      "markers": [
+        "Device.compile(source)",
+        "Device.launch(kernel)"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-cross-tenant-batch",
+      "path": "reject-cross-tenant-batch.atto",
+      "blob": "177bf1c2e714a4f9bb45b7e71c81f49fee352b4e",
+      "kind": "reject",
+      "markers": [
+        "tenant_run(a, out)",
+        "tenant_run(b, out)"
+      ],
+      "status": "not_executed"
+    },
+    {
+      "id": "reject-publication-before-fence",
+      "path": "reject-publication-before-fence.atto",
+      "blob": "77e52c18ce58ebcc1849e6626725fbb5bd27c522",
+      "kind": "reject",
+      "markers": [
+        "out[0] = session.result[0]",
+        "session.fence!"
+      ],
+      "status": "not_executed"
+    }
+  ]
+}
