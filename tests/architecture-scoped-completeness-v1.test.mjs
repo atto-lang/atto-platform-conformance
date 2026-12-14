@@ -50,3 +50,47 @@ assert.equal(claim(nodes, mediated, new Set(['A']), 'A','C','Gate'), 'UNCERTIFIE
 assert.equal(claim(nodes, [...mediated,['A','C']], new Set(['B']), 'A','C','Gate'), 'REFUTED');
 assert.equal(claim(nodes, mediated, new Set(), 'A','C','A'), 'INVALID');
 console.log(JSON.stringify({scope:'HOST_MODEL_ONLY',comparisons,completions,ignoredUnknownMutants,globalUnknownMutants,projectionControls:4}));
+
+// Independent certificate predicate: a cut is a set containing the source,
+// excluding the target and gateway, with no unresolved outgoing source and
+// no known edge leaving it in the projected DATA relation. The caller must
+// authenticate the graph and completeness facts; this is a host oracle only.
+function checkCut(nodes, known, unknown, from, to, exclude, members) {
+  if (!nodes.includes(from) || !nodes.includes(to) || from === to ||
+      (exclude !== null && (!nodes.includes(exclude) || exclude === from || exclude === to))) return false;
+  if (!Array.isArray(members) || members.length > nodes.length ||
+      Object.keys(members).length !== members.length) return false;
+  for (let i = 0; i < members.length; i++) if (!Object.hasOwn(members,i) ||
+      !nodes.includes(members[i]) || members[i] === exclude || unknown.has(members[i])) return false;
+  const cut = new Set(members);
+  if (cut.size !== members.length || !cut.has(from) || cut.has(to)) return false;
+  return known.every(([a,b]) => !cut.has(a) || b === exclude || cut.has(b));
+}
+let cutQueries = 0, candidates = 0, validCuts = 0, unsafeCuts = 0;
+for (let mask = 0; mask < 64; mask++) for (let u = 0; u < 8; u++) {
+  const known = pairs.filter((_,i) => mask & (1 << i));
+  const unknown = new Set(ids.filter((_,i) => u & (1 << i)));
+  for (const [from,to] of pairs) for (const exclude of [null, ...ids.filter(x => x !== from && x !== to)]) {
+    const expected = claim(ids, known, unknown, from, to, exclude);
+    let found = false;
+    for (let bits = 0; bits < 8; bits++) {
+      const cut = ids.filter((_,i) => bits & (1 << i));
+      const accepted = checkCut(ids,known,unknown,from,to,exclude,cut);
+      if (accepted) { found = true; validCuts++; }
+      else if (checkCut(ids,known,new Set(),from,to,exclude,cut)) unsafeCuts++;
+      candidates++;
+    }
+    assert.equal(found, expected === 'PROVED');
+    cutQueries++;
+  }
+}
+assert.equal(cutQueries, 6144);
+assert.equal(candidates, 49152);
+assert.ok(validCuts > 0 && unsafeCuts > 0);
+assert.ok(checkCut(nodes,mediated,new Set(['Gate']), 'A','C','Gate',['A']));
+const badCuts = [[], ['A','A'], ['A','C'], ['A','Gate'], ['A','foreign'], new Array(1)];
+for (const bad of badCuts) assert.equal(checkCut(nodes,mediated,new Set(['Gate']), 'A','C','Gate',bad), false);
+assert.equal(checkCut(nodes,mediated,new Set(['A']), 'A','C','Gate',['A']), false);
+assert.equal(checkCut(nodes,[...mediated,['A','C']],new Set(['Gate']), 'A','C','Gate',['A']), false);
+assert.equal(checkCut(nodes,mediated,new Set(), 'A','C','A',['A']), false);
+console.log(JSON.stringify({scope:'HOST_MODEL_ONLY',cutQueries,candidates,validCuts,unsafeCuts,negativeControls:9}));
