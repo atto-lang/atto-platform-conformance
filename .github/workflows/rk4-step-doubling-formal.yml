@@ -3,10 +3,12 @@ on:
   pull_request:
     paths:
       - 'reference/formal/rk4-step-doubling-v1.smt2'
+      - 'reference/formal/rk4-rational-domain-v1.mjs'
       - '.github/workflows/rk4-step-doubling-formal.yml'
   push:
     paths:
       - 'reference/formal/rk4-step-doubling-v1.smt2'
+      - 'reference/formal/rk4-rational-domain-v1.mjs'
       - '.github/workflows/rk4-step-doubling-formal.yml'
 permissions:
   contents: read
@@ -19,6 +21,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Bounded exact rational arithmetic model
+        run: |
+          set -eu
+          test "$(git hash-object reference/formal/rk4-rational-domain-v1.mjs)" = ab5d379c692de339c4186160df65bbb932ed2536
+          node reference/formal/rk4-rational-domain-v1.mjs
       - name: Exact source and ordered proof transcript
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
