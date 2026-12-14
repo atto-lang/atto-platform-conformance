@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 const registry = JSON.parse(readFileSync(new URL("../contracts/declarative-distributed-architecture-v1.json", import.meta.url), "utf8"));
-const canonical = JSON.parse(readFileSync(new URL("../contracts/architecture-gitops-v1.json", import.meta.url), "utf8"));
 
 function makeGraph(nodes, edges) {
   if (!Array.isArray(nodes) || !Array.isArray(edges)) throw new Error("invalid graph");
@@ -46,22 +45,36 @@ function canonicalGraph(g) {
   return JSON.stringify([...g.keys()].sort().map(id => [id, [...g.get(id)].sort()]));
 }
 
-function runChecks(assert, test, registry, canonical) {
-  test("registry has 36 paired supplemental targets and a single canonical backend inventory", () => {
-    assert.deepEqual(registry.cases.map(c=>c.id), Array.from({length:36},(_,i)=>"DA"+String(i+1).padStart(2,"0")));
-    assert.equal(registry.canonical_registry,"architecture-gitops-v1.json");
-    assert.equal(registry.evidence_policy.canonical_registry_owns_backend_status,true);
-    assert.equal(Object.hasOwn(registry,"backend_profiles"),false);
-    assert.deepEqual(canonical.backend_profiles.slice().sort(), ["atto","cranelift","forge","hdl","java","js","llvm","mini","net","realtime","rs","rust","wasm","wasmtime"].sort());
-    for (const c of registry.cases) {
+function runChecks(assert, test, registry) {
+  const canonical = JSON.parse(readFileSync(new URL("../contracts/architecture-gitops-v1.json", import.meta.url), "utf8"));
+  function validateCatalog(r, authority) {
+    assert.equal(r.status,"SUPPLEMENTAL_PROPOSED_NOT_RATIFIED");
+    assert.equal(r.canonical_registry,"architecture-gitops-v1.json");
+    assert.equal(Object.hasOwn(r,"backend_profiles"),false,"duplicate profile authority");
+    assert.deepEqual(r.cases.map(c=>c.id),Array.from({length:36},(_,i)=>"DA"+String(i+1).padStart(2,"0")));
+    for (const c of r.cases) {
       for (const field of ["positive","negative","expected_positive","expected_negative","stage"]) assert.ok(typeof c[field]==="string" && c[field].trim());
       assert.equal(c.status,"NOT_EXECUTED");
+      assert.equal(Object.hasOwn(c,"backend_results"),false);
     }
-    for (const c of canonical.cases) assert.deepEqual(Object.keys(c.backend_results).sort(),canonical.backend_profiles.slice().sort());
-    assert.equal(registry.evidence_policy.zero_step_ci,"NOT_EXECUTED");
-    assert.equal(registry.evidence_policy.host_model_is_guest_evidence,false);
-    assert.equal(registry.evidence_policy.parser_rejection_is_semantic_negative,false);
-    assert.equal(registry.evidence_policy.unsupported_is_pass,false);
+    for(const key of ["host_model_is_guest_evidence","parser_rejection_is_semantic_negative","unsupported_is_pass"]) assert.equal(r.evidence_policy[key],false);
+    assert.equal(r.evidence_policy.zero_step_ci,"NOT_EXECUTED");
+    for(const key of ["canonical_registry_owns_backend_status","require_positive_and_negative_controls","require_exact_source_tree_compiler_artifact_and_target","require_actual_steps_and_independent_receipt_authentication"]) assert.equal(r.evidence_policy[key],true);
+    assert.deepEqual([...authority.backend_profiles].sort(),["atto","cranelift","forge","hdl","java","js","llvm","mini","net","realtime","rs","rust","wasm","wasmtime"].sort());
+    assert.equal(new Set(authority.backend_profiles).size,authority.backend_profiles.length);
+    assert.ok(authority.cases.length>0);
+    for(const c of authority.cases) assert.deepEqual(Object.keys(c.backend_results).sort(),[...authority.backend_profiles].sort());
+  }
+  test("supplemental catalog delegates profile identity to canonical registry", () => {
+    validateCatalog(registry,canonical);
+    for(const change of [
+      r=>{r.backend_profiles=[]},
+      r=>{r.cases[0].backend_results={java:"PASSED"}},
+      r=>{r.cases[0].status="PASSED"},
+      r=>{r.canonical_registry="other.json"},
+      r=>{r.evidence_policy.canonical_registry_owns_backend_status=false},
+      r=>{r.cases[1].id=r.cases[0].id}
+    ]) { const bad=structuredClone(registry); change(bad); assert.throws(()=>validateCatalog(bad,canonical)); }
   });
   test("DA01 canonical graph permutation and changed edge", () => {
     const a = makeGraph(["C","A","B"], [["A","B"],["B","C"]]);
@@ -108,4 +121,4 @@ function runChecks(assert, test, registry, canonical) {
   });
 }
 
-runChecks(assert, test, registry, canonical);
+runChecks(assert, test, registry);

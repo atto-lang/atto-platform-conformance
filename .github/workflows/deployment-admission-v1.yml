@@ -5,6 +5,16 @@ on:
       - 'formal/deployment-admission-v1.smt2'
       - 'formal/check-deployment-admission-v1.mjs'
       - 'contracts/declarative-distributed-architecture-v1.json'
+      - 'contracts/architecture-gitops-v1.json'
+      - 'tests/declarative-distributed-architecture-v1.test.mjs'
+      - '.github/workflows/deployment-admission-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/deployment-admission-v1.smt2'
+      - 'formal/check-deployment-admission-v1.mjs'
+      - 'contracts/declarative-distributed-architecture-v1.json'
+      - 'contracts/architecture-gitops-v1.json'
       - 'tests/declarative-distributed-architecture-v1.test.mjs'
       - '.github/workflows/deployment-admission-v1.yml'
   workflow_dispatch:

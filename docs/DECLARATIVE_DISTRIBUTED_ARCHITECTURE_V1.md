@@ -31,3 +31,7 @@ The existing [architecture-gitops registry](../contracts/architecture-gitops-v1.
 ## Abstract SMT model (executed locally)
 
 [Model](../formal/deployment-admission-v1.smt2), Git blob `ae9bd21e8a41a40b00d3c45849f8825df187c2e3`, replay: `node formal/check-deployment-admission-v1.mjs` with Z3 CLI on PATH. Local Z3 4.13.3.0 shared library evaluated the exact model bytes: six UNSAT violation queries, two SAT positive/nonvacuity queries, eight SAT weakened-guard counterexample queries. Remote model blob was read back and matched the executed blob. This proves the stated abstract integer predicates for the modeled atomic two-unit reservation, not machine implementation, product-cost computation, concurrent physical deployment, authentication, or transport behavior. Transport capabilities are abstract directional Booleans, not a broker qualification; ordering scopes and retry/durability implementations require separate evidence. No guest or profile promotion. Node replay CLI and hosted CI remain unverified.
+
+### Replay hardening
+
+The supplemental catalog has no backend profile list or per-backend results; it delegates that authority to the canonical ARCH registry. The host test checks that boundary with six malformed catalog controls. The SMT driver additionally mutates ten exact guard definitions (including denial atomicity, authorization, epoch, capacity and transport refinement) and rejects seven malformed solver transcripts. These are proposed host checks until actual execution is recorded.
