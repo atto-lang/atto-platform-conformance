@@ -913,7 +913,7 @@
     "java": "Static restricted named logical schema unit and dynamic parameter-origin plan adapter staged. Static exporter still rejects holes; general expression lowering, named-schema dynamic integration, value type/effect checks, actual binding and guest execution not implemented. Existing lowercase schema identifiers retained; raw-fence mixed nesting remains restricted.",
     "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
     "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending.",
-    "js": "Previous head Node lexical/admission tests passed. Restricted static stdout.write guest candidate staged in dbd1e4dd3bcd0fc784c88200badc9b563572adce, not verified. General String, dynamic interpolation and checked-provider execution unsupported.",
+    "js": "Exact-head Node 22 suite passed 20/20 including compiled static stdout guests (seven exact records), IR roundtrip and capability/negative controls. General String, dynamic interpolation and checked-provider execution unsupported.",
     "rs": "Static custom-delimiter recognition only; explicitly rejects dynamic holes and typed String lowering. No executed Rust witness."
   },
   "formal_model": {
@@ -948,5 +948,18 @@
       "sat"
     ],
     "scope": "Seven inductive counterexample queries, one satisfiable non-vacuity check. For an arbitrary valid hole index, guarded protocol preserves at-most-once evaluation attempts, successful ordered bindings and absorbing terminal states; admission only after all evaluations and bindings. No implementation refinement, liveness, database transaction or guest runtime proof."
+  },
+  "restricted_guest_receipts": {
+    "js_static_stdout": {
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "dbd1e4dd3bcd0fc784c88200badc9b563572adce",
+      "tree": "d9524c7dea59793c7d0eb45f948a954968925417",
+      "run": "https://github.com/atto-lang/atto-source.js/actions/runs/49334826141",
+      "job_id": 151813622027,
+      "tests": 20,
+      "failures": 0,
+      "guest_records": 7,
+      "scope": "Actual emitted ESM guest, exact stdout record payloads, exit 42n, serialized typed IR reproduction, explicit capability and negative admission. Not general String/dynamic/SQL parity; unrelated repository tooling gate failed."
+    }
   }
 }
