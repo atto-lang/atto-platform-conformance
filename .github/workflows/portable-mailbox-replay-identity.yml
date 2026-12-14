@@ -6,6 +6,7 @@ on:
       - 'formal/portable-mailbox-replay-scopes.mjs'
       - 'formal/portable-mailbox-replay-publication.mjs'
       - 'formal/portable-mailbox-split-claim.mjs'
+      - 'formal/portable-mailbox-replay-reclamation.mjs'
       - 'docs/portable-mailbox-replay-identity-draft.md'
       - '.github/workflows/portable-mailbox-replay-identity.yml'
   workflow_dispatch:
@@ -31,3 +32,4 @@ jobs:
           node formal/portable-mailbox-replay-scopes.mjs
           node formal/portable-mailbox-replay-publication.mjs
           node formal/portable-mailbox-split-claim.mjs
+          node formal/portable-mailbox-replay-reclamation.mjs
