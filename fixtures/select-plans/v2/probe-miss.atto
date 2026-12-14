@@ -9,7 +9,9 @@ pub susp fnc main() -> int {
   writech right, -7;
   val SelectResult a = await select fair from plan;
   val SelectResult b = await select fair from plan;
-  if a.index != 0 or a.value != 0 then return 2; fi
-  if b.index != 1 or b.value != -7 then return 3; fi
+  if a.index != 0 then return 2; fi
+  if a.value != 0 then return 2; fi
+  if b.index != 1 then return 3; fi
+  if b.value != -7 then return 3; fi
   return 0;
 }

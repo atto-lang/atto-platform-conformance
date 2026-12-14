@@ -20,7 +20,7 @@
     {
       "id": "fair-await",
       "file": "fair-await.atto",
-      "sourceGitBlobSha1": "602b1dd9f64af4843e0a75fa1207d775f7aacd4a",
+      "sourceGitBlobSha1": "9a201e3a457ff362beaabcc0ad5d1ce3f1f73441",
       "verified": false,
       "outcome": "accept_when_lowered",
       "expectedExit": 0,
@@ -30,7 +30,7 @@
     {
       "id": "probe-miss",
       "file": "probe-miss.atto",
-      "sourceGitBlobSha1": "cd4b561d8b1cb0cf4df0c0a87d46718d48732a1e",
+      "sourceGitBlobSha1": "8fc902a46c8f7c7d1dbac1940dd0c9c96b45a25b",
       "verified": false,
       "outcome": "accept_when_lowered",
       "expectedExit": 0,
