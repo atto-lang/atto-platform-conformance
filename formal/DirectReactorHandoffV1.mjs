@@ -25,9 +25,9 @@ function verify() {
       if(a==="complete") x.debt=false;
       if(x.p==="parked"||mutant==="enqueue-before-release") {x.p="queued";x.wakes++;}
     }
-    if(a==="ack" && x.r==="cancel") x.debt=false;
+    if(a==="ack" && x.r==="cancel" && mutant!=="lost-physical-ack") x.debt=false;
     if(a==="claim" && x.p==="queued") x.p="running";
-    if(a==="finish" && x.p==="running") x.p="done";
+    if(a==="finish" && x.p==="running" && mutant!=="blocked-finish") x.p="done";
     if(a==="retire" && x.p==="done" && (!x.debt||mutant==="premature-retire")) {
       x.p="free"; x.r="none"; x.wakes=0;
     }
@@ -48,31 +48,52 @@ function verify() {
     if(t.filter(z=>z.p!=="free").length>2) fail("reservation overflow");
     if(t.filter(z=>z.p==="queued").length>2) fail("queue overflow");
   }
-  function explore(mutant) {
+  // With admission closed, each state-changing transition decreases this rank.
+  // This proves a bounded path to drain if workers and physical I/O can progress;
+  // it does not prove progress under unfair scheduling or missing external receipts.
+  function drainRank(s) {
+    const phase={free:0,done:1,running:2,queued:3,parked:4,submitting:5};
+    return s.reduce((sum,z)=>sum+phase[z.p]+Number(z.debt)+Number(z.p!=="free"&&z.r==="none"),0);
+  }
+  function explore(mutant, drain=false) {
     const initial=[fresh(),fresh(),fresh()], todo=[initial], seen=new Set([key(initial)]);
-    let edges=0;
+    let edges=0, drainStates=0, drainEdges=0, maxRank=0;
     for(let n=0;n<todo.length;n++) {
-      const s=todo[n];
+      const s=todo[n], rank=drainRank(s);
+      let progress=false;
+      if(drain) {
+        drainStates++;
+        maxRank=Math.max(maxRank,rank);
+        if(rank<0||rank>14||(rank===0)!==s.every(z=>z.p==="free")) fail("invalid drain rank");
+      }
       for(let i=0;i<3;i++) for(const a of actions) for(const g of [0,1,2,3]) {
         const t=step(s,i,a,g,mutant); edges++; check(s,t,i,a,g);
+        if(drain && a!=="admit" && key(s)!==key(t)) {
+          if(drainRank(t)>=rank) fail("nondecreasing drain transition");
+          drainEdges++;
+          progress=true;
+        }
         if(!seen.has(key(t))) {seen.add(key(t));todo.push(t);}
       }
+      if(drain && rank>0 && !progress) fail("stranded live operation");
     }
-    return {states:seen.size,edges};
+    return {states:seen.size,edges,drainStates,drainEdges,maxRank};
   }
-  const result=explore("");
+  const result=explore("",true);
   const controls={};
   const expected={
     "lost-early-wake":"lost terminal wake",
     "enqueue-before-release":"published before submitting worker released",
     "premature-retire":"retired with physical debt",
     "stale-event":"stale generation changed state",
-    "over-admission":"reservation overflow"
+    "over-admission":"reservation overflow",
+    "lost-physical-ack":"stranded live operation",
+    "blocked-finish":"stranded live operation"
   };
-  if(result.states!==7839 || result.edges!==752544) fail("unexpected exploration census");
+  if(result.states!==7839 || result.edges!==752544 || result.drainStates!==7839 || result.drainEdges!==21240 || result.maxRank!==14) fail("unexpected exploration census");
   for(const m of Object.keys(expected)) {
     let rejected=false;
-    try {explore(m);} catch(e) {if(e.message!==expected[m]) fail("unexpected mutant failure: "+m+": "+e.message);rejected=true;controls[m]=e.message;}
+    try {explore(m,m==="lost-physical-ack"||m==="blocked-finish");} catch(e) {if(e.message!==expected[m]) fail("unexpected mutant failure: "+m+": "+e.message);rejected=true;controls[m]=e.message;}
     if(!rejected) fail("mutant survived: "+m);
   }
   return {...result,controls};
