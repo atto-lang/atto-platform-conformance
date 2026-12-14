@@ -1,0 +1,7 @@
+// expect-exit: 42
+define class LocalLoanItem as pub let int number = 21; end
+pub fnc main(): int {
+  const int v = 5;
+  const int y = v;
+  return v + y + 32;
+}
