@@ -35,7 +35,7 @@ try{
  let branches=0;
  for(let v=0;v<=255;v++){
    const values=[v,(v+1)%256,(v+127)%256];
-   const source=fixture.replace('-> 7,','-> '+values[0]+',').replace('-> 11,','-> '+values[1]+',').replace('-> 14','-> '+values[2]);
+   let arm=0;const source=fixture.replace(/-> (?:7|11|14)\b/g,()=> '-> '+values[arm++]);assert.equal(arm,3);
    const x=await build(source);
    for(let tag=0;tag<3;tag++){
      const j=x.esm.instantiate(),w=new WebAssembly.Instance(x.wasm).exports;
