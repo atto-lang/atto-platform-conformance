@@ -1,0 +1,161 @@
+{
+  "schema": "atto.named-argument-punning-v1",
+  "status": "TARGET_NOT_EXECUTED",
+  "contract": "https://github.com/atto-lang/atto-spec/pull/753",
+  "description": "Source targets, not compiler receipts. Equals cases apply only in previously authorized profiles; grouped Record and ownership/effect cases need additional independent guest coverage.",
+  "cases": [
+    {
+      "id": "scalar-0",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(:a,:b); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "scalar-1",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(:b,:a); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "scalar-2",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(:a,b: b); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "scalar-3",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(a= a,:b); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "scalar-4",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(a,:b); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "nested",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(a:f(:b,:a),:b); }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "422"
+      }
+    },
+    {
+      "id": "duplicate",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:a,a:2); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "duplicate-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "positional-collision",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(a,:a); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "duplicate-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "unknown-label",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:z,:b); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "unknown-parameter",
+        "artifact": false
+      }
+    },
+    {
+      "id": "positional-after",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:a,2); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "positional-after-named",
+        "artifact": false
+      }
+    },
+    {
+      "id": "expression-pun",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:a+1,:b); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "syntax",
+        "artifact": false
+      }
+    },
+    {
+      "id": "member-pun",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:a.b,:b); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "syntax",
+        "artifact": false
+      }
+    },
+    {
+      "id": "literal-pun",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:42,:b); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "syntax",
+        "artifact": false
+      }
+    },
+    {
+      "id": "empty-pun",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; val z = 3; return f(:,:b); }",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "syntax",
+        "artifact": false
+      }
+    },
+    {
+      "id": "unbound-lexical",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { return f(:a,b:2); }",
+      "expected": {
+        "kind": "semantic-rejection",
+        "category": "unbound-value",
+        "artifact": false
+      }
+    },
+    {
+      "id": "struct-0",
+      "source": "define struct P as int a; int b; int c; end\npub fnc main(): int { val a = 4; val b = 2; val snapshot = 7; val p = P(:a,:b,c: snapshot); return p.a * 100 + p.b * 10 + p.c; }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "427"
+      }
+    },
+    {
+      "id": "struct-1",
+      "source": "define struct P as int a; int b; int c; end\npub fnc main(): int { val a = 4; val b = 2; val snapshot = 7; val p = P(:a,:b,c= snapshot); return p.a * 100 + p.b * 10 + p.c; }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "427"
+      }
+    },
+    {
+      "id": "struct-2",
+      "source": "define struct P as int a; int b; int c; end\npub fnc main(): int { val a = 4; val b = 2; val snapshot = 7; val p = P(a:a,b:b,c:snapshot); return p.a * 100 + p.b * 10 + p.c; }",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "427"
+      }
+    }
+  ]
+}
