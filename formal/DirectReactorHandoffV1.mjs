@@ -53,7 +53,7 @@ function verify() {
     let edges=0;
     for(let n=0;n<todo.length;n++) {
       const s=todo[n];
-      for(let i=0;i<3;i++) for(const a of actions) for(const g of [1,2]) {
+      for(let i=0;i<3;i++) for(const a of actions) for(const g of [0,1,2,3]) {
         const t=step(s,i,a,g,mutant); edges++; check(s,t,i,a,g);
         if(!seen.has(key(t))) {seen.add(key(t));todo.push(t);}
       }
@@ -62,9 +62,17 @@ function verify() {
   }
   const result=explore("");
   const controls={};
-  for(const m of ["lost-early-wake","enqueue-before-release","premature-retire","stale-event","over-admission"]) {
+  const expected={
+    "lost-early-wake":"lost terminal wake",
+    "enqueue-before-release":"published before submitting worker released",
+    "premature-retire":"retired with physical debt",
+    "stale-event":"stale generation changed state",
+    "over-admission":"reservation overflow"
+  };
+  if(result.states!==7839 || result.edges!==752544) fail("unexpected exploration census");
+  for(const m of Object.keys(expected)) {
     let rejected=false;
-    try {explore(m);} catch(e) {rejected=true;controls[m]=e.message;}
+    try {explore(m);} catch(e) {if(e.message!==expected[m]) fail("unexpected mutant failure: "+m+": "+e.message);rejected=true;controls[m]=e.message;}
     if(!rejected) fail("mutant survived: "+m);
   }
   return {...result,controls};
