@@ -247,3 +247,20 @@ test('untrusted evidence path cannot be omitted', () => {
   assert.throws(() => readEvidenceBundle(''));
   assert.throws(() => readEvidenceBundle(null));
 });
+
+test('current source namespace and pinned alternate carrier require separate provenance',()=>{
+  const x=fixture();x.expected.repository='atto-lang/atto-source.llvm';x.run.repository.full_name=x.expected.repository;
+  assert.equal(grade(x),'EXECUTION_STEPS_RECORDED');
+  const carrier={repository:'test-org/authorized-ci',head_sha:c,tree_sha:'d'.repeat(40)};
+  x.expected.carrier=carrier;x.carrier_commit={sha:c,commit:{tree:{sha:carrier.tree_sha}}};
+  x.run.event='push';x.run.head_sha=c;x.run.repository.full_name=carrier.repository;x.jobs.jobs[0].head_sha=c;
+  x.checkout={...x.checkout,repository:x.expected.repository,carrier_repository:carrier.repository,carrier_head_sha:c,carrier_tree_sha:carrier.tree_sha};
+  const result=evaluateEvidence(x);assert.equal(result.classification,'EXECUTION_STEPS_RECORDED');assert.equal(result.source_transfer_authorized,false);assert.equal(result.semantic_parity_certified,false);
+  for(const edit of [
+    y=>delete y.expected.carrier,y=>delete y.checkout,y=>y.carrier_commit.commit.tree.sha=b,
+    y=>y.checkout.tree_sha=c,y=>y.checkout.carrier_tree_sha=b,y=>y.checkout.carrier_head_sha=a,
+    y=>y.checkout.carrier_repository='other/repo',y=>y.run.repository.full_name='other/repo',
+    y=>y.run.head_sha=a,y=>y.jobs.jobs[0].head_sha=a,y=>y.checkout.job_id=999,
+    y=>y.checkout.step_number=9,y=>y.jobs.jobs[0].steps=[],y=>y.run.conclusion='failure',
+  ]){const y=structuredClone(x);edit(y);assert.equal(grade(y),'UNVERIFIED');}
+});
