@@ -409,5 +409,144 @@
       "oracle": "receipt rejected",
       "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "target_profiles": [
+    {
+      "id": "java-graalvm",
+      "repository": "atto-source.java",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "llvm-native",
+      "repository": "atto-source.llvm",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "wasm-worker",
+      "repository": "atto-source.wasm",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "forge-native",
+      "repository": "atto-source.forge",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "net-nativeaot",
+      "repository": "atto-source.net",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "cranelift-native",
+      "repository": "atto-source.cranelift",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "rust-native",
+      "repository": "atto-source.rs",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "rust-wasm",
+      "repository": "atto-source.rs",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "js-worker",
+      "repository": "atto-source.js",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "hdl",
+      "repository": "atto-source.hdl",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "realtime",
+      "repository": "atto-source.realtime",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "atto-selfhosted",
+      "repository": "atto-source.atto",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    }
+  ],
+  "reference_solver": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-inductive-v1.smt2",
+    "git_blob_sha": "280a2c744d0977b5b0b1178be36361444526b49f",
+    "solver": "Z3 4.13.3.0",
+    "execution": "local shared-library SMT-LIB evaluator; exact blob verified after commit",
+    "queries": [
+      {
+        "case_ids": [
+          "P03"
+        ],
+        "claim": "width-four tile disjointness for distinct workers",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "P03",
+          "P04"
+        ],
+        "claim": "different residue classes cannot alias in one allocation",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "P05"
+        ],
+        "claim": "bounded nonnegative offset equals its uint32 wrapping representation",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "S06"
+        ],
+        "claim": "credit and queue ownership invariant preserved by atomic abstract transitions for arbitrary positive capacity",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "G06",
+          "G07",
+          "X02"
+        ],
+        "claim": "abstract reclaim authority requires terminal and physical retirement",
+        "proof": "unsat",
+        "negative_control": "sat"
+      }
+    ],
+    "limitations": "Only stated abstract obligations; no typed HIR, generated code, byte-width memory interference, solver certificate validation, real transport, device fences, or backend promotion."
+  }
 }
