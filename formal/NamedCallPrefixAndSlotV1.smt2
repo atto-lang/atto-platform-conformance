@@ -17,7 +17,8 @@
 (declare-const ok3 Bool)
 ; Presence and value arrays are private staging storage. No guest callee until commit.
 (define-fun active0 () Bool true)
-(define-fun staged0 () (Array Int Bool) ((as const (Array Int Bool)) false))
+(declare-const staged0 (Array Int Bool))
+(assert (and (not (select staged0 0)) (not (select staged0 1)) (not (select staged0 2)) (not (select staged0 3))))
 (declare-const values0 (Array Int Int))
 (define-fun eval0 () Bool active0)
 (define-fun active1 () Bool (and eval0 ok0))
