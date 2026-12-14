@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence.",
   "cases": [
     {
       "id": "direct-baseline",
@@ -74,6 +74,81 @@
       "id": "apply-comma-reject",
       "path": "apply-comma-reject.atto",
       "git_blob_sha": "271ef69c2581f5c8a337592a464c32bc7318a9c4",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-named-noncommutative",
+      "path": "bare-named-noncommutative.atto",
+      "git_blob_sha": "d5fdee6561317e2300c5c106b186c7dcafb61855",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-infix-argument",
+      "path": "bare-infix-argument.atto",
+      "git_blob_sha": "3be1d8ccb49f4969712650471ce2399104088b27",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "grouped-call-result",
+      "path": "grouped-call-result.atto",
+      "git_blob_sha": "ec4a99a78d6996da79d327f2d14b7a270023fc81",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "grouped-nested",
+      "path": "grouped-nested.atto",
+      "git_blob_sha": "4f316e7d6e83d558ce977853070738b9827b69db",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "negative-first-delimited",
+      "path": "negative-first-delimited.atto",
+      "git_blob_sha": "188cfb4cad5656bd65b11c5c4587e1260d31f609",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "return-sequence-control",
+      "path": "return-sequence-control.atto",
+      "git_blob_sha": "cdacfe3059a045e5e3e29cd31bf22ddf037fe536",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "duplicate-named-reject",
+      "path": "duplicate-named-reject.atto",
+      "git_blob_sha": "0405e3c53dbd250eda19817c9767473d3bb88b65",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "positional-after-named-reject",
+      "path": "positional-after-named-reject.atto",
+      "git_blob_sha": "8536090b6a2134d579b222cadabbd8d8556be936",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ungrouped-nested-reject",
+      "path": "ungrouped-nested-reject.atto",
+      "git_blob_sha": "ed36fee1911d407445363573d73ec82781ad08a2",
       "expect": "reject",
       "require_diagnostic": true,
       "require_no_artifact": true,
