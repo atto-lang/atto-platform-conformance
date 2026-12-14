@@ -1,0 +1,5 @@
+define fnc int • main() {
+  let mut x = 10;
+  let y = false ? 42 : (set x++);
+  return y * 100 + x;
+}

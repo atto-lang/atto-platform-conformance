@@ -3,7 +3,7 @@
   "id": "atto-set-expression-v1",
   "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
   "spec": "https://github.com/atto-lang/atto-spec/pull/748",
-  "specCommit": "32b47abafb933b91fbc69c7690eba47447720114",
+  "specCommit": "44bfa66dab065bd9dc8644307700942c67b40ec7",
   "backendResults": {
     "java-jvm": "not_executed",
     "java-graalvm-native": "not_executed",
@@ -18,7 +18,7 @@
     "atto": "not_executed",
     "realtime": "not_executed"
   },
-  "provenance": "Authored target-profile candidates. No actual parser, compiler, guest or AOT execution claimed. Reject cases require specified semantic reason, not arbitrary parser failure. Checked failure cases require checked failure and no normal result. Exact diagnostic mappings and target capabilities remain to be qualified. Unsupported profiles must report UNSUPPORTED, not PASS. Indexed target, alias, ownership and protected-state cases require subsequent typed source fixtures.",
+  "provenance": "Authored target-profile candidates. No actual parser, compiler, guest or AOT execution claimed. Reject cases require specified semantic reason, not arbitrary parser failure. Checked failure cases require checked failure and no normal result. Exact diagnostic mappings and target capabilities remain to be qualified. Unsupported profiles must report UNSUPPORTED, not PASS. Indexed target, alias, ownership and protected-state cases require subsequent typed source fixtures. Ordered and lazy-expression fixtures are target-only candidates. Bare compound rejection applies to the strict profile, not legacy modes.",
   "cases": [
     {
       "id": "postfix-increment",
@@ -214,6 +214,46 @@
         "kind": "checked_failure",
         "reason": "division_by_zero",
         "normalResult": "none"
+      },
+      "status": "not_executed"
+    },
+    {
+      "id": "ordered-postfix-pair",
+      "path": "ordered-postfix-pair.atto",
+      "blob": "d688b3f6370002bc0d0690aa2c79dcb9b47e9a89",
+      "expected": {
+        "kind": "compile_execute",
+        "result": 101112
+      },
+      "status": "not_executed"
+    },
+    {
+      "id": "ordered-prefix-postfix",
+      "path": "ordered-prefix-postfix.atto",
+      "blob": "3031748a7a82740026c7330a7943247b2826a120",
+      "expected": {
+        "kind": "compile_execute",
+        "result": 111110
+      },
+      "status": "not_executed"
+    },
+    {
+      "id": "lazy-untaken-mutation",
+      "path": "lazy-untaken-mutation.atto",
+      "blob": "2f0df6f7682bf0126d08e91fbf0e7a2c60af7e56",
+      "expected": {
+        "kind": "compile_execute",
+        "result": 4210
+      },
+      "status": "not_executed"
+    },
+    {
+      "id": "lazy-taken-mutation",
+      "path": "lazy-taken-mutation.atto",
+      "blob": "93966ddc46eabb0374a0f3e4ffb530bc31b128bf",
+      "expected": {
+        "kind": "compile_execute",
+        "result": 1011
       },
       "status": "not_executed"
     }
