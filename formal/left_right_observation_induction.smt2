@@ -31,12 +31,21 @@
 (assert (< repair retire))
 (check-sat) ; sat
 (pop)
-; Positive control: retired/reused reader need not block repair.
+; Positive control: retired idle reader has an even ticket.
 (push)
 (assert safe_advance)
 (assert (< retire observe))
-(assert (= seen (+ ticket 2)))
+(assert (= seen (+ ticket 1)))
 (assert (= checked seen))
+(check-sat) ; sat
+(pop)
+; A changed odd ticket after retirement/reuse also permits cursor advance.
+(push)
+(assert safe_advance)
+(assert (< observe retire))
+(assert (< retire check))
+(assert (= seen ticket))
+(assert (= checked (+ ticket 2)))
 (check-sat) ; sat
 (pop)
 ; Observation abstract step: successful compiler transaction updates both
