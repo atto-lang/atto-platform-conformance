@@ -3,12 +3,14 @@ on:
   pull_request:
     paths:
       - 'formal/pipe_template_transition_v1.smt2'
+      - 'formal/sql_pipe_binding_protocol_v1.smt2'
       - 'contracts/pipe-template-strings-v1.json'
       - '.github/workflows/pipe-template-transition-v1.yml'
   push:
     branches: [main]
     paths:
       - 'formal/pipe_template_transition_v1.smt2'
+      - 'formal/sql_pipe_binding_protocol_v1.smt2'
       - 'contracts/pipe-template-strings-v1.json'
       - '.github/workflows/pipe-template-transition-v1.yml'
 permissions:
@@ -35,6 +37,11 @@ jobs:
           printf "%s\n" "$actual"
           expected="$(printf 'unsat\n%.0s' {1..6})"
           test "$actual" = "$expected"
+          binding="$(z3 -smt2 formal/sql_pipe_binding_protocol_v1.smt2)"
+          printf "%s\n" "$binding"
+          binding_expected="$(printf 'unsat\n%.0s' {1..7}; printf 'sat\n')"
+          test "$binding" = "$binding_expected"
+          git hash-object formal/sql_pipe_binding_protocol_v1.smt2
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           git hash-object formal/pipe_template_transition_v1.smt2
           echo 'ABSTRACT_MODEL_ONLY: no compiler refinement or guest proof'

@@ -683,6 +683,54 @@
       "obligation": "unterminated block comment inside hole",
       "expectation": "reject",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C15",
+      "source": "sql<schema=alpha>@@SQL|select id from a where id=:idSQL|",
+      "stage": "checked",
+      "obligation": "Resolve restricted declared logical schema and preserve source occurrence identity",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C16",
+      "source": "sql<schema=alpha>@@SQL|select id from a where id=${x} or id=${x}SQL|",
+      "stage": "checked",
+      "obligation": "Distinct hole marker identities in source order; runtime attempts exactly once per occurrence",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C17",
+      "source": "sql<schema=alpha>@@SQL|select id from a where name='${x}' and id=:atto_pipe_hole_0SQL|",
+      "stage": "checked",
+      "obligation": "Reject forged generated marker at a different source position",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C18",
+      "source": "sql<schema=alpha>@@SQL|select id from a where id=${x}suffixSQL|",
+      "stage": "checked",
+      "obligation": "Reject marker extended by adjacent identifier characters",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C19",
+      "source": "sql<schema=alpha>@@SQL|select id from a where id=${x} and id=:manualSQL|",
+      "stage": "checked",
+      "obligation": "Restricted first interpolation profile disallows mixed explicit parameters until typed binding plan supports both",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C20",
+      "source": "sql<schema=alpha>@@SQL|select id from a where id=${f(\"' ; DELETE FROM a --\")}SQL|",
+      "stage": "checked",
+      "obligation": "Hole expression text must not enter SQL query; type/effect/guest execution remains independent",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
     }
   ],
   "host_witnesses": {
@@ -708,7 +756,7 @@
     "additional_opener_controls_per_run": 3,
     "java": {
       "pr": "https://github.com/atto-lang/atto-source.java/pull/3786",
-      "scanner_blob": "303a495d8a367c5b8249d023cfdeb14fd6f1f3ce",
+      "scanner_blob": "105bcc8678b5d28e224c4a824554e8aeb56564a0",
       "witness_blob": "2b4749c5c76cc94aa4ea41583c8dc02146026dfe",
       "toolchain": "JDK 21.0.12.1 javac -Xlint:all -Werror",
       "result": "PASSED_SCOPE_ONLY",
@@ -718,7 +766,7 @@
         "parser_blob": "2ca125f66c81d450a405d3815e19b046cc709b1a",
         "raw_fence_blob": "c93421498a1d56f409987557a4b3c031e86c744b",
         "witness_blob": "42417a502380ad9998c538c959a34034ef1a6423",
-        "scope": "Static suffix decoding, legacy quote/raw compatibility, trim option, malformed tags, dynamic holes and unresolved schema rejection. Does not execute SQL, resolve schema names or verify guest lowering. Re-executed against current Java scanner and shared boundaries."
+        "scope": "Static suffix decoding, legacy quote/raw compatibility, trim option, malformed tags, dynamic holes and unresolved schema rejection. Does not execute SQL, resolve schema names or verify guest lowering. Re-executed against current Java scanner and shared boundaries. Re-executed on segment-collecting scanner blob 105bcc8678b5d28e224c4a824554e8aeb56564a0."
       },
       "shared_boundary_blob": "ac55d048457ea300687fb8db8540a41e0c333c05",
       "dynamic": {
@@ -729,6 +777,43 @@
         "alphabet_size": 11,
         "witness_blob": "7b9726c08b7ef140fb33908d1b6d8d388a98d1c5",
         "scope": "Exact Java lexical scanners with bounded exhaustive before/after-hole payload encoding, canonical backtick boundary equivalence, mixed nesting, budgets and static SQL rejection. Full AST integration tests staged, not run."
+      },
+      "raw_refinement": {
+        "status": "PASSED_SCOPE_ONLY",
+        "cases": 223944,
+        "witness_blob": "f1a789da599e98f2b27af20280ad165cad3bb142",
+        "outcomes": {
+          "close": 105702,
+          "static_hole_rejection": 21053,
+          "unterminated": 97189
+        },
+        "scope": "Java regex oracle on raw static inputs and hole-free segment scanner; rerun on updated scanner. Same raw corpus as native oracle."
+      },
+      "segments": {
+        "status": "PASSED_SCOPE_ONLY",
+        "cases": 193260,
+        "additional_mixed_mode_controls": 1,
+        "witness_blob": "e95df2e493513ad8f0b4f19e230606ca8533a920",
+        "scope": "Decoded text and exact original source expression spans. No expression typecheck/evaluation."
+      },
+      "parameter_provenance": {
+        "status": "PASSED_SCOPE_ONLY",
+        "cases": 5003,
+        "planner_blob": "e9577f2c88c2ffc4ac308bdf5c337703fab2a0ce",
+        "witness_blob": "6cf27109cb18ec6c5e9f7f796b0ed54759527901",
+        "scope": "Generated marker construction and exact token/binding order comparator, including missing, displaced and reordered marker mutations. Actual SQL checker integration staged, not executed."
+      },
+      "named_schema_unit": {
+        "status": "NOT_EXECUTED",
+        "planned_cases": 41,
+        "witness_blob": "4feeb0c47b2568e550e845e8d4c83314e1e6459a",
+        "scope": "Restricted named logical schema export and exact UTF-8 occurrence identity; existing lowercase schema identifiers, not general expression compiler."
+      },
+      "sql_checker_integration": {
+        "status": "NOT_EXECUTED",
+        "planned_cases": 14,
+        "witness_blob": "657fb713650c44d07d758785d97615cc2be341ad",
+        "scope": "Restricted source span adapter and existing SQL checker; exact marker origins and order, no guest expression evaluation or JDBC execution."
       }
     },
     "native": {
@@ -800,8 +885,8 @@
     }
   },
   "implementation_limits": {
-    "java": "Raw-fence candidate nesting in ordinary pipe interpolation rejects conservatively until contextual raw fence lexer is unified; strict AST paths retain existing template restrictions. Named schema resolution and dynamic checked providers not implemented.",
-    "formatter": "Fail-closed guard staged in atto-format.rs #134; no formatting support yet and Rust tests NOT_EXECUTED.",
+    "java": "Static restricted named logical schema unit and dynamic parameter-origin plan adapter staged. Static exporter still rejects holes; general expression lowering, named-schema dynamic integration, value type/effect checks, actual binding and guest execution not implemented. Existing lowercase schema identifiers retained; raw-fence mixed nesting remains restricted.",
+    "formatter": "Fail-closed guard: nine current-head workflows passed including actual pipe-template guard regression on 572b6ffa3c29245b88823ffd31b030ab83f2f37d. Not full formatting support.",
     "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending.",
     "js": "New scanner and scalar-profile fail-closed admission staged. Mixed new pipe syntax in legacy backtick interpolation rejects pending unification; typed Strings and checked providers not admitted.",
     "rs": "Static custom-delimiter recognition only; explicitly rejects dynamic holes and typed String lowering. No executed Rust witness."
@@ -821,5 +906,22 @@
       "unsat"
     ],
     "scope": "Integer transition model assuming correct match, recursive return and bounds guards. Proves cursor progress/range, nonexpanding decoded text, exact close consumption, resumption after hole, and guarded counter increments. Does not establish source code refines the model, correct matching, recursive termination of implementation, SQL safety or guest correctness."
+  },
+  "formal_sql_binding_protocol": {
+    "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
+    "path": "formal/sql_pipe_binding_protocol_v1.smt2",
+    "blob": "c5a53127f0b8311f803041a99f9dbccbd2103787",
+    "solver": "Z3",
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat"
+    ],
+    "scope": "Seven inductive counterexample queries, one satisfiable non-vacuity check. For an arbitrary valid hole index, guarded protocol preserves at-most-once evaluation attempts, successful ordered bindings and absorbing terminal states; admission only after all evaluations and bindings. No implementation refinement, liveness, database transaction or guest runtime proof."
   }
 }
