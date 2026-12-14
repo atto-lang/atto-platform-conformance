@@ -12,9 +12,13 @@ pub susp fnc main() -> int {
   val SelectResult b = await select fair from plan;
   val SelectResult c = await select fair from plan;
   val SelectResult d = await select fair from plan;
-  if a.index != 0 or a.value != 10 then return 1; fi
-  if b.index != 1 or b.value != 20 then return 2; fi
-  if c.index != 0 or c.value != 11 then return 3; fi
-  if d.index != 1 or d.value != 21 then return 4; fi
+  if a.index != 0 then return 1; fi
+  if a.value != 10 then return 1; fi
+  if b.index != 1 then return 2; fi
+  if b.value != 20 then return 2; fi
+  if c.index != 0 then return 3; fi
+  if c.value != 11 then return 3; fi
+  if d.index != 1 then return 4; fi
+  if d.value != 21 then return 4; fi
   return 0;
 }
