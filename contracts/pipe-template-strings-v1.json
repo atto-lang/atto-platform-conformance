@@ -960,6 +960,16 @@
       "failures": 0,
       "guest_records": 7,
       "scope": "Actual emitted ESM guest, exact stdout record payloads, exit 42n, serialized typed IR reproduction, explicit capability and negative admission. Not general String/dynamic/SQL parity; unrelated repository tooling gate failed."
+    },
+    "js_static_stdout_followup": {
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "f967ead522c0b36a90f9e9010a1e88cb7551feb3",
+      "tree": "8d4714ff9193f16c67f8b676b7685718a50aee0b",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49355837802",
+      "job_id": 151889276860,
+      "tests": 23,
+      "failures": 0,
+      "scope": "Anonymous fetch of exact public source head, checked compiler and guest test blobs; real emitted ESM static stdout tests including aliases, conditional effects, LIFO cleanup and delimiter precedence. Not full CI/general String/dynamic/SQL parity."
     }
   },
   "formal_sql_cancellation_model": {
@@ -977,6 +987,14 @@
     "mutantsKilled": 9,
     "scope": "Exact model executed in V8; tracks successful and failed binding attempts separately, rejects nine named invariant-violating mutants, checks 78 binding-failure frontiers and zero-parameter non-vacuity. Bounded abstract only; no driver interruption, physical DB effect, fairness/liveness, unbounded or compiler refinement proof. CI execution of new head pending.",
     "verified_head": "ea8fe8ac5abe0b70e518f65f13af5ac3f0e27703",
-    "failedBindings": 78
+    "failedBindings": 78,
+    "ci_receipt": {
+      "status": "PASSED_BOUNDED_ABSTRACT_ONLY",
+      "head": "4a79d56d4e386921991188fee11fee64ffca871d",
+      "tree": "a3f19816e2c1fcc560516af9788c5abb9edfa785",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49355837802",
+      "job_id": 151889277651,
+      "scope": "Exact public source head and model blob checked; Node model and both expected Z3 solver result sequences passed (13 unsat, one sat); no runtime refinement."
+    }
   }
 }
