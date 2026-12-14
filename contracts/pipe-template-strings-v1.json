@@ -965,7 +965,7 @@
   "formal_sql_cancellation_model": {
     "status": "PASSED_BOUNDED_ABSTRACT_ONLY",
     "path": "formal/sql_pipe_cancellation_model_v1.mjs",
-    "blob": "d532f9fab5d30cd72a5456a801cddaf84c6f0b44",
+    "blob": "c95638bd3625723483a1a7b87fa03d225cbf3759",
     "parameter_counts": {
       "min": 0,
       "max": 12
@@ -974,7 +974,9 @@
     "edges": 871,
     "completed": 26,
     "zero": true,
-    "mutantsKilled": 5,
-    "scope": "Exact model executed in V8 and five fault variants rejected. Covers cancellation before admission, absorbing terminal states, zero-parameter non-vacuity, prefix evaluation/binding, and one admission. No driver interruption, physical DB effect, fairness/liveness, unbounded or production refinement proof. CI execution of added gate pending."
+    "mutantsKilled": 9,
+    "scope": "Exact model executed in V8; tracks successful and failed binding attempts separately, rejects nine named invariant-violating mutants, checks 78 binding-failure frontiers and zero-parameter non-vacuity. Bounded abstract only; no driver interruption, physical DB effect, fairness/liveness, unbounded or compiler refinement proof. CI execution of new head pending.",
+    "verified_head": "ea8fe8ac5abe0b70e518f65f13af5ac3f0e27703",
+    "failedBindings": 78
   }
 }
