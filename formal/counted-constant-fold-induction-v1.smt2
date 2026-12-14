@@ -45,7 +45,8 @@
 (pop)
 (push)
 (assert (and (= lk 1) (= rk 1) (or (< v (- 9223372036854775808)) (> v 9223372036854775807))))
-(assert (not reject))
+; An overflowing child must remain invalid even if a parent later yields zero.
+(assert (distinct kind 2))
 (check-sat)
 (pop)
 (push)
