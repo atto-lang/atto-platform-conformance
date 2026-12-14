@@ -910,11 +910,11 @@
     }
   },
   "implementation_limits": {
-    "java": "Merged restricted lexer/AST and SQL checker reference; actual 13 Maven tests passed; full dynamic binding and guest lowering pending.",
+    "java": "Merged restricted lexer/AST, actual checked static fragments and already-evaluated typed positional JDBC host binding; actual SQLite and bounded production refinement passed; dynamic expression evaluation and guest capability lowering pending.",
     "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
     "native": "Forge merged fail-closed actual compiler lexical admission; LLVM candidate has passing scanner witnesses but full compiler build fails; no native template guest claim.",
     "js": "Merged restricted static String locals/equality and stdout compiled guest; dynamic interpolation and checked providers unsupported.",
-    "rs": "Merged bounded fail-closed lexer; 7 scanner/lexer tests passed; no String or checked provider lowering."
+    "rs": "Merged bounded typed static template values in real Wasm guest. Distinct value token excludes import/metadata authority; dynamic holes/providers unsupported."
   },
   "formal_model": {
     "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
@@ -1041,6 +1041,30 @@
       "tests": 1,
       "failures": 0,
       "scope": "Actual built compiler reached expected fail-closed diagnostic, no IR. No String guest. GCC/Clang sanitizer witnesses separately passed."
+    },
+    "rs_static_guest": {
+      "backend": "rs",
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "ac8d3f7625eabba4e26c87aac2b29bca313e4412",
+      "tree": "8fbae29420abe6bf5fe3b02f6519d7b8be6ee44b",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49363627316",
+      "job_id": 151917196464,
+      "tests": 14,
+      "failures": 0,
+      "positive": 7,
+      "negative": 7,
+      "scope": "Compiled and instantiated real Wasm modules, exact static String values, no imports, exit 42n, zero panic; seven malformed/type/provider/authority negatives. Dynamic templates and checked SQL unsupported."
+    },
+    "java_checked_pipe_jdbc": {
+      "backend": "java",
+      "status": "PASSED_HOST_ONLY",
+      "head": "3eaabc54cfacc1607085826714e003c43d852314",
+      "tree": "a22102262ec183789ed161a2f5be50130aff23a1",
+      "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49363627316",
+      "job_id": 151917195772,
+      "tests": 37,
+      "failures": 0,
+      "scope": "Actual SQLite and driver failure controls for trusted compiler/host positional checked pipe binding; values already evaluated; no guest authority or expression evaluation."
     }
   },
   "formal_sql_binding_fold": {
@@ -1053,5 +1077,22 @@
     "rejected": 232017,
     "mutantsKilled": 8,
     "scope": "Bounded independent positional oracle, 0–4 positions; no driver or compiler refinement."
+  },
+  "production_sql_binding_fold": {
+    "backend": "java",
+    "status": "PASSED_BOUNDED_HOST_REFINEMENT",
+    "head": "304de65dd576c4656cd5bb2081d44dea32ea0817",
+    "tree": "7ff7395cf16c61a02fe123fe49a04e1d92dbe9b6",
+    "run": "https://github.com/chapter-publishing-test/product-chptr-cli-ci/actions/runs/49364809472",
+    "job_id": 151921447380,
+    "binder_blob": "b5868c9176b634ee464de40fb57ddc8b7d72fc19",
+    "witness_blob": "e84de74213af2927be6e145c5d87b00424b0165b",
+    "checked": 234050,
+    "accepted": 2033,
+    "rejected": 232017,
+    "repeated": 1948,
+    "zero": 1,
+    "nullable": 792,
+    "scope": "Actual Java production binder and recording JDBC setter proxy match independent finite oracle; 0–4 positions, two names/two kinds, not unbounded, not physical database execution or guest lowering."
   }
 }
