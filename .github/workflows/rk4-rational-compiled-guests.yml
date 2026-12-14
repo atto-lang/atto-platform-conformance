@@ -22,10 +22,12 @@ jobs:
             compiler: atto-source.js
             revision: 948d3951ea1a32fdac3ad6193a9ac1ce6c42981f
             tree: e01c85d31b7bfe14592a6aa401fd01f4d20cbd50
+          # Replace the historical nonbuilding Rust pin (5442b9b; 55 compiler errors)
+          # with the separately qualified current-main recovery candidate.
           - backend: rust-wasm
             compiler: atto-source.rs
-            revision: 5442b9bcb8a5dba7538aed5652e532121faca39e
-            tree: c521289979ab970528f8197ed6c4f7abd61eeffb
+            revision: 2d88a1f54d10303f382130c67f5f926da9643161
+            tree: 80d0280763e480f69c2417dd3682fce77ea71f03
           - backend: rust-wasm
             compiler: atto-source.rs
             revision: 49e45fef4cbb3f2a3dee2ae593aa9a5e7bc9ad12
