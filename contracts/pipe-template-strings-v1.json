@@ -814,6 +814,14 @@
         "planned_cases": 14,
         "witness_blob": "657fb713650c44d07d758785d97615cc2be341ad",
         "scope": "Restricted source span adapter and existing SQL checker; exact marker origins and order, no guest expression evaluation or JDBC execution."
+      },
+      "parameter_plan_independent_rerun": {
+        "status": "PASSED_SCOPE_ONLY",
+        "verified_head": "26ff2cf6edcf035a3e1deb19933c0e03232ef75d",
+        "plan_blob": "e9577f2c88c2ffc4ac308bdf5c337703fab2a0ce",
+        "witness_blob": "6cf27109cb18ec6c5e9f7f796b0ed54759527901",
+        "cases": 5003,
+        "scope": "Exact JDK21 marker plan provenance witness independently rerun; not runtime execution."
       }
     },
     "native": {
@@ -874,7 +882,16 @@
       "witness_blob": "6d1270bbfcf0ffb5619f0b11b48eab5af3b0a460",
       "cases": 386551,
       "additional_opener_controls": 3,
-      "scope": "Executed exact function bodies in V8; staged Node test and actual scalar compiler admission tests not executed. UTF-16 lexical ranges not checked-source byte identity."
+      "scope": "Executed exact function bodies in V8; staged Node test and actual scalar compiler admission tests not executed. UTF-16 lexical ranges not checked-source byte identity.",
+      "compiler_admission_receipt": {
+        "head": "c65f9171787248b033dbaaac1856e864b04a35ea",
+        "tree": "04e05ec4d42498898a1f2f1d8e57d3821ce81deb",
+        "run": 49330385403,
+        "job": 151797609594,
+        "tests_passed": 14,
+        "status": "PASSED_SCOPE_ONLY",
+        "scope": "Real Node compiler admission and lexical regression tests on previous head, not full CI or guest execution."
+      }
     },
     "rs": {
       "pr": "https://github.com/atto-lang/atto-source.rs/pull/2149",
@@ -882,13 +899,21 @@
       "scanner_blob": "b6cc8d222f6ad745f4981a8b2404230a94542485",
       "planned_cases": 193260,
       "scope": "Static browser-lexer boundary and fail-closed admission candidate; Rust unavailable locally. Not native Rust/Cranelift or guest parity."
+    },
+    "formatter": {
+      "status": "PASSED_SCOPE_ONLY",
+      "head": "572b6ffa3c29245b88823ffd31b030ab83f2f37d",
+      "run": 49326630316,
+      "job": 151784141451,
+      "tests_passed": 2,
+      "scope": "Fail-closed guard, not full formatting."
     }
   },
   "implementation_limits": {
     "java": "Static restricted named logical schema unit and dynamic parameter-origin plan adapter staged. Static exporter still rejects holes; general expression lowering, named-schema dynamic integration, value type/effect checks, actual binding and guest execution not implemented. Existing lowercase schema identifiers retained; raw-fence mixed nesting remains restricted.",
-    "formatter": "Fail-closed guard: nine current-head workflows passed including actual pipe-template guard regression on 572b6ffa3c29245b88823ffd31b030ab83f2f37d. Not full formatting support.",
+    "formatter": "Fail-closed guard passed actual Rust regression; full opaque-span formatting pending.",
     "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending.",
-    "js": "New scanner and scalar-profile fail-closed admission staged. Mixed new pipe syntax in legacy backtick interpolation rejects pending unification; typed Strings and checked providers not admitted.",
+    "js": "Previous head Node lexical/admission tests passed. Restricted static stdout.write guest candidate staged in dbd1e4dd3bcd0fc784c88200badc9b563572adce, not verified. General String, dynamic interpolation and checked-provider execution unsupported.",
     "rs": "Static custom-delimiter recognition only; explicitly rejects dynamic holes and typed String lowering. No executed Rust witness."
   },
   "formal_model": {
