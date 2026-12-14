@@ -1,9 +1,10 @@
 // Independent numerical reference; not compiler execution or a validated integrator.
 function runNumerics(){
-  const finite=a=>Array.isArray(a)&&a.length>0&&a.every(Number.isFinite);
+  const finite=a=>Array.isArray(a)&&a.length>0&&Array.from(a).every(Number.isFinite);
   function step(method,f,t,y,h,mutant=""){
     if(!finite(y)||!Number.isFinite(t)||!Number.isFinite(h)||h<=0||!Number.isFinite(t+h)||t+h<=t)throw Error("INVALID_STEP");
-    const slope=(s,x)=>{if(!finite(x))throw Error("NONFINITE_STATE");const k=f(s,x.slice());if(!finite(k)||k.length!==y.length)throw Error("INVALID_DERIVATIVE");return k};
+    if(method!=="euler"&&method!=="rk4")throw Error("INVALID_METHOD");
+    const slope=(s,x)=>{if(!finite(x))throw Error("NONFINITE_STATE");const k=f(s,x.slice());if(!finite(k)||k.length!==y.length)throw Error("INVALID_DERIVATIVE");return k.slice()};
     const add=(a,k,b)=>a.map((v,i)=>v+b*k[i]);
     const k1=slope(t,y);
     let z;
@@ -44,6 +45,18 @@ function runNumerics(){
     return results;
   }
   const results=suite();
+  // A legal numerical callback may reuse its output buffer; each stage owns a snapshot.
+  for(const c of fixtures){
+    const scratch=Array(c.init.length).fill(0);
+    const reuse=(t,y)=>{const v=c.f(t,y);for(let i=0;i<v.length;i++)scratch[i]=v[i];return scratch};
+    for(const method of ["euler","rk4"]){
+      const a=integrate(method,c.f,0,c.init,1,16),b=integrate(method,reuse,0,c.init,1,16);
+      check(a.every((v,i)=>Object.is(v,b[i])),"reused derivative buffer changed "+method+" "+c.name);
+    }
+  }
+  let invalidMethodCalls=0;
+  try{step("unknown",()=>{invalidMethodCalls++;return [1]},0,[1],1)}catch(e){check(e.message==="INVALID_METHOD","wrong method diagnostic")}
+  check(invalidMethodCalls===0,"invalid method executed derivative");
   const rejects=[
     ()=>step("rk4",()=>[NaN],0,[1],1),
     ()=>step("rk4",()=>[1,2],0,[1],1),
@@ -51,7 +64,9 @@ function runNumerics(){
     ()=>step("rk4",()=>[1],1e20,[1],1),
     ()=>step("rk4",()=>[1],0,[Infinity],1),
     ()=>step("rk4",()=>[Number.MAX_VALUE],0,[Number.MAX_VALUE],2),
-    ()=>integrate("rk4",()=>[1],0,[1],1,0)
+    ()=>integrate("rk4",()=>[1],0,[1],1,0),
+    ()=>step("rk4",()=>[1],0,Array(1),1),
+    ()=>step("rk4",()=>Array(1),0,[1],1)
   ];
   for(const r of rejects){let denied=false;try{r()}catch(e){denied=true}check(denied,"missing invalid-input rejection")}
   const initial=[1];step("rk4",(_,y)=>{y[0]=999;return [1]},0,initial,0.1);check(initial[0]===1,"input mutated");
@@ -67,6 +82,6 @@ function runNumerics(){
     const actual=step("rk4",(_,y)=>[-y[0]],0,[1],Number(j===0n?1n:j)/Number(q))[0];
     if(j!==0n)check(Math.abs(actual-Number(num)/Number(den))<1e-14,"amplification polynomial mismatch");
   }
-  return {scope:"REFERENCE_ONLY; host binary64, fixed steps; no guest or certified error bound",results,negativeControls:rejects.length,mutationWitnesses:witnesses,exactRationalPoints:257,callerStatePreserved:true};
+  return {scope:"REFERENCE_ONLY; host binary64, fixed steps; no guest or certified error bound",results,negativeControls:rejects.length,mutationWitnesses:witnesses,exactRationalPoints:257,callerStatePreserved:true,reusedBufferChecks:8,invalidMethodNoCallback:true};
 }
 console.log(JSON.stringify(runNumerics(),null,2));
