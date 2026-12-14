@@ -1,7 +1,7 @@
 {
   "contract": "atto-declarative-distributed-architecture",
   "version": 1,
-  "status": "PROPOSED_NOT_RATIFIED",
+  "status": "SUPPLEMENTAL_PROPOSED_NOT_RATIFIED",
   "spec_proposal": "https://github.com/atto-lang/atto-spec/pull/764",
   "evidence_policy": {
     "initial_status": "NOT_EXECUTED",
@@ -11,58 +11,9 @@
     "unsupported_is_pass": false,
     "require_positive_and_negative_controls": true,
     "require_exact_source_tree_compiler_artifact_and_target": true,
-    "require_actual_steps_and_independent_receipt_authentication": true
+    "require_actual_steps_and_independent_receipt_authentication": true,
+    "canonical_registry_owns_backend_status": true
   },
-  "backend_profiles": [
-    {
-      "id": "java",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "llvm",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "forge",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "net",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "wasm",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "cranelift",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "rs-native",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "rs-wasm",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "js",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "hdl",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "realtime",
-      "status": "NOT_EXECUTED"
-    },
-    {
-      "id": "atto",
-      "status": "NOT_EXECUTED"
-    }
-  ],
   "cases": [
     {
       "id": "DA01",
@@ -424,5 +375,6 @@
       "stage": "GUEST",
       "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "canonical_registry": "architecture-gitops-v1.json"
 }
