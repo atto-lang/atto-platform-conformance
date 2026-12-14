@@ -14,7 +14,7 @@ import { resolve, join, isAbsolute } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { classify, overall } from './actor-state-admission-result.mjs';
+import { classify, overall, extractDiagnosticCodes } from './actor-state-admission-result.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const registry = JSON.parse(readFileSync(join(root,'contracts/actor-attached-state-v1.json'),'utf8'));
@@ -45,14 +45,16 @@ try {
     const args = argvTemplate.map(x => x.replaceAll('{source}',source).replaceAll('{artifact}',artifact));
     const run = spawnSync(compiler,args,{encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
     const diagnostics = (run.stderr ?? '')+'\n'+(run.stdout ?? '');
-    const actualCode = diagnostics.match(/\bE_[A-Z0-9_]+\b/)?.[0] ?? null;
+    // Never pick the first matching error code from ambiguous compiler output.
+    const diagnosticCodes = extractDiagnosticCodes(diagnostics);
+    const actualCode = diagnosticCodes.length === 1 ? diagnosticCodes[0] : null;
     let info;
     try { info = lstatSync(artifact); }
     catch (err) { if (err.code !== 'ENOENT') throw err; }
     const emitted = {present: !!info, regular: info?.isFile() ?? false, size: info?.size ?? 0};
-    const status = classify(c.kind, run, emitted, actualCode, expectedDiagnostics[c.id]);
+    const status = classify(c.kind, run, emitted, actualCode, expectedDiagnostics[c.id], diagnosticCodes.length);
     results.push({
-      id:c.id, kind:c.kind, status, diagnostic:actualCode, artifact_emitted:emitted.present, artifact_regular:emitted.regular, artifact_bytes:emitted.size,
+      id:c.id, kind:c.kind, status, diagnostic:actualCode, diagnostic_codes:diagnosticCodes, artifact_emitted:emitted.present, artifact_regular:emitted.regular, artifact_bytes:emitted.size,
       process_status:run.status, process_signal:run.signal ?? null,
       error:run.error?.message ?? null
     });
