@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit.",
   "cases": [
     {
       "id": "direct-baseline",
@@ -153,6 +153,119 @@
       "require_diagnostic": true,
       "require_no_artifact": true,
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "grouped-return-sequence",
+      "path": "grouped-return-sequence.atto",
+      "git_blob_sha": "8745d87a1d4e85815f40873a163724752589d5fc",
+      "expect": "pass",
+      "exit_code": 4,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "grouped-return-sequence-control",
+      "path": "grouped-return-sequence-control.atto",
+      "git_blob_sha": "0df8498dbb99411fe5e69720bb24609aa8b36914",
+      "expect": "pass",
+      "exit_code": 4,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ungrouped-return-sequence-reject",
+      "path": "ungrouped-return-sequence-reject.atto",
+      "git_blob_sha": "b66dcbf804ed1cc9e1c251934613fd7cf908864c",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-explicit-borrow",
+      "path": "bare-explicit-borrow.atto",
+      "git_blob_sha": "dae5f4bd7bc2425fcf7bd9ca065bc2d05c50b0c7",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-explicit-borrow",
+      "path": "direct-explicit-borrow.atto",
+      "git_blob_sha": "a085495d132716a9dceb25f3ee49d2e492301518",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-take",
+      "path": "bare-take.atto",
+      "git_blob_sha": "78096d7fb49a4875bfabd755bc26a19e221331c8",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-take",
+      "path": "direct-take.atto",
+      "git_blob_sha": "1d92fb9a00680523f587463276932360ea243827",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-use-after-take-reject",
+      "path": "bare-use-after-take-reject.atto",
+      "git_blob_sha": "0e1ae673adabb5e7a59581e35b6274f1ce1f3e56",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-mutable-borrow",
+      "path": "bare-mutable-borrow.atto",
+      "git_blob_sha": "df488a54eb760153e73ae4ef7392bf79be15466e",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-mut-shorthand",
+      "path": "bare-mut-shorthand.atto",
+      "git_blob_sha": "0d87e0afed61bfc02ed8d4d9d87689ddd56b3347",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "direct-mut-control",
+      "path": "direct-mut-control.atto",
+      "git_blob_sha": "a5772e5d4e165c5e8ad69fcf6e8df14f375b2456",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-readonly-mutation-reject",
+      "path": "bare-readonly-mutation-reject.atto",
+      "git_blob_sha": "41fc9495845c84556ff006730571a6cbc820fc12",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "required_additional_ownership_vectors": {
+    "status": "NOT_EXECUTED",
+    "note": "Require matching direct, parenthesized intrinsic and bare cases for each already-admitted profile; do not invent shared-handle or copy ABI.",
+    "cases": [
+      "share! eligible shared owner; reject borrowed/unshareable operand",
+      "copy! shallow copy and copy!! deep copy with matching copy-capable formal",
+      "named ownership prefixes and source-order loans",
+      "incompatible simultaneous mutable/read loans",
+      "double consuming call; move after take!",
+      "borrowed result and suspension/escape checking",
+      "apply with qualified product and partial-move projections",
+      "exception and cancellation cleanup; compare loan/move/drop plans"
+    ]
+  }
 }
