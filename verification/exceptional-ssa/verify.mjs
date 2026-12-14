@@ -12,10 +12,11 @@ const wire = rows => rows.join('\n') + '\n';
 function decode(run, count) {
   if (run.error || run.signal || run.status !== 0 || run.stderr !== '')
     throw Error('solver process failed or produced stderr');
-  if (typeof run.stdout !== 'string' || !/^(?:(?:sat|unsat)\n)+$/.test(run.stdout))
+  if (typeof run.stdout !== 'string' || !run.stdout.endsWith('\n'))
     throw Error('malformed solver transcript');
   const rows = run.stdout.slice(0, -1).split('\n');
-  if (rows.length !== count) throw Error('solver response count mismatch');
+  if (rows.length !== count || rows.some(row => row !== 'sat' && row !== 'unsat'))
+    throw Error('invalid solver response count or token');
   return rows;
 }
 function substitute(model, old, replacement, index, expected) {
@@ -47,13 +48,14 @@ function negativeControls() {
     {stdout:wire(baseline)+'sat\n'}, {stdout:wire(baseline.slice(1))},
     {stdout:wire(baseline).replace('unsat','unsat ')},
     {stdout:wire(baseline).replace('unsat','UNSAT')},
+    {stdout:wire(baseline.slice(1))+'\n'},
   ];
   for (const patch of bad) assert.throws(()=>decode({...good,...patch},10));
   assert.throws(()=>substitute('a a','a','b',0,baseline));
   assert.throws(()=>substitute('a','missing','b',0,baseline));
   assert.throws(()=>substitute('a','a','b',6,baseline));
   assert.equal(substitute('a','a','b',0,baseline),'b');
-  console.log('EXCEPTIONAL_SSA_RUNNER_NEGATIVE_CONTROLS_PASS cases=15');
+  console.log('EXCEPTIONAL_SSA_RUNNER_NEGATIVE_CONTROLS_PASS cases=16');
 }
 negativeControls();
 if (process.argv.length !== 2) throw Error('unexpected proof runner arguments');
