@@ -741,12 +741,39 @@
         "Clang 17.0 C++17 -O1 ASan/UBSan -Wall -Wextra -Werror"
       ],
       "result": "PASSED_SCOPE_ONLY",
-      "forge_guest": "UNSUPPORTED_TYPED_STRING_IR"
+      "forge_guest": "UNSUPPORTED_TYPED_STRING_IR",
+      "dynamic": {
+        "status": "PASSED_SCOPE_ONLY",
+        "cases_per_toolchain": 386542,
+        "toolchains": [
+          "GCC C++17 ASan/UBSan",
+          "Clang C++17 ASan/UBSan"
+        ],
+        "scanner_blob": "57c7ab7c37257e56b372797665c3e8dd52a40b39",
+        "witness_blob": "c47209bcea24fca9db7e9d60b99032a400752d97",
+        "scope": "Collecting and non-collecting scans agree; static decoding differential against previous scanner; exact hole spans, mixed nested modes and shared budget boundaries. No actual compiler build or guest test."
+      }
     }
   },
   "implementation_limits": {
     "java": "Raw-fence candidate nesting in ordinary pipe interpolation rejects conservatively until contextual raw fence lexer is unified; strict AST paths retain existing template restrictions. Named schema resolution and dynamic checked providers not implemented.",
     "formatter": "Fail-closed guard staged in atto-format.rs #134; no formatting support yet and Rust tests NOT_EXECUTED.",
-    "native": "Static-only; no change to dynamic compiler parity."
+    "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending."
+  },
+  "formal_model": {
+    "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
+    "path": "formal/pipe_template_transition_v1.smt2",
+    "blob": "0bdc4c023c1d86c23b8b8da0d1d52ab8ac44cacc",
+    "solver": "Z3",
+    "counterexample_queries": 6,
+    "results": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "scope": "Integer transition model assuming correct match, recursive return and bounds guards. Proves cursor progress/range, nonexpanding decoded text, exact close consumption, resumption after hole, and guarded counter increments. Does not establish source code refines the model, correct matching, recursive termination of implementation, SQL safety or guest correctness."
   }
 }
