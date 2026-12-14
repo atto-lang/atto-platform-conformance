@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 const registry = JSON.parse(readFileSync(new URL("../contracts/declarative-distributed-architecture-v1.json", import.meta.url), "utf8"));
+const canonical = JSON.parse(readFileSync(new URL("../contracts/architecture-gitops-v1.json", import.meta.url), "utf8"));
 
 function makeGraph(nodes, edges) {
   if (!Array.isArray(nodes) || !Array.isArray(edges)) throw new Error("invalid graph");
@@ -45,15 +46,18 @@ function canonicalGraph(g) {
   return JSON.stringify([...g.keys()].sort().map(id => [id, [...g.get(id)].sort()]));
 }
 
-function runChecks(assert, test, registry) {
-  test("registry has unique 36 paired targets and 12 unexecuted profiles", () => {
+function runChecks(assert, test, registry, canonical) {
+  test("registry has 36 paired supplemental targets and a single canonical backend inventory", () => {
     assert.deepEqual(registry.cases.map(c=>c.id), Array.from({length:36},(_,i)=>"DA"+String(i+1).padStart(2,"0")));
-    assert.deepEqual(registry.backend_profiles.map(p=>p.id).sort(), ["java","llvm","forge","net","wasm","cranelift","rs-native","rs-wasm","js","hdl","realtime","atto"].sort());
+    assert.equal(registry.canonical_registry,"architecture-gitops-v1.json");
+    assert.equal(registry.evidence_policy.canonical_registry_owns_backend_status,true);
+    assert.equal(Object.hasOwn(registry,"backend_profiles"),false);
+    assert.deepEqual(canonical.backend_profiles.slice().sort(), ["atto","cranelift","forge","hdl","java","js","llvm","mini","net","realtime","rs","rust","wasm","wasmtime"].sort());
     for (const c of registry.cases) {
       for (const field of ["positive","negative","expected_positive","expected_negative","stage"]) assert.ok(typeof c[field]==="string" && c[field].trim());
       assert.equal(c.status,"NOT_EXECUTED");
     }
-    for (const p of registry.backend_profiles) assert.equal(p.status,"NOT_EXECUTED");
+    for (const c of canonical.cases) assert.deepEqual(Object.keys(c.backend_results).sort(),canonical.backend_profiles.slice().sort());
     assert.equal(registry.evidence_policy.zero_step_ci,"NOT_EXECUTED");
     assert.equal(registry.evidence_policy.host_model_is_guest_evidence,false);
     assert.equal(registry.evidence_policy.parser_rejection_is_semantic_negative,false);
@@ -104,4 +108,4 @@ function runChecks(assert, test, registry) {
   });
 }
 
-runChecks(assert, test, registry);
+runChecks(assert, test, registry, canonical);
