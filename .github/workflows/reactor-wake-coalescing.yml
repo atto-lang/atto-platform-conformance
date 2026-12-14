@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/ReactorWakeCoalescingV1.mjs)" = d89227e1a1f6a17a10c6e7699e0703935961d63b
+          test "$(git hash-object formal/ReactorWakeCoalescingV1.mjs)" = 97c490c8e4c336286b2db5dd7b13f257b960525d
           node formal/ReactorWakeCoalescingV1.mjs
           git diff --exit-code HEAD --
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
