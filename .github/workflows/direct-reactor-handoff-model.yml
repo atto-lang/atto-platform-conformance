@@ -23,6 +23,6 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
-          test "$(git hash-object formal/DirectReactorHandoffV1.mjs)" = 58feb78b17a01dc0d7f89fc4aec8f15eeb30dcaf
+          test "$(git hash-object formal/DirectReactorHandoffV1.mjs)" = 8415bf395730fe8cce2c35d52bea2870482d2768
           node formal/DirectReactorHandoffV1.mjs
           git diff --exit-code HEAD --
