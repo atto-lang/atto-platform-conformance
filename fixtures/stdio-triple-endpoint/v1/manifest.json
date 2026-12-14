@@ -1,0 +1,30 @@
+{
+  "schema": "atto.stdio.triple-endpoint.v1",
+  "status": "TARGET_NOT_EXECUTED",
+  "profile": "closed-hosted-literal-v1",
+  "fixture": "fixtures/stdio-triple-endpoint/v1/main.atto",
+  "aliases": {
+    "stdio.out": "process.stdout",
+    "stdio.err": "process.stderr",
+    "stdio.meta": "process.stdmeta"
+  },
+  "runs": [
+    {
+      "id": "bound",
+      "exitCode": 7,
+      "admissionFailure": null,
+      "stdout_hex": "6f75740a646f6e650a",
+      "stderr_hex": "6572720a",
+      "stdmeta_hex": "c3a90af09f98800a0a"
+    },
+    {
+      "id": "unbound",
+      "exitCode": 74,
+      "admissionFailure": "METADATA_UNAVAILABLE",
+      "stdout_hex": "6f75740a",
+      "stderr_hex": "",
+      "stdmeta_hex": ""
+    }
+  ],
+  "evidence_rule": "A capture oracle is not proof of guest execution. A PASS requires an actual compiled guest, exact source and compiler revision, three distinct captures and observed exit/admission disposition."
+}
