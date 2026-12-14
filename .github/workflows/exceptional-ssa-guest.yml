@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED"
-          test "$(git hash-object verification/exceptional-ssa/first-failure-guest.mjs)" = dd7907cfca0c6b03a6959e67d274ce3894700e4f
+          test "$(git hash-object verification/exceptional-ssa/first-failure-guest.mjs)" = 5ef656146cf0253b172d77c091aef8cd3766db79
           export GIT_TERMINAL_PROMPT=0
           git init "$RUNNER_TEMP/compiler"
           git -C "$RUNNER_TEMP/compiler" -c credential.helper= fetch --depth=1 "https://github.com/atto-lang/atto-source.$REPO.git" "$HEAD"

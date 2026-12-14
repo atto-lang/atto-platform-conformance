@@ -52,8 +52,8 @@ async function qualify(src,rows,shape){
  writeFileSync(input,src);rmSync(artifact,{force:true});
  const expected=rows.map(([args,prior])=>{const [status,value,route]=oracle(shape,args);routes[route]++;observations++;return [status,status===0?value:prior]});
  if(backend==='js'){
-   const emitted=js.compileAttoScalarV1(src);
-   assert.equal(js.compileAttoScalarV1(src),emitted);
+   const emitted=js.compileProgramV2(src);
+   assert.equal(js.compileProgramV2(src),emitted);
    const guest=await import('data:text/javascript;base64,'+Buffer.from(emitted).toString('base64'));
    for(const [i,[args]] of rows.entries()){
      let status=0,value=null;
