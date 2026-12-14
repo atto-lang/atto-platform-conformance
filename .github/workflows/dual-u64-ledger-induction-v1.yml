@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git hash-object formal/dual-u64-ledger-induction-v1.smt2)" = 1b7c1143c8ff664d9cee935901b4f062d32b6d6c
-          test "$(git hash-object formal/dual-u64-ledger-induction-v1.mjs)" = c8527d543832d061a6635a130ee012ab6b31659f
+          test "$(git hash-object formal/dual-u64-ledger-induction-v1.mjs)" = b53f57058804e2521f291260b91ded78c10c63a6
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           z3 --version

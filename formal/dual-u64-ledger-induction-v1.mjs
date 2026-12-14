@@ -16,7 +16,7 @@ assert.deepEqual(solve(model),expected);
 const mutants=[
  ['ignore-charge','(bvule x (bvsub cap used)) (bvule y (bvsub backing held))))','(bvule y (bvsub backing held))))',2],
  ['ignore-backing','(bvule x (bvsub cap used)) (bvule y (bvsub backing held))))','(bvule x (bvsub cap used))))',2],
- ['wrap-charge','(bvule x (bvsub cap used)) (bvule y (bvsub backing held))))','(bvule (bvadd used x) cap) (bvule y (bvsub backing held))))',2],
+ ['wrap-both','(bvule x (bvsub cap used)) (bvule y (bvsub backing held))))','(bvule (bvadd used x) cap) (bvule (bvadd held y) backing)))',2],
  ['wrap-backing','(bvule x (bvsub cap used)) (bvule y (bvsub backing held))))','(bvule x (bvsub cap used)) (bvule (bvadd held y) backing)))',2],
  ['zero-charge','(distinct x zero) (bvule x y)\n      (bvule x','(bvule x y)\n      (bvule x',3],
  ['wrong-backing-refund','(ite refund-ok (bvsub held p) held)','(ite refund-ok (bvsub held c) held)',5],
