@@ -30,13 +30,14 @@
       "id": "par-reduce-law",
       "path": "par-reduce-law.atto",
       "blob": "c936858061062665879cbe3ef872be9798d58856",
-      "kind": "accept",
+      "kind": "reject",
       "markers": [
         "law associative Integer.checked_add",
         "law identity Integer.checked_add 0",
         "par reduce"
       ],
-      "status": "not_executed"
+      "status": "not_executed",
+      "note": "The pinned source's claimed law discharge is intentionally untrusted. A length bound and identity are insufficient to justify checked-add tree reassociation."
     },
     {
       "id": "gpu-session-submit",

@@ -68,7 +68,7 @@
       "generatedWhen": "par reduce",
       "defaultTier": "typed-effect-fact",
       "failureMode": "typed rejection",
-      "requiredEvidence": "a law clause or a proved law instance; operator spelling is not evidence"
+      "requiredEvidence": "Checked proof of associativity on the admitted operand domain, including preservation of intermediate checked failure and reference evaluation order; a law clause is an obligation, not evidence."
     },
     {
       "id": "O5",
@@ -76,7 +76,7 @@
       "generatedWhen": "par reduce",
       "defaultTier": "typed-effect-fact",
       "failureMode": "typed rejection",
-      "requiredEvidence": "a law clause naming the identity element"
+      "requiredEvidence": "Checked identity law on the admitted domain; a law clause alone is not evidence."
     },
     {
       "id": "O6",
@@ -121,14 +121,42 @@
   "protocolModel": {
     "name": "DeviceKernel",
     "surface": "reuses the candidate define protocol / state surface from research/par-inspired-direction-v1.md",
-    "states": ["Idle", "Submitted", "Completed", "Cancelled", "DeviceLost"],
-    "transitions": [
-      {"from": "Idle", "message": "Submit", "to": "Submitted", "reply": "Admitted"},
-      {"from": "Submitted", "message": "Fence", "to": "Completed", "reply": "Completed"},
-      {"from": "Submitted", "message": "Cancel", "to": "Cancelled"},
-      {"from": "Submitted", "message": "DeviceLost", "to": "DeviceLost"}
+    "states": [
+      "Idle",
+      "Submitted",
+      "Completed",
+      "Cancelled",
+      "DeviceLost"
     ],
-    "terminal": ["Completed", "Cancelled", "DeviceLost"],
+    "transitions": [
+      {
+        "from": "Idle",
+        "message": "Submit",
+        "to": "Submitted",
+        "reply": "Admitted"
+      },
+      {
+        "from": "Submitted",
+        "message": "Fence",
+        "to": "Completed",
+        "reply": "Completed"
+      },
+      {
+        "from": "Submitted",
+        "message": "Cancel",
+        "to": "Cancelled"
+      },
+      {
+        "from": "Submitted",
+        "message": "DeviceLost",
+        "to": "DeviceLost"
+      }
+    ],
+    "terminal": [
+      "Completed",
+      "Cancelled",
+      "DeviceLost"
+    ],
     "linearity": {
       "lease": "affine; moved into Submit and returned only by Completed or Cancelled",
       "copyShareEscape": "rejected (O6)",
@@ -195,11 +223,31 @@
       "fixtureId": "par-map-disjoint",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O1", "O2", "O6", "O8"],
-        "tiers": {"O2": "intervals"},
+        "obligations": [
+          "O1",
+          "O2",
+          "O6",
+          "O8"
+        ],
+        "tiers": {
+          "O2": "intervals"
+        },
         "guest_artifact": true
       },
-      "model": {"writeSets": [[0], [1], [2]], "topology": "tree"},
+      "model": {
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "topology": "tree"
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -212,16 +260,33 @@
     },
     {
       "id": "PPV1-002",
-      "name": "par-reduce-law-discharge",
-      "classification": "positive",
+      "name": "reject-asserted-checked-add-associativity",
+      "classification": "negative",
       "fixtureId": "par-reduce-law",
       "expected": {
-        "kind": "admitted",
-        "obligations": ["O1", "O2", "O4", "O5", "O7", "O8"],
-        "tiers": {"O4": "typed-effect-fact", "O5": "typed-effect-fact"},
-        "guest_artifact": true
+        "kind": "rejected",
+        "code": "E_UNPROVED_OBLIGATION",
+        "obligations": [
+          "O4"
+        ],
+        "tiers": {
+          "O4": "unknown"
+        },
+        "guest_artifact": false,
+        "witness": {
+          "a": "9223372036854775807",
+          "b": "1",
+          "c": "-1",
+          "left": "overflow",
+          "right": "9223372036854775807"
+        }
       },
-      "model": {"topology": "tree"},
+      "model": {
+        "topology": "tree",
+        "checkedReduction": {
+          "requiresIntermediateRangeProof": true
+        }
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -239,11 +304,25 @@
       "fixtureId": "gpu-session-submit",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O6", "O9"],
-        "protocolStates": ["Idle", "Submitted", "Completed"],
+        "obligations": [
+          "O6",
+          "O9"
+        ],
+        "protocolStates": [
+          "Idle",
+          "Submitted",
+          "Completed"
+        ],
         "guest_artifact": true
       },
-      "model": {"topology": "tree", "leaseOps": ["submit", "fence"], "settled": 1},
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "fence"
+        ],
+        "settled": 1
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -261,11 +340,17 @@
       "fixtureId": "interval-bounds",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O2"],
-        "tiers": {"O2": "intervals"},
+        "obligations": [
+          "O2"
+        ],
+        "tiers": {
+          "O2": "intervals"
+        },
         "guest_artifact": true
       },
-      "model": {"topology": "tree"},
+      "model": {
+        "topology": "tree"
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -283,11 +368,32 @@
       "fixtureId": "presburger-tile",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O2", "O3", "O6", "O9"],
-        "tiers": {"O3": "presburger"},
+        "obligations": [
+          "O2",
+          "O3",
+          "O6",
+          "O9"
+        ],
+        "tiers": {
+          "O3": "presburger"
+        },
         "guest_artifact": true
       },
-      "model": {"writeSets": [[0, 2, 4], [1, 3, 5]], "topology": "tree"},
+      "model": {
+        "writeSets": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "topology": "tree"
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -305,11 +411,28 @@
       "fixtureId": "tree-fanin",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O3", "O7", "O8"],
+        "obligations": [
+          "O3",
+          "O7",
+          "O8"
+        ],
         "deadlock": false,
         "guest_artifact": true
       },
-      "model": {"topology": "tree", "edges": [["root", "left"], ["root", "right"]], "depth": 3},
+      "model": {
+        "topology": "tree",
+        "edges": [
+          [
+            "root",
+            "left"
+          ],
+          [
+            "root",
+            "right"
+          ]
+        ],
+        "depth": 3
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -331,7 +454,15 @@
         "settled": 1,
         "guest_artifact": true
       },
-      "model": {"topology": "tree", "leaseOps": ["submit", "cancel", "fence"], "settled": 1},
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "cancel",
+          "fence"
+        ],
+        "settled": 1
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -349,12 +480,21 @@
       "fixtureId": "erasure-bounds",
       "expected": {
         "kind": "admitted",
-        "obligations": ["O2", "O3"],
-        "erasedChecks": ["bounds", "overflow"],
+        "obligations": [
+          "O2",
+          "O3"
+        ],
+        "erasedChecks": [
+          "bounds",
+          "overflow"
+        ],
         "receiptRequired": true,
         "guest_artifact": true
       },
-      "model": {"topology": "tree", "receipt": "O2=intervals;O3=presburger"},
+      "model": {
+        "topology": "tree",
+        "receipt": "O2=intervals;O3=presburger"
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -373,11 +513,23 @@
       "expected": {
         "kind": "rejected",
         "code": "E_UNPROVED_OBLIGATION",
-        "obligations": ["O4", "O5"],
-        "tiers": {"O4": "unknown", "O5": "unknown"},
+        "obligations": [
+          "O4",
+          "O5"
+        ],
+        "tiers": {
+          "O4": "unknown",
+          "O5": "unknown"
+        },
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "unproved": ["O4", "O5"]},
+      "model": {
+        "topology": "tree",
+        "unproved": [
+          "O4",
+          "O5"
+        ]
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -396,11 +548,26 @@
       "expected": {
         "kind": "rejected",
         "code": "E_PAR_ALIAS_WRITE",
-        "obligations": ["O3"],
-        "witness": {"branchA": 0, "branchB": 0},
+        "obligations": [
+          "O3"
+        ],
+        "witness": {
+          "branchA": 0,
+          "branchB": 0
+        },
         "guest_artifact": false
       },
-      "model": {"writeSets": [[0], [0]], "topology": "tree"},
+      "model": {
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "topology": "tree"
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -419,10 +586,20 @@
       "expected": {
         "kind": "rejected",
         "code": "E_LEASE_COPY",
-        "obligations": ["O6"],
+        "obligations": [
+          "O6"
+        ],
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "leaseOps": ["submit", "copy", "fence"], "settled": 0},
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "copy",
+          "fence"
+        ],
+        "settled": 0
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -444,7 +621,19 @@
         "deadlock": true,
         "guest_artifact": false
       },
-      "model": {"topology": "cycle", "edges": [["Waiting", "AwaitingPong"], ["AwaitingPong", "Waiting"]]},
+      "model": {
+        "topology": "cycle",
+        "edges": [
+          [
+            "Waiting",
+            "AwaitingPong"
+          ],
+          [
+            "AwaitingPong",
+            "Waiting"
+          ]
+        ]
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -465,7 +654,13 @@
         "code": "E_PROTOCOL_ORDER",
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "leaseOps": ["fence"], "settled": 0},
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "fence"
+        ],
+        "settled": 0
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -486,7 +681,10 @@
         "code": "E_RUNTIME_CODEGEN",
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "runtimeCodegen": true},
+      "model": {
+        "topology": "tree",
+        "runtimeCodegen": true
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -507,7 +705,21 @@
         "code": "E_TENANT_MIX",
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "tenants": ["a", "b"], "writeSets": [[0], [0]]},
+      "model": {
+        "topology": "tree",
+        "tenants": [
+          "a",
+          "b"
+        ],
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",
@@ -528,7 +740,15 @@
         "code": "E_PROTOCOL_ORDER",
         "guest_artifact": false
       },
-      "model": {"topology": "tree", "leaseOps": ["submit", "publish", "fence"], "settled": 0},
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "publish",
+          "fence"
+        ],
+        "settled": 0
+      },
       "execution": {
         "rust-wasm": "NOT_EXECUTED",
         "java-graalvm": "NOT_EXECUTED",

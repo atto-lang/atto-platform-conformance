@@ -267,3 +267,26 @@ test('negative cases cannot smuggle runtime codegen or tenant mixing', () => {
   }
   assert.ok(registry.cases.every(entry => entry.expected.kind !== 'executed' && entry.expected.kind !== 'passed'));
 });
+
+test('checked i64 reassociation requires intermediate-range proof, not a law assertion', () => {
+  const entry = casesById.get('PPV1-002');
+  const fixture = fixturesById.get(entry.fixtureId);
+  assert.equal(entry.classification, 'negative');
+  assert.equal(fixture.kind, 'reject');
+  assert.equal(entry.expected.guest_artifact, false);
+  assert.equal(entry.expected.tiers.O4, 'unknown');
+  const hi = (1n << 63n) - 1n, lo = -(1n << 63n);
+  const checked = (a, b) => {
+    const s = a + b;
+    if (s < lo || s > hi) throw new RangeError('overflow');
+    return s;
+  };
+  assert.throws(() => checked(checked(hi, 1n), -1n), RangeError);
+  assert.equal(checked(hi, checked(1n, -1n)), hi);
+  assert.equal(checked(checked(-1n, hi), 1n), hi);
+  assert.throws(() => checked(-1n, checked(hi, 1n)), RangeError);
+  for (const a of [lo, -1n, 0n, 1n, hi]) {
+    assert.equal(checked(a, 0n), a);
+    assert.equal(checked(0n, a), a);
+  }
+});
