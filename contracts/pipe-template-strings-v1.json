@@ -615,7 +615,15 @@
       "scanner_blob": "cfb1118c8288e637ed776541749948c3955dfbb8",
       "witness_blob": "2b4749c5c76cc94aa4ea41583c8dc02146026dfe",
       "toolchain": "JDK 21.0.12.1 javac -Xlint:all -Werror",
-      "result": "PASSED_SCOPE_ONLY"
+      "result": "PASSED_SCOPE_ONLY",
+      "configured_sql_suffix": {
+        "status": "PASSED_SCOPE_ONLY",
+        "cases": 13,
+        "parser_blob": "2ca125f66c81d450a405d3815e19b046cc709b1a",
+        "raw_fence_blob": "c93421498a1d56f409987557a4b3c031e86c744b",
+        "witness_blob": "42417a502380ad9998c538c959a34034ef1a6423",
+        "scope": "Static suffix decoding, legacy quote/raw compatibility, trim option, malformed tags, dynamic holes and unresolved schema rejection. Does not execute SQL, resolve schema names or verify guest lowering."
+      }
     },
     "native": {
       "llvm_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2341",
