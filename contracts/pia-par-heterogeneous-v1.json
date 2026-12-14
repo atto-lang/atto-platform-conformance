@@ -662,5 +662,37 @@
       "logical extent guard alone allows byte-offset wrap"
     ],
     "limitations": "64-bit bit-vector reference, no allocation provenance, byte capacity authorization, real compiler/device execution or refinement."
+  },
+  "footprint_sweep_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-footprint-sweep-v1.smt2",
+    "git_blob_sha": "2065d0ee48fdd0792a64f4741677b828e494cc07",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "sat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "case_ids": [
+      "P03",
+      "P04",
+      "G04"
+    ],
+    "claims": [
+      "For sorted nonempty half-open intervals, new writer conflicts iff a prior endpoint exceeds its start; new reader conflicts iff a prior writer endpoint exceeds its start.",
+      "Maximum endpoint update preserves the existential prior-endpoint predicate."
+    ],
+    "induction": "Base: empty prefix maxima zero and nonnegative starts. Step: max(old,new)>start iff old>start or new>start; writer-only maximum is unchanged for a reader. The sorted-order premise ensures all earlier starts <= current start. Thus fold covers any finite sorted prefix.",
+    "negative_controls": [
+      "last interval only",
+      "ignores prior writer on a read",
+      "inclusive adjacency",
+      "discard maximum on update"
+    ],
+    "limitations": "Mathematical interval predicate and summary update only. Does not authenticate allocations, prove parser or machine arithmetic, ensure synchronization, or qualify physical GPU."
   }
 }
