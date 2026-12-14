@@ -333,6 +333,94 @@
         "wasm": "NOT_EXECUTED",
         "wasmtime": "NOT_EXECUTED"
       }
+    },
+    {
+      "id": "ARCH15",
+      "name": "Scoped completeness",
+      "positive": "Unresolved DATA dispatch originates outside the reachable bypass region; scoped no-path claim is proved under explicit assumptions",
+      "negative": "Reachable unresolved dispatch can target forbidden destination; return UNCERTIFIED",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ARCH16",
+      "name": "Known violation with uncertainty",
+      "positive": "Known bypass path refutes claim even if other outgoing dispatch remains unresolved",
+      "negative": "Do not replace a known counterexample with UNCERTIFIED or a pass",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ARCH17",
+      "name": "Mediation projection",
+      "positive": "An unresolved edge at the excluded authorized gateway cannot create a gateway-avoiding path",
+      "negative": "An unresolved edge from a reachable non-gateway source makes the bypass claim uncertified",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "ARCH18",
+      "name": "Invalid claims and evidence scope",
+      "positive": "Valid distinct endpoints and intermediary checked against exact typed graph",
+      "negative": "Invalid endpoint, self-claim, or excluded endpoint is INVALID, never certified",
+      "backend_results": {
+        "atto": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "hdl": "NOT_EXECUTED",
+        "java": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "mini": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "realtime": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "rust": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "wasmtime": "NOT_EXECUTED"
+      }
     }
   ]
 }
