@@ -1,5 +1,4 @@
 // expect-exit: 42
-define class LocalLoanItem as pub let int number = 21; end
 pub fnc main(): int {
   let mut int v = 21;
   const int y = v;

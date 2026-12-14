@@ -1,0 +1,3 @@
+# Bounded local loan model
+
+Run `node formal/implicit-local-borrow-bounded-v1.js`. Model functions executed in the connector JavaScript runtime: {"states":19,"transitions":684,"allowed":108,"denied":576,"mutants_detected":7}. Three named slots, one allocation, sequential lexical loans. Checks owner uniqueness, acyclic loan ancestry terminating at the owner, no writes/moves with live loans, no loan escape or authority escalation, and parent-before-child release exclusion. Seven deliberate defective rules must be detected. The model does not establish compiler extraction, CFG cleanup, suspension safety, code generation, concurrency, heap layout, or unbounded correctness. Exact checked-in Node/hosted run and compiled guest qualification are separate.
