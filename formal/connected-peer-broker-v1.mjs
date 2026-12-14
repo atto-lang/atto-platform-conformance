@@ -31,7 +31,7 @@ for (const [old,repl,i] of [
  ['(= granted-epoch current-epoch) target-public','target-public',0],
  ['and verified-boundary','and true',0],
  ['peer-public peer-allowed (= target-ip peer-ip)','peer-public peer-allowed',1],
- ['(= target-port peer-port)))','true))',1],
+ ['\n       (= target-port peer-port)))','\n       true))',1],
  ['pre peer-public peer-allowed','pre peer-allowed',2],
  ['pre peer-public peer-allowed','pre peer-public',2],
  ['target-public target-allowed','target-allowed',2],
