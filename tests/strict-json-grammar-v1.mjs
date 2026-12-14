@@ -11,7 +11,20 @@ function read(h){
  const ws=()=>{while(i<s.length&&/[ \t\r\n]/.test(s[i]))i++;};
  function str(){
   const start=i;assert.equal(s[i++],'"');
-  while(i<s.length){const c=s[i++];if(c==='"')return JSON.parse(s.slice(start,i));if(c==='\\')i++;}
+  while(i<s.length){
+   const c=s[i++];
+   if(c==='"'){
+    const decoded=JSON.parse(s.slice(start,i));
+    // JSON.parse accepts escaped isolated UTF-16 surrogates. Atto's
+    // strict scalar-string profile refuses them in both names and values.
+    for(const scalar of decoded){
+     const cp=scalar.codePointAt(0);
+     assert.ok(cp<0xd800||cp>0xdfff,'isolated UTF-16 surrogate');
+    }
+    return decoded;
+   }
+   if(c==='\\')i++;
+  }
   throw Error('unterminated string');
  }
  function walk(depth){
@@ -41,4 +54,22 @@ assert.deepEqual([accepts,rejects],[5,7]);
 for(const s of ['{"a":0,"a":1}','{"outer":{"a":0,"\\u0061":1}}','[{"a":1,"a":2}]','{"a\\u0062":1,"ab":2}'])assert.throws(()=>read(hex(s)));
 for(const s of ['[{"a":1},{"a":2}]','{"a":{"a":1}}','{"a":1,"A":2}','{"a":1,"ab":2}'])assert.deepEqual(read(hex(s)),JSON.parse(s));
 for(const h of ['22c08022','22eda08022','22f490808022','22ff22'])assert.throws(()=>read(h));
-console.log(JSON.stringify({scope:'HOST_ONLY',accepts,rejects,negativeControls:8,positiveControls:4}));
+// Keep the shared 12-vector manifest byte-identical. These additional
+// host controls exercise scalar identity, exact names and object-local scope.
+const scalarRejects=[
+ '"\\ud800"','"\\udc00"','"\\ud800x"','"\\ud800\\u0041"',
+ '{"\\ud800":1}','{"outer":["\\udc00"]}',
+ '{"😀":1,"\\ud83d\\ude00":2}',
+ '{"WMeHpAB":1,"TZIrKXH":2,"\\u0057MeHpAB":3}'
+];
+const scalarAccepts=[
+ ['"\\ud83d\\ude00"','"😀"'],
+ ['{"\\ud83d\\ude00":1}','{"😀":1}'],
+ ['{"é":1,"e\\u0301":2}','{"é":1,"é":2}'],
+ ['{"Aa":1,"BB":2}','{"Aa":1,"BB":2}'],
+ ['{"WMeHpAB":1,"TZIrKXH":2}','{"WMeHpAB":1,"TZIrKXH":2}'],
+ ['{"TZIrKXH":2,"WMeHpAB":1}','{"TZIrKXH":2,"WMeHpAB":1}']
+];
+for(const input of scalarRejects)assert.throws(()=>read(hex(input)),undefined,input);
+for(const [input,canonical] of scalarAccepts)assert.equal(JSON.stringify(read(hex(input))),canonical,input);
+console.log(JSON.stringify({scope:'HOST_ONLY',accepts,rejects,negativeControls:8+scalarRejects.length,positiveControls:4+scalarAccepts.length}));
