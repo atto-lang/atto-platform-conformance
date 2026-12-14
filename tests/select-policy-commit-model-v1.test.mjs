@@ -1,4 +1,4 @@
-// HOST_ONLY bounded abstract interleavings, not real concurrent runtime or guest proof.
+// HOST_ONLY complete reachable finite-state closure, not real concurrent runtime or guest proof.
 import {test} from 'node:test';
 function verifySelectCommitModel() {
   const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -59,24 +59,32 @@ function verifySelectCommitModel() {
     else if(a.op!=="commit")ensure(s.remaining===n.remaining,"loser charged policy");
     ensure(n.slots.filter(x=>x.phase===2).length<=1,"multiple winners on shared once credit");
   }
-  function explore(mutant,depth){
+  function explore(mutant,maxStates=100000){
     let front=[{s:initial,trace:[]}],seen=new Set([JSON.stringify(initial)]),edges=0;
-    for(let d=0;d<depth;d++){
+    let depth=0;
+    while(front.length){
+      depth++;
       const next=[];
       for(const {s,trace} of front)for(const a of actions){
         const n=step(s,a,mutant);edges++;
         try{check(s,n,a)}catch(e){return {violation:e.message,trace:[...trace,a],states:seen.size,edges};}
         const key=JSON.stringify(n);
-        if(!seen.has(key)){seen.add(key);next.push({s:n,trace:[...trace,a]});}
+        if(!seen.has(key)){
+          ensure(seen.size<maxStates,'state-space budget exceeded; no proof');
+          seen.add(key);next.push({s:n,trace:[...trace,a]});
+        }
       }
       front=next;
     }
     return {states:seen.size,edges,depth,remainingFrontier:front.length};
   }
-  const good=explore("none",12);ensure(!good.violation,JSON.stringify(good));
+  const good=explore("none");ensure(!good.violation,JSON.stringify(good));
+  ensure(good.remainingFrontier===0 && good.states>820 && good.edges===good.states*actions.length,"incomplete transition closure");
+  let budgetRejected=false;try{explore("none",10)}catch(e){budgetRejected=e.message.includes("state-space budget exceeded");}
+  ensure(budgetRejected,"incomplete exploration must fail closed");
   const mutants={};
   for(const m of ["partial-all","cancel-leak","ignore-token","stale-policy"]){
-    const x=explore(m,12);mutants[m]=x;ensure(x.violation,"mutation survived "+m);
+    const x=explore(m);mutants[m]=x;ensure(x.violation,"mutation survived "+m);
   }
   return {good,mutants};
 }
