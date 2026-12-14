@@ -632,5 +632,35 @@
       "artifact"
     ],
     "promotion": "NONE"
+  },
+  "signed_lane_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-signed-lane-v1.smt2",
+    "git_blob_sha": "faade4d464118c5104cd43abbedac608bc1c5ea5",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "case_ids": [
+      "P05",
+      "G01"
+    ],
+    "claims": [
+      "admitted unsigned lane is nonnegative in signed order when signed count is positive",
+      "admitted lane is strictly smaller than positive count",
+      "conservative count <= floor(UINT64_MAX/4) excludes four-byte offset wrap"
+    ],
+    "counterexamples": [
+      "negative extent without signed gate",
+      "negative lane accepted by signed-only comparison",
+      "logical extent guard alone allows byte-offset wrap"
+    ],
+    "limitations": "64-bit bit-vector reference, no allocation provenance, byte capacity authorization, real compiler/device execution or refinement."
   }
 }
