@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/pipe_template_transition_v1.smt2'
       - 'formal/sql_pipe_binding_protocol_v1.smt2'
+      - 'formal/sql_pipe_cancellation_model_v1.mjs'
       - 'contracts/pipe-template-strings-v1.json'
       - '.github/workflows/pipe-template-transition-v1.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'formal/pipe_template_transition_v1.smt2'
       - 'formal/sql_pipe_binding_protocol_v1.smt2'
+      - 'formal/sql_pipe_cancellation_model_v1.mjs'
       - 'contracts/pipe-template-strings-v1.json'
       - '.github/workflows/pipe-template-transition-v1.yml'
 permissions:
@@ -24,7 +26,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Run the exact six counterexample queries
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run abstract counterexample and cancellation checks
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -44,4 +49,6 @@ jobs:
           git hash-object formal/sql_pipe_binding_protocol_v1.smt2
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           git hash-object formal/pipe_template_transition_v1.smt2
+          node formal/sql_pipe_cancellation_model_v1.mjs
+          git hash-object formal/sql_pipe_cancellation_model_v1.mjs
           echo 'ABSTRACT_MODEL_ONLY: no compiler refinement or guest proof'
