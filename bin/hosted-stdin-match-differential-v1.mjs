@@ -18,7 +18,7 @@ async function build(source,expected=0){
  const input=join(dir,seq+'.atto'),output=join(dir,seq+++'.wasm');
  writeFileSync(input,source);const args=process.env.FULL_ATTOC==='1'?['--hosted-stdin-match-v1',input,'-o',output]:[input,output];
  const rust=spawnSync(resolve(rustCompiler),args,{timeout:10000});
- assert.ifError(rust.error);assert.equal(rust.status,expected,rust.stderr.toString());
+ assert.ifError(rust.error);assert.equal(rust.status,expected,source+'\n'+rust.stderr.toString());
  if(expected!==0){assert.throws(()=>compile(source));return;}
  const esm=await import('data:text/javascript;base64,'+Buffer.from(compile(source)).toString('base64'));
  const wasm=new WebAssembly.Module(readFileSync(output));
@@ -47,6 +47,6 @@ try{
    const x=await build(fixture.replace('-> 7,','-> '+literal+',')),j=x.esm.instantiate(),w=new WebAssembly.Instance(x.wasm).exports;
    const value=Number(literal.replaceAll('_',''));assert.equal(j.begin(),1);assert.equal(w.begin(),1);assert.equal(j.resume(0),value);assert.equal(w.resume(0),value);
  }
- for(const literal of ['256','2_5_6','-1','1.5','7_'])await build(fixture.replace('-> 7,','-> '+literal+','),1);
- console.log(JSON.stringify({compiledPairs:260,branchExecutions:branches+6,brokerExecutions:corpus.cases.length*2,negativePairs:5}));
+ for(const literal of ['256','2_5_6','-1','1.5','7_','7__0','0b111'])await build(fixture.replace('-> 7,','-> '+literal+','),1);
+ console.log(JSON.stringify({compiledPairs:260,branchExecutions:branches+6,brokerExecutions:corpus.cases.length*2,negativePairs:7}));
 }finally{rmSync(dir,{recursive:true,force:true});}
