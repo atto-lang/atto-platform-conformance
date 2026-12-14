@@ -5,6 +5,7 @@ on:
       - 'contracts/theatre-transaction-recovery-candidate-v1.json'
       - 'contracts/atto-theatre-module-targets-v1.json'
       - 'ci/check-theatre-transaction-recovery-candidate.mjs'
+      - 'formal/theatre-transaction-certificate-binding.mjs'
       - '.github/workflows/theatre-transaction-recovery-candidate.yml'
   push:
     branches: ['test/theatre-transaction-recovery-acceptance-20261214']
@@ -25,3 +26,6 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           node ci/check-theatre-transaction-recovery-candidate.mjs
+
+      - name: Check certificate and full participant preparation binding
+        run: node formal/theatre-transaction-certificate-binding.mjs
