@@ -1,25 +1,76 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {loadParityIndex, validateParityIndex} from '../lib/eleven-backend-parity-v1.mjs';
+const commonIndex=loadParityIndex();
+validateParityIndex(commonIndex);
 const inventory=JSON.parse(readFileSync(new URL('../contracts/tier1-backend-parity-v1.json',import.meta.url),'utf8'));
 function validate(m) {
-  const backends = ['java','rs','llvm','net','cranelift','wasm','js','forge','wasmtime','hdl'];
-  const features = ['checked-arithmetic','ownership','flattened-storage','suspension-effects','cancellation','observable-effects','compiled-guest','strict-native-aot','zero-guest-gc'];
+  const backends = ['java','rs','llvm','net','cranelift','wasm','js','forge','wasmtime','hdl','realtime'];
+  const features = ['checked-arithmetic','ownership','flattened-storage','suspension-effects','cancellation','observable-effects','compiled-guest','strict-native-aot','zero-guest-gc','deterministic-scheduling','bounded-execution','rtl-synthesis','rtl-equivalence','browser-worker-isolation','javascript-interop'];
   const exact = (a,b) => Array.isArray(a) && a.length===b.length && new Set(a).size===b.length && b.every(x=>a.includes(x));
   if (m.schema !== 'atto.tier1-parity-inventory.v1' ||
       m.policy?.initialStatus !== 'NOT_EXECUTED' ||
       m.policy?.nativeAotSeparate !== true ||
       m.policy?.guestGcSeparateFromHostGc !== true ||
-      m.policy?.independentArtifactIdentity !== true) throw Error('invalid policy');
+      m.policy?.independentArtifactIdentity !== true || m.policy?.commonIndex !== 'contracts/eleven-backend-parity-v1/index.json') throw Error('invalid policy');
   if (!exact(m.lanes.map(x=>x.id),backends) || !exact(m.features.map(x=>x.id),features)) throw Error('invalid inventory axes');
-  const artifacts = ['native-image','closed-wasm-module','linked-native-guest','native-aot','linked-native-guest','closed-wasm-module','emitted-esm','linked-native-guest','precompiled-wasm-guest','emitted-systemverilog'];
-  const roles = ['jvm','wasm-emitter','native-compiler','clr','native-codegen','wasm-integration','esm-transpiler','native-compiler','wasm-runtime','hardware-compiler'];
+  const artifacts = ['native-image','closed-wasm-module','linked-native-guest','native-aot','linked-native-guest','closed-wasm-module','emitted-esm','linked-native-guest','precompiled-wasm-guest','emitted-systemverilog','native-guest-required-not-implemented'];
+  const roles = ['jvm','wasm-emitter','native-compiler','clr','native-codegen','wasm-integration','esm-transpiler','native-compiler','wasm-runtime','hardware-compiler','realtime-compiler-bootstrap'];
+  const boundaries = {
+  "java": "JVM and GraalVM AOT; soft real-time, separate host GC",
+  "llvm": "Native execution, ownership, performance; independent hard-RT evidence",
+  "net": "Full Native AOT; no CLR/JIT-only credit",
+  "wasm": "Browser workers and isolation; no native AOT credit",
+  "forge": "Independent native compiler and runtime; separate JIT/AOT",
+  "cranelift": "Fast compilation and native code generation",
+  "rs": "Memory safety and tooling; Wasm artifact distinct from native AOT",
+  "js": "JS interoperability and emitted ESM; no native AOT credit",
+  "hdl": "Synthesizable subset only; no dynamic actor runtime",
+  "realtime": "Bootstrap only; deterministic scheduling and bounded execution targets",
+  "wasmtime": "Runtime-only companion; no independent compiler credit"
+};
+  const gates = {
+  "deterministic-scheduling": [
+    "realtime"
+  ],
+  "bounded-execution": [
+    "llvm",
+    "realtime"
+  ],
+  "rtl-synthesis": [
+    "hdl"
+  ],
+  "rtl-equivalence": [
+    "hdl"
+  ],
+  "browser-worker-isolation": [
+    "wasm"
+  ],
+  "javascript-interop": [
+    "js"
+  ]
+};
+  for(const f of m.features) {
+    if(Object.hasOwn(gates,f.id)) {if(!exact(f.targetLanes,gates[f.id])) throw Error('target scope mismatch');}
+    else if(Object.hasOwn(f,'targetLanes')) throw Error('portable gate cannot narrow');
+    if(!f.fixtureFamily||!f.acceptance) throw Error('missing acceptance');
+    if(!exact(Object.keys(f),Object.hasOwn(gates,f.id)?['id','targetLanes','fixtureFamily','acceptance']:['id','fixtureFamily','acceptance'])) throw Error('unexpected feature field');
+  }
   for (const l of m.lanes) {
     const i=backends.indexOf(l.id);
     if(l.repository !== 'atto-lang/atto-source.'+l.id || l.artifact!==artifacts[i] || l.role!==roles[i]) throw Error('backend identity mismatch');
+    if(l.targetBoundary!==boundaries[l.id]) throw Error('boundary mismatch');
+    const keys=['id','repository','role','artifact','targetBoundary','track'];
+    if(l.id==='wasmtime') {if(l.track!=='runtime-companion') throw Error('runtime companion mismatch');}
+    else {const canonical=commonIndex.backends.find(b=>b.id===l.id);if(l.track!=='compiler'||!canonical||l.repositoryId!==canonical.repository_id||l.repository!==canonical.repository) throw Error('canonical identity mismatch');keys.push('repositoryId');}
+    if(l.id==='hdl'||l.id==='realtime') keys.push('qualificationScope','executionEvidence');
+    if(!exact(Object.keys(l),keys)) throw Error('unexpected lane field');
   }
   const hdl=m.lanes.find(l=>l.id==='hdl');
   if(hdl.qualificationScope!=='synthesizable-subset-only' || hdl.executionEvidence!=='compiled RTL simulation; synthesis and equivalence reported separately; never native AOT or Wasmtime credit') throw Error('invalid HDL scope');
+  const rt=m.lanes.find(l=>l.id==='realtime');
+  if(rt.qualificationScope!=='bootstrap-only'||rt.executionEvidence!=='exact native guest, bounded scheduling and deadline evidence') throw Error('invalid realtime scope');
   const keys=new Set();
   for(const c of m.cells) {
     if(!backends.includes(c.backend)||!features.includes(c.feature)||c.status!=='NOT_EXECUTED'||c.receipt!==null) throw Error('unqualified or unknown cell');
@@ -32,7 +83,7 @@ function validate(m) {
   return keys.size;
 }
 const clone=()=>JSON.parse(JSON.stringify(inventory));
-test('complete non-promoting target matrix',()=>assert.equal(validate(inventory),90));
+test('complete non-promoting target matrix',()=>assert.equal(validate(inventory),165));
 test("missing-cell",()=>{const m=clone();m.cells.pop();assert.throws(()=>validate(m));});
 test("duplicate-cell",()=>{const m=clone();m.cells[1]=m.cells[0];assert.throws(()=>validate(m));});
 test("fake-pass",()=>{const m=clone();m.cells[0].status='PASS';assert.throws(()=>validate(m));});
@@ -51,6 +102,17 @@ test('missing HDL coverage',()=>{const m=clone();m.cells=m.cells.filter(c=>c.bac
 test('HDL native artifact conflation',()=>{const m=clone();m.lanes.find(l=>l.id==='hdl').artifact='linked-native-guest';assert.throws(()=>validate(m));});
 test('HDL scope cannot silently widen',()=>{const m=clone();m.lanes.find(l=>l.id==='hdl').qualificationScope='full-runtime';assert.throws(()=>validate(m));});
 test('HDL cannot claim unexecuted native AOT',()=>{const m=clone();m.cells.find(c=>c.backend==='hdl'&&c.feature==='strict-native-aot').status='PASS';assert.throws(()=>validate(m));});
+
+test('ten compilers plus separate runtime companion',()=>assert.equal(inventory.lanes.filter(l=>l.track==='compiler').length,10));
+test('realtime missing coverage',()=>{const m=clone();m.cells=m.cells.filter(c=>c.backend!=='realtime');assert.throws(()=>validate(m));});
+test('realtime cannot claim artifact',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').artifact='linked-native-guest';assert.throws(()=>validate(m));});
+test('realtime cannot widen bootstrap scope',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').qualificationScope='certified';assert.throws(()=>validate(m));});
+test('repository substitution',()=>{const m=clone();m.lanes.find(l=>l.id==='java').repositoryId=m.lanes.find(l=>l.id==='llvm').repositoryId;assert.throws(()=>validate(m));});
+test('companion cannot claim compiler credit',()=>{const m=clone();m.lanes.find(l=>l.id==='wasmtime').track='compiler';assert.throws(()=>validate(m));});
+test('HDL target gate cannot widen',()=>{const m=clone();m.features.find(f=>f.id==='rtl-equivalence').targetLanes.push('java');assert.throws(()=>validate(m));});
+test('portable gate cannot narrow',()=>{const m=clone();m.features.find(f=>f.id==='ownership').targetLanes=['java'];assert.throws(()=>validate(m));});
+test('target gate cannot self-promote',()=>{const m=clone();m.cells.find(c=>c.backend==='realtime'&&c.feature==='bounded-execution').status='PASS';assert.throws(()=>validate(m));});
+test('lane cannot add qualification claim',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').certified=true;assert.throws(()=>validate(m));});
 
 import {createHash} from 'node:crypto';
 // Bind the numeric family to an independently read, immutable fixture manifest.
