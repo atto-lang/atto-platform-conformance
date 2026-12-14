@@ -687,7 +687,7 @@
   ],
   "host_witnesses": {
     "status": "PASSED_SCOPE_ONLY",
-    "scope": "Exact static and Java dynamic lexical witness scope only; no complete compiler build, parser integration, guest execution, AOT, or full-language proof.",
+    "scope": "Exact static and mixed-mode Java/C++/JS lexical witness scopes; no complete compiler build, checked-provider proof, guest execution, or full-language proof.",
     "alphabet_size": 11,
     "max_payload_length": 5,
     "tags": [
@@ -752,13 +752,59 @@
         "scanner_blob": "57c7ab7c37257e56b372797665c3e8dd52a40b39",
         "witness_blob": "c47209bcea24fca9db7e9d60b99032a400752d97",
         "scope": "Collecting and non-collecting scans agree; static decoding differential against previous scanner; exact hole spans, mixed nested modes and shared budget boundaries. No actual compiler build or guest test."
+      },
+      "raw_refinement": {
+        "status": "PASSED_SCOPE_ONLY",
+        "witness_blob": "32bd17b4f27a3fe1c7f8bc8da482e2ce914cb0c5",
+        "static_scanner_blob": "d2f29ab71b89a3ee48f86b6d57da42450847a692",
+        "segment_scanner_blob": "57c7ab7c37257e56b372797665c3e8dd52a40b39",
+        "cases_per_toolchain": 223944,
+        "tag_count": 12,
+        "alphabet": [
+          "a",
+          "b",
+          "|",
+          "\\",
+          "$",
+          "{"
+        ],
+        "max_raw_length": 5,
+        "raw_inputs_with_and_without_appended_close": true,
+        "outcomes": {
+          "close": 105702,
+          "static_hole_rejection": 21053,
+          "unterminated": 97189
+        },
+        "toolchains": [
+          "GCC C++17 -O1 -Wall -Wextra -Werror -Wno-maybe-uninitialized ASan/UBSan (libstdc++ regex warning suppression isolated to witness)",
+          "Clang C++17 -O1 -Wall -Wextra -Werror ASan/UBSan"
+        ],
+        "scope": "Independent ordered regex oracle compares static scanner and, for hole-free paths, collecting/non-collecting segment scanner. Bounded refinement only, not a full compiler or unbounded proof."
       }
+    },
+    "js": {
+      "pr": "https://github.com/atto-lang/atto-source.js/pull/1183",
+      "status": "PASSED_SCOPE_ONLY",
+      "scanner_blob": "374322c940398656bd57f5c076cd3388e0a2c802",
+      "witness_blob": "6d1270bbfcf0ffb5619f0b11b48eab5af3b0a460",
+      "cases": 386551,
+      "additional_opener_controls": 3,
+      "scope": "Executed exact function bodies in V8; staged Node test and actual scalar compiler admission tests not executed. UTF-16 lexical ranges not checked-source byte identity."
+    },
+    "rs": {
+      "pr": "https://github.com/atto-lang/atto-source.rs/pull/2149",
+      "status": "NOT_EXECUTED",
+      "scanner_blob": "b6cc8d222f6ad745f4981a8b2404230a94542485",
+      "planned_cases": 193260,
+      "scope": "Static browser-lexer boundary and fail-closed admission candidate; Rust unavailable locally. Not native Rust/Cranelift or guest parity."
     }
   },
   "implementation_limits": {
     "java": "Raw-fence candidate nesting in ordinary pipe interpolation rejects conservatively until contextual raw fence lexer is unified; strict AST paths retain existing template restrictions. Named schema resolution and dynamic checked providers not implemented.",
     "formatter": "Fail-closed guard staged in atto-format.rs #134; no formatting support yet and Rust tests NOT_EXECUTED.",
-    "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending."
+    "native": "LLVM dynamic String AST candidate staged; Forge lexical validation with explicit unsupported String runtime diagnostic. Full compiler CI, checked providers and AOT guest tests pending.",
+    "js": "New scanner and scalar-profile fail-closed admission staged. Mixed new pipe syntax in legacy backtick interpolation rejects pending unification; typed Strings and checked providers not admitted.",
+    "rs": "Static custom-delimiter recognition only; explicitly rejects dynamic holes and typed String lowering. No executed Rust witness."
   },
   "formal_model": {
     "status": "PROVED_ABSTRACT_INVARIANTS_ONLY",
