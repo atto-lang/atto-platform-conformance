@@ -2,7 +2,7 @@
   "contract": "atto.pipe-template-strings.v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/763",
   "status": "NOT_EXECUTED",
-  "scope": "Target vectors only; fragments need actual compiler-specific wrappers and schema declarations. No guest evidence.",
+  "scope": "Owner-approved custom tag target fragments. Full compiler wrappers, checker/schema resolution and guest execution remain pending. Prior hash-only proposal superseded.",
   "profiles": {
     "java": "NOT_EXECUTED",
     "llvm": "NOT_EXECUTED",
@@ -38,7 +38,7 @@
     {
       "id": "P03",
       "stage": "lexical",
-      "source": "@#|A || B |> f|#",
+      "source": "@@#|A || B |> f#|",
       "expect": {
         "decoded": "A || B |> f"
       },
@@ -47,7 +47,7 @@
     {
       "id": "P04",
       "stage": "lexical",
-      "source": "@##|A |# B | C|##",
+      "source": "@@##|A |# B | C##|",
       "expect": {
         "decoded": "A |# B | C"
       },
@@ -65,7 +65,7 @@
     {
       "id": "P06",
       "stage": "lexical",
-      "source": "@#||#",
+      "source": "@@#|#|",
       "expect": {
         "decoded": ""
       },
@@ -119,7 +119,7 @@
     {
       "id": "P12",
       "stage": "lexical",
-      "source": "@#|\\|#|#",
+      "source": "@@#|\\|##|",
       "expect": {
         "decoded": "|#"
       },
@@ -137,7 +137,7 @@
     {
       "id": "P14",
       "stage": "lexical",
-      "source": "@#|x|##",
+      "source": "@@#|x#|#",
       "expect": {
         "decoded": "x",
         "remaining": "#"
@@ -163,7 +163,7 @@
     },
     {
       "id": "I03",
-      "source": "@#|${@|nested|}|#",
+      "source": "@@#|${@|nested|}#|",
       "stage": "typed_expression",
       "obligation": "nested template does not close outer fence",
       "expectation": "verify",
@@ -195,7 +195,7 @@
     },
     {
       "id": "N02",
-      "source": "@##|wrong|#",
+      "source": "@@##|wrong#|",
       "stage": "lexical",
       "obligation": "unterminated matching fence",
       "expectation": "reject",
@@ -227,9 +227,9 @@
     },
     {
       "id": "N06",
-      "source": "@#################################|x|#################################",
+      "source": "@@#################################################################|x|",
       "stage": "lexical",
-      "obligation": "fence budget exceeded (proposed 32)",
+      "obligation": "tag budget exceeded (proposed 64 ASCII bytes)",
       "expectation": "reject",
       "status": "NOT_EXECUTED"
     },
@@ -243,7 +243,7 @@
     },
     {
       "id": "C02",
-      "source": "sql<schema=Foo>#|SELECT first_name || last_name FROM users|#",
+      "source": "sql<schema=Foo>@@SQL|SELECT first_name || last_name FROM usersSQL|",
       "stage": "checked",
       "obligation": "requires declared matching dialect/schema; static query",
       "expectation": "verify",
@@ -253,13 +253,13 @@
       "id": "C03",
       "source": "sql<schema=Foo>|\"SELECT 1\"|",
       "stage": "lexical",
-      "obligation": "decoded includes both quotes; does not imply SQL validity",
+      "obligation": "legacy bare pipe form remains compatibility-gated; do not reinterpret accepted raw fence spellings",
       "expectation": "verify",
       "status": "NOT_EXECUTED"
     },
     {
       "id": "C04",
-      "source": "sql<schema=Foo>#|SELECT id FROM users WHERE id = ${id}|#",
+      "source": "sql<schema=Foo>@@SQL|SELECT id FROM users WHERE id = ${id}SQL|",
       "stage": "checked",
       "obligation": "typed value slot; no text substitution",
       "expectation": "verify",
@@ -267,7 +267,7 @@
     },
     {
       "id": "C05",
-      "source": "sql<schema=Foo>#|SELECT * FROM ${table}|#",
+      "source": "sql<schema=Foo>@@SQL|SELECT * FROM ${table}SQL|",
       "stage": "checked",
       "obligation": "reject dynamic identifier",
       "expectation": "reject",
@@ -275,7 +275,7 @@
     },
     {
       "id": "C06",
-      "source": "sql<schema=Foo>#|SELECT '${value}'|#",
+      "source": "sql<schema=Foo>@@SQL|SELECT '${value}'SQL|",
       "stage": "checked",
       "obligation": "reject quoted SQL hole",
       "expectation": "reject",
@@ -283,7 +283,7 @@
     },
     {
       "id": "C07",
-      "source": "sql<schema=Missing>|SELECT 1|",
+      "source": "sql<schema=Missing>@@SQL|SELECT 1SQL|",
       "stage": "checked",
       "obligation": "reject unresolved schema",
       "expectation": "reject",
@@ -291,7 +291,7 @@
     },
     {
       "id": "C08",
-      "source": "sql<schema=Foo>#|SELECT id FROM users WHERE id = ${payload}|#",
+      "source": "sql<schema=Foo>@@SQL|SELECT id FROM users WHERE id = ${payload}SQL|",
       "stage": "checked",
       "obligation": "payload stays data; raw string coercion rejected",
       "expectation": "verify",
@@ -376,36 +376,255 @@
       "obligation": "mixed legacy backtick and new pipe mode must not misbalance braces; full target supports nested syntax, interim implementation explicitly rejects mixed nesting",
       "expectation": "verify",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P15",
+      "stage": "lexical",
+      "source": "@@333|\nA | B\n333|",
+      "expect": {
+        "decoded": "\nA | B\n"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P16",
+      "stage": "lexical",
+      "source": "@@<<EOF|\r\nA || B |> f\r\n<<EOF|",
+      "expect": {
+        "decoded": "\r\nA || B |> f\r\n"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P17",
+      "stage": "lexical",
+      "source": "@@EOF|EOF\\| EOF | EOF|",
+      "expect": {
+        "decoded": "EOF| EOF | "
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P18",
+      "stage": "lexical",
+      "source": "@@aa|aaa|",
+      "expect": {
+        "decoded": "a"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P19",
+      "stage": "lexical",
+      "source": "@@A|a|A|",
+      "expect": {
+        "decoded": "a|"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P20",
+      "stage": "lexical",
+      "source": "@@${|${\\|${|",
+      "expect": {
+        "decoded": "${|"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P21",
+      "stage": "lexical",
+      "source": "@@{|\\${|",
+      "expect": {
+        "decoded": "$"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P22",
+      "stage": "lexical",
+      "source": "@@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|vxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|",
+      "expect": {
+        "decoded": "v"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P23",
+      "stage": "lexical",
+      "source": "@@--END--|a | b--END--|",
+      "expect": {
+        "decoded": "a | b"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P24",
+      "stage": "lexical",
+      "source": "@@\"|a ' `\"|",
+      "expect": {
+        "decoded": "a ' `"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P25",
+      "stage": "lexical",
+      "source": "@|\\$x \\n|",
+      "expect": {
+        "decoded": "$x \\n"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N09",
+      "source": "@@|x|",
+      "stage": "lexical",
+      "obligation": "empty custom tag",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N10",
+      "source": "@@a b|x|",
+      "stage": "lexical",
+      "obligation": "whitespace in tag",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N11",
+      "source": "@@é|x|",
+      "stage": "lexical",
+      "obligation": "non-ASCII tag",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N12",
+      "source": "@@a\\b|x|",
+      "stage": "lexical",
+      "obligation": "backslash in tag",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N13",
+      "source": "@@EOF",
+      "stage": "lexical",
+      "obligation": "unfinished opener",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N14",
+      "source": "@@EOF|x eof|",
+      "stage": "lexical",
+      "obligation": "case mismatch does not close",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L08",
+      "source": "@#|",
+      "stage": "lexical",
+      "obligation": "superseded hash-only syntax is not a template introducer; preserve legacy tokenization",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L09",
+      "source": "@333|",
+      "stage": "lexical",
+      "obligation": "single @ numeric tag is not a template introducer",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C09",
+      "source": "sql<>@|SELECT 1|",
+      "stage": "checked",
+      "obligation": "explicit simple template accepted by configured static suffix, full SQL checker independently required",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C10",
+      "source": "sql<Postgres>@@<<EOF|SELECT a || b FROM t<<EOF|",
+      "stage": "checked",
+      "obligation": "explicit dialect and custom tag; query grammar and schema checked independently",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C11",
+      "source": "sql<trim=true>@@SQL|\n SELECT 1 \nSQL|",
+      "stage": "checked",
+      "obligation": "preserve pre-existing explicit trim option; default does not trim",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C12",
+      "source": "sql<schema=Foo>@@SQL|SELECT 1SQL|",
+      "stage": "checked",
+      "obligation": "resolve schema identity before query admission; no default fallback",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C13",
+      "source": "sql<>@@SQL|SELECT ${value}SQL|",
+      "stage": "checked",
+      "obligation": "typed binding target; interim static suffix must reject rather than stringify",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "C14",
+      "source": "sql<>@@|SELECT 1|",
+      "stage": "checked",
+      "obligation": "empty custom tag rejected before SQL parser",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
     }
   ],
   "host_witnesses": {
     "status": "PASSED_SCOPE_ONLY",
-    "scope": "Static scanner unit witnesses; no compiler build, parser integration, guest execution, AOT, or full-language formal proof.",
+    "scope": "Exact current static scanner and bounded host witnesses; no complete compiler build, parser integration, guest execution, AOT, or full-language formal proof.",
     "alphabet_size": 11,
     "max_payload_length": 5,
-    "fence_lengths": [
-      0,
-      1,
-      2,
-      3
+    "tags": [
+      "",
+      "a",
+      "aa",
+      "333",
+      "<<EOF",
+      "###",
+      "${",
+      "{",
+      "@",
+      "\"",
+      "$",
+      "a$a"
     ],
-    "roundtrip_and_negative_cases_per_run": 708637,
-    "additional_boundary_controls_per_run": 5,
+    "roundtrip_boundary_negative_cases_per_run": 2125913,
+    "additional_opener_controls_per_run": 3,
     "java": {
       "pr": "https://github.com/atto-lang/atto-source.java/pull/3786",
-      "scanner_blob": "279453e3089ff06ad6d8671776a40ebfb7fa2f61",
-      "witness_blob": "5d87b264101cedb3ff56daf077a3d252a7b26326",
+      "scanner_blob": "cfb1118c8288e637ed776541749948c3955dfbb8",
+      "witness_blob": "2b4749c5c76cc94aa4ea41583c8dc02146026dfe",
       "toolchain": "JDK 21.0.12.1 javac -Xlint:all -Werror",
       "result": "PASSED_SCOPE_ONLY"
     },
     "native": {
       "llvm_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2341",
       "forge_pr": "https://github.com/atto-lang/atto-source.forge/pull/1225",
-      "scanner_blob": "46f80e696027ad92467110f386b9a777a6a46f90",
-      "witness_blob": "8e12d5829445039b552a29f87db04c8e9b742b93",
+      "scanner_blob": "d2f29ab71b89a3ee48f86b6d57da42450847a692",
+      "witness_blob": "ca87e4e89d5d626d97a9f04c1f329e6c9d415dd7",
       "toolchains": [
-        "GCC C++17 -O1 ASan/UBSan -Wall -Wextra -Werror",
-        "Clang C++17 -O1 ASan/UBSan -Wall -Wextra -Werror"
+        "GCC 14.2 C++17 -O1 ASan/UBSan -Wall -Wextra -Werror",
+        "Clang 17.0 C++17 -O1 ASan/UBSan -Wall -Wextra -Werror"
       ],
       "result": "PASSED_SCOPE_ONLY",
       "forge_guest": "UNSUPPORTED_TYPED_STRING_IR"
