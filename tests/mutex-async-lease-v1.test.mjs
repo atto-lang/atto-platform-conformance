@@ -107,3 +107,19 @@ test('Mutex is an opaque resource class with explicit new, unlike value structs'
   for(const evidence of Object.values(contract.backend_evidence))
     assert.equal(evidence.status,'NOT_EXECUTED');
 });
+
+test('same-frame mutex reacquisition requires observable settlement, not output alone', () => {
+  const guest = contract.cases.find(x => x.id === 'same-frame-reacquire');
+  assert.equal(guest.expected_exit, 42);
+  assert.equal(guest.expected_stdout, '41\n42\n');
+  assert.equal(guest.expected_runtime_suspensions, 0);
+  assert.equal(guest.expected_sequential_acquisitions, 2);
+  assert.equal(guest.expected_releases, 2);
+  const source = readFileSync(resolve(root, contract.fixtures_dir, guest.source), 'utf8');
+  assert.equal([...source.matchAll(/\busing\s+(?:await\s+)?counter\.lock_async\(\)/g)].length, 2);
+  const probe = contract.cases.find(x => x.id === 'immediate-release-before-reacquire');
+  assert.equal(probe.evidence_required, true);
+  assert.deepEqual(probe.required_order, ['FIRST_ACQUIRE','FIRST_RELEASE','SECOND_ACQUIRE','SECOND_RELEASE','GUEST_COMPLETE']);
+  assert.ok(probe.fail_if.includes('SCHEDULER_TICK_BETWEEN_LEASES'));
+  assert.ok(probe.fail_if.includes('STALE_RELEASE_ACCEPTED'));
+});
