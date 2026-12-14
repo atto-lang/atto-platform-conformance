@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax. Signed numeric first operands use attached sign; spaced/comment-separated signs are not bare calls. Pair negatives with real positive support.",
   "cases": [
     {
       "id": "direct-baseline",
@@ -375,6 +375,48 @@
       "git_blob_sha": "763805f2c910315afd57ec077d48fc8858d71d47",
       "expect": "pass",
       "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-negative-first",
+      "path": "bare-negative-first.atto",
+      "git_blob_sha": "99fa1bea280ef5b5e085d0988945f14ab23059d6",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-positive-first",
+      "path": "bare-positive-first.atto",
+      "git_blob_sha": "41a3dd73df7769d84b55f5ef9a5acba78d697400",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "grouped-negative-first",
+      "path": "grouped-negative-first.atto",
+      "git_blob_sha": "54724714d00a3789061213757348a7178ef4f56e",
+      "expect": "pass",
+      "exit_code": 42,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-spaced-sign-reject",
+      "path": "bare-spaced-sign-reject.atto",
+      "git_blob_sha": "84f3d4b1467c3d3d3374e29f0331ebb47a832fea",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "bare-comment-sign-reject",
+      "path": "bare-comment-sign-reject.atto",
+      "git_blob_sha": "a01aefbd3006fbcffcfce9c3a8525d12552023c0",
+      "expect": "reject",
+      "require_diagnostic": true,
+      "require_no_artifact": true,
       "status": "NOT_EXECUTED"
     }
   ],
