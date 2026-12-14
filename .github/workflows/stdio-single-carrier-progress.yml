@@ -22,6 +22,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object formal/StdioSingleCarrierProgressV1.mjs)" = df890c154fb034c9f0c62270009a5185b10c36a6
+          test "$(git hash-object formal/StdioSingleCarrierProgressV1.mjs)" = 0b985b69f251d0b7d487e1ba36af3cbe8338dce6
           node formal/StdioSingleCarrierProgressV1.mjs
           git diff --exit-code HEAD --
