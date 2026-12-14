@@ -6,6 +6,8 @@ on:
       - 'formal/CpuExecutionCredit64.smt2'
       - 'formal/CreditLaneInductionV1.smt2'
       - 'formal/CreditLaneInductionV1.expected'
+      - 'formal/CreditResetIncarnationV1.smt2'
+      - 'formal/CreditResetIncarnationV1.expected'
       - '.github/workflows/cpu-execution-credit-reference.yml'
 permissions:
   contents: read
@@ -46,4 +48,8 @@ jobs:
           timeout 60s z3 -smt2 formal/CreditLaneInductionV1.smt2 > "$RUNNER_TEMP/induction.out" 2> "$RUNNER_TEMP/induction.err"
           test ! -s "$RUNNER_TEMP/induction.err"
           diff -u formal/CreditLaneInductionV1.expected "$RUNNER_TEMP/induction.out"
+          test "$(git hash-object formal/CreditResetIncarnationV1.smt2)" = 3d5a68904d8833a79a20d2c2f4fbe68e93fece78
+          timeout 60s z3 -smt2 formal/CreditResetIncarnationV1.smt2 > "$RUNNER_TEMP/reset.out" 2> "$RUNNER_TEMP/reset.err"
+          test ! -s "$RUNNER_TEMP/reset.err"
+          diff -u formal/CreditResetIncarnationV1.expected "$RUNNER_TEMP/reset.out"
           test -z "$(git status --porcelain --untracked-files=all)"
