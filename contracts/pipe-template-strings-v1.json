@@ -336,6 +336,79 @@
       "obligation": "annotation control",
       "expectation": "verify",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L06",
+      "source": "|\"legacy\"|",
+      "stage": "lexical",
+      "obligation": "existing quote-fenced raw string remains unchanged in its original context; not the new explicit @ pipe mode",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "L07",
+      "source": "sql<schema=Foo>|\"SELECT 1\"|",
+      "stage": "checked",
+      "obligation": "inventory existing accepted checked/raw spelling and reject new-mode reinterpretation until parser disambiguates; no blanket rule",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N07",
+      "source": "@|a\u0000b|",
+      "stage": "source_admission",
+      "obligation": "NUL preflight remains authoritative even inside template text",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "N08",
+      "source": "@|a‮b|",
+      "stage": "source_admission",
+      "obligation": "bidi control cannot bypass source admission",
+      "expectation": "reject",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "I06",
+      "source": "`${@|a } b|}`",
+      "stage": "lexical",
+      "obligation": "mixed legacy backtick and new pipe mode must not misbalance braces; full target supports nested syntax, interim implementation explicitly rejects mixed nesting",
+      "expectation": "verify",
+      "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "host_witnesses": {
+    "status": "PASSED_SCOPE_ONLY",
+    "scope": "Static scanner unit witnesses; no compiler build, parser integration, guest execution, AOT, or full-language formal proof.",
+    "alphabet_size": 11,
+    "max_payload_length": 5,
+    "fence_lengths": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "roundtrip_and_negative_cases_per_run": 708637,
+    "additional_boundary_controls_per_run": 5,
+    "java": {
+      "pr": "https://github.com/atto-lang/atto-source.java/pull/3786",
+      "scanner_blob": "279453e3089ff06ad6d8671776a40ebfb7fa2f61",
+      "witness_blob": "5d87b264101cedb3ff56daf077a3d252a7b26326",
+      "toolchain": "JDK 21.0.12.1 javac -Xlint:all -Werror",
+      "result": "PASSED_SCOPE_ONLY"
+    },
+    "native": {
+      "llvm_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2341",
+      "forge_pr": "https://github.com/atto-lang/atto-source.forge/pull/1225",
+      "scanner_blob": "46f80e696027ad92467110f386b9a777a6a46f90",
+      "witness_blob": "8e12d5829445039b552a29f87db04c8e9b742b93",
+      "toolchains": [
+        "GCC C++17 -O1 ASan/UBSan -Wall -Wextra -Werror",
+        "Clang C++17 -O1 ASan/UBSan -Wall -Wextra -Werror"
+      ],
+      "result": "PASSED_SCOPE_ONLY",
+      "forge_guest": "UNSUPPORTED_TYPED_STRING_IR"
+    }
+  }
 }
