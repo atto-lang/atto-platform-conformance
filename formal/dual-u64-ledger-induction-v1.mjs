@@ -23,7 +23,7 @@ const mutants=[
  ['foreign-refund','(distinct c zero) local (= ticket gen)','(distinct c zero) (= ticket gen)',4],
  ['stale-refund','(distinct c zero) local (= ticket gen)','(distinct c zero) local',4],
  ['no-generation-advance','(ite refund-ok (bvadd gen one) gen)','gen',6],
- ['reuse-exhausted','(= c zero) (distinct gen max64) (distinct x zero)','(= c zero) (distinct x zero)',7]
+ ['reuse-exhausted','(define-fun reserve-ok () Bool\n (and (= op #b00) (= c zero) (distinct gen max64) (distinct x zero)','(define-fun reserve-ok () Bool\n (and (= op #b00) (= c zero) (distinct x zero)',7]
 ];
 for(const [name,old,replacement,i] of mutants){
  assert.equal(model.split(old).length,2,'unique mutation '+name);
