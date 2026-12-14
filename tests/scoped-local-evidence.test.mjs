@@ -46,10 +46,12 @@ test('all canonical scenarios remain untrusted even if self-reported complete',(
   assert.equal(v.parityVerified,false);
 });
 
-test('zero-step or unassigned runner is runner-admission failure, never guest pass',()=>{
-  for (const changes of [{steps:[]},{steps:null},{runnerId:0}]) {
+test('only explicitly failed zero-step zero-runner jobs are admission failures',()=>{
+  const admitted=verdict(r=>Object.assign(r.workflow.jobs[0],{conclusion:'failure',steps:[],runnerId:0}));
+  assert.equal(admitted.status,'RUNNER_ADMISSION_FAILURE');
+  for (const changes of [{steps:[]},{steps:null},{runnerId:0},{conclusion:'success',steps:[],runnerId:0},{conclusion:'failure',runnerId:0},{conclusion:'failure',steps:null,runnerId:0},{conclusion:'cancelled',steps:[],runnerId:0}]) {
     const v=verdict(r=>Object.assign(r.workflow.jobs[0],changes));
-    assert.equal(v.status,'RUNNER_ADMISSION_FAILURE');
+    assert.equal(v.status,'UNVERIFIED_INCOMPLETE');
     assert.equal(v.parityVerified,false);
   }
 });
@@ -156,4 +158,20 @@ test('positive-only compiler acceptance cannot satisfy expected rejection',()=>{
   }];});
   assert.ok(v.errors.some(e=>e.startsWith('MISSING_NEGATIVE_COMPILER_CONTROL')));
   assert.equal(v.parityVerified,false);
+});
+
+test('actual guest must bind the exact compiled artifact and fixture; signals fail closed',()=>{
+  const i=contract.scenarios.findIndex(s=>s.kind==='guest-runtime');
+  for(const [field,value] of [['artifactSha256','c'.repeat(64)],['fixtureSha256','d'.repeat(64)],['signal','SIGSEGV']]){
+    const v=verdict(r=>{r.scenarios[i].checks.find(c=>c.phase==='guest-run')[field]=value});
+    assert.equal(v.status,'UNVERIFIED_INCOMPLETE');assert.equal(v.parityVerified,false);
+  }
+});
+test('current compiler namespace accepted without allowing arbitrary repository aliases',()=>{
+  for(const backend of Object.keys(repos)){
+    const r=receipt(backend);r.repository='atto-lang/atto-source.'+backend;
+    assert.equal(evaluateReceipt(r,contract).status,'CANDIDATE_FOR_INDEPENDENT_REVIEW');
+    r.repository='atto-lang/atto-source.rs';
+    assert.equal(evaluateReceipt(r,contract).status,'UNVERIFIED_INCOMPLETE');
+  }
 });
