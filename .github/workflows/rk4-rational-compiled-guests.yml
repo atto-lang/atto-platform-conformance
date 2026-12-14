@@ -32,6 +32,10 @@ jobs:
             compiler: atto-source.rs
             revision: 49e45fef4cbb3f2a3dee2ae593aa9a5e7bc9ad12
             tree: 15fd43c043f61ec5f130488398e4dcc1a8a11c75
+          - backend: rust-wasm
+            compiler: atto-source.rs
+            revision: a552a2e2d08c2e089bc8d99195be06119a2c3a9a
+            tree: dca3ab1735400e0b1b3604a1f70e38cea691d214
           - backend: forge
             compiler: atto-source.forge
             revision: 673f8f50e193163f2042c0f9d6a0c92690e7d0aa
