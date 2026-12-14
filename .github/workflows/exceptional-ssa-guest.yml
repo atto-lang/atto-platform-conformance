@@ -19,8 +19,8 @@ jobs:
             tree: 666243794bf2523547b6522cbc4e8c4105247bd0
           - backend: rust-wasm
             repo: rs
-            head: 63daf5aacc23c99f3b106106ea04bca1c3502c3c
-            tree: 6a7e8fe2890e54bf5b00f7686b26b2f318d45038
+            head: 2d88a1f54d10303f382130c67f5f926da9643161
+            tree: 80d0280763e480f69c2417dd3682fce77ea71f03
           - backend: cranelift
             repo: cranelift
             head: ec27ee707d2830b51613a48c27679c45f1b79aa7
