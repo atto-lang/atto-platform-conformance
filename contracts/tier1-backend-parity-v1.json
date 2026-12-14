@@ -1,66 +1,93 @@
 {
   "schema": "atto.tier1-parity-inventory.v1",
-  "purpose": "Advisory target inventory; fixture families are discovery pointers, not verified fixture manifests. No promotion or release certification.",
+  "purpose": "Advisory target inventory for ten compiler backends plus the existing Wasmtime runtime companion; fixture families are discovery pointers, not verified manifests. No release certification.",
   "policy": {
     "initialStatus": "NOT_EXECUTED",
     "nativeAotSeparate": true,
     "guestGcSeparateFromHostGc": true,
-    "independentArtifactIdentity": true
+    "independentArtifactIdentity": true,
+    "commonIndex": "contracts/eleven-backend-parity-v1/index.json"
   },
   "lanes": [
     {
       "id": "java",
       "repository": "atto-lang/atto-source.java",
       "role": "jvm",
-      "artifact": "native-image"
+      "artifact": "native-image",
+      "targetBoundary": "JVM and GraalVM AOT; soft real-time, separate host GC",
+      "track": "compiler",
+      "repositoryId": "1448697198"
     },
     {
       "id": "rs",
       "repository": "atto-lang/atto-source.rs",
       "role": "wasm-emitter",
-      "artifact": "closed-wasm-module"
+      "artifact": "closed-wasm-module",
+      "targetBoundary": "Memory safety and tooling; Wasm artifact distinct from native AOT",
+      "track": "compiler",
+      "repositoryId": "1448702852"
     },
     {
       "id": "llvm",
       "repository": "atto-lang/atto-source.llvm",
       "role": "native-compiler",
-      "artifact": "linked-native-guest"
+      "artifact": "linked-native-guest",
+      "targetBoundary": "Native execution, ownership, performance; independent hard-RT evidence",
+      "track": "compiler",
+      "repositoryId": "1448700962"
     },
     {
       "id": "net",
       "repository": "atto-lang/atto-source.net",
       "role": "clr",
-      "artifact": "native-aot"
+      "artifact": "native-aot",
+      "targetBoundary": "Full Native AOT; no CLR/JIT-only credit",
+      "track": "compiler",
+      "repositoryId": "1448702222"
     },
     {
       "id": "cranelift",
       "repository": "atto-lang/atto-source.cranelift",
       "role": "native-codegen",
-      "artifact": "linked-native-guest"
+      "artifact": "linked-native-guest",
+      "targetBoundary": "Fast compilation and native code generation",
+      "track": "compiler",
+      "repositoryId": "1448702554"
     },
     {
       "id": "wasm",
       "repository": "atto-lang/atto-source.wasm",
       "role": "wasm-integration",
-      "artifact": "closed-wasm-module"
+      "artifact": "closed-wasm-module",
+      "targetBoundary": "Browser workers and isolation; no native AOT credit",
+      "track": "compiler",
+      "repositoryId": "1448701355"
     },
     {
       "id": "js",
       "repository": "atto-lang/atto-source.js",
       "role": "esm-transpiler",
-      "artifact": "emitted-esm"
+      "artifact": "emitted-esm",
+      "targetBoundary": "JS interoperability and emitted ESM; no native AOT credit",
+      "track": "compiler",
+      "repositoryId": "1448703338"
     },
     {
       "id": "forge",
       "repository": "atto-lang/atto-source.forge",
       "role": "native-compiler",
-      "artifact": "linked-native-guest"
+      "artifact": "linked-native-guest",
+      "targetBoundary": "Independent native compiler and runtime; separate JIT/AOT",
+      "track": "compiler",
+      "repositoryId": "1448701874"
     },
     {
       "id": "wasmtime",
       "repository": "atto-lang/atto-source.wasmtime",
       "role": "wasm-runtime",
-      "artifact": "precompiled-wasm-guest"
+      "artifact": "precompiled-wasm-guest",
+      "targetBoundary": "Runtime-only companion; no independent compiler credit",
+      "track": "runtime-companion"
     },
     {
       "id": "hdl",
@@ -68,7 +95,21 @@
       "role": "hardware-compiler",
       "artifact": "emitted-systemverilog",
       "qualificationScope": "synthesizable-subset-only",
-      "executionEvidence": "compiled RTL simulation; synthesis and equivalence reported separately; never native AOT or Wasmtime credit"
+      "executionEvidence": "compiled RTL simulation; synthesis and equivalence reported separately; never native AOT or Wasmtime credit",
+      "targetBoundary": "Synthesizable subset only; no dynamic actor runtime",
+      "track": "compiler",
+      "repositoryId": "1448703717"
+    },
+    {
+      "id": "realtime",
+      "repository": "atto-lang/atto-source.realtime",
+      "role": "realtime-compiler-bootstrap",
+      "artifact": "native-guest-required-not-implemented",
+      "qualificationScope": "bootstrap-only",
+      "executionEvidence": "exact native guest, bounded scheduling and deadline evidence",
+      "targetBoundary": "Bootstrap only; deterministic scheduling and bounded execution targets",
+      "track": "compiler",
+      "repositoryId": "1448704177"
     }
   ],
   "features": [
@@ -116,6 +157,55 @@
       "id": "zero-guest-gc",
       "fixtureFamily": "controlled dynamism (#406)",
       "acceptance": "guest allocation accounting and deterministic reclamation, distinct from host GC"
+    },
+    {
+      "id": "deterministic-scheduling",
+      "targetLanes": [
+        "realtime"
+      ],
+      "fixtureFamily": "scheduler lifecycle fixtures",
+      "acceptance": "exact native guest scheduling trace with deterministic tie-break, admission and cancellation"
+    },
+    {
+      "id": "bounded-execution",
+      "targetLanes": [
+        "llvm",
+        "realtime"
+      ],
+      "fixtureFamily": "deadline and allocation fixtures",
+      "acceptance": "enforced workload and memory bounds, prefault and deadline evidence"
+    },
+    {
+      "id": "rtl-synthesis",
+      "targetLanes": [
+        "hdl"
+      ],
+      "fixtureFamily": "HDL scalar fixtures",
+      "acceptance": "compiler-generated RTL synthesis with pinned toolchain; not physical hardware execution"
+    },
+    {
+      "id": "rtl-equivalence",
+      "targetLanes": [
+        "hdl"
+      ],
+      "fixtureFamily": "HDL equivalence fixtures",
+      "acceptance": "independent reference equivalence and negative counterexample"
+    },
+    {
+      "id": "browser-worker-isolation",
+      "targetLanes": [
+        "wasm"
+      ],
+      "fixtureFamily": "worker isolation fixtures",
+      "acceptance": "actual browser worker execution and denied cross-worker access"
+    },
+    {
+      "id": "javascript-interop",
+      "targetLanes": [
+        "js"
+      ],
+      "fixtureFamily": "JS host boundary fixtures",
+      "acceptance": "emitted ESM typed boundary positives and invalid host-value rejection"
     }
   ],
   "cells": [
@@ -656,6 +746,456 @@
     {
       "backend": "hdl",
       "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "java",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "rs",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "llvm",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "net",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "cranelift",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasm",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "js",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "forge",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "wasmtime",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "hdl",
+      "feature": "javascript-interop",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "checked-arithmetic",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "ownership",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "flattened-storage",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "suspension-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "cancellation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "observable-effects",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "compiled-guest",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "strict-native-aot",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "zero-guest-gc",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "deterministic-scheduling",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "bounded-execution",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "rtl-synthesis",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "rtl-equivalence",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "browser-worker-isolation",
+      "status": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
+      "backend": "realtime",
+      "feature": "javascript-interop",
       "status": "NOT_EXECUTED",
       "receipt": null
     }
