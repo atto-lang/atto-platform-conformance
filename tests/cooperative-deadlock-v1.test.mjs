@@ -162,3 +162,34 @@ test('exhaustive four-execution mandatory wait admission and handoff', () => {
   assert.equal(cases, 8640);
   assert.ok(rejected > 0 && retargets > 0);
 });
+
+function validateScoped(contract, assert) {
+  const probe=contract.scoped_backend_probes['atto-source.llvm'];
+  assert(probe.id==='closed-channel-join-cycle');
+  const r=probe.receipt;
+  assert(r.status==='PASS_SCOPED_COMPILED_GUEST');
+  for(const k of ['tested_head','tested_tree','merged_commit','merged_tree'])assert(/^[0-9a-f]{40}$/.test(r[k]));
+  assert(r.tested_tree===r.merged_tree);
+  assert(r.tests.includes(probe.test)&&r.tests.includes('native_source_continuation_aot'));
+  assert(r.optimizations.join(',')==='O0,O2');
+  assert(r.carrier_modes.join(',')==='caller-driven,two-carrier');
+  assert(r.controls.length===3&&r.runtime_sanitizers.length===2);
+  assert(/^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/[0-9]+\/job\/[0-9]+$/.test(r.run_job));
+  assert(contract.status==='TARGET_GUEST_NOT_EXECUTED');
+  assert(Object.values(contract.backend_guest_evidence).every(x=>x==='NOT_EXECUTED'));
+  assert(r.remaining.includes('other backends remain unqualified'));
+}
+
+test('scoped LLVM compiled guest receipt cannot promote full backend evidence', () => {
+  validateScoped(contract, assert.ok);
+  for (const mutate of [
+    x => x.status = 'PASS',
+    x => x.backend_guest_evidence['atto-source.llvm'] = 'PASS',
+    x => x.scoped_backend_probes['atto-source.llvm'].receipt.merged_tree = '0'.repeat(40),
+    x => x.scoped_backend_probes['atto-source.llvm'].receipt.tests = [],
+  ]) {
+    const changed = structuredClone(contract);
+    mutate(changed);
+    assert.throws(() => validateScoped(changed, assert.ok));
+  }
+});
