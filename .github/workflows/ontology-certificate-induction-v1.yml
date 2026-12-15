@@ -6,6 +6,7 @@ on:
       - 'verification/formal/ontology-verifier-work-v1.smt2'
       - 'verification/formal/ontology-typed-grounding-induction-v1.smt2'
       - 'verification/formal/ontology-finite-progress-v1.smt2'
+      - 'verification/formal/ontology-ground4-abi-v1.smt2'
       - '.github/workflows/ontology-certificate-induction-v1.yml'
   push:
     branches: [main]
@@ -47,3 +48,9 @@ jobs:
           timeout 90s z3 verification/formal/ontology-finite-progress-v1.smt2 > "$RUNNER_TEMP/progress-actual"
           printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/progress-expected"
           diff -u "$RUNNER_TEMP/progress-expected" "$RUNNER_TEMP/progress-actual"
+      - name: Replay ground4 Wasm ABI arithmetic and mutation obligations
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-ground4-abi-v1.smt2 > "$RUNNER_TEMP/ground-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/ground-expected"
+          diff -u "$RUNNER_TEMP/ground-expected" "$RUNNER_TEMP/ground-actual"
