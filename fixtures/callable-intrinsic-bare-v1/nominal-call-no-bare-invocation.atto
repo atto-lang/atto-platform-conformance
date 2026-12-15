@@ -1,4 +1,4 @@
 define class CallCounter as
   pub let int call = 50;
 end
-pub fnc main(): int { let obj = new CallCounter(); return obj.call - 8, 1; }
+pub fnc main(): int { let counter = new CallCounter(); return counter.call - 8, 1; }

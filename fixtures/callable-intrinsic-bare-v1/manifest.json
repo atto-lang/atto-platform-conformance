@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax. Owner-approved receiver-resolved unary operands supersede attached-sign-only admission. Spaced and comment-separated signs are positive callable cases. Nominal numeric call members preserve infix semantics with either whitespace and normal precedence. No arity-based parse selection. Earlier compiler receipts do not qualify this widened profile. Nominal call-field fixtures use a neutral user-defined class name rather than the reserved Box ownership intrinsic, to isolate member resolution.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax. Owner-approved receiver-resolved unary operands supersede attached-sign-only admission. Spaced and comment-separated signs are positive callable cases. Nominal numeric call members preserve infix semantics with either whitespace and normal precedence. No arity-based parse selection. Earlier compiler receipts do not qualify this widened profile. Nominal call-field fixtures use a neutral user-defined class name rather than the reserved Box ownership intrinsic, to isolate member resolution. Use neutral local name counter (obj is reserved in the Rust profile).",
   "cases": [
     {
       "id": "direct-baseline",
@@ -469,7 +469,7 @@
     {
       "id": "nominal-call-subtract-spaced",
       "path": "nominal-call-subtract-spaced.atto",
-      "git_blob_sha": "68a540dee6e6e460c4cb2dd533af6cb9375ed62c",
+      "git_blob_sha": "9eb0570c04333a620a0521b8a7a1335824b104ab",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -477,7 +477,7 @@
     {
       "id": "nominal-call-subtract-attached",
       "path": "nominal-call-subtract-attached.atto",
-      "git_blob_sha": "c34a5ddf864c4572c5d180a0f9dcc34b5abd5a3a",
+      "git_blob_sha": "c9849c28a759e46d74f186ac2eba815e8a7c6d16",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -485,7 +485,7 @@
     {
       "id": "nominal-call-subtract-precedence",
       "path": "nominal-call-subtract-precedence.atto",
-      "git_blob_sha": "eef8c72fa7793abfed4fa4677d602ac1039507ba",
+      "git_blob_sha": "2ac99b960e618fbaf06812c16d843c9c3f2e7057",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -493,7 +493,7 @@
     {
       "id": "nominal-call-add-spaced",
       "path": "nominal-call-add-spaced.atto",
-      "git_blob_sha": "d2ec82e152637d1bcef2a3ecfbed1595d4eaa5af",
+      "git_blob_sha": "d47c1f19e624dc632681ad8d6f8c96ccb72c6695",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -509,7 +509,7 @@
     {
       "id": "nominal-call-no-bare-invocation",
       "path": "nominal-call-no-bare-invocation.atto",
-      "git_blob_sha": "15b6288114bb892e56c50055400fd4127b655553",
+      "git_blob_sha": "09ba3adf5a38f105d8a5ecf04df2cdea233d2f4f",
       "expect": "reject",
       "require_diagnostic": true,
       "require_no_artifact": true,
