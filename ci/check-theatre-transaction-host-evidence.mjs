@@ -66,4 +66,11 @@ function test(ledger,parent){
   return {backends:Object.keys(ledger.backends).length,executed:Object.values(ledger.backends).filter(x=>x.evidenceStatus==="EXACT_HEAD_REFERENCE_EXECUTED").length,models:ledger.models.length,negativeControls:rejected+1,guestExecuted:0};
 }
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-console.log('THEATRE_HOST_EVIDENCE_PASS '+JSON.stringify(test(read("contracts/theatre-transaction-host-evidence-v1.json"),read("contracts/theatre-transaction-recovery-candidate-v1.json"))));
+const parent=read("contracts/theatre-transaction-recovery-candidate-v1.json");
+const first=read("contracts/theatre-transaction-host-evidence-v1.json");
+const second=read("contracts/theatre-transaction-host-evidence-round2-v1.json");
+const a=test(first,parent),b=test(second,parent);
+if(b.executed<a.executed||b.guestExecuted!==0)throw Error("evidence regression or guest promotion");
+for(const m of first.models)if(!second.models.some(n=>JSON.stringify(n)===JSON.stringify(m)))throw Error("prior model evidence lost");
+console.log('THEATRE_HOST_EVIDENCE_PASS '+JSON.stringify(a));
+console.log('THEATRE_HOST_EVIDENCE_ROUND2_PASS '+JSON.stringify(b));
