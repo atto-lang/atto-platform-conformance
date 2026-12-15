@@ -201,11 +201,14 @@ export class BatchPersistenceSidecar {
     return {commandCount:count,commandDigest:h.digest('hex')};
   }
   archiveDigest(tenantId,actor,stateName,version) {
+    return this.#archiveDigestWithTail(tenantId,actor,stateName,version,[]);
+  }
+  #archiveDigestWithTail(tenantId,actor,stateName,version,tail) {
     if(!uint(version)||version>262144)fail('ARCHIVE_LIMIT_EXCEEDED');
     let expected=1,bytes=0;
     const hash=createHash('sha256');
     hash.update(JSON.stringify(['atto.event.archive.v1',tenantId,actor,stateName])+'\n');
-    for(const row of this.readArchive.iterate(tenantId,actor,stateName)) {
+    const append=row=>{
       if(row.version!==expected||row.version>version||!ident(row.op_id)||
          !uint(row.schema_version)||row.schema_version<1||
          !uint(row.bytes)||row.bytes>1048576||row.bytes>16777216-bytes||
@@ -214,8 +217,11 @@ export class BatchPersistenceSidecar {
       bytes+=row.bytes;expected++;
       hash.update(JSON.stringify([row.version,row.schema_version,row.op_id,
         Buffer.from(row.payload).toString('base64')])+'\n');
-    }
-    if(expected!==version+1)fail('CORRUPT_EVENT_ARCHIVE');
+    };
+    for(const row of this.readArchive.iterate(tenantId,actor,stateName))append(row);
+    for(const event of tail)append({version:event.version,schema_version:event.schemaVersion,
+      op_id:event.opId,bytes:event.payload.length,payload:event.payload});
+    if(expected!==version+1)fail('JOURNAL_GAP');
     return hash.digest('hex');
   }
   verifyCheckpointArchive(tenantId,actor,stateName,checkpoint) {
@@ -840,20 +846,35 @@ export class BatchPersistenceSidecar {
       const loaded=this.#readState(tenantId,actor,stateName);
       if(loaded.version!==expectedVersion)fail('JOURNAL_GAP');
       const index=this.commandIndexDigest(tenantId,actor,stateName,expectedVersion);
-      this.#verifyFullReplay(tenantId,actor,stateName,loaded,replay,payload);
-      this.putCheckpoint.run(tenantId,actor,stateName,expectedVersion,schemaVersion,
+      const verified=this.#verifyFullReplay(tenantId,actor,stateName,loaded,replay,payload);
+      // Compute the expected archive from the verified history BEFORE any writes.
+      // Do not certify the result of a trigger-rewritten copy as its own oracle.
+      const archiveDigest=this.#archiveDigestWithTail(tenantId,actor,stateName,expectedVersion,loaded.events);
+      writeOne(this.putCheckpoint.run(tenantId,actor,stateName,expectedVersion,schemaVersion,
         Buffer.from(payload),checkpoint_hash({tenantId,actor,stateName,
-          version:expectedVersion,schemaVersion,payload}));
-      this.putCheckpointManifest.run(tenantId,actor,stateName,expectedVersion,
-        index.commandCount,index.commandDigest);
+          version:expectedVersion,schemaVersion,payload})));
+      writeOne(this.putCheckpointManifest.run(tenantId,actor,stateName,expectedVersion,
+        index.commandCount,index.commandDigest));
       // Archive and checkpoint publication share the same SQLite transaction.
       // Old checkpoints without an archive manifest fail closed; no silent backfill.
       const archived=this.archiveCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
       if(archived.changes!==count)fail('JOURNAL_GAP');
-      this.putArchiveManifest.run(tenantId,actor,stateName,expectedVersion,
-        this.archiveDigest(tenantId,actor,stateName,expectedVersion));
+      writeOne(this.putArchiveManifest.run(tenantId,actor,stateName,expectedVersion,archiveDigest));
       const pruned=this.pruneCheckpointEvents.run(tenantId,actor,stateName,expectedVersion);
       if(pruned.changes!==count)fail('JOURNAL_GAP');
+      // Certify the exact published checkpoint, index and archive in this transaction.
+      // No second reducer invocation is necessary.
+      if(this.getFence.get(tenantId,actor)?.epoch!==epoch||
+         this.getHead.get(tenantId,actor,stateName)?.version!==expectedVersion)fail('DURABLE_WRITE_MISMATCH');
+      const published=this.#indexedCheckpoint(tenantId,actor,stateName,expectedVersion);
+      const manifest=this.getCheckpointManifest.get(tenantId,actor,stateName);
+      if(!published||published.version!==expectedVersion||published.schema_version!==schemaVersion||
+         !Buffer.from(published.payload).equals(payload)||
+         manifest.command_count!==index.commandCount||manifest.command_digest!==index.commandDigest||
+         this.getArchiveManifest.get(tenantId,actor,stateName)?.digest!==archiveDigest||
+         this.db.prepare('SELECT 1 FROM events WHERE tenant=? AND actor=? AND state_name=? LIMIT 1').get(tenantId,actor,stateName))
+        fail('DURABLE_WRITE_MISMATCH');
+      this.#chain.verify([tenantId,actor,stateName],verified);
       this.db.exec('COMMIT');
       return {status:'committed',durable:true,duplicate:false,
         version:expectedVersion,prunedEvents:count};

@@ -299,3 +299,33 @@ test('silent write suppression and rewrite cannot publish a durable command rece
     assert.equal(state(db,e).events.length,2);
   });
 });
+
+test('checkpoint publication rejects suppressed metadata and rewritten archives before pruning',()=>{
+  fixture(open=>{
+    const db=open();grant(db);const e=cmd();db.enqueueCommand(e);db.flush();
+    const cp={tenantId:e.tenantId,actor:e.actor,stateName:e.stateName,epoch:1,
+      expectedVersion:2,schemaVersion:1,payload:Buffer.from('100'),
+      replay:{schemaVersion:1,initial:Buffer.from('0'),
+        reduce:(state,event)=>Buffer.from(String(Number(state.toString())+JSON.parse(event.toString()).delta))}};
+    const unchanged=()=>{
+      const loaded=state(db,e);
+      assert.equal(loaded.snapshot,null);
+      assert.deepEqual(loaded.events.map(x=>x.version),[1,2]);
+      assert.equal(db.verifyCommand(scope(e)).version,2);
+      assert.equal(db.db.prepare('SELECT COUNT(*) AS n FROM archived_events').get().n,0);
+    };
+    for(const table of ['checkpoints','checkpoint_index_manifests','checkpoint_event_manifests']){
+      db.db.exec('CREATE TRIGGER silent BEFORE INSERT ON '+table+' BEGIN SELECT RAISE(IGNORE); END');
+      assert.throws(()=>db.checkpointAndCompact(cp),/DURABLE_WRITE_SUPPRESSED/);
+      db.db.exec('DROP TRIGGER silent');unchanged();
+    }
+    db.db.exec("CREATE TRIGGER rewrite AFTER INSERT ON archived_events BEGIN UPDATE archived_events SET payload=x'00' WHERE version=NEW.version; END");
+    assert.throws(()=>db.checkpointAndCompact(cp),/CORRUPT_EVENT_ARCHIVE/);
+    db.db.exec('DROP TRIGGER rewrite');unchanged();
+    const good=db.checkpointAndCompact(cp);
+    assert.equal(good.prunedEvents,2);
+    assert.equal(state(db,e).snapshot.payload.toString(),'100');
+    assert.equal(db.verifyCommand(scope(e)).version,2);
+    assert.equal(db.checkpointAndCompact(cp).duplicate,true);
+  });
+});
