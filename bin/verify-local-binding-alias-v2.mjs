@@ -39,6 +39,13 @@ try{
     assert.ok(typeof item.source==='string'&&item.source.length<=4096&&!item.source.includes('\0'));
     assert.ok(['guest','reject'].includes(item.kind));
     assert.ok(Number.isInteger(item.warnings)&&item.warnings>=0&&item.warnings<=2);
+    assert.ok(Array.isArray(item.warning_positions));
+    assert.equal(item.warning_positions.length,item.warnings);
+    for(const [line,col] of item.warning_positions){
+      assert.equal(line,1);assert.ok(Number.isInteger(col)&&col>0);
+      assert.equal(item.source.slice(col-1,col+2),'mut');
+    }
+    assert.equal(new Set(item.warning_positions.map(p=>p.join(':'))).size,item.warnings);
     if(item.kind==='guest')assert.equal(item.result,42);
     else {assert.ok(Object.hasOwn(errorMap,item.category));assert.equal(item.no_artifact,true);}
     const src=path.join(tmp,item.id+'.atto');
@@ -51,8 +58,10 @@ try{
       checkedRun(run);
       assert.equal(run.stdout,'',item.id+': unexpected compiler stdout');
       const lines=run.stderr.split(/\r?\n/).filter(Boolean);
-      const warnings=lines.filter(s=>/^1:[1-9][0-9]*: warning\[redundant_mut\]: 'val' already implies mutable contents$/.test(s));
+      const warningPattern=/^(1):([1-9][0-9]*): warning\[redundant_mut\]: 'val' already implies mutable contents$/;
+      const warnings=lines.filter(s=>warningPattern.test(s));
       assert.equal(warnings.length,item.warnings,item.id+': warning count');
+      assert.deepEqual(warnings.map(s=>warningPattern.exec(s).slice(1,3).map(Number)),item.warning_positions,item.id+': exact ordered warning positions');
       const primary=lines.filter(s=>!warnings.includes(s));
       if(item.kind==='reject'){
         assert.equal(run.status,1,item.id+': compiler did not reject semantically');
@@ -74,10 +83,7 @@ try{
       const warningPattern=/^warning\[redundant_mut\] byte=(0|[1-9][0-9]*): 'val' already implies mutable contents$/;
       const warnings=lines.filter(s=>warningPattern.test(s));
       assert.equal(warnings.length,item.warnings,item.id+': warning count');
-      for(const warning of warnings){
-        const offset=Number(warningPattern.exec(warning)[1]);
-        assert.equal(Buffer.from(item.source).subarray(offset,offset+3).toString(),'mut');
-      }
+      assert.deepEqual(warnings.map(s=>[1,Number(warningPattern.exec(s)[1])+1]),item.warning_positions,item.id+': exact ordered warning byte positions');
       const primary=lines.filter(s=>!warnings.includes(s));
       if(item.kind==='reject'){
         assert.equal(run.status,2,item.id+': compiler rejection');
@@ -108,8 +114,8 @@ try{
       assert.equal(warnings.length,item.warnings,item.id+': warning count');
       for(const w of warnings){
         assert.equal(w.code,'redundant_mut');assert.equal(w.severity,'warning');
-        assert.equal(w.line,1);assert.equal(item.source.slice(w.column-1,w.column+2),'mut');
       }
+      assert.deepEqual(warnings.map(w=>[w.line,w.column]),item.warning_positions,item.id+': exact ordered warning positions');
       if(item.kind==='reject'){
         assert.ok(failure,item.id+': expected rejection');
         assert.match(String(failure.message),errorMap[item.category].js,item.id);
