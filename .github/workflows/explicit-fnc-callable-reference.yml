@@ -33,4 +33,8 @@ jobs:
           z3 fixtures/explicit-fnc-callable-bodies-v1/abstract-refinement.smt2 > /tmp/explicit-fnc-proof.txt
           node -e 'const a=require("./fixtures/explicit-fnc-callable-bodies-v1/manifest.json").formal.expected;require("node:assert/strict").deepEqual(require("node:fs").readFileSync("/tmp/explicit-fnc-proof.txt","utf8").trim().split(/\s+/),a)'
           cat /tmp/explicit-fnc-proof.txt
+          z3 fixtures/explicit-fnc-callable-bodies-v1/static-call-lifecycle.smt2 > /tmp/static-call-lifecycle.txt
+          node -e 'const a=require("./fixtures/explicit-fnc-callable-bodies-v1/manifest.json").lifecycle_formal.expected;require("node:assert/strict").deepEqual(require("node:fs").readFileSync("/tmp/static-call-lifecycle.txt","utf8").trim().split(/\s+/),a)'
+          test "$(git hash-object fixtures/explicit-fnc-callable-bodies-v1/static-call-lifecycle.smt2)" = 8f37da9d3784c659a761d881d85837eb6db218ce
+          cat /tmp/static-call-lifecycle.txt
           git diff --exit-code

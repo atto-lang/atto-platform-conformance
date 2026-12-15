@@ -461,5 +461,22 @@
       "sat"
     ],
     "local_solver_result": "PASS_ABSTRACT_MODEL_ONLY"
+  },
+  "lifecycle_formal": {
+    "path": "fixtures/explicit-fnc-callable-bodies-v1/static-call-lifecycle.smt2",
+    "git_blob": "8f37da9d3784c659a761d881d85837eb6db218ce",
+    "expected": [
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "local_solver_result": "PASS_ABSTRACT_MODEL_ONLY",
+    "sha256": "09da8084d2fb98317157bd3e6875ffd56a738e988b5a66535b297aa8cd329f37"
   }
 }
