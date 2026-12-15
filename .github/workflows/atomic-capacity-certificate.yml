@@ -38,7 +38,7 @@ jobs:
       - name: Execute typed Rust verifier
         run: |
           set -euo pipefail
-          test "$(git hash-object --no-filters formal/capacity_certificate_v1.rs)" = 56cda1cb84b943d952d7802a6b38b585654b5c96
+          test "$(git hash-object --no-filters formal/capacity_certificate_v1.rs)" = e357a12120cb8f50b8fc43e141e57ad984b880c3
           for opt in 0 3; do
             rustc --edition=2021 -D warnings -C opt-level="$opt" --test formal/capacity_certificate_v1.rs -o "$RUNNER_TEMP/capacity"
             timeout 60 "$RUNNER_TEMP/capacity" --nocapture | tee "$RUNNER_TEMP/capacity-rust.log"
