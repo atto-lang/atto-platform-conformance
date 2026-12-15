@@ -34,6 +34,17 @@ def main():
     print('MODEL_BLOB', hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest())
     if solve(source) != EXPECTED:
         raise RuntimeError('baseline obligation mismatch')
+    witness = ('(assert (= n 1)) (assert (= cursor 0)) '
+               '(assert (= ledger ((as const (Array Int Int)) 0))) '
+               '(assert (= primary original)) ')
+    invariant = '(assert (inv cursor running primary ledger))'
+    if source.count(invariant) != 1:
+        raise RuntimeError('unexpected invariant structure')
+    # Prove the concrete prestate used in mutation queries satisfies the universal invariant.
+    prelude = source.split(invariant)[0]
+    prelude = re.sub(r'\(push\).*?\(pop\)', '', prelude, flags=re.S)
+    if solve(prelude + witness + '(assert (not (inv cursor running primary ledger))) (check-sat)', 1) != ['unsat']:
+        raise RuntimeError('mutation witness does not refine the invariant')
     for name, old, new, index in MUTANTS:
         # The first occurrence is the transition definition, not the later assertion.
         if old not in source or EXPECTED[index] != 'unsat':
@@ -46,9 +57,7 @@ def main():
         blocks = list(re.finditer(r'\(push\).*?\(pop\)', mutated, re.S))
         if len(blocks) != len(EXPECTED):
             raise RuntimeError('unexpected query structure')
-        witness = ('(assert (= n 1)) (assert (= cursor 0)) '
-                   '(assert (= ledger ((as const (Array Int Int)) 0))) ')
-        target = blocks[index].group().replace('(check-sat)', witness + '(check-sat)')
+        target = blocks[index].group()
         # Remove all other queries; some contain declarations scoped by push.
         pieces = []
         pos = 0
@@ -58,10 +67,10 @@ def main():
                 pieces.append(target)
             pos = block.end()
         pieces.append(mutated[pos:])
-        if solve(''.join(pieces), 1) != ['sat']:
+        if solve(''.join(pieces).replace(invariant, witness, 1), 1) != ['sat']:
             raise RuntimeError(f'mutation not detected: {name}')
         print('MUTATION_DETECTED', name, 'query', index+1)
-    print('EXCEPTION_CLEANUP_RECEIPT_PASS baseline=19 mutants=9 queries=28 ABSTRACT_ONLY')
+    print('EXCEPTION_CLEANUP_RECEIPT_PASS baseline=19 mutants=9 queries=29 ABSTRACT_ONLY')
 
 if __name__ == '__main__':
     main()
