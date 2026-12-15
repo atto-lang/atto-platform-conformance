@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/two-actor-upgrade-isolation-v1.mjs'
+      - 'formal/repeated-upgrade-ticket-v1.mjs'
       - '.github/workflows/two-actor-upgrade-isolation-v1.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +28,9 @@ jobs:
           node formal/two-actor-upgrade-isolation-v1.mjs > model-evidence.json
           cat model-evidence.json
           node --input-type=commonjs -e 'const r=require("./model-evidence.json"); if(r.classification!=="BOUNDED_ABSTRACT_TWO_ACTOR_ONLY" || r.states!==1089 || r.edges!==21780 || r.mutationsKilled!==7 || Object.keys(r.killed).length!==7 || Object.keys(r.coverage).length!==6 || !Object.values(r.coverage).every(Boolean)) process.exit(1)'
+          node formal/repeated-upgrade-ticket-v1.mjs > ticket-evidence.json
+          cat ticket-evidence.json
+          node --input-type=commonjs -e 'const r=require("./ticket-evidence.json"); if(r.classification!=="BOUNDED_REPEATED_UPGRADE_TICKETS_ONLY" || r.states!==1142 || r.edges!==19414 || r.mutationsKilled!==8 || Object.keys(r.killed).length!==8 || Object.keys(r.coverage).length!==7 || !Object.values(r.coverage).every(Boolean)) process.exit(1)'
           echo "SOURCE_SHA=$(git rev-parse HEAD)"
           echo 'HOST_MODEL_ONLY=PASS'
           echo 'ATTO_GUEST_BACKENDS=NOT_EXECUTED'
