@@ -37,7 +37,93 @@
       "id": "regex-bang-full",
       "category": "matching",
       "target": "full-string language acceptance: [a-z]+ matches abc; a|ab matches ab; a+? matches aaa; (?:|a) matches a; no prefix-only success",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "examples": [
+        {
+          "source": "a|ab",
+          "input": "ab",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "ab|a",
+          "input": "ab",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a+?",
+          "input": "aaa",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "(?:|a)",
+          "input": "a",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a*?",
+          "input": "",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a*?",
+          "input": "aaa",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a|ab",
+          "input": "abc",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a+?",
+          "input": "ba",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "a+",
+          "input": "",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "😀|😀a",
+          "input": "😀a",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "😀|😀a",
+          "input": "😀b",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "é",
+          "input": "é",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "[a-z]+",
+          "input": "abc",
+          "expected": true,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "source": "[a-z]+",
+          "input": "1abc",
+          "expected": false,
+          "status": "NOT_EXECUTED"
+        }
+      ]
     },
     {
       "id": "regex-bang-no-substring",
