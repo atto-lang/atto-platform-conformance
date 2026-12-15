@@ -10,6 +10,7 @@ export class AdmissionError extends Error {
   constructor(code) { super(code); this.name = 'AdmissionError'; this.code = code; }
 }
 const fail = (code) => { throw new AdmissionError(code); };
+const writeOne = result => { if(result.changes!==1)fail('DURABLE_WRITE_SUPPRESSED'); };
 const ident = (s) => typeof s === 'string' && s.length > 0 && s.length <= 128 &&
   s === s.normalize('NFC') &&
   !/[\x00-\x1f\x7f\uD800-\uDFFF]/u.test(s) && Buffer.byteLength(s, 'utf8') <= 128;
@@ -242,8 +243,9 @@ export class BatchPersistenceSidecar {
     try {
       const old = this.getFence.get(tenantId, actor);
       if (old && epoch < old.epoch) fail('STALE_EPOCH');
-      if (!old) this.db.prepare('INSERT INTO fences VALUES(?,?,?)').run(tenantId, actor, epoch);
-      else if (epoch > old.epoch) this.db.prepare('UPDATE fences SET epoch=? WHERE tenant=? AND actor=?').run(epoch,tenantId,actor);
+      if (!old) writeOne(this.db.prepare('INSERT INTO fences VALUES(?,?,?)').run(tenantId, actor, epoch));
+      else if (epoch > old.epoch) writeOne(this.db.prepare('UPDATE fences SET epoch=? WHERE tenant=? AND actor=?').run(epoch,tenantId,actor));
+      if(this.getFence.get(tenantId,actor)?.epoch!==epoch)fail('DURABLE_WRITE_MISMATCH');
       this.db.exec('COMMIT');
     } catch (e) { this.db.exec('ROLLBACK'); throw e; }
   }
@@ -679,18 +681,23 @@ export class BatchPersistenceSidecar {
             results.push({opId:o,status:'rejected',durable:false,code:'REPLAY_LIMIT_EXCEEDED'});continue;
           }
           for(let i=0;i<e.events.length;i++)
-            this.putEvent.run(t,a,s,version+i+1,e.schemaVersion,o,e.events[i]);
+            writeOne(this.putEvent.run(t,a,s,version+i+1,e.schemaVersion,o,e.events[i]));
           const next=version+e.events.length;
           // Legacy snapshots consume a revision without an original domain event.
           // Never label their truncated history as a verified full event chain.
-          if(!this.getLegacySnapshot.get(t,a,s))
-            this.#chain.append([t,a,s],version,e.events.map((payload,i)=>({version:version+i+1,schemaVersion:e.schemaVersion,opId:o,payload})));
-          this.putHead.run(t,a,s,next);
-          this.putCommand.run(t,a,s,o,e.commandHash,version+1,next,e.events.length,
-            e.eventsDigest,e.resultDigest,e.resultBytes);
-          this.putOutboxBatch.run(t,a,s,o,e.outboxMessages.length,e.outboxDigest);
+          const chain=!this.getLegacySnapshot.get(t,a,s)
+            ?this.#chain.append([t,a,s],version,e.events.map((payload,i)=>({version:version+i+1,schemaVersion:e.schemaVersion,opId:o,payload})))
+            :null;
+          writeOne(this.putHead.run(t,a,s,next));
+          writeOne(this.putCommand.run(t,a,s,o,e.commandHash,version+1,next,e.events.length,
+            e.eventsDigest,e.resultDigest,e.resultBytes));
+          writeOne(this.putOutboxBatch.run(t,a,s,o,e.outboxMessages.length,e.outboxDigest));
           for(let i=0;i<e.outboxMessages.length;i++)
-            this.putOutboxMessage.run(t,a,s,o,i,e.outboxMessages[i]);
+            writeOne(this.putOutboxMessage.run(t,a,s,o,i,e.outboxMessages[i]));
+          if(this.getFence.get(t,a)?.epoch!==e.epoch||this.getHead.get(t,a,s)?.version!==next)fail('DURABLE_WRITE_MISMATCH');
+          const written=this.#commandProof(t,a,s,o,e.commandHash,e);
+          if(!written||written.firstVersion!==version+1||written.version!==next||written.eventCount!==e.events.length||!written.resultBytes.equals(e.resultBytes))fail('DURABLE_WRITE_MISMATCH');
+          if(chain)this.#chain.verify([t,a,s],chain);
           results.push({opId:o,status:'committed',durable:true,duplicate:false,
             firstVersion:version+1,version:next,eventCount:e.events.length,
             resultBytes:Buffer.from(e.resultBytes)});
