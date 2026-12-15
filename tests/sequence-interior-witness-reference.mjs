@@ -58,7 +58,7 @@ function verify(){
       mutants.retry_guard+=Number(!same(guard(first),guard(retry)));
     }
   }
-  if(!cases||!matched||Object.values(mutants).some(v=>v===0))throw Error('vacuous model');
+  if(cases!==412610||matched!==56120||mutants.greedy!==10164||mutants.prefix!==25596||mutants.retry_guard!==1212)throw Error('coverage or mutation drift');
   return {scope:'HOST_REFERENCE_ONLY',compiler_refinement:'NOT_PROVEN',cases,matched,mutants};
 }
 console.log(JSON.stringify(verify()));
