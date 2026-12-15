@@ -36,7 +36,7 @@
     {
       "id": "regex-bang-full",
       "category": "matching",
-      "target": "[a-z]+ matches abc",
+      "target": "full-string language acceptance: [a-z]+ matches abc; a|ab matches ab; a+? matches aaa; (?:|a) matches a; no prefix-only success",
       "status": "NOT_EXECUTED"
     },
     {
