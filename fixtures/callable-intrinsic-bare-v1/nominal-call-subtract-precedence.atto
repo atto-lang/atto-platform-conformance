@@ -1,4 +1,4 @@
-define class Box as
+define class CallCounter as
   pub let int call = 50;
 end
-pub fnc main(): int { let obj = new Box(); return obj.call - 5 * 2 + 2; }
+pub fnc main(): int { let obj = new CallCounter(); return obj.call - 5 * 2 + 2; }

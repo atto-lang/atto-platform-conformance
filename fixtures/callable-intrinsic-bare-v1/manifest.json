@@ -2,7 +2,7 @@
   "schema": "callable-intrinsic-bare-v1",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/805",
   "status": "NOT_EXECUTED",
-  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax. Owner-approved receiver-resolved unary operands supersede attached-sign-only admission. Spaced and comment-separated signs are positive callable cases. Nominal numeric call members preserve infix semantics with either whitespace and normal precedence. No arity-based parse selection. Earlier compiler receipts do not qualify this widened profile.",
+  "note": "Candidate guest fixtures, not compiler receipts. Pair every negative with the successful baseline and corresponding positive feature case on the same compiler; an unsupported feature is not a semantic negative pass. Require exact-head source/tree/target/toolchain and actual compile/run evidence. For equivalent positive pairs compare canonical invocation IR, dispatch path, callable layout and allocation counts at O0 and optimized settings; direct-call baseline is not alone sufficient to certify apply or closure representation. Noncommutative named test detects swapped slot assignment; grouped/ungrouped nested pair and return-sequence control detect comma ownership errors. Source-order side effects still require independent executable evidence. Grouped return sequence fixtures expect 4. Ownership fixtures are candidate source in the existing explicit-borrow/consuming-formal profile, not new authorization; paired direct controls are required before semantic negative credit. Scalar share tests only cover the admitted identity-free scalar profile, not shared graph ownership. Snapshot copy fixtures are conditional on independently admitted shallow/deep capability witnesses and only test invocation/value result, not object identity or cleanup. The additional ownership gates remain mandatory. Owner-approved mut! aliases mut in the same admitted context; grouped side-effect case detects omitted call evaluation. Lexical negatives must have paired positive controls; readonly rejection must establish readonly provenance in the backend profile, not just reject syntax. Owner-approved receiver-resolved unary operands supersede attached-sign-only admission. Spaced and comment-separated signs are positive callable cases. Nominal numeric call members preserve infix semantics with either whitespace and normal precedence. No arity-based parse selection. Earlier compiler receipts do not qualify this widened profile. Nominal call-field fixtures use a neutral user-defined class name rather than the reserved Box ownership intrinsic, to isolate member resolution.",
   "cases": [
     {
       "id": "direct-baseline",
@@ -469,7 +469,7 @@
     {
       "id": "nominal-call-subtract-spaced",
       "path": "nominal-call-subtract-spaced.atto",
-      "git_blob_sha": "22e640329c75fe5b33e95127a2ff4eae334531a5",
+      "git_blob_sha": "68a540dee6e6e460c4cb2dd533af6cb9375ed62c",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -477,7 +477,7 @@
     {
       "id": "nominal-call-subtract-attached",
       "path": "nominal-call-subtract-attached.atto",
-      "git_blob_sha": "e0543d46499b4d04cf472ad31038a57525cbbf3e",
+      "git_blob_sha": "c34a5ddf864c4572c5d180a0f9dcc34b5abd5a3a",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -485,7 +485,7 @@
     {
       "id": "nominal-call-subtract-precedence",
       "path": "nominal-call-subtract-precedence.atto",
-      "git_blob_sha": "1b7181f1b5a2181f44eeddc9c8624a0b119fc623",
+      "git_blob_sha": "eef8c72fa7793abfed4fa4677d602ac1039507ba",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -493,7 +493,7 @@
     {
       "id": "nominal-call-add-spaced",
       "path": "nominal-call-add-spaced.atto",
-      "git_blob_sha": "12af0bb08afa4e6b1abae07c1ca5cdae433b6cc1",
+      "git_blob_sha": "d2ec82e152637d1bcef2a3ecfbed1595d4eaa5af",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -501,7 +501,7 @@
     {
       "id": "nominal-call-shadow-global",
       "path": "nominal-call-shadow-global.atto",
-      "git_blob_sha": "7d98452fd85015599e7a161342d265ae961db6d4",
+      "git_blob_sha": "65ae7699a44273903081eaed21b7984ac27bd89f",
       "expect": "pass",
       "exit_code": 42,
       "status": "NOT_EXECUTED"
@@ -509,7 +509,7 @@
     {
       "id": "nominal-call-no-bare-invocation",
       "path": "nominal-call-no-bare-invocation.atto",
-      "git_blob_sha": "44bc6e0ed1fd94e89ec9932fc8286f8d1de373e0",
+      "git_blob_sha": "15b6288114bb892e56c50055400fd4127b655553",
       "expect": "reject",
       "require_diagnostic": true,
       "require_no_artifact": true,
