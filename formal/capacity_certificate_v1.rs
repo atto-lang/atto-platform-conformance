@@ -212,7 +212,7 @@ mod tests {
         reject!(RankDomain,f,c,{ c.ranks[0].0="__proto__"; });
         assert_eq!(controls,20);
         let ids:Vec<_>=(0..65).map(|i|format!("task{i}")).collect();
-        let tasks:Vec<_>=ids.iter().map(|s|Task{id:s,prerequisites:vec![],bundle:vec![]}).collect();
+        let tasks:Vec<_>=ids.iter().map(|s|super::Task{id:s,prerequisites:vec![],bundle:vec![]}).collect();
         let ranks:Vec<_>=ids.iter().map(|s|(s.as_str(),0)).collect();
         let mut facts=Facts{schema:f.schema,profile:f.profile,resources:vec![],tasks:tasks[..64].to_vec()};
         let cert=Certificate{schema:c.schema,ranks:ranks[..64].to_vec()};
