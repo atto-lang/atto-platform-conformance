@@ -21,3 +21,9 @@ For every backend, execute actual compiled actor code in the same OS process, re
 ## Limitations
 
 Two logical actors, one upgrade attempt per actor, one accepted message per actor, one lease per actor, two epochs, one scalar state. Actor identity is implicit in the array index. Sequentially consistent atomic transitions; no real memory model, authentication implementation, repeated upgrade, multiple tickets, scheduler fairness, crashes, distributed routing, irreversible effects, real state schema or code loader. The seven mutants are single-transition alternatives from reachable baseline states, not proofs against arbitrary implementation bugs. No runtime refinement or guest parity is claimed.
+
+## Repeated-upgrade ticket companion
+
+Run `node formal/repeated-upgrade-ticket-v1.mjs`. Authoring execution: 1,142 states, 19,414 action attempts, eight one-step mutants detected and seven reachability witnesses. One actor, three monotonically allocated candidate IDs and three unique physical ticket IDs. Aborted candidate IDs are burned. Cancellation retains physical debt. STOP invalidates the prepared candidate and cannot reopen dispatch; STOP completion waits for the ticket. The earlier two-actor model compares generation only and therefore does not establish same-generation ticket freshness. The companion explicitly exercises a duplicate completion after a second ticket was issued within generation zero.
+
+The ticket is an abstract identity, not an authentication mechanism. The model does not prove production authority or cross-actor receipt binding; those require runtime evidence. Retirement of the final active image after STOP, full teardown, unbounded counters, crash recovery, same-actor concurrent leases and multi-actor repeated upgrades are outside the model.
