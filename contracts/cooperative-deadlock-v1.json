@@ -32,6 +32,11 @@
     {
       "id": "non-cycles",
       "required": "Ready data, rt cooperate, ordinary contention, reused actor slots with new generations, external producers, and an independent select alternative produce no false cycle."
+    },
+    {
+      "id": "livelock-vs-progress",
+      "required": "A finite complete model can prove livelock using a reachable closed class of runnable transitions that cannot make semantic progress. A repeated trace prefix or a finite streak of yields is only a suspicion. Independent external completion and productive exits prevent a proof.",
+      "reference": "tests/cooperative-livelock-v1.test.mjs"
     }
   ],
   "model_scenarios": [
@@ -123,5 +128,15 @@
     "atto-source.llvm": "NOT_EXECUTED",
     "atto-source.cranelift": "NOT_EXECUTED",
     "atto-source.net": "NOT_EXECUTED"
+  },
+  "scoped_backend_probes": {
+    "atto-source.llvm": {
+      "id": "closed-channel-join-cycle",
+      "case": "logical-wait-cycles",
+      "test": "native_closed_channel_join_deadlock_aot",
+      "source": "tests/fixtures/native-closed-channel-join-cycle.atto",
+      "required": "Compile a closed two-activation channel and child-join cycle at O0 and O2. Exercise both edge orders and require a DeadlockDetectedError diagnostic with the exact roles and wait kinds. The matched channel-and-join control must complete normally.",
+      "coverage": "One scheduler, direct channel wait and scalar child join."
+    }
   }
 }
