@@ -198,7 +198,7 @@
     {
       "id": "regex-bang-ordered",
       "category": "proof",
-      "target": "first matching ordered arm selected",
+      "target": "explicit match first selects first matching arm; ordinary match retains disjointness and exhaustiveness requirements",
       "status": "NOT_EXECUTED"
     },
     {
