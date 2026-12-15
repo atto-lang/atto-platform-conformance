@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/capacity-certificate-v1.*'
+      - 'formal/capacity_certificate_v1.rs'
       - 'tests/capacity-certificate-v1.test.mjs'
       - '.github/workflows/atomic-capacity-certificate.yml'
 permissions:
@@ -33,4 +34,15 @@ jobs:
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           test "$(git hash-object --no-filters formal/capacity-certificate-v1.mjs)" = 3bdfd0689a12cad429c311f474d422507a6bd354
           timeout 60s node --test tests/capacity-certificate-v1.test.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Execute typed Rust verifier
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters formal/capacity_certificate_v1.rs)" = 56cda1cb84b943d952d7802a6b38b585654b5c96
+          for opt in 0 3; do
+            rustc --edition=2021 -D warnings -C opt-level="$opt" --test formal/capacity_certificate_v1.rs -o "$RUNNER_TEMP/capacity"
+            timeout 60 "$RUNNER_TEMP/capacity" --nocapture | tee "$RUNNER_TEMP/capacity-rust.log"
+            grep -Fx 'CAPACITY_CERTIFICATE_RUST_MATRIX_PASS graphs=64 certificates=1728 dags=25 accepted=123' "$RUNNER_TEMP/capacity-rust.log"
+            grep -Fx 'CAPACITY_CERTIFICATE_RUST_CONTROLS_PASS controls=20 max_tasks=64 overflow_rejected=1' "$RUNNER_TEMP/capacity-rust.log"
+          done
           test -z "$(git status --porcelain --untracked-files=all)"
