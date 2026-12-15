@@ -45,7 +45,9 @@
 ; 3: reentrant claim cannot start an already running cleanup.
 (push) (assert running) (assert claim) (check-sat) (pop)
 ; 4: wrong invocation, generation or slot cannot retire an obligation.
-(push) (assert (or (= event 1) (= event 2))) (assert (not matching))
+(push) (assert (or (= event 1) (= event 2)))
+(assert (or (distinct receipt_invocation invocation) (distinct receipt_generation generation)
+            (distinct receipt_slot cursor)))
 (assert (or settle (distinct next_cursor cursor) (distinct next_ledger ledger)
             (distinct next_running running))) (check-sat) (pop)
 ; 5: a previously settled slot cannot be settled again.
