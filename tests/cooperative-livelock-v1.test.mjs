@@ -66,3 +66,47 @@ test('exhaustive two-state classifications agree with an independent case split'
     }
   }
 });
+
+// Exhaustive finite-domain cross-check; not a proof of unbounded progress.
+function exhaustiveThreeState(find, assertEqual) {
+  const n = 3;
+  let checked = 0;
+  // Independent oracle: enumerate nonempty subsets, then compute reachability
+  // by Boolean transitive closure. Do not use the implementation's SCC search.
+  for (let graph = 0; graph < 3 ** (n * n); graph++) {
+    let digits = graph;
+    const edges = Array.from({length:n}, () => []);
+    const reach = Array.from({length:n}, (_,i) => Array.from({length:n}, (_,j) => i===j));
+    for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+      const digit = digits % 3; digits = Math.floor(digits/3);
+      if (digit) {edges[i].push({to:j,progress:digit===2});reach[i][j]=true;}
+    }
+    for (let k=0;k<n;k++) for (let i=0;i<n;i++) for (let j=0;j<n;j++)
+      reach[i][j] ||= reach[i][k] && reach[k][j];
+    const traps = [];
+    for (let mask=1;mask<(1<<n);mask++) {
+      const members = Array.from({length:n},(_,i)=>i).filter(i=>mask&(1<<i));
+      if (!members.some(i=>reach[0][i])) continue;
+      if (!members.every(i=>edges[i].length && edges[i].every(e=>!e.progress && (mask&(1<<e.to))))) continue;
+      if (!members.every(i=>members.every(j=>reach[i][j]))) continue;
+      traps.push(mask);
+    }
+    // External completion OR a parked state invalidates a closed runnable trap.
+    for (let disabled=0;disabled<(1<<n);disabled++) {
+      const states=edges.map((row,i)=>({edges:row,runnable:true,external:Boolean(disabled&(1<<i))}));
+      const expected=traps.some(mask=>!(mask&disabled));
+      assertEqual(find(states,0)!==null,expected,`graph=${graph}, external=${disabled}`);
+      checked++;
+    }
+  }
+  return checked;
+}
+
+test('all three-state labelled graphs agree with a subset-closure oracle', () => {
+  assert.equal(exhaustiveThreeState(findLivelock, assert.equal), 157464);
+});
+
+test('a possible infinite nonproductive path is not an inevitable closed trap', () => {
+  assert.equal(findLivelock([state([step(0), step(1, true)]), state([])], 0), null);
+  // A null result does not prove universal liveness: without fairness the self-loop may run forever.
+});
