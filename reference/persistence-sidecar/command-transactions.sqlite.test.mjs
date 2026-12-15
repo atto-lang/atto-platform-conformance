@@ -269,3 +269,33 @@ test('corrupted outbox payload and missing manifest cannot authorize a receipt',
     assert.throws(()=>db.readCommandOutbox(scope(e)),/UNVERIFIED_COMMAND_OUTBOX/);
   });
 });
+
+ // Real SQLite successful-but-suppressed writes and post-write corruption.
+test('silent write suppression and rewrite cannot publish a durable command receipt',()=>{
+  fixture(open=>{
+    const db=open();grant(db);const e=cmd({outboxMessages:[Buffer.from('notify')]});
+    db.db.exec('CREATE TRIGGER silent BEFORE UPDATE ON fences BEGIN SELECT RAISE(IGNORE); END');
+    assert.throws(()=>grant(db,'bank-1',2),/DURABLE_WRITE_SUPPRESSED/);
+    db.db.exec('DROP TRIGGER silent');
+    assert.equal(state(db,e).version,0);
+    db.enqueueCommand(e);
+    for(const table of ['events','heads','command_commits','command_outbox_batches','command_outbox','event_chain_v1']){
+      db.db.exec('CREATE TRIGGER silent BEFORE INSERT ON '+table+' BEGIN SELECT RAISE(IGNORE); END');
+      assert.throws(()=>db.flush(),/OUTCOME_UNKNOWN/);
+      db.db.exec('DROP TRIGGER silent');
+      assert.equal(state(db,e).version,0,table);
+      assert.equal(db.verifyCommand(scope(e)),null,table);
+    }
+    for(const body of ["UPDATE heads SET version=99","UPDATE events SET payload=x'00' WHERE version=NEW.version"]){
+      const table=body.startsWith('UPDATE heads')?'heads':'events';
+      db.db.exec('CREATE TRIGGER rewrite AFTER INSERT ON '+table+' BEGIN '+body+'; END');
+      assert.throws(()=>db.flush(),/OUTCOME_UNKNOWN/);
+      db.db.exec('DROP TRIGGER rewrite');
+      assert.equal(state(db,e).version,0);
+      assert.equal(db.verifyCommand(scope(e)),null);
+    }
+    assert.equal(db.flush()[0].version,2);
+    assert.equal(db.readCommandOutbox(scope(e)).length,1);
+    assert.equal(state(db,e).events.length,2);
+  });
+});
