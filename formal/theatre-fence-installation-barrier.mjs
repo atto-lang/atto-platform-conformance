@@ -14,17 +14,17 @@ function explore(n,bug="none"){
   if(newer&~adopted)return fault("new effect before adoption");
   const add=(e,changes)=>{const t=s.slice();for(const [k,v] of changes)t[k]=v;edges++;cover[e]=(cover[e]||0)+1;const key=t.join(",");if(!seen.has(key)){seen.add(key);q.push({s:t,p:j,e})}};
   if(phase===0)add("begin takeover",[[0,1]]);
-  add(offline?"restart":"crash",[[6,1-offline]]);
+  add(offline?"restart":"crash",offline?[[6,0]]:phase===1?[[6,1],[2,0]]:[[6,1]]);
   if(phase===1&&!offline&&(acked===full||bug==="early_activate"&&acked))add("activate successor",[[0,2]]);
   for(let i=0;i<n;i++){
    const bit=1<<i;
    if(phase!==0&&!offline&&!(installed&bit))add("persist fence",[[1,installed|bit]]);
    if(phase!==0&&!offline&&!(acked&bit)&&((installed&bit)||bug==="early_ack"))add("ack fence",[[2,acked|bit]]);
-   if(phase===2&&!offline&&!(adopted&bit)&&((installed&bit)||bug==="adopt_unfenced"))add("adopt",[[3,adopted|bit]]);
+   if(phase===2&&!offline&&!(adopted&bit)&&(installed&bit))add("adopt",[[3,adopted|bit]]);
    // Delayed old operations may execute BEFORE their resource fence, even
    // during takeover. They can never execute after durable fence installation.
    if(!(old&bit)&&!(newer&bit)&&(!(installed&bit)||bug==="stale_old")){
-    if(installed&bit)return fault("old effect after resource fence");
+    if(installed&bit)return {...fault("old effect after resource fence"),attempted:"old effect at resource "+i};
     add("old effect",[[4,old|bit]]);
    }
    if(phase===2&&(adopted&bit)&&!(newer&bit)&&(!(old&bit)||bug==="lost_dedup"))add("new effect",[[5,newer|bit]]);
