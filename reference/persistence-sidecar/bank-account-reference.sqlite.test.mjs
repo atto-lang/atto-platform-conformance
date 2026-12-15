@@ -168,8 +168,11 @@ test('SQLite bank: missing durable command row cannot be acknowledged from cache
       .run('tenant-a','bank-1','deposit-stored');
     assert.throws(()=>account.submit('deposit-stored',deposit(100)),/MISSING_COMMAND_RECORD/);
     // The journal row alone is not a replacement for the durable receipt index.
-    assert.throws(()=>bank(db,'bank-1',1).restore(),/MISSING_COMMAND_RECORD/);
-    assert.equal(db.loadFenced({tenantId:'tenant-a',actor:'bank-1',stateName:'main',epoch:1}).events.length,1);
+    const recovering=bank(db,'bank-1',1);
+    assert.throws(()=>recovering.restore(),/INCOMPLETE_OPERATION_LEDGER/);
+    assert.throws(()=>recovering.balance_cents,/RECOVERY_NOT_COMPLETE/);
+    assert.throws(()=>db.loadFenced({tenantId:'tenant-a',actor:'bank-1',stateName:'main',epoch:1}),/INCOMPLETE_OPERATION_LEDGER/);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM events WHERE tenant=? AND actor=? AND state_name=?').get('tenant-a','bank-1','main').n,1);
   } finally {try{db?.close();}catch{} f.close();}
 });
 
@@ -182,8 +185,10 @@ test('SQLite bank: altered durable command result fails uncompacted replay',()=>
     db.db.exec('DROP TRIGGER immutable_command_commits_update');
     db.db.prepare('UPDATE command_commits SET result_bytes=? WHERE tenant=? AND actor=? AND op_id=?')
       .run(Buffer.from('{"balance_cents":999}'),'tenant-a','bank-1','deposit-stored');
-    assert.throws(()=>bank(db,'bank-1',1).restore(),/MISSING_COMMAND_RECORD/);
-    // Do not let a manipulated receipt bless a duplicate even if its hash matches.
-    assert.throws(()=>account.submit('deposit-stored',deposit(100)),/UNVERIFIABLE_COMMIT|MISSING_COMMAND_RECORD/);
+    const recovering=bank(db,'bank-1',1);
+    assert.throws(()=>recovering.restore(),/CORRUPT_COMMAND_RESULT/);
+    assert.throws(()=>recovering.balance_cents,/RECOVERY_NOT_COMPLETE/);
+    // Provider rejects the corrupted receipt before application-level comparison.
+    assert.throws(()=>account.submit('deposit-stored',deposit(100)),/CORRUPT_COMMAND_RESULT/);
   } finally {try{db?.close();}catch{} f.close();}
 });
