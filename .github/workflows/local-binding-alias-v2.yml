@@ -1,4 +1,4 @@
-name: Local binding aliases v2 actual JS and Rust Wasm guests
+name: Local binding aliases v2 four actual compiler lanes
 on:
   pull_request:
     paths:
@@ -47,3 +47,9 @@ jobs:
           (cd "$RUNNER_TEMP/atto-source.rs" && cargo build --locked --bin attoc)
           RS_ATTOC="$RUNNER_TEMP/atto-source.rs/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs rs
           JS_COMPILER="$RUNNER_TEMP/atto-source.js/src/program-v2.mjs" node bin/verify-local-binding-alias-v2.mjs js
+          fetch_exact atto-source.llvm 8590f9e97cff5a7b6c9e1e7b1cc636a9161988a0
+          fetch_exact atto-source.forge d13f3aafd8efebfb9962003c9b59250ce6aec7f4
+          (cd "$RUNNER_TEMP/atto-source.llvm/frontend" && cargo build --locked --bin attoc)
+          c++ -std=c++20 -O1 -Wall -Wextra -Werror -pedantic -I"$RUNNER_TEMP/atto-source.forge/include" "$RUNNER_TEMP/atto-source.forge/tools/forge_scalar.cpp" -o "$RUNNER_TEMP/forge_scalar"
+          LLVM_BROWSER_ATTOC="$RUNNER_TEMP/atto-source.llvm/frontend/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs llvm-browser
+          FORGE_SCALAR="$RUNNER_TEMP/forge_scalar" FORGE_INCLUDE="$RUNNER_TEMP/atto-source.forge/include" node bin/verify-local-binding-alias-v2.mjs forge
