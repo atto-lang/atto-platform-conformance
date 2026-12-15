@@ -33,7 +33,7 @@ function executeTaskModule(mod, x) {
     assert.equal(typeof x[name],'function',name);
   const tasks=new Map(),futures=new Set(),ready=[],timers=[];
   let next=1,now=0,turns=0,live=0;
-  const admit=(h,kind)=>{assert.notEqual(h,0);const id=next++;tasks.set(id,{h,kind,wake:0n,waiters:[],done:false});live++;return id;};
+  const admit=(h,kind)=>{assert.ok(h!==0&&h!==0n,'invalid task handle');const id=next++;tasks.set(id,{h,kind,wake:0n,waiters:[],done:false});live++;return id;};
   const wake=(id,v,front=false)=>{const t=tasks.get(id);assert.ok(t&&!t.done);t.wake=v;front?ready.unshift(id):ready.push(id);};
   const root=admit(x.atto_task_main(),'root');ready.push(root);
   while(live){
@@ -72,7 +72,7 @@ export function runCorpus(compiler, registry) {
   assert.equal(registry.contract,'future-first-select-v1');
   assert.equal(registry.cases.length,12);
   const dir=mkdtempSync(join(tmpdir(),'atto-future-first-corpus-'));
-  const observe = source => {
+  const observe = (source, execute=true) => {
     const input=join(dir,'case.atto'), output=join(dir,'case.wasm');
     rmSync(output,{force:true});writeFileSync(input,source,'utf8');
     const r=spawnSync(compiler,[input,'-o',output],{encoding:'utf8',timeout:30000});
@@ -85,6 +85,7 @@ export function runCorpus(compiler, registry) {
     assert.equal(r.status,0,'compiler invocation failure: '+r.stderr);
     const bytes=readFileSync(output);
     const mod=new WebAssembly.Module(bytes);
+    if(!execute) return {kind:'emitted',guest_sha256:createHash('sha256').update(bytes).digest('hex')};
     const host={atto:{print_i64(){throw Error('unexpected output')},print_bool(){throw Error('unexpected output')},print_str(){throw Error('unexpected output')},print_newline(){throw Error('unexpected output')},print_f64(){throw Error('unexpected output')}}};
     for(const imp of WebAssembly.Module.imports(mod)){
       assert.equal(imp.module,'atto');assert.equal(imp.kind,'function');
@@ -106,7 +107,7 @@ export function runCorpus(compiler, registry) {
       {kind:'executed',value:42,panic:0});
     const result=registry.cases.map(c=>({id:c.id,paired_control:c.paired_control??null,
       source_sha256:createHash('sha256').update(c.source,'utf8').digest('hex'),
-      observed:observe(c.source)}));
+      observed:observe(c.source,c.expect.exit!==undefined)}));
     const byId=new Map(result.map(r=>[r.id,r]));
     for(const c of registry.cases.filter(c=>c.expect.exit!==undefined)){
       const r=byId.get(c.id);r.status=classify(c,r.observed,null);
