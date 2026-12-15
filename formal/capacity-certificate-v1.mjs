@@ -3,7 +3,7 @@
 export function checkCapacityCertificate(facts, cert) {
   const deny = reason => ({accepted:false,scope:'MODEL_ONLY',reason});
   const own = (o, keys) => o !== null && typeof o === 'object' && !Array.isArray(o) &&
-    Object.keys(o).sort().join(',') === [...keys].sort().join(',');
+    Object.keys(o).length === keys.length && keys.every(k=>Object.hasOwn(o,k));
   const id = x => typeof x === 'string' && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(x);
   const nat = x => Number.isSafeInteger(x) && x >= 0;
   const bounded = x => Array.isArray(x) && x.length <= 64;
