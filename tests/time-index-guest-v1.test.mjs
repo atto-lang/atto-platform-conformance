@@ -10,7 +10,7 @@ const names={"extent":"regular_extent_valid","window":"window_contains","overlap
 test('pinned source bytes and independent exact integer vectors; no guest claim',()=>{
   assert.equal(v.scope,'TARGET_ONLY');
   assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),v.kernelBlob);
-  assert.equal(v.kernelBlob,'6bd600838bff940ea5dd56edfeba5103ab47e637');
+  assert.equal(v.kernelBlob,'7bacc0c0bfa3667dde8c073067cd9400cbb340c8');
   assert.equal(v.expectedResult,42);assert.equal(v.cases.length,32);
   for(const [i,c] of v.cases.entries()){
     assert.equal(c.id,i+1);assert.ok(c.args.every(x=>/^-?(0|[1-9][0-9]*)$/.test(x)));
