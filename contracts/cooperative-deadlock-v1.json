@@ -136,7 +136,39 @@
       "test": "native_closed_channel_join_deadlock_aot",
       "source": "tests/fixtures/native-closed-channel-join-cycle.atto",
       "required": "Compile a closed two-activation channel and child-join cycle at O0 and O2. Exercise both edge orders and require a DeadlockDetectedError diagnostic with the exact roles and wait kinds. The matched channel-and-join control must complete normally.",
-      "coverage": "One scheduler, direct channel wait and scalar child join."
+      "coverage": "One scheduler, direct channel wait and scalar child join.",
+      "receipt": {
+        "status": "PASS_SCOPED_COMPILED_GUEST",
+        "tested_head": "6cfb3d40cd97b75aca5e96a4db103e80c96016e8",
+        "tested_tree": "e5be94a764f9d38afa75147bab1e56e286436863",
+        "merged_commit": "0fe6eb8593770486e979b23d42b7c0b7c17648fb",
+        "merged_tree": "e5be94a764f9d38afa75147bab1e56e286436863",
+        "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2442",
+        "run_job": "https://github.com/sonus-auris/sonus-auris-e2e/actions/runs/49599884088/job/152739950376",
+        "toolchain": "LLVM 19 / Ubuntu 24.04",
+        "tests": [
+          "native_source_continuation_aot",
+          "native_closed_channel_join_deadlock_aot"
+        ],
+        "optimizations": [
+          "O0",
+          "O2"
+        ],
+        "carrier_modes": [
+          "caller-driven",
+          "two-carrier"
+        ],
+        "controls": [
+          "both wait orders",
+          "transfer before join",
+          "preissued send before join"
+        ],
+        "runtime_sanitizers": [
+          "GCC ASan/UBSan",
+          "Clang ASan/UBSan"
+        ],
+        "remaining": "General wait graphs, cross-scheduler cycles, actor replies, select alternatives, distributed progress, global deadlock/livelock freedom and other backends remain unqualified."
+      }
     }
   }
 }
