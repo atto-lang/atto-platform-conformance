@@ -29,7 +29,7 @@ export function evaluateReceipt(receipt, contract) {
   const target = backends[receipt.backend];
   if (receipt.schema !== 'attolang.scoped-local-evidence/1') fail('SCHEMA');
   if (!target || !contract.backendTargets?.includes(receipt.backend)) fail('UNKNOWN_BACKEND');
-  if (receipt.repository !== target) fail('REPOSITORY_MISMATCH');
+  if (receipt.repository !== target && (!target || receipt.repository !== 'atto-lang/atto-source.'+receipt.backend)) fail('REPOSITORY_MISMATCH');
   for (const field of ['headSha','rootTreeSha','checkedOutSha'])
     if (!sha40.test(receipt[field] ?? '')) fail('MISSING_GIT_ID',field);
   if (receipt.checkedOutSha !== receipt.headSha) fail('NOT_EXACT_HEAD');
@@ -50,9 +50,12 @@ export function evaluateReceipt(receipt, contract) {
         fail('INVALID_JOB_ID');continue;
       }
       ids.add(job.id);
+      if (job.conclusion === 'failure' && job.runnerId === 0 && Array.isArray(job.steps) && job.steps.length === 0) {
+        admissionFailed = true;fail('RUNNER_ADMISSION_FAILURE',String(job.id));continue;
+      }
       if (!Array.isArray(job.steps) || job.steps.length === 0 ||
           !int(job.runnerId) || job.runnerId === 0) {
-        admissionFailed = true;fail('RUNNER_ADMISSION_FAILURE',String(job.id));continue;
+        fail('INCONSISTENT_EXECUTION_METADATA',String(job.id));continue;
       }
       if (job.conclusion !== 'success') fail('JOB_NOT_SUCCESS',String(job.id));
       if (job.steps.some(step => !isObj(step) || !truthyString(step.name) ||
@@ -79,12 +82,14 @@ export function evaluateReceipt(receipt, contract) {
     if (record.kind !== kind) fail('SCENARIO_KIND_MISMATCH',record.id);
     if (!Array.isArray(record.checks) || !record.checks.length) {fail('NO_EXECUTED_CHECKS',record.id);continue;}
     const phases = new Set();
+    const checksByPhase = new Map();
     for (const check of record.checks) {
       if (!isObj(check) || !['compile-positive','compile-negative','guest-run'].includes(check.phase)) {
         fail('BAD_CHECK_PHASE',record.id);continue;
       }
       if (phases.has(check.phase)) fail('DUPLICATE_CHECK_PHASE',record.id);
       phases.add(check.phase);
+      checksByPhase.set(check.phase,check);
       if (check.executed !== true || !int(check.assertions) || check.assertions === 0 ||
           !sha256.test(check.logSha256 ?? '') || !sha256.test(check.fixtureSha256 ?? ''))
         fail('NO_EXECUTION_RECEIPT',record.id);
@@ -98,10 +103,13 @@ export function evaluateReceipt(receipt, contract) {
             check.stdoutBytes !== 0 || !Array.isArray(check.artifacts) || check.artifacts.length !== 0)
           fail('INVALID_SEMANTIC_REJECTION',record.id);
       } else {
-        if (check.exitCode !== 0 || !sha256.test(check.artifactSha256 ?? ''))
+        if (check.exitCode !== 0 || (check.signal !== undefined && check.signal !== null) || !sha256.test(check.artifactSha256 ?? ''))
           fail('NO_SUCCESSFUL_ARTIFACT',record.id);
       }
     }
+    const compiled=checksByPhase.get('compile-positive'), guest=checksByPhase.get('guest-run');
+    if(compiled && guest && (compiled.artifactSha256!==guest.artifactSha256 || compiled.fixtureSha256!==guest.fixtureSha256))
+      fail('GUEST_ARTIFACT_OR_FIXTURE_MISMATCH',record.id);
     if (kind === 'compile') {
       // Current canonical compile-only cases are negative admission oracles.
       if (!phases.has('compile-negative'))
