@@ -61,10 +61,10 @@
 (assert (not (= (bvadd off (_ bv8 64)) (bvshl i three))))
 (check-sat)
 (pop)
-; Negative: checking the wrapped byte count instead of the quotient admits overflow.
+; Negative: signed comparison of wrapped byte count admits a negative overflow result.
 (push)
 (assert valid)
-(assert (bvule bytes budget))
+(assert (bvsle bytes budget))
 (assert (not admitted))
 (check-sat)
 (pop)
