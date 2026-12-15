@@ -12,6 +12,7 @@ function validate(r){
  demand(r.cases.every(c=>Object.hasOwn(categories,c.category)&&c.status==="NOT_EXECUTED"&&typeof c.target==="string"&&c.target.trim().length>0));
  for(const [cat,n] of Object.entries(categories))demand(r.cases.filter(c=>c.category===cat).length===n);
  demand(r.profiles.every(p=>p.status==="NOT_EXECUTED"&&typeof p.note==="string"&&p.note.trim().length>0));
+ demand(r.cases.find(c=>c.id==="regex-bang-ordered").target.includes("explicit match first")&&r.cases.find(c=>c.id==="regex-bang-ordered").target.includes("ordinary match retains disjointness and exhaustiveness"));
  demand(typeof r.admission==="string"&&r.admission.includes("positive control")&&r.admission.includes("exact compiler head/tree")&&r.admission.includes("zero-step"));
 }
 function testRegistry(r){
@@ -21,7 +22,8 @@ function testRegistry(r){
  x=>x.cases.pop(),x=>x.cases[0].id=x.cases[1].id,x=>x.cases[0].status="PASS",x=>x.cases[0].target="",x=>x.cases[0].category="matching",
  x=>x.profiles.pop(),x=>x.profiles[0].profile=x.profiles[1].profile,x=>x.profiles[0].status="PASS",x=>x.profiles[0].note="",x=>x.admission="pass",
  x=>x.cases.find(c=>c.id==="regex-bang-unknown").id="regex-bang-optional",
- x=>x.cases.find(c=>c.id==="regex-bang-match-budget").status="SKIPPED"
+ x=>x.cases.find(c=>c.id==="regex-bang-match-budget").status="SKIPPED",
+ x=>x.cases.find(c=>c.id==="regex-bang-ordered").target="ordinary match silently selects first"
  ];
  for(const mutate of mutations){const copy=JSON.parse(JSON.stringify(r));mutate(copy);let rejected=false;try{validate(copy);}catch(e){rejected=true;}if(!rejected)throw Error("mutation admitted");}
  return {targets:r.cases.length,profiles:r.profiles.length,rejectedMutations:mutations.length};
