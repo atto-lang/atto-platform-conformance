@@ -27,7 +27,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           common="$RUNNER_TEMP/common"
           git init "$common"
-          git -C "$common" -c credential.helper= fetch --depth=1 https://github.com/atto-lang/atto-common-source.git 5b96f2ddff43a3c3135f29a7d3e18f4a0f952b78
+          git -C "$common" -c credential.helper= fetch --depth=1 https://github.com/atto-lang/atto-common-source.git 1e29ec38b5fb2511d95f1b0c89dd3a8841130dc0
           git -C "$common" checkout --detach FETCH_HEAD
           echo "ATTO_COMMON_SOURCE=$common" >> "$GITHUB_ENV"
       - name: Run source contract and mutation controls

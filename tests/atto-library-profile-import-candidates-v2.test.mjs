@@ -22,9 +22,10 @@ function validate(c) {
     assert.equal(v.expected,i<2?'EXECUTE_RETURN_42':'REJECT_NO_ARTIFACT');
     const bytes=read(v.file);
     assert.ok(bytes.length>0 && bytes.at(-1)===10 && !bytes.includes(13) && !bytes.includes(0));
+    assert.equal(createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex'),v.gitBlob);
   }
   assert.equal(c.cases[1].aotOptimization,'IF_REACHABILITY_PRUNING_CLAIMED_IDENTITY_BODY_ABSENT');
-  assert.equal(c.canonicalSource.pinStatus,'CANDIDATE_UNMERGED_REPIN_BEFORE_RELEASE');
+  assert.equal(c.canonicalSource.pinStatus,'MERGED_COMMON_SOURCE');
   assert.ok(c.requiredEvidence.includes('real_compiled_guest_execution'));
   assert.ok(c.requiredEvidence.includes('real_negative_no_artifact'));
   assert.ok(c.requiredEvidence.includes('independent_symbol_or_link_map_for_pruning_claim'));
@@ -37,7 +38,8 @@ test('reject evidence upgrades, missing targets, relaxed Mini exclusions and mis
     x=>x.cases[6].expected='EXECUTE_RETURN_42',
     x=>x.cases[6].scope='all_applicable',
     x=>x.requiredEvidence=x.requiredEvidence.filter(e=>e!=='real_negative_no_artifact'),
-    x=>x.canonicalSource.pinStatus='RELEASED',
+    x=>x.canonicalSource.pinStatus='UNVERIFIED',
+    x=>x.cases[0].gitBlob='0'.repeat(40),
   ]){const copy=structuredClone(m);mutate(copy);assert.throws(()=>validate(copy));}
 });
 test('canonical identity source and backend profile pin match actual immutable Git objects',()=>{
