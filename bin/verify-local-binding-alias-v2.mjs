@@ -83,37 +83,10 @@ try{
         assert.equal(run.status,2,item.id+': compiler rejection');
         assert.equal(fs.existsSync(artifact),false,item.id+': illegal artifact');
         assert.equal(primary.length,1,item.id+': primary diagnostic cardinality');
-        assert.match(primary[0],new RegExp('^'+errorMap[item.category].forge+' byte=[0-9]+
-      let failure=null;
-      try{
-        const esm=js.compileProgramV2(item.source,{onWarning:w=>warnings.push(w)});
-        fs.writeFileSync(artifact,esm,{flag:'wx'});
-      }catch(e){failure=e;}
-      assert.equal(warnings.length,item.warnings,item.id+': warning count');
-      for(const w of warnings){
-        assert.equal(w.code,'redundant_mut');assert.equal(w.severity,'warning');
-        assert.equal(w.line,1);assert.equal(item.source.slice(w.column-1,w.column+2),'mut');
-      }
-      if(item.kind==='reject'){
-        assert.ok(failure,item.id+': expected rejection');
-        assert.match(String(failure.message),errorMap[item.category].js,item.id);
-        assert.equal(fs.existsSync(artifact),false,item.id+': illegal artifact');
-      }else{
-        assert.equal(failure,null,item.id+': '+failure);
-        const run=spawnSync(process.execPath,['--input-type=module','-e',
-          'import {pathToFileURL} from "node:url"; const ns=await import(pathToFileURL(process.argv[1]).href); if(ns.main()!==BigInt(process.argv[2]))process.exit(1); console.log("LOCAL_BINDING_GUEST_OK");',
-          artifact,String(item.result)],{encoding:'utf8',timeout:5000,killSignal:'SIGKILL',maxBuffer:65536});
-        checkedRun(run);assert.equal(run.status,0,item.id+': '+run.stderr);
-        assert.equal(run.stderr,'');assert.equal(run.stdout,'LOCAL_BINDING_GUEST_OK\n');
-      }
-    }
-    counts[item.kind]++;counts.warnings+=item.warnings;
-    console.log(item.id+': PASS');
-  }
-  assert.equal(counts.guest,22);assert.equal(counts.reject,7);
-  console.log(JSON.stringify({lane,...counts,status:'EXECUTED_SCALAR_ONLY'}));
-}finally{fs.rmSync(tmp,{recursive:true,force:true});}
-),item.id);
+        const match=/^([A-Z_]+) byte=([0-9]+)$/.exec(primary[0]);
+        assert.ok(match,item.id+': malformed primary diagnostic');
+        assert.equal(match[1],errorMap[item.category].forge,item.id);
+        assert.ok(Number(match[2])<Buffer.byteLength(item.source),item.id+': diagnostic offset out of range');
       }else{
         assert.equal(run.status,0,item.id+': '+run.stderr);
         assert.deepEqual(primary,[],item.id+': unexpected diagnostic');
