@@ -9,6 +9,21 @@ import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {classify} from './run-future-first-select-rust.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+// Accept only exact diagnostic categories at the compiler-owned prefix.
+// A generic parse failure or a missing positive control is not evidence.
+export function classifyJs(c, observed, control) {
+  const basic=classify(c,observed,control);
+  if(basic!=='rejected_needs_diagnostic_review')return basic;
+  const diagnostics={
+    'Future-to-value': /^E_COUNTED_READY_PROFILE: Future-to-value:/,
+    'unused-select-future': /^E_COUNTED_READY_PROFILE: unused-select-future:/,
+    'incompatible-arm-result': /^E_COUNTED_READY_PROFILE: incompatible-arm-result:/,
+    'retired-nb-select': /^E_COUNTED_READY_PROFILE: retired nb select;/
+  };
+  const pattern=Object.hasOwn(diagnostics,c.expect.reject)?diagnostics[c.expect.reject]:null;
+  return pattern?.test(observed.diagnostic??'')?'rejected_expected_diagnostic':basic;
+}
+
 const executeScript=`
 const {main}=await import(process.argv[1]);
 if(typeof main!=='function')throw Error('missing emitted main');
@@ -53,7 +68,7 @@ export function runJsCorpus(compiler,reg){
       const r=byId.get(c.id);r.status=classify(c,r.observed,null);
     }
     for(const c of reg.cases.filter(c=>c.expect.reject!==undefined)){
-      const r=byId.get(c.id);r.status=classify(c,r.observed,byId.get(c.paired_control)?.status);
+      const r=byId.get(c.id);r.status=classifyJs(c,r.observed,byId.get(c.paired_control)?.status);
     }
     return {contract:reg.contract,scope:'exact-source-js-ready-only-diagnostic-not-full-parity',cases};
   }finally{rmSync(dir,{recursive:true,force:true});}
