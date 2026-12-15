@@ -1,0 +1,36 @@
+name: Atomic capacity certificate (MODEL_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'formal/capacity-certificate-v1.*'
+      - 'tests/capacity-certificate-v1.test.mjs'
+      - '.github/workflows/atomic-capacity-certificate.yml'
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require source-local head
+        env:
+          SOURCE_ID: ${{ github.event.pull_request.head.repo.id }}
+          REPO_ID: ${{ github.repository_id }}
+        run: test -n "$SOURCE_ID" && test "$SOURCE_ID" = "$REPO_ID"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Execute exact model with exhaustive oracle
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          test "$(git hash-object --no-filters formal/capacity-certificate-v1.mjs)" = 3bdfd0689a12cad429c311f474d422507a6bd354
+          timeout 60s node --test tests/capacity-certificate-v1.test.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
