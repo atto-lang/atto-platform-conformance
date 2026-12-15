@@ -16,6 +16,8 @@ Ground program mask r in 0..255, initial mask s in 0..3: finite header, R|a, R|b
 
 Java 21.0.12.1 verifier blob e3cbe772931e7c4d031da1185f6bb689875741d6, validator c5f6a34d06b9a6a095891099e214730e3a11c7be, replay driver 92c05c7df05620ca15c69d8696add6f682c15cd9: javac -Xlint:all -Werror, 1,536 accepted traces, 3,370 rejected mutations, 4,543 resource cutoffs/exact-limit controls.
 
-C++ verifier adf49d9edb54b4095182799dddbcd38dce51bd02, validator a040b6ad0d24324a86e934c19a04a1cdf3a09758, replay driver 6554966bca44bd79f7f703653b2ec34c5806abc7: GCC 14.2 -O2 and Clang 17 -O1 ASan/UBSan with -Wall -Wextra -Werror -pedantic, each 1,536 accepted traces, 3,370 rejected mutations, 4,542 resource controls.
+C++ verifier adf49d9edb54b4095182799dddbcd38dce51bd02, validator a040b6ad0d24324a86e934c19a04a1cdf3a09758, replay driver 4fcac37f1309908f15cb219e93bf935e2f5c4994: GCC 14.2 -O2 and Clang 17 -O1 ASan/UBSan with -Wall -Wextra -Wconversion -Werror -Wpedantic, each 1,536 accepted traces, 3,370 rejected mutations, 4,542 resource controls.
 
 Independent Floyd-style reachability and intersection-of-models oracles check every returned fact list. Mutations append unknown rules, omit the last productive step, and duplicate derivations. Failed checks expose no partial facts or successful work count. Resource controls are implementation-local, including exact and one-less work, and one-less fact cap. They do not establish portable work counters. The corpus is intentionally restricted to finite positive graphs and ground programs; additional typed-domain/body-only-variable cases and cross-backend guest execution remain needed.
+
+The backend PRs now include the exact pinned fixture and native replay drivers: atto-source.java#3886 (370cf1b1cadf92f29d60f807ec71bf395b15c998), atto-source.llvm#2441 (9ea4c9db14eee49105b365a2086a98a144b9441b). Hosted CI execution on these updated heads remains unverified.
