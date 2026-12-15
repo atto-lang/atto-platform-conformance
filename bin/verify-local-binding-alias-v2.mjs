@@ -1,0 +1,94 @@
+// Real guest qualification of the same byte-identical integer source corpus.
+// No frontend rewriting or error fallback. RS_ATTOC and JS_COMPILER are exact
+// tested adapter paths supplied by the caller; pin revisions in the workflow.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {executeGuest} from './local-binding-evidence.mjs';
+import {requirePrimaryDiagnostic} from './local-binding-diagnostic.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'contracts/local-binding-alias-v2.json'),'utf8'));
+assert.equal(manifest.schema,'atto.local-binding-alias.v2');
+assert.equal(manifest.status,'AUTHORED');
+assert.equal(manifest.cases.length,29);
+const lane=process.argv[2];
+assert.ok(['rs','js'].includes(lane),'select rs or js');
+const compiler=lane==='rs'?process.env.RS_ATTOC:process.env.JS_COMPILER;
+assert.ok(compiler&&path.isAbsolute(compiler),'absolute actual compiler path required');
+assert.ok(fs.statSync(compiler).isFile(),'compiler not found');
+const js=lane==='js'?await import(pathToFileURL(compiler).href):null;
+const ids=new Set();
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'atto-binding-alias-v2-'));
+const counts={guest:0,reject:0,warnings:0};
+const errorMap={immutable_reassignment:{rs:'E_IMMUTABLE',js:/E_OWNERSHIP: transfer set requires an existing writable unshared int let/},
+  duplicate_binding:{rs:'E_DUPLICATE',js:/LOCAL_DUPLICATE_OR_SHADOW:/}};
+const checkedRun=run=>{
+  if(run.error)throw run.error;
+  assert.equal(run.signal,null,'compiler/guest terminated by signal');
+};
+try{
+  for(const item of manifest.cases){
+    assert.match(item.id,/^[a-z0-9-]+$/);
+    assert.ok(!ids.has(item.id),'duplicate case ID');ids.add(item.id);
+    assert.ok(typeof item.source==='string'&&item.source.length<=4096&&!item.source.includes('\0'));
+    assert.ok(['guest','reject'].includes(item.kind));
+    assert.ok(Number.isInteger(item.warnings)&&item.warnings>=0&&item.warnings<=2);
+    if(item.kind==='guest')assert.equal(item.result,42);
+    else {assert.ok(Object.hasOwn(errorMap,item.category));assert.equal(item.no_artifact,true);}
+    const src=path.join(tmp,item.id+'.atto');
+    const artifact=path.join(tmp,item.id+(lane==='rs'?'.wasm':'.mjs'));
+    fs.writeFileSync(src,item.source,{flag:'wx'});
+    assert.equal(fs.existsSync(artifact),false);
+    if(lane==='rs'){
+      const run=spawnSync(compiler,[src,'-o',artifact],
+        {encoding:'utf8',timeout:30000,killSignal:'SIGKILL',maxBuffer:1048576});
+      checkedRun(run);
+      assert.equal(run.stdout,'',item.id+': unexpected compiler stdout');
+      const lines=run.stderr.split(/\r?\n/).filter(Boolean);
+      const warnings=lines.filter(s=>/^1:[1-9][0-9]*: warning\[redundant_mut\]: 'val' already implies mutable contents$/.test(s));
+      assert.equal(warnings.length,item.warnings,item.id+': warning count');
+      const primary=lines.filter(s=>!warnings.includes(s));
+      if(item.kind==='reject'){
+        assert.equal(run.status,1,item.id+': compiler did not reject semantically');
+        assert.equal(fs.existsSync(artifact),false,item.id+': illegal artifact');
+        requirePrimaryDiagnostic(primary.join('\n'),src,errorMap[item.category].rs);
+      }else{
+        assert.equal(run.status,0,item.id+': '+run.stderr);
+        assert.deepEqual(primary,[],item.id+': unexpected diagnostic');
+        executeGuest(artifact,item.result);
+      }
+    }else{
+      const warnings=[];
+      let failure=null;
+      try{
+        const esm=js.compileProgramV2(item.source,{onWarning:w=>warnings.push(w)});
+        fs.writeFileSync(artifact,esm,{flag:'wx'});
+      }catch(e){failure=e;}
+      assert.equal(warnings.length,item.warnings,item.id+': warning count');
+      for(const w of warnings){
+        assert.equal(w.code,'redundant_mut');assert.equal(w.severity,'warning');
+        assert.equal(w.line,1);assert.equal(item.source.slice(w.column-1,w.column+2),'mut');
+      }
+      if(item.kind==='reject'){
+        assert.ok(failure,item.id+': expected rejection');
+        assert.match(String(failure.message),errorMap[item.category].js,item.id);
+        assert.equal(fs.existsSync(artifact),false,item.id+': illegal artifact');
+      }else{
+        assert.equal(failure,null,item.id+': '+failure);
+        const run=spawnSync(process.execPath,['--input-type=module','-e',
+          'import {pathToFileURL} from "node:url"; const ns=await import(pathToFileURL(process.argv[1]).href); if(ns.main()!==BigInt(process.argv[2]))process.exit(1); console.log("LOCAL_BINDING_GUEST_OK");',
+          artifact,String(item.result)],{encoding:'utf8',timeout:5000,killSignal:'SIGKILL',maxBuffer:65536});
+        checkedRun(run);assert.equal(run.status,0,item.id+': '+run.stderr);
+        assert.equal(run.stderr,'');assert.equal(run.stdout,'LOCAL_BINDING_GUEST_OK\n');
+      }
+    }
+    counts[item.kind]++;counts.warnings+=item.warnings;
+    console.log(item.id+': PASS');
+  }
+  assert.equal(counts.guest,22);assert.equal(counts.reject,7);
+  console.log(JSON.stringify({lane,...counts,status:'EXECUTED_SCALAR_ONLY'}));
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}
