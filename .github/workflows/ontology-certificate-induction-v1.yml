@@ -9,6 +9,7 @@ on:
       - 'verification/formal/ontology-ground4-abi-v1.smt2'
       - 'verification/formal/ontology-tuple-order-v1.smt2'
       - 'verification/formal/ontology-join-binding-v1.smt2'
+      - 'verification/formal/ontology-ground4-closure-v1.smt2'
       - '.github/workflows/ontology-certificate-induction-v1.yml'
   push:
     branches: [main]
@@ -68,3 +69,9 @@ jobs:
           timeout 90s z3 verification/formal/ontology-join-binding-v1.smt2 > "$RUNNER_TEMP/join-actual"
           printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/join-expected"
           diff -u "$RUNNER_TEMP/join-expected" "$RUNNER_TEMP/join-actual"
+      - name: Prove symbolic ground4 closure for arbitrary rule masks
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-ground4-closure-v1.smt2 > "$RUNNER_TEMP/ground4-closure-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/ground4-closure-expected"
+          diff -u "$RUNNER_TEMP/ground4-closure-expected" "$RUNNER_TEMP/ground4-closure-actual"
