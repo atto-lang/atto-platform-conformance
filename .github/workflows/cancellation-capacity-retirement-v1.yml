@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'formal/cancellation-capacity-retirement-v1.*'
+      - 'formal/cancellation-capacity-bundles-v1.mjs'
       - '.github/workflows/cancellation-capacity-retirement-v1.yml'
 permissions:
   contents: read
@@ -33,4 +34,7 @@ jobs:
           test "$(git hash-object --no-filters formal/cancellation-capacity-retirement-v1.mjs)" = 64bc872ef3524d92ee6825e02c362cda754aaa6c
           timeout 60 node formal/cancellation-capacity-retirement-v1.mjs | tee "$RUNNER_TEMP/cancel.json"
           node -e 'const a=require("node:assert/strict"),v=JSON.parse(require("node:fs").readFileSync(process.argv[1]));a.equal(v.scope,"MODEL_ONLY");a.deepEqual([v.models,v.states,v.edges],[225,15057,31839]);a.deepEqual(v.mutants,["cancel-is-success","early-refund","early-retire","no-propagation"]);' "$RUNNER_TEMP/cancel.json"
+          test "$(git hash-object --no-filters formal/cancellation-capacity-bundles-v1.mjs)" = e91afc1eb3bc2748436cfd8e7d74f51f9986a1a6
+          timeout 180 node formal/cancellation-capacity-bundles-v1.mjs | tee "$RUNNER_TEMP/bundles.json"
+          node -e 'const a=require("node:assert/strict"),v=JSON.parse(require("node:fs").readFileSync(process.argv[1]));a.equal(v.scope,"MODEL_ONLY");a.deepEqual([v.models,v.states,v.edges,v.terminal,v.maxSteps],[19725,1351869,2735928,96258,12]);a.deepEqual(v.partialAcquisitionCounterexample,{capacity:[1,1],held:[[1,0],[0,1]],remaining:[[0,1],[1,0]]});' "$RUNNER_TEMP/bundles.json"
           test -z "$(git status --porcelain --untracked-files=all)"
