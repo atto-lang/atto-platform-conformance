@@ -159,7 +159,7 @@ test('invalid snapshot and corrupt tail cannot publish partly recovered state',(
       .run(Buffer.from('not-json'),2);
     const newGeneration=new TransactionalBankAccountReference({
       sidecar:db,tenantId:'tenant-tx',actorId:'bank-1',stateName:'main',epoch:1});
-    assert.throws(()=>newGeneration.restore(),/INVALID_JOURNAL/);
+    assert.throws(()=>newGeneration.restore(),/INCOMPLETE_COMMAND_JOURNAL/);
     assert.throws(()=>newGeneration.balance_cents,/RECOVERY_NOT_COMPLETE/);
   });
 });

@@ -124,8 +124,12 @@ test('an event journal gap prevents compaction before data loss',()=>{
     db.db.prepare('DELETE FROM events WHERE tenant=? AND actor=? AND state_name=? AND version=?')
       .run('t','account','main',1);
     assert.throws(()=>a.checkpoint_and_compact(),/JOURNAL_GAP/);
-    assert.equal(read(db).snapshot,null);
-    assert.equal(read(db).events.length,1);
+    assert.throws(()=>read(db),/JOURNAL_GAP/);
+    // Inspect physical rows, not the intentionally fail-closed recovery API.
+    for(const table of ['snapshots','checkpoints','archived_events','checkpoint_index_manifests','checkpoint_event_manifests'])
+      assert.equal(db.db.prepare('SELECT count(*) n FROM '+table).get().n,0,table);
+    assert.deepEqual(db.db.prepare('SELECT version FROM events ORDER BY version').all().map(row=>row.version),[2]);
+    assert.equal(db.db.prepare('SELECT version FROM heads').get().version,2);
   });
 });
 
