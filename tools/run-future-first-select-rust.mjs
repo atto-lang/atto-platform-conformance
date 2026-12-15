@@ -22,6 +22,52 @@ export function classify(c, observed, control) {
   return 'rejected_needs_diagnostic_review';
 }
 
+// Independent minimal documented atto.task.v1 step driver. The task guest
+// must not expose a scalar main. Only the exact corpus is qualified here;
+// no external actor/channel host operations are implemented.
+function executeTaskModule(mod, x) {
+  const marker=WebAssembly.Module.customSections(mod,'atto.task.v1');
+  assert.equal(marker.length,1);assert.equal(new Uint8Array(marker[0])[0],1);
+  assert.equal(x.main,undefined);
+  for(const name of ['atto_task_main','atto_task_resume','atto_task_request','atto_task_result','atto_task_close'])
+    assert.equal(typeof x[name],'function',name);
+  const tasks=new Map(),futures=new Set(),ready=[],timers=[];
+  let next=1,now=0,turns=0,live=0;
+  const admit=(h,kind)=>{assert.notEqual(h,0);const id=next++;tasks.set(id,{h,kind,wake:0n,waiters:[],done:false});live++;return id;};
+  const wake=(id,v,front=false)=>{const t=tasks.get(id);assert.ok(t&&!t.done);t.wake=v;front?ready.unshift(id):ready.push(id);};
+  const root=admit(x.atto_task_main(),'root');ready.push(root);
+  while(live){
+    const id=ready.shift();
+    if(id===undefined){
+      assert.ok(timers.length,'task deadlock');
+      timers.sort((a,b)=>a.at-b.at||a.seq-b.seq);
+      const t=timers.shift();now=Math.max(now,t.at);wake(t.id,0n);continue;
+    }
+    assert.ok(++turns<=100000,'turn budget');
+    const t=tasks.get(id);assert.ok(t&&!t.done);
+    const value=t.wake;t.wake=0n;
+    const status=x.atto_task_resume(t.h,value);
+    if(status===0){
+      t.result=x.atto_task_result(t.h);t.done=true;x.atto_task_close(t.h);live--;
+      for(const w of t.waiters)wake(w,t.result,t.kind==='call');
+    }else if(status===1){
+      const child=admit(x.atto_task_request(t.h),'call');tasks.get(child).waiters.push(id);ready.unshift(child);
+    }else if(status===2){
+      const f=Number(x.atto_task_request(t.h));assert.ok(futures.has(f),'bad Future handle');
+      const producer=tasks.get(f);if(producer.done)wake(id,producer.result);else producer.waiters.push(id);
+    }else if(status===3||status===4){
+      const child=admit(x.atto_task_request(t.h),status===3?'task':'detached');
+      if(status===3)futures.add(child);ready.push(child);wake(id,status===3?BigInt(child):0n,true);
+    }else if(status===5){
+      const delay=Number(x.atto_task_request(t.h));assert.ok(Number.isSafeInteger(delay)&&delay>=0);
+      timers.push({id,at:now+delay,seq:turns});
+    }else if(status===6)wake(id,0n);
+    else throw Error('unknown task status '+status);
+  }
+  assert.equal(ready.length,0);assert.equal(timers.length,0);
+  return {value:tasks.get(root).result,turns,virtual_time:now,abi:'atto.task.v1'};
+}
+
 export function runCorpus(compiler, registry) {
   assert.equal(registry.contract,'future-first-select-v1');
   assert.equal(registry.cases.length,12);
@@ -45,11 +91,14 @@ export function runCorpus(compiler, registry) {
       assert.ok(Object.hasOwn(host.atto,imp.name),'unexpected import '+imp.name);
     }
     const {exports:e}=new WebAssembly.Instance(mod,host);
-    assert.equal(typeof e.main,'function');
-    const value=e.main();
+    const execution=typeof e.main==='function'
+      ? {value:e.main(),abi:'scalar',turns:0,virtual_time:0}
+      : executeTaskModule(mod,e);
+    const {value,...meta}=execution;
     assert.equal(typeof value,'bigint');
     assert.ok(value>=-2147483648n&&value<=2147483647n);
-    return {kind:'executed',value:Number(value),panic:e.panic_code?Number(e.panic_code.value):0,
+    assert.ok(e.panic_code instanceof WebAssembly.Global,'missing panic receipt');
+    return {kind:'executed',value:Number(value),panic:Number(e.panic_code.value),...meta,
       guest_sha256:createHash('sha256').update(bytes).digest('hex')};
   };
   try {
