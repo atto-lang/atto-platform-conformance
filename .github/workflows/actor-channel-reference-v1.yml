@@ -4,6 +4,7 @@ on:
     paths:
       - 'formal/actor-channel-custody-v1.mjs'
       - 'formal/actor-copy-domain-v1.mjs'
+      - 'formal/actor-staged-arena-v1.mjs'
       - 'formal/actor-channel-copy-native-v1.cpp'
       - '.github/workflows/actor-channel-reference-v1.yml'
   workflow_dispatch:
@@ -28,6 +29,7 @@ jobs:
           node --version
           node formal/actor-channel-custody-v1.mjs
           node formal/actor-copy-domain-v1.mjs
+          node formal/actor-staged-arena-v1.mjs
   native-host:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
