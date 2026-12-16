@@ -1,0 +1,122 @@
+{
+  "status": "CANDIDATE_SNIPPETS_NOT_EXECUTED",
+  "spec": "atto-lang/atto-spec#861",
+  "notes": "Fragments, not complete guest programs. Negative cases require a passing same-profile positive control; parser rejection alone cannot certify semantic negatives.",
+  "cases": [
+    {
+      "id": "LC01",
+      "source": "const List<int> xs = [];\nconst List<int> result = [x for x in xs];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": []
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC02",
+      "source": "const List<int> xs = [7];\nconst List<int> result = [x * 2 for x in xs];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          14
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC03",
+      "source": "const List<int> xs = [3, 1, 2];\nconst List<int> result = [x for x in xs];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          3,
+          1,
+          2
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC04",
+      "source": "const List<int> xs = [1, 3];\nconst List<int> result = [x for x in xs if x % 2 eq 0];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": []
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC05",
+      "source": "const List<int> xs = [1, 2, 4];\nconst List<int> result = [x for x in xs if x % 2 eq 0];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          2,
+          4
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC06",
+      "source": "const List<int> xs = [1, 2];\nconst List<int> result = [y for x in xs for y in [x, x + 10]];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          1,
+          11,
+          2,
+          12
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC07",
+      "source": "const List<int> xs = [1, 2, 3];\nconst List<int> result = [y for x in xs if x % 2 eq 0 for y in [x, x + 1] if y % 2 eq 1];",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          3
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC11",
+      "source": "const List<int> xs = [1];\nconst List<int> result = [x for x in xs if x];",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC12",
+      "source": "const int xs = 1;\nconst List<int> result = [x for x in xs];",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC13",
+      "source": "const List<int> xs = [1];\nconst List<int> result = [\"text\" for x in xs];",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC14",
+      "source": "const List<int> xs = [1];\nconst List<int> result = [0, x for x in xs];",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
