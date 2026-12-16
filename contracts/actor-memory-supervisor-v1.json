@@ -488,6 +488,230 @@
       "operation": "retire_old_code_with_live_frames",
       "expected": "reject",
       "assertion": "physical quiescence required"
+    },
+    {
+      "id": "CH-001",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "direct_destination_copy",
+      "expected": "allow_if_proven",
+      "assertion": "fresh independent destination graph; source survives"
+    },
+    {
+      "id": "CH-002",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "staged_copy_reconstruct",
+      "expected": "allow_if_proven",
+      "assertion": "bounded staging and fresh receiver graph"
+    },
+    {
+      "id": "CH-003",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "adopt_fresh_channel_copy",
+      "expected": "allow_if_proven",
+      "assertion": "exclusive adoption of new allocation, source allocation retained"
+    },
+    {
+      "id": "CH-004",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "adopt_original_source",
+      "expected": "reject",
+      "assertion": "original source allocation cannot cross isolation"
+    },
+    {
+      "id": "CH-005",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "adopt_unrebased_offsets",
+      "expected": "reject",
+      "assertion": "no foreign heap-relative references"
+    },
+    {
+      "id": "CH-006",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "adopt_pinned_copy",
+      "expected": "reject",
+      "assertion": "no outstanding pins or channel guest aliases"
+    },
+    {
+      "id": "CH-007",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "raw_channel_buffer_access",
+      "expected": "reject",
+      "assertion": "only opaque endpoint capability"
+    },
+    {
+      "id": "CH-008",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "mixed_reader_share",
+      "expected": "reject",
+      "assertion": "actual or possible isolated recipient"
+    },
+    {
+      "id": "CH-009",
+      "source": "shared",
+      "destination": "shared",
+      "operation": "unknown_receiver_share",
+      "expected": "reject",
+      "assertion": "no proof all readers eligible"
+    },
+    {
+      "id": "CH-010",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "fanout_channel_copy",
+      "expected": "allow_if_proven",
+      "assertion": "independent graph per recipient"
+    },
+    {
+      "id": "CH-011",
+      "source": "local",
+      "destination": "local",
+      "operation": "local_affine_try_write_full",
+      "expected": "rollback",
+      "assertion": "recover exact original payload, no waiter"
+    },
+    {
+      "id": "CH-012",
+      "source": "local",
+      "destination": "local",
+      "operation": "local_affine_try_write_closed",
+      "expected": "rollback",
+      "assertion": "recover exact original payload"
+    },
+    {
+      "id": "CH-013",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "immediate_unbounded_copy",
+      "expected": "reject",
+      "assertion": "no suspension or registered waiters"
+    },
+    {
+      "id": "CH-014",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "zero_capacity_rendezvous",
+      "expected": "single_winner",
+      "assertion": "one atomic matched pair"
+    },
+    {
+      "id": "CH-015",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "peak_budget_exhaustion",
+      "expected": "rollback",
+      "assertion": "account source staging and destination coexistence"
+    },
+    {
+      "id": "CH-016",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "cancel_before_publish",
+      "expected": "rollback",
+      "assertion": "retire unpublished graph once"
+    },
+    {
+      "id": "CH-017",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "close_commit_race",
+      "expected": "single_winner",
+      "assertion": "accepted copy drains, uncommitted copy retired"
+    },
+    {
+      "id": "CH-018",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "adoption_failure",
+      "expected": "retain_or_retire",
+      "assertion": "no double delivery or double free"
+    },
+    {
+      "id": "CH-019",
+      "source": "shared",
+      "destination": "isolated",
+      "operation": "source_crash_after_channel_commit",
+      "expected": "preserve",
+      "assertion": "fresh queued copy independent of source"
+    },
+    {
+      "id": "CH-020",
+      "source": "local",
+      "destination": "local",
+      "operation": "stable_channel_supervisor_handoff",
+      "expected": "preserve",
+      "assertion": "accepted messages and stable identity survive"
+    },
+    {
+      "id": "CH-021",
+      "source": "local",
+      "destination": "local",
+      "operation": "ephemeral_channel_supervisor_exit",
+      "expected": "retire",
+      "assertion": "declared close/cancel policy applies"
+    },
+    {
+      "id": "CH-022",
+      "source": "local",
+      "destination": "local",
+      "operation": "old_endpoint_epoch",
+      "expected": "reject",
+      "assertion": "stale management operation fenced"
+    },
+    {
+      "id": "CH-023",
+      "source": "local",
+      "destination": "local",
+      "operation": "pending_old_endpoint_wait",
+      "expected": "settle_once",
+      "assertion": "cancel or resolve at linearization"
+    },
+    {
+      "id": "CH-024",
+      "source": "local",
+      "destination": "local",
+      "operation": "data_saturation_control_notice",
+      "expected": "preserve",
+      "assertion": "separate authenticated CONTROL capacity"
+    },
+    {
+      "id": "CH-025",
+      "source": "local",
+      "destination": "local",
+      "operation": "channel_retire_with_active_pin",
+      "expected": "reject",
+      "assertion": "physical quiescence required"
+    },
+    {
+      "id": "CH-026",
+      "source": "local",
+      "destination": "local",
+      "operation": "stale_ticket_after_reuse",
+      "expected": "reject",
+      "assertion": "generation mismatch"
+    },
+    {
+      "id": "CH-027",
+      "source": "isolated",
+      "destination": "isolated",
+      "operation": "cross_address_space_adoption",
+      "expected": "reject_unless_proven",
+      "assertion": "copy/reconstruct fallback; no arbitrary pointer transport"
+    },
+    {
+      "id": "CH-028",
+      "source": "local",
+      "destination": "local",
+      "operation": "runtime_process_crash",
+      "expected": "not_guaranteed",
+      "assertion": "channel survival not durable storage"
     }
   ]
 }
