@@ -60,36 +60,57 @@ const md = [
   '## Reproduce','',
   'Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Each must match Git blob '+pin+'.','',
   '~~~sh','node matrix.mjs > README.md','node matrix.mjs check','node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON"','node matrix.mjs plan','~~~','',
-  'After checking the plan, run node matrix.mjs publish with a GitHub CLI session authorized for organization Projects. Creates a new compiler parity project or resumes its existing open project by exact title. Adds one draft per profile and skips existing titles. Existing drafts are never overwritten.',''
+  'Use node matrix.mjs gaps for a read-only comparison with [compiler parity](https://github.com/orgs/atto-lang/projects/28/views/2). Review gaps before running node matrix.mjs publish with an authorized gh session. Run one publisher at a time. It only adds missing feature/profile drafts to project 28. A failed status assignment leaves an unclassified draft for manual review. Existing cards are never modified.',''
 ].join('\n')
-const drafts = matrix.map(({profile,cells})=>({
-  title:'[parity] '+profile,
-  body:features.map((f,i)=>'- '+f+' — '+cells[i]+(cells[i]==='Excluded'?'':' · '+actions[i])).join('\n')
-    .replaceAll('(#2004)','(atto-lang/atto-platform-conformance#2004)').replaceAll('under #2305','under atto-lang/atto-platform-conformance#2305')
-}))
-function publish(){
-  const gh=(...args)=>JSON.parse(execFileSync('gh',['project',...args,'--owner','atto-lang','--format','json'],{encoding:'utf8'}))
-  const title='compiler parity'
-  const list=gh('list','--limit','1000')
-  assert.equal(list.projects.length,list.totalCount)
-  const matches=list.projects.filter(p=>p.title===title)
-  assert.ok(matches.length<=1,'ambiguous project')
-  const project=matches[0]??gh('create','--title',title)
-  const number=String(project.number)
-  console.log(project.url)
-  const items=gh('item-list',number,'--limit','1000')
-  assert.equal(items.items.length,items.totalCount)
-  for(const draft of drafts) if(!items.items.some(i=>i.title===draft.title))
-    gh('item-create',number,'--title',draft.title,'--body',draft.body)
-  const after=gh('item-list',number,'--limit','1000')
-  for(const draft of drafts) assert.equal(after.items.filter(i=>i.title===draft.title).length,1)
+const drafts = matrix.flatMap(({profile,cells})=>features.map((feature,i)=>({
+  key:'['+feature+'] '+profile,
+  title:'['+feature+'] '+profile+' — '+(cells[i]==='Excluded'?'actor-free Mini excludes actor messaging':actions[i]),
+  status:cells[i]==='Excluded'?'UNSUPPORTED':'NOT_EXECUTED',
+  body:[cells[i],actions[i],'Attach revision, toolchain, target, fixture digest, executed steps and outcomes. Review profile applicability before qualification.'].join('\n\n')
+})))
+function missing(items){
+  return drafts.filter(d=>{
+    const matches=items.filter(i=>i.title===d.key||i.title?.startsWith(d.key+' '))
+    assert.ok(matches.length<=1,'duplicate '+d.key)
+    return !matches.length
+  })
+}
+function sync(write){
+  const gh=(...args)=>JSON.parse(execFileSync('gh',['project',...args,'--format','json'],{encoding:'utf8',maxBuffer:16*1024*1024}))
+  const project=(cmd,...args)=>gh(cmd,'28','--owner','atto-lang',...args)
+  const view=project('view')
+  assert.equal(view.title,'compiler parity')
+  assert.equal(view.url,'https://github.com/orgs/atto-lang/projects/28')
+  const read=()=>{
+    const result=project('item-list','--limit','1000')
+    assert.equal(result.items.length,result.totalCount,'incomplete project inventory')
+    return missing(result.items)
+  }
+  const gaps=read()
+  if(!write) return console.log(JSON.stringify(gaps,null,2))
+  const field=project('field-list','--limit','100').fields.find(f=>f.name==='Parity status')
+  const status=new Map(field.options.map(o=>[o.name,o.id]))
+  for(const name of ['VERIFIED','PARTIAL','FAILED','NOT_EXECUTED','UNSUPPORTED','NOT_IMPLEMENTED'])
+    assert.ok(status.get(name),'missing status '+name)
+  for(const d of gaps){
+    const item=project('item-create','--title',d.title,'--body',d.body)
+    assert.ok(item.id)
+    gh('item-edit','--id',item.id,'--project-id',view.id,'--field-id',field.id,'--single-select-option-id',status.get(d.status))
+  }
+  assert.equal(read().length,0,'missing cards after publication')
 }
 const [cmd,...files]=process.argv.slice(2)
 switch(cmd){
   case undefined: process.stdout.write(md); break
   case 'plan': console.log(JSON.stringify(drafts,null,2)); break
-  case 'publish': publish(); break
+  case 'gaps': sync(false); break
+  case 'publish': sync(true); break
   case 'check':
+    assert.equal(drafts.length,152)
+    assert.equal(drafts.filter(d=>d.status==='UNSUPPORTED').length,1)
+    assert.equal(missing(drafts).length,0)
+    assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,151)
+    assert.throws(()=>missing([drafts[0],drafts[0]]),/duplicate/)
     assert.equal(Object.keys(rows).length,14)
     assert.equal(new Set(profiles).size,19)
     assert.equal(matrix.flatMap(r=>r.cells).length,152)
