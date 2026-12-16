@@ -1,0 +1,127 @@
+{
+  "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
+  "spec": "atto-lang/atto-spec#861",
+  "cases": [
+    {
+      "id": "LC01",
+      "path": "LC01.atto",
+      "blob": "4271fd4906c30877128ec34dfc9e99cd540389e8",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC02",
+      "path": "LC02.atto",
+      "blob": "4b370fc68431e6736ac55007f88c9c02e6e3dc9d",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC03",
+      "path": "LC03.atto",
+      "blob": "ddf1c33c1f0df82a49e81f4210b685b76a9e112f",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC04",
+      "path": "LC04.atto",
+      "blob": "59bbf2e3ba769588e9418737fa032ba8ba59ee70",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC05",
+      "path": "LC05.atto",
+      "blob": "3ffe81c6748a0538c88635a5a95119a893d35db6",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC06",
+      "path": "LC06.atto",
+      "blob": "2728a27b881fa7f0470a06f491b60db3102c24b4",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC07",
+      "path": "LC07.atto",
+      "blob": "6dc9254964acbbcde4c0811be2ab3f84de566a5f",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC11",
+      "path": "LC11.atto",
+      "blob": "c3738b20fade569aecbfacdd4258decaa123b1ee",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC12",
+      "path": "LC12.atto",
+      "blob": "b636fe689f97c537ddaf604c892998b241e87353",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC13",
+      "path": "LC13.atto",
+      "blob": "4849e1c0b636d7a4ed0ead7a7df65e396b70f12d",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC14",
+      "path": "LC14.atto",
+      "blob": "982ad63fd0c5f10391bf7c075576dfecf9cc74bb",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "backends": {
+    "java": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "net": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "rs": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED",
+    "hdl": "NOT_EXECUTED"
+  }
+}
