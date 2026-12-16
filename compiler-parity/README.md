@@ -48,4 +48,4 @@ node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON"
 node matrix.mjs plan
 ~~~
 
-After checking the plan, run node matrix.mjs publish with a GitHub CLI session authorized for organization Projects. Creates a new compiler parity project or resumes its existing open project by exact title. Adds one draft per profile and skips existing titles. Existing drafts are never overwritten.
+Use node matrix.mjs gaps for a read-only comparison with [compiler parity](https://github.com/orgs/atto-lang/projects/28/views/2). Review gaps before running node matrix.mjs publish with an authorized gh session. Run one publisher at a time. It only adds missing feature/profile drafts to project 28. A failed status assignment leaves an unclassified draft for manual review. Existing cards are never modified.
