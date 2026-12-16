@@ -1,0 +1,6 @@
+// Candidate only; not compiler executed.
+pub fnc main(): int {
+  const List<int> xs = [3, 1, 2];
+  const List<int> result = [x for x in xs];
+  return if result == [3, 1, 2] then 42 else 1 fi;
+}
