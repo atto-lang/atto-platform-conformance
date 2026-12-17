@@ -1,0 +1,32 @@
+// PPV1-003 candidate: host -> device session surface, linear lease moved into Submit.
+define protocol DeviceKernel
+    sends Submit, Fence, Cancel
+    receives Admitted, Completed, Cancelled, DeviceLost
+as
+    initial Idle
+    state Idle as
+        on Submit -> Submitted replies Admitted
+    end
+    state Submitted as
+        on Fence -> Completed replies Completed
+        on Cancel -> Cancelled
+    end
+    state Completed as
+        terminal
+    end
+    state Cancelled as
+        terminal
+    end
+    state DeviceLost as
+        terminal
+    end
+end
+
+fnc void <- run_scale(DeviceKernel session, DeviceRead<f32> xs, DeviceWrite<f32> out, f32 alpha)
+  requires xs.length == out.length;
+  requires xs.length <= 65536;
+::
+  session.submit!(xs, out, alpha);
+  session.fence!();
+  ^;
+end

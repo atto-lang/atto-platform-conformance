@@ -11,6 +11,9 @@ on:
       - 'contracts/pia-par-heterogeneous-v1.json'
       - 'tests/pia-par-bounded-model-v1.mjs'
       - 'tests/pia-par-proof-receipt-v1.test.mjs'
+      - 'contracts/pia-par-verified-parallel-protocol-v1.json'
+      - 'fixtures/pia-par-verified-parallel-protocol-v1/manifest.json'
+      - 'tests/pia-par-verified-parallel-protocol-v1.test.mjs'
       - '.github/workflows/pia-par-reference-proof.yml'
 permissions:
   contents: read
@@ -35,6 +38,7 @@ jobs:
           z3 --version
           node tests/pia-par-bounded-model-v1.mjs
           node --test tests/pia-par-proof-receipt-v1.test.mjs
+          node --test tests/pia-par-verified-parallel-protocol-v1.test.mjs
           z3 -T:90 -smt2 formal/pia-par-inductive-v1.smt2 > "$RUNNER_TEMP/pia-par-actual"
           printf '%s\n' unsat sat unsat sat unsat sat unsat sat unsat sat > "$RUNNER_TEMP/pia-par-expected"
           diff -u "$RUNNER_TEMP/pia-par-expected" "$RUNNER_TEMP/pia-par-actual"
