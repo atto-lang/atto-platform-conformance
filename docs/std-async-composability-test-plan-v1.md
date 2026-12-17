@@ -26,3 +26,20 @@ Status: NOT_EXECUTED; test plan only. Depends on atto-lang/atto-spec#905 and #90
 | A20 | callback reentrancy | no internal-lock deadlock |
 
 Run on java, rs, llvm, net, cranelift, wasm, js, forge, wasmtime in supported single/multi-thread profiles. Record exact head, guest command, actual steps, exit code and allocation evidence. Unsupported profiles must be explicit; no host-only or zero-step evidence promoted to VERIFIED. Related #2327.
+
+## Callable effect color cases
+
+| ID | Scenario | Oracle |
+|---|---|---|
+| A21 | ordinary map with non-suspending callback | accept |
+| A22 | ordinary map with suspends callback | reject expected/actual color mismatch |
+| A23 | declared suspends callback without await | reject |
+| A24 | hidden transitive suspension in ordinary callable | reject |
+| A25 | generic or alias erases suspension color | reject |
+| A26 | interface override introduces suspension | reject |
+| A27 | map_limit with suspends callback | accept |
+| A28 | explicit non-suspending adapter to suspends slot | accept subject to spec |
+| A29 | overload inference silently lifts suspends callback | reject |
+| A30 | ordinary callable returns Future without suspending | preserve distinct return/effect contract; collection policy separately specified |
+
+Use canonical suspends keyword, no async keyword. Include function/method references, lambdas, generic inference and indirect dispatch. NOT_EXECUTED.
