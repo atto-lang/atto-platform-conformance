@@ -5,7 +5,7 @@
   "cases": [
     {
       "id": "LC01",
-      "source": "const List<int> xs = [];\nconst List<int> result = [x for x in xs];",
+      "source": "val List<int> xs = [];\nval List<int> result = [x for x in xs];",
       "expected": {
         "kind": "ordered_values",
         "values": []
@@ -14,7 +14,7 @@
     },
     {
       "id": "LC02",
-      "source": "const List<int> xs = [7];\nconst List<int> result = [x * 2 for x in xs];",
+      "source": "val List<int> xs = [7];\nval List<int> result = [x * 2 for x in xs];",
       "expected": {
         "kind": "ordered_values",
         "values": [
@@ -25,7 +25,7 @@
     },
     {
       "id": "LC03",
-      "source": "const List<int> xs = [3, 1, 2];\nconst List<int> result = [x for x in xs];",
+      "source": "val List<int> xs = [3, 1, 2];\nval List<int> result = [x for x in xs];",
       "expected": {
         "kind": "ordered_values",
         "values": [
@@ -38,7 +38,7 @@
     },
     {
       "id": "LC04",
-      "source": "const List<int> xs = [1, 3];\nconst List<int> result = [x for x in xs if x % 2 eq 0];",
+      "source": "val List<int> xs = [1, 3];\nval List<int> result = [x for x in xs if x > 3];",
       "expected": {
         "kind": "ordered_values",
         "values": []
@@ -47,7 +47,7 @@
     },
     {
       "id": "LC05",
-      "source": "const List<int> xs = [1, 2, 4];\nconst List<int> result = [x for x in xs if x % 2 eq 0];",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = [x for x in xs if x > 1];",
       "expected": {
         "kind": "ordered_values",
         "values": [
@@ -59,7 +59,7 @@
     },
     {
       "id": "LC06",
-      "source": "const List<int> xs = [1, 2];\nconst List<int> result = [y for x in xs for y in [x, x + 10]];",
+      "source": "val List<int> xs = [1, 2];\nval List<int> result = [y for x in xs for y in [x, x + 10]];",
       "expected": {
         "kind": "ordered_values",
         "values": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "LC07",
-      "source": "const List<int> xs = [1, 2, 3];\nconst List<int> result = [y for x in xs if x % 2 eq 0 for y in [x, x + 1] if y % 2 eq 1];",
+      "source": "val List<int> xs = [1, 2, 3];\nval List<int> result = [y for x in xs if x eq 2 for y in [x, x + 1] if y > 2];",
       "expected": {
         "kind": "ordered_values",
         "values": [
@@ -84,16 +84,16 @@
     },
     {
       "id": "LC11",
-      "source": "const List<int> xs = [1];\nconst List<int> result = [x for x in xs if x];",
+      "source": "val List<int> xs = [1];\nval List<int> result = [x for x in xs if x];",
       "expected": {
         "kind": "compile_rejection",
-        "positive_control": "LC02"
+        "positive_control": "LC05"
       },
       "status": "NOT_EXECUTED"
     },
     {
       "id": "LC12",
-      "source": "const int xs = 1;\nconst List<int> result = [x for x in xs];",
+      "source": "val int xs = 1;\nval List<int> result = [x for x in xs];",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC02"
@@ -102,7 +102,7 @@
     },
     {
       "id": "LC13",
-      "source": "const List<int> xs = [1];\nconst List<int> result = [\"text\" for x in xs];",
+      "source": "val List<int> xs = [1];\nval List<int> result = [\"text\" for x in xs];",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC02"
@@ -111,7 +111,7 @@
     },
     {
       "id": "LC14",
-      "source": "const List<int> xs = [1];\nconst List<int> result = [0, x for x in xs];",
+      "source": "val List<int> xs = [1];\nval List<int> result = [0, x for x in xs];",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC02"

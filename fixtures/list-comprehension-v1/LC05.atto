@@ -1,6 +1,7 @@
 // Candidate only; not compiler executed.
 pub fnc main(): int {
-  const List<int> xs = [1, 2, 4];
-  const List<int> result = [x for x in xs if x % 2 eq 0];
-  return if result == [2, 4] then 42 else 1 fi;
+  val List<int> xs = [1, 2, 4];
+  val List<int> result = [x for x in xs if x > 1];
+  val List<int> expected = [2, 4];
+  return if result eq expected then 42 else 1 fi;
 }
