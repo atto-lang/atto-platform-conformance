@@ -42,4 +42,10 @@ Run on java, rs, llvm, net, cranelift, wasm, js, forge, wasmtime in supported si
 | A29 | overload inference silently lifts suspends callback | reject |
 | A30 | ordinary callable returns Future without suspending | preserve distinct return/effect contract; collection policy separately specified |
 
-Use canonical suspends keyword, no async keyword. Include function/method references, lambdas, generic inference and indirect dispatch. NOT_EXECUTED.
+Exercise `suspends` and its equivalent spellings `susp`, `⧖` and `∂`. Include function/method references, lambdas, generic inference and indirect dispatch. NOT_EXECUTED.
+
+## Typed local control for A23
+
+[Five executable inputs](../fixtures/callable-suspension-v1/manifest.json) isolate the initializer effect. Compile each file separately in a clean output directory. Execute the positive module and inspect its integer return value. Require a typed mismatch at the marker and no emitted module for each negative. A backend that rejects every marked lambda as unsupported has yet to demonstrate the mismatch.
+
+Local Node 24.24.0 check of [JS scalar compiler 4caf972](https://github.com/atto-lang/atto-source.js/commit/4caf972bc14408e8b3c0d366c1e897e7de980363) against fixture revision `9916c606e46fd76d552f607252bf8831a31bb4e9` used the in-memory `compile` entry point. The ordinary emitted ESM returned 42. All four marked inputs threw `E_CALLBACK_EFFECT` at 3:5 before returning a module. The manifest tracks outstanding portable qualification. A22 still requires actual collection dispatch. See [the JS tests](https://github.com/atto-lang/atto-source.js/pull/1347) and [the language contract](https://github.com/atto-lang/atto-spec/pull/907).
