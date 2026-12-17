@@ -21,4 +21,5 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test tests/durable-typed-protocols-contract.test.mjs
-      - run: echo 'HOST_ONLY: no compiled Atto guest, schema migration, transactional store or kill/reopen tested'
+      - run: |-
+          echo 'HOST_ONLY: no compiled Atto guest, schema migration, transactional store or kill/reopen tested'
