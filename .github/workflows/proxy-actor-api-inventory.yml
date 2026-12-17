@@ -22,4 +22,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/proxy-actor-api-parity-v1.test.mjs
-      - run: echo 'SOURCE_ONLY INVENTORY: does not prove any backend guest parity'
+      - run: |-
+          echo 'SOURCE_ONLY INVENTORY: does not prove any backend guest parity'
