@@ -1,6 +1,6 @@
 {
   "schema": "atto.conformance.runtime-deadlock-obligations.v1",
-  "version": 1,
+  "version": 2,
   "status": "TARGET_GUEST_NOT_EXECUTED",
   "authority": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md",
   "companion_target_manifest": "https://github.com/atto-lang/atto-spec/blob/main/conformance/runtime-deadlock-obligations-v1.json",
@@ -20,7 +20,9 @@
       "R1",
       "R2",
       "R14",
-      "R15"
+      "R15",
+      "R26",
+      "R29"
     ],
     "deterministic_scheduler_probes": [
       "R16",
@@ -97,7 +99,7 @@
       ],
       "negative": [
         "suspension inside critical-read, critical-write, Mutex lease, collection buffer, exclusive using scope and supervisor restart each rejected",
-        "unordered nested acquisition rejected"
+        "foreign call or blocking call inside any lease rejected; unordered nested acquisition rejected"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -121,7 +123,7 @@
       ],
       "negative": [
         "close-versus-send race settles once with no partial delivery",
-        "CONTROL notice is not blocked by a full DATA mailbox"
+        "bounded channel, pubsub subscription queue and stream buffer admission are non-suspending typed admission or a tracked resource wait; CONTROL notice is not blocked by a full DATA mailbox"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -240,7 +242,7 @@
         "child cancellation completes before scope exit returns"
       ],
       "negative": [
-        "child awaiting ancestor-owned state or lock is statically rejected",
+        "child awaiting ancestor-owned state, lock or completion is statically rejected",
         "orphan task outside any owning scope rejected"
       ],
       "backend_results": {
@@ -265,7 +267,7 @@
       ],
       "negative": [
         "supervisor missing max_restarts, within_seconds or backoff rejected at compile time",
-        "restart inside a lease or critical scope rejected; child panic notice never enters DATA mailbox"
+        "restart inside a lease or critical scope rejected; on_panic handler body is non-suspending and restart runs as a scheduler continuation, never inline in the CONTROL handler; child panic notice never enters DATA mailbox"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -313,7 +315,7 @@
       ],
       "negative": [
         "catch or trap cannot swallow Cancelled into normal completion",
-        "cancel-versus-grant race settles one winner"
+        "cleanup, defer and destructor bodies never suspend or wait on a lease or I/O; cancel-versus-grant race settles one winner"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -328,12 +330,12 @@
     },
     {
       "id": "R13",
-      "title": "Fairness and starvation accounting",
+      "title": "Fairness, wait-queue admission and starvation accounting",
       "kind": "runtime",
       "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R13",
       "positive": [
         "hot runnable actor cannot starve a peer without a starvation notice",
-        "select(n) commits exactly n results in winner-commit order with advancing fair cursor"
+        "mutex and lock handoff queues admit waiters without unbounded barging; select(n) commits exactly n results in winner-commit order with advancing fair cursor"
       ],
       "negative": [
         "starvation is never reported as DeadlockDetectedError",
@@ -429,7 +431,7 @@
       "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R17",
       "positive": [
         "seed selects one total schedule order and replay reproduces the exact trace",
-        "injected delayed reply, dropped wakeup, cancel-at-boundary and restart-mid-reply produce expected outcomes"
+        "virtual time advances timer wheel and deadline ordering deterministically; injected delayed reply, dropped wakeup, cancel-at-boundary, restart-mid-reply and blocking-slot exhaustion produce expected outcomes"
       ],
       "negative": [
         "reported deadlock without seed and replayable trace rejected as incomplete evidence",
@@ -505,7 +507,7 @@
       ],
       "negative": [
         "suspending wrapper or alias around send rejected",
-        "a send lowered to a possibly parking operation fails before executable emission"
+        "a send lowered to a possibly parking operation fails before executable emission; blocking or native effect is distinct from suspends"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -553,7 +555,7 @@
       ],
       "negative": [
         "protocol without a model is reported unverified in runtime protocol registry",
-        "stale model hash or unresolved fixture trace name fails conformance"
+        "stale model hash or unresolved fixture trace name fails conformance; upgrade and migration protocols have models too"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
@@ -578,6 +580,150 @@
       "negative": [
         "dynamic spawn, unranked mutex, missing wait deadline, missing supervision intensity or unbounded select rejected under profile",
         "artifact metadata tampering cannot downgrade profile at load"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R24",
+      "title": "Blocking-call admission and carrier-exhaustion detection",
+      "kind": "compile_and_runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R24",
+      "positive": [
+        "blocking or native call runs on separately accounted bounded blocking executor; slot wait is a RESOURCE_WAIT edge to slot release, never a guest carrier",
+        "all carriers blocked in foreign code reports CarrierExhausted distinct from DeadlockDetectedError and never hangs"
+      ],
+      "negative": [
+        "blocking executor slot exhaustion returns typed BlockingExecutorExhausted, never parks a guest carrier",
+        "foreign call or blocking call inside any lease rejected; foreign-thread callback enters only through generation-fenced mailbox admission, never directly into a suspended turn"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R25",
+      "title": "Lifecycle waits are wait-graph nodes (readiness, activation, drain, upgrade, migration)",
+      "kind": "runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R25",
+      "positive": [
+        "get_ready, get_done, registry get_or_create, upgrade drain and migration waits record producer identity and participate in cycle detection",
+        "registry factory never awaits under directory lock; per-key wait wakes waiters on factory failure and recursive same-key creation is refused"
+      ],
+      "negative": [
+        "get_ready cycle A-to-B-to-A rejected or detected; get_done awaited by an owned descendant rejected by ancestor rule",
+        "upgrade drain with old generation blocked reaches bounded typed abort; stale-incarnation observer never settles successor"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R26",
+      "title": "Wakeup integrity and lane separation",
+      "kind": "runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R26",
+      "positive": [
+        "wait or timer registration is atomic with park or poll decision so no wakeup is lost; each ticket settles once",
+        "CONTROL, WAKE, timer and I/O completion lanes keep reserved service opportunity under DATA flood"
+      ],
+      "negative": [
+        "already-expired deadline beats a later registration for the same ticket",
+        "timer-wheel or wake-structure exhaustion fails closed with typed error, never silently delays a deadline"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R27",
+      "title": "Resource and quota waits are attributed nodes; graph-budget exhaustion fails closed",
+      "kind": "runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R27",
+      "positive": [
+        "wait on bounded pool, quota, permit, connection, pubsub queue or stream buffer names producing holder or release ticket and enters the graph as mandatory edge",
+        "unattributable resource wait is rejected with a typed bound rather than blocking silently"
+      ],
+      "negative": [
+        "no resource wait admitted while any lease is held",
+        "edge-table, witness-buffer or telemetry-ring budget exhaustion rejects admission with typed resource error and records loss; never admits an untracked wait"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R28",
+      "title": "Livelock and spin classification distinct from deadlock, starvation and timeout",
+      "kind": "runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R28",
+      "positive": [
+        "closed runnable transition class without semantic progress is classified LivelockSuspected separately from DeadlockDetectedError, StarvationNotice and TimedOut",
+        "retry loops and atomic CAS loops expose retry count and yield point with bounded backoff"
+      ],
+      "negative": [
+        "repeated yields or repeated trace prefix alone is suspicion, never proof",
+        "misconfigured retry backoff producing no progress is reported as livelock, not deadlock"
+      ],
+      "backend_results": {
+        "java": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "net": "NOT_EXECUTED",
+        "wasm": "NOT_EXECUTED",
+        "rs": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "R29",
+      "title": "Bounded teardown and quiescence without self-join",
+      "kind": "runtime",
+      "spec_obligation": "https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md — R29",
+      "positive": [
+        "scope, supervisor, actor, domain, tenant and process shutdown paths are deadline-bounded and drain in declared order",
+        "unreapable guest or foreign call at deadline is force-terminated and reported NonQuiescent with outstanding identities"
+      ],
+      "negative": [
+        "a carrier never joins itself or its own domain",
+        "failed carrier spawn cannot strand already-accepted work; main-return drain is bounded and reports outstanding work"
       ],
       "backend_results": {
         "java": "NOT_EXECUTED",
