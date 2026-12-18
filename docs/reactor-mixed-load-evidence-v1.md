@@ -57,7 +57,7 @@ The following draft tests are scoped observations of the existing implementation
 | Java | atto-lang/atto-source.java#3169 | f5df30e940bf9aae29f79bdc5d17cb36e7d6ed45 | host NIO pipe progress / cancellation |
 | LLVM | atto-lang/atto-source.llvm#1702 | bc33df6201f185075c611ee4f63f18c70989004a | native host epoll socket progress / retirement |
 | Rust | atto-lang/atto-source.rs#1435 | c571a81734e9310ec4dfc116c6070110108ed852 | compiled guest telemetry saturation test |
-| Wasm | atto-lang/atto-source.wasm#685 | 40bf72ce05d2cd7d105c8be98a89473b5a4ec0b0 | host buffered sink physical drain |
+| Wasm | atto-lang/atto-runtime.wasm#685 | 40bf72ce05d2cd7d105c8be98a89473b5a4ec0b0 | host buffered sink physical drain |
 | .NET | atto-lang/atto-source.net#757 | c02e26bccf64a9e204e2878d0fec3ec133594761 | host continuation fence mixed lease |
 | Forge | atto-lang/atto-source.forge#784 | 446daa753fbcde232055bf16f06f0c04da9408ec | native fixed backing fence mixed lease |
 | Cranelift | atto-lang/atto-source.cranelift#603 | 1b3ff0cd490f941fc0152701119d001ba42ade02 | unsupported helper suspension compiler denial |

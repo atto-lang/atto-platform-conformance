@@ -157,7 +157,7 @@
       "native_guest": "NOT_EXECUTED",
       "executed_runner_steps": 0,
       "compiler_mir_provenance": null,
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/269"
+      "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/269"
     }
   ],
   "carrier_admission": "NO_PRIVATE_SOURCE_TRANSFER; source-side approval and verified protected carrier required",

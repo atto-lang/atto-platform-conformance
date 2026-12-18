@@ -66,8 +66,8 @@
   "backends": [
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
-      "pr_url": "https://github.com/atto-lang/atto-source.wasm/pull/43",
+      "repository": "atto-lang/atto-runtime.wasm",
+      "pr_url": "https://github.com/atto-lang/atto-runtime.wasm/pull/43",
       "head_sha": "657f308eb7fa751764c2ecfbb2b69f3e3b4f3357",
       "numeric_repository_id": 1448701355,
       "files": {
@@ -104,6 +104,6 @@
     "source_free_executed_steps": 4,
     "mirror_scope": "PRIVATE_SOURCE_NOT_TRANSFERRED",
     "mirror_authorization": "BLOCKED",
-    "security_review_issue": "https://github.com/atto-lang/atto-source.wasm/issues/286"
+    "security_review_issue": "https://github.com/atto-lang/atto-runtime.wasm/issues/286"
   }
 }

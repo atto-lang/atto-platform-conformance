@@ -197,12 +197,12 @@
     },
     {
       "id": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "repository_id": "1448701355",
       "observed_main_sha": "16ba74ab9f9959cc15d21dcb6e54a18e1c325fef",
       "profile": "Independent Wasm/worker",
       "candidate": {
-        "pr_url": "https://github.com/atto-lang/atto-source.wasm/pull/279",
+        "pr_url": "https://github.com/atto-lang/atto-runtime.wasm/pull/279",
         "head_sha": "d7642727c43147c83d6c594389080f83993c5b8e"
       },
       "source_state": "candidate",

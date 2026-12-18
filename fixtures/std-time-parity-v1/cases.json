@@ -84,7 +84,7 @@
     },
     {
       "id": "wasm",
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "implementation_pr": 290,
       "source_head_sha": "ae12fb330e7d70a1c5e9696d4480be3b9dfe9001",
       "library_path": "stdlib/std/time.atto",

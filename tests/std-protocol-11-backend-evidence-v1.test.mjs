@@ -318,7 +318,7 @@ const borrowMirReplicaPins={
       "borrow_checker_status": "FRONTEND_ADMISSION_PARTIAL_CORE_LOWERING_NOT_VERIFIED"
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "candidate_pr": 291,
       "head_sha": "2ed9b0fcdbe514887b53f66967bd66d44505fa68",
       "root_tree_sha": "a46aeb297cd678e35b800554b14354c4daa2ca6b",

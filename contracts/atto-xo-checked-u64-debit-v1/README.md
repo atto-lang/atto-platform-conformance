@@ -11,7 +11,7 @@ Local focused evidence (candidate only): [atto-source.js#230](https://github.com
 | JS | [#230](https://github.com/atto-lang/atto-source.js/pull/230), head c0035bca308f70011e9d9d153087a793a5cb12d9, 15/15 tests | ESM; 12 corpus guest executions |
 | LLVM | [#1008](https://github.com/atto-lang/atto-source.llvm/pull/1008), head 2ed03e9c16b4089a945a3255aea464c193f91686, 50/50 tests | Native and delegated Wasm O0/O2, 48 corpus guest executions |
 | Forge | [#319](https://github.com/atto-lang/atto-source.forge/pull/319), head ebec77bb184362fbcf388b0b14312f0f91bd5a70, 50/50 tests | Native C++ Clang/GCC O0/O2, 48 corpus guest executions |
-| Wasm | [#346](https://github.com/atto-lang/atto-source.wasm/pull/346), head 4f68783e79188dd4a9c76e333d68162acc20d7ca, 2/2 tests | Exact LLVM candidate delegation, independent Wasm observer, 24 guest executions |
+| Wasm | [#346](https://github.com/atto-lang/atto-runtime.wasm/pull/346), head 4f68783e79188dd4a9c76e333d68162acc20d7ca, 2/2 tests | Exact LLVM candidate delegation, independent Wasm observer, 24 guest executions |
 | Java | [#1984](https://github.com/atto-lang/atto-source.java/pull/1984), head 6fc77186631ea9644cee6d2e76a6b5048581073a, 15/15 tests | 24 shared JVM guest runs plus 24 boundary and 2 control runs, interpreted/mixed modes (not JIT-specific proof) |
 | .NET, Cranelift, Rust, HDL, self-hosted Atto, realtime | NOT_EXECUTED | No local unsigned candidate guest result |
 

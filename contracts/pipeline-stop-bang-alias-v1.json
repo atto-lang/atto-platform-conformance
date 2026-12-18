@@ -103,7 +103,7 @@
       "note": "explicit parser/guest verification mandatory; no PASS from fixture or host contract"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "source_compiled_guest_status": "NOT_EXECUTED",
       "note": "explicit parser/guest verification mandatory; no PASS from fixture or host contract"
     },

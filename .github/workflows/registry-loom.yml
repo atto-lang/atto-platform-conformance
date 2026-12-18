@@ -33,7 +33,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
           git init /tmp/atto-public-source
-          git -C /tmp/atto-public-source -c credential.helper= fetch --depth=1 https://github.com/atto-lang/atto-source.wasm.git 3ce474f14cd079efcc012614ad9788471f339e6b
+          git -C /tmp/atto-public-source -c credential.helper= fetch --depth=1 https://github.com/atto-lang/atto-runtime.wasm.git 3ce474f14cd079efcc012614ad9788471f339e6b
           git -C /tmp/atto-public-source checkout --detach FETCH_HEAD
           test "$(git -C /tmp/atto-public-source rev-parse 'HEAD^{tree}')" = 5496465d73c7077195f07697ec19e1b6b24a9d0d
           python3 verification/registry-loom/prepare.py /tmp/atto-public-source

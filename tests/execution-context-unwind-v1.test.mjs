@@ -8,7 +8,7 @@ const expected_backends = [
   'atto-source.atto', 'atto-source.cranelift', 'atto-source.forge',
   'atto-source.hdl', 'atto-source.java', 'atto-source.js',
   'atto-source.llvm', 'atto-source.net', 'atto-source.realtime',
-  'atto-source.rs', 'atto-source.wasm',
+  'atto-source.rs', 'atto-runtime.wasm',
 ];
 
 test('execution-context unwind registry enumerates all eleven active backends',()=>{

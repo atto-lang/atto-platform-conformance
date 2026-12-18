@@ -85,7 +85,7 @@
       "source_ci_certified": false
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "status": "NOT_EXECUTED",
       "guest_certified": false,
       "source_ci_certified": false

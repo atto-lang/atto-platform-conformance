@@ -39,7 +39,7 @@
     },
     "wasm": {
       "policy": "SOURCE_AUTHORED_NOT_GUEST_VERIFIED",
-      "source": "atto-source.wasm/library/atto.core/cell.atto",
+      "source": "atto-runtime.wasm/library/atto.core/cell.atto",
       "representation": "bounded-readers-plus-writer",
       "sourceBlobSha": "1561f8e71fc831d5787b8652a108d0fb87714503",
       "candidateCommitSha": "3214014f973916d43e3b2d15b61d93f1ee7521dc",

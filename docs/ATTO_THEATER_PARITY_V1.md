@@ -20,7 +20,7 @@ All eleven repositories are included in the normative contract; **none is declar
 | Java | `atto-source.java` | Not executed |
 | LLVM | `atto-source.llvm` | Not executed |
 | .NET | `atto-source.net` | Not executed |
-| Wasm | `atto-source.wasm` | Not executed |
+| Wasm | `atto-runtime.wasm` | Not executed |
 | Forge | `atto-source.forge` | Not executed |
 | Cranelift | `atto-source.cranelift` | Not executed |
 | Rust | `atto-source.rs` | Not executed |
@@ -77,7 +77,7 @@ Do not silently classify any of these eleven as `PASS`, `IMPLEMENTED`, or `CERTI
 ### Newly authored defensive source gates (not semantic parity)
 
 - [.NET source admission #200](https://github.com/atto-lang/atto-source.net/pull/200): rejects unlowered `.try_publish(share! event)?` and its compatibility argument spellings *before* CIL/NativeAOT. Authored C# tests; no stepful `dotnet` execution.
-- [Wasm source admission #265](https://github.com/atto-lang/atto-source.wasm/pull/265): same fail-closed predicate before the native LLVM/Wasm bridge, while preserving inert strings/comments and unrelated free functions. Exact tokenizer/source-gate functions exercised in V8 with an ASCII decoder shim: 5/5 denials and 4/4 inert controls, **not** full Node or Wasm guest execution.
+- [Wasm source admission #265](https://github.com/atto-lang/atto-runtime.wasm/pull/265): same fail-closed predicate before the native LLVM/Wasm bridge, while preserving inert strings/comments and unrelated free functions. Exact tokenizer/source-gate functions exercised in V8 with an ASCII decoder shim: 5/5 denials and 4/4 inert controls, **not** full Node or Wasm guest execution.
 - [Atto pubsub spec #198](https://github.com/atto-lang/atto-spec/pull/198) now enumerates all eleven backends rather than six. None has been promoted to backend-verified.
 
 These changes reduce accidental unsupported guest acceptance, **not** implement `Topic<T>.try_publish` on .NET or Wasm. Their source heads are recorded in the inventory snapshot; the `mainSha` fields remain unchanged because the changes are in draft PRs.

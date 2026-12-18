@@ -56,7 +56,7 @@
       "core_borrow_negative": "NOT_EXECUTED"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "backend": "wasm",
       "profile": "hosted-or-native",
       "implementation": "NOT_VERIFIED",

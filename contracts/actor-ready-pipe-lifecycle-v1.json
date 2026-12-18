@@ -100,13 +100,13 @@
       "tracking_url": "https://github.com/atto-lang/atto-source.rs/pull/25"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "guest_result": "NOT_EXECUTED",
       "artifact_identity": null,
       "runner_receipt": null,
       "frontend_contract_status": "NOT_VERIFIED",
       "lifecycle_runtime_status": "NOT_EXECUTED",
-      "tracking_url": "https://github.com/atto-lang/atto-source.wasm/pull/120"
+      "tracking_url": "https://github.com/atto-lang/atto-runtime.wasm/pull/120"
     },
     {
       "repo": "atto-lang/atto-source.net",

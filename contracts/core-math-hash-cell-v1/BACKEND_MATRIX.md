@@ -9,7 +9,7 @@ including every independent source blob Git SHA-1 and exact candidate commit.
 | Java | [#1770](https://github.com/atto-lang/atto-source.java/pull/1770) | Registered compiler-owned Atto modules | NOT_EXECUTED |
 | LLVM | [#869](https://github.com/atto-lang/atto-source.llvm/pull/869) | Registered generated/baked Atto modules | NOT_EXECUTED |
 | .NET | [#220](https://github.com/atto-lang/atto-source.net/pull/220) | Namespace-only `.atto` with pinned `import * as ... from "core.math"` CIL candidate | NOT_EXECUTED |
-| Wasm | [#283](https://github.com/atto-lang/atto-source.wasm/pull/283) | Owned source; scalar Wasm bridge still refuses imports | NOT_EXECUTED |
+| Wasm | [#283](https://github.com/atto-lang/atto-runtime.wasm/pull/283) | Owned source; scalar Wasm bridge still refuses imports | NOT_EXECUTED |
 | Rust/Wasm | [#540](https://github.com/atto-lang/atto-source.rs/pull/540) | Owned source; module graph integration pending | NOT_EXECUTED |
 | Forge | [#230](https://github.com/atto-lang/atto-source.forge/pull/230) | Owned source; stage-0 compiler has no module imports | NOT_EXECUTED |
 | JS | [#137](https://github.com/atto-lang/atto-source.js/pull/137) | Namespace-only math → checked IR → ESM test candidate; hash/cell source-only | NOT_EXECUTED |
