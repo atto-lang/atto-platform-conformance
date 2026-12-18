@@ -297,7 +297,7 @@
           "then": {
             "properties": {
               "repository": {
-                "const": "atto-lang/atto-source.wasm"
+                "const": "atto-lang/atto-runtime.wasm"
               }
             }
           }

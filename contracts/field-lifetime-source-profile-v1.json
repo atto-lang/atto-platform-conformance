@@ -251,7 +251,7 @@
       "status": "TARGET_NOT_CERTIFIED",
       "receipts": []
     },
-    "atto-lang/atto-source.wasm": {
+    "atto-lang/atto-runtime.wasm": {
       "status": "TARGET_NOT_CERTIFIED",
       "receipts": []
     },

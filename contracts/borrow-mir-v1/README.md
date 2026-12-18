@@ -41,7 +41,7 @@ separates evidence that was actually executed from source-authored fixtures:
 | Java (`.java`) | Nine-backend contract source aligned byte-for-byte | No Java native compiler/guest run in this audit | [#1726](https://github.com/atto-lang/atto-source.java/pull/1726) |
 | LLVM (`.llvm`) | Existing nine-backend contract source aligned | No LLVM native compiler/guest run in this audit | Existing backend work |
 | .NET (`.net`) | Existing nine-backend contract source aligned | No CIL/NativeAOT native borrow CFG run in this audit | Existing backend work |
-| Wasm (`.wasm`) | Actor-state unsupported syntax rejects at bounded source preflight, **16/16 native source-policy tests executed** | `HOST_ONLY` preflight; no compiled actor Wasm guest | [#263](https://github.com/atto-lang/atto-source.wasm/pull/263) |
+| Wasm (`.wasm`) | Actor-state unsupported syntax rejects at bounded source preflight, **16/16 native source-policy tests executed** | `HOST_ONLY` preflight; no compiled actor Wasm guest | [#263](https://github.com/atto-lang/atto-runtime.wasm/pull/263) |
 | Forge (`.forge`) | Existing nine-backend contract source aligned | No Forge native compiler/guest run in this audit | Existing backend work |
 | Cranelift (`.cranelift`) | Existing nine-backend contract source aligned | No Cranelift native compiler/guest run in this audit | Existing backend work |
 | JavaScript (`.js`) | Actual JS scalar compiler refuses actor-state guest source, **2/2 native compiler-denial tests executed** | Negative admission only; no positive actor ESM | [#115](https://github.com/atto-lang/atto-source.js/pull/115) |

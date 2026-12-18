@@ -11,7 +11,7 @@ const expectedBackends = [
   'atto-source.atto', 'atto-source.cranelift', 'atto-source.forge',
   'atto-source.hdl', 'atto-source.java', 'atto-source.js',
   'atto-source.llvm', 'atto-source.net', 'atto-source.realtime',
-  'atto-source.rs', 'atto-source.wasm',
+  'atto-source.rs', 'atto-runtime.wasm',
 ].sort();
 const blobSha = bytes => createHash('sha1')
   .update('blob ' + bytes.length + String.fromCharCode(0))

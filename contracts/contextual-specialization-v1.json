@@ -158,7 +158,7 @@
     },
     "wasm": {
       "state": "NOT_EXECUTED",
-      "repository": "atto-lang/atto-source.wasm"
+      "repository": "atto-lang/atto-runtime.wasm"
     },
     "rs": {
       "state": "NOT_EXECUTED",

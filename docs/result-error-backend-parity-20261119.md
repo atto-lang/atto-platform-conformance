@@ -18,7 +18,7 @@ References: [trap-result-v1](../contracts/trap-result-v1.md), [guest target regi
 | `atto-source.java` | Checked host-side ADT match planner handles discards, but a host planner is not a compiled Java/Graal Atto guest. | **NOT_EXECUTED / UNSUPPORTED API** |
 | `atto-source.cranelift` | Native JIT scalar subset; no certified Error/Result tagged guest path here. | **NOT_EXECUTED / UNSUPPORTED API** |
 | `atto-source.js` | Trusted JS scalar/actor transpiler subset; does not establish Result/Error compiler semantics or TenantVM guest isolation. | **NOT_EXECUTED / UNSUPPORTED API** |
-| `atto-source.wasm` | LLVM/Wasm admission/host runtime, not an independent general-purpose Atto source frontend. A Wasm host executing an older Rust guest does not certify this new fixture. | **NOT_EXECUTED** |
+| `atto-runtime.wasm` | LLVM/Wasm admission/host runtime, not an independent general-purpose Atto source frontend. A Wasm host executing an older Rust guest does not certify this new fixture. | **NOT_EXECUTED** |
 | `atto-source.atto` | Self-hosting compiler bootstrap/scaffold. | **NOT_EXECUTED / UNSUPPORTED API** |
 | `atto-source.hdl` | HDL target scaffold, unsupported general runtime error unwinding. | **NOT_EXECUTED / UNSUPPORTED API** |
 | `atto-source.realtime` | Realtime runtime scaffold; not a standalone source compiler. | **NOT_EXECUTED / UNSUPPORTED API** |
@@ -79,7 +79,7 @@ historical, scoped 2026-11-19 snapshot.
 - Candidate-only foundations remain distinct: [.NET #117](https://github.com/atto-lang/atto-source.net/pull/117)
   is not direct CIL guest proof, [Forge #41](https://github.com/atto-lang/atto-source.forge/pull/41)
   is host-side, [Cranelift #47](https://github.com/atto-lang/atto-source.cranelift/pull/47)
-  is not general Result guest lowering, and [Wasm host #51](https://github.com/atto-lang/atto-source.wasm/pull/51)
+  is not general Result guest lowering, and [Wasm host #51](https://github.com/atto-lang/atto-runtime.wasm/pull/51)
   needs a compiler-produced module and cannot be counted as a second
   independent frontend.
 - A **separate** all-11-backend syntax migration is underway for the

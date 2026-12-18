@@ -230,7 +230,7 @@
     "net": "https://github.com/atto-lang/atto-source.net/pull/202"
   },
   "remaining_gaps": {
-    "wasm": "https://github.com/atto-lang/atto-source.wasm/issues/267",
+    "wasm": "https://github.com/atto-lang/atto-runtime.wasm/issues/267",
     "forge": "https://github.com/atto-lang/atto-source.forge/issues/218",
     "cranelift": "https://github.com/atto-lang/atto-source.cranelift/issues/83",
     "hdl": "https://github.com/atto-lang/atto-source.hdl/issues/52",

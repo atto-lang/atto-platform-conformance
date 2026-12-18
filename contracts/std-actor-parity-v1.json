@@ -262,7 +262,7 @@
       "reason": "source_candidate_unverified"
     },
     "wasm": {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 288,
       "contractStatus": "NOT_EXECUTED",
       "reason": "source_candidate_unverified"

@@ -158,7 +158,7 @@
     "file_instance_quota_preserves_cursor"
   ],
   "host_adapter_candidate": {
-    "repo": "atto-lang/atto-source.wasm",
+    "repo": "atto-lang/atto-runtime.wasm",
     "pull_request": 43,
     "file": "runtime/hosted-io-v1.mjs",
     "scope": "memory_only_vfs_host_only_unwired",

@@ -145,7 +145,7 @@ reference-oracle test establishes **source identity only**.
 Backend progress remains capability-specific:
 - **Rust/Wasm compiler:** [atto-source.rs #216](https://github.com/atto-lang/atto-source.rs/pull/216) adds bounded typed actor header/receiver checks but does not implement all 15 cases or complete supervisor control routing.
 - **JavaScript trusted-host subset:** [atto-source.js #31](https://github.com/atto-lang/atto-source.js/pull/31) proposes an executable `receives int` header matching its *existing* concrete `ActorMail<int>` route. This is not an independent browser Wasm compiler or proof of forged-CONTROL isolation.
-- **Wasm adapter:** `atto-source.wasm` integrates the compiler/artifact path rather than supplying an independently equivalent second compiler.
+- **Wasm adapter:** `atto-runtime.wasm` integrates the compiler/artifact path rather than supplying an independently equivalent second compiler.
 - **Self-hosting, .NET, HDL, realtime and other native backends** retain independent proof obligations and cannot be promoted from another backend's host tests.
 
 To run only the Rust source validation **inside this repository**:
@@ -295,7 +295,7 @@ does NOT establish any source-compiled `.atto` actor send, supervisor
 CONTROL guest message, real Worker identity security or NativeAOT parity.
 
 The Wasm host-side [terminal CONTROL hardening PR #54]
-(https://github.com/atto-lang/atto-source.wasm/pull/54) snapshots exact own
+(https://github.com/atto-lang/atto-runtime.wasm/pull/54) snapshots exact own
 property descriptors and eliminates re-reading hostile records after
 validation, while requiring a physically bound Worker identity and
 generation-fenced terminal handling. That is host transport groundwork,

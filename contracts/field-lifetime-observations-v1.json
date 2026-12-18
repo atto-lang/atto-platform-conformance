@@ -15,7 +15,7 @@
       "notes": "Snapshot profile, 611 conformance checks, 551 native/Wasm comparisons"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "status": "SHARED_COMPILER_GUEST_EXECUTED",
       "commit": "fbc876dc89a80b6a95a2ff8e1bcacf67d4a618e8",
       "tree": "c283c0a3445590fcbec94f0dabec221201ba2a49",

@@ -106,7 +106,7 @@ no compiler conformance result may be inferred from its success.
 - Java: [#1787](https://github.com/atto-lang/atto-source.java/pull/1787);
   LLVM: [#885](https://github.com/atto-lang/atto-source.llvm/pull/885)
 - .NET: [#231](https://github.com/atto-lang/atto-source.net/pull/231);
-  Wasm: [#293](https://github.com/atto-lang/atto-source.wasm/pull/293)
+  Wasm: [#293](https://github.com/atto-lang/atto-runtime.wasm/pull/293)
 - Forge: [#238](https://github.com/atto-lang/atto-source.forge/pull/238);
   Rust: [#552](https://github.com/atto-lang/atto-source.rs/pull/552)
 - Cranelift: [#103](https://github.com/atto-lang/atto-source.cranelift/pull/103);

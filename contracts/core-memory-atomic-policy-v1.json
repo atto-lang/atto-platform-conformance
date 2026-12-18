@@ -683,8 +683,8 @@
       "exact_head_executable_receipt": null
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
-      "policy_pr": "https://github.com/atto-lang/atto-source.wasm/pull/269",
+      "repository": "atto-lang/atto-runtime.wasm",
+      "policy_pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/269",
       "source_state": "CANDIDATE_BACKEND_OWNED",
       "source_subset_state": "SOURCE_POLICY_VECTORS_PREVIOUSLY_CHECKED_NOT_NATIVE",
       "guest_import_status": "NOT_EXECUTED",
