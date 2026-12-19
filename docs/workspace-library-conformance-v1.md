@@ -24,3 +24,19 @@ Project WS04 into a vault. Stop the process after publication and before indexin
 Run each applicable case with identical positive and negative .atto fixtures under single-threaded and multithreaded guest scheduling. Include cancellation under a full queue and check for leaked pins, writers and subscriptions. Record backend and runtime commits, shared source lock, guest artifact, target, scheduling mode, fault point, actual trace and executed job steps. Record guest AOT and guest GC independently of host configuration.
 
 All cases start NOT_EXECUTED. Report unsupported capabilities separately. An absent semantic provider must return a typed unsupported result. Passing that negative case leaves positive semantic retrieval unverified. Host simulations cannot establish guest parity.
+
+## Cross-compiler actor durability
+
+Use the [reactivation proposal](https://github.com/atto-lang/atto-spec/pull/940) and [proof obligations](https://github.com/atto-lang/atto-formal-verification/pull/131). Start with counter 41, epoch 7 and an empty durable inbox. Inject one increment with stable ID M. Capture committed positions and receipts independently of process-local logs.
+
+| Case | Injection | Required observation |
+| --- | --- | --- |
+| DA01 | Append M during drain, kill after handoff before wake notification | Recovery finds M. Final counter 42 and one consumption receipt |
+| DA02 | Race two restorers, then resume the old owner | One current writer, old commit rejected and no stale authoritative reply |
+| DA03 | Kill before and after publishing state plus cursor, retry M | Recover 41 with M pending or 42 with M consumed. Finish at 42 |
+| DA04 | Supply a corrupt image, wrong tenant or unsupported codec | No guest turn, no implicit reset, retained work and bounded failure |
+| DA05 | Attempt eviction while holding a live borrow or suspended invocation | Defer eviction, preserve accounting, succeed only after verified retirement |
+| DA06 | Cancel a timer before admission and deliver its delayed generation | No stale firing. A newly scheduled generation still fires |
+| DA07 | Revoke a required capability while dormant | No authority from snapshot bytes and no partial dispatch |
+
+Run same-backend restart first for Java, Rust, LLVM, .NET, Cranelift, JS, Forge and Wasmtime. For each declared portable profile, repeat DA01 and DA04 in both producer/consumer directions across distinct backends using the same schema and guest sources. Record both artifact identities, image format, execution modes and actual process termination method. Compare semantic outcomes across schedules. A simulated process stop cannot establish crash durability. Keep missing runs NOT_EXECUTED and explicitly unsupported profiles separate.
