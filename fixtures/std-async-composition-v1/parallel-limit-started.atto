@@ -1,0 +1,5 @@
+// A started Future is already running: it is not a lazy step.
+async fnc one(): int { return 1; }
+pub async fnc main(): void {
+  stdio.stdout.write(await Future.parallel_limit([one()], 1));
+}

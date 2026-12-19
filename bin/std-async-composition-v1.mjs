@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// Run fixtures/std-async-composition-v1 against one backend command.
+//
+//   node bin/std-async-composition-v1.mjs --backend java -- <command...>
+//
+// The command is run once per fixture with the fixture's absolute path
+// appended, e.g. `-- java -cp "$CP" dev.oreslang.launcher.OresMain`.
+// Prints one JSON line per case and a summary; exits 1 on any FAIL.
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dir = join(root, "fixtures", "std-async-composition-v1");
+const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+
+const argv = process.argv.slice(2);
+const sep = argv.indexOf("--");
+const backendAt = argv.indexOf("--backend");
+if (sep < 0 || sep === argv.length - 1 || backendAt < 0) {
+  console.error("usage: std-async-composition-v1.mjs --backend <name> -- <command...>");
+  process.exit(2);
+}
+const backend = argv[backendAt + 1];
+const [cmd, ...cmdArgs] = argv.slice(sep + 1);
+
+export function judge(c, code, stdout, stderr) {
+  if (c.expect === "stdout") return code === 0 && stdout === c.text;
+  if (c.expect === "stdout_contains") return code === 0 && stdout.includes(c.text);
+  if (c.expect === "fail") return code !== 0 && (stdout + stderr).includes(c.text);
+  throw Error(`unknown expectation ${c.expect}`);
+}
+
+let failed = 0;
+const results = [];
+for (const c of manifest.cases) {
+  const run = spawnSync(cmd, [...cmdArgs, join(dir, c.source)],
+    { encoding: "utf8", timeout: 60_000 });
+  const code = run.status ?? -1;
+  const ok = judge(c, code, run.stdout ?? "", run.stderr ?? "");
+  if (!ok) failed++;
+  const row = { backend, source: c.source, plan_ids: c.plan_ids,
+    result: ok ? "PASS" : "FAIL", exit: code, stdout: (run.stdout ?? "").slice(0, 400) };
+  results.push(row);
+  console.log(JSON.stringify(row));
+}
+console.log(JSON.stringify({ backend, total: results.length, passed: results.length - failed, failed }));
+process.exit(failed ? 1 : 0);

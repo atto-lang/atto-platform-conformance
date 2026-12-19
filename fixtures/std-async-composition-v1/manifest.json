@@ -1,0 +1,148 @@
+{
+  "schema": "atto.std-async-composition.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/language/std-async-composition-v1.md",
+  "plan": "docs/std-async-composability-test-plan-v1.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Expectations: 'stdout' = exact stdout and exit 0; 'stdout_contains' = substring of stdout and exit 0; 'fail' = nonzero exit whose diagnostic contains the text. A backend that cannot lower an operation must reject before emitting an artifact; record that as UNSUPPORTED, never PASS. Zero-step or host-only runs are not evidence.",
+  "cases": [
+    {
+      "source": "all-settled-order.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Ok(1), Err(Error{message=boom}), Err(#cancelled)]"
+    },
+    {
+      "source": "all-settled-empty.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[]"
+    },
+    {
+      "source": "all-settled-panic.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "fail",
+      "text": "kaboom"
+    },
+    {
+      "source": "any-first-success.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "7"
+    },
+    {
+      "source": "any-all-failed.atto",
+      "plan_ids": [
+        "ANY-02"
+      ],
+      "expect": "stdout_contains",
+      "text": "none of 2 futures succeeded (2 failed, 0 cancelled)"
+    },
+    {
+      "source": "any-empty.atto",
+      "plan_ids": [
+        "ANY-03"
+      ],
+      "expect": "fail",
+      "text": "at least one"
+    },
+    {
+      "source": "map-limit-bound-order.atto",
+      "plan_ids": [
+        "A03",
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[50, 10, 40, 20, 30, 10]|peak=2|started=6"
+    },
+    {
+      "source": "map-limit-workers.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[2, 4, 6, 8]|[11, 12, 13]|[]"
+    },
+    {
+      "source": "map-limit-zero.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": "limit must be at least 1"
+    },
+    {
+      "source": "map-limit-fail-fast.atto",
+      "plan_ids": [
+        "A08",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "cleanup|[Err(Error{message=bad item})]|started=2"
+    },
+    {
+      "source": "map-limit-parent-cancel.atto",
+      "plan_ids": [
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "cc#cancelled|end"
+    },
+    {
+      "source": "parallel-limit-steps.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "ab[1, 2]"
+    },
+    {
+      "source": "parallel-limit-started.atto",
+      "plan_ids": [
+        "PL-02"
+      ],
+      "expect": "fail",
+      "text": "zero-argument callables"
+    }
+  ],
+  "backends": {
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/std-async-composition-v1-java-20261219.json"
+    },
+    "rs": {
+      "status": "NOT_EXECUTED"
+    },
+    "llvm": {
+      "status": "NOT_EXECUTED"
+    },
+    "net": {
+      "status": "NOT_EXECUTED"
+    },
+    "cranelift": {
+      "status": "NOT_EXECUTED"
+    },
+    "wasm": {
+      "status": "NOT_EXECUTED"
+    },
+    "js": {
+      "status": "NOT_EXECUTED"
+    },
+    "forge": {
+      "status": "NOT_EXECUTED"
+    },
+    "wasmtime": {
+      "status": "NOT_EXECUTED"
+    },
+    "realtime": {
+      "status": "NOT_EXECUTED"
+    }
+  }
+}

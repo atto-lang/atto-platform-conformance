@@ -1,0 +1,5 @@
+// The all-failed error is ordinary: all_settled can observe it.
+async fnc bad(int x): int { throw! Error("boom"); }
+pub async fnc main(): void {
+  stdio.stdout.write(await Future.all_settled([Future.any([bad(1), bad(2)])]));
+}
