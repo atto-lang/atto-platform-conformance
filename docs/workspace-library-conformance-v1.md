@@ -40,3 +40,26 @@ Use the [reactivation proposal](https://github.com/atto-lang/atto-spec/pull/940)
 | DA07 | Revoke a required capability while dormant | No authority from snapshot bytes and no partial dispatch |
 
 Run same-backend restart first for Java, Rust, LLVM, .NET, Cranelift, JS, Forge and Wasmtime. For each declared portable profile, repeat DA01 and DA04 in both producer/consumer directions across distinct backends using the same schema and guest sources. Record both artifact identities, image format, execution modes and actual process termination method. Compare semantic outcomes across schedules. A simulated process stop cannot establish crash durability. Keep missing runs NOT_EXECUTED and explicitly unsupported profiles separate.
+
+## Qualify bounded long-running execution
+
+Use the [admission contract](https://github.com/atto-lang/atto-spec/pull/940) and [finite accounting model](https://github.com/atto-lang/atto-formal-verification/pull/131). Freeze the workload, budgets, host limit, allocator, workload seed, plateau tolerance, throughput floor and cleanup deadline before each run. Capture every accounting transition with a bounded online invariant checker. Sampling RSS alone can miss transient violations.
+
+| Gate | Stimulus | Required result |
+| --- | --- | --- |
+| BM01 | Compile a scratch borrow across await, duplicate a reservation, hide an unmetered allocator behind an indirect call | Strict build rejects each before executable output. Admit a bounded owned frame as control |
+| BM02 | Request exactly remaining capacity, one extra byte, overflowing alignment and zero-byte messages | Exact fit succeeds when all dimensions permit. Failures leave counters unchanged. Item cap still applies |
+| BM03 | Race sibling reservations and opposite transfers at full parent quota | No double spend or stranded partial charge. Refused transfer leaves the sender intact |
+| BM04 | Race cancellation, timeout and completion, then deliver an obsolete release token | One finalizer. Pending free remains charged. An old token cannot refund a new allocation |
+| BM05 | Repeatedly retain a tiny slice, suspend a large frame, or create a deep drop chain | Charge backing capacity. Bound native stack and drop work per turn. Finish cleanup without further user mail |
+| BM06 | Hold a snapshot reader while repeatedly rebuilding, compacting and rolling over runs | Old and new generations fit simultaneously or admission fails. Resume after confirmed release |
+| BM07 | Hibernate many identities then wake all at once under a low tenant cap | Bounded resident directory, admission queue and restore scratch. Unrelated tenants make progress |
+| BM08 | Block the effect sink, stall a peer and exhaust disk quota | No silent loss, unlimited buffering or fresh retry IDs. Bounded errors and recovery after relief |
+
+### Soak and comparison protocol
+
+Start with one million fixed-size turns and 1,000 sleep/wake cycles, followed by a 24-hour steady-load run per claimed profile. These are proposed test sizes. Include a permanently hot actor that never hibernates. Repeat with single-threaded and multithreaded guests. Use equal logical state and bounded key cardinality during plateau measurement. Separately drive monotonically growing keys to explicit quota refusal.
+
+At each drained barrier require zero unowned reservations, no residual turn pins, reconciled bytes by owner and bounded reusable pools. Fail on any limit breach, missed cleanup deadline, unexpected rejection under nominal load, lack of forward progress or growth beyond the predeclared post-warmup tolerance. Deliberately pinned negative cases must remain billed and isolated until release. Check process peaks independently using host enforcement and allocator counters. Capture worker stacks, native buffers, committed pages, RSS, disk, replay bytes, wake p99, throughput and cleanup latency. Inspect runtime thread creation and actual collection events separately. No dedicated guest collector is a narrower claim than no process GC.
+
+Compare equivalent durable acknowledgements and recovery guarantees. Use Temporal for long workflow histories and retried effects, Cloudflare Durable Objects for idle connections and wake, and a local actor baseline for allocator churn. Report service-visible latency, retention cost and failure outcomes only where comparable. Mark inaccessible provider memory metrics unavailable. No comparative results yet.
