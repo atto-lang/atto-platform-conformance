@@ -1,0 +1,7 @@
+// Candidate only; not compiler executed.
+pub fnc main(): int {
+  val List<int> xs = [];
+  val List<int> result = [x for x in xs];
+  val List<int> expected = [];
+  return if result eq expected then 42 else 1 fi;
+}
