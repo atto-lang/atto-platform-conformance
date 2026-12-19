@@ -63,3 +63,22 @@ Start with one million fixed-size turns and 1,000 sleep/wake cycles, followed by
 At each drained barrier require zero unowned reservations, no residual turn pins, reconciled bytes by owner and bounded reusable pools. Fail on any limit breach, missed cleanup deadline, unexpected rejection under nominal load, lack of forward progress or growth beyond the predeclared post-warmup tolerance. Deliberately pinned negative cases must remain billed and isolated until release. Check process peaks independently using host enforcement and allocator counters. Capture worker stacks, native buffers, committed pages, RSS, disk, replay bytes, wake p99, throughput and cleanup latency. Inspect runtime thread creation and actual collection events separately. No dedicated guest collector is a narrower claim than no process GC.
 
 Compare equivalent durable acknowledgements and recovery guarantees. Use Temporal for long workflow histories and retried effects, Cloudflare Durable Objects for idle connections and wake, and a local actor baseline for allocator churn. Report service-visible latency, retention cost and failure outcomes only where comparable. Mark inaccessible provider memory metrics unavailable. No comparative results yet.
+
+## Reject false profile claims
+
+Use the [four profile bundles](https://github.com/atto-lang/atto-spec/pull/940) as feature combinations. Record exact compiler, allocator, runtime, adapter, executable and manifest identities with requested and observed guarantees. Repeat after hot upgrades. The [native reference ledger](https://github.com/atto-lang/atto-formal-verification/pull/131) supplies candidate traces for guest fixtures only.
+
+| Case | Adversarial change | Expected decision |
+| --- | --- | --- |
+| MP01 | Bounded target with a metered host collector | Allow bounded guest accounting where proven. Do not infer process Zero-GC |
+| MP02 | Zero-GC target with a growing owned collection and no aggregate cap | Reject promotion to Bounded or Critical |
+| MP03 | Omit a transitive adapter summary or use a different artifact at restore | Refuse the strict build or load before dispatch |
+| MP04 | Remove a cleanup edge after optimization | Fail the lowered ownership check before shipping the artifact |
+| MP05 | Race two admissions after both observe one remaining credit | Exactly one succeeds. Denied worker has no charge. Repeat with reversed actor roles |
+| MP06 | Cancel a pinned allocation and race completion | Exactly one retirement. No new credit until final unpin and release |
+| MP07 | Replay a stale release after slot reuse, then exhaust its generation | No mutation of the replacement. No wrap to a valid old identifier |
+| MP08 | Release and reacquire a pin on the same live allocation, then replay the first unpin | Second pin remains held. Allocation generation alone cannot authorize unpin |
+| MP09 | Drain 12 records requiring 3 steps each under a reserved 4-step quantum | At most 9 cleanup rounds under the closed-batch assumptions. An indefinitely blocking adapter disqualifies Critical |
+| MP10 | Reconfigure a 64 MiB pool with 40 MiB unavailable to ordinary work | Three 8 MiB peaks fit. Only two 9 MiB overlapping replacements fit. One byte beyond remaining credit fails |
+
+Use a barrier to force MP05 and MP06. Collect the actual ordering and final balances. Do not accept aggregate throughput as evidence of exclusive admission. MP08 deliberately exceeds the single-pin host reference. Every MP case remains NOT_EXECUTED for Atto guests.
