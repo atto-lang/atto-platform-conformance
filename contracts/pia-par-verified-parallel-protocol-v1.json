@@ -1,0 +1,763 @@
+{
+  "schema": "atto.pia-par-verified-parallel-protocol.v1/1",
+  "status": "TARGET_SOURCE_ONLY",
+  "spec": "atto-lang/atto-spec/research/pia-par-verified-parallel-protocol-v1.md",
+  "specPr": "https://github.com/atto-lang/atto-spec/pull/756",
+  "companionManifest": "fixtures/pia-par-verified-parallel-protocol-v1/manifest.json",
+  "evidence": {
+    "kind": "HOST_ONLY",
+    "guest_execution": "NOT_EXECUTED",
+    "verifier_execution": "NOT_EXECUTED",
+    "gpu_execution": "NOT_EXECUTED",
+    "host_ci": "NOT_EXECUTED_CURRENT_HEAD",
+    "note": "Portable obligation and protocol targets plus source candidates only. The companion test is host-only JavaScript: it checks registry integrity, pinned blobs and small reference models for disjointness, lease settlement, tier order and topology acyclicity. It does not parse .atto source, generate or discharge an obligation, run a solver, check a certificate, lower to MIR/SIMD/GPU, emit a kernel, dispatch a device or prove cross-backend parity."
+  },
+  "backends": [
+    "rust-wasm",
+    "java-graalvm",
+    "llvm",
+    "net-nativeaot",
+    "forge",
+    "cranelift",
+    "js"
+  ],
+  "backendRoles": {
+    "rust-wasm": "Rust-hosted Wasm compiler and guest candidate; no obligation generation, proof, protocol checking or device execution is claimed",
+    "java-graalvm": "JVM/GraalVM actor runtime and Native Image AOT candidate; no obligation generation, proof, protocol checking or device execution is claimed",
+    "llvm": "native LLVM backend and existing explicit GPU kernel work; no obligation generation, proof, certificate check or device execution is claimed",
+    "net-nativeaot": "CIL/Native AOT backend; no obligation generation, proof, protocol checking or device execution is claimed",
+    "forge": "independent execution engine; no obligation generation, proof, protocol checking or device execution is claimed",
+    "cranelift": "native code-generation backend; no obligation generation, proof, protocol checking or device execution is claimed",
+    "js": "JavaScript compatibility runtime, single-core unless separately proven; no proof, protocol checking or device execution is claimed"
+  },
+  "dischargeTiers": [
+    "typed-effect-fact",
+    "intervals",
+    "presburger",
+    "smt",
+    "trusted-or-reject"
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "name": "purity",
+      "generatedWhen": "any parallel region",
+      "defaultTier": "typed-effect-fact",
+      "failureMode": "typed rejection, no artifact",
+      "requiredEvidence": "effect inference shows no actor, I/O, clock, random, FFI or suspension effect"
+    },
+    {
+      "id": "O2",
+      "name": "finite-bound",
+      "generatedWhen": "par map, par reduce or spread over a finite domain",
+      "defaultTier": "intervals",
+      "failureMode": "typed rejection or admitted backpressure",
+      "requiredEvidence": "input length or trip count bounded by a requires clause or a constant"
+    },
+    {
+      "id": "O3",
+      "name": "owner-or-disjoint-writes",
+      "generatedWhen": "two branches may write",
+      "defaultTier": "presburger",
+      "failureMode": "typed rejection with index witness",
+      "requiredEvidence": "single owner or pairwise-disjoint affine write sets"
+    },
+    {
+      "id": "O4",
+      "name": "associativity",
+      "generatedWhen": "par reduce",
+      "defaultTier": "typed-effect-fact",
+      "failureMode": "typed rejection",
+      "requiredEvidence": "Checked proof of associativity on the admitted operand domain, including preservation of intermediate checked failure and reference evaluation order; a law clause is an obligation, not evidence."
+    },
+    {
+      "id": "O5",
+      "name": "identity",
+      "generatedWhen": "par reduce",
+      "defaultTier": "typed-effect-fact",
+      "failureMode": "typed rejection",
+      "requiredEvidence": "Checked identity law on the admitted domain; a law clause alone is not evidence."
+    },
+    {
+      "id": "O6",
+      "name": "no-escape",
+      "generatedWhen": "par do or a device region",
+      "defaultTier": "typed-effect-fact",
+      "failureMode": "typed rejection",
+      "requiredEvidence": "ownership and liveness show no borrow, lease or result outlives the region"
+    },
+    {
+      "id": "O7",
+      "name": "termination-measure",
+      "generatedWhen": "recursive parallel call",
+      "defaultTier": "intervals",
+      "failureMode": "typed rejection",
+      "requiredEvidence": "a decreases clause or a proved structural descent"
+    },
+    {
+      "id": "O8",
+      "name": "bounded-resources",
+      "generatedWhen": "any admitted region",
+      "defaultTier": "intervals",
+      "failureMode": "typed admission failure",
+      "requiredEvidence": "depth, fan-out, queue, live bytes and fuel within declared caps"
+    },
+    {
+      "id": "O9",
+      "name": "device-eligibility",
+      "generatedWhen": "par on gpu",
+      "defaultTier": "typed-effect-fact",
+      "failureMode": "fail closed; no CPU fallback",
+      "requiredEvidence": "device-safe operations and an admitted provider/profile/device"
+    }
+  ],
+  "tierRules": {
+    "order": "a goal is settled by the first tier that decides it and the tier is recorded per goal",
+    "noPromotion": "an interval-provable goal may not be reported as solver-proved",
+    "noSkip": "a backend may not jump to a later tier without recording that it did so",
+    "unknown": "solver timeout or undecided goal is unknown/skipped, never proved",
+    "skippedIsNotProved": "strict mode rejects a skipped goal; permissive mode records it separately"
+  },
+  "protocolModel": {
+    "name": "DeviceKernel",
+    "surface": "reuses the candidate define protocol / state surface from research/par-inspired-direction-v1.md",
+    "states": [
+      "Idle",
+      "Submitted",
+      "Completed",
+      "Cancelled",
+      "DeviceLost"
+    ],
+    "transitions": [
+      {
+        "from": "Idle",
+        "message": "Submit",
+        "to": "Submitted",
+        "reply": "Admitted"
+      },
+      {
+        "from": "Submitted",
+        "message": "Fence",
+        "to": "Completed",
+        "reply": "Completed"
+      },
+      {
+        "from": "Submitted",
+        "message": "Cancel",
+        "to": "Cancelled"
+      },
+      {
+        "from": "Submitted",
+        "message": "DeviceLost",
+        "to": "DeviceLost"
+      }
+    ],
+    "terminal": [
+      "Completed",
+      "Cancelled",
+      "DeviceLost"
+    ],
+    "linearity": {
+      "lease": "affine; moved into Submit and returned only by Completed or Cancelled",
+      "copyShareEscape": "rejected (O6)",
+      "singleWriter": "one writer or a proved-disjoint partition (O3)",
+      "staleGeneration": "rejected at admission; never repaired after publication"
+    },
+    "topology": {
+      "shape": "forest of trees rooted at the submitting carrier",
+      "siblingWait": "forbidden",
+      "fanIn": "compiler-emitted tree join, not an arbitrary wait-for graph",
+      "cycles": "rejected unless a checked finite self-loop",
+      "deviceCompletion": "event-driven; no spin, park or block under a state lock"
+    },
+    "completion": {
+      "correlation": "incarnation plus monotonic sequence echoed by the completion",
+      "staleOrSettled": "typed no-op; never publishes a result",
+      "exactlyOnce": "local settlement only; not exactly-once distributed delivery",
+      "ambiguousRetry": "OUTCOME_UNKNOWN until reconciled; never silently replayed",
+      "cancellation": "requested cancellation is not quiescence; release follows a provider-authenticated terminal fence"
+    },
+    "safeMessaging": {
+      "payload": "nominal schema identity at a tenant boundary",
+      "tenant": "one tenant and one isolation domain per session",
+      "authority": "the protocol transition grants launch authority, not a planner hint or probe",
+      "failures": "DeviceLost, Cancelled, Rejected and OUT_OF_FUEL remain distinct typed outcomes"
+    }
+  },
+  "erasure": {
+    "allowedWhen": [
+      "the check corresponds to a proved obligation in the same AOT manifest entry",
+      "the proof is bound to the exact source tree and exact lowering",
+      "removal cannot change observable behavior, failure identity or cancellation cleanup"
+    ],
+    "otherwise": "restore the check; reject in strict mode if the binding is missing or stale",
+    "note": "erasure is an optimization justified by evidence, not a license to drop safety"
+  },
+  "certificates": {
+    "receiptContains": [
+      "obligation ids and discharge tiers",
+      "hashes of source span, typed IR summary and emitted kernel or worker variant",
+      "checker identity and version (compiler, solver, interval engine, Presburger library)",
+      "assumptions (trusted lemmas, provider ABI, target profile)",
+      "whether any goal was skipped"
+    ],
+    "rejectWhen": "source, lowering, checker identity or dependency hash does not match",
+    "advisory": "a checker advisory revokes affected proofs and forces re-verification",
+    "runtime": "a runtime cannot mint a receipt and cannot run a region whose receipt is absent in strict mode"
+  },
+  "gpu": {
+    "admission": "O1-O9 discharged and the target profile admits the operations",
+    "placement": "on gpu is a requirement; no silent CPU fallback",
+    "memory": "exclusive owner or proved-disjoint partition; owned shared tiles; no escaping lease; no raw host pointer",
+    "atomics": "not admitted in v1",
+    "numerics": "float reassociation only with an explicit tolerance or error bound; ordered fold is the default",
+    "deviceLoss": "cohort fault through supervisor/CONTROL; never a fabricated empty result",
+    "aot": "every kernel variant precompiled; no source compiler, JIT, NVRTC, runtime PTX/SPIR-V/Metal compilation, runtime specialization or dynamic kernel load",
+    "cost": "verification cost (goals, tiers, solver resources) reported separately from execution cost (transfer, queue, kernel, reduction, warm/cold start)"
+  },
+  "cases": [
+    {
+      "id": "PPV1-001",
+      "name": "par-map-finite-disjoint",
+      "classification": "positive",
+      "fixtureId": "par-map-disjoint",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O1",
+          "O2",
+          "O6",
+          "O8"
+        ],
+        "tiers": {
+          "O2": "intervals"
+        },
+        "guest_artifact": true
+      },
+      "model": {
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "topology": "tree"
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-002",
+      "name": "reject-asserted-checked-add-associativity",
+      "classification": "negative",
+      "fixtureId": "par-reduce-law",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_UNPROVED_OBLIGATION",
+        "obligations": [
+          "O4"
+        ],
+        "tiers": {
+          "O4": "unknown"
+        },
+        "guest_artifact": false,
+        "witness": {
+          "a": "9223372036854775807",
+          "b": "1",
+          "c": "-1",
+          "left": "overflow",
+          "right": "9223372036854775807"
+        }
+      },
+      "model": {
+        "topology": "tree",
+        "checkedReduction": {
+          "requiresIntermediateRangeProof": true
+        }
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-003",
+      "name": "device-session-surface",
+      "classification": "positive",
+      "fixtureId": "gpu-session-submit",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O6",
+          "O9"
+        ],
+        "protocolStates": [
+          "Idle",
+          "Submitted",
+          "Completed"
+        ],
+        "guest_artifact": true
+      },
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "fence"
+        ],
+        "settled": 1
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-004",
+      "name": "interval-tier-bounds",
+      "classification": "positive",
+      "fixtureId": "interval-bounds",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O2"
+        ],
+        "tiers": {
+          "O2": "intervals"
+        },
+        "guest_artifact": true
+      },
+      "model": {
+        "topology": "tree"
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-005",
+      "name": "presburger-tier-disjoint-tile",
+      "classification": "positive",
+      "fixtureId": "presburger-tile",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O2",
+          "O3",
+          "O6",
+          "O9"
+        ],
+        "tiers": {
+          "O3": "presburger"
+        },
+        "guest_artifact": true
+      },
+      "model": {
+        "writeSets": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "topology": "tree"
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-006",
+      "name": "tree-fanin-topology",
+      "classification": "positive",
+      "fixtureId": "tree-fanin",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O3",
+          "O7",
+          "O8"
+        ],
+        "deadlock": false,
+        "guest_artifact": true
+      },
+      "model": {
+        "topology": "tree",
+        "edges": [
+          [
+            "root",
+            "left"
+          ],
+          [
+            "root",
+            "right"
+          ]
+        ],
+        "depth": 3
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-007",
+      "name": "cancel-then-fence-settles-once",
+      "classification": "positive",
+      "fixtureId": "cancel-fence",
+      "expected": {
+        "kind": "settled",
+        "terminal": "Cancelled",
+        "settled": 1,
+        "guest_artifact": true
+      },
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "cancel",
+          "fence"
+        ],
+        "settled": 1
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-008",
+      "name": "proof-driven-erasure",
+      "classification": "positive",
+      "fixtureId": "erasure-bounds",
+      "expected": {
+        "kind": "admitted",
+        "obligations": [
+          "O2",
+          "O3"
+        ],
+        "erasedChecks": [
+          "bounds",
+          "overflow"
+        ],
+        "receiptRequired": true,
+        "guest_artifact": true
+      },
+      "model": {
+        "topology": "tree",
+        "receipt": "O2=intervals;O3=presburger"
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-101",
+      "name": "reject-unproved-reduction-law",
+      "classification": "negative",
+      "fixtureId": "reject-unproved-obligation",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_UNPROVED_OBLIGATION",
+        "obligations": [
+          "O4",
+          "O5"
+        ],
+        "tiers": {
+          "O4": "unknown",
+          "O5": "unknown"
+        },
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "unproved": [
+          "O4",
+          "O5"
+        ]
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-102",
+      "name": "reject-overlapping-writes",
+      "classification": "negative",
+      "fixtureId": "reject-shared-write",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_PAR_ALIAS_WRITE",
+        "obligations": [
+          "O3"
+        ],
+        "witness": {
+          "branchA": 0,
+          "branchB": 0
+        },
+        "guest_artifact": false
+      },
+      "model": {
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "topology": "tree"
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-103",
+      "name": "reject-affine-lease-copy",
+      "classification": "negative",
+      "fixtureId": "reject-lease-copy",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_LEASE_COPY",
+        "obligations": [
+          "O6"
+        ],
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "copy",
+          "fence"
+        ],
+        "settled": 0
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-104",
+      "name": "reject-protocol-cycle",
+      "classification": "negative",
+      "fixtureId": "reject-protocol-cycle",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_PROTOCOL_CYCLE",
+        "deadlock": true,
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "cycle",
+        "edges": [
+          [
+            "Waiting",
+            "AwaitingPong"
+          ],
+          [
+            "AwaitingPong",
+            "Waiting"
+          ]
+        ]
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-105",
+      "name": "reject-reply-without-submit",
+      "classification": "negative",
+      "fixtureId": "reject-reply-without-submit",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_PROTOCOL_ORDER",
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "fence"
+        ],
+        "settled": 0
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-106",
+      "name": "reject-runtime-kernel-compile",
+      "classification": "negative",
+      "fixtureId": "reject-runtime-nvrtc",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_RUNTIME_CODEGEN",
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "runtimeCodegen": true
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-107",
+      "name": "reject-cross-tenant-batch",
+      "classification": "negative",
+      "fixtureId": "reject-cross-tenant-batch",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_TENANT_MIX",
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "tenants": [
+          "a",
+          "b"
+        ],
+        "writeSets": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    },
+    {
+      "id": "PPV1-108",
+      "name": "reject-publication-before-fence",
+      "classification": "negative",
+      "fixtureId": "reject-publication-before-fence",
+      "expected": {
+        "kind": "rejected",
+        "code": "E_PROTOCOL_ORDER",
+        "guest_artifact": false
+      },
+      "model": {
+        "topology": "tree",
+        "leaseOps": [
+          "submit",
+          "publish",
+          "fence"
+        ],
+        "settled": 0
+      },
+      "execution": {
+        "rust-wasm": "NOT_EXECUTED",
+        "java-graalvm": "NOT_EXECUTED",
+        "llvm": "NOT_EXECUTED",
+        "net-nativeaot": "NOT_EXECUTED",
+        "forge": "NOT_EXECUTED",
+        "cranelift": "NOT_EXECUTED",
+        "js": "NOT_EXECUTED"
+      }
+    }
+  ]
+}

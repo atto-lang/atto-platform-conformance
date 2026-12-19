@@ -1,0 +1,10 @@
+// PPV1-002 candidate: reduction obligations O4/O5 discharged by law clauses.
+fnc i64 <- total_score(Sequence<i64> scores)
+  requires scores.length <= 65536;
+  decreases scores.length;
+  law associative Integer.checked_add;
+  law identity Integer.checked_add 0;
+::
+  ^ par reduce 0 over scores with
+      |a: i64, b: i64| : i64 -> Integer.checked_add(a, b);
+end

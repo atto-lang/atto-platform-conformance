@@ -1,0 +1,7 @@
+// PPV1-004 candidate: O2 discharged by intervals before any solver runs.
+fnc u8 <- average_u8(u8 a, u8 b)
+  requires a + b <= 255;
+  ensures 2 * result <= a + b && a + b <= 2 * result + 1;
+::
+  ^ (a + b) / 2;
+end

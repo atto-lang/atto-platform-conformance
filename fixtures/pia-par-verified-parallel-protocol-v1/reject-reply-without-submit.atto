@@ -1,0 +1,6 @@
+// PPV1-105 negative: completion is claimed from Idle, before any Submit.
+fnc void <- premature(DeviceKernel session)
+::
+  session.complete!();
+  ^;
+end

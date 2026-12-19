@@ -1,0 +1,7 @@
+// PPV1-007 candidate: cancellation is not quiescence; a fence follows before release.
+fnc void <- abandon(DeviceKernel session)
+::
+  session.cancel!();
+  session.fence!();
+  ^;
+end
