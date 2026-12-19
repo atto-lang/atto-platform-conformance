@@ -63,7 +63,7 @@ jobs:
           }
           clone_ref rust atto-lang/atto-source.rs ad20b176c45c5f6b235454f54409445ff6c57fc8
           clone_ref llvm atto-lang/atto-source.llvm beea8ec7dd00dac92c2f35b02e36ced677035948
-          clone_ref wasm atto-lang/atto-source.wasm f65c3deb3434a32c25f6dacc7356bc9445d8d3e7
+          clone_ref wasm atto-lang/atto-runtime.wasm f65c3deb3434a32c25f6dacc7356bc9445d8d3e7
           for dir in cranelift rust; do
             f="$RUNNER_TEMP/$dir/formal/q31-signed64-intermediates.smt2"
             test "$(git -C "$RUNNER_TEMP/$dir" hash-object "$f")" = 19dcd4b31425c0f07c38900c3107e9f37bd6023d

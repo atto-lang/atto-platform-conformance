@@ -73,7 +73,7 @@ heads passed the following focused runs.
 The expansion LLVM compiler emitted `wasm32-unknown-unknown` IR from the
 shared `core_cmp.atto` guest with `--library-profile=core`. LLVM Clang
 20.1.8 linked it with `-nostdlib`. The isolated runner in
-[atto-source.wasm at 7b25960](https://github.com/atto-lang/atto-source.wasm/tree/7b25960fd2897a94eb45933df5b3459c66478498)
+[atto-runtime.wasm at 7b25960](https://github.com/atto-lang/atto-runtime.wasm/tree/7b25960fd2897a94eb45933df5b3459c66478498)
 observed result 42, zero imports, and zero host capabilities.
 
 | Input or output | SHA-256 |
@@ -82,7 +82,7 @@ observed result 42, zero imports, and zero host capabilities.
 | Comparison guest source | `b384433868ebf6502fa37385bd09fc7d654ee8b542226ac6ef86ddc4b3da9fdd` |
 | Emitted Wasm | `2623df7cd761b681e23803ee27ec60b8ab1e50a9941ed6482bbbc16b581f7fea` |
 
-The ordinary `atto-source.wasm` publication bridge rejects the comparison
+The ordinary `atto-runtime.wasm` publication bridge rejects the comparison
 fixture with `source imports require verified complete Wasm module graph`.
 The execution above covers the LLVM backend's Wasm target and isolated
 runner. Built-in import provenance through the publication bridge is pending.
@@ -110,14 +110,14 @@ compiler binary hash was
 the guest hash was
 `cbb28f0c6226cc9e6952da68939437f1c667ce026eaa26a7512f64d667c6171e`.
 This ran the browser compiler's Wasm ABI under Node. See
-[Wasm #938](https://github.com/atto-lang/atto-source.wasm/pull/938).
+[Wasm #938](https://github.com/atto-lang/atto-runtime.wasm/pull/938).
 
-The [GitHub Actions browser ABI job](https://github.com/atto-lang/atto-source.wasm/actions/runs/48990697384/job/150684305924)
+The [GitHub Actions browser ABI job](https://github.com/atto-lang/atto-runtime.wasm/actions/runs/48990697384/job/150684305924)
 executed the same test at Wasm commit `0d155d4ce8d19b5500f848812ef85b534b30cbb3`
 and tree `de4fe1eaaee7a9a1a35dd084e9f59c8e6d9f5d8e`. It verified the Rust
 compiler tree and source lock, rebuilt with Rust 1.85.1, and returned 42 with zero
 imports under Node 22. The compiler and guest hashes matched the local run.
-The [rerun after the audit workflow change](https://github.com/atto-lang/atto-source.wasm/actions/runs/48991907941/job/150688177855)
+The [rerun after the audit workflow change](https://github.com/atto-lang/atto-runtime.wasm/actions/runs/48991907941/job/150688177855)
 returned the same result and hashes at `2d770dd9ec12d2600b2a54e7c20a3d09ee0be4e4`
 and tree `71efe3d779cb93e2599d32945fa28fbc77d9f320`.
 
@@ -173,7 +173,7 @@ and guest execution are established by their own evidence.
 | [cranelift](https://github.com/atto-lang/atto-source.cranelift/tree/98cec193af13757bdd8522d488104cc9bb92f433) | `82aa4ebd918230628c162fff83f20934c336d4c4` | 20 / 7 / 27 | 0 |
 | [net](https://github.com/atto-lang/atto-source.net/tree/6e94e3e7362690913ed48d18d2cc5bfccc761f07) | `3cf821dc2020bd3314d59ae4017c509fb2d4244e` | 27 / 10 / 36 | 4 |
 | [js](https://github.com/atto-lang/atto-source.js/tree/10f7f4fcbd741247c7d59143aea738829195e461) | `d74764fe30e264055064d61c48e78d1c56ee1a75` | 23 / 8 / 25 | 0 |
-| [wasm](https://github.com/atto-lang/atto-source.wasm/tree/093fe901b9643d7e68be97167c3c3844b93909f2) | `359642baf6968be1eba3fc1e4260c529404e3495` | 20 / 8 / 37 | 0 |
+| [wasm](https://github.com/atto-lang/atto-runtime.wasm/tree/093fe901b9643d7e68be97167c3c3844b93909f2) | `359642baf6968be1eba3fc1e4260c529404e3495` | 20 / 8 / 37 | 0 |
 | [forge](https://github.com/atto-lang/atto-source.forge/tree/97af4041a9b5b52725cbd3bf5b75f2d68aa7b7ed) | `0ab56614020d77190023aa7f767d55fbc5c4e974` | 20 / 8 / 31 | 0 |
 | [hdl](https://github.com/atto-lang/atto-source.hdl/tree/a6b2d268346af2b441f39ef6ff759ec6e1192280) | `f923bb935464dadd3b8767a4984c9af70ef2422d` | 21 / 5 / 22 | 0 |
 | [realtime](https://github.com/atto-lang/atto-source.realtime/tree/2aa12750627d2d1008596706939468f4a2f38a33) | `f38e9cdde52e37f04677d3abf0f031722e7d0cf2` | 8 / 1 / 4 | 0 |

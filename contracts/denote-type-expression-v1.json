@@ -14,7 +14,7 @@
     "atto-lang/atto-source.llvm": "not_executed",
     "atto-lang/atto-source.js": "not_executed",
     "atto-lang/atto-source.forge": "not_executed",
-    "atto-lang/atto-source.wasm": "not_executed",
+    "atto-lang/atto-runtime.wasm": "not_executed",
     "atto-lang/atto-source.cranelift": "not_executed"
   },
   "cases": [

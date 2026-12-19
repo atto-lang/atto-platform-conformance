@@ -44,7 +44,7 @@
       }
     },
     "wasm": {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 221,
       "head": "1ffc1478268af5eb06018a17761a588d53d7bbf0",
       "checked_blobs": {

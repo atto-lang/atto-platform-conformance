@@ -16,7 +16,7 @@ const backends = [
   'atto-source.atto', 'atto-source.cranelift', 'atto-source.forge',
   'atto-source.hdl', 'atto-source.java', 'atto-source.js',
   'atto-source.llvm', 'atto-source.net', 'atto-source.realtime',
-  'atto-source.rs', 'atto-source.wasm'
+  'atto-source.rs', 'atto-runtime.wasm'
 ];
 
 test('Pointer<T> is builtin, invariant, distinct from CheckedRef<Class>', () => {

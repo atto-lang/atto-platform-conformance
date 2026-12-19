@@ -159,7 +159,7 @@
       }
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "modules": {
         "std.theatre": "NOT_EXECUTED",
         "std.theatre.stage": "NOT_EXECUTED",

@@ -366,7 +366,7 @@ test('exactly 16 distinct release/guest profiles represent all 11 Atto source co
     'atto-lang/atto-source.java', 'atto-lang/atto-source.js',
     'atto-lang/atto-source.llvm', 'atto-lang/atto-source.net',
     'atto-lang/atto-source.realtime', 'atto-lang/atto-source.rs',
-    'atto-lang/atto-source.wasm'
+    'atto-lang/atto-runtime.wasm'
   ]);
 });
 

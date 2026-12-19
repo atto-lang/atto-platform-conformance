@@ -46,7 +46,7 @@ function assertSourceAudit(x){
   assert.equal(rust.canonical_typed_throw_raise_guest_suite,'AUTHORED_NOT_EXECUTED');
   assert.equal(rust.candidate_head_sha,'9ff2cd9470cc6e94a808cd49b2e208ae3a6d9fd3');
   assert.equal(rust.canonical_panic_supervisor_guard,'SOURCE_TEST_AUTHORED_NOT_EXECUTED');
-  const wasm=x.backends.find(r=>r.repo==='atto-lang/atto-source.wasm');
+  const wasm=x.backends.find(r=>r.repo==='atto-lang/atto-runtime.wasm');
   assert.equal(wasm.has_frontend_in_this_repository,false);
   assert.equal(wasm.delegated_wasm_compiler_artifact_gate,'AUTHORED_NOT_EXECUTED');
   assert.equal(wasm.candidate_head_sha,'f590f9165abd6e9e696ae6ed6a171ed7e510950d');

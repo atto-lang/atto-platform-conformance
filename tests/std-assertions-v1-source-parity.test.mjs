@@ -14,7 +14,7 @@ const expectedHeads = {
   "atto-lang/atto-source.net": "ac181b2b0bc16646533a056af873802cfdf17b27",
   "atto-lang/atto-source.llvm": "cee5d69d43e0126decbfa9cea26dff928cd5eca0",
   "atto-lang/atto-source.rs": "fcf18353abe1d7966e1825fae684d6f3af566a73",
-  "atto-lang/atto-source.wasm": "b79e54334bac2fd6a870a859de4e47c7d9afbd7c",
+  "atto-lang/atto-runtime.wasm": "b79e54334bac2fd6a870a859de4e47c7d9afbd7c",
   "atto-lang/atto-source.js": "b96053bb11d397a29feeba2c497702ebd98155d4",
   "atto-lang/atto-source.forge": "69dd53cdcb87e727fec61bd09fbad3392abd4ba6",
   "atto-lang/atto-source.cranelift": "7cdf31cc4b0acb7987d787dbc30fb32abc5072a7",

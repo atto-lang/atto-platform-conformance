@@ -38,7 +38,7 @@ Source of truth: `contracts/constant-imports-v1.json`, companion
 | `atto-source.llvm` | [PR #604](https://github.com/atto-lang/atto-source.llvm/pull/604): logical source identity and newly recorded typed-const selections; parser and source loader deny LLVM IR until typed value/link startup semantics exist | **NOT_EXECUTED** |
 | `atto-source.net` | Evaluate existing import/constant AST and add native AOT, same-image two-startup test | **NOT_EXECUTED** |
 | `atto-source.forge` | Add typed export linkage and JIT/AOT cold-start equivalence checks; no ambient env read during compilation | **NOT_EXECUTED** |
-| `atto-source.wasm` | Add independent browser/Node worker import linker and explicit permission-supplied env provider | **NOT_EXECUTED** |
+| `atto-runtime.wasm` | Add independent browser/Node worker import linker and explicit permission-supplied env provider | **NOT_EXECUTED** |
 | `atto-source.cranelift` | Add typed const resolution and native object startup-initializer gate | **NOT_EXECUTED** |
 | `atto-source.js` | Add static source-unit export graph and immutable once-per-isolate env snapshot | **NOT_EXECUTED** |
 | `atto-source.hdl` | Define freestanding/no-host-env support boundary; either target-provided authenticated build/runtime provider or explicit unsupported rejection | **NOT_EXECUTED** |

@@ -3,7 +3,7 @@
   "contract": "actor-scalar-signature-witness-v1",
   "scope": "existing Wasm host tokenizer metadata preflight only",
   "source": {
-    "repo": "atto-lang/atto-source.wasm",
+    "repo": "atto-lang/atto-runtime.wasm",
     "head": "55b079e07d72fd4e2216e16a27075e35e90fd70b",
     "tree": "d4b839f5bac7a804492b333e3cb6a46aa6107359",
     "implementationBlob": "e99a8516536cf1c897f0823b0f755816c129a87c"

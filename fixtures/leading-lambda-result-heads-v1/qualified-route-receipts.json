@@ -474,7 +474,7 @@
       "route": "LLVM frontend via standalone Wasm adapter",
       "pr": 1325,
       "adapter": {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "head": "1d3c7b410a92566053c7cfa916749b09f05e74fa",
         "tree": "b383882e218897c4b00ec1a84ddcdc10d3f18e2a"
       },

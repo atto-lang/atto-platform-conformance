@@ -218,7 +218,7 @@
         "source_commit": "ede427ac6eab68faf6824e2966436f2452396eeb",
         "source_tree": "fa18443fad293cd579c20d3214ca6ffb71cb9cbd",
         "merge_commit": "1254533fa101d0c501ba7f577bd7a6e57fdda859",
-        "pull_request": "https://github.com/atto-lang/atto-source.wasm/pull/885",
+        "pull_request": "https://github.com/atto-lang/atto-runtime.wasm/pull/885",
         "job": "https://github.com/ores-rate-limit-test/atto-ci/actions/runs/48617350942/job/149405811567",
         "scope": "Node host codec, not Wasm guest",
         "domain_checks": {

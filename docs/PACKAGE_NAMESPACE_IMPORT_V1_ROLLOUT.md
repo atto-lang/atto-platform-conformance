@@ -31,7 +31,7 @@ no ambient filesystem scan, foreign source evaluation, or new guest privileges.
 | [atto-source.llvm #296](https://github.com/atto-lang/atto-source.llvm/pull/296) | Parser recognizes syntax; rejects before IR; five negative fixtures | NOT_EXECUTED |
 | [atto-source.rs #465](https://github.com/atto-lang/atto-source.rs/pull/465) | Parse-only target headers admit shorthand; executable import linker rejects | NOT_EXECUTED |
 | atto-source.net | No verified shorthand implementation in this rollout | NOT_EXECUTED |
-| atto-source.wasm | No verified shorthand implementation in this rollout | NOT_EXECUTED |
+| atto-runtime.wasm | No verified shorthand implementation in this rollout | NOT_EXECUTED |
 | atto-source.forge | No verified shorthand implementation in this rollout | NOT_EXECUTED |
 | atto-source.js | No verified shorthand implementation in this rollout | NOT_EXECUTED |
 | atto-source.cranelift | No verified shorthand implementation in this rollout | NOT_EXECUTED |

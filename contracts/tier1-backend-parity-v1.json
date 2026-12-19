@@ -56,7 +56,7 @@
     },
     {
       "id": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "role": "wasm-integration",
       "artifact": "closed-wasm-module",
       "targetBoundary": "Browser workers and isolation; no native AOT credit",

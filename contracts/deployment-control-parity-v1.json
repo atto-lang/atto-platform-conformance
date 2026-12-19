@@ -35,7 +35,7 @@
     },
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "status": "NOT_EXECUTED",
       "executed_receipt": null
     },

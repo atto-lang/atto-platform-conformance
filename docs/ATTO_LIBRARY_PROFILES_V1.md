@@ -192,7 +192,7 @@ Relevant implementation work already in progress, not duplicate proposals:
 - Java: [#1416](https://github.com/atto-lang/atto-source.java/pull/1416) (Core/Std guest import admission; existing merge conflict must be reconciled).
 - Forge: [#162](https://github.com/atto-lang/atto-source.forge/pull/162) (compiler frontend/guest scalar and closed import boundary).
 - JS: [#78](https://github.com/atto-lang/atto-source.js/pull/78) (pure integer `core` static linker; new canonical `atto.core/numeric` and `.atto` suffix aliases remain a narrow subset).
-- Wasm: [#185](https://github.com/atto-lang/atto-source.wasm/pull/185) (explicit core-only LLVM bridge); this cannot independently prove native compiler or guest evidence.
+- Wasm: [#185](https://github.com/atto-lang/atto-runtime.wasm/pull/185) (explicit core-only LLVM bridge); this cannot independently prove native compiler or guest evidence.
 - Rust: [#465](https://github.com/atto-lang/atto-source.rs/pull/465) (fail-closed compiler-owned Atto library imports and local shadow denial) plus [#417](https://github.com/atto-lang/atto-source.rs/pull/417) (std.buffer exact-byte admission candidate, not linked guest support).
 - HDL: [#50](https://github.com/atto-lang/atto-source.hdl/pull/50) (explicit compiler-side library-profile rejection in fixed-width RTL subset, not full `core`/allocator/std support).
 - Cranelift: [#82](https://github.com/atto-lang/atto-source.cranelift/pull/82) adds deliberate pre-IR/native-JIT denial for unlinked libraries; this is not compiler-owned Core linking. .NET, self-hosted and realtime: named evidence slots remain `NOT_EXECUTED` until a profile-capable frontend and actual guest tests are integrated.
