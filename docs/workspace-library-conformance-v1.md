@@ -81,4 +81,4 @@ Use the [four profile bundles](https://github.com/atto-lang/atto-spec/pull/940) 
 | MP09 | Drain 12 records requiring 3 steps each under a reserved 4-step quantum | At most 9 cleanup rounds under the closed-batch assumptions. An indefinitely blocking adapter disqualifies Critical |
 | MP10 | Reconfigure a 64 MiB pool with 40 MiB unavailable to ordinary work | Three 8 MiB peaks fit. Only two 9 MiB overlapping replacements fit. One byte beyond remaining credit fails |
 
-Use a barrier to force MP05 and MP06. Collect the actual ordering and final balances. Do not accept aggregate throughput as evidence of exclusive admission. MP08 deliberately exceeds the single-pin host reference. Every MP case remains NOT_EXECUTED for Atto guests.
+Use a barrier to force MP05 and MP06. Collect the actual ordering and final balances. Do not accept aggregate throughput as evidence of exclusive admission. MP08 mirrors the host reference's two successive pins. Simultaneous multi-reader pins require further testing. Every MP case remains NOT_EXECUTED for Atto guests.
