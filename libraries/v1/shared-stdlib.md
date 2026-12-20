@@ -157,6 +157,19 @@ module. Rust imports the shared atomic ordering validation functions. Its arena
 program compiles the shared file-scope policy directly. None of these scalar
 guests exercises physical arena retirement or atomic storage.
 
+## Shared borrow, file-text and allocation policies
+
+| Source adoption | Compiler commit | Compiler tree | Local execution |
+| --- | --- | --- | --- |
+| [LLVM #2476](https://github.com/atto-lang/atto-source.llvm/pull/2476) | `30a5753a33629936b5fdba11da7afeab850f6ed3` | `f1d6df73e2598b748cfa28b6ec71350c549a3230` | 32/32 native library cases, including the registered borrow-range and file-text modules and rejection of the hosted unit from core. |
+| [Rust #1926](https://github.com/atto-lang/atto-source.rs/pull/1926) | `b8f4f300223e825249196bde0637ec39e6a504e3` | `4b6420842d688f293f55d4c470123c94c203a9be` | 19/19 library cases. The arena program passed 56 assertions and 352 differential cases. |
+
+The allocation capacity guest in [common-source #475](https://github.com/atto-lang/atto-common-source/pull/475)
+compiled through the LLVM executable listed above and returned 42 natively.
+It used upstream candidate commit `104b580442db89057decba2babd44f47e8c8c6ea`
+and tested both backend capacity floors and the signed limit. Its local source
+import exercised the proposed arithmetic before compiler registry adoption.
+
 ## Default-branch inventory
 
 The 2026-12-12 snapshot inspected 14 default-branch Git trees and found no
