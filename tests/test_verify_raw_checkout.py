@@ -41,6 +41,45 @@ class RawCheckoutPreflightTests(unittest.TestCase):
     def test_clean_checkout(self):
         self.assertEqual(self.run_checker().returncode, 0)
 
+    def check_snapshot(self, denial=None):
+        git(self.root, "add", ".")
+        git(self.root, "commit", "-qm", "size boundary")
+        self.expected = git(self.root, "rev-parse", "HEAD")
+        result = self.run_checker()
+        if denial is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("RAW_CHECKOUT_EXACT_HEAD_PASS", result.stdout)
+        else:
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("RAW_CHECKOUT_DENIED: " + denial, result.stderr)
+
+    def test_file_count_boundary(self):
+        # tracked.txt already accounts for one entry.
+        for i in range(12_287):
+            (self.root / f"entry-{i}").touch()
+        self.check_snapshot()
+        (self.root / "one-more").touch()
+        self.check_snapshot("unexpected tracked file count")
+
+    def test_individual_byte_boundary(self):
+        path = self.root / "largest.bin"
+        with path.open("wb") as stream:
+            stream.truncate(14 * 1024 * 1024)
+        self.check_snapshot()
+        with path.open("ab") as stream:
+            stream.write(b"x")
+        self.check_snapshot("nonregular or oversized worktree entry")
+
+    def test_aggregate_byte_boundary(self):
+        (self.root / "tracked.txt").unlink()
+        # Identical blobs at separate paths each consume checkout space.
+        for i in range(16):
+            with (self.root / f"part-{i}.bin").open("wb") as stream:
+                stream.truncate(10 * 1024 * 1024)
+        self.check_snapshot()
+        (self.root / "one-more").write_bytes(b"x")
+        self.check_snapshot("raw checkout exceeds byte budget")
+
     def test_wrong_sha(self):
         self.assertNotEqual(self.run_checker("0" * 40).returncode, 0)
 
