@@ -18,30 +18,26 @@ const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 const argv = process.argv.slice(2);
 const sep = argv.indexOf("--");
 const backendAt = argv.indexOf("--backend");
-if (sep < 0 || sep === argv.length - 1 || backendAt < 0) {
+if (sep !== 2 || sep === argv.length - 1 || backendAt !== 0 || !argv[1].trim()) {
   console.error("usage: std-async-composition-v1.mjs --backend <name> -- <command...>");
   process.exit(2);
 }
 const backend = argv[backendAt + 1];
 const [cmd, ...cmdArgs] = argv.slice(sep + 1);
 
-export function judge(c, code, stdout, stderr) {
-  if (c.expect === "stdout") return code === 0 && stdout === c.text;
-  if (c.expect === "stdout_contains") return code === 0 && stdout.includes(c.text);
-  if (c.expect === "fail") return code !== 0 && (stdout + stderr).includes(c.text);
-  throw Error(`unknown expectation ${c.expect}`);
-}
+import { judge } from "./std-async-judge.mjs";
 
 let failed = 0;
 const results = [];
 for (const c of manifest.cases) {
   const run = spawnSync(cmd, [...cmdArgs, join(dir, c.source)],
-    { encoding: "utf8", timeout: 60_000 });
-  const code = run.status ?? -1;
-  const ok = judge(c, code, run.stdout ?? "", run.stderr ?? "");
+    { encoding: "utf8", timeout: 60_000, killSignal: "SIGKILL" });
+  const code = run.status;
+  const ok = judge(c, run);
   if (!ok) failed++;
   const row = { backend, source: c.source, plan_ids: c.plan_ids,
-    result: ok ? "PASS" : "FAIL", exit: code, stdout: (run.stdout ?? "").slice(0, 400) };
+    result: ok ? "PASS" : "FAIL", exit: code, signal: run.signal, error: run.error?.code,
+    stderr: (run.stderr ?? "").slice(0,400), stdout: (run.stdout ?? "").slice(0, 400) };
   results.push(row);
   console.log(JSON.stringify(row));
 }

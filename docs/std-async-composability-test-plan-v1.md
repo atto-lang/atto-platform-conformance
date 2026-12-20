@@ -68,3 +68,23 @@ Status, all 14 cases (fixtures use canonical `susp fnc`; Futures come from `task
 - Every other backend: NOT_EXECUTED.
 
 REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A01, A06, A07 and A09–A17 still need fixtures, and A19–A30 are unchanged.
+
+### Expanded qualification matrix
+
+The runner now covers 21 cases. A01-TASK covers ordered task inputs only.
+Actor replies still require a separate guest. The first 14 cases retain
+their historical local receipts. Unsupported rejection may happen before
+resolution of Future members and cannot demonstrate operation coverage.
+
+| Backend | Historical 14 | 21 single | 21 multi |
+| --- | --- | --- | --- |
+| Java | local 14/14 | NOT_EXECUTED | NOT_EXECUTED |
+| rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
+| LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
+| Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |
+
+Run the backend command twice with the applicable guest scheduler settings.
+Record observed mode and exact compiler revision separately. Preserve full
+diagnostics for failures. Promote only after independent evidence review.
+Use a separate lifecycle lane for same-task TaskId, bounded waiters, cleanup,
+retained bytes and no-collection checks. These stdout cases cannot prove them.

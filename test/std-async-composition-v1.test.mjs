@@ -32,20 +32,48 @@ test("std.async fixtures: callable names are snake_case", () => {
 });
 
 test("std.async fixtures: backend claims cite evidence", () => {
-  for (const [backend, entry] of Object.entries(manifest.backends)) {
+  for (const [backend, entry] of Object.entries(manifest.historical_backends)) {
     if (entry.status === "NOT_EXECUTED") continue;
     assert.ok(entry.evidence, `${backend} claims ${entry.status} without evidence`);
     const ev = JSON.parse(readFileSync(join(import.meta.dirname, "..", entry.evidence), "utf8"));
     assert.equal(ev.backend, backend);
-    assert.equal(ev.summary.total, manifest.cases.length);
+    assert.equal(ev.status, entry.status);
+    assert.deepEqual(ev.cases.map(c => c.source).sort(),
+        manifest.cases.slice(0,14).map(c => c.source).sort());
+    assert.ok(ev.cases.every(c => Number.isInteger(c.exit) && c.exit >= 0));
+    assert.equal(ev.summary.total, 14);
     assert.match(ev.compiler.head, /^[0-9a-f]{40}$/);
     if (entry.status === "REJECTS_UNSUPPORTED") {
       // Fail-closed claim: every case rejected, never an artifact.
-      assert.equal(ev.summary.rejected_without_artifact, manifest.cases.length);
+      assert.equal(ev.summary.rejected_without_artifact, 14);
       assert.equal(ev.summary.unexpected_accept, 0);
       assert.ok(ev.cases.every(c => c.exit !== 0 && c.artifact_emitted === false));
     } else {
       assert.equal(ev.summary.failed, 0);
+    }
+  }
+});
+
+import { judge } from "../bin/std-async-judge.mjs";
+test("negative oracles reject crashes, timeouts, unsupported and launch errors", () => {
+  const c = {expect:"fail", text:"kaboom"};
+  const normal = {status:1, stderr:"kaboom"};
+  assert.ok(judge(c,normal));
+  for (const patch of [{status:null},{signal:"SIGTERM"},{error:{code:"ETIMEDOUT"}},
+      {status:127},{status:137},{status:0},{stderr:"E_UNSUPPORTED kaboom"},
+      {stdout:"ka",stderr:"boom"}]) assert.equal(judge(c,{...normal,...patch}),false);
+});
+test("historical guest receipts cannot qualify new fixtures or thread modes", () => {
+  assert.equal(manifest.cases.length,21);
+  for (const [name, entry] of Object.entries(manifest.backends)) {
+    if (entry.status === "NOT_EXECUTED") continue;
+    for (const mode of ["single","multi"]) {
+      const ev = JSON.parse(readFileSync(join(dir,"../..",entry[mode]),"utf8"));
+      assert.equal(ev.backend,name);
+      assert.equal(ev.mode,mode);
+      assert.match(ev.compiler.head,/^[a-f0-9]{40}$/);
+      assert.deepEqual(ev.cases.map(r=>r.source),manifest.cases.map(c=>c.source));
+      ev.cases.forEach((r,i) => assert.ok(judge(manifest.cases[i],{...r,status:r.exit})));
     }
   }
 });

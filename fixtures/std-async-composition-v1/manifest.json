@@ -3,7 +3,7 @@
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/language/std-async-composition-v1.md",
   "plan": "docs/std-async-composability-test-plan-v1.md",
   "status": "NOT_EXECUTED",
-  "notes": "Expectations: 'stdout' = exact stdout and exit 0; 'stdout_contains' = substring of stdout and exit 0; 'fail' = nonzero exit whose diagnostic contains the text. A backend that cannot lower an operation must reject before emitting an artifact; record that as UNSUPPORTED, never PASS. Zero-step or host-only runs are not evidence. REJECTS_UNSUPPORTED means every case was rejected before any artifact was emitted: conformant fail-closed behaviour, not a pass. Futures come from task { }: a susp fnc call is direct-style and yields its value, not a Future.",
+  "notes": "Expectations: 'stdout' = exact stdout and exit 0; 'stdout_contains' = substring of stdout and exit 0; 'fail' = nonzero exit whose diagnostic contains the text. A backend that cannot lower an operation must reject before emitting an artifact; record that as UNSUPPORTED, never PASS. Zero-step or host-only runs are not evidence. REJECTS_UNSUPPORTED means every case was rejected before any artifact was emitted: conformant fail-closed behaviour, not a pass. Futures come from task { }: a susp fnc call is direct-style and yields its value, not a Future. Historical entries apply only to the original 14 cases at the recorded compiler SHAs. rs means browser compiler, rust means native Rust.",
   "cases": [
     {
       "source": "all-settled-order.atto",
@@ -118,9 +118,100 @@
       ],
       "expect": "stdout",
       "text": "dd#cancelled|end"
+    },
+    {
+      "source": "all-ordered.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[8, 3]"
+    },
+    {
+      "source": "all-empty.atto",
+      "plan_ids": [
+        "ALL-EMPTY"
+      ],
+      "expect": "stdout",
+      "text": "[]"
+    },
+    {
+      "source": "race-empty.atto",
+      "plan_ids": [
+        "RACE-EMPTY"
+      ],
+      "expect": "fail",
+      "text": "at least one future"
+    },
+    {
+      "source": "race-single.atto",
+      "plan_ids": [
+        "RACE-SINGLE"
+      ],
+      "expect": "stdout",
+      "text": "7"
+    },
+    {
+      "source": "any-all-cancel.atto",
+      "plan_ids": [
+        "ANY-04"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled)]"
+    },
+    {
+      "source": "parallel-empty.atto",
+      "plan_ids": [
+        "PL-03"
+      ],
+      "expect": "stdout",
+      "text": "[]"
+    },
+    {
+      "source": "map-negative.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": "limit must be at least 1"
     }
   ],
   "backends": {
+    "java": {
+      "status": "NOT_EXECUTED"
+    },
+    "rs": {
+      "status": "NOT_EXECUTED"
+    },
+    "llvm": {
+      "status": "NOT_EXECUTED"
+    },
+    "net": {
+      "status": "NOT_EXECUTED"
+    },
+    "cranelift": {
+      "status": "NOT_EXECUTED"
+    },
+    "wasm": {
+      "status": "NOT_EXECUTED"
+    },
+    "js": {
+      "status": "NOT_EXECUTED"
+    },
+    "forge": {
+      "status": "NOT_EXECUTED"
+    },
+    "wasmtime": {
+      "status": "NOT_EXECUTED"
+    },
+    "realtime": {
+      "status": "NOT_EXECUTED"
+    },
+    "rust": {
+      "status": "NOT_EXECUTED"
+    }
+  },
+  "historical_backends": {
     "java": {
       "status": "EXECUTED_LOCAL",
       "evidence": "evidence/std-async-composition-v1-java-20261219.json"
