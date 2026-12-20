@@ -3,7 +3,7 @@
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/language/std-async-composition-v1.md",
   "plan": "docs/std-async-composability-test-plan-v1.md",
   "status": "NOT_EXECUTED",
-  "notes": "Expectations: 'stdout' = exact stdout and exit 0; 'stdout_contains' = substring of stdout and exit 0; 'fail' = nonzero exit whose diagnostic contains the text. A backend that cannot lower an operation must reject before emitting an artifact; record that as UNSUPPORTED, never PASS. Zero-step or host-only runs are not evidence.",
+  "notes": "Expectations: 'stdout' = exact stdout and exit 0; 'stdout_contains' = substring of stdout and exit 0; 'fail' = nonzero exit whose diagnostic contains the text. A backend that cannot lower an operation must reject before emitting an artifact; record that as UNSUPPORTED, never PASS. Zero-step or host-only runs are not evidence. REJECTS_UNSUPPORTED means every case was rejected before any artifact was emitted: conformant fail-closed behaviour, not a pass. Futures come from task { }: a susp fnc call is direct-style and yields its value, not a Future.",
   "cases": [
     {
       "source": "all-settled-order.atto",
@@ -110,6 +110,14 @@
       ],
       "expect": "fail",
       "text": "zero-argument callables"
+    },
+    {
+      "source": "map-limit-susp-callee-cancel.atto",
+      "plan_ids": [
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "dd#cancelled|end"
     }
   ],
   "backends": {
@@ -118,10 +126,13 @@
       "evidence": "evidence/std-async-composition-v1-java-20261219.json"
     },
     "rs": {
-      "status": "NOT_EXECUTED"
+      "status": "REJECTS_UNSUPPORTED",
+      "evidence": "evidence/std-async-composition-v1-rs-20261219.json"
     },
     "llvm": {
-      "status": "NOT_EXECUTED"
+      "status": "REJECTS_UNSUPPORTED",
+      "evidence": "evidence/std-async-composition-v1-llvm-20261219.json",
+      "tracking": "atto-lang/atto-source.llvm#2473"
     },
     "net": {
       "status": "NOT_EXECUTED"

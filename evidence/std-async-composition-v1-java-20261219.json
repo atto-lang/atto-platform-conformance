@@ -8,7 +8,7 @@
     "repo": "atto-lang/atto-source.java",
     "pr": 3912,
     "branch": "feat/std-async-settled-any-limit-20261219",
-    "head": "49716466ff63fb28ff1c75476ebcde19f0d2d03d",
+    "head": "0410d5bc37d2992cec83075afe8f214f3eec1395",
     "base": "753432b027"
   },
   "environment": {
@@ -19,8 +19,8 @@
   "command": "node bin/std-async-composition-v1.mjs --backend java -- java -cp <target/classes:deps> dev.oreslang.launcher.OresMain",
   "date": "2026-12-19",
   "summary": {
-    "total": 13,
-    "passed": 13,
+    "total": 14,
+    "passed": 14,
     "failed": 0
   },
   "cases": [
@@ -142,6 +142,16 @@
       "result": "PASS",
       "exit": 1,
       "stdout": ""
+    },
+    {
+      "source": "map-limit-susp-callee-cancel.atto",
+      "plan_ids": [
+        "A18"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "dd#cancelled|end"
     }
-  ]
+  ],
+  "fixture_spelling": "canonical susp fnc; Futures from task { }"
 }

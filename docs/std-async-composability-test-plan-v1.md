@@ -60,4 +60,11 @@ Run them against any backend that can execute a `.atto` file:
 node bin/std-async-composition-v1.mjs --backend <name> -- <command that runs one .atto file>
 ```
 
-Status: Java has EXECUTED_LOCAL status, 13/13, at atto-lang/atto-source.java#3912 head `49716466ff` ([evidence](../evidence/std-async-composition-v1-java-20261219.json)). Every other backend is NOT_EXECUTED. A01, A06, A07 and A09–A17 still need fixtures, and A19–A30 are unchanged.
+Status, all 14 cases (fixtures use canonical `susp fnc`; Futures come from `task { }`):
+
+- Java: EXECUTED_LOCAL, 14/14, at atto-lang/atto-source.java#3912 head `0410d5bc37` ([evidence](../evidence/std-async-composition-v1-java-20261219.json)).
+- rs: REJECTS_UNSUPPORTED, every case rejected with no artifact ([evidence](../evidence/std-async-composition-v1-rs-20261219.json), atto-lang/atto-source.rs#2296).
+- llvm: REJECTS_UNSUPPORTED, every case rejected with no artifact ([evidence](../evidence/std-async-composition-v1-llvm-20261219.json), prerequisites in atto-lang/atto-source.llvm#2473).
+- Every other backend: NOT_EXECUTED.
+
+REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A01, A06, A07 and A09–A17 still need fixtures, and A19–A30 are unchanged.

@@ -7,7 +7,7 @@ fnc spin(int x): Future<int> {
   };
   return t;
 }
-pub async fnc main(): void {
+pub susp fnc main(): void {
   let Future<void> parent = task {
     val r = await Future.map_limit([1, 2, 3], 2, spin);
     stdio.stdout.write("never");

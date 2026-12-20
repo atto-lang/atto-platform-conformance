@@ -5,7 +5,7 @@ define class Stats as
   pub let int peak = 0;
   pub let int started = 0;
 end
-pub async fnc main(): void {
+pub susp fnc main(): void {
   val stats = SharedMutex.new(new Stats());
   val work = |int x| -> {
     let Future<int> t = task {

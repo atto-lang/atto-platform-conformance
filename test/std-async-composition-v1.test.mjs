@@ -37,8 +37,15 @@ test("std.async fixtures: backend claims cite evidence", () => {
     assert.ok(entry.evidence, `${backend} claims ${entry.status} without evidence`);
     const ev = JSON.parse(readFileSync(join(import.meta.dirname, "..", entry.evidence), "utf8"));
     assert.equal(ev.backend, backend);
-    assert.equal(ev.summary.failed, 0);
     assert.equal(ev.summary.total, manifest.cases.length);
     assert.match(ev.compiler.head, /^[0-9a-f]{40}$/);
+    if (entry.status === "REJECTS_UNSUPPORTED") {
+      // Fail-closed claim: every case rejected, never an artifact.
+      assert.equal(ev.summary.rejected_without_artifact, manifest.cases.length);
+      assert.equal(ev.summary.unexpected_accept, 0);
+      assert.ok(ev.cases.every(c => c.exit !== 0 && c.artifact_emitted === false));
+    } else {
+      assert.equal(ev.summary.failed, 0);
+    }
   }
 });
