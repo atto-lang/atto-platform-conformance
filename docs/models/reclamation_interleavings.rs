@@ -111,13 +111,13 @@ fn reference_counts() {
     assert_eq!(explore(Normal), Ok((516, 1823, 4)));
     let flushed = explore(FlushBeforeValidate).unwrap();
     println!("flush before validation {flushed:?}");
-    assert!(flushed.0 > 516 && flushed.1 > 1823 && flushed.2 == 4);
+    assert_eq!(flushed, (846, 3224, 4));
 }
 
 #[test]
 fn negative_controls() {
     for (mode, steps) in [(AddressOnly, 6), (EarlyCancel, 6), (EarlyFree, 5),
-                          (Wrap, 13), (Delayed, 5)] {
+                          (Wrap, 12), (Delayed, 5)] {
         let trace = explore(mode).unwrap_err();
         println!("{mode:?} {trace:?}");
         assert_eq!(trace.len() - 1, steps, "{mode:?}");
@@ -131,5 +131,32 @@ fn negative_controls() {
             EarlyFree => assert!(last.readers.contains(&Active(0))),
             _ => unreachable!(),
         }
+    }
+}
+
+#[test]
+fn wrap_witness() {
+    // Match the JSON replay's twelve transitions, including publication
+    // after reclamation and validation only after the original tag returns.
+    let expected = [
+        (Live, 0, Idle),
+        (Live, 0, Seen(0)),
+        (Retired, 0, Seen(0)),
+        (Free, 0, Seen(0)),
+        (Free, 0, Published(0)),
+        (Live, 1, Published(0)),
+        (Retired, 1, Published(0)),
+        (Free, 1, Published(0)),
+        (Live, 2, Published(0)),
+        (Retired, 2, Published(0)),
+        (Free, 2, Published(0)),
+        (Live, 3, Published(0)),
+        (Live, 3, Active(0)),
+    ].map(|(slot, serial, reader)| State { slot, serial, readers: [reader, Idle] });
+    assert_eq!(explore(Wrap).unwrap_err(), expected);
+    // Only reuse after exhaustion should distinguish this path from Normal.
+    for pair in expected.windows(2) {
+        let wraps = pair[0].serial == 2 && pair[1].serial == 3;
+        assert_eq!(pair[0].successors(Normal).contains(&pair[1]), !wraps);
     }
 }
