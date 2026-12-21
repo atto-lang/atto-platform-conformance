@@ -22,3 +22,24 @@ A trusted verifier must independently fetch the exact job attempt and **nonempty
 
 ## Promotion gate
 Do not merge a backend dispatch PR until (1) independent approval, (2) all applicable branch checks with real steps, (3) exact target identity and closed-world override/ABI/borrow/effect evidence, (4) positive **compiled guest** and negative rejection receipts, (5) bounded specialization and full AOT artifact evidence for the claimed backend. Keep JIT profiling devirtualization separate from proven static uniqueness. Benchmarks must report cold/warm runtime, compilation time, artifact bytes and both direct/virtual controls on matched toolchains.
+
+## Dependency linkage and call dispatch
+
+Full AOT determines **when code is compiled**. Linkage determines **how a dependency is bound**. Dispatch determines **how a call selects its implementation**. All four combinations are valid language targets when the deployment profile supports them.
+
+| Guest package linkage | Static dispatch | Dynamic dispatch |
+| --- | --- | --- |
+| Static | One known function in a linked archive | A runtime receiver selects a prelinked interface implementation |
+| Dynamic | A fixed imported function from a validated shared library | A receiver selects a method from a validated module's typed table |
+
+Static dispatch fixes a logical target even if the loader relocates an address or uses an indirect import stub. Dynamic dispatch uses a runtime value such as a receiver, tag or typed function handle. A vtable lookup does not load a library. Inlining and devirtualization may change the machine instructions while preserving the source semantics. Hybrid linkage selects static or dynamic per dependency edge. It never denotes a hybrid execution engine.
+
+### Admission and lifetime
+
+- Dev and release may use either or mixed linkage on qualified targets. Prefer dynamic for faster incremental development where verified and static for release. Reject an unsupported explicit request without silently changing it. Sealed and hard real-time guest packages are static. Closed dynamic dispatch remains valid if the target can prove its bounds, including timing where required. HDL requires static elaboration.
+- Compile every reachable implementation, thunk, generic instance, resume and destructor before use. Retain all possible dispatch targets through tree shaking. Sealed tables close at link time. Governed tables close for each admitted generation before execution. Reject missing, duplicate, incompatible or unauthorized entries. No arbitrary symbol lookup, runtime code synthesis or interpreter fallback.
+- Verify the transitive dependency closure, ABI, ownership, effects, capabilities and memory profile before any initializer. A zero-GC claim covers the applicable dependency allocations and cleanup. An import must not introduce a hidden collector or compilation dependency.
+- Pin ordinary dynamic bindings for their lifetime. A new process can pick a compatible replacement. Only actor implementations may be upgraded live under the separate generation protocol. Pin old code through suspended calls and cleanup. Reject stale callbacks. Dispatch is never permission to replace a dependency.
+- Record requested and observed package linkage separately from host runtime linkage. Test a fixed target and two distinct runtime receivers against both packaging forms with JIT off. Compare application results, effects, cancellation and cleanup. Inspect module identities and retained targets, accounting for devirtualization. A passing model supplies no guest execution evidence.
+
+The existing direct-call fixtures retain their direct-target requirements. The separate `checkBindingPlan` model in the same verifier exercises one dependency edge and call site at a time. Its 16 profile combinations are policy tests only. Test mixed packages edge by edge. A dynamic site can have a single target after specialization. For differential execution, also exercise two receiver types to rule out an implementation that always selects the first target.

@@ -36,3 +36,7 @@ Require same pinned canonical .atto fixtures across independent compilers, emitt
 For each backend, capture source head/tree SHA, unchanged canonical .atto fixture blob, compiler binary digest, emitted artifact hash, nonzero executed runner/job steps and appropriate guest/allocator/GC evidence. Never label unauthenticated or zero-step work as a pass. Track Java/GraalVM, LLVM, .NET NativeAOT, Wasm, Forge and Cranelift separately; JS/Rust/HDL subset claims have profile-specific limits.
 
 This is additive to Rust-only tooling, source-first .atto libraries, private-source transfer approval, branch protection and independent security review.
+
+## Linking and dispatch
+
+**Dependency linkage and call dispatch are independent.** Static linkage includes a dependency in the image. Dynamic linkage binds an authenticated, ABI-compatible precompiled module before its initializers run. Either can use a fixed call target or select among admitted compiled targets at runtime. For example, a shared library can export one fixed function, and a static executable can use a vtable. Mixed linkage chooses per dependency. Sealed builds require static guest linkage but still permit closed dynamic dispatch. Neither choice authorizes runtime compilation or live rebinding. Only actors may upgrade under the separate generation protocol. See [package linkage](https://github.com/atto-lang/atto-spec/blob/main/language/package-linkage-profiles-v1.md). See the [matrix and negative controls](STATIC_DISPATCH_AOT_PARITY_V1.md#dependency-linkage-and-call-dispatch).
