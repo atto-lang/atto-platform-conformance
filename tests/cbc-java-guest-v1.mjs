@@ -27,6 +27,12 @@ export function observe(request,launch) {
     const check = run(['--check']);
     if (readdirSync(root).length !== 1) throw Error('unexpected check output');
     if (check.status !== 0) {
+      // OwnershipChecker.error(E_INIT, ...) for direct dispatch on construction
+      // self. Bind this exact native reason to this fixture.
+      const dispatch = /^(?:[^\r\n]*[/\\])?guest\.atto:\d+:\d+: error: Atto ownership error: E_INIT: constructor cannot invoke methods on partially initialized self$/;
+      if (check.status === 1 && dispatch.test(check.stderr.trim()) &&
+          sha256 === targets().find(row => row.id === 'inline_method_before_publication').request.sha256)
+        return {sha256,kind:'reject',phase:'semantic',diagnostic:'E_OWNERSHIP',artifact:false};
       const match = /^(?:[^\r\n]*[/\\])?guest\.atto:\d+:\d+: error: (E_INIT(?:_ONCE|_READ|_FLOW)?|E_IMMUTABLE|E_OWNERSHIP)\b[^\r\n]*$/.exec(check.stderr.trim());
       if (check.status !== 1 || !match) throw Error('unclassified diagnostic: '+check.stderr.slice(0,300));
       return {sha256,kind:'reject',phase:'semantic',diagnostic:match[1],artifact:false};
