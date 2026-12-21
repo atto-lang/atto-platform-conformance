@@ -1,4 +1,4 @@
-; Expected answers in order: unsat unsat unsat unsat sat sat
+; Expected answers: four unsat safety checks, four sat reachability and mutation controls.
 ; Signed i64 guard implication, with no arithmetic narrowing.
 (set-logic QF_BV)
 (define-sort Word () (_ BitVec 64))
@@ -17,42 +17,60 @@
 (declare-const pending Bool)
 (declare-const epoch Word)
 (declare-const newer Word)
-(declare-const msgEpoch Word)
+; The two deliveries are independent. A rejected first delivery may precede
+; recovery. A second delivery can differ in every field, including the epoch.
 (declare-const actor Word)
 (declare-const incarnation Word)
 (declare-const operation Word)
-(declare-const sender Word)
-(declare-const generation Word)
-(declare-const ticket Word)
-(declare-const validDecision Bool)
-(define-fun matches () Bool
-  (and (= actor sender) (= incarnation generation) (= operation ticket) validDecision))
-(define-fun accept ((p Bool) (e Word)) Bool (and p matches (= e msgEpoch)))
-(define-fun first () Bool (accept pending epoch))
+(declare-const sender1 Word)
+(declare-const generation1 Word)
+(declare-const ticket1 Word)
+(declare-const fence1 Word)
+(declare-const valid1 Bool)
+(declare-const sender2 Word)
+(declare-const generation2 Word)
+(declare-const ticket2 Word)
+(declare-const fence2 Word)
+(declare-const valid2 Bool)
+(define-fun identityOK ((a Word) (i Word) (o Word)) Bool
+  (and (= actor a) (= incarnation i) (= operation o)))
+(define-fun first () Bool
+  (and pending valid1 (identityOK sender1 generation1 ticket1) (= epoch fence1)))
 (define-fun remaining () Bool (and pending (not first)))
 (define-fun advance () Bool (and remaining (bvugt newer epoch)))
 (define-fun nextEpoch () Word (ite advance newer epoch))
+(define-fun eligible () Bool (and valid2 (identityOK sender2 generation2 ticket2)))
+(define-fun second () Bool (and remaining eligible (= nextEpoch fence2)))
 (push)
-; Second message could have any valid identity. Acceptance requires pending.
-(declare-const secondValid Bool)
-(assert (and first remaining secondValid))
+(assert (and first second))
 (check-sat)
 (pop)
 (push)
-(assert (and advance (= msgEpoch epoch) (accept remaining nextEpoch)))
+(assert (and advance (bvult fence2 nextEpoch) second))
 (check-sat)
 (pop)
 (push)
-(assert (or (bvult nextEpoch epoch) (and (not pending) (or remaining advance first))))
+(assert (or (bvult nextEpoch epoch) (and (not pending) (or remaining advance first second))))
 (check-sat)
 (pop)
-; Witness that a too-wide guard really can admit an invalid value.
+; Too-wide guard counterexample.
 (push)
 (assert (and (bvsle lo hi) (bvsle lo a) (inside x a b) (not (inside x lo hi))))
 (check-sat)
 (pop)
-; Mutation control: dropping the epoch comparison admits an obsolete reply.
+; Drop only the second fence comparison. Recovery and an otherwise eligible
+; obsolete reply must be reachable, but the real check must deny the reply.
 (push)
-(assert (and pending (bvugt newer epoch) matches (= epoch msgEpoch) (not (accept pending newer))))
+(assert (and advance remaining eligible (= fence2 epoch) (not second)))
+(check-sat)
+(pop)
+; Valid delivery after recovery must actually be possible.
+(push)
+(assert (and advance second))
+(check-sat)
+(pop)
+; Removing only pending-state validation would allow a second completion.
+(push)
+(assert (and first eligible (= nextEpoch fence2) (not second)))
 (check-sat)
 (pop)

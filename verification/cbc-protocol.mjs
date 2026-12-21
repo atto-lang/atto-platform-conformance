@@ -1,8 +1,19 @@
 // Finite reference semantics for one linear transaction and one Proxy request.
 // Inputs are resolved closed-world graphs. No source-name authority inference.
 const deny = (code, detail) => { throw Object.assign(new Error(code+' '+detail), {code}); };
-const effects = new Set(['alloc','suspend','block','network','throw','panic','cancel']);
+const effects = new Set(['alloc','suspend','block','network','throw','raise','panic','cancel']);
+// Input is plain resolved graph data. Reject extra fields instead of silently
+// losing constraints such as a misspelled critical flag or effect ceiling.
+function record(value, required, optional, code) {
+  if (value===null || typeof value!=='object' || Object.getPrototypeOf(value)!==Object.prototype ||
+      required.some(k=>!Object.hasOwn(value,k)) ||
+      Reflect.ownKeys(value).some(k=>!(required.includes(k)||optional.includes(k)) ||
+        !Object.hasOwn(Object.getOwnPropertyDescriptor(value,k),'value')))
+    deny(code,'invalid record');
+}
 export function verifyEffects(functions) {
+  if (!Array.isArray(functions)) deny('E_SIGNATURE','expected array');
+  for (const f of functions) record(f,['id','direct','ceiling','calls'],[],'E_SIGNATURE');
   const summaries = new Map(), callers = new Map(), queue = [];
   for (const {id,direct,ceiling,calls} of functions) {
     if (typeof id !== 'string' || !id || summaries.has(id) ||
@@ -38,39 +49,49 @@ const transitions = new Map([
   ['reject',['pending','owned']], ['timeout',['pending','pending']],
   ['recover',['pending','pending']]
 ]);
-const exits = new Set(['return','error','cancel','panic']);
+const exits = new Set(['return','error','raise','cancel','panic']);
 const terminal = new Set(['committed','rolled_back','moved']);
 export function verifyDisposition(graph,functions) {
   const summaries=verifyEffects(functions);
   const work=[[0,'owned']], seen=new Set();
   if (!Array.isArray(graph) || !graph.length) deny('E_GRAPH','empty');
+  // Validate every edge before deduplication. Otherwise "0" and 0 can
+  // collapse to the same visited key and conceal a malformed successor.
+  for (const node of graph) {
+    record(node,['op','next'],['critical','callee'],'E_GRAPH');
+    const {op,next,callee}=node;
+    if (!Array.isArray(next) || (Object.hasOwn(node,'critical') && typeof node.critical!=='boolean') ||
+        Object.hasOwn(node,'callee') !== (op==='call')) deny('E_GRAPH','invalid node');
+    for (const target of next)
+      if (!Number.isSafeInteger(target) || target<0 || target>=graph.length) deny('E_GRAPH','invalid target');
+    if (op==='call') {
+      const summary=summaries.get(callee);
+      if (!summary) deny('E_UNKNOWN_CALL',callee);
+      // Normal edge, then each possible nonlocal exit in this fixed order.
+      const count=1+['throw','raise','cancel','panic'].filter(e=>summary.has(e)).length;
+      if (next.length!==count) deny('E_MISSING_EDGE',callee);
+    } else {
+      const count=exits.has(op)?0:op==='branch'?2:transitions.has(op)?1:-1;
+      if (next.length!==count) deny('E_GRAPH','unknown operation or edge count');
+    }
+  }
   for(let i=0;i<work.length;i++) {
     const [pc,state]=work[i], key=pc+'/'+state;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (!Number.isSafeInteger(pc) || pc<0 || pc>=graph.length) deny('E_GRAPH',pc);
     const {op,next,callee,critical=false}=graph[pc];
-    if (!Array.isArray(next) || typeof critical!=='boolean') deny('E_GRAPH',pc);
     if (exits.has(op)) {
-      if (next.length) deny('E_GRAPH',pc);
       if (!terminal.has(state)) deny('E_LINEAR_EXIT',op+' '+state);
       continue;
     }
     let after=state;
     if (op==='call') {
       const summary=summaries.get(callee);
-      if (!summary) deny('E_UNKNOWN_CALL',callee);
       if ((critical || state==='loan') && (summary.has('suspend') || summary.has('block')))
         deny('E_PARKING',callee);
-      // Explicit successor order: normal, then throw, cancellation, panic if present.
-      const count=1+['throw','cancel','panic'].filter(e=>summary.has(e)).length;
-      if (next.length!==count) deny('E_MISSING_EDGE',pc);
-    } else if (op==='branch') {
-      if (next.length!==2) deny('E_GRAPH',pc);
-    } else {
+    } else if (op!=='branch') {
       const t=transitions.get(op);
       if (!t || t[0]!==state) deny('E_TYPESTATE',op+' '+state);
-      if (next.length!==1) deny('E_GRAPH',pc);
       if (critical && ['send','recover'].includes(op)) deny('E_PARKING',op);
       after=t[1];
     }

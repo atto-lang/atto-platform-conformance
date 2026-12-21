@@ -9,8 +9,12 @@ const {compile} = await import(pathToFileURL(resolve(js,'src/compiler.mjs')));
 const root = new URL('../',import.meta.url);
 const read = path => readFileSync(new URL(path,root),'utf8');
 const cases = JSON.parse(read('contracts/opaque-newtypes-bounds-const-generics-v1.json')).cases;
-const ids = ['nominal-user-id','closed-port-boundaries','dynamic-port-try-from',
-  'nominal-mix','raw-base-assignment','invalid-port-zero','empty-range','unproven-predicate'];
+const expected=new Map([
+  ['nominal-user-id',42n],['closed-port-boundaries',42n],['dynamic-port-try-from',42n],
+  ['nominal-mix','E_NEWTYPE_MISMATCH'],['raw-base-assignment','E_NEWTYPE_CONSTRUCTION'],
+  ['invalid-port-zero','E_RANGE_INVALID'],['empty-range','E_RANGE_INVALID'],
+  ['unproven-predicate','E_RANGE_UNPROVEN']
+]);
 async function compare(input, expected) {
   const r = spawnSync(resolve(bridge),[],{input,timeout:10000});
   assert.ifError(r.error);
@@ -28,14 +32,16 @@ async function compare(input, expected) {
   assert.equal(instance.exports.main(),expected);
   assert.equal(instance.exports.panic_code.value,0);
 }
-for(const id of ids) {
+for(const [id,want] of expected) {
   const matches=cases.filter(c=>c.id===id);
   assert.equal(matches.length,1);
   const [c]=matches;
-  const expected=ids.indexOf(id)<3?'PASS':'REJECT';
-  assert.equal(c.kind,expected);
-  if (expected==='REJECT') assert.match(c.expected_error,/^E_/);
-  await compare(read(c.path),expected==='PASS'?BigInt(c.expected_exit):c.expected_error);
+  const pass=typeof want==='bigint';
+  assert.equal(c.kind,pass?'PASS':'REJECT');
+  assert.equal(c.path,'fixtures/opaque-newtypes-bounds-const-generics-v1/'+(pass?'pass/':'fail/')+id+'.atto');
+  if (pass) assert.equal(c.expected_exit,Number(want));
+  else assert.equal(c.expected_error,want);
+  await compare(read(c.path),want);
   console.log('PASS',id);
 }
 for(const n of [-1,0,1,42,65535,65536]) {
@@ -46,3 +52,10 @@ for(const n of [-1,0,1,42,65535,65536]) {
   await compare(input,n>0 && n<=65535?BigInt(n):-1n);
   console.log('PASS dynamic',n);
 }
+for(const id of ['bool','u64','string','f64','i32','String','Option','Array','Pointer','Arc','Mutex']) {
+  await compare(`define newtype ${id}(i64); fnc main() -> i64 {
+      val ${id} x = ${id}.from_const(7); return x.to_base(); }`,'E_SYNTAX');
+  console.log('PASS reserved',id);
+}
+await compare('define newtype ArrayId(i64); fnc main() -> i64 { val ArrayId x = ArrayId.from_const(7); return x.to_base(); }',7n);
+console.log('PASS distinct ArrayId');

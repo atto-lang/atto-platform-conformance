@@ -90,3 +90,27 @@ test('all four terminal edges are checked independently',()=>{
     assert.throws(()=>verifyDisposition(bad,f),{code:'E_LINEAR_EXIT'});
   }
 });
+test('graph metadata and every edge are checked before state deduplication',()=>{
+  for(const graph of [
+    [{op:'branch',next:['0',1]},...path('commit','return').map((n,i)=>({...n,next:i?[]:[2]}))],
+    [{op:'commit',next:[1],callee:'ghost'},{op:'return',next:[]}],
+    [{op:'send',next:[1],critcal:true},{op:'ack',next:[2]},{op:'return',next:[]}],
+    [...path('commit','return'),{op:'read',next:[99]}],
+    [...path('commit','return'),{op:'unknown',next:[]}],
+    [null]
+  ]) assert.throws(()=>verifyDisposition(graph,[]),{code:'E_GRAPH'});
+  assert.throws(()=>verifyEffects([{id:'a',calls:[],direct:[],ceiling:[],effects:['panic']}]),
+    {code:'E_SIGNATURE'});
+});
+test('raise requires its own successor even when throw is covered',()=>{
+  const fx=['throw','raise'];
+  const f=[{id:'a',direct:[],ceiling:fx,calls:['b']},{id:'b',direct:fx,ceiling:fx,calls:[]}];
+  const graph=[{op:'call',callee:'a',next:[1,2,3]},
+    {op:'commit',next:[4]},{op:'rollback',next:[5]},{op:'rollback',next:[6]},
+    {op:'return',next:[]},{op:'error',next:[]},{op:'raise',next:[]}];
+  verifyDisposition(graph,f);
+  graph[0].next[2]=6;
+  assert.throws(()=>verifyDisposition(graph,f),{code:'E_LINEAR_EXIT'});
+  graph[0].next.pop();
+  assert.throws(()=>verifyDisposition(graph,f),{code:'E_MISSING_EDGE'});
+});
