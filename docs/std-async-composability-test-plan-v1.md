@@ -71,12 +71,12 @@ REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A01, A06, A
 
 ### Expanded qualification matrix
 
-The runner now covers 21 cases. A01-TASK covers ordered task inputs only.
+The runner now covers 60 cases. A01-TASK covers ordered task inputs only.
 Actor replies still require a separate guest. The first 14 cases retain
 their historical local receipts. Unsupported rejection may happen before
 resolution of Future members and cannot demonstrate operation coverage.
 
-| Backend | Historical 14 | 21 single | 21 multi |
+| Backend | Historical 14 | 60 single | 60 multi |
 | --- | --- | --- | --- |
 | Java | local 14/14 | NOT_EXECUTED | NOT_EXECUTED |
 | rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |

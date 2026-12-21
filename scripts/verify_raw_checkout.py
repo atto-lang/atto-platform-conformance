@@ -14,9 +14,11 @@ import subprocess
 import sys
 
 OID = re.compile(rb"[0-9a-f]{40}\Z")
-MAX_FILES = 2000
-MAX_FILE = 8 * 1024 * 1024
-MAX_TOTAL = 64 * 1024 * 1024
+# 2026-12-20 baseline 11,184 blobs, 147.3 MiB total, 12.1 MiB largest.
+# Keep fixed independent ceilings before reading or hashing the worktree.
+MAX_FILES = 16384
+MAX_FILE = 16 * 1024 * 1024
+MAX_TOTAL = 192 * 1024 * 1024
 
 # A caller must not redirect Git's index, object store, repository, worktree,
 # configuration or replace refs through inherited process environment.

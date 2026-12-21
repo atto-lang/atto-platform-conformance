@@ -174,6 +174,318 @@
       ],
       "expect": "fail",
       "text": "limit must be at least 1"
+    },
+    {
+      "source": "all-v.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5]"
+    },
+    {
+      "source": "all-vv.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5, 0]"
+    },
+    {
+      "source": "all-vvv.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5, 0, 5]"
+    },
+    {
+      "source": "all-vvvv.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5, 0, 5, 3]"
+    },
+    {
+      "source": "all-vvvvv.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5, 0, 5, 3, 11]"
+    },
+    {
+      "source": "all-vvvvvvv.atto",
+      "plan_ids": [
+        "A01-TASK"
+      ],
+      "expect": "stdout",
+      "text": "[5, 0, 5, 3, 11, 7, 1]"
+    },
+    {
+      "source": "all-settled-v.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Ok(5)]"
+    },
+    {
+      "source": "all-settled-e.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=boom})]"
+    },
+    {
+      "source": "all-settled-c.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled)]"
+    },
+    {
+      "source": "all-settled-ee.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=boom}), Err(Error{message=boom})]"
+    },
+    {
+      "source": "all-settled-cc.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled), Err(#cancelled)]"
+    },
+    {
+      "source": "all-settled-cv.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled), Ok(0)]"
+    },
+    {
+      "source": "all-settled-ev.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=boom}), Ok(0)]"
+    },
+    {
+      "source": "all-settled-ve.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Ok(5), Err(Error{message=boom})]"
+    },
+    {
+      "source": "all-settled-cec.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled), Err(Error{message=boom}), Err(#cancelled)]"
+    },
+    {
+      "source": "all-settled-evcv.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=boom}), Ok(0), Err(#cancelled), Ok(3)]"
+    },
+    {
+      "source": "any-v.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "5"
+    },
+    {
+      "source": "any-cv.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "0"
+    },
+    {
+      "source": "any-vc.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "5"
+    },
+    {
+      "source": "any-evc.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "0"
+    },
+    {
+      "source": "any-cve.atto",
+      "plan_ids": [
+        "ANY-01"
+      ],
+      "expect": "stdout",
+      "text": "0"
+    },
+    {
+      "source": "any-ecc.atto",
+      "plan_ids": [
+        "ANY-02"
+      ],
+      "expect": "stdout_contains",
+      "text": "none of 3 futures succeeded (1 failed, 2 cancelled)"
+    },
+    {
+      "source": "any-ece.atto",
+      "plan_ids": [
+        "ANY-02"
+      ],
+      "expect": "stdout_contains",
+      "text": "none of 3 futures succeeded (2 failed, 1 cancelled)"
+    },
+    {
+      "source": "any-ce.atto",
+      "plan_ids": [
+        "ANY-02"
+      ],
+      "expect": "stdout_contains",
+      "text": "none of 2 futures succeeded (1 failed, 1 cancelled)"
+    },
+    {
+      "source": "map-1-limit-1.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19]"
+    },
+    {
+      "source": "map-1-limit-4.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19]"
+    },
+    {
+      "source": "map-2-limit-1.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10]"
+    },
+    {
+      "source": "map-3-limit-2.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19]"
+    },
+    {
+      "source": "map-3-limit-3.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19]"
+    },
+    {
+      "source": "map-4-limit-3.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19, 12]"
+    },
+    {
+      "source": "map-5-limit-1.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19, 12, 16]"
+    },
+    {
+      "source": "map-5-limit-3.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19, 12, 16]"
+    },
+    {
+      "source": "map-5-limit-8.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "stdout",
+      "text": "[19, 10, 19, 12, 16]"
+    },
+    {
+      "source": "parallel-1-limit-1.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3]"
+    },
+    {
+      "source": "parallel-1-limit-2.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3]"
+    },
+    {
+      "source": "parallel-2-limit-2.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3, 1]"
+    },
+    {
+      "source": "parallel-3-limit-1.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3, 1, 3]"
+    },
+    {
+      "source": "parallel-3-limit-2.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3, 1, 3]"
+    },
+    {
+      "source": "parallel-3-limit-5.atto",
+      "plan_ids": [
+        "PL-01"
+      ],
+      "expect": "stdout",
+      "text": "[3, 1, 3]"
     }
   ],
   "backends": {

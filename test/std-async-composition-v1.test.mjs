@@ -64,7 +64,7 @@ test("negative oracles reject crashes, timeouts, unsupported and launch errors",
       {stdout:"ka",stderr:"boom"}]) assert.equal(judge(c,{...normal,...patch}),false);
 });
 test("historical guest receipts cannot qualify new fixtures or thread modes", () => {
-  assert.equal(manifest.cases.length,21);
+  assert.equal(manifest.cases.length,60);
   for (const [name, entry] of Object.entries(manifest.backends)) {
     if (entry.status === "NOT_EXECUTED") continue;
     for (const mode of ["single","multi"]) {
