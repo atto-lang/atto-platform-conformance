@@ -33,3 +33,13 @@ test('wrong phase, extra output, changed input, failed process and artifact fail
     }));
   assert.throws(() => observe({...request,mode:'proposal'},() => ok));
 });
+
+test('normalize only the pinned Java receiver-dispatch diagnostic', () => {
+  const early = targets().find(row => row.id === 'inline_method_before_publication').request;
+  const stderr = 'guest.atto:6:9: error: Atto ownership error: E_INIT: constructor cannot invoke methods on partially initialized self';
+  const reject = () => ({...denied,stderr});
+  assert.equal(observe(early,reject).diagnostic,'E_OWNERSHIP');
+  assert.throws(() => observe(request,reject));
+  for (const text of [stderr + ' extra',stderr.replace('invoke methods','read fields'),stderr.replace('E_INIT','E_PARSE')])
+    assert.throws(() => observe(early,() => ({...denied,stderr:text})));
+});
