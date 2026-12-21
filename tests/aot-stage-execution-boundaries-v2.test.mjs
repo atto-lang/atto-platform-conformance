@@ -73,14 +73,14 @@ for (const field of ['sourceCommit', 'sourceTree']) {
   });
 }
 
-test('a JIT-only receipt with real JIT declared remains structural only', () => {
+test('a JIT-only receipt with real JIT declared is rejected', () => {
   const x = receipt('jit');
   x.artifact.kind = 'jit-only-guest';
   x.execution.runtimeGuestJitUsed = true;
   x.execution.aotBaselineRanWithoutJit = false;
   x.closure = closure(false);
   const r = verdict(x);
-  assert.equal(r.classification, 'JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED');
+  assert.equal(r.classification, 'INVALID');
   assert.equal(r.releaseQualified, false);
   assert.equal(r.ok, false);
 });
@@ -101,11 +101,11 @@ for (const [label, change] of [
   });
 }
 
-test('hybrid with a real claimed JIT-off AOT baseline remains structural only', () => {
+test('hybrid with a real claimed JIT-off AOT baseline is rejected', () => {
   const x = receipt('hybrid');
   x.execution.runtimeGuestJitUsed = true;
   const r = verdict(x);
-  assert.equal(r.classification, 'HYBRID_STRUCTURAL_REVIEW_REQUIRED');
+  assert.equal(r.classification, 'INVALID');
   assert.equal(r.releaseQualified, false);
 });
 
