@@ -66,7 +66,7 @@ export function validateManifest(m) {
     if(positive !== c.id.startsWith('direct-')) fail('case expectation mismatch');
     if(positive) {
       exactSet(c.targets,c.id==='direct-counter'?
-        ['Counter.add','Counter.read']:['Box.read$arity0','Box.read$arity1'],'direct symbols');
+        ['Counter.add','Counter.read']:['ValueCell.read$arity0','ValueCell.read$arity1'],'direct symbols');
     } else {
       same(c.expect,'reject','negative expectation');
       same(c.diagnostic,{
@@ -74,6 +74,7 @@ export function validateManifest(m) {
         'reject-duplicate-slot':'duplicate-slot','reject-private-access':'private-access'
       }[c.id],'diagnostic class');
     }
+    same(c.file,`fixtures/static-dispatch-aot-v1/${c.id}.atto`,'case source identity');
     if(paths.has(c.file)) fail('duplicate source path');
     paths.add(c.file);
     out.set(c.id,{...c,sha256:safeFixture(c.file)});
