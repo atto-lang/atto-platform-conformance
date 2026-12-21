@@ -93,3 +93,65 @@ test('mutation of source-only status, category or fixture path rejects',()=>{
     m=>m.pending[0].status='VERIFIED'
   ]) {const m=copy(manifest);mutate(m);assert.throws(()=>validateManifest(m),/DISPATCH_PARITY_REJECT/);}
 });
+
+test('case paths cannot be swapped and ownership names cannot mask dispatch',()=>{
+  const m=copy(manifest);
+  [m.cases[0].file,m.cases[1].file]=[m.cases[1].file,m.cases[0].file];
+  assert.throws(()=>validateManifest(m),/case source identity/);
+  for(const c of manifest.cases){
+    const source=readFileSync(c.file,'utf8');
+    assert.doesNotMatch(source,/\bBox\b/);
+    if(['direct-overload','reject-private-access'].includes(c.id)){
+      assert.match(source,/define class ValueCell as/);
+      assert.match(source,/let ValueCell b=new ValueCell\(\)/);
+    }
+  }
+  const stale=copy(manifest);
+  stale.cases.find(c=>c.id==='direct-overload').targets=['Box.read$arity0','Box.read$arity1'];
+  assert.throws(()=>validateManifest(stale),/direct symbols/);
+});
+
+// One arity, two nominal identities. Candidate lists are already checked.
+function select(family,key,derived,mode){
+  if(!family.length)return 'outer';
+  const slot=family.find(id=>id===key);
+  if(!slot)return 'reject';
+  return mode==='virtual' && derived.includes(slot)?'override':'base';
+}
+test('nominal selection precedes virtual lookup, independent of method order',()=>{
+  const members=mask=>['A','B'].filter((_,i)=>mask & (1<<i));
+  let count=0;
+  for(let l=0;l<4;l++)for(let d=0;d<4;d++)for(let i=0;i<2;i++){
+    for(const mode of ['virtual','direct','static-only']){
+      const bit=1<<i;
+      const want=!l?'outer':!(l&bit)?'reject':mode==='virtual'&&(d&bit)?'override':'base';
+      for(const lex of [members(l),members(l).reverse()])
+        for(const dyn of [members(d),members(d).reverse()])
+          assert.equal(select(lex,'AB'[i],dyn,mode),want);
+      count++;
+    }
+  }
+  assert.equal(count,96);
+});
+
+if(process.env.ATTO_DISPATCH_SPEC){
+  test('compare chapter 27 dispatch agreement with the live corpus and model',()=>{
+    const doc=readFileSync(process.env.ATTO_DISPATCH_SPEC,'utf8');
+    const blocks=doc.split('<!-- dispatch-agreement-v1 -->\n```json\n');
+    assert.equal(blocks.length,2);
+    const agreement=JSON.parse(blocks[1].split('\n```')[0]);
+    assert.deepEqual(agreement.kinds,manifest.kinds);
+    assert.deepEqual(agreement.cases,manifest.cases);
+    assert.equal(agreement.slots.length,9);
+    const inputs=new Set();
+    for(const row of agreement.slots){
+      assert.equal(row.length,5);
+      const [lex,key,dyn,mode,want]=row;
+      assert.ok(['','A','B','AB'].includes(lex)&&['','A','B','AB'].includes(dyn));
+      assert.ok(['A','B'].includes(key)&&['virtual','direct','static-only'].includes(mode));
+      inputs.add(JSON.stringify(row.slice(0,4)));
+      assert.equal(select([...lex],key,[...dyn],mode),want);
+    }
+    assert.equal(inputs.size,9);
+  });
+}
