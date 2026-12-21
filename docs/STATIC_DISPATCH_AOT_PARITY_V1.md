@@ -22,3 +22,19 @@ A trusted verifier must independently fetch the exact job attempt and **nonempty
 
 ## Promotion gate
 Do not merge a backend dispatch PR until (1) independent approval, (2) all applicable branch checks with real steps, (3) exact target identity and closed-world override/ABI/borrow/effect evidence, (4) positive **compiled guest** and negative rejection receipts, (5) bounded specialization and full AOT artifact evidence for the claimed backend. Keep JIT profiling devirtualization separate from proven static uniqueness. Benchmarks must report cold/warm runtime, compilation time, artifact bytes and both direct/virtual controls on matched toolchains.
+
+## Chapter 27 agreement
+
+Run from the conformance root with an adjacent atto-spec checkout at
+[f210a3ec42703da083c7cfd462f30b4f72b37249](https://github.com/atto-lang/atto-spec/commit/f210a3ec42703da083c7cfd462f30b4f72b37249)
+or the proposed successor revision.
+
+```sh
+ATTO_DISPATCH_SPEC=../atto-spec/spec/27-aot-overloads-nested-and-binary-patterns.md node --test test/static-dispatch-aot-parity-v1.test.mjs
+node formal/LexicalDispatchClosedSlotReference.mjs
+```
+
+The environment variable enables the cross-repository assertion. Without
+it the standalone suite checks only local invariants. The nominal reference
+extends the arity model with two enum identities at fixed arity. Neither
+model supplies guest evidence for any pending category.
