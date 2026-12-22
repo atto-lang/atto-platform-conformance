@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const c = JSON.parse(readFileSync(new URL('../contracts/copy-ownership-parity-v1.json',import.meta.url),'utf8'));
 test('all eleven compiler profiles are present and NOT_EXECUTED',()=>{
- const expected=['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>'atto-lang/atto-source.'+x).sort();
+ const expected=['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x)).sort();
  assert.deepEqual(c.backendProfiles.map(x=>x.repo).sort(),expected);
  assert.ok(c.backendProfiles.every(x=>x.status==='NOT_EXECUTED'));
 });

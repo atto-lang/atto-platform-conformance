@@ -36,7 +36,7 @@ test('every backend must carry independent genuine execution evidence', () => {
   assert.ok(targets.length >= 12);
   for (const [name, row] of targets) {
     assert.match(name, /^[a-z0-9-]+$/);
-    assert.match(row.repo, /^atto-lang\/atto-source\.[a-z]+$|^atto-lang\/atto-lang\.github\.io$/);
+    assert.match(row.repo, /^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$|^atto-lang\/atto-lang\.github\.io$/);
     assert.ok(statuses.has(row.execution_status), name);
     if (row.proposed_head_sha != null) assert.match(row.proposed_head_sha, sha, name);
     if (row.implementation === 'code_authored') assert.ok(row.implementation_pr, name);
@@ -359,14 +359,14 @@ test('exactly 16 distinct release/guest profiles represent all 11 Atto source co
   ];
   assert.deepEqual(Object.keys(ledger.backend_states).sort(), expected.sort());
   const sourceRepos = [...new Set(Object.values(ledger.backend_states)
-    .map(row => row.repo).filter(repo => repo.startsWith('atto-lang/atto-source.')))].sort();
+    .map(row => row.repo).filter(repo => repo.startsWith('atto-lang/atto-source.') || repo==='atto-lang/atto-runtime.wasm'))].sort();
   assert.deepEqual(sourceRepos, [
-    'atto-lang/atto-source.atto', 'atto-lang/atto-source.cranelift',
-    'atto-lang/atto-source.forge', 'atto-lang/atto-source.hdl',
-    'atto-lang/atto-source.java', 'atto-lang/atto-source.js',
-    'atto-lang/atto-source.llvm', 'atto-lang/atto-source.net',
-    'atto-lang/atto-source.realtime', 'atto-lang/atto-source.rs',
-    'atto-lang/atto-runtime.wasm'
+    'atto-lang/atto-runtime.wasm', 'atto-lang/atto-source.atto',
+    'atto-lang/atto-source.cranelift', 'atto-lang/atto-source.forge',
+    'atto-lang/atto-source.hdl', 'atto-lang/atto-source.java',
+    'atto-lang/atto-source.js', 'atto-lang/atto-source.llvm',
+    'atto-lang/atto-source.net', 'atto-lang/atto-source.realtime',
+    'atto-lang/atto-source.rs'
   ]);
 });
 

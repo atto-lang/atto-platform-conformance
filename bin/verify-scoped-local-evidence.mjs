@@ -29,7 +29,7 @@ export function evaluateReceipt(receipt, contract) {
   const target = backends[receipt.backend];
   if (receipt.schema !== 'attolang.scoped-local-evidence/1') fail('SCHEMA');
   if (!target || !contract.backendTargets?.includes(receipt.backend)) fail('UNKNOWN_BACKEND');
-  if (receipt.repository !== target && (!target || receipt.repository !== 'atto-lang/atto-source.'+receipt.backend)) fail('REPOSITORY_MISMATCH');
+  if (receipt.repository !== target && (!target || receipt.repository !== (receipt.backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+receipt.backend))) fail('REPOSITORY_MISMATCH');
   for (const field of ['headSha','rootTreeSha','checkedOutSha'])
     if (!sha40.test(receipt[field] ?? '')) fail('MISSING_GIT_ID',field);
   if (receipt.checkedOutSha !== receipt.headSha) fail('NOT_EXACT_HEAD');

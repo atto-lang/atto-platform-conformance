@@ -94,7 +94,7 @@ export function validateTheaterContract(c) {
   const errors=[];
   if (!isPlainObject(c) || c.schema !== 'atto.theater-contract/1' || c.revision !== 2) return ['invalid contract identity'];
   if (!isPlainObject(c.backends) || Object.keys(c.backends).length !== BACKENDS.length ||
-      BACKENDS.some(b=>c.backends[b] !== `atto-lang/atto-source.${b}`)) errors.push('backend registry mismatch');
+      BACKENDS.some(b=>c.backends[b] !== (b==='wasm' ? 'atto-lang/atto-runtime.wasm' : `atto-lang/atto-source.${b}`))) errors.push('backend registry mismatch');
   if (!Array.isArray(c.cases) || c.cases.length !== CASE_IDS.length ||
       c.cases.some((x,i)=>!isPlainObject(x) || x.id !== CASE_IDS[i] ||
       x.subsystem !== (i<8?'director':i<16||i>=20?'ensemble':i<18?'runtime':'theater') ||

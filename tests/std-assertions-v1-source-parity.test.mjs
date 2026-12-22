@@ -66,8 +66,8 @@ test('all exact source candidates recorded with honest evidence boundary', () =>
   const names = entry.targets.map(t => t.repository);
   assert.equal(new Set(names).size, names.length);
   for (const t of entry.targets) {
-    assert.match(t.repository, /^atto-lang\/atto-source\.[a-z]+$/);
-    assert.match(t.source_pr, /^https:\/\/github\.com\/atto-lang\/atto-source\.[a-z]+\/pull\/[0-9]+$/);
+    assert.match(t.repository, /^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$/);
+    assert.match(t.source_pr, /^https:\/\/github\.com\/atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)\/pull\/[0-9]+$/);
     assert.match(t.head_sha, /^[0-9a-f]{40}$/);
     assert.equal(t.source_readback, 'VERIFIED_SOURCE_SHAPE');
     for (const field of ['compiler_typecheck', 'guest_success', 'guest_assertion_error',

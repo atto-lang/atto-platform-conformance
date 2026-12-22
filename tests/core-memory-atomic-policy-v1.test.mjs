@@ -88,11 +88,11 @@ test("schema and explicit native evidence boundary", () => {
     relaxed: 0, acquire: 1, release: 2, acq_rel: 3, seq_cst: 4
   });
   for (const [name, record] of Object.entries(data.backends)) {
-    assert.equal(record.repository, "atto-lang/atto-source." + name);
+    assert.equal(record.repository, (name==='wasm' ? "atto-lang/atto-runtime.wasm" : "atto-lang/atto-source."+name));
     assert.equal(record.guest_import_status, "NOT_EXECUTED");
     assert.equal(record.native_aot_status, "NOT_EXECUTED");
     assert.equal(record.exact_head_executable_receipt, null);
-    assert.match(record.policy_pr, /^https:\/\/github\.com\/atto-lang\/atto-source\.[a-z]+\/pull\/\d+$/);
+    assert.match(record.policy_pr, /^https:\/\/github\.com\/atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)\/pull\/\d+$/);
     assert.notEqual(record.source_state, "PASS", "source candidate is not guest proof");
   }
 });

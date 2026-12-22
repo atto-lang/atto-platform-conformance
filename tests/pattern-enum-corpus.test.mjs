@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const load=name=>JSON.parse(readFileSync(new URL('../contracts/'+name,import.meta.url),'utf8'));
-const backends=['java','llvm','net','wasm','forge','cranelift','rs','js','hdl','atto','realtime'].map(x=>'atto-source.'+x).sort();
+const backends=['java','llvm','net','wasm','forge','cranelift','rs','js','hdl','atto','realtime'].map(x=>x==='wasm' ? 'atto-runtime.wasm' : (x==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+x)).sort();
 function check(d,n,pos,neg){
   assert.equal(d.cases.length,n);
   assert.deepEqual(Object.keys(d.backend_status).sort(),backends);

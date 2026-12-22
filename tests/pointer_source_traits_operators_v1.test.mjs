@@ -66,7 +66,7 @@ test('no C-style unary & or *; binary operators stay valid', () => {
 });
 
 test('all eleven sources retain independent no-evidence status until compiled guests execute', () => {
-  assert.deepEqual(Object.keys(registry.backends).sort(), backends);
+  assert.deepEqual(Object.keys(registry.backends).sort(), [...backends].sort());
   Object.values(registry.backends).forEach(v => {
     assert.equal(v.operator_boundary,'NOT_EXECUTED');
     assert.equal(v.pointer_traits,'NOT_EXECUTED');

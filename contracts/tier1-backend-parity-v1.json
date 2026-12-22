@@ -60,7 +60,7 @@
       "role": "wasm-integration",
       "artifact": "closed-wasm-module",
       "targetBoundary": "Browser workers and isolation; no native AOT credit",
-      "track": "compiler",
+      "track": "runtime-host",
       "repositoryId": "1448701355"
     },
     {

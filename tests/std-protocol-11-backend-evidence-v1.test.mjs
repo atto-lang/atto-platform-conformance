@@ -423,7 +423,7 @@ function verify(x) {
   assert.deepEqual(x.rust_borrow_core_harness_blobs,rustBorrowHarnessPins);
   assert.deepEqual(x.rust_borrow_mir_corpus,rustBorrowMirCorpusPins);
   assert.deepEqual(x.borrow_mir_backend_replicas,borrowMirReplicaPins);
-  assert.deepEqual(x.rows.map(r=>r.repo),names.map(n=>prefix+n),
+  assert.deepEqual(x.rows.map(r=>r.repo),names.map(n=>n==='wasm' ? 'atto-lang/atto-runtime.wasm' : prefix+n),
     'all eleven canonical backends must occur exactly once and in stable order');
   assert.equal(x.rows.filter(r=>r.candidate_pr!==null).length,9);
   const carrier=x.private_carrier;
@@ -478,7 +478,7 @@ function verify(x) {
     assert.deepEqual(row.verified_guest_receipts,[]);
     assert.equal(row.private_export_approved,false,
       'external source export requires separate independently reviewed authorization');
-    const backend=row.repo.slice(prefix.length);
+    const backend=row.repo==='atto-lang/atto-runtime.wasm' ? 'wasm' : row.repo.slice(prefix.length);
     const snapshot=snapshots.get(backend);
     if(!snapshot){
       assert.ok(backend==='atto'||backend==='realtime');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const matrix = JSON.parse(readFileSync(new URL('../contracts/generic-delimiter-v2.json', import.meta.url), 'utf8'));
-const repos = ['java','llvm','net','rs','wasm','forge','cranelift','js','atto','hdl','realtime'].map(s => 'atto-source.' + s);
+const repos = ['java','llvm','net','rs','wasm','forge','cranelift','js','atto','hdl','realtime'].map(s=>s==='wasm' ? 'atto-runtime.wasm' : (s==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+s));
 test('all 11 compiler repositories have explicit coverage targets', () => {
   assert.deepEqual(matrix.backends.map(b => b.repo).sort(), repos.sort());
   assert.ok(matrix.backends.every(b => Array.isArray(b.profiles) && b.profiles.length));

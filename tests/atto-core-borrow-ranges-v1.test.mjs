@@ -83,7 +83,7 @@ function validateLedger(ledger) {
     if(model) {
       assert.match(backend.source_commit_snapshot,/^[0-9a-f]{40}$/);
       assert.match(backend.source_blob_snapshot,/^[0-9a-f]{40}$/);
-      assert.match(backend.pr,/^https:\/\/github\.com\/atto-lang\/atto-source\./);
+      assert.match(backend.pr,/^https:\/\/github\.com\/atto-lang\/(?:atto-source\.|atto-runtime\.wasm\/)/);
       sourceOnly++;
     } else {
       assert.equal(backend.source_commit_snapshot,null);

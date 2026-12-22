@@ -14,7 +14,7 @@ test('four requested lambda styles retain honest execution evidence and backend 
   assert.equal(new Set(manifest.cases.map(c => c.id)).size, 8);
   assert.deepEqual(Object.keys(manifest.backend_tracking).sort(), targets.slice().sort());
   for (const [backend, url] of Object.entries(manifest.backend_tracking)) {
-    assert.ok(url.startsWith('https://github.com/atto-lang/atto-source.' + backend + '/'));
+    assert.ok(url.startsWith('https://github.com/atto-lang/' + (backend==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+backend) + '/'));
     assert.match(url, /\/(pull|issues)\/[0-9]+$/);
   }
   assert.ok(manifest.validation_requirements.includes('EXACT_HEAD_SOURCE_AND_RUNTIME_SHA'));

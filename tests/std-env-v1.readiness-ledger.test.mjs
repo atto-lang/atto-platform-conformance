@@ -14,7 +14,7 @@ test('ledger contains all 11 uniquely identified exact source trees',()=>{
   assert.deepEqual(doc.targets.map(x=>x.backend).sort(),backends.sort());
   assert.equal(Object.keys(byBackend).length,11);
   for(const target of doc.targets){
-    assert.equal(target.repository,'atto-lang/atto-source.'+target.backend);
+    assert.equal(target.repository,(target.backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+target.backend));
     assert.ok(sha40(target.source_commit),target.backend+' missing commit');
     assert.ok(sha40(target.root_tree),target.backend+' missing tree');
     assert.notEqual(target.source_commit,target.root_tree);

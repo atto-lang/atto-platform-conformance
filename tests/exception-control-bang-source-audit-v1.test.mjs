@@ -15,7 +15,7 @@ function assertSourceAudit(x){
   assert.match(x.canonical_spec.head_sha,oid);
   assert.match(x.canonical_spec.blob_sha,oid);
   assert.equal(x.backend_count,11);
-  assert.deepEqual(x.backends.map(r=>r.repo),suffixes.map(s=>'atto-lang/atto-source.'+s));
+  assert.deepEqual(x.backends.map(r=>r.repo),suffixes.map(s=>s==='wasm' ? 'atto-lang/atto-runtime.wasm' : (s==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+s)));
   assert.equal(new Set(x.backends.map(r=>r.candidate_head_sha)).size,11);
   for(const row of x.backends){
     assert.match(row.candidate_head_sha,oid);
@@ -31,7 +31,7 @@ function assertSourceAudit(x){
   assert.equal(x.backends.filter(r=>r.has_frontend_in_this_repository).length,8);
   // These are staged compiler-source guards, NOT passed guest receipts.
   for(const suffix of ['java','llvm','rs']){
-    const row=x.backends.find(r=>r.repo==='atto-lang/atto-source.'+suffix);
+    const row=x.backends.find(r=>r.repo===(suffix==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+suffix));
     assert.equal(row.canonical_trap_result_guard,'SOURCE_PATCHED_NOT_EXECUTED');
   }
   const java=x.backends.find(r=>r.repo==='atto-lang/atto-source.java');

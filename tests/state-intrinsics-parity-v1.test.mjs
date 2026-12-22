@@ -9,7 +9,7 @@ function validate(m,read){
   const sha=s=>typeof s==="string"&&/^[0-9a-f]{40}$/.test(s);
   need(m.schema==="atto.state-intrinsics-parity.v1"&&m.status==="CANDIDATE_NOT_FULL_PARITY","candidate scope required");
   need(m.sourceFixtureOrigin?.repo==="atto-lang/atto-source.rs"&&sha(m.sourceFixtureOrigin.head)&&sha(m.sourceFixtureOrigin.tree),"immutable fixture origin required");
-  const names=["atto","net","hdl","java","realtime","rs","llvm","js","forge","wasm","cranelift"].map(x=>"atto-lang/atto-source."+x).sort();
+  const names=["atto","net","hdl","java","realtime","rs","llvm","js","forge","wasm","cranelift"].map(x=>x==='wasm' ? "atto-lang/atto-runtime.wasm" : (x==='wasm' ? "atto-lang/atto-runtime.wasm" : "atto-lang/atto-source."+x)).sort();
   need(Array.isArray(m.backends)&&JSON.stringify(m.backends.map(x=>x.repo).sort())===JSON.stringify(names),"exact eleven-backend inventory required");
   need(m.backends.every(x=>x.evidence==="NOT_EXECUTED"),"candidate manifest cannot certify execution");
   need(Array.isArray(m.cases)&&m.cases.length>=10,"missing fixture inventory");

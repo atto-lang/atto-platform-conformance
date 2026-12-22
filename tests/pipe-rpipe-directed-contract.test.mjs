@@ -21,7 +21,7 @@ test('pipe/rpipe contract explicitly declares source-only evidence, not guest pa
   assert.ok(contract.backend_evidence.length >= 9);
   const repos = new Set();
   for (const backend of contract.backend_evidence) {
-    assert.match(backend.repo, /^atto-lang\/atto-source\.[a-z]+$/);
+    assert.match(backend.repo, /^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$/);
     assert.equal(backend.status, 'NOT_EXECUTED');
     assert.ok(!repos.has(backend.repo), 'duplicate backend receipt');
     repos.add(backend.repo);
@@ -55,7 +55,7 @@ test('pipe/rpipe contract explicitly declares source-only evidence, not guest pa
   assert.equal(contract.compiler_workstreams.length, 8);
   const workstreamRepos=new Set();
   for (const item of contract.compiler_workstreams) {
-    assert.match(item.repo,/^atto-lang\/atto-source\.[a-z]+$/);
+    assert.match(item.repo,/^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$/);
     assert.ok(!workstreamRepos.has(item.repo),'duplicate compiler workstream');
     workstreamRepos.add(item.repo);
     assert.ok(item.pr.startsWith('https://github.com/'+item.repo+'/pull/'));

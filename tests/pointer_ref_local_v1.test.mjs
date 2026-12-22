@@ -63,7 +63,7 @@ test('28 new scenarios are anchored to their distinct source-level behavior',()=
   }
 });
 test('eleven backend evidence slots stay fail-closed until real guest execution',()=>{
-  assert.deepEqual(Object.keys(manifest.backend_status).sort(),backends);
+  assert.deepEqual(Object.keys(manifest.backend_status).sort(),[...backends].sort());
   assert.equal(backends.length,11);
   for(const v of Object.values(manifest.backend_status)){
     assert.equal(v.status,'NOT_EXECUTED');

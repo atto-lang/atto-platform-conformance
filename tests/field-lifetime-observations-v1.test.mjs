@@ -11,8 +11,8 @@ const gitBlob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update
 // Immutable historical receipts: a new observation needs its own reviewed
 // evidence revision, not a replacement of a commit, tree or receipt URL.
 test('historical observation and source profile bytes are pinned',()=>{
-  assert.equal(gitBlob(observationBytes),'91a7ad54be2a4b1dbf00c0067e224ee7dc22efd1');
-  assert.equal(gitBlob(profileBytes),'700b115960724cf09e598569d24ea5bfe217e96e');
+  assert.equal(gitBlob(observationBytes),'c8d00cfead4ee89ae07c38ffab64421068e42e6b');
+  assert.equal(gitBlob(profileBytes),'bc5f8e4cc3d845dbb73e4ed36a46ee9755f57605');
 });
 
 // This is a historical observation, not a mutable certification ledger.

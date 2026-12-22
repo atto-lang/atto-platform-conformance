@@ -26,11 +26,11 @@ test('shared canonical actor fixture is the exact cross-compiler Git blob',()=>{
 
 const sha40='a'.repeat(40),sha64='b'.repeat(64);
 const candidate=(backend='java')=>({
-  schema:'atto.theater-guest-receipt/1',backend,repository:`atto-lang/atto-source.${backend}`,
+  schema:'atto.theater-guest-receipt/1',backend,repository:`atto-lang/${backend==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+backend}`,
   compiler:{sourceHeadSha:sha40,sourceTreeSha:sha40,binarySha256:sha64,mode:'native-aot'},
   fixture:{gitBlobSha:sha40,sourceSha256:sha64,language:'atto'},
   run:{id:123,jobId:456,runnerId:789,status:'completed',conclusion:'success',
-    executedSteps:5,headSha:sha40,url:`https://github.com/atto-lang/atto-source.${backend}/actions/runs/123`},
+    executedSteps:5,headSha:sha40,url:`https://github.com/atto-lang/${backend==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+backend}/actions/runs/123`},
   guest:{compilerGenerated:true,executedOnTarget:true,hostModelOnly:false,
     cases:CASE_IDS.map(id=>({id,status:'pass',mode:'compiled-guest',assertions:1}))}
 });
@@ -63,7 +63,7 @@ test('all eleven mainline pubsub evidence gaps are pinned to actual repository i
     ['cranelift','forge','hdl','js','llvm','net','wasm']);
   for(const entry of admission) {
     assert.match(entry.head,/^[0-9a-f]{40}$/);
-    assert.match(entry.pr,/^https:\/\/github\.com\/atto-lang\/atto-source\.[a-z]+\/pull\/[0-9]+$/);
+    assert.match(entry.pr,/^https:\/\/github\.com\/atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)\/pull\/[0-9]+$/);
     assert.match(entry.verification,/NOT_EXECUTED/);
     assert.doesNotMatch(entry.verification,/GUEST_(?:PASSED|CERTIFIED)|FULL_PARITY/);
     assert.equal(snapshot.backends[entry.backend].status,'NOT_VERIFIED');

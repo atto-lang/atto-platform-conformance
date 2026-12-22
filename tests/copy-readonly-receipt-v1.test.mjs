@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classifyNegative, checkInventory } from '../scripts/copy-readonly-receipt-v1.mjs';
 const f={id:'negative',path:'fixtures/copy-readonly-sharing-v1/negative.atto',status:'NOT_EXECUTED',diagnostic_line:12,forbidden_statement:'a.scores.n = 22;',paired_positive:'positive',expect:{compile_reject:'E_COPY_READONLY'}};
 const p={id:'positive',path:'fixtures/copy-readonly-sharing-v1/positive.atto',status:'NOT_EXECUTED',expect:{main_result:42}};
-const backends=['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>({repo:'atto-lang/atto-source.'+x,guest_status:'NOT_EXECUTED',receipt:null}));
+const backends=['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>({repo:x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x,guest_status:'NOT_EXECUTED',receipt:null}));
 const manifest={schema:'atto.copy-readonly-sharing.v1',status:'SOURCE_CANDIDATE_ONLY',full_parity:false,backend_count:11,backends,fixtures:[p,f]};
 const names=['positive.atto','negative.atto'];
 const good={status:1,signal:null,stderr:f.path+':12:5: E_COPY_READONLY: shared value\n'};
