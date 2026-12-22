@@ -17,7 +17,7 @@ jobs:
       - name: Install solver and verify manifest
         run: |
           set -euo pipefail
-          test "$(git hash-object formal/q31/cross-backend-manifest.json)" = cf0e03cd96bbf11d0ee9656f2eab0084c7a6e1d8
+          test "$(git hash-object formal/q31/cross-backend-manifest.json)" = bac07d1cdfd2f216fe29f3189717803050e38bb2
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           z3 -version

@@ -21,7 +21,7 @@ test('all eleven backends remain uncertified for these new fixtures', () => {
   assert.equal(m.claim, 'TARGET_ONLY_NOT_GUEST_VERIFIED');
   assert.deepEqual(Object.keys(m.backends).sort(), expectedBackends);
   for (const [name, row] of Object.entries(m.backends)) {
-    assert.ok(name.startsWith('atto-source.'));
+    assert.ok(name.startsWith('atto-source.') || name==='atto-runtime.wasm');
     assert.equal(row.status, 'NOT_EXECUTED');
     assert.equal(row.compiler_head, null);
     assert.equal(row.guest_receipt, null);

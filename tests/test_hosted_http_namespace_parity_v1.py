@@ -87,7 +87,7 @@ def valid_manifest(data: dict, root: Path = ROOT) -> bool:
         expected_scope = ("TARGET_SCOPED_PURE_POLICY"
                           if name in {"hdl", "realtime"}
                           else "HOSTED_GUEST_CANDIDATE")
-        if (b["repository"] != "atto-lang/atto-source." + name
+        if (b["repository"] != ("atto-lang/atto-runtime.wasm" if name == "wasm" else "atto-lang/atto-source." + name)
                 or b["profile"] != expected_scope
                 or b["execution"] != "NOT_EXECUTED"
                 or type(b["executed_guest_cases"]) is not int
