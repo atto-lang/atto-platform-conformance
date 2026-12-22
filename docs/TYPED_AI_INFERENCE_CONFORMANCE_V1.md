@@ -74,3 +74,27 @@ Run on every currently declared applicable compiler profile, in single and multi
 
 All 60 rows remain guest NOT_EXECUTED until exact backend evidence. The JS host suite provides partial reference checks and one real compiled scalar guest consuming decoded data; it does not implement AI guest syntax or certify these 60 paired scenarios. Run applicable positive and semantic negative fixtures on Java, Rust (.rs), LLVM, Cranelift, .NET, JS, Forge and Wasmtime. Verify target inventory and distinguish unsupported from unexecuted. Both scheduler profiles require independent receipts. Hardware/specialized targets must record explicit unsupported scope.
 
+## Rust host oracle runner
+
+`tools/typed-ai-conformance` is a zero-dependency Rust crate that
+validates `contracts/typed-ai-inference-v2.json` (60 scenarios,
+16 profiles, all `NOT_EXECUTED`) and executes the host-decidable
+subset against a reference oracle mirroring the Forge decoder and
+the shared schema IR: strict/recovering decoding, schema digest and
+version rules, request lifecycle (epoch, deadline, byte credit,
+cancellation), and predicate assurance. The schema digest golden
+vector `d5bca124da619f88` (age/name/active, version 1) is pinned in
+its tests. Scenarios needing a guest, provider, tool grant, device
+or trace are reported `NOT_EXECUTED` with a reason — never passed.
+Current result: 33 executed, 27 not executed, 0 failed. This is a
+host oracle, not guest execution; the contract's `guest_status`
+values stay `NOT_EXECUTED` until backend evidence exists.
+
+Run it with:
+
+```sh
+cargo test --manifest-path tools/typed-ai-conformance/Cargo.toml
+cargo run --manifest-path tools/typed-ai-conformance/Cargo.toml -- \
+  --contract contracts/typed-ai-inference-v2.json
+```
+
