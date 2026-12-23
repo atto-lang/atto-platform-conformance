@@ -1,6 +1,6 @@
 {
   "schema": "atto.field-lifetime-observations.v1",
-  "profile_blob": "700b115960724cf09e598569d24ea5bfe217e96e",
+  "profile_blob": "bc5f8e4cc3d845dbb73e4ed36a46ee9755f57605",
   "full_parity_certified": false,
   "observations": [
     {
@@ -15,7 +15,7 @@
       "notes": "Snapshot profile, 611 conformance checks, 551 native/Wasm comparisons"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "status": "SHARED_COMPILER_GUEST_EXECUTED",
       "commit": "fbc876dc89a80b6a95a2ff8e1bcacf67d4a618e8",
       "tree": "c283c0a3445590fcbec94f0dabec221201ba2a49",

@@ -93,7 +93,7 @@
     },
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "source_state": "UNASSESSED",
       "guest_execution": "NOT_EXECUTED",
       "guest_cases_executed": 0,

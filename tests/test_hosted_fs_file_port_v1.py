@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PATH = ROOT / "contracts" / "hosted-fs-file-handle-port-v1.json"
 SHA = re.compile(r"^[a-f0-9]{40}$")
 EXPECTED = {
-    "wasm": ("atto-lang/atto-source.wasm", 1448701355),
+    "wasm": ("atto-lang/atto-runtime.wasm", 1448701355),
     "js": ("atto-lang/atto-source.js", 1448703338),
 }
 REQUIRED = {
@@ -104,7 +104,7 @@ def valid(doc):
         or ci.get("mirror_scope") != "PRIVATE_SOURCE_NOT_TRANSFERRED"
         or ci.get("mirror_authorization") != "BLOCKED"
         or ci.get("security_review_issue")
-        != "https://github.com/atto-lang/atto-source.wasm/issues/286"
+        != "https://github.com/atto-lang/atto-runtime.wasm/issues/286"
     ):
         return False
     return True

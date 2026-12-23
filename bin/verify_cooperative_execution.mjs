@@ -7,7 +7,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const MANIFEST=path.join(ROOT,'contracts/cooperative-execution-v1.json');
 const SHA40=/^[0-9a-f]{40}$/;
 const SHA256=/^[0-9a-f]{64}$/;
-const GITHUB_RUN=/^https:\/\/github\.com\/atto-lang\/atto-source\.(java|llvm|wasm|forge|net|js)\/actions\/runs\/([1-9][0-9]*)$/;
+const GITHUB_RUN=/^https:\/\/github\.com\/atto-lang\/(?:atto-runtime\.wasm|atto-source\.(java|llvm|forge|net|js))\/actions\/runs\/([1-9][0-9]*)$/;
 const CANONICAL_CASES=new Map([
   ['hot-path-127-no-slow-poll',['runtime','only-one-slow-poll-at-128']],
   ['interval-512-amortization',['runtime','only-one-slow-poll-at-512']],
@@ -72,7 +72,7 @@ export function validateManifest(m){
   const keys=['java','llvm','wasm','forge','net','js'];
   req(Object.keys(m.backends||{}).sort().join(',')===keys.sort().join(','),'backend-set');
   for(const key of keys){
-    req(m.backends[key].repository==='atto-lang/atto-source.'+key,'backend-repository');
+    req(m.backends[key].repository===(key==='wasm' ? 'atto-lang/atto-runtime.wasm' : (key==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+key)),'backend-repository');
     req(m.backends[key].status==='NOT_EXECUTED','backend-must-not-claim-guest');
   }
   const p=m.polling;
@@ -128,7 +128,7 @@ export function validateReceipt(r,m){
   req(pos(r.workflow_run_id)&&pos(r.workflow_attempt)&&pos(r.job_id),'nonzero-job-provenance');
   req(pos(r.executed_job_steps),'zero-step-run');
   const match=typeof r.workflow_url==='string'&&r.workflow_url.match(GITHUB_RUN);
-  req(match&&match[1]===r.backend&&Number(match[2])===r.workflow_run_id,'wrong-workflow-target');
+  req(match&&(match[0].includes('atto-runtime.wasm') ? 'wasm' : match[1])===r.backend&&Number(match[2])===r.workflow_run_id,'wrong-workflow-target');
   req(nonempty(r.command),'missing-command');
   req(r.observed===cases.get(r.case_id).expect,'unverified-outcome');
   req(Number.isSafeInteger(r.exit_code)&&r.exit_code===0,'nonzero-exit');

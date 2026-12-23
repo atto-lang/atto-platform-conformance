@@ -219,7 +219,7 @@
       }
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 973,
       "head": "79ef151a3e3522577b66226b529d65fa004b0356",
       "state": "DRAFT_CI_FAILURE_NO_JOB_EVIDENCE_IN_SAMPLES",

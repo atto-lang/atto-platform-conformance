@@ -39,9 +39,9 @@ def is_safe_inventory(doc):
             return False
         if not isinstance(row.get("captured_branch_head_sha"), str) or not HEX40.fullmatch(row["captured_branch_head_sha"]):
             return False
-        if not row.get("repository", "").startswith("atto-lang/atto-source."):
+        if not (row.get("repository", "").startswith("atto-lang/atto-source.") or row.get("repository") == "atto-lang/atto-runtime.wasm"):
             return False
-        if not row.get("pr_url", "").startswith("https://github.com/atto-lang/atto-source."):
+        if not (row.get("pr_url", "").startswith("https://github.com/atto-lang/atto-source.") or row.get("pr_url", "").startswith("https://github.com/atto-lang/atto-runtime.wasm/")):
             return False
         for kind in ("api_policy", "io_policy", "api_fixture", "io_fixture"):
             entry = row.get(kind)

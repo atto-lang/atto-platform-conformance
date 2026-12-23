@@ -178,7 +178,7 @@ GitHub Actions failure is `NOT_EXECUTED`, never green.
 | atto-source.java / GraalVM Native Image | Main branch is a backend scope README. | NOT_EXECUTED |
 | atto-source.net / .NET Native AOT | Main branch is a backend scope README. | NOT_EXECUTED |
 | atto-source.forge | Main branch is a backend scope README. | NOT_EXECUTED |
-| atto-source.wasm | Main branch is a backend scope README. | NOT_EXECUTED |
+| atto-runtime.wasm | Main branch is a backend scope README. | NOT_EXECUTED |
 
 Independent staged PRs may contain other prototype work; this table does not invalidate them. Promote a target to PASS **only** after real compiled pointer guests run against an immutable source/compiler/artifact receipt.
 

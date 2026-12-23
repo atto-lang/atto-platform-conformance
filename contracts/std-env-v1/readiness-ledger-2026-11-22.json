@@ -191,7 +191,7 @@
     },
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "source_commit": "fe6ffab84c12db3be3df72531c215a1d15ecdc7a",
       "root_tree": "81df160f50985e9bd7eca8edec8f8d93e4f82dda",
       "ref_kind": "DRAFT_PR_HEAD",

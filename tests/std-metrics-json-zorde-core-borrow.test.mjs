@@ -86,7 +86,7 @@ test('every backend remains unproven until real source and negative compiler rec
   const expected=['java','llvm','net','wasm','forge','rs','cranelift','js','hdl'];
   assert.deepEqual(spec.backend_target_states.map(x=>x.backend),expected);
   for(const s of spec.backend_target_states) {
-    assert.equal(s.repo,'atto-lang/atto-source.'+s.backend);
+    assert.equal(s.repo,(s.backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+s.backend));
     assert.equal(s.core_source,'STAGED_NOT_EXECUTED');
     assert.equal(s.compiler_borrow_admission,'NOT_EXECUTED');
     assert.equal(s.compiled_positive,'NOT_EXECUTED');

@@ -15,7 +15,7 @@ test('private source export remains explicitly denied without independent author
   for (const p of proposal.source_pins) {
     assert.match(p.source_commit_sha,/^[0-9a-f]{40}$/);
     assert.match(p.source_root_tree_sha,/^[0-9a-f]{40}$/);
-    assert.match(p.repository,/^atto-lang\/atto-source\.(java|llvm|net|wasm|forge|rs|cranelift|js|hdl)$/);
+    assert.match(p.repository,/^atto-lang\/(?:atto-runtime\.wasm|atto-source\.(java|llvm|net|forge|rs|cranelift|js|hdl))$/);
     assert.ok(Number.isInteger(p.pr) && p.pr>0);
   }
   for (const [k,v] of Object.entries(proposal.missing_approvals)) {

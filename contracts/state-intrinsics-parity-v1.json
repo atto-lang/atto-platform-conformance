@@ -173,7 +173,7 @@
       "evidence": "NOT_EXECUTED"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "baselineStage": "NONEMPTY_SOURCE_TREE_NOT_GUEST_VERIFIED",
       "evidence": "NOT_EXECUTED"
     },

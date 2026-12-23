@@ -85,5 +85,5 @@ such as `val legacy: Option<int> = trap (40 + 2);` with a compiler-owned
 
 The source-only target `reject-obsolete-option-trap-binding` pins that negative
 fixture, while `tests/trap_result_source_cases.mjs` locks its Git blob identity.
-`atto-source.wasm` PR #51 adds the separate real-compiler/Wasm guest proof
+`atto-runtime.wasm` PR #51 adds the separate real-compiler/Wasm guest proof
 gate. Source-only passing checks never promote any backend to guest PASSED.

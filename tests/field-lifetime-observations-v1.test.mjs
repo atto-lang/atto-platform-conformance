@@ -11,14 +11,14 @@ const gitBlob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update
 // Immutable historical receipts: a new observation needs its own reviewed
 // evidence revision, not a replacement of a commit, tree or receipt URL.
 test('historical observation and source profile bytes are pinned',()=>{
-  assert.equal(gitBlob(observationBytes),'91a7ad54be2a4b1dbf00c0067e224ee7dc22efd1');
-  assert.equal(gitBlob(profileBytes),'700b115960724cf09e598569d24ea5bfe217e96e');
+  assert.equal(gitBlob(observationBytes),'c8d00cfead4ee89ae07c38ffab64421068e42e6b');
+  assert.equal(gitBlob(profileBytes),'bc5f8e4cc3d845dbb73e4ed36a46ee9755f57605');
 });
 
 // This is a historical observation, not a mutable certification ledger.
 function validateHistoricalCounts(row) {
   const expected = row.repo === 'atto-lang/atto-source.java' ? [0,9,2]
-    : ['atto-lang/atto-source.rs','atto-lang/atto-source.wasm'].includes(row.repo) ? [8,11,0] : [0,11,0];
+    : ['atto-lang/atto-source.rs','atto-lang/atto-runtime.wasm'].includes(row.repo) ? [8,11,0] : [0,11,0];
   assert.deepEqual([row.positive_guest_executed,row.negative_rejected,row.negative_admitted],expected,'historical count drift: '+row.repo);
 }
 function validate(doc){
@@ -37,7 +37,7 @@ function validate(doc){
     // in a separately reviewed evidence update, not a silent relabeling.
     const expectedStatus={
       'atto-lang/atto-source.rs':'REFERENCE_GUEST_EXECUTED',
-      'atto-lang/atto-source.wasm':'SHARED_COMPILER_GUEST_EXECUTED',
+      'atto-lang/atto-runtime.wasm':'SHARED_COMPILER_GUEST_EXECUTED',
       'atto-lang/atto-source.atto':'BOOTSTRAP_NOT_EXECUTED',
       'atto-lang/atto-source.realtime':'BOOTSTRAP_NOT_EXECUTED',
       'atto-lang/atto-source.hdl':'SPECIALIZED_PROFILE_DISCOVERY'
@@ -60,7 +60,7 @@ function validate(doc){
     assert.equal(row.negative_rejected+row.negative_admitted,11);
     validateHistoricalCounts(row);
     if(row.status==='REFERENCE_GUEST_EXECUTED'||row.status==='SHARED_COMPILER_GUEST_EXECUTED'){
-      assert.equal(row.repo,row.status==='REFERENCE_GUEST_EXECUTED'?'atto-lang/atto-source.rs':'atto-lang/atto-source.wasm');
+      assert.equal(row.repo,row.status==='REFERENCE_GUEST_EXECUTED'?'atto-lang/atto-source.rs':'atto-lang/atto-runtime.wasm');
       assert.equal(row.positive_guest_executed,8);assert.equal(row.negative_rejected,11);
     }else {
       assert.ok(['DISCOVERY_FAILED','SPECIALIZED_PROFILE_DISCOVERY'].includes(row.status));

@@ -17,7 +17,8 @@ function validate(m,base){
   assert(c.status==="NOT_EXECUTED","unverified case evidence");
  }
  assert(JSON.stringify(Object.keys(m.backends).sort())===JSON.stringify(bs),"backend roster");
- for(const b of bs){const r=m.backends[b];assert(Object.keys(r).length===2&&r.repository==="atto-lang/atto-source."+b&&r.status==="NOT_EXECUTED","unverified backend evidence");}
+ // atto-runtime.wasm was renamed from atto-source.wasm (runtime host, not a compiler).
+ for(const b of bs){const r=m.backends[b];assert(Object.keys(r).length===2&&r.repository===(b==="wasm"?"atto-lang/atto-runtime.wasm":"atto-lang/atto-source."+b)&&r.status==="NOT_EXECUTED","unverified backend evidence");}
  return {targets:ids.length,backends:bs.length,cells:ids.length*bs.length};
 }
 function selftest(m,base){

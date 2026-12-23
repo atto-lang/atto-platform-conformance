@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifest = JSON.parse(readFileSync(resolve(root,'contracts/pointer-ref-local-v1.json'),'utf8'));
 const anchors = {"PRL-009":["ptr = ref! value;","deref! ptr;","unref! ptr;"],"PRL-010":["ref!value;","deref!ptr;","unref!ptr;"],"PRL-011":["rt ref (value);","deref! (ptr);","rt unref (ptr);"],"PRL-012":["first = rt deref ptr;","second = deref! ptr;"],"PRL-013":["rt unref ptr;","value = 43;","return answer;"],"PRL-014":["unref! first;","second = ref! value;","rt unref second;"],"PRL-015":["rt ref left;","rt ref right;","rt unref p;"],"PRL-016":["first = rt ref value;","second = rt ref value;","unref! second;"],"PRL-017":["rt ref (40 + 2);"],"PRL-018":["duplicate = ptr;"],"PRL-019":["drop! value;","unref! ptr;"],"PRL-020":["Pointer<bool> ptr = rt ref value;"],"PRL-021":["restored: int = unref! ptr;"],"PRL-022":["do if early then","return answer;","rt unref ptr;"],"PRL-023":["do if release then","rt unref ptr;"],"PRL-024":["ptr = &value;"],"PRL-025":["answer = *ptr;"],"PRL-026":["deref !ptr;"],"PRL-027":["unref !ptr;"],"PRL-028":["rt deref 42;"],"PRL-029":["copy! ptr;"],"PRL-030":["share! ptr;"],"PRL-031":["drop! value;","rt ref value;"],"PRL-032":["unref! value;"],"PRL-033":["ptr.close();"],"PRL-034":["ptr.write_at(0, 13);"],"PRL-035":["ptr as int;"],"PRL-036":["let value: int;","deref! ptr;"]};
-const backends = ["atto-source.atto","atto-source.cranelift","atto-source.forge","atto-source.hdl","atto-source.java","atto-source.js","atto-source.llvm","atto-source.net","atto-source.realtime","atto-source.rs","atto-source.wasm"];
+const backends = ["atto-source.atto","atto-source.cranelift","atto-source.forge","atto-source.hdl","atto-source.java","atto-source.js","atto-source.llvm","atto-source.net","atto-source.realtime","atto-source.rs","atto-runtime.wasm"];
 function source(path) {
   assert.match(path,/^fixtures\/pointer-ref-local-v1\/(pass|fail)\/[a-z-]+\.atto$/);
   assert.ok(!path.includes('..'));
@@ -63,7 +63,7 @@ test('28 new scenarios are anchored to their distinct source-level behavior',()=
   }
 });
 test('eleven backend evidence slots stay fail-closed until real guest execution',()=>{
-  assert.deepEqual(Object.keys(manifest.backend_status).sort(),backends);
+  assert.deepEqual(Object.keys(manifest.backend_status).sort(),[...backends].sort());
   assert.equal(backends.length,11);
   for(const v of Object.values(manifest.backend_status)){
     assert.equal(v.status,'NOT_EXECUTED');

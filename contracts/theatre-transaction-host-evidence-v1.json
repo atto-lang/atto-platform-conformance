@@ -47,11 +47,11 @@
       }
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "guestStatus": "NOT_EXECUTED",
       "evidenceStatus": "MERGED_REFERENCE_NOT_REQUALIFIED",
       "reference": {
-        "pr": "https://github.com/atto-lang/atto-source.wasm/pull/1064",
+        "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/1064",
         "head": "1f07fccd125007e54fe91bbcf401fc929d3f4d8f",
         "classification": "HOST_AUTHENTICATION_BOUNDARY_REFERENCE"
       }

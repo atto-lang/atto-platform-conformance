@@ -18,7 +18,7 @@ export function classifyNegative(f, positivePassed, run, artifact) {
 }
 
 function checkBackends(manifest) {
-  const expected = ['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>'atto-lang/atto-source.'+x);
+  const expected = ['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x)));
   if (manifest.backend_count !== expected.length || !Array.isArray(manifest.backends) || manifest.backends.length !== expected.length) {
     throw Error('invalid eleven-backend inventory');
   }

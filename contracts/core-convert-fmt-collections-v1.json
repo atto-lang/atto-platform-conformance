@@ -27,7 +27,7 @@
     },
     {
       "id": "wasm",
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "headSha": "46848ccf6f07e6c8e558fa5ed276b54ee7137a2e",
       "guestStatus": "NOT_EXECUTED",
       "borrowStatus": "NOT_EXECUTED"

@@ -11,7 +11,7 @@ const expectedBackends = [
   'atto-source.atto', 'atto-source.cranelift', 'atto-source.forge',
   'atto-source.hdl', 'atto-source.java', 'atto-source.js',
   'atto-source.llvm', 'atto-source.net', 'atto-source.realtime',
-  'atto-source.rs', 'atto-source.wasm',
+  'atto-source.rs', 'atto-runtime.wasm',
 ].sort();
 const blobSha = bytes => createHash('sha1')
   .update('blob ' + bytes.length + String.fromCharCode(0))
@@ -21,7 +21,7 @@ test('all eleven backends remain uncertified for these new fixtures', () => {
   assert.equal(m.claim, 'TARGET_ONLY_NOT_GUEST_VERIFIED');
   assert.deepEqual(Object.keys(m.backends).sort(), expectedBackends);
   for (const [name, row] of Object.entries(m.backends)) {
-    assert.ok(name.startsWith('atto-source.'));
+    assert.ok(name.startsWith('atto-source.') || name==='atto-runtime.wasm');
     assert.equal(row.status, 'NOT_EXECUTED');
     assert.equal(row.compiler_head, null);
     assert.equal(row.guest_receipt, null);

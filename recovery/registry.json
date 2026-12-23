@@ -45,7 +45,7 @@
       "integration": "NOT_ASSESSED"
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "commit": "994547a3e23b00ab5f5d59a074fe9df89ff2b1e7",
       "branch": "recovery/orphan-994547a3e23b",
       "objective": "checked multiplication and lifecycle",

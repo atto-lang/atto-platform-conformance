@@ -28,7 +28,7 @@ index. Authority split (per
 | B3 | LLVM | `atto-source.llvm` |
 | B4 | .NET (CIL / Native AOT) | `atto-source.net` |
 | B5 | Cranelift | `atto-source.cranelift` |
-| B6 | Wasm | `atto-source.wasm` |
+| B6 | Wasm | `atto-runtime.wasm` |
 | B7 | Wasmtime | `atto-source.wasmtime` |
 | B8 | JavaScript | `atto-source.js` |
 | B9 | Forge | `atto-source.forge` |

@@ -13,7 +13,7 @@ test('candidate inventory cannot certify backend execution', () => {
   assert.equal(manifest.schema, 'atto.pair-binding-equivalence.v1');
   assert.equal(manifest.status, 'SOURCE_CANDIDATE_ONLY');
   assert.equal(manifest.backend_count, backendRoles.length);
-  assert.deepEqual(manifest.backends.map(b => b.repo), backendRoles.map(r => 'atto-lang/atto-source.' + r));
+  assert.deepEqual(manifest.backends.map(b => b.repo), backendRoles.map(r=>r==='wasm' ? 'atto-lang/atto-runtime.wasm' : (r==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+r)));
   for (const b of manifest.backends) {
     assert.equal(b.guest_status, 'NOT_EXECUTED');
     assert.equal(b.receipt, null);

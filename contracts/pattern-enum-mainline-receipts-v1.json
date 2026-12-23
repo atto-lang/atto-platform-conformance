@@ -14,7 +14,7 @@
       "new_positive": 12,
       "new_negative": 13,
       "registry": "pattern-enum-closed-range-i64-v1.json",
-      "registry_blob": "0b2106b5513cd353cfbbaa21153074eab4b7d8ab",
+      "registry_blob": "a92666483622de2f7b3f856e1e65278e36bca677",
       "exact_positive_ids": [
         "reordered-sign",
         "inclusive-halves",
