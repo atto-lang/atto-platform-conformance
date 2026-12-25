@@ -35,3 +35,6 @@ Compare every committed result to independent full evaluation. Assert reuse via 
 
 ## Scalar weight boundary qualification
 Candidate source: atto-lang/atto-common-source commit 31ddcfde75f309ed41054f7e322c8e4aad6a36f1, stdlib/std/zset_weights.atto. Test checked_add and checked_retract on Cartesian product of MIN, MIN+1, -100, -1, 0, 1, 100, MAX-1, MAX; negate each value. Compare with arbitrary-precision integer oracle, returning None outside signed i64 range. Include zero-presence and negative-presence checks. Host BigInt model passed 171 arithmetic comparisons; this is NOT_EXECUTED for actual Atto guests. Register and pin the unit, compile native positive/negative fixtures and record exact-head AOT evidence before claiming support. AI: OpenAI GPT-6.2 Sol.
+
+## Checked join weight multiplication
+Source candidate atto-lang/atto-common-source@2eadaa42d5557f127f13f03ede96d59d3f4dac0e. Test all pairs from MIN, MIN+1, -3037000500, -3037000499, -100, -2, -1, 0, 1, 2, 100, 3037000499, 3037000500, MAX-1, MAX. Independent arbitrary precision host model passed 225 comparisons, assuming signed division truncates toward zero. Require guest verification of division semantics, MIN * -1 rejection, zero products, negative weights, and atomic rejection of overflowing join epochs. Guest status NOT_EXECUTED. AI: OpenAI GPT-6.2 Sol.
