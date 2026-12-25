@@ -11,3 +11,24 @@ incremental fnc revenue(orders: ZSet<Order>) -> decimal {
     return orders.sum(|o| -> o.price);
 }
 ```
+
+## Concrete vectors (integration of #2388)
+| ID | Operation | Expected |
+|---|---|---|
+| INC-001 | Empty weighted collection | sum 0 |
+| INC-002 | Add (a,10) weight 2 | sum 20 |
+| INC-003 | Retract one (a,10) | sum 10 |
+| INC-004 | Replace remaining (a,10) with (a,15) | sum 15 |
+| INC-005 | Join weights 2 and 3 | weight 6 |
+| INC-006 | Retract one left occurrence | weight 3 |
+| INC-007 | Observe absent key then insert it | invalidate observer |
+| INC-008 | Edges a→b→c; delete b→c | a→c unreachable |
+| INC-009 | Fork sum 15; add 7 to child | parent 15, child 22 |
+| INC-010 | Abort before publication | prior version visible |
+| INC-011 | Crash after durable publication | new version recovered |
+| INC-012 | Stale writer epoch | reject without mutation |
+| INC-013 | Cancel with immutable borrow | no dangling reference; eventual retirement |
+| INC-014 | Mutate shared copy! view | reject |
+| INC-015 | Untracked clock read | reject or explicit effect boundary |
+| INC-016 | Join old weights 2,3; deltas 1,2 | new 15, delta 9; cross term 2 |
+Compare every committed result to independent full evaluation. Assert reuse via counters, not timing alone. These are design vectors, NOT_EXECUTED; convert to native positive/negative .atto fixtures after grammar alignment. AI: OpenAI ChatGPT.
