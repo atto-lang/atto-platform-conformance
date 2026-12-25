@@ -141,18 +141,40 @@
     {
       "id": "HU14",
       "profile": "llvm-native",
-      "status": "RUNTIME_ENFORCED",
-      "run_url": "https://github.com/cprev/atto-ci/actions/runs/49060797376",
-      "runner": "ubuntu-24.04 (private mirror)",
-      "executed_material_steps": 8,
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51819942753",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
       "source_repo": "atto-lang/atto-source.llvm",
-      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2254",
-      "source_sha": "1ea57709",
-      "source_sha_note": "merge commit; gate ran on branch head ecb9c40a04ac",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2495",
+      "source_sha": "404b2c7979d3c798a9a850b6e8d9f14a5bfdad1b",
+      "source_merge": "a0f85a91bc (llvm #2495 merged; gate ran on PR head source_sha)",
       "markers": [
-        "migrate.over_budget"
+        "ATTO_DEPLOY_MIGRATION_BUDGET_PASS hu=HU14 status=6 migrator_called=0 old_heap_kept=1"
       ],
-      "notes": "Heap layer (atto_actor_heap_migrate_budgeted_v1): one byte over budget is refused before any allocation or old-heap access. The deploy layer does not call it yet (no per-actor reservation)."
+      "budget_relation": "budget < staged",
+      "budget_observed": {
+        "budget": 1711,
+        "staged": 1712,
+        "note": "staged_bytes is platform-dependent; conformance keys on the relation, not the numbers"
+      },
+      "positive_boundary": "48-actor migration in the same run with budget == staged succeeds",
+      "old_heap_digest_before": "463ee27058b07833ce5ab9c034f6f888c141110094bc3e62ca23c9c032215a23",
+      "old_heap_digest_after": "463ee27058b07833ce5ab9c034f6f888c141110094bc3e62ca23c9c032215a23",
+      "heap_digest": {
+        "definition": "SHA-256(\"atto-cbc21-heap-digest:v1\\0\" || u64le(state_schema_id) || u32le(field_count) || i64le fields in slot order)",
+        "preimage_hex": "6174746f2d63626332312d686561702d6469676573743a763100662870fd6c4b8813020000000c000000000000000100000000000000",
+        "state_schema_id": "0x13884b6cfd702866",
+        "field_count": 2,
+        "fields": [
+          "12",
+          "1"
+        ],
+        "preimage_source": "RECONSTRUCTED: the gate printed only the digest for HU14. The unique preimage was found by exhaustive search over the agreed definition (same schema, 2 fields in [-50,3000]^2) and matches SHA-256 exactly. It was not printed by the gate.",
+        "before_means": "old heap read on the actor lane before the migrate_budgeted_v1 call (refusal precedes the migrator)",
+        "after_means": "re-read of the still-live old heap after the refusal"
+      },
+      "notes": "Deploy layer end to end: over budget (budget < staged) is refused with status 6 before the migrator runs. migrator_called=0 is evidenced by a declining migrator being installed: had it run, the status would be 5. The old heap is byte-identical across the refusal. The heap-layer evidence (llvm #2254, cprev run 49060797376, migrate.over_budget) is kept as prior evidence."
     },
     {
       "id": "HU14",
@@ -189,6 +211,7 @@
   ],
   "prior_runs": [
     "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818258699 (source aa08f4e9; same markers except HU07)",
-    "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497 (source 8fdaf06d; HU07 by behavioral continuity, digest NOT_RECORDED)"
+    "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497 (source 8fdaf06d; HU07 by behavioral continuity, digest NOT_RECORDED)",
+    "https://github.com/cprev/atto-ci/actions/runs/49060797376 (llvm #2254 heap layer; HU14 migrate.over_budget, RUNTIME_ENFORCED before deploy-layer wiring)"
   ]
 }

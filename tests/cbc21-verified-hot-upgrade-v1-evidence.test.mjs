@@ -80,3 +80,14 @@ test('old-heap digests are well formed, unchanged across refusal, and recomputab
     }
   }
 });
+
+test('budget refusals key on the relation, and reconstructed preimages are labelled', () => {
+  for (const e of evidence.entries.filter(x => x.id === 'HU14' && x.status === 'TESTED')) {
+    assert.equal(e.budget_relation, 'budget < staged');
+    assert.ok(e.budget_observed.budget < e.budget_observed.staged);
+    assert.ok(e.markers.some(m => /migrator_called=0/.test(m)), 'refusal must precede the migrator');
+  }
+  for (const e of evidence.entries.filter(x => x.heap_digest && x.heap_digest.preimage_source !== undefined)) {
+    assert.match(e.heap_digest.preimage_source, /^RECONSTRUCTED: /, `${e.id}: preimage provenance must be explicit`);
+  }
+});
