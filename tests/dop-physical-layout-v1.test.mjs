@@ -196,3 +196,83 @@ test('exhaustive small geometry across rows, widths, padding and group layouts',
     }
   }
 });
+
+// Extension to the existing host oracle, not guest code or hardware SIMD.
+// Allocate physical capacity independently of initialized logical length.
+// Poison bytes outside live cells, including both ABI padding and spare rows.
+test('explicit four-layout copy preserves every initialized scalar byte and leaves inactive bytes untouched', () => {
+  const kinds = ['aos','soa','aosoa','soaos'];
+  const fields = [
+    {name:'flag',bytes:1,alignment:1},
+    {name:'bits',bytes:8,alignment:8},
+    {name:'tag',bytes:2,alignment:4}
+  ];
+  const capacity = 13;
+  const plans = Object.fromEntries(kinds.map(kind => [kind, physicalLayoutV1({
+    kind, fields, rows:capacity, lanes:kind==='aosoa'?4:1,
+    groups:kind==='soaos'?[[2,0],[1]]:[]
+  })]));
+  const payload = (row, field, byte) => (row*31 + field*17 + byte*7 + 3) % 251;
+  // Include zero rows, exact tile boundaries, partial lanes and full capacity.
+  for (const live of [0,1,3,4,5,7,8,9,12,13]) {
+    for (const from of kinds) for (const to of kinds) {
+      const src = new Uint8Array(Number(plans[from].physicalBytes)).fill(255);
+      const dst = new Uint8Array(Number(plans[to].physicalBytes)).fill(254);
+      const liveDst = new Set();
+      for (let row=0;row<live;row++) for (let f=0;f<fields.length;f++) {
+        const a = Number(plans[from].address(row,f).absolute);
+        for (let b=0;b<fields[f].bytes;b++) src[a+b]=payload(row,f,b);
+      }
+      const before=src.slice();
+      for (let row=0;row<live;row++) for (let f=0;f<fields.length;f++) {
+        const a=Number(plans[from].address(row,f).absolute);
+        const b=Number(plans[to].address(row,f).absolute);
+        dst.set(src.subarray(a,a+fields[f].bytes),b);
+        for(let k=0;k<fields[f].bytes;k++) {
+          assert.ok(!liveDst.has(b+k),'duplicate live destination byte');
+          liveDst.add(b+k);
+        }
+      }
+      for (let row=0;row<live;row++) for (let f=0;f<fields.length;f++) {
+        const a=Number(plans[to].address(row,f).absolute);
+        for(let b=0;b<fields[f].bytes;b++) assert.equal(dst[a+b],payload(row,f,b));
+      }
+      for(let i=0;i<dst.length;i++) if(!liveDst.has(i)) assert.equal(dst[i],254);
+      assert.deepEqual(src,before,'conversion modified the source');
+    }
+  }
+});
+
+test('masked tail reference touches only initialized cells, not padded lanes or spare capacity', () => {
+  const fields=[{name:'x',bytes:8,alignment:8},{name:'y',bytes:1,alignment:1}];
+  for (const tile of [1,2,4,8,16]) {
+    const capacity=17;
+    const plan=physicalLayoutV1({kind:'aosoa',rows:capacity,fields,lanes:tile});
+    for(let live=0;live<=capacity;live++) for(const vector of [1,2,4,8,16]) {
+      const bytes=new Uint8Array(Number(plan.physicalBytes)).fill(165);
+      const expected=bytes.slice();
+      const touched=new Set();
+      // Independent scalar baseline; active lanes cannot address padding.
+      for(let row=0;row<live;row++) {
+        const at=Number(plan.address(row,0).absolute);
+        expected.fill(42,at,at+8);
+      }
+      for(let first=0;first<live;) {
+        const active=Math.min(vector,live-first,tile-first%tile);
+        for(let lane=0;lane<vector;lane++) {
+          if(lane>=active) continue;
+          const row=first+lane;
+          assert.ok(row<live && row<capacity);
+          assert.equal(Math.floor(row/tile),Math.floor(first/tile));
+          assert.ok(!touched.has(row),'duplicate vector lane');
+          touched.add(row);
+          const at=Number(plan.address(row,0).absolute);
+          bytes.fill(42,at,at+8);
+        }
+        first+=active;
+      }
+      assert.equal(touched.size,live);
+      assert.deepEqual(bytes,expected);
+    }
+  }
+});
