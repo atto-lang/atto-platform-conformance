@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "registry": "contracts/cbc21-verified-hot-upgrade-v1.json",
+  "scope": "Per-backend execution evidence for CBC21 HU cases. The registry stays a target list (all NOT_EXECUTED). Runtime-gate evidence is not compile-time admission evidence, and host or runtime harness markers are not proofs.",
+  "status_vocabulary": [
+    "TESTED",
+    "RUNTIME_ENFORCED",
+    "UNSUPPORTED",
+    "NOT_EXECUTED"
+  ],
+  "entries": [
+    {
+      "id": "HU01",
+      "profile": "llvm-native",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_CANARY_PASS",
+        "ATTO_DEPLOY_PROMOTE_PASS stable=v2 v2_leases=48"
+      ],
+      "notes": "Code-only v1->v2 adopts the same heap in place; acknowledged writes continue.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU02",
+      "profile": "llvm-native",
+      "status": "RUNTIME_ENFORCED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_SCHEMA_GATE_PASS refused=renamed,nonconstant"
+      ],
+      "notes": "A rename (no derivable migrate; renames never inferred, #684) is refused at runtime staging before adoption. The compile-time HU02 obligation is still NOT_EXECUTED.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU03",
+      "profile": "llvm-native",
+      "status": "RUNTIME_ENFORCED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_SCHEMA_GATE_PASS refused=renamed,nonconstant"
+      ],
+      "notes": "The v7 case: a new field with neither a carried source nor a constant initializer is refused at runtime staging before adoption. The compile-time HU03 obligation is still NOT_EXECUTED.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU04",
+      "profile": "llvm-native",
+      "status": "UNSUPPORTED",
+      "notes": "Native actor fields are i64-only, with no linear classification. Cannot be expressed until linear or resource fields exist natively."
+    },
+    {
+      "id": "HU05",
+      "profile": "llvm-native",
+      "status": "UNSUPPORTED",
+      "notes": "Same reason as HU04: no linear fields natively."
+    },
+    {
+      "id": "HU06",
+      "profile": "llvm-native",
+      "status": "RUNTIME_ENFORCED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_SCHEMA_GATE_PASS refused=renamed,nonconstant"
+      ],
+      "notes": "Partial: a non-constant new-field initializer is refused at staging. I/O, await and unbounded-allocation refusal in migrate is NOT_EXECUTED.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU07",
+      "profile": "llvm-native",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_MIGRATION_FAILURE_PASS hu=HU07 status=5 old_heap_kept=1 old_route_kept=1 supersede_refused=1"
+      ],
+      "old_heap_digest_before": "NOT_RECORDED",
+      "old_heap_digest_after": "NOT_RECORDED",
+      "notes": "A declining migrator returns status 5 DECLINED. The route is never adopted and supersede is refused. The old heap is shown intact by behavioral continuity (state keeps advancing on the old route); no byte digest was recorded yet.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU08",
+      "profile": "llvm-native",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_SCHEMA_MIGRATION_PASS rollback_refused=1"
+      ],
+      "notes": "Refusal branch only: a post-publication move-back returns status 9 (ROLLBACK_UNAVAILABLE). The reverse-migrator branch is not implemented: NOT_EXECUTED.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    },
+    {
+      "id": "HU14",
+      "profile": "llvm-native",
+      "status": "RUNTIME_ENFORCED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/49060797376",
+      "runner": "ubuntu-24.04 (private mirror)",
+      "executed_material_steps": 8,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2254",
+      "source_sha": "1ea57709",
+      "source_sha_note": "merge commit; gate ran on branch head ecb9c40a04ac",
+      "markers": [
+        "migrate.over_budget"
+      ],
+      "notes": "Heap layer (atto_actor_heap_migrate_budgeted_v1): one byte over budget is refused before any allocation or old-heap access. The deploy layer does not call it yet (no per-actor reservation)."
+    },
+    {
+      "id": "HU14",
+      "profile": "rust-native",
+      "status": "UNSUPPORTED",
+      "source_repo": "atto-lang/atto-source.rs",
+      "source_pr": "https://github.com/atto-lang/atto-source.rs/pull/1979",
+      "notes": "Static exclusion: Rust arenas are inline, with no runtime staging buffers (HU16 allows a reasoned exclusion)."
+    },
+    {
+      "id": "HU15",
+      "profile": "llvm-native",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 7,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "markers": [
+        "ATTO_DEPLOY_SCHEMA_MIGRATION_PASS canary_refused=1"
+      ],
+      "notes": "A schema-changing partial-traffic canary with no reverse migrator is refused (status 9).",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+    }
+  ],
+  "assertions_not_tested": [
+    {
+      "obligation": "HU-L5",
+      "profile": "llvm-native",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+      "notes": "Adoption runs at turn start with ensure(!awaiting) and no heap entered. This is asserted in code, not separately tested."
+    }
+  ],
+  "prior_runs": [
+    "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818258699 (source aa08f4e9; same markers except HU07)"
+  ]
+}
