@@ -32,3 +32,6 @@ incremental fnc revenue(orders: ZSet<Order>) -> decimal {
 | INC-015 | Untracked clock read | reject or explicit effect boundary |
 | INC-016 | Join old weights 2,3; deltas 1,2 | new 15, delta 9; cross term 2 |
 Compare every committed result to independent full evaluation. Assert reuse via counters, not timing alone. These are design vectors, NOT_EXECUTED; convert to native positive/negative .atto fixtures after grammar alignment. AI: OpenAI ChatGPT.
+
+## Scalar weight boundary qualification
+Candidate source: atto-lang/atto-common-source commit 31ddcfde75f309ed41054f7e322c8e4aad6a36f1, stdlib/std/zset_weights.atto. Test checked_add and checked_retract on Cartesian product of MIN, MIN+1, -100, -1, 0, 1, 100, MAX-1, MAX; negate each value. Compare with arbitrary-precision integer oracle, returning None outside signed i64 range. Include zero-presence and negative-presence checks. Host BigInt model passed 171 arithmetic comparisons; this is NOT_EXECUTED for actual Atto guests. Register and pin the unit, compile native positive/negative fixtures and record exact-head AOT evidence before claiming support. AI: OpenAI GPT-6.2 Sol.
