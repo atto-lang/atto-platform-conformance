@@ -142,15 +142,17 @@
       "id": "HU14",
       "profile": "llvm-native",
       "status": "TESTED",
-      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51819942753",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51841709540",
       "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
       "executed_material_steps": 7,
       "source_repo": "atto-lang/atto-source.llvm",
-      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2495",
-      "source_sha": "404b2c7979d3c798a9a850b6e8d9f14a5bfdad1b",
-      "source_merge": "a0f85a91bc (llvm #2495 merged; gate ran on PR head source_sha)",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2496",
+      "source_sha": "6e745491b6d4325ddd7e3eabccc67b2909c8940e",
+      "source_merge": "932a000305 (llvm #2496 merged; gate ran on PR head source_sha)",
       "markers": [
-        "ATTO_DEPLOY_MIGRATION_BUDGET_PASS hu=HU14 status=6 migrator_called=0 old_heap_kept=1"
+        "ATTO_DEPLOY_MIGRATION_BUDGET_PASS hu=HU14 status=6 migrator_called=0 old_heap_kept=1",
+        "ATTO_HEAP_DIGEST_INDEPENDENT_PASS hu=HU14 opt=0",
+        "ATTO_HEAP_DIGEST_INDEPENDENT_PASS hu=HU14 opt=2"
       ],
       "budget_relation": "budget < staged",
       "budget_observed": {
@@ -170,7 +172,7 @@
           "12",
           "1"
         ],
-        "preimage_source": "RECONSTRUCTED: the gate printed only the digest for HU14. The unique preimage was found by exhaustive search over the agreed definition (same schema, 2 fields in [-50,3000]^2) and matches SHA-256 exactly. It was not printed by the gate.",
+        "preimage_source": "PRINTED_BY_GATE: ATTO_HEAP_DIGEST_PREIMAGE hu=HU14, recomputed by the gate with shasum at -O0 and -O2. It matches byte for byte the earlier search reconstruction (fields 12,1).",
         "before_means": "old heap read on the actor lane before the migrate_budgeted_v1 call (refusal precedes the migrator)",
         "after_means": "re-read of the still-live old heap after the refusal"
       },
@@ -212,6 +214,7 @@
   "prior_runs": [
     "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818258699 (source aa08f4e9; same markers except HU07)",
     "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497 (source 8fdaf06d; HU07 by behavioral continuity, digest NOT_RECORDED)",
-    "https://github.com/cprev/atto-ci/actions/runs/49060797376 (llvm #2254 heap layer; HU14 migrate.over_budget, RUNTIME_ENFORCED before deploy-layer wiring)"
+    "https://github.com/cprev/atto-ci/actions/runs/49060797376 (llvm #2254 heap layer; HU14 migrate.over_budget, RUNTIME_ENFORCED before deploy-layer wiring)",
+    "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51819942753 (source 404b2c79; HU14 digest printed, preimage reconstructed by search)"
   ]
 }
