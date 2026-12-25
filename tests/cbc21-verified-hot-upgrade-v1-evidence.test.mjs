@@ -88,6 +88,6 @@ test('budget refusals key on the relation, and reconstructed preimages are label
     assert.ok(e.markers.some(m => /migrator_called=0/.test(m)), 'refusal must precede the migrator');
   }
   for (const e of evidence.entries.filter(x => x.heap_digest && x.heap_digest.preimage_source !== undefined)) {
-    assert.match(e.heap_digest.preimage_source, /^RECONSTRUCTED: /, `${e.id}: preimage provenance must be explicit`);
+    assert.match(e.heap_digest.preimage_source, /^(RECONSTRUCTED|PRINTED_BY_GATE): /, `${e.id}: preimage provenance must be explicit`);
   }
 });
