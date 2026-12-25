@@ -53,3 +53,30 @@ test('partial coverage is stated, never silently promoted', () => {
 test('the target registry itself remains unpromoted', () => {
   for (const c of registry.cases) assert.equal(c.status, 'NOT_EXECUTED');
 });
+
+test('old-heap digests are well formed, unchanged across refusal, and recomputable from the preimage', async () => {
+  const { createHash } = await import('node:crypto');
+  const HEX = /^[0-9a-f]{64}$/;
+  const TAG = Buffer.from('atto-cbc21-heap-digest:v1\0');
+  for (const e of evidence.entries) {
+    for (const k of ['old_heap_digest_before', 'old_heap_digest_after']) {
+      if (e[k] !== undefined) assert.ok(e[k] === 'NOT_RECORDED' || HEX.test(e[k]), `${e.id}: ${k}`);
+    }
+    if (HEX.test(e.old_heap_digest_before ?? '') || HEX.test(e.old_heap_digest_after ?? '')) {
+      // A refusal case may claim the old heap intact only if before equals after.
+      assert.equal(e.old_heap_digest_before, e.old_heap_digest_after, `${e.id}: old heap changed`);
+      const d = e.heap_digest;
+      assert.ok(d && typeof d.preimage_hex === 'string', `${e.id}: digest without preimage`);
+      const b = Buffer.from(d.preimage_hex, 'hex');
+      assert.ok(b.subarray(0, TAG.length).equals(TAG), `${e.id}: domain tag`);
+      let o = TAG.length;
+      assert.equal('0x' + b.readBigUInt64LE(o).toString(16), d.state_schema_id); o += 8;
+      assert.equal(b.readUInt32LE(o), d.field_count); o += 4;
+      const fields = [];
+      for (let i = 0; i < d.field_count; i++) { fields.push(b.readBigInt64LE(o).toString()); o += 8; }
+      assert.equal(o, b.length, `${e.id}: trailing preimage bytes`);
+      assert.deepEqual(fields, d.fields);
+      assert.equal(createHash('sha256').update(b).digest('hex'), e.old_heap_digest_before, `${e.id}: digest mismatch`);
+    }
+  }
+});
