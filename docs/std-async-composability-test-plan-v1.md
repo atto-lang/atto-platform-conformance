@@ -49,3 +49,43 @@ Exercise `suspends` and its equivalent spellings `susp`, `⧖` and `∂`. Includ
 [Five executable inputs](../fixtures/callable-suspension-v1/manifest.json) isolate the initializer effect. Compile each file separately in a clean output directory. Execute the positive module and inspect its integer return value. Require a typed mismatch at the marker and no emitted module for each negative. A backend that rejects every marked lambda as unsupported has yet to demonstrate the mismatch.
 
 Local Node 24.24.0 check of [JS scalar compiler 4caf972](https://github.com/atto-lang/atto-source.js/commit/4caf972bc14408e8b3c0d366c1e897e7de980363) against fixture revision `9916c606e46fd76d552f607252bf8831a31bb4e9` used the in-memory `compile` entry point. The ordinary emitted ESM returned 42. All four marked inputs threw `E_CALLBACK_EFFECT` at 3:5 before returning a module. The manifest tracks outstanding portable qualification. A22 still requires actual collection dispatch. See [the JS tests](https://github.com/atto-lang/atto-source.js/pull/1347) and [the language contract](https://github.com/atto-lang/atto-spec/pull/907).
+
+## Executable fixtures v1
+
+[`fixtures/std-async-composition-v1`](../fixtures/std-async-composition-v1/manifest.json) turns A02, A03, A04, A05, A08 and A18 into runnable guest programs. It also adds cases for `any` and `parallel_limit`. The fixtures follow the normative [std.async composition contract](https://github.com/atto-lang/atto-spec/blob/main/language/std-async-composition-v1.md).
+
+Run them against any backend that can execute a `.atto` file:
+
+```bash
+node bin/std-async-composition-v1.mjs --backend <name> -- <command that runs one .atto file>
+```
+
+Status, all 14 cases (fixtures use canonical `susp fnc`; Futures come from `task { }`):
+
+- Java: EXECUTED_LOCAL, 14/14, at atto-lang/atto-source.java#3912 head `0410d5bc37` ([evidence](../evidence/std-async-composition-v1-java-20261219.json)).
+- rs: REJECTS_UNSUPPORTED, every case rejected with no artifact ([evidence](../evidence/std-async-composition-v1-rs-20261219.json), atto-lang/atto-source.rs#2296).
+- llvm: REJECTS_UNSUPPORTED, every case rejected with no artifact ([evidence](../evidence/std-async-composition-v1-llvm-20261219.json), prerequisites in atto-lang/atto-source.llvm#2473).
+- Every other backend: NOT_EXECUTED.
+
+REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A06, A07, A09–A13, A16 and A17 still need fixtures, as do the actor parts of A01 and A14, and A19–A30 are unchanged.
+
+### Expanded qualification matrix
+
+The runner now covers 69 cases. Nine cover the channel stage
+`Future.map_limit(input, limit, worker, output)` (A14, A15). A01-TASK covers ordered task inputs only.
+Actor replies still require a separate guest. The first 14 cases retain
+their historical local receipts. Unsupported rejection may happen before
+resolution of Future members and cannot demonstrate operation coverage.
+
+| Backend | Historical 14 | 69 single | 69 multi |
+| --- | --- | --- | --- |
+| Java | local 14/14 | local 69/69, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20261226.json)) | NOT_EXECUTED |
+| rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
+| LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
+| Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |
+
+Run the backend command twice with the applicable guest scheduler settings.
+Record observed mode and exact compiler revision separately. Preserve full
+diagnostics for failures. Promote only after independent evidence review.
+Use a separate lifecycle lane for same-task TaskId, bounded waiters, cleanup,
+retained bytes and no-collection checks. These stdout cases cannot prove them.
