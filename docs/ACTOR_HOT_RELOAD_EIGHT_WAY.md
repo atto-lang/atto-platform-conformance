@@ -1,5 +1,7 @@
 # Oreslang actor hot-reload — eight transitions × two actor kinds
 
+**Scope clarification.** The historical JIT labels below refer only to optional optimization or instrumentation of an independently runnable AOT actor generation. JIT-only images are inadmissible. A dynamically linked dependency or a dynamic dispatch site never grants live upgrade rights. Ordinary bindings remain pinned.
+
 **Status: draft release gate: sixteen SHARED/PRIVATE actor-kind × backend/mode cases. Real source-compiled slices have passed; complete AOT/JIT parity has NOT.**
 
 For each of the eight backend/mode transitions below, require **both SHARED and PRIVATE** actor observations (16 independent records, schema v2). This matrix tests **guest code** transitions, not simply whether the Oreslang

@@ -52,10 +52,10 @@ test('every backend and supported profile remains structurally reviewed, never r
         x.execution.runtimeGuestJitUsed = true;
       }
       const result = inspect(x);
-      assert.equal(result.structurallyValid, true, backend + ':' + mode);
+      assert.equal(result.structurallyValid, mode === 'full-aot', backend + ':' + mode);
       assert.equal(result.releaseQualified, false, backend + ':' + mode);
       assert.equal(result.ok, false, backend + ':' + mode);
-      assert.match(result.classification, /STRUCTURAL_REVIEW_REQUIRED$/);
+      assert.equal(result.classification, mode === 'full-aot' ? 'AOT_STRUCTURAL_REVIEW_REQUIRED' : 'INVALID');
     }
   }
 });

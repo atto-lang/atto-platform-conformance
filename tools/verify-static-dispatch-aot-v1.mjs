@@ -149,3 +149,36 @@ if(process.argv[1] && fileURLToPath(import.meta.url)===resolve(process.argv[1]))
     process.exitCode=1;
   }
 }
+
+// Model one guest dependency edge and one logical call site. A mixed build
+// checks each edge independently. Never infer dispatch from a relocation.
+export function checkBindingPlan(plan) {
+  const fields = ['profile','linkage','dispatch','loaderVerified','authenticated',
+    'abiCompatible','effectsCompatible','beforeInit','jitOff','precompiled',
+    'interpreter','liveRebind','timingBounded','admitted','targets'];
+  keys(plan,fields,'binding plan');
+  for (const key of fields) if (!own(plan,key)) fail('missing '+key);
+  if (!['dev','release','strict-aot','hard-rt'].includes(plan.profile) ||
+      !['static','dynamic'].includes(plan.linkage) ||
+      !['static','dynamic'].includes(plan.dispatch)) fail('unknown binding mode');
+  for (const key of fields.slice(3,-2))
+    if (typeof plan[key] !== 'boolean') fail('invalid '+key);
+  if (!plan.jitOff || !plan.precompiled || plan.interpreter || plan.liveRebind)
+    fail('requires pinned precompiled baseline');
+  if (!plan.authenticated || !plan.abiCompatible || !plan.effectsCompatible || !plan.beforeInit)
+    fail('dependency admission failed');
+  if (plan.linkage === 'dynamic' &&
+      (!plan.loaderVerified || ['strict-aot','hard-rt'].includes(plan.profile)))
+    fail('dynamic binding forbidden');
+  if (plan.profile === 'hard-rt' && !plan.timingBounded) fail('missing timing bound');
+  for (const list of [plan.admitted,plan.targets]) {
+    if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length)
+      fail('empty or duplicate targets');
+    for (const entry of list) boundText(entry,'entry');
+  }
+  if (plan.dispatch === 'static' && plan.targets.length !== 1)
+    fail('static dispatch requires one target');
+  const allowed = new Set(plan.admitted);
+  if (plan.targets.some(t => !allowed.has(t))) fail('unadmitted target');
+  return {status:'SOURCE_CONTRACT_ONLY',verified:false};
+}

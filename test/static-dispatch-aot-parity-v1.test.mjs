@@ -93,3 +93,35 @@ test('mutation of source-only status, category or fixture path rejects',()=>{
     m=>m.pending[0].status='VERIFIED'
   ]) {const m=copy(manifest);mutate(m);assert.throws(()=>validateManifest(m),/DISPATCH_PARITY_REJECT/);}
 });
+
+import {checkBindingPlan} from '../tools/verify-static-dispatch-aot-v1.mjs';
+
+function binding(profile,linkage,dispatch) {
+  return {profile,linkage,dispatch,loaderVerified:linkage==='dynamic',
+    authenticated:true,abiCompatible:true,effectsCompatible:true,beforeInit:true,
+    jitOff:true,precompiled:true,interpreter:false,liveRebind:false,
+    timingBounded:profile==='hard-rt',admitted:['A','B'],
+    targets:dispatch==='static'?['A']:['A','B']};
+}
+for (const profile of ['dev','release','strict-aot','hard-rt'])
+  for (const linkage of ['static','dynamic'])
+    for (const dispatch of ['static','dynamic'])
+      test(profile+' / '+linkage+' package / '+dispatch+' dispatch',()=>{
+        const b=binding(profile,linkage,dispatch);
+        if (linkage==='dynamic' && ['strict-aot','hard-rt'].includes(profile)) {
+          assert.throws(()=>checkBindingPlan(b),/dynamic binding forbidden/);
+          return;
+        }
+        assert.deepEqual(checkBindingPlan(b),{status:'SOURCE_CONTRACT_ONLY',verified:false});
+        for (const change of [{precompiled:false},{jitOff:false},{interpreter:true},
+          {beforeInit:false},{authenticated:false},{abiCompatible:false},
+          {effectsCompatible:false},{liveRebind:true},{targets:['C']},{targets:[]},
+          {targets:['A','A']},{dispatch:'unknown'},{linkage:'unknown'}])
+          assert.throws(()=>checkBindingPlan({...b,...change}),/DISPATCH_PARITY_REJECT/);
+        if (linkage==='dynamic')
+          assert.throws(()=>checkBindingPlan({...b,loaderVerified:false}),/dynamic binding forbidden/);
+        if (dispatch==='static')
+          assert.throws(()=>checkBindingPlan({...b,targets:['A','B']}),/one target/);
+        if (profile==='hard-rt')
+          assert.throws(()=>checkBindingPlan({...b,timingBounded:false}),/timing bound/);
+      });
