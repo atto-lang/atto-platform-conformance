@@ -28,7 +28,19 @@
       "kind": "positive",
       "scenario": "randomized turn sequences: every incremental member returns the same value in incremental and fresh mode",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "400 seeded random programs x 30 turns vs fresh evaluation",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -55,7 +67,19 @@
       "kind": "positive",
       "scenario": "after update_prices, cost() is recomputed and forecast() is reused (evaluation counters)",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "scenario evaluation counters",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -64,7 +88,19 @@
       "kind": "positive",
       "scenario": "changing price for sku-1 invalidates price_of(\"sku-1\") but not price_of(\"sku-2\")",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "scenario evaluation counters",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -73,7 +109,19 @@
       "kind": "positive",
       "scenario": "an iteration over prices falls back to collection-level dependency and is invalidated by any price change",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "scenario: cost (iterates prices) re-runs on any price change",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -82,7 +130,19 @@
       "kind": "positive",
       "scenario": "when cost() recomputes to an Eq-equal value, plan() is not recomputed",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "scenario: swapped prices give Eq cost, plan not re-run",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -91,7 +151,19 @@
       "kind": "negative",
       "scenario": "a commit during a long evaluation does not mix revisions; the result is tagged with the revision it read",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "randomized mid-evaluation commits compared against fresh at the starting revision",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -100,7 +172,19 @@
       "kind": "positive",
       "scenario": "with a cache budget of N entries, memory stays bounded and results still equal fresh mode after evictions",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "randomized budgets 1,2,3,5,unbounded; cache size checked after every query",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -127,7 +211,19 @@
       "kind": "negative",
       "scenario": "a static cycle between two incremental members is a compile error",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "static cycle a<->b",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -136,7 +232,19 @@
       "kind": "negative",
       "scenario": "a dynamic keyed cycle produces a typed CycleDetected failure, not a hang or stale value",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "keyed self-call when x=1",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -145,7 +253,19 @@
       "kind": "positive",
       "scenario": "a panicking evaluation caches nothing and the next call re-evaluates",
       "fixture": null,
-      "results": {},
+      "results": {
+        "host-reference-model": {
+          "status": "PASSED",
+          "evidence_class": "HOST_ONLY reference model (not a compiler or runtime)",
+          "how": "panic not cached, re-evaluated, recovers",
+          "atto-spec": "atto-lang/atto-spec#1074 @ 83421b2",
+          "model": "scripts/incremental-derived-actor-state-model.mjs",
+          "test": "tests/incremental-derived-actor-state-v1.test.mjs",
+          "mutants_detected": 7,
+          "date": "2026-12-25",
+          "local": "node v24.21.0"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
@@ -157,5 +277,6 @@
       "results": {},
       "status": "NOT_EXECUTED"
     }
-  ]
+  ],
+  "note_model": "host-reference-model results show the specified semantics are consistent and testable; they certify no backend. Registry status stays NOT_EXECUTED."
 }
