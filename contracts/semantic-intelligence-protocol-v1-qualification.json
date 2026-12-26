@@ -27,8 +27,25 @@
       "obligation_ref": "SIP-01",
       "kind": "positive",
       "scenario": "for each shared fixture, LSP publishDiagnostics codes, severities and spans equal the compiler's diagnostics-v2 output",
-      "fixture": null,
-      "results": {},
+      "fixture": "atto-cli tests/lsp_structured_diagnostics.rs",
+      "results": {
+        "atto-source.rs": {
+          "status": "PASSED",
+          "evidence_class": "local-host-run (not CI)",
+          "date": "2026-12-25",
+          "host": "macOS arm64, rustc 1.100.1",
+          "consumer": "atto-lang/atto-cli#87 @ 6948f72440650647623ccf5bdb26df9ddbcfe972",
+          "producer": "atto-lang/atto-source.rs#2295 @ 2b802c270be28ec281e436e22bdb35fd85524853 (attoc --diagnostics-v2)",
+          "test": "crates/oreslang-cli/tests/lsp_structured_diagnostics.rs::real_attoc_parity_when_available",
+          "cases": [
+            "E_TYPE",
+            "E_UNBOUND",
+            "E_UNBOUND on non-ASCII line (UTF-16 conversion)",
+            "accepted file"
+          ],
+          "scope": "diagnostic code, message and start position only; one producer; not guest execution"
+        }
+      },
       "status": "NOT_EXECUTED"
     },
     {
