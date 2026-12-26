@@ -1,0 +1,219 @@
+{
+  "schema": "callable-virtual-v1",
+  "status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "baseline",
+      "exit": 42,
+      "sha256": "4a938516d8baf8e5922edd1ed053593e5966b5fa2de4f45cb097c320b3881aa5"
+    },
+    {
+      "id": "ordinary",
+      "exit": 42,
+      "sha256": "20203795849f3a7cc1a9d5181690cfbccf52f07ef5d24f2995b258b4871b5a58"
+    },
+    {
+      "id": "call",
+      "exit": 42,
+      "sha256": "897b3159487b57a1910eadc2a9830d8d2a9461a0bedf3dd53885f06eddf2cce1"
+    },
+    {
+      "id": "do",
+      "exit": 42,
+      "sha256": "54d304792d24e33f36ddfbeff323a3df83b2323f7a269302230d2e4d5c357aae"
+    },
+    {
+      "id": "group",
+      "exit": 42,
+      "sha256": "da5fe0c0dc5ea0c0de8e997549e80984c6e1c61ae8b436aa6f7651683265c4ac"
+    },
+    {
+      "id": "pipeline",
+      "exit": 42,
+      "sha256": "d280fea9d6eadf2766df4c2cc69ba7a5cf0b7ae0bd6ffe0f9af1ec3cfbc05c12"
+    },
+    {
+      "id": "nested",
+      "exit": 42,
+      "sha256": "9610c064eee8586487cc5ebae05d35695ab96256c06b280b569ff9ca143338ce"
+    },
+    {
+      "id": "zero",
+      "exit": 42,
+      "sha256": "82b620b2163ce88e6785b149757f92d06916f78b1246e0ae7963f0f02ef6f25a"
+    },
+    {
+      "id": "zero-do",
+      "exit": 42,
+      "sha256": "ed76e27ac2a6c7064b73d27e4696ac4ee97c4f9db5c1a0e7775c1dfa4566257e"
+    },
+    {
+      "id": "dotted",
+      "exit": 42,
+      "sha256": "d82cc735393d76fae56f40106b67463ca3218fa7b5233e22adcf503783e9634c"
+    },
+    {
+      "id": "arity",
+      "exit": 2,
+      "sha256": "ef2661e8ec55fc43dcf22d1fb718e52f8f22df33e9844a0dcbced0dc4df67135"
+    },
+    {
+      "id": "arity-ref",
+      "exit": 2,
+      "sha256": "230a3003911f7f92651e624ef5939ef540418b7b2b82585c8e0ad2a1074db8a6"
+    },
+    {
+      "id": "signature",
+      "exit": 42,
+      "sha256": "c34a047941e5554b0e152ca8dc7bad8a396ca035d389d7071cb2c34d56d95701"
+    },
+    {
+      "id": "partial",
+      "exit": 42,
+      "sha256": "5cf450a60693f128db7c0e67151c5a0cc69a01c365e19a8b4183ff8c3c2d8b8c"
+    },
+    {
+      "id": "right",
+      "exit": 42,
+      "sha256": "0e9acdceed5c1a793b530a663122efde31a43f47a3f8f558faf1883efae36369"
+    },
+    {
+      "id": "legacy",
+      "exit": 42,
+      "sha256": "b3875cdf1c893bdd30659ec9cbc8332ce0e99400d581204fe1c7f374d9dab970"
+    },
+    {
+      "id": "remaining",
+      "exit": 1,
+      "sha256": "96379fc4414c169b07b4c6611d3590b182f24d21506ccae8beec91ce2c8b2d7b"
+    },
+    {
+      "id": "curry",
+      "exit": 42,
+      "sha256": "f8e669015e7f3d314d60601ac1a84d0af774339fc3bd6334456352b692d2a1ab"
+    },
+    {
+      "id": "compose",
+      "exit": 11,
+      "sha256": "3e33e486d396a51e1127f6bca1a4e6d3ddb7e1280b5af289d36686fe4e331eaa"
+    },
+    {
+      "id": "and-then",
+      "exit": 12,
+      "sha256": "6c8872b372d0a2c2bebc7cb87fe643393930c7533cdee99858cce33f7425139f"
+    },
+    {
+      "id": "partial-pipe",
+      "exit": 42,
+      "sha256": "aadff12bb0dd86a656c1d801a30a9856643b476f04c25368372643a20d2d0c1d"
+    },
+    {
+      "id": "empty-call",
+      "control": "zero",
+      "reject": "empty scoped call requires bang",
+      "sha256": "16ccccdccf107705708a5c2a736c4244423d1344d77c3d7815b193c0df2bc692"
+    },
+    {
+      "id": "empty-do",
+      "control": "zero-do",
+      "reject": "missing invocation bang",
+      "sha256": "8a6530c0ed8c94c1547535e3d569ed6394d8685013481f2a189cea719e74e451"
+    },
+    {
+      "id": "missing",
+      "control": "call",
+      "reject": "missing operands",
+      "sha256": "3319386dfdb40aaab592398df9ce561a3372e531bc635540fca634b0d3a9f672"
+    },
+    {
+      "id": "short",
+      "control": "do",
+      "reject": "wrong arity",
+      "sha256": "7678fa74c78fb7ad6af878a4a5b1f3c2105e4e448f473d352722b6b5b20809ee"
+    },
+    {
+      "id": "trailing",
+      "control": "call",
+      "reject": "empty item",
+      "sha256": "d4dde852f59223159c11a81be4f03596cd456de6fdc4bdc2b609468034302677"
+    },
+    {
+      "id": "ungrouped",
+      "control": "nested",
+      "reject": "ambiguous nested call",
+      "sha256": "79a13fcc819daf7b0df5866752f65717af446441cc08e3080a0b33d0cedc1f23"
+    },
+    {
+      "id": "arity-value",
+      "control": "arity-ref",
+      "reject": "reference cannot return int",
+      "sha256": "efd413b9b5d645f90cbfd5731e0fd3b2f41788ee98eca4eb9b7b6c3573c1bf05"
+    },
+    {
+      "id": "arity-extra",
+      "control": "arity",
+      "reject": "metadata takes zero arguments",
+      "sha256": "2839f35d5c539526323ae8930301ef7c0cececa7d018cd0e9bf939923467c7a6"
+    },
+    {
+      "id": "split",
+      "control": "arity",
+      "reject": "detached bang",
+      "sha256": "c96daf8a17fadf1660342d574b183ccf6674c53014d2731d9dc83a49dd9478c7"
+    },
+    {
+      "id": "ordinary-hole",
+      "control": "baseline",
+      "reject": "hole outside partial",
+      "sha256": "7d6de17d28ca7c1207e5445342daa3ef347673e92b5604ce4b4399b73592a582"
+    },
+    {
+      "id": "call-hole",
+      "control": "call",
+      "reject": "hole outside partial",
+      "sha256": "55e93832441317a157d6693f3dc7ce7588eae8ede948aff945b1c0b6d3710eb6"
+    },
+    {
+      "id": "split-slot",
+      "control": "partial",
+      "reject": "split colons",
+      "sha256": "5d116b69f70b16baef51513583b6aafd30e47f64b59815e2ca70e022531ade65"
+    },
+    {
+      "id": "group-slot",
+      "control": "partial",
+      "reject": "grouped hole",
+      "sha256": "1b41023f5d2baa7e411814f27a89d958dabbce9ffcb55aecdfae84927d6cc81d"
+    },
+    {
+      "id": "all-open",
+      "control": "partial",
+      "reject": "no bound slot",
+      "sha256": "4ce97186951a0eb5222bd02a0eb1a7dc0771c226ec5f067abfc7cc82e166b219"
+    },
+    {
+      "id": "no-hole",
+      "control": "partial",
+      "reject": "no open slot",
+      "sha256": "7ca3744f459471a967a6ffdadba8d2df2c6be6d6f2cfcf71f3441d9d0a1c7fc5"
+    },
+    {
+      "id": "qualified",
+      "control": "partial",
+      "reject": "unresolved qualified name pkg",
+      "sha256": "e5a2f1eeaed13cffbc481ca5fae77af0f7b8e7f2f13de1622bd05c6f2ca9d10b"
+    },
+    {
+      "id": "sig-extra",
+      "control": "signature",
+      "reject": "metadata takes zero arguments",
+      "sha256": "c56e5c8890c311fd60548374b94d8d0941c07a1449f638f89f4deda6a59caf78"
+    },
+    {
+      "id": "empty-curry",
+      "control": "curry",
+      "reject": "empty scoped call requires bang",
+      "sha256": "45b1ac8afad6ecbb5aa600ac0d5b82ce20076dc29083207ec5fdaadbc68374fc"
+    }
+  ]
+}
