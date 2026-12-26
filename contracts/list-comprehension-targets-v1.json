@@ -1,0 +1,147 @@
+{
+  "status": "TARGET_ONLY",
+  "spec": "atto-lang/atto-spec#861",
+  "cases": [
+    {
+      "id": "LC01",
+      "description": "empty source",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC02",
+      "description": "singleton",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC03",
+      "description": "stable ordering",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC04",
+      "description": "filter false",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC05",
+      "description": "filter true",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC06",
+      "description": "nested dependent source",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC07",
+      "description": "interleaved guards",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC08",
+      "description": "source evaluated once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC09",
+      "description": "projection evaluated once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC10",
+      "description": "lexical shadowing",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC11",
+      "description": "non-bool guard rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC12",
+      "description": "non-iterable rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC13",
+      "description": "incompatible projection rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC14",
+      "description": "mixed literal rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC15",
+      "description": "use after move rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC16",
+      "description": "escaping borrow rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC17",
+      "description": "iterator invalidation rejected",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC18",
+      "description": "exact array extent",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC19",
+      "description": "array extent mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC20",
+      "description": "fixed vector overflow",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC21",
+      "description": "zero-sized element accounting",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC22",
+      "description": "checked capacity arithmetic",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC23",
+      "description": "projection failure cleanup",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC24",
+      "description": "cancellation cleanup",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC25",
+      "description": "scheduler cooperation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC26",
+      "description": "explicit loop equivalence",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "backends": {
+    "java": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "net": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "rs": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED",
+    "hdl": "NOT_EXECUTED"
+  }
+}
