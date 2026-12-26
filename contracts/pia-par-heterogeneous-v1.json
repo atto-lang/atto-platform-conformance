@@ -1,0 +1,726 @@
+{
+  "schema": "draft/pia-par-heterogeneous-v1",
+  "status": "PROPOSED",
+  "spec_prs": [
+    "https://github.com/atto-lang/atto-spec/pull/757",
+    "https://github.com/atto-lang/atto-spec/pull/758"
+  ],
+  "evidence_policy": {
+    "guest_status": "NOT_EXECUTED",
+    "classes": [
+      "host_model",
+      "solver_certificate",
+      "offline_device_compile",
+      "cpu_guest",
+      "physical_gpu_guest"
+    ],
+    "physical_cuda_requires": [
+      "exact compiler commit and tree",
+      "fixture blob",
+      "toolchain and flags",
+      "device and driver",
+      "stepful run",
+      "observed output and error trace",
+      "independent provenance review"
+    ],
+    "negative_policy": "Semantic negatives require paired feature-positive control; generic unsupported parser rejection is not a pass.",
+    "no_promotion": [
+      "zero-step CI",
+      "host model",
+      "offline GPU IR",
+      "emulation"
+    ]
+  },
+  "profiles": [
+    {
+      "repository": "atto-source.java",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.llvm",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.wasm",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.forge",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.net",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.cranelift",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.rs",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.js",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.hdl",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.realtime",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    },
+    {
+      "repository": "atto-source.atto",
+      "status": "NOT_EXECUTED",
+      "physical_gpu_status": "NOT_EXECUTED"
+    }
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "empty index range",
+      "oracle": "no writes; identity on reduction",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P02",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "ragged partition",
+      "oracle": "each index covered exactly once",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P03",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "overlapping writes",
+      "oracle": "footprint conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P04",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "cross-worker read/write alias",
+      "oracle": "footprint conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P05",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "stride/offset overflow",
+      "oracle": "checked bounds before launch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P06",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "immutable prior-phase stencil",
+      "oracle": "equals sequential oracle",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P07",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "lane-dependent barrier",
+      "oracle": "collective trace divergence",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P08",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "uniform collective sequence",
+      "oracle": "all lanes publish then read",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P09",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "unordered floating addition without opt-in",
+      "oracle": "missing reduction law",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P10",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "checked sum with overflowing reassociation",
+      "oracle": "missing intermediate bounds",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P11",
+      "domain": "parallel",
+      "expectation": "accept",
+      "scenario": "ordered checked reduction",
+      "oracle": "same value or error as reference",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "P12",
+      "domain": "parallel",
+      "expectation": "reject",
+      "scenario": "partition gap",
+      "oracle": "coverage violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G01",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "strict CUDA SAXPY on physical device",
+      "oracle": "matches declared numerical oracle",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G02",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "strict CUDA absent",
+      "oracle": "typed device unavailable; no silent fallback",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G03",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "explicit CPU fallback",
+      "oracle": "same declared result; CPU evidence only",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G04",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "host write during device loan",
+      "oracle": "authority conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G05",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "cross-stream conflicting lease",
+      "oracle": "authority conflict",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G06",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "cancel then reuse before fence",
+      "oracle": "buffer remains quarantined",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G07",
+      "domain": "gpu",
+      "expectation": "accept",
+      "scenario": "cancel then physical retirement",
+      "oracle": "exactly one terminal result and safe reclaim",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G08",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "stale completion after actor restart",
+      "oracle": "no authority or outcome change",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G09",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "block barrier used for grid publication",
+      "oracle": "invalid memory scope",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G10",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "missing device capability or exhausted quota",
+      "oracle": "no launch or allocation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G11",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "faulted partial output published",
+      "oracle": "poison or typed error; no success",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "G12",
+      "domain": "gpu",
+      "expectation": "reject",
+      "scenario": "offline PTX receipt promoted to physical pass",
+      "oracle": "evidence class mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S01",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "dual request/response with close",
+      "oracle": "ordered trace and no live obligation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S02",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "send after endpoint moved",
+      "oracle": "linear state violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S03",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "non-dual branch labels",
+      "oracle": "protocol mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S04",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "wrong nominal payload",
+      "oracle": "type mismatch",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S05",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "drop live endpoint or ignore error",
+      "oracle": "unsettled obligation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S06",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "full mailbox failed admission",
+      "oracle": "sender retains state and ownership",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S07",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "duplicate or stale message",
+      "oracle": "no state advance",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S08",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "wrong role or protocol version",
+      "oracle": "no delivery",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S09",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "cancel races terminal result",
+      "oracle": "single terminal settlement",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S10",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "unproven cyclic wait under strict progress profile",
+      "oracle": "progress proof missing",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S11",
+      "domain": "session",
+      "expectation": "accept",
+      "scenario": "bounded acyclic pipeline",
+      "oracle": "conditional progress under declared assumptions",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "S12",
+      "domain": "session",
+      "expectation": "reject",
+      "scenario": "mutable state guard across suspending receive",
+      "oracle": "effect/loan violation",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X01",
+      "domain": "integration",
+      "expectation": "accept",
+      "scenario": "actor submits device job then explicit await",
+      "oracle": "single outcome; fence before reuse",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X02",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "GPU success notification before fence",
+      "oracle": "no host buffer authority",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X03",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "duplicate terminal notification on moved endpoint",
+      "oracle": "no second settlement",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "X04",
+      "domain": "integration",
+      "expectation": "reject",
+      "scenario": "zero-step or parser-only evidence as guest pass",
+      "oracle": "receipt rejected",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "target_profiles": [
+    {
+      "id": "java-graalvm",
+      "repository": "atto-source.java",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "llvm-native",
+      "repository": "atto-source.llvm",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "wasm-worker",
+      "repository": "atto-source.wasm",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "forge-native",
+      "repository": "atto-source.forge",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "net-nativeaot",
+      "repository": "atto-source.net",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "cranelift-native",
+      "repository": "atto-source.cranelift",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "rust-native",
+      "repository": "atto-source.rs",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "rust-wasm",
+      "repository": "atto-source.rs",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "js-worker",
+      "repository": "atto-source.js",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "hdl",
+      "repository": "atto-source.hdl",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "realtime",
+      "repository": "atto-source.realtime",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    },
+    {
+      "id": "atto-selfhosted",
+      "repository": "atto-source.atto",
+      "guest": "NOT_EXECUTED",
+      "physical_gpu": "NOT_EXECUTED",
+      "proof_lowering": "NOT_EXECUTED"
+    }
+  ],
+  "reference_solver": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-inductive-v1.smt2",
+    "git_blob_sha": "280a2c744d0977b5b0b1178be36361444526b49f",
+    "solver": "Z3 4.13.3.0",
+    "execution": "local shared-library SMT-LIB evaluator; exact blob verified after commit",
+    "queries": [
+      {
+        "case_ids": [
+          "P03"
+        ],
+        "claim": "width-four tile disjointness for distinct workers",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "P03",
+          "P04"
+        ],
+        "claim": "different residue classes cannot alias in one allocation",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "P05"
+        ],
+        "claim": "bounded nonnegative offset equals its uint32 wrapping representation",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "S06"
+        ],
+        "claim": "credit and queue ownership invariant preserved by atomic abstract transitions for arbitrary positive capacity",
+        "proof": "unsat",
+        "negative_control": "sat"
+      },
+      {
+        "case_ids": [
+          "G06",
+          "G07",
+          "X02"
+        ],
+        "claim": "abstract reclaim authority requires terminal and physical retirement",
+        "proof": "unsat",
+        "negative_control": "sat"
+      }
+    ],
+    "limitations": "Only stated abstract obligations; no typed HIR, generated code, byte-width memory interference, solver certificate validation, real transport, device fences, or backend promotion."
+  },
+  "session_isolation_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-session-isolation-v1.smt2",
+    "git_blob_sha": "c6a8647ebbee88f06ad80c184d8b5af450d5e98a",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "claims": [
+      {
+        "ids": [
+          "G08",
+          "S07"
+        ],
+        "claim": "distinct four-component keys cannot authorize two live jobs"
+      },
+      {
+        "ids": [
+          "G08",
+          "S07"
+        ],
+        "claim": "stale epoch cannot settle current job"
+      },
+      {
+        "ids": [
+          "S09",
+          "X03"
+        ],
+        "claim": "terminal outcome remains stable"
+      },
+      {
+        "ids": [
+          "G06",
+          "G07",
+          "X02"
+        ],
+        "claim": "success requires abstract fence predicate"
+      },
+      {
+        "ids": [
+          "S08",
+          "X03"
+        ],
+        "claim": "completion cannot mutate other distinct job"
+      }
+    ],
+    "positive_control": "matching fenced pending job can settle",
+    "limitations": "Atomic abstract callback, distinct keys assumed, no authenticated transport, physical device fence, concurrent implementation, compiler lowering or liveness proof."
+  },
+  "proof_binding_reference": {
+    "scope": "HOST_REFERENCE_ONLY",
+    "path": "tests/pia-par-proof-receipt-v1.test.mjs",
+    "git_blob_sha": "4137e627e045726ae236b44ddee7d84572883246",
+    "runner": "Node 22.16.0 --test (local)",
+    "passed": 35,
+    "failed": 0,
+    "positive": 1,
+    "negative": 34,
+    "trust_boundary": "Independent checker context is an input assumption. This tests proof-binding validation, not certificate parsing, authentication, provenance, or actual compiler check erasure.",
+    "bindings": [
+      "obligation",
+      "source",
+      "hir",
+      "query",
+      "dependencies",
+      "assumptions",
+      "checker",
+      "policy",
+      "target",
+      "numeric_mode",
+      "artifact"
+    ],
+    "promotion": "NONE"
+  },
+  "signed_lane_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-signed-lane-v1.smt2",
+    "git_blob_sha": "faade4d464118c5104cd43abbedac608bc1c5ea5",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "case_ids": [
+      "P05",
+      "G01"
+    ],
+    "claims": [
+      "admitted unsigned lane is nonnegative in signed order when signed count is positive",
+      "admitted lane is strictly smaller than positive count",
+      "conservative count <= floor(UINT64_MAX/4) excludes four-byte offset wrap"
+    ],
+    "counterexamples": [
+      "negative extent without signed gate",
+      "negative lane accepted by signed-only comparison",
+      "logical extent guard alone allows byte-offset wrap"
+    ],
+    "limitations": "64-bit bit-vector reference, no allocation provenance, byte capacity authorization, real compiler/device execution or refinement."
+  },
+  "footprint_sweep_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-footprint-sweep-v1.smt2",
+    "git_blob_sha": "2065d0ee48fdd0792a64f4741677b828e494cc07",
+    "solver": "Z3 4.13.3.0",
+    "verdicts": [
+      "unsat",
+      "sat",
+      "sat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat"
+    ],
+    "case_ids": [
+      "P03",
+      "P04",
+      "G04"
+    ],
+    "claims": [
+      "For sorted nonempty half-open intervals, new writer conflicts iff a prior endpoint exceeds its start; new reader conflicts iff a prior writer endpoint exceeds its start.",
+      "Maximum endpoint update preserves the existential prior-endpoint predicate."
+    ],
+    "induction": "Base: empty prefix maxima zero and nonnegative starts. Step: max(old,new)>start iff old>start or new>start; writer-only maximum is unchanged for a reader. The sorted-order premise ensures all earlier starts <= current start. Thus fold covers any finite sorted prefix.",
+    "negative_controls": [
+      "last interval only",
+      "ignores prior writer on a read",
+      "inclusive adjacency",
+      "discard maximum on update"
+    ],
+    "limitations": "Mathematical interval predicate and summary update only. Does not authenticate allocations, prove parser or machine arithmetic, ensure synchronization, or qualify physical GPU."
+  },
+  "checked_reduction_reference": {
+    "scope": "HOST_REFERENCE_SMT_ONLY",
+    "path": "formal/pia-par-checked-reduction-v1.smt2",
+    "git_blob_sha": "1284089a47d59be8e1ae507c6e056b652fafe9d6",
+    "solver": "Z3 4.8.12",
+    "execution": {
+      "head": "38b25c715c709d376d44d27f1cec242910eaea6c",
+      "tree": "e4559662768212d6db1c13a9739b9ba731c0b0fd",
+      "carrier_job": "https://github.com/zed-pkg/atto-ci/actions/runs/49217501466/job/151411227490",
+      "verdicts": [
+        "sat",
+        "sat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "sat"
+      ]
+    },
+    "claims": [
+      "Checked i64 addition is not unconditionally associative; either grouping may fail while the other succeeds.",
+      "A representable final sum is insufficient.",
+      "Both groupings with all intermediate sums representable produce the same result.",
+      "Zero is identity for representable i64 values.",
+      "Nonnegative operands with representable total satisfy the intermediate range conditions."
+    ],
+    "limitations": "Mathematical three-operand reference only. A compiler must separately establish domain invariants and preserve failure ordering for the whole reference and proposed tree. No guest, compiler lowering or physical device promotion."
+  }
+}
