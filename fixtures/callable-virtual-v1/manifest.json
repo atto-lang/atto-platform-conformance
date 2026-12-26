@@ -108,6 +108,71 @@
       "sha256": "aadff12bb0dd86a656c1d801a30a9856643b476f04c25368372643a20d2d0c1d"
     },
     {
+      "id": "ref-direct",
+      "sha256": "f22e222aa1e7582068caa334864c6103c695f37a1ecbb7451e7fa479401ff5c1",
+      "exit": 42
+    },
+    {
+      "id": "ref-group",
+      "sha256": "5016a72ff2b90ebadbc53add330148d5efb36f19265fa5debccc37dfd3853a07",
+      "exit": 42
+    },
+    {
+      "id": "ref-zero",
+      "sha256": "891cfaf5eeb7c4ab3d9ebd90d3de33e51cc05ce41b8adcae690f6ff193f89a3c",
+      "exit": 42
+    },
+    {
+      "id": "ref-arity",
+      "sha256": "05ff1ad95b782dee4c13d213de2affe25e061dceb1dcec3d4f71317566ca03b8",
+      "exit": 2
+    },
+    {
+      "id": "ref-signature",
+      "sha256": "17d9cb6f29ac210a4a589cfd1af15d1b0a9deb52b09914e8aeaaded838d507f6",
+      "exit": 42
+    },
+    {
+      "id": "ref-callback",
+      "sha256": "65c6a40a16cc90ed7913dd61650f1b7be30545e0407329ff45d2d62853501438",
+      "exit": 42
+    },
+    {
+      "id": "ref-bare",
+      "sha256": "7a1f5d0867bacfb644e32e9c6cb3c94b5d5a3c64bc0a028b3746c8beca72c732",
+      "exit": 42
+    },
+    {
+      "id": "ref-overload",
+      "sha256": "42b942584ef4418c7733fc73e59f2a4016e4f8645ff31777859b2ff228ddbb1a",
+      "exit": 42
+    },
+    {
+      "id": "ref-bound",
+      "sha256": "eca44c735c88a94d23119758ca14d986b3fe4002aee4f6da1cde55e1d2a01875",
+      "exit": 42
+    },
+    {
+      "id": "ref-bound-bare",
+      "sha256": "17d2fce5192a1d21a327733f008bebfb4a3cfff7e0ea2a6caf211ea28bfd3286",
+      "exit": 42
+    },
+    {
+      "id": "ref-bound-pass",
+      "sha256": "93a10576975c5d0c6a5ae55f9a5c36554702cf88dd3a168ceb5cd5f9450f8c4b",
+      "exit": 42
+    },
+    {
+      "id": "ref-remaining",
+      "sha256": "8e1682b931b053a201884c5a4c9d11bc7359518d7d35acb14feb93fb525741e1",
+      "exit": 42
+    },
+    {
+      "id": "ref-not-called",
+      "sha256": "c7a17312bdd4afb4352f6860ea6bff7f89fc2a5128706cdcc2b180c26b2fe596",
+      "exit": 1
+    },
+    {
       "id": "empty-call",
       "control": "zero",
       "reject": "empty scoped call requires bang",
@@ -214,6 +279,84 @@
       "control": "curry",
       "reject": "empty scoped call requires bang",
       "sha256": "45b1ac8afad6ecbb5aa600ac0d5b82ce20076dc29083207ec5fdaadbc68374fc"
+    },
+    {
+      "id": "ref-bang",
+      "sha256": "4c4d1a6d42d2ff2ced3a6ca54dd685ff43f509cf676187d3ce820cd21bc54ab2",
+      "control": "ref-zero",
+      "reject": "selector followed by bang"
+    },
+    {
+      "id": "ref-empty",
+      "sha256": "a8041076cd0c7def02577591fd8a43752b771f602d7e9708db67696980499d8c",
+      "control": "ref-zero",
+      "reject": "selector followed by call"
+    },
+    {
+      "id": "ref-args",
+      "sha256": "110dbe1ad4e284b3d6cd01e34a7139cdc1576a813001aff9de6e4dfb567b6039",
+      "control": "ref-direct",
+      "reject": "selector followed by operands"
+    },
+    {
+      "id": "ref-value",
+      "sha256": "9c3621213fc53ce1582fd24a9c444d2e128aeff67405a8eb15c48ee9e7c4745c",
+      "control": "ref-zero",
+      "reject": "callable is not int"
+    },
+    {
+      "id": "ref-arity-value",
+      "sha256": "e0fa06875a9aeea4424d9f97eaccde51f441ff60a0ac002e1d29cf9340854062",
+      "control": "ref-arity",
+      "reject": "callable is not int"
+    },
+    {
+      "id": "ref-scalar",
+      "sha256": "dbab017b0834df08704ae68349477281bf4d9481c05cbd8e3c1419234b5605f1",
+      "control": "ref-zero",
+      "reject": "noncallable receiver"
+    },
+    {
+      "id": "ref-dot",
+      "sha256": "58dd5a3616b4ba83bf8698bb2021796a92ba2c3db6d0168b18b134332d4516cc",
+      "control": "ref-callback",
+      "reject": "incomplete member"
+    },
+    {
+      "id": "ref-cb",
+      "sha256": "f579a2f8d1c750625be94b2789e8911e5ca1e59ae9831005ce27c910f433284c",
+      "control": "ref-callback",
+      "reject": "unknown selector"
+    },
+    {
+      "id": "ref-repeat",
+      "sha256": "051c0601976eac21f4065b48b55ad9dbce8f6f909e16610b8246a85a9cdbe989",
+      "control": "ref-callback",
+      "reject": "repeated selector"
+    },
+    {
+      "id": "ref-do",
+      "sha256": "0cb1eb9c7b520a4576ffb940574f1ed465ebce513f167cd9af2c86e58c03855c",
+      "control": "ref-callback",
+      "reject": "invocation-only operation"
+    },
+    {
+      "id": "ref-shape",
+      "sha256": "77f52387d42916a46cdfcb75096271fa1bfcd901612b26deb522baa96bf01afc",
+      "control": "ref-callback",
+      "reject": "incompatible callback arity"
+    },
+    {
+      "id": "ref-private",
+      "sha256": "f80959a9600dd54f0c4fbfa0bed4b377c7fb2989c9fe33e24232e77cf3687c87",
+      "control": "ref-bound-pass",
+      "reject": "inaccessible method"
+    },
+    {
+      "id": "ref-ambiguous",
+      "sha256": "bcbbf1abd8adac940b58308225b346969cfb8094602ffb5bbe14f93d7bf2d9aa",
+      "control": "ref-overload",
+      "reject": "ambiguous callable reference"
     }
   ]
 }

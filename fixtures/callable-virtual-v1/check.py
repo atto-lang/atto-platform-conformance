@@ -15,8 +15,15 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def unique_keys(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate JSON key")
+    return obj
+
+
 def validate(root):
-    data = json.loads((root / "manifest.json").read_bytes())
+    data = json.loads((root / "manifest.json").read_bytes(), object_pairs_hook=unique_keys)
+    require(set(data) == {"schema", "status", "cases"}, "unexpected fields")
     require(data["schema"] == "callable-virtual-v1" and
             data["status"] == "NOT_EXECUTED", "invalid contract")
     cases = data["cases"]
@@ -26,7 +33,9 @@ def validate(root):
         name = case["id"]
         require(re.fullmatch("[a-z-]+", name) and name not in seen, name)
         seen.add(name)
-        source = (root / (name + ".atto")).read_bytes()
+        path = root / (name + ".atto")
+        require(path.is_file() and not path.is_symlink(), name)
+        source = path.read_bytes()
         require(hashlib.sha256(source).hexdigest() == case["sha256"], name)
         if "exit" in case:
             require(set(case) == {"id", "sha256", "exit"} and
@@ -35,7 +44,7 @@ def validate(root):
         else:
             require(set(case) == {"id", "sha256", "control", "reject"} and
                     case["control"] in positives and case["reject"].strip(), name)
-    require(len(seen) == 39 and len(positives) == 21, "case inventory")
+    require(len(seen) == 65 and len(positives) == 34, "case inventory")
     require(seen == {p.stem for p in root.glob("*.atto")}, "unlisted source")
     return cases
 
@@ -45,11 +54,16 @@ def run(adapter, cases):
         name = case["id"]
         with TemporaryDirectory() as work:
             output = Path(work) / "guest"
+            source = Path(work) / "input.atto"
+            source.write_bytes((ROOT / (name + ".atto")).read_bytes())
+            require(hashlib.sha256(source.read_bytes()).hexdigest() == case["sha256"], name)
             result = subprocess.run(
-                [adapter, ROOT / (name + ".atto"), output],
+                [adapter, source, output],
                 cwd=work, capture_output=True, timeout=60)
+            require(not source.is_symlink() and
+                    hashlib.sha256(source.read_bytes()).hexdigest() == case["sha256"], name)
             if "exit" in case:
-                require(result.returncode == 0 and output.is_file(), name + " compile")
+                require(result.returncode == 0 and output.is_file() and not output.is_symlink(), name + " compile")
                 guest = subprocess.run([output], cwd=work, timeout=10)
                 require(guest.returncode == case["exit"], name + " result")
             else:
@@ -66,6 +80,6 @@ if __name__ == "__main__":
     checked = validate(ROOT)
     if options.adapter:
         run(options.adapter.resolve(strict=True), checked)
-        print("39 adapter cases completed")
+        print("65 adapter cases completed")
     else:
-        print("39 fixtures validated. Guest execution NOT_EXECUTED")
+        print("65 fixtures validated. Guest execution NOT_EXECUTED")
