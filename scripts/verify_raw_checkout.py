@@ -14,9 +14,13 @@ import subprocess
 import sys
 
 OID = re.compile(rb"[0-9a-f]{40}\Z")
-MAX_FILES = 2000
-MAX_FILE = 8 * 1024 * 1024
-MAX_TOTAL = 64 * 1024 * 1024
+# Budgets must cover the real checkout (11,157 tracked files, 154 MiB tree,
+# largest blob 12.6 MiB at 2026-12-21) with headroom, while still bounding
+# work for a malicious or runaway tree. The original 2000-file / 8 MiB /
+# 64 MiB limits predate the repository's growth and denied every checkout.
+MAX_FILES = 20000
+MAX_FILE = 32 * 1024 * 1024
+MAX_TOTAL = 256 * 1024 * 1024
 
 # A caller must not redirect Git's index, object store, repository, worktree,
 # configuration or replace refs through inherited process environment.
