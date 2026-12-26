@@ -55,6 +55,13 @@ test("std.async fixtures: backend claims cite evidence", () => {
 });
 
 import { judge } from "../bin/std-async-judge.mjs";
+test("the local Java single-worker receipt satisfies every current oracle", () => {
+  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20261226.json"), "utf8"));
+  assert.equal(ev.mode, "single");
+  assert.match(ev.compiler.head, /^[a-f0-9]{40}$/);
+  assert.deepEqual(ev.cases.map(r => r.source), manifest.cases.map(c => c.source));
+  ev.cases.forEach((r, i) => assert.ok(judge(manifest.cases[i], {...r, status: r.exit}), r.source));
+});
 test("negative oracles reject crashes, timeouts, unsupported and launch errors", () => {
   const c = {expect:"fail", text:"kaboom"};
   const normal = {status:1, stderr:"kaboom"};
@@ -64,7 +71,7 @@ test("negative oracles reject crashes, timeouts, unsupported and launch errors",
       {stdout:"ka",stderr:"boom"}]) assert.equal(judge(c,{...normal,...patch}),false);
 });
 test("historical guest receipts cannot qualify new fixtures or thread modes", () => {
-  assert.equal(manifest.cases.length,60);
+  assert.equal(manifest.cases.length,69);
   for (const [name, entry] of Object.entries(manifest.backends)) {
     if (entry.status === "NOT_EXECUTED") continue;
     for (const mode of ["single","multi"]) {

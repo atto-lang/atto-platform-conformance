@@ -486,6 +486,81 @@
       ],
       "expect": "stdout",
       "text": "[3, 1, 3]"
+    },
+    {
+      "source": "channel-stage-order.atto",
+      "plan_ids": [
+        "A04",
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "2 4 6 8 10 |count=5|closed=true"
+    },
+    {
+      "source": "channel-stage-chain.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "3 5 7 9 |4,4|closed=true"
+    },
+    {
+      "source": "channel-stage-empty.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "0|closed=true"
+    },
+    {
+      "source": "channel-stage-fail-fast.atto",
+      "plan_ids": [
+        "A08",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "cleanup|[Err(Error{message=bad item})]|closed=true"
+    },
+    {
+      "source": "channel-stage-fail-while-blocked.atto",
+      "plan_ids": [
+        "A08",
+        "A15"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=late})]|closed=true"
+    },
+    {
+      "source": "channel-stage-backpressure.atto",
+      "plan_ids": [
+        "A15"
+      ],
+      "expect": "stdout",
+      "text": "produced=3"
+    },
+    {
+      "source": "channel-stage-parent-cancel.atto",
+      "plan_ids": [
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "dd#cancelled|closed=true"
+    },
+    {
+      "source": "channel-stage-non-channel.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "output must be a Channel"
+    },
+    {
+      "source": "channel-stage-zero.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": "limit must be"
     }
   ],
   "backends": {

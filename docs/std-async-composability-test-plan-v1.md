@@ -67,18 +67,19 @@ Status, all 14 cases (fixtures use canonical `susp fnc`; Futures come from `task
 - llvm: REJECTS_UNSUPPORTED, every case rejected with no artifact ([evidence](../evidence/std-async-composition-v1-llvm-20261219.json), prerequisites in atto-lang/atto-source.llvm#2473).
 - Every other backend: NOT_EXECUTED.
 
-REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A01, A06, A07 and A09–A17 still need fixtures, and A19–A30 are unchanged.
+REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A06, A07, A09–A13, A16 and A17 still need fixtures, as do the actor parts of A01 and A14, and A19–A30 are unchanged.
 
 ### Expanded qualification matrix
 
-The runner now covers 60 cases. A01-TASK covers ordered task inputs only.
+The runner now covers 69 cases. Nine cover the channel stage
+`Future.map_limit(input, limit, worker, output)` (A14, A15). A01-TASK covers ordered task inputs only.
 Actor replies still require a separate guest. The first 14 cases retain
 their historical local receipts. Unsupported rejection may happen before
 resolution of Future members and cannot demonstrate operation coverage.
 
-| Backend | Historical 14 | 60 single | 60 multi |
+| Backend | Historical 14 | 69 single | 69 multi |
 | --- | --- | --- | --- |
-| Java | local 14/14 | NOT_EXECUTED | NOT_EXECUTED |
+| Java | local 14/14 | local 69/69, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20261226.json)) | NOT_EXECUTED |
 | rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |
