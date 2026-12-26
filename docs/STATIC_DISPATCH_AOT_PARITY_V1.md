@@ -26,7 +26,7 @@ Do not merge a backend dispatch PR until (1) independent approval, (2) all appli
 ## Chapter 27 agreement
 
 Run from the conformance root with an adjacent atto-spec checkout at
-[f210a3ec42703da083c7cfd462f30b4f72b37249](https://github.com/atto-lang/atto-spec/commit/f210a3ec42703da083c7cfd462f30b4f72b37249)
+[a4902dfbfb372a92fafa4932155a25f3f8240514](https://github.com/atto-lang/atto-spec/commit/a4902dfbfb372a92fafa4932155a25f3f8240514)
 or the proposed successor revision.
 
 ```sh
@@ -34,7 +34,7 @@ ATTO_DISPATCH_SPEC=../atto-spec/spec/27-aot-overloads-nested-and-binary-patterns
 node formal/LexicalDispatchClosedSlotReference.mjs
 ```
 
-The environment variable enables the cross-repository assertion. Without
-it the standalone suite checks only local invariants. The nominal reference
+Every run checks a snapshot of the merged agreement. Setting the environment
+variable also compares the supplied chapter with that snapshot. The nominal reference
 extends the arity model with two enum identities at fixed arity. Neither
 model supplies guest evidence for any pending category.
