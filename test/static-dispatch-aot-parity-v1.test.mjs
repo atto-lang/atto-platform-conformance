@@ -93,3 +93,90 @@ test('mutation of source-only status, category or fixture path rejects',()=>{
     m=>m.pending[0].status='VERIFIED'
   ]) {const m=copy(manifest);mutate(m);assert.throws(()=>validateManifest(m),/DISPATCH_PARITY_REJECT/);}
 });
+
+test('case paths cannot be swapped and ownership names cannot mask dispatch',()=>{
+  const m=copy(manifest);
+  [m.cases[0].file,m.cases[1].file]=[m.cases[1].file,m.cases[0].file];
+  assert.throws(()=>validateManifest(m),/case source identity/);
+  for(const c of manifest.cases){
+    const source=readFileSync(c.file,'utf8');
+    assert.doesNotMatch(source,/\bBox\b/);
+    if(['direct-overload','reject-private-access'].includes(c.id)){
+      assert.match(source,/define class ValueCell as/);
+      assert.match(source,/let ValueCell b=new ValueCell\(\)/);
+    }
+  }
+  const stale=copy(manifest);
+  stale.cases.find(c=>c.id==='direct-overload').targets=['Box.read$arity0','Box.read$arity1'];
+  assert.throws(()=>validateManifest(stale),/direct symbols/);
+});
+
+// One arity, two nominal identities. Candidate lists are already checked.
+function select(family,key,derived,mode){
+  if(!family.length)return 'outer';
+  const slot=family.find(id=>id===key);
+  if(!slot)return 'reject';
+  return mode==='virtual' && derived.includes(slot)?'override':'base';
+}
+test('nominal selection precedes virtual lookup, independent of method order',()=>{
+  const members=mask=>['A','B'].filter((_,i)=>mask & (1<<i));
+  let count=0;
+  for(let l=0;l<4;l++)for(let d=0;d<4;d++)for(let i=0;i<2;i++){
+    for(const mode of ['virtual','direct','static-only']){
+      const bit=1<<i;
+      const want=!l?'outer':!(l&bit)?'reject':mode==='virtual'&&(d&bit)?'override':'base';
+      for(const lex of [members(l),members(l).reverse()])
+        for(const dyn of [members(d),members(d).reverse()])
+          assert.equal(select(lex,'AB'[i],dyn,mode),want);
+      count++;
+    }
+  }
+  assert.equal(count,96);
+});
+
+// atto-lang/atto-spec a4902dfbfb372a92fafa4932155a25f3f8240514, chapter 27 §1.1.
+// Keep the pinned cases independent of the local manifest.
+const pinned = {"kinds":["DIRECT","STATIC_WITNESS","CLOSED_INDIRECT","ACTOR_MESSAGE"],
+"cases":[{"id":"direct-counter","file":"fixtures/static-dispatch-aot-v1/direct-counter.atto","expect":"exit42","targets":["Counter.add","Counter.read"]},
+{"id":"direct-overload","file":"fixtures/static-dispatch-aot-v1/direct-overload.atto","expect":"exit42","targets":["ValueCell.read$arity0","ValueCell.read$arity1"]},
+{"id":"reject-wrong-arity","file":"fixtures/static-dispatch-aot-v1/reject-wrong-arity.atto","expect":"reject","diagnostic":"wrong-arity"},
+{"id":"reject-missing-method","file":"fixtures/static-dispatch-aot-v1/reject-missing-method.atto","expect":"reject","diagnostic":"unknown-method"},
+{"id":"reject-duplicate-slot","file":"fixtures/static-dispatch-aot-v1/reject-duplicate-slot.atto","expect":"reject","diagnostic":"duplicate-slot"},
+{"id":"reject-private-access","file":"fixtures/static-dispatch-aot-v1/reject-private-access.atto","expect":"reject","diagnostic":"private-access"}],
+"slots":[["A","A","A","virtual","override"],
+["A","A","B","virtual","base"],
+["AB","B","A","virtual","base"],
+["AB","B","AB","virtual","override"],
+["A","B","B","virtual","reject"],
+["","A","A","virtual","outer"],
+["A","A","A","direct","base"],
+["AB","A","","virtual","base"],
+["B","B","B","static-only","base"]]};
+
+test('verify the merged dispatch agreement on every checkout',()=>{
+  validateManifest(manifest);
+  assert.deepEqual(pinned.kinds,manifest.kinds);
+  assert.deepEqual(pinned.cases,manifest.cases);
+  assert.equal(pinned.slots.length,9);
+  const inputs=new Set();
+  for(const row of pinned.slots){
+    assert.equal(row.length,5);
+    const [lex,key,dyn,mode,want]=row;
+    assert.ok(['','A','B','AB'].includes(lex)&&['','A','B','AB'].includes(dyn));
+    assert.ok(['A','B'].includes(key)&&['virtual','direct','static-only'].includes(mode));
+    inputs.add(JSON.stringify([lex,key,dyn,mode]));
+    assert.equal(select([...lex],key,[...dyn],mode),want);
+  }
+  assert.equal(inputs.size,9);
+});
+
+if(process.env.ATTO_DISPATCH_SPEC!==undefined){
+  test('compare chapter 27 with the pinned dispatch agreement',()=>{
+    const doc=readFileSync(process.env.ATTO_DISPATCH_SPEC,'utf8');
+    const blocks=doc.split('<!-- dispatch-agreement-v1 -->\n```json\n');
+    assert.equal(blocks.length,2);
+    const end=blocks[1].indexOf('\n```');
+    assert.ok(end>0);
+    assert.deepEqual(JSON.parse(blocks[1].slice(0,end)),pinned);
+  });
+}

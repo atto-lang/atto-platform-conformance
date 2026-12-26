@@ -52,8 +52,8 @@
       "file": "fixtures/static-dispatch-aot-v1/direct-overload.atto",
       "expect": "exit42",
       "targets": [
-        "Box.read$arity0",
-        "Box.read$arity1"
+        "ValueCell.read$arity0",
+        "ValueCell.read$arity1"
       ]
     },
     {
