@@ -37,7 +37,8 @@ for (const c of manifest.cases) {
   if (!ok) failed++;
   const row = { backend, source: c.source, plan_ids: c.plan_ids,
     result: ok ? "PASS" : "FAIL", exit: code, signal: run.signal, error: run.error?.code,
-    stderr: (run.stderr ?? "").slice(0,400), stdout: (run.stdout ?? "").slice(0, 400) };
+    // Keep enough for a saved row to be re-judged: JVM warnings alone exceed 400.
+    stderr: (run.stderr ?? "").slice(0, 8000), stdout: (run.stdout ?? "").slice(0, 8000) };
   results.push(row);
   console.log(JSON.stringify(row));
 }

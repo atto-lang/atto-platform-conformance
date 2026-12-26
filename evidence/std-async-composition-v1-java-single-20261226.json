@@ -16,7 +16,7 @@
     "jdk": "OpenJDK 25.0.4.1"
   },
   "date": "2026-12-26",
-  "runs": 2,
+  "runs": 3,
   "summary": {
     "backend": "java",
     "total": 69,
@@ -32,7 +32,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Ok(1), Err(Error{message=boom}), Err(#cancelled)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-empty.atto",
@@ -42,7 +42,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-panic.atto",
@@ -52,7 +52,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$OresPanic: kaboom\n"
     },
     {
       "source": "any-first-success.atto",
@@ -62,7 +62,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "7",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-all-failed.atto",
@@ -72,7 +72,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error(AllFailedException: Future.any: none of 2 futures succeeded (2 failed, 0 cancelled)))]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-empty.atto",
@@ -82,7 +82,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Future.any requires at least one future\n"
     },
     {
       "source": "map-limit-bound-order.atto",
@@ -93,7 +93,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[50, 10, 40, 20, 30, 10]|peak=2|started=6",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-limit-workers.atto",
@@ -103,7 +103,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[2, 4, 6, 8]|[11, 12, 13]|[]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-limit-zero.atto",
@@ -113,7 +113,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Future.map_limit: limit must be at least 1, got 0\n"
     },
     {
       "source": "map-limit-fail-fast.atto",
@@ -124,7 +124,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "cleanup|[Err(Error{message=bad item})]|started=2",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-limit-parent-cancel.atto",
@@ -134,7 +134,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "cc#cancelled|end",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-limit-steps.atto",
@@ -144,7 +144,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "ab[1, 2]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-limit-started.atto",
@@ -154,7 +154,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit '/Users/alexandermills/codes/atto-lang/wt-conf-std-async-20261219/fixtures/std-async-composition-v1/parallel-limit-started.atto': [module: __root__] Future.parallel_limit steps must be zero-argument callables; got List<Named[name=Future, arguments=[INT]]>. A started Future is already running (use Future.all)\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/parallel-limit-started.atto': [module: __root__] Future.parallel_limit steps must be zero-argument callables; got List<Named[name=Future, arguments=[INT]]>. A started Future is already running (use Future.all)\n"
     },
     {
       "source": "map-limit-susp-callee-cancel.atto",
@@ -164,7 +164,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "dd#cancelled|end",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-ordered.atto",
@@ -174,7 +174,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[8, 3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-empty.atto",
@@ -184,7 +184,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "race-empty.atto",
@@ -194,7 +194,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Futures.race requires at least one future\n"
     },
     {
       "source": "race-single.atto",
@@ -204,7 +204,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "7",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-all-cancel.atto",
@@ -214,7 +214,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(#cancelled)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-empty.atto",
@@ -224,7 +224,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-negative.atto",
@@ -234,7 +234,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Future.map_limit: limit must be at least 1, got -1\n"
     },
     {
       "source": "all-v.atto",
@@ -244,7 +244,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-vv.atto",
@@ -254,7 +254,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5, 0]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-vvv.atto",
@@ -264,7 +264,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5, 0, 5]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-vvvv.atto",
@@ -274,7 +274,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5, 0, 5, 3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-vvvvv.atto",
@@ -284,7 +284,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5, 0, 5, 3, 11]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-vvvvvvv.atto",
@@ -294,7 +294,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[5, 0, 5, 3, 11, 7, 1]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-v.atto",
@@ -304,7 +304,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Ok(5)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-e.atto",
@@ -314,7 +314,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error{message=boom})]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-c.atto",
@@ -324,7 +324,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(#cancelled)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-ee.atto",
@@ -334,7 +334,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error{message=boom}), Err(Error{message=boom})]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-cc.atto",
@@ -344,7 +344,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(#cancelled), Err(#cancelled)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-cv.atto",
@@ -354,7 +354,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(#cancelled), Ok(0)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-ev.atto",
@@ -364,7 +364,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error{message=boom}), Ok(0)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-ve.atto",
@@ -374,7 +374,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Ok(5), Err(Error{message=boom})]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-cec.atto",
@@ -384,7 +384,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(#cancelled), Err(Error{message=boom}), Err(#cancelled)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "all-settled-evcv.atto",
@@ -394,7 +394,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error{message=boom}), Ok(0), Err(#cancelled), Ok(3)]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-v.atto",
@@ -404,7 +404,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "5",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-cv.atto",
@@ -414,7 +414,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "0",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-vc.atto",
@@ -424,7 +424,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "5",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-evc.atto",
@@ -434,7 +434,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "0",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-cve.atto",
@@ -444,7 +444,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "0",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-ecc.atto",
@@ -454,7 +454,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error(AllFailedException: Future.any: none of 3 futures succeeded (1 failed, 2 cancelled)))]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-ece.atto",
@@ -464,7 +464,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error(AllFailedException: Future.any: none of 3 futures succeeded (2 failed, 1 cancelled)))]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "any-ce.atto",
@@ -474,7 +474,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error(AllFailedException: Future.any: none of 2 futures succeeded (1 failed, 1 cancelled)))]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-1-limit-1.atto",
@@ -484,7 +484,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-1-limit-4.atto",
@@ -494,7 +494,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-2-limit-1.atto",
@@ -504,7 +504,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-3-limit-2.atto",
@@ -514,7 +514,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-3-limit-3.atto",
@@ -524,7 +524,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-4-limit-3.atto",
@@ -534,7 +534,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19, 12]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-5-limit-1.atto",
@@ -544,7 +544,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19, 12, 16]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-5-limit-3.atto",
@@ -554,7 +554,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19, 12, 16]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "map-5-limit-8.atto",
@@ -564,7 +564,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[19, 10, 19, 12, 16]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-1-limit-1.atto",
@@ -574,7 +574,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-1-limit-2.atto",
@@ -584,7 +584,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-2-limit-2.atto",
@@ -594,7 +594,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3, 1]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-3-limit-1.atto",
@@ -604,7 +604,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3, 1, 3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-3-limit-2.atto",
@@ -614,7 +614,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3, 1, 3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "parallel-3-limit-5.atto",
@@ -624,7 +624,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[3, 1, 3]",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-order.atto",
@@ -635,7 +635,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "2 4 6 8 10 |count=5|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-chain.atto",
@@ -645,7 +645,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "3 5 7 9 |4,4|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-empty.atto",
@@ -655,7 +655,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "0|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-fail-fast.atto",
@@ -666,7 +666,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "cleanup|[Err(Error{message=bad item})]|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-fail-while-blocked.atto",
@@ -677,7 +677,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "[Err(Error{message=late})]|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-backpressure.atto",
@@ -687,7 +687,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "produced=3",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-parent-cancel.atto",
@@ -697,7 +697,7 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "dd#cancelled|closed=true",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\n"
     },
     {
       "source": "channel-stage-non-channel.atto",
@@ -707,7 +707,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit '/Users/alexandermills/codes/atto-lang/wt-conf-std-async-20261219/fixtures/std-async-composition-v1/channel-stage-non-channel.atto': [module: __root__] Future.map_limit output must be a Channel; got INT\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/channel-stage-non-channel.atto': [module: __root__] Future.map_limit output must be a Channel; got INT\n"
     },
     {
       "source": "channel-stage-zero.atto",
@@ -717,7 +717,8 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.oracle.truffle.polyglot.JDKSupport in an unnamed module (file:/Users/alexandermills/.m2/repository/org/graalvm/truffle/truffle-api/25.3.4.1/truffle-api-25.3.4.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted "
+      "stderr": "\n[engine] WARNING: The polyglot engine uses a fallback runtime that does not support runtime compilation to native code.\nExecution without runtime compilation will negatively impact the guest application performance.\nThe following cause was found: JVMCI is not enabled for this JVM. Enable JVMCI using -XX:+EnableJVMCI.\nFor more information see: https://www.graalvm.org/latest/reference-manual/embed-languages/#runtime-optimization-support.\nTo disable this warning use the '--engine.WarnInterpreterOnly=false' option or the '-Dpolyglot.engine.WarnInterpreterOnly=false' system property.\noreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Future.map_limit: limit must be between 1 and 65536, got 0\n"
     }
-  ]
+  ],
+  "stderr_note": "JVM WARNING lines and local path prefixes removed."
 }
