@@ -30,3 +30,21 @@ arguments and context violations. A whole standalone double colon is admitted
 only as a partial slot. Dollar slots remain canonical here. This finite profile
 does not certify escaping environments, descriptors, methods, ownership or
 JIT-free native hosting.
+
+## Local reference extension
+
+The extractor additionally reads `refs.tsv` (SHA-256
+`c8e6d8a445d65283cf2b8aa624d9ca48863bd436334e2e995bb359f30a574ca6`).
+Together the files cover 91 successful executions and 38 compile rejections.
+Use both files in the listed order. The original registry is unchanged.
+
+A contiguous `name::ref` forms a reference without invoking the target.
+This profile admits immutable local bindings of unique fixed-int functions
+and earlier plans. The result cannot escape. Each plan has an ordered
+sequence of scalar stages. Each stage retains one slot per original
+parameter, either an immutable literal or a remaining input. Rebinding
+fills only the remaining inputs in left-to-right order. A curry stage takes
+one input, even when its result is another callable. Composition requires
+two unary stages returning integers. Evaluate the right operand first for
+`compose` and the left first for `and_then`. Metadata reads consume no inputs.
+The limit is 64 expanded stages. This profile excludes stateful receivers.
