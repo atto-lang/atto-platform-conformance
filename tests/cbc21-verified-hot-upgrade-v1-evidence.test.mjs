@@ -42,11 +42,19 @@ test('exclusions are reasoned and make no execution claim', () => {
 });
 
 test('partial coverage is stated, never silently promoted', () => {
-  // HU08's reverse-migrator branch and the compile-time HU02 obligation are not executed.
+  // HU08's reverse-migrator branch is not executed.
   const hu08 = evidence.entries.find(e => e.id === 'HU08' && e.profile === 'llvm-native');
   assert.match(hu08.notes, /NOT_EXECUTED/);
-  const hu02 = evidence.entries.find(e => e.id === 'HU02' && e.profile === 'llvm-native');
-  assert.notEqual(hu02.status, 'TESTED', 'runtime staging refusal is not compile-time admission');
+  // HU02 and HU03 are compile-time obligations: a runtime refusal alone never counts as TESTED.
+  for (const e of evidence.entries.filter(x => x.id === 'HU02' || x.id === 'HU03')) {
+    assert.equal(e.status === 'TESTED', e.admission === 'COMPILE_TIME', e.id + '/' + e.profile);
+    if (e.status !== 'TESTED') { assert.match(e.notes, /compile-time .*NOT_EXECUTED/); continue; }
+    const code = registry.cases.find(c => c.id === e.id).expected;
+    assert.equal(e.diagnostic, code, e.id + ': compiler diagnostic');
+    if (e.profile === 'llvm-native') assert.ok(e.markers.some(m => m.startsWith('ATTO_UPGRADE_CHECK_REFUSED ') && m.includes(code)));
+    assert.equal(e.runtime_evidence.status, 'RUNTIME_ENFORCED', 'runtime evidence stays separate');
+    assert.notEqual(e.runtime_evidence.run_url, e.run_url);
+  }
   for (const a of evidence.assertions_not_tested) assert.ok(!evidence.entries.some(e => e.id === a.obligation));
 });
 
