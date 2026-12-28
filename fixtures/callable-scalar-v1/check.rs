@@ -6,7 +6,7 @@ fn main() {
     fs::create_dir(&dest).unwrap();
     let mut ids = BTreeSet::new();
     let mut counts = [0, 0];
-    for row in include_str!("cases.tsv").lines().chain(include_str!("refs.tsv").lines()) {
+    for row in include_str!("cases.tsv").lines().chain(include_str!("refs.tsv").lines()).chain(include_str!("intrinsics.tsv").lines()) {
         let mut fields = row.split('\t');
         let id = fields.next().unwrap();
         let expected = fields.next().unwrap();
@@ -23,6 +23,6 @@ fn main() {
         fs::write(dest.join(format!("{id}.atto")), source).unwrap();
         fs::write(dest.join(format!("{id}.expected")), expected).unwrap();
     }
-    assert_eq!(counts, [91, 38]);
-    println!("129 fixtures extracted. Compiler execution pending.");
+    assert_eq!(counts, [98, 62]);
+    println!("160 fixtures extracted. Run the compiler separately.");
 }

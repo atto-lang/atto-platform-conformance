@@ -48,3 +48,13 @@ one input, even when its result is another callable. Composition requires
 two unary stages returning integers. Evaluate the right operand first for
 `compose` and the left first for `and_then`. Metadata reads consume no inputs.
 The limit is 64 expanded stages. This profile excludes stateful receivers.
+
+## Intrinsic operations
+
+Append `intrinsics.tsv` after the two original registries for 160 unique programs
+(98 successful executions and 62 rejections). The new file has SHA-256
+`97eab069e189c7f576e970e04195866b47ebc1c89e5987bc513759e7b511bbfc`.
+Under atto-lang/atto-spec#1132 an intrinsic cannot be referenced or transformed.
+One terminal invocation marker is allowed. A completed transformation yields a
+callable whose reference and metadata can be used under the usual rules.
+Check that intrinsic references fail even when assigned to a local binding.
