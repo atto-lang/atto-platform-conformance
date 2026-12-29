@@ -94,6 +94,18 @@ class ReferenceTests(unittest.TestCase):
             cap.invoke(lambda _: cap.invoke(id))
         self.assertEqual(cap.invoke(id), id(cap.receiver))
 
+    def test_repeated_callbacks(self):
+        rows = list(check.callbacks())
+        self.assertEqual(len({source for _, source in rows}), 48)
+        for case, _ in rows:
+            _, target, shape, n = case["id"].split("-")
+            x = int(n)
+            a, b = {"bare": (1, 1), "explicit": (1, 1),
+                    "partial": (1, -5), "bound": (-1, 30)}[target]
+            expected = {"nested": x + (1 + a)*b, "siblings": 2*a*x + a + 2*b,
+                        "order": 10 + 2*a, "mixed": (2*a + 1)*x + 2*b}
+            self.assertEqual(case["exit"], expected[shape])
+
     def test_slot_matrix(self):
         corpus = {case["id"]: (case, source) for case, source in check.programs()}
         self.assertEqual(len(corpus), 228)
