@@ -1,0 +1,27 @@
+import module string_growth from "atto.core/string_growth";
+import module byte_bounds from "atto.core/byte_bounds";
+import module unicode from "atto.core/unicode";
+
+// Only compiler-registered units, no local copies of the algorithms.
+pub fnc main(): int {
+  val int maximum = 9223372036854775807;
+  if string_growth.builder_capacity(maximum, maximum, 1, maximum, false) != -1 then return 1; fi
+  if string_growth.builder_capacity(4, 4, 1, 7, false) != 7 then return 2; fi
+  if string_growth.builder_capacity(4, 4, 1, 7, true) != 5 then return 3; fi
+  if string_growth.builder_decimal_width(0 - maximum - 1) != 20 then return 4; fi
+  if byte_bounds.byte_range_valid(maximum, maximum, 1) then return 5; fi
+  if !byte_bounds.byte_range_valid(maximum, maximum, 0) then return 6; fi
+  if unicode.utf8_scalar_width(55296) != -1 then return 7; fi
+  if unicode.utf8_scalar_width(1114112) != -1 then return 8; fi
+  if unicode.utf8_destination_width(5, 2, 128512) != -1 then return 9; fi
+  if unicode.utf8_destination_width(6, 2, 128512) != 4 then return 10; fi
+  val int a = unicode.utf8_scalar_octet(128512, 0);
+  val int b = unicode.utf8_scalar_octet(128512, 1);
+  val int c = unicode.utf8_scalar_octet(128512, 2);
+  val int d = unicode.utf8_scalar_octet(128512, 3);
+  if a != 240 || b != 159 || c != 152 || d != 128 then return 11; fi
+  if unicode.utf8_scalar_decode(4, a, b, c, d) != 128512 then return 12; fi
+  if unicode.utf8_scalar_decode(3, 237, 160, 128, -1) != -1 then return 13; fi
+  if unicode.utf8_scalar_decode(2, 192, 128, -1, -1) != -1 then return 14; fi
+  return string_growth.builder_capacity(21, 21, 1, 50, false);
+}
