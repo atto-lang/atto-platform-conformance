@@ -36,4 +36,27 @@ built with rustc and run on Node 24.24.0: growth returned 42. Wasm SHA-256
 was f3df317958c9badd1dc5bfa3f7ca85572f8c0859e45af066c6785751ad135e83.
 All three import-using fixtures stopped at E_UNSUPPORTED on line 1.
 No ownership claim, sealed AOT certification or CI receipt follows from this
-local run. Other backend executions remain unverified.
+local run. The following native checks are independent of that run.
+
+## LLVM native observation
+
+At atto-source.llvm cab0886229e65f31d9d720c591540c647e24515e, build
+the locked atto-llvm binary and invoke it on each input with
+`atto-llvm INPUT.atto -o OUTPUT.ll --emit-llvm`. The growth IR had SHA-256
+700ab8b62ed9918050217482882674fca2bdc5214520ca43e0b02f65d1f98903.
+The local run verified that IR with LLVM 19, used its native x86-64
+target machine to emit a PIC object at optimization level zero, then
+linked with cc. The resulting executable exited 42. The other three cases
+returned E_NATIVE_IMPORT_UNSUPPORTED. This exercises the scalar bootstrap
+only. The standard clang driver was unavailable in this environment.
+
+## Cranelift diagnostic observation
+
+At atto-source.cranelift a868be2efd6c2417f65eab93c2e9d3e47e3bea7e the local
+locked build of cranelift-codegen 0.137.0 ended in SIGKILL twice, including
+a single-job build without debug info. A separate diagnostic harness called
+frontend::parse with only the unrelated scalar_library codegen module
+declaration omitted from a scratch copy. It reported an unexpected token at
+byte 164 for growth and E_LIBRARY_PROFILE_UNSUPPORTED for the other three
+fixtures. This omitted CLI dispatch and cannot establish compiler behavior.
+Cranelift guest status remains NOT_EXECUTED. Other targets are unverified.
