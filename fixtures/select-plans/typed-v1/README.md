@@ -1,7 +1,7 @@
 # Typed compound select v1
 
 These are guest inputs for a copy-only buffered int and bool profile.
-The nine successful programs must each return integer 42. Thirteen invalid
+The eleven successful programs must each return integer 42. Sixteen invalid
 programs must each fail before emission. cases.json records the expected
 JS diagnostic fragments. Other backends may use their own diagnostic
 identifiers for the equivalent semantic rejection.
@@ -24,3 +24,7 @@ Live-enable and snapshot-clear check that projected groups retain the winning ty
 Batch-membership requires one published version, skips a transient ready arm
 and decodes a false Boolean from ordinal 1 at rank 0. The negative cases
 reject access after a guard ends and edits targeting a second plan.
+
+Buffered sends test delayed capacity, late cancellation and a timeout
+winning against a full channel. Negative cases cover typed writes, plan
+result type confusion and an already consumed Future.

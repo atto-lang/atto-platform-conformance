@@ -86,5 +86,25 @@
   {
     "name": "reject-cross-plan-edit",
     "reject": "edit must target its own plan"
+  },
+  {
+    "name": "send-backpressure",
+    "value": 42
+  },
+  {
+    "name": "send-loses",
+    "value": 42
+  },
+  {
+    "name": "reject-plan-as-bool",
+    "reject": "result type mismatch"
+  },
+  {
+    "name": "reject-send-type",
+    "reject": "expected available int"
+  },
+  {
+    "name": "reject-cancel-after-join",
+    "reject": "expected available Future"
   }
 ]
