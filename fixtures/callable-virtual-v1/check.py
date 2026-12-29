@@ -1,4 +1,5 @@
 """Validate the corpus, optionally compile and execute via a backend adapter."""
+from slot_matrix import programs
 import argparse
 import hashlib
 import json
@@ -44,18 +45,21 @@ def validate(root):
         else:
             require(set(case) == {"id", "sha256", "control", "reject"} and
                     case["control"] in positives and case["reject"].strip(), name)
-    require(len(seen) == 65 and len(positives) == 34, "case inventory")
+    require(len(seen) == 65 and len(positives) == 31, "case inventory")
     require(seen == {p.stem for p in root.glob("*.atto")}, "unlisted source")
-    return cases
+    generated = list(programs())
+    require(len(generated) == len({c["id"] for c, _ in generated}) == 228, "slot inventory")
+    return cases + [c for c, _ in generated]
 
 
 def run(adapter, cases):
+    matrix = {c["id"]: b for c, b in programs()}
     for case in cases:
         name = case["id"]
         with TemporaryDirectory() as work:
             output = Path(work) / "guest"
             source = Path(work) / "input.atto"
-            source.write_bytes((ROOT / (name + ".atto")).read_bytes())
+            source.write_bytes(matrix[name] if name in matrix else (ROOT / (name + ".atto")).read_bytes())
             require(hashlib.sha256(source.read_bytes()).hexdigest() == case["sha256"], name)
             result = subprocess.run(
                 [adapter, source, output],
@@ -80,6 +84,6 @@ if __name__ == "__main__":
     checked = validate(ROOT)
     if options.adapter:
         run(options.adapter.resolve(strict=True), checked)
-        print("65 adapter cases completed")
+        print("293 adapter cases completed")
     else:
-        print("65 fixtures validated. Guest execution NOT_EXECUTED")
+        print("293 fixtures validated. Guest execution NOT_EXECUTED")
