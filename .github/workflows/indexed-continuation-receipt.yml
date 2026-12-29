@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Reject foreign PR source
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: exit 1
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -35,8 +38,11 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain --untracked-files=all)"
+          EXPECTED_SHA="$EXPECTED_HEAD" python3 scripts/verify_raw_checkout.py
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          test "$(git rev-parse HEAD:formal/IndexedContinuationReceipt.smt2)" = b7fc56e0641813011d36d90b73f9a4dc54397ab4
           test "$(git hash-object formal/IndexedContinuationReceipt.smt2)" = b7fc56e0641813011d36d90b73f9a4dc54397ab4
+          test "$(git rev-parse HEAD:verification/formal/indexed_continuation_receipt.py)" = 5548ded47d5ba644de098ff5dd174911750f31a1
           test "$(git hash-object verification/formal/indexed_continuation_receipt.py)" = 5548ded47d5ba644de098ff5dd174911750f31a1
           z3 --version
           python3 - <<'PY'
@@ -79,5 +85,6 @@ jobs:
           done
           test "$(wc -l < "$scratch/normal")" = 6
           test -z "$(git status --porcelain --untracked-files=all)"
+          EXPECTED_SHA="$EXPECTED_HEAD" python3 scripts/verify_raw_checkout.py
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           echo INDEXED_CONTINUATION_REFERENCE_PASS_ATOMIC_ONLY
