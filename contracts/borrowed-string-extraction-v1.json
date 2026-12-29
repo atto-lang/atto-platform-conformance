@@ -1,0 +1,46 @@
+{
+  "id": "borrowed-string-extraction-v1",
+  "status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "explicit",
+      "path": "fixtures/borrowed-string-extraction-v1/explicit.atto",
+      "exit": 42
+    },
+    {
+      "id": "implicit",
+      "path": "fixtures/borrowed-string-extraction-v1/implicit.atto",
+      "reject": "borrowed_field",
+      "phase": "ownership",
+      "artifact": false
+    },
+    {
+      "id": "local",
+      "path": "fixtures/borrowed-string-extraction-v1/local.atto",
+      "reject": "borrowed_field",
+      "phase": "ownership",
+      "artifact": false
+    },
+    {
+      "id": "take",
+      "path": "fixtures/borrowed-string-extraction-v1/take.atto",
+      "reject": "transfer_through_loan",
+      "phase": "ownership",
+      "artifact": false
+    },
+    {
+      "id": "move",
+      "path": "fixtures/borrowed-string-extraction-v1/move.atto",
+      "reject": "transfer_through_loan",
+      "phase": "ownership",
+      "artifact": false
+    },
+    {
+      "id": "share",
+      "path": "fixtures/borrowed-string-extraction-v1/share.atto",
+      "reject": "shared_as_plain",
+      "phase": "ownership",
+      "artifact": false
+    }
+  ]
+}
