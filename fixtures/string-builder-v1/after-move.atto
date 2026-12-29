@@ -1,0 +1,8 @@
+import class StringBuilder from "atto.alloc/string_builder";
+
+pub fnc main(): int throws Error {
+  let mut StringBuilder b = new StringBuilder(0);
+  b.append("abc");
+  val StringBuilder owner = take! b;
+  return b.byte_len() + owner.byte_len();
+}

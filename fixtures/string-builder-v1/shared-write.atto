@@ -1,0 +1,11 @@
+import class StringBuilder from "atto.alloc/string_builder";
+
+pub fnc mutate(borrow StringBuilder b): void throws Error {
+  b.append("illegal");
+}
+
+pub fnc main(): int throws Error {
+  let mut StringBuilder b = new StringBuilder(1);
+  mutate(borrow! b);
+  return b.byte_len();
+}
