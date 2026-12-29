@@ -158,6 +158,31 @@
       "exit": 1
     },
     {
+      "id": "state-bound",
+      "sha256": "9e6ea9a1f39fe9344b946ee4e4dbf3ccbc7e21223e74e1526faaa54a39888333",
+      "exit": 42
+    },
+    {
+      "id": "state-alias",
+      "sha256": "abacf8971c3f2226312962c8a6153bb524d28f99e9ea5c2ee346f8d2fbd08e21",
+      "exit": 42
+    },
+    {
+      "id": "state-separate",
+      "sha256": "fd8646ec0498c33b7feb9f0372f53d98c62a664c53456a06556e53b36635a611",
+      "exit": 42
+    },
+    {
+      "id": "state-zero",
+      "sha256": "eefb8dae94c8a1e3adcc24eb7c7eb90582112347ffc8370f834cdfa4093ce383",
+      "exit": 2
+    },
+    {
+      "id": "state-nominal",
+      "sha256": "0551da293bfba792edb9590d34f718c9cf657cb3bda68c80c2fcaa089c3f8583",
+      "exit": 0
+    },
+    {
       "id": "arity-ref",
       "sha256": "230a3003911f7f92651e624ef5939ef540418b7b2b82585c8e0ad2a1074db8a6",
       "control": "arity",
@@ -360,6 +385,24 @@
       "sha256": "a6661cacc6b05f28cb66e7add2ca78c0dd0c4418e92edb629da32089460a9364",
       "control": "ref-overload",
       "reject": "ambiguous callable reference"
+    },
+    {
+      "id": "state-immutable",
+      "sha256": "3647ba03164ed0a0350e0c15e1fa3a726e8a178c34b7b69f9b6696f56e7de4b7",
+      "control": "state-bound",
+      "reject": "write requires mutable receiver"
+    },
+    {
+      "id": "state-scoped",
+      "sha256": "2d6fcdded0beb6f82e0fb055446e80f3bbed5f3133353e09f2f189bc940facf7",
+      "control": "state-nominal",
+      "reject": "noncallable receiver"
+    },
+    {
+      "id": "state-wrong-arity",
+      "sha256": "ff5c595594fd65d4d0ee360525747895e1dd13df98f8797c44e9115edf084c7e",
+      "control": "state-bound",
+      "reject": "wrong arity"
     }
   ]
 }
