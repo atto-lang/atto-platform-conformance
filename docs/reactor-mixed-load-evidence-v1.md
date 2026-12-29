@@ -42,6 +42,7 @@ Evidence per scenario: exact compiler commit/tree, fixture blob, target profile,
 
 ## Executed RML-08 regressions
 
+- **Java.** A source actor accepts a real loopback TCP connection. With its shared carrier occupied, the selector publishes the read and queues its continuation. An isolated actor returns 42 while the read continuation is still queued. STOP then discards that continuation, closes the actor-owned connection, and completes actor DONE before VM shutdown. A separate held-write regression observes a single root supervisor CANCELLED notice for the exact actor generation after the physical callback settles. The integrated source case covers graceful STOP and actor DONE. The supervisor observation covers a separately cancelled writer. [Java runtime and regression evidence](https://github.com/atto-lang/atto-source.java/pull/2181)
 - **.NET.** A generated Atto receive awaits a host-supplied loopback TCP `Future<int>` on a single tenant carrier. A peer occupies that carrier while the socket result becomes ready. STOP discards the receive before it can claim the result. The peer then completes a generated receive while the old TCP pin remains charged. The supervisor pump dispatches one `STOPPED` receipt after the host retires the child and the old pin has settled. All 133 CoreCLR suites passed, and the standalone probe passed five NativeAOT runs each on macOS and Linux ARM64. The fixture uses explicit host retirement and covers the one-carrier profile. [Exact source and execution evidence](https://github.com/atto-lang/atto-source.net/pull/1071)
 - **Cranelift.** The VM rejects the old actor's TCP readiness claim after STOP, allows a peer to execute the AOT scalar continuation during the retained pin, and makes one reserved terminal record available after the old pin settles. The reused child ID receives a separate record, and old TCP tickets fail against the successor. The linked native probe and the VM admission checks ran on macOS and Linux ARM64. The fixture uses a trusted host for socket dispatch and supervisor redemption. [Exact source and execution evidence](https://github.com/atto-lang/atto-source.cranelift/pull/980)
 
@@ -57,7 +58,7 @@ The following draft tests are scoped observations of the existing implementation
 | Java | atto-lang/atto-source.java#3169 | f5df30e940bf9aae29f79bdc5d17cb36e7d6ed45 | host NIO pipe progress / cancellation |
 | LLVM | atto-lang/atto-source.llvm#1702 | bc33df6201f185075c611ee4f63f18c70989004a | native host epoll socket progress / retirement |
 | Rust | atto-lang/atto-source.rs#1435 | c571a81734e9310ec4dfc116c6070110108ed852 | compiled guest telemetry saturation test |
-| Wasm | atto-lang/atto-source.wasm#685 | 40bf72ce05d2cd7d105c8be98a89473b5a4ec0b0 | host buffered sink physical drain |
+| Wasm | atto-lang/atto-runtime.wasm#685 | 40bf72ce05d2cd7d105c8be98a89473b5a4ec0b0 | host buffered sink physical drain |
 | .NET | atto-lang/atto-source.net#757 | c02e26bccf64a9e204e2878d0fec3ec133594761 | host continuation fence mixed lease |
 | Forge | atto-lang/atto-source.forge#784 | 446daa753fbcde232055bf16f06f0c04da9408ec | native fixed backing fence mixed lease |
 | Cranelift | atto-lang/atto-source.cranelift#603 | 1b3ff0cd490f941fc0152701119d001ba42ade02 | unsupported helper suspension compiler denial |

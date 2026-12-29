@@ -171,7 +171,7 @@
     "java": "https://github.com/atto-lang/atto-source.java/pull/477",
     "llvm": "https://github.com/atto-lang/atto-source.llvm/issues/185",
     "rs": "https://github.com/atto-lang/atto-source.rs/pull/303",
-    "wasm": "https://github.com/atto-lang/atto-source.wasm/issues/12",
+    "wasm": "https://github.com/atto-lang/atto-runtime.wasm/issues/12",
     "net": "https://github.com/atto-lang/atto-source.net/issues/121",
     "forge": "https://github.com/atto-lang/atto-source.forge/issues/108",
     "js": "https://github.com/atto-lang/atto-source.js/pull/76",

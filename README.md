@@ -2,6 +2,15 @@
 
 # atto-platform-conformance
 
+## Guest execution requirements
+
+Every supported Atto deployment requires **full guest AOT**, including development, tests and debugging. OresVM hosts compiled code and owns scheduling, isolation and lifecycle. It must never interpret Atto source, AST, IR or bytecode. Every reachable path must work with JIT disabled. Reject unsupported programs before executable output.
+
+Only optional optimization of existing AOT code and authorized instrumentation of side effects (such as logging and tracing) may use JIT. Never use it for initial compilation, missing targets or recovery. Sealed builds disable JIT entirely. Preserve application effects and cleanup when probes are disabled, refused or removed. Qualify zero guest tracing GC and process zero GC independently.
+
+Test the same image, inputs and scheduler mode with JIT disabled first. Compare application output, errors, required effects, cancellation and cleanup separately from authorized telemetry. Preserve unsupported or unexecuted status when evidence is missing.
+
+
 Cross-platform conformance tests for AttoLang compiler and runtime implementations.
 
 ## Real compiler evidence adapter (proposed integration)
@@ -410,6 +419,14 @@ proof, and do not silently substitute a host-only or source-only canary.
 **Scoped host-only receipt:** the three SHA-matched Rust lexer/diagnostic/unsafe-preflight source files compiled in a private isolated Rust crate. The latest exact-blob [run 44657207731](https://github.com/usa-acc/atto-ci/actions/runs/44657207731) passed **6/6** host structural tests, including closure-scope rejection ([latest machine-readable receipt](evidence/unsafe/rs-host-structural-g1-closure-20261119.json)); the prior [5/5 run](https://github.com/usa-acc/atto-ci/actions/runs/44656809437) remains recorded in the [historical receipt](evidence/unsafe/rs-host-structural-g1-20261119.json). At the time of that **historical host-only receipt**, full compiler and guest execution were **NOT_EXECUTED**; the newer exact-source receipts above supersede that execution-status claim. Independent backend parity and case-by-case target registry verification remain **NOT_EXECUTED**.
 
 Every listed backend is currently `not_executed`; this does NOT compile Atto sources, produce guest artifacts, or establish unsafe-call support. Cases containing proposed `RawPointer<T>`, native intrinsics and grants require ABI definitions before executable compiler parity can be claimed. The normative contract is [atto-spec unsafe v1](https://github.com/atto-lang/atto-spec/blob/feat/unsafe-block-contract-v1-20261119/language/unsafe-blocks-v1.md).
+
+## Grouped class and struct methods (NOT_EXECUTED)
+
+The [impl registry](contracts/grouped-impl-v1.json) pairs 11 expected successes with 14 rejections. Run each [source](fixtures/grouped-impl-v1/) independently. Check source integrity from the repository root with `sha256sum -c fixtures/grouped-impl-v1/SHA256SUMS`.
+
+Use the mixed class compatibility profile only for the four Counter controls returning 20. Compare explicit, grouped, split and reversed declarations for identical receiver resolution and guest results. Under namespace completion a full class is closed. The distributed class and value struct controls return 42. Compare the struct pair for unchanged layout and absence of identity allocation. Both structural spellings must accept the same public method without a nominal declaration. Check nominal interface and trait admission separately.
+
+[Spec proposal](https://github.com/atto-lang/atto-spec/pull/1090) · [Rust/Wasm subset](https://github.com/atto-lang/atto-source.rs/pull/2323). Prior receiver receipts do not qualify these sources.
 
 ## Interface/trait receiver conformance target matrix
 

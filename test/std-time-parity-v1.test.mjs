@@ -84,7 +84,7 @@ function validCandidate(contract) {
     if((backend.id==='java'||backend.id==='llvm') &&
        !SHA.test(backend.candidate_root_tree_sha))
       reject('current candidate root tree SHA invalid');
-    if(backend.repo!==`atto-lang/atto-source.${backend.id}`||
+    if(backend.repo!==(backend.id==='wasm' ? 'atto-lang/atto-runtime.wasm' : `atto-lang/atto-source.${backend.id}`)||
        backend.guest_execution!=='NOT_EXECUTED' ||
        backend.full_tree_verified!==false ||
        backend.compiler_artifact_verified!==false ||

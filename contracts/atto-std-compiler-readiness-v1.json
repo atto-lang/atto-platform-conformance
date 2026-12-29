@@ -230,7 +230,7 @@
       "github_actions_run": null,
       "executed_step_count": 0,
       "reason": "Wasm scalar publication bridge forbids incomplete module graphs",
-      "draft_pr": "https://github.com/atto-lang/atto-source.wasm/pull/269",
+      "draft_pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/269",
       "source_policy_model": {
         "evidence": "MODEL_ONLY_NOT_COMPILER",
         "checked_vector_count": 134,

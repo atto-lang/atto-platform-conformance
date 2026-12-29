@@ -23,7 +23,7 @@
       "source_root_tree_sha": "63aa0ae70b561f24d1ec88b95e35d18a3a12f44c"
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "pr": 293,
       "source_commit_sha": "cce816933de1b4dc39ef58b0d57afb6b72374659",
       "source_root_tree_sha": "948593e783612a480a2e45fb6f44d231d76ebf60"

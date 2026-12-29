@@ -21,7 +21,7 @@
     "atto-source.net",
     "atto-source.realtime",
     "atto-source.rs",
-    "atto-source.wasm"
+    "atto-runtime.wasm"
   ],
   "local_js_host_reference": {
     "repository": "atto-lang/atto-source.js",
@@ -59,7 +59,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -83,7 +83,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -109,7 +109,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -134,7 +134,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -158,7 +158,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -182,7 +182,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -206,7 +206,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -230,7 +230,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -255,7 +255,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -280,7 +280,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -303,7 +303,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -327,7 +327,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -351,7 +351,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -374,7 +374,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -397,7 +397,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -422,7 +422,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -447,7 +447,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -471,7 +471,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -496,7 +496,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -521,7 +521,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -547,7 +547,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -574,7 +574,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -600,7 +600,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -626,7 +626,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -651,7 +651,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -676,7 +676,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -701,7 +701,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -727,7 +727,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -750,7 +750,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -773,7 +773,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -796,7 +796,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -821,7 +821,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -844,7 +844,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -870,7 +870,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -896,7 +896,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -922,7 +922,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -949,7 +949,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -976,7 +976,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1000,7 +1000,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1023,7 +1023,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1052,7 +1052,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1081,7 +1081,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1108,7 +1108,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1132,7 +1132,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1155,7 +1155,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1178,7 +1178,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1201,7 +1201,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1224,7 +1224,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1247,7 +1247,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1270,7 +1270,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     },
     {
@@ -1293,7 +1293,7 @@
         "atto-source.net": "not_executed",
         "atto-source.realtime": "not_executed",
         "atto-source.rs": "not_executed",
-        "atto-source.wasm": "not_executed"
+        "atto-runtime.wasm": "not_executed"
       }
     }
   ],
@@ -1492,7 +1492,7 @@
           "artifact_emitted": false
         }
       ],
-      "limitation": "Historical exact candidate head, superseded by integration head; not a standalone atto-source.wasm, browser UI, native executable or current-main claim."
+      "limitation": "Historical exact candidate head, superseded by integration head; not a standalone atto-runtime.wasm, browser UI, native executable or current-main claim."
     },
     {
       "backend": "atto-source.java",
@@ -1572,7 +1572,7 @@
           "artifact_emitted": false
         }
       ],
-      "limitation": "Integrated candidate based on main 465e519f; not standalone atto-source.wasm, browser UI, native executable or current-main certification."
+      "limitation": "Integrated candidate based on main 465e519f; not standalone atto-runtime.wasm, browser UI, native executable or current-main certification."
     }
   ],
   "pending_future_guest_candidate": {

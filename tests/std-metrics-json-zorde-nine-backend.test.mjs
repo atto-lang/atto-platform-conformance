@@ -74,7 +74,7 @@ test('all nine independent compiler targets are declared, none falsely green', (
   assert.equal(contract.schema, 'atto.stdlib.metrics-json-zorde.parity-v1');
   assert.deepEqual(contract.compiler_targets.map(t => t.backend), expected);
   for (const t of contract.compiler_targets) {
-    assert.equal(t.repo, 'atto-lang/atto-source.' + t.backend);
+    assert.equal(t.repo, (t.backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+t.backend));
     assert.equal(t.guest_execution, 'NOT_EXECUTED');
     assert.notEqual(t.implementation, 'PASS');
     assert.equal(t.evidence, null);

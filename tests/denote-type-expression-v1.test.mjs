@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const manifest=JSON.parse(readFileSync(new URL('../contracts/denote-type-expression-v1.json',import.meta.url),'utf8'));
 function validate(m){
  const req=(b,msg)=>{if(!b)throw new Error(msg)};
- const backends=['rs','atto','net','hdl','java','realtime','llvm','js','forge','wasm','cranelift'].map(x=>'atto-lang/atto-source.'+x);
+ const backends=['rs','atto','net','hdl','java','realtime','llvm','js','forge','wasm','cranelift'].map(x=>x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x));
  req(m.schema==='atto.denote-type-expression-v1'&&m.status==='CANDIDATE_SOURCE_NOT_EXECUTED','noncandidate schema/status');
  req(Object.keys(m.backendResults).length===backends.length&&backends.every(x=>m.backendResults[x]==='not_executed'),'backend promotion or missing lane');
  req(Array.isArray(m.cases)&&m.cases.length===26,'case inventory count');

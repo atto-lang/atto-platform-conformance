@@ -509,7 +509,7 @@
       "source_sha": null,
       "guest_receipt": null
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "status": "NOT_EXECUTED",
       "compiler_implementation": "adapter backed by atto-source.rs",
       "source_sha": null,

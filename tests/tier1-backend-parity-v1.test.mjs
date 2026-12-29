@@ -69,11 +69,12 @@ function validate(m) {
   }
   for (const l of m.lanes) {
     const i=backends.indexOf(l.id);
-    if(l.repository !== 'atto-lang/atto-source.'+l.id || l.artifact!==artifacts[i] || l.role!==roles[i]) throw Error('backend identity mismatch');
+    // atto-runtime.wasm was renamed from atto-source.wasm (runtime host, not a compiler).
+    if(l.repository !== (l.id==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+l.id) || l.artifact!==artifacts[i] || l.role!==roles[i]) throw Error('backend identity mismatch');
     if(l.targetBoundary!==boundaries[l.id]) throw Error('boundary mismatch');
     const keys=['id','repository','role','artifact','targetBoundary','track'];
     if(l.id==='wasmtime') {if(l.track!=='runtime-companion') throw Error('runtime companion mismatch');}
-    else {const canonical=commonIndex.backends.find(b=>b.id===l.id);if(l.track!=='compiler'||!canonical||l.repositoryId!==canonical.repository_id||l.repository!==canonical.repository) throw Error('canonical identity mismatch');keys.push('repositoryId');}
+    else {const canonical=commonIndex.backends.find(b=>b.id===l.id);const expectedTrack=l.id==='wasm'?'runtime-host':'compiler';if(l.track!==expectedTrack||!canonical||l.repositoryId!==canonical.repository_id||l.repository!==canonical.repository) throw Error('canonical identity mismatch');keys.push('repositoryId');}
     if(l.id==='hdl'||l.id==='realtime') keys.push('qualificationScope','executionEvidence');
     if(!exact(Object.keys(l),keys)) throw Error('unexpected lane field');
   }
@@ -113,12 +114,13 @@ test('HDL native artifact conflation',()=>{const m=clone();m.lanes.find(l=>l.id=
 test('HDL scope cannot silently widen',()=>{const m=clone();m.lanes.find(l=>l.id==='hdl').qualificationScope='full-runtime';assert.throws(()=>validate(m));});
 test('HDL cannot claim unexecuted native AOT',()=>{const m=clone();m.cells.find(c=>c.backend==='hdl'&&c.feature==='strict-native-aot').status='PASS';assert.throws(()=>validate(m));});
 
-test('ten compilers plus separate runtime companion',()=>assert.equal(inventory.lanes.filter(l=>l.track==='compiler').length,10));
+test('nine compilers plus runtime host and separate runtime companion',()=>{assert.equal(inventory.lanes.filter(l=>l.track==='compiler').length,9);assert.equal(inventory.lanes.filter(l=>l.track==='runtime-host').length,1);assert.equal(inventory.lanes.filter(l=>l.track==='runtime-companion').length,1);});
 test('realtime missing coverage',()=>{const m=clone();m.cells=m.cells.filter(c=>c.backend!=='realtime');assert.throws(()=>validate(m));});
 test('realtime cannot claim artifact',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').artifact='linked-native-guest';assert.throws(()=>validate(m));});
 test('realtime cannot widen bootstrap scope',()=>{const m=clone();m.lanes.find(l=>l.id==='realtime').qualificationScope='certified';assert.throws(()=>validate(m));});
 test('repository substitution',()=>{const m=clone();m.lanes.find(l=>l.id==='java').repositoryId=m.lanes.find(l=>l.id==='llvm').repositoryId;assert.throws(()=>validate(m));});
 test('companion cannot claim compiler credit',()=>{const m=clone();m.lanes.find(l=>l.id==='wasmtime').track='compiler';assert.throws(()=>validate(m));});
+test('runtime host cannot claim compiler credit',()=>{const m=clone();m.lanes.find(l=>l.id==='wasm').track='compiler';assert.throws(()=>validate(m));});
 test('HDL target gate cannot widen',()=>{const m=clone();m.features.find(f=>f.id==='rtl-equivalence').targetLanes.push('java');assert.throws(()=>validate(m));});
 test('portable gate cannot narrow',()=>{const m=clone();m.features.find(f=>f.id==='ownership').targetLanes=['java'];assert.throws(()=>validate(m));});
 test('target gate cannot self-promote',()=>{const m=clone();m.cells.find(c=>c.backend==='realtime'&&c.feature==='bounded-execution').status='PASS';assert.throws(()=>validate(m));});

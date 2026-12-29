@@ -133,7 +133,7 @@
       "executable_guest_qualified": false
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "branch": "main",
       "observed_main_commit_sha": "16ba74ab9f9959cc15d21dcb6e54a18e1c325fef",
       "observed_sha_role": "historical-discovery-baseline-not-automatically-current",
@@ -273,7 +273,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "try-catch-finally-dual-syntax": {
@@ -286,7 +286,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "maybe-option-result-control-flow": {
@@ -299,7 +299,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "ownership-bang-and-borrow-checking": {
@@ -312,7 +312,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "sealed-actor-state-and-critical-projections": {
@@ -325,7 +325,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "actor-groups-and-typed-pubsub": {
@@ -338,7 +338,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "scalar-value-blocks-ternary-ranges": {
@@ -351,7 +351,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "ref32-memory-and-generation-fencing": {
@@ -364,7 +364,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "theater-director-ensemble-runtime": {
@@ -377,7 +377,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "immutable-collections-and-copy-on-write": {
@@ -390,7 +390,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "checked-i64-and-bitshift-arithmetic": {
@@ -403,7 +403,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "type-ascription-conversion-and-generic-inference": {
@@ -416,7 +416,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "source-utf8-control-admission": {
@@ -429,7 +429,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     },
     "package-root-import-and-aot-profile": {
@@ -442,7 +442,7 @@
       "atto-lang/atto-source.llvm": "NOT_VERIFIED",
       "atto-lang/atto-source.js": "NOT_VERIFIED",
       "atto-lang/atto-source.forge": "NOT_VERIFIED",
-      "atto-lang/atto-source.wasm": "NOT_VERIFIED",
+      "atto-lang/atto-runtime.wasm": "NOT_VERIFIED",
       "atto-lang/atto-source.cranelift": "NOT_VERIFIED"
     }
   },

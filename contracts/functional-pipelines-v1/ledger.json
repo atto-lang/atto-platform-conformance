@@ -363,7 +363,7 @@
       "result_profile": "stdout_line_i64"
     },
     "wasm-runtime": {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "implementation": "not_implemented",
       "implementation_pr": null,
       "proposed_head_sha": null,

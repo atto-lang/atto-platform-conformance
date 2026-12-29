@@ -49,7 +49,7 @@
       ]
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "ref": "f65c3deb3434a32c25f6dacc7356bc9445d8d3e7",
       "proofs": [
         {

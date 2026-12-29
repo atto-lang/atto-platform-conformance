@@ -183,7 +183,7 @@
       "stacked_pr": "https://github.com/atto-lang/atto-source.rs/pull/427"
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "platform": "wasm",
       "stage": "DRAFT_INTEGRATION_VERIFIER",
       "execution_status": "GUEST_NOT_EXECUTED",
@@ -191,7 +191,7 @@
       "release_qualified": false,
       "source_export_policy": "NO_EXPORT_HOLD",
       "evidence_note": "artifact verifier backed by pinned Rust compiler, not independent wasm compiler",
-      "canonical_draft_pr": "https://github.com/atto-lang/atto-source.wasm/pull/53",
+      "canonical_draft_pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/53",
       "current_observed_head": "a7d3acadc81e160dfc8a6cbf64998b929ee14d5f"
     },
     "js": {

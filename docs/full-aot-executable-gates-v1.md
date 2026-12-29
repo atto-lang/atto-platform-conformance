@@ -1,5 +1,12 @@
 # AttoLang full-AOT executable feature gate v1
 
+Every supported Atto deployment requires **full guest AOT**, including development, tests and debugging. OresVM hosts compiled code and owns scheduling, isolation and lifecycle. It must never interpret Atto source, AST, IR or bytecode. Every reachable path must work with JIT disabled. Reject unsupported programs before executable output.
+
+Only optional optimization of existing AOT code and authorized instrumentation of side effects (such as logging and tracing) may use JIT. Never use it for initial compilation, missing targets or recovery. Sealed builds disable JIT entirely. Preserve application effects and cleanup when probes are disabled, refused or removed. Qualify zero guest tracing GC and process zero GC independently.
+
+The v1 runner emits smoke evidence only. Engine-dependent Wasm execution and unverified native JIT policy cannot establish JIT-free execution. See [the baseline and optional-tier checks](AOT_EXECUTION_EVIDENCE_V2.md).
+
+
 **Status: draft, not executed for any backend.** This source-only registry is a sibling of \`atto-spec\` PR #56 and \`atto-source.rs\` PR #242. It does not change the language, compiler, or runtime by itself.
 
 ## Purpose

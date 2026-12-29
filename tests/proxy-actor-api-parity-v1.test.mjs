@@ -28,7 +28,7 @@ test('proxy actor API registry remains canonical and cross-backend complete', ()
     assert.ok(['SOURCE_EXACT_HOST_TESTED','CURRENT_HEAD_NOT_EXECUTED']
       .includes(b.host_ticket_status));
     assert.match(b.host_ticket_pr_head_sha, /^[0-9a-f]{40}$/);
-    assert.match(b.host_gate_pr, new RegExp('^https://github\\.com/atto-lang/atto-source\\.' + b.id + '/pull/[0-9]+$'));
+    assert.match(b.host_gate_pr, new RegExp('^https://github\\.com/atto-lang/' + (b.id==='wasm' ? 'atto-runtime\\.wasm' : 'atto-source\\.' + b.id) + '/pull/[0-9]+$'));
     assert.ok(['DRAFT_UNVERIFIED','SOURCE_ONLY_PASSED'].includes(b.host_gate_status));
     for (const status of ['compiled_guest_ipc_status','authenticated_transport_status','native_aot_status'])
       assert.ok(['NOT_EXECUTED','UNSUPPORTED','PASSED','FAILED'].includes(b[status]));
@@ -157,7 +157,7 @@ test('destination scope hardening tracks all eleven profiles without promoting h
     assert.ok(scope.required_guest_gates.includes(gate), gate);
   for (const b of scope.backends) {
     assert.match(b.head, /^[0-9a-f]{40}$/);
-    assert.match(b.pr, new RegExp('^https://github\\.com/atto-lang/atto-source\\.' + b.id + '/pull/[0-9]+$'));
+    assert.match(b.pr, new RegExp('^https://github\\.com/atto-lang/' + (b.id==='wasm' ? 'atto-runtime\\.wasm' : 'atto-source\\.' + b.id) + '/pull/[0-9]+$'));
     assert.ok(['REAL_MAILBOX','HOST_MODEL'].includes(b.scope));
     if (b.local_evidence) {
       assert.ok(Number.isInteger(b.local_evidence.verified_blob_count) && b.local_evidence.verified_blob_count > 0);

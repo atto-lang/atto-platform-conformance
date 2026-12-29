@@ -157,8 +157,8 @@
     },
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
-      "pr_url": "https://github.com/atto-lang/atto-source.wasm/pull/278",
+      "repository": "atto-lang/atto-runtime.wasm",
+      "pr_url": "https://github.com/atto-lang/atto-runtime.wasm/pull/278",
       "head_sha": "62847d1c6c925a86f92287c6190a71529a3d09e3",
       "source_blob_sha": "d69ca063f8f8b5203f666a5586ac3fc77be484fc",
       "fixture_positive_blob_sha": "9d4027de080b8d625ab869825c4ec62f369adce8",

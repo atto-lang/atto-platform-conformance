@@ -16,7 +16,7 @@ const backends = [
   'atto-source.atto', 'atto-source.cranelift', 'atto-source.forge',
   'atto-source.hdl', 'atto-source.java', 'atto-source.js',
   'atto-source.llvm', 'atto-source.net', 'atto-source.realtime',
-  'atto-source.rs', 'atto-source.wasm'
+  'atto-source.rs', 'atto-runtime.wasm'
 ];
 
 test('Pointer<T> is builtin, invariant, distinct from CheckedRef<Class>', () => {
@@ -66,7 +66,7 @@ test('no C-style unary & or *; binary operators stay valid', () => {
 });
 
 test('all eleven sources retain independent no-evidence status until compiled guests execute', () => {
-  assert.deepEqual(Object.keys(registry.backends).sort(), backends);
+  assert.deepEqual(Object.keys(registry.backends).sort(), [...backends].sort());
   Object.values(registry.backends).forEach(v => {
     assert.equal(v.operator_boundary,'NOT_EXECUTED');
     assert.equal(v.pointer_traits,'NOT_EXECUTED');

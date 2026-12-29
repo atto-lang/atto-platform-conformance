@@ -144,7 +144,7 @@
     "job": 144791665979
   },
   "browserWasmCandidate": {
-    "pr": "https://github.com/atto-lang/atto-source.wasm/pull/484",
+    "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/484",
     "head": "5ea62c7355216d3c8dc6f6ab7d2d9d80f0fef363",
     "tree": "b43608b312ba083d817651007a78c0f5a2c6c253",
     "rustCompilerHead": "1f1115d177a9340c673052636118b15ad0f754eb",

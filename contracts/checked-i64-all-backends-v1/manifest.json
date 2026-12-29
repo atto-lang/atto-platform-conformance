@@ -96,7 +96,7 @@
     },
     {
       "id": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "main_sha": "7e3f292afdc2e191f631046a56b21a23282c5a55",
       "role": "delegated_compiler_harness",
       "execution_status": "NOT_EXECUTED",

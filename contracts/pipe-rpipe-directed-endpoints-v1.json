@@ -200,7 +200,7 @@
       "note": "must supply own exact-head compile and guest receipts"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "status": "NOT_EXECUTED",
       "note": "must supply own exact-head compile and guest receipts"
     },
@@ -329,8 +329,8 @@
       "guest_pipe_execution": "NOT_EXECUTED"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/42",
+      "repo": "atto-lang/atto-runtime.wasm",
+      "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/42",
       "phase": "host_only_typed_data_plan",
       "guest_pipe_execution": "NOT_EXECUTED"
     }

@@ -244,7 +244,7 @@
     },
     {
       "id": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "repository_id": "1448701355",
       "observed_main_sha": "7e3f292afdc2e191f631046a56b21a23282c5a55",
       "profile": "standalone_wasm_runtime",
@@ -255,7 +255,7 @@
           "state": "not_executed",
           "evidence": null,
           "candidate_prs": [
-            "https://github.com/atto-lang/atto-source.wasm/pull/39"
+            "https://github.com/atto-lang/atto-runtime.wasm/pull/39"
           ]
         },
         "checked_i64": {
@@ -272,14 +272,14 @@
           "state": "not_executed",
           "evidence": null,
           "candidate_prs": [
-            "https://github.com/atto-lang/atto-source.wasm/pull/53"
+            "https://github.com/atto-lang/atto-runtime.wasm/pull/53"
           ]
         },
         "trap_result": {
           "state": "not_executed",
           "evidence": null,
           "candidate_prs": [
-            "https://github.com/atto-lang/atto-source.wasm/pull/51"
+            "https://github.com/atto-lang/atto-runtime.wasm/pull/51"
           ]
         },
         "functional_pipelines": {
@@ -301,7 +301,7 @@
           "state": "not_executed",
           "evidence": null,
           "candidate_prs": [
-            "https://github.com/atto-lang/atto-source.wasm/pull/50"
+            "https://github.com/atto-lang/atto-runtime.wasm/pull/50"
           ]
         },
         "permissions_io": {

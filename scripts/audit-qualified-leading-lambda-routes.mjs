@@ -36,7 +36,7 @@ function audit(d){
     if(b.backend==='wasm'){
       const llvm=d.receipts.find(x=>x.backend==='llvm');
       need(b.head===llvm.head&&b.tree===llvm.tree&&b.provenance.jobId===llvm.provenance.jobId,'shared frontend provenance');
-      need(b.adapter.repo==='atto-lang/atto-source.wasm'&&sha(b.adapter.head)&&sha(b.adapter.tree),'Wasm adapter identity');
+      need(b.adapter.repo==='atto-lang/atto-runtime.wasm'&&sha(b.adapter.head)&&sha(b.adapter.tree),'Wasm adapter identity');
     }
     const seen=new Set();let pos=0,neg=0;
     need(b.rows.length===fixtures.size,'incomplete rows '+key);

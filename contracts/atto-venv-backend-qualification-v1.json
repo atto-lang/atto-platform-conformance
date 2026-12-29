@@ -169,7 +169,7 @@
     },
     {
       "id": "wasm",
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "cases": {
         "identity_match": "NOT_EXECUTED",
         "artifact_digest_mismatch": "NOT_EXECUTED",
@@ -311,7 +311,7 @@
     },
     {
       "backend": "wasm",
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/139",
+      "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/139",
       "inspectedHead": "faf022d9165c1a8e57372455968593c4bcce6479",
       "scope": "Private actor memory and synchronous guest binding",
       "mergeableAtInspection": false,
@@ -491,7 +491,7 @@
     },
     {
       "backend": "wasm",
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/450",
+      "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/450",
       "head": "f62111d66f2d843b41cd985c963af6f42c36e290",
       "tree": "54ce2bf9f399f8a7af9ae37e023503fe544717b5",
       "carrierRun": 47213647675,

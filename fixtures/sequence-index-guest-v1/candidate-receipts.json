@@ -159,7 +159,7 @@
     {
       "lane": "wasm",
       "backend": "wasm",
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 442,
       "head": "3811936e1da49d261dd098de7930f673ab26237e",
       "tree": "fa77584819429220df2a990a0f1fdf9c372c1d24",

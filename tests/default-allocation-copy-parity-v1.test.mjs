@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const c=JSON.parse(readFileSync(new URL('../contracts/default-allocation-copy-parity-v1.json',import.meta.url),'utf8'));
 test('eleven profiles remain unverified',()=>{
   assert.equal(c.status,'TARGET_NOT_EXECUTED');
-  assert.deepEqual(c.backendProfiles.map(x=>x.repo).sort(),['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>'atto-lang/atto-source.'+x).sort());
+  assert.deepEqual(c.backendProfiles.map(x=>x.repo).sort(),['atto','cranelift','forge','hdl','java','js','llvm','net','realtime','rs','wasm'].map(x=>x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x)).sort());
   assert.ok(c.backendProfiles.every(x=>x.status==='NOT_EXECUTED'));
 });
 test('signature variants preserve body, oracle and allocation targets',()=>{

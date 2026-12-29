@@ -43,7 +43,7 @@ test('11-target compiled guest receipts remain empty until actual guest executio
   assert.deepEqual(Object.keys(manifest.backends).sort(),names.sort());
   assert.deepEqual(manifest.cases.map(c=>c.id),['node_graph_positive','node_graph_wrong_assert']);
   for(const [name,row] of Object.entries(manifest.backends)){
-    assert.equal(row.repo,'atto-lang/atto-source.'+name);
+    assert.equal(row.repo,(name==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+name));
     assert.equal(row.positive,'NOT_EXECUTED');
     assert.equal(row.negative,'NOT_EXECUTED');
     assert.equal(row.compiled_guest_receipt,null);

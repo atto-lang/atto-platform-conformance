@@ -36,7 +36,7 @@
       "queued": 12
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "pr": 973,
       "head": "c3bfb0d05a193afeed7ce5851d6cafb316146679",
       "failed": 21,

@@ -44,7 +44,7 @@
       "status": "NOT_EXECUTED"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "status": "NOT_EXECUTED"
     }
   ],

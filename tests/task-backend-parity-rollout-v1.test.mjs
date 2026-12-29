@@ -30,14 +30,14 @@ test('backend audit snapshots never masquerade as full compilation results',()=>
  'GUEST_NOT_EXECUTED','NATIVE_NODE_BROWSER_NOT_EXECUTED','NOT_EXECUTED'
  ]);
  for(const [name,b] of Object.entries(matrix.backends)){
-   assert.equal(b.repository,'atto-lang/atto-source.'+name);
+   assert.equal(b.repository,(name==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+name));
    assert.equal(b.platform,name);
    assert.equal(b.full_task_runtime_status,'NOT_EXECUTED');
    assert.equal(b.release_qualified,false);
    assert.ok(allowed.has(b.execution_status),name);
    assert.ok(b.source_export_policy && b.evidence_note,name);
    if(b.canonical_draft_pr){
-     assert.equal(b.canonical_draft_pr,`https://github.com/atto-lang/atto-source.${name}/pull/${name==='java'?59:name==='llvm'?72:name==='net'?30:name==='forge'?52:name==='cranelift'?54:name==='rs'?438:name==='wasm'?53:name==='hdl'?20:68}`);
+     assert.equal(b.canonical_draft_pr,`https://github.com/atto-lang/${name==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+name}/pull/${name==='java'?59:name==='llvm'?72:name==='net'?30:name==='forge'?52:name==='cranelift'?54:name==='rs'?438:name==='wasm'?53:name==='hdl'?20:68}`);
      assert.match(b.current_observed_head,/^[0-9a-f]{40}$/);
    } else assert.ok(['atto','realtime'].includes(name));
  }

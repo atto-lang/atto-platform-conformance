@@ -164,7 +164,7 @@ export function verifyCheckedI64AllBackends(directory = defaultRoot) {
   manifest.backend_snapshots.forEach((b,i) => {
     exactKeys(b, ["id","repository","main_sha","role","execution_status","receipt"], "backend");
     const [id,sha,role] = BACKENDS[i];
-    requireThat(b.id === id && b.repository === "atto-lang/atto-source." + id &&
+    requireThat(b.id === id && b.repository === (id==='wasm' ? "atto-lang/atto-runtime.wasm" : (id==='wasm' ? "atto-lang/atto-runtime.wasm" : "atto-lang/atto-source."+id)) &&
       b.main_sha === sha && b.role === role, "reordered or substituted source backend");
     requireThat(b.execution_status === "NOT_EXECUTED" && b.receipt === null,
       "unverified backend cannot claim executable parity from a source-only manifest");

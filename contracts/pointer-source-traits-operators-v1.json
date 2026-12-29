@@ -135,7 +135,7 @@
       "compiled_guest": "NOT_EXECUTED",
       "exact_head_receipt": null
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "operator_boundary": "NOT_EXECUTED",
       "pointer_traits": "NOT_EXECUTED",
       "compiled_guest": "NOT_EXECUTED",

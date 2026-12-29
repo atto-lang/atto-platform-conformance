@@ -7,7 +7,7 @@ const registry=JSON.parse(readFileSync(
   'utf8'));
 const expected=Object.freeze([
   'atto','net','hdl','java','realtime','rs','llvm','js',
-  'forge','wasm','cranelift'].map(x=>'atto-lang/atto-source.'+x));
+  'forge','wasm','cranelift'].map(x=>x==='wasm' ? 'atto-lang/atto-runtime.wasm' : (x==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x)));
 const sha40=/^[0-9a-f]{40}$/;
 const snapshots=new Map([
   ['atto',['7a732a5679ab98b723a23f5b0f2fe6a0cd58260e',2]],
@@ -45,7 +45,7 @@ function inspect(x){
     assert.equal(r.branch,'main');
     assert.match(r.observed_main_commit_sha,sha40);
     assert.equal(r.observed_sha_role,'historical-discovery-baseline-not-automatically-current');
-    const backend=r.repo.slice('atto-lang/atto-source.'.length);
+    const backend=r.repo.replace(/^atto-lang\/atto-(?:source\.|runtime\.)/,'');
     const snapshot=snapshots.get(backend);
     assert.ok(snapshot,'all backend inventory rows must have a known historical snapshot');
     assert.match(r.observed_main_tree_sha,sha40,'root tree SHA must be exact hex SHA-1');

@@ -1,7 +1,7 @@
 {
   "schema": "atto.byte-buffer.experimental-wasm-guest.v1",
   "status": "BOUNDED_POSITIVE_GUEST_EXECUTED_NOT_FULL_CONFORMANCE",
-  "source_repository": "atto-lang/atto-source.wasm",
+  "source_repository": "atto-lang/atto-runtime.wasm",
   "source_pr": 47,
   "compiler_source_path": "src/byte-buffer-guest-v1.mjs",
   "compiler_source_blob_sha": "e6388fcbeb2cc346dbd6a84f59b7e4ab6b4a8dc4",

@@ -160,8 +160,8 @@
       "notes": "hosted candidate; independent compilation required"
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
-      "source_pr": "https://github.com/atto-lang/atto-source.wasm/pull/272",
+      "repository": "atto-lang/atto-runtime.wasm",
+      "source_pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/272",
       "head_sha": "b79e54334bac2fd6a870a859de4e47c7d9afbd7c",
       "source_readback": "VERIFIED_SOURCE_SHAPE",
       "compiler_typecheck": "NOT_EXECUTED",

@@ -17,7 +17,7 @@ jobs:
       - name: Install solver and verify manifest
         run: |
           set -euo pipefail
-          test "$(git hash-object formal/q31/cross-backend-manifest.json)" = cf0e03cd96bbf11d0ee9656f2eab0084c7a6e1d8
+          test "$(git hash-object formal/q31/cross-backend-manifest.json)" = bac07d1cdfd2f216fe29f3189717803050e38bb2
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends z3
           z3 -version
@@ -63,7 +63,7 @@ jobs:
           }
           clone_ref rust atto-lang/atto-source.rs ad20b176c45c5f6b235454f54409445ff6c57fc8
           clone_ref llvm atto-lang/atto-source.llvm beea8ec7dd00dac92c2f35b02e36ced677035948
-          clone_ref wasm atto-lang/atto-source.wasm f65c3deb3434a32c25f6dacc7356bc9445d8d3e7
+          clone_ref wasm atto-lang/atto-runtime.wasm f65c3deb3434a32c25f6dacc7356bc9445d8d3e7
           for dir in cranelift rust; do
             f="$RUNNER_TEMP/$dir/formal/q31-signed64-intermediates.smt2"
             test "$(git -C "$RUNNER_TEMP/$dir" hash-object "$f")" = 19dcd4b31425c0f07c38900c3107e9f37bd6023d

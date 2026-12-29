@@ -24,7 +24,7 @@
       "executions": 3,
       "target": "native scalar JIT"
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "status": "failed",
       "head": "fc6ac9fc8aefe3e498b934d76bc5f8a56b7de98f",
       "tree": "a853e29157338b85c4e7ba83be7a6789724174c6",

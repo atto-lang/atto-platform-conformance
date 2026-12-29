@@ -14,7 +14,7 @@ const expectedHeads = {
   "atto-lang/atto-source.net": "ac181b2b0bc16646533a056af873802cfdf17b27",
   "atto-lang/atto-source.llvm": "cee5d69d43e0126decbfa9cea26dff928cd5eca0",
   "atto-lang/atto-source.rs": "fcf18353abe1d7966e1825fae684d6f3af566a73",
-  "atto-lang/atto-source.wasm": "b79e54334bac2fd6a870a859de4e47c7d9afbd7c",
+  "atto-lang/atto-runtime.wasm": "b79e54334bac2fd6a870a859de4e47c7d9afbd7c",
   "atto-lang/atto-source.js": "b96053bb11d397a29feeba2c497702ebd98155d4",
   "atto-lang/atto-source.forge": "69dd53cdcb87e727fec61bd09fbad3392abd4ba6",
   "atto-lang/atto-source.cranelift": "7cdf31cc4b0acb7987d787dbc30fb32abc5072a7",
@@ -66,8 +66,8 @@ test('all exact source candidates recorded with honest evidence boundary', () =>
   const names = entry.targets.map(t => t.repository);
   assert.equal(new Set(names).size, names.length);
   for (const t of entry.targets) {
-    assert.match(t.repository, /^atto-lang\/atto-source\.[a-z]+$/);
-    assert.match(t.source_pr, /^https:\/\/github\.com\/atto-lang\/atto-source\.[a-z]+\/pull\/[0-9]+$/);
+    assert.match(t.repository, /^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$/);
+    assert.match(t.source_pr, /^https:\/\/github\.com\/atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)\/pull\/[0-9]+$/);
     assert.match(t.head_sha, /^[0-9a-f]{40}$/);
     assert.equal(t.source_readback, 'VERIFIED_SOURCE_SHAPE');
     for (const field of ['compiler_typecheck', 'guest_success', 'guest_assertion_error',
