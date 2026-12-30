@@ -24,7 +24,7 @@ function inspect(x) {
     assert.equal(x.scope[key], true, 'mandatory explicit scope: ' + key);
   assert.deepEqual(x.scope.attributed_control_host_code,
     ['atto-lang/atto-source.net', 'atto-lang/atto-source.java', 'atto-lang/atto-source.rs',
-      'atto-lang/atto-source.llvm', 'atto-lang/atto-source.js', 'atto-lang/atto-source.forge', 'atto-lang/atto-source.wasm']);
+      'atto-lang/atto-source.llvm', 'atto-lang/atto-source.js', 'atto-lang/atto-source.forge', 'atto-lang/atto-runtime.wasm']);
   assert.deepEqual(x.alternate_carrier_admission, {
     status: 'SOURCE_FREE_PUBLIC_CARRIER_CAPABLE_ONLY',
     organization: 'gha-indie-worker',
@@ -73,7 +73,7 @@ function inspect(x) {
   assert.deepEqual(native.map(y => y.repo), ['atto-lang/atto-source.llvm']);
   const rust = x.backends.filter(y => y.control_plane_source_status === 'SOURCE_COMMITTED_CODEC_UNTESTED_RUST');
   assert.deepEqual(rust.map(y => y.repo), ['atto-lang/atto-source.rs']);
-  assert.deepEqual(codecs.map(y => y.repo), ['atto-lang/atto-source.js','atto-lang/atto-source.forge','atto-lang/atto-source.wasm']);
+  assert.deepEqual(codecs.map(y => y.repo), ['atto-lang/atto-source.js','atto-lang/atto-source.forge','atto-lang/atto-runtime.wasm']);
   assert.deepEqual([...sources, ...rust, ...native, ...codecs].map(y => y.repo).sort(),
     [...x.scope.attributed_control_host_code].sort());
   for (const row of x.backends) {

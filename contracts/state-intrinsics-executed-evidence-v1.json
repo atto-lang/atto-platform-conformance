@@ -49,7 +49,7 @@
       "blocker": "general state containers, tuples, concurrent leases"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 307,
       "head": "b4c04897eea659c50e69e1680f11aff328e49086",
       "tree": "3ee0c6788c4e61519e5204c6621898ac8390aea6",
@@ -75,7 +75,7 @@
   "promotion": "Recheck current heads, full exact applicable corpus, independent review, integration tree. Do not promote based on this historical record alone.",
   "additionalEvidence": [
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "pr": 308,
       "head": "cba1352e5a922a6bb14540a7af0cf6fe3aded4b0",
       "tree": "24014dad24924b471193641183dc93f2d6fe283e",
@@ -190,7 +190,7 @@
         "tree": "6610474d5b53d7b173970349fc024c73fd594a99"
       },
       {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "pr": 355,
         "head": "e08ca48748396928ad43c94e597844577bf65c8c",
         "tree": "8c46bc0e25d4766f069e0497efb9883897a9fd01"
@@ -232,7 +232,7 @@
         "testBlob": "ed8557a575889a9956ea074aabe4b2f0a3bb85fb"
       },
       {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "pr": 355,
         "head": "718c9144c66b3bea530a6e38c5fab33283dbe828",
         "tree": "cfe6c46a31e1670cd1dd69609c3663518c5ae0f6",
@@ -390,7 +390,7 @@
         "skipped": 0
       },
       {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "pr": 358,
         "head": "cb8c9d333774413b0aa7a7cbf4786ce62fbaeb6a",
         "tree": "725b1e58b297dd1e756e71f5c91a8a4bba4c66f7",
@@ -422,7 +422,7 @@
         "syntheticAbiRetestsPassed": 4
       },
       {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "pr": 358,
         "head": "1a76ea4efb865ba3785df04e454a0418bd17ca36",
         "tree": "28471b6c192866b4ea06f06a9a4fde0d841da88a",
@@ -724,7 +724,7 @@
         "passed": 4
       },
       {
-        "repo": "atto-lang/atto-source.wasm",
+        "repo": "atto-lang/atto-runtime.wasm",
         "head": "76dc592d271d05eb9bcf473932898d2490674f36",
         "tree": "d3043ee136a726537d4e5424561613c32c320fe9",
         "testBlob": "a1f6fd32a191cdce7d72cd33cf7ef19276442e53",

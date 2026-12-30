@@ -32,7 +32,7 @@ jobs:
           git clone --no-checkout https://github.com/atto-lang/atto-source.llvm.git "$RUNNER_TEMP/compiler"
           git -C "$RUNNER_TEMP/compiler" checkout --detach 5e4e24054ad99c06f717b66e040e1b9867f5a819
           test "$(git -C "$RUNNER_TEMP/compiler" rev-parse HEAD^{tree})" = f7de31b8f5a879155117d30d91a527f20b38da23
-          git clone --no-checkout https://github.com/atto-lang/atto-source.wasm.git "$RUNNER_TEMP/wasm-host"
+          git clone --no-checkout https://github.com/atto-lang/atto-runtime.wasm.git "$RUNNER_TEMP/wasm-host"
           git -C "$RUNNER_TEMP/wasm-host" checkout --detach b9ff9ae774f2ccc1623dce1b23ffecb5a36b55a3
           test "$(git -C "$RUNNER_TEMP/wasm-host" rev-parse HEAD^{tree})" = ed77307124f1ee47bb2f788f522491ccab8c7236
       - name: Install LLVM toolchain

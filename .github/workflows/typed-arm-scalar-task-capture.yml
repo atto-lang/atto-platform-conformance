@@ -27,4 +27,5 @@ jobs:
       - name: Verify fixture Git blob identities and reject forged receipts
         run: node --test tests/typed-arm-task-capture-v1.test.mjs
       - name: Evidence warning
-        run: echo "HOST ONLY: no native or Wasm guest compiled in this job"
+        run: |-
+          echo "HOST ONLY: no native or Wasm guest compiled in this job"

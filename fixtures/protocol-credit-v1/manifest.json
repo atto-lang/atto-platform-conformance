@@ -100,7 +100,7 @@
   "backendResults": {
     "atto-source.java": "not_executed",
     "atto-source.llvm": "not_executed",
-    "atto-source.wasm": "not_executed",
+    "atto-runtime.wasm": "not_executed",
     "atto-source.net": "not_executed",
     "atto-source.forge": "not_executed",
     "atto-source.cranelift": "not_executed",

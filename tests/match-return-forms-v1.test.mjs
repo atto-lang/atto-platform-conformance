@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'contracts/match-return-forms-v1.json'), 'utf8'));
 const expectedBackends = [
-  'atto-source.rs', 'atto-source.wasm', 'atto-source.java',
+  'atto-source.rs', 'atto-runtime.wasm', 'atto-source.java',
   'atto-source.llvm', 'atto-source.net', 'atto-source.forge',
   'atto-source.cranelift', 'atto-source.js', 'atto-source.atto',
   'atto-source.hdl', 'atto-source.realtime',
@@ -75,7 +75,7 @@ test('unproven compiler parity is never marked passed by host fixture checks', (
     assert.equal(result.source_sha, null, backend);
     assert.equal(result.guest_receipt, null, backend);
   }
-  assert.match(manifest.backends['atto-source.wasm'].compiler_implementation, /^adapter/);
+  assert.match(manifest.backends['atto-runtime.wasm'].compiler_implementation, /^adapter/);
   assert.match(manifest.backends['atto-source.realtime'].compiler_implementation, /^runtime-only/);
 });
 

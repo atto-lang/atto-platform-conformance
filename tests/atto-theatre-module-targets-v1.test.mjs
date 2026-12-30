@@ -10,7 +10,8 @@ function validate(m){
  ok(Array.isArray(m.modules)&&JSON.stringify(m.modules.map(x=>x.path))===JSON.stringify(paths),"namespace paths/order");
  for(const r of m.modules)ok(keys(r,["path","positive","negative"])&&typeof r.positive==="string"&&r.positive.trim()&&typeof r.negative==="string"&&r.negative.trim(),"module case");
  ok(keys(m.backends,bs),"backend roster");
- for(const b of bs){const r=m.backends[b];ok(keys(r,["repository","modules"])&&r.repository==="atto-lang/atto-source."+b,"backend owner");ok(keys(r.modules,paths),"module coverage");for(const p of paths)ok(r.modules[p]==="NOT_EXECUTED","unverified status");}
+ // atto-runtime.wasm was renamed from atto-source.wasm (runtime host, not a compiler).
+ for(const b of bs){const r=m.backends[b];ok(keys(r,["repository","modules"])&&r.repository===(b==="wasm"?"atto-lang/atto-runtime.wasm":"atto-lang/atto-source."+b),"backend owner");ok(keys(r.modules,paths),"module coverage");for(const p of paths)ok(r.modules[p]==="NOT_EXECUTED","unverified status");}
  return {modules:paths.length,backends:bs.length,cells:paths.length*bs.length};
 }
 function selftest(m){

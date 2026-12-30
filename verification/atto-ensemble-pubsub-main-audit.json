@@ -45,7 +45,7 @@
       ]
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "mainSha": "16ba74ab9f9959cc15d21dcb6e54a18e1c325fef",
       "status": "NOT_VERIFIED",
       "observedPaths": [
@@ -128,7 +128,7 @@
     },
     {
       "backend": "wasm",
-      "pr": "https://github.com/atto-lang/atto-source.wasm/pull/265",
+      "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/265",
       "head": "efd8a492404126c94e04a2402b2af6bd17dcbfd4",
       "scope": "fail-closed source member admission with canonical .atto SHA; no Wasm guest proof",
       "verification": "SOURCE_ONLY_V8_SCANNER; NOT_EXECUTED_WASM_GUEST"

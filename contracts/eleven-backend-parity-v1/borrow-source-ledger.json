@@ -196,7 +196,7 @@
     },
     {
       "id": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "source_head_sha": "d7642727c43147c83d6c594389080f83993c5b8e",
       "root_tree_sha": "be83842d1a51e43c397e41e9ea43366cd0a09476",
       "stage": "borrow_source_candidate",

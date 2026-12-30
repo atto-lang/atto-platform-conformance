@@ -12,7 +12,7 @@
     "java": "atto-lang/atto-source.java",
     "llvm": "atto-lang/atto-source.llvm",
     "net": "atto-lang/atto-source.net",
-    "wasm": "atto-lang/atto-source.wasm",
+    "wasm": "atto-lang/atto-runtime.wasm",
     "forge": "atto-lang/atto-source.forge",
     "cranelift": "atto-lang/atto-source.cranelift",
     "rs": "atto-lang/atto-source.rs",

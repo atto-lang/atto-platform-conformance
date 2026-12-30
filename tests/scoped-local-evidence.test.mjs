@@ -169,7 +169,7 @@ test('actual guest must bind the exact compiled artifact and fixture; signals fa
 });
 test('current compiler namespace accepted without allowing arbitrary repository aliases',()=>{
   for(const backend of Object.keys(repos)){
-    const r=receipt(backend);r.repository='atto-lang/atto-source.'+backend;
+    const r=receipt(backend);r.repository=backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+backend;
     assert.equal(evaluateReceipt(r,contract).status,'CANDIDATE_FOR_INDEPENDENT_REVIEW');
     r.repository='atto-lang/atto-source.rs';
     assert.equal(evaluateReceipt(r,contract).status,'UNVERIFIED_INCOMPLETE');

@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "${GITHUB_REPOSITORY}" = 'ores-truffle-oreslang/oreslang-platform-conformance'
+          test "${GITHUB_REPOSITORY}" = 'atto-lang/atto-platform-conformance'
           test -n "${GITHUB_SHA}"
           test "${RUNNER_OS}" = Linux
           printf 'RUNNER_ALLOCATED label=ubuntu-latest source_checkout=false source_export=false compiler_tested=false run_id=%s\n' "${GITHUB_RUN_ID}"

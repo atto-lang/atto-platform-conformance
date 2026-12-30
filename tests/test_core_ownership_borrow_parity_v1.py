@@ -124,7 +124,7 @@ def valid(m):
         if name in found or name not in BACKENDS:
             return False
         found.add(name)
-        if (row["repository"] != "atto-lang/atto-source." + name
+        if (row["repository"] != ("atto-lang/atto-runtime.wasm" if name == "wasm" else "atto-lang/atto-source." + name)
                 or row["source_state"] != (
                     "SCALAR_CORE_AND_HTTP_COPY_GATE_STAGED_UNVERIFIED"
                     if name == "llvm" else

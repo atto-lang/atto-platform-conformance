@@ -323,7 +323,7 @@
       "release_qualified": false
     },
     "independent-wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "profile": "NO_RECONCILED_COMPILER_TASK_BRIDGE",
       "status": "NOT_EXECUTED",
       "task_cancellation": "NOT_EXECUTED",

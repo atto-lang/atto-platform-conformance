@@ -44,7 +44,7 @@ function validate(m) {
   const names=new Set();
   let drafts=0,bootstraps=0,hostPass=0;
   for(const x of m.source) {
-    assert.equal(x.repository,'atto-lang/atto-source.'+x.backend);
+    assert.equal(x.repository,(x.backend==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+x.backend));
     assert(!names.has(x.repository),'duplicate compiler source');
     names.add(x.repository);
     assertOid(x.reference.head_sha);

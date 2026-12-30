@@ -41,7 +41,7 @@ jobs:
             test "$(git -C "$1" rev-parse 'FETCH_HEAD^{tree}')" = "$4"
           }
           fetch_exact "$RUNNER_TEMP/js" https://github.com/atto-lang/atto-source.js.git cc96a59049a4d46cc46340e1ac6153557a119140 8f4be24b380d3c0a7de6e35b931b885c4ca3a48a
-          fetch_exact "$RUNNER_TEMP/wasm" https://github.com/atto-lang/atto-source.wasm.git cbedceefa84c3525abbb6328697c965e0e86d0d2 5e3c10ef1da92f38d3cf206117ebb12b1e43d24b
+          fetch_exact "$RUNNER_TEMP/wasm" https://github.com/atto-lang/atto-runtime.wasm.git cbedceefa84c3525abbb6328697c965e0e86d0d2 5e3c10ef1da92f38d3cf206117ebb12b1e43d24b
           for backend in js wasm; do
             dir="$RUNNER_TEMP/$backend"
             git -C "$dir" show FETCH_HEAD:src/multi-pool-reservation-ledger-v1.mjs > "$dir/ledger.mjs"

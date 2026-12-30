@@ -1,10 +1,15 @@
 # Executable backend conformance review gate: AOT and zero-GC controlled dynamism v1
 
+Every supported Atto deployment requires **full guest AOT**, including development, tests and debugging. OresVM hosts compiled code and owns scheduling, isolation and lifecycle. It must never interpret Atto source, AST, IR or bytecode. Every reachable path must work with JIT disabled. Reject unsupported programs before executable output.
+
+Only optional optimization of existing AOT code and authorized instrumentation of side effects (such as logging and tracing) may use JIT. Never use it for initial compilation, missing targets or recovery. Sealed builds disable JIT entirely. Preserve application effects and cleanup when probes are disabled, refused or removed. Qualify zero guest tracing GC and process zero GC independently.
+
+
 **TARGET / proposal only — no backend implementation or parity proven.** Canonical language-spec amendment: https://github.com/ores-truffle-oreslang/attolang-language-spec.md/pull/18. Organization contributor policy: https://github.com/ores-truffle-oreslang/.github/pull/38.
 
 ## Full guest AOT is not host AOT
 
-Require an explicit mode: interpreter/JIT/hybrid, host-only AOT, **sealed full guest AOT**, or governed precompiled-module AOT with versioned ABI, capabilities and generation fencing. In sealed AOT every reachable guest function, method target, proxy, generic specialization, reflection descriptor and async/closure state machine is compiled before execution. Reject runtime eval, source/bytecode compilation, class/method injection, monkey-patching, unrestricted reflection, open-ended proxy target selection and hidden interpreter/JIT fallback before emitting executable IR.
+Require a complete JIT-off baseline for **sealed full guest AOT**, or governed precompiled-module AOT with versioned ABI, capabilities and generation fencing. In sealed AOT every reachable guest function, method target, proxy, generic specialization, reflection descriptor and async/closure state machine is compiled before execution. Reject runtime eval, source/bytecode compilation, class/method injection, monkey-patching, unrestricted reflection, open-ended proxy target selection and hidden interpreter/JIT fallback before emitting executable IR.
 
 Finite compile-time dispatch, inheritance, typed proxy wrappers for known classes/interfaces, typeclasses, hygienic macros, runtime data values and statically compiled closures are allowed. Maintain static-versus-instance separation, privacy, effects and reachability. An unsupported feature must fail closed rather than being shadow-implemented in a host interpreter.
 
@@ -31,3 +36,7 @@ Require same pinned canonical .atto fixtures across independent compilers, emitt
 For each backend, capture source head/tree SHA, unchanged canonical .atto fixture blob, compiler binary digest, emitted artifact hash, nonzero executed runner/job steps and appropriate guest/allocator/GC evidence. Never label unauthenticated or zero-step work as a pass. Track Java/GraalVM, LLVM, .NET NativeAOT, Wasm, Forge and Cranelift separately; JS/Rust/HDL subset claims have profile-specific limits.
 
 This is additive to Rust-only tooling, source-first .atto libraries, private-source transfer approval, branch protection and independent security review.
+
+## Linking and dispatch
+
+**Dependency linkage and call dispatch are independent.** Static linkage includes a dependency in the image. Dynamic linkage binds an authenticated, ABI-compatible precompiled module before its initializers run. Either can use a fixed call target or select among admitted compiled targets at runtime. For example, a shared library can export one fixed function, and a static executable can use a vtable. Mixed linkage chooses per dependency. Sealed builds require static guest linkage but still permit closed dynamic dispatch. Neither choice authorizes runtime compilation or live rebinding. Only actors may upgrade under the separate generation protocol. See [package linkage](https://github.com/atto-lang/atto-spec/blob/main/language/package-linkage-profiles-v1.md). See the [matrix and negative controls](STATIC_DISPATCH_AOT_PARITY_V1.md#dependency-linkage-and-call-dispatch).

@@ -350,7 +350,7 @@
     "java": "atto-lang/atto-source.java",
     "llvm": "atto-lang/atto-source.llvm",
     "net": "atto-lang/atto-source.net",
-    "wasm-independent": "atto-lang/atto-source.wasm",
+    "wasm-independent": "atto-lang/atto-runtime.wasm",
     "forge": "atto-lang/atto-source.forge",
     "cranelift": "atto-lang/atto-source.cranelift",
     "js": "atto-lang/atto-source.js",

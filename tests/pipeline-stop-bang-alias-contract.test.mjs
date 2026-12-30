@@ -21,7 +21,7 @@ test('aliases retain one direction, one graceful stop and no backend PASS claims
     assert.equal(data.backend_evidence.length, 11);
     for (const receipt of data.backend_evidence) {
         assert.equal(receipt.source_compiled_guest_status, 'NOT_EXECUTED');
-        assert.match(receipt.repo, /^atto-lang\/atto-source\.[a-z]+$/);
+        assert.match(receipt.repo, /^atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)$/);
     }
     assert.match(data.meaning['pipe!'], /left-to-right/);
     assert.match(data.meaning['rpipe!'], /right-to-left/);

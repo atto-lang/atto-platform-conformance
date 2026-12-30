@@ -22,7 +22,7 @@ test('hybrid memory host receipt has exact six source heads and immutable blob i
   for(const source of Object.values(e.source_branches)) {
     assert.match(source.head,/^[a-f0-9]{40}$/);
     assert.ok(source.pr>0);
-    assert.ok(source.repo.startsWith('atto-lang/atto-source.'));
+    assert.ok(source.repo.startsWith('atto-lang/atto-source.') || source.repo==='atto-lang/atto-runtime.wasm');
     assert.ok(Object.keys(source.checked_blobs).length>=2);
     for(const blob of Object.values(source.checked_blobs))
       assert.match(blob,/^[a-f0-9]{40}$/);

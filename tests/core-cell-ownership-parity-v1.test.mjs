@@ -73,7 +73,7 @@ test('backend source layouts are allowed to differ without omitting ownership re
   assert.equal(contract.backends.cranelift.representation,'bounded-readers-plus-writer');
   const seenBlobs=new Set();
   for(const id of backends) {
-    assert.ok(contract.backends[id].source.startsWith('atto-source.'),id);
+    assert.ok(contract.backends[id].source.startsWith('atto-source.') || contract.backends[id].source.startsWith('atto-runtime.wasm/'),id);
     assert.ok(contract.backends[id].source.endsWith('/cell.atto'),id);
     const sha=contract.backends[id].sourceBlobSha;
     assert.match(sha,/^[a-f0-9]{40}$/,id+' exact Git blob');

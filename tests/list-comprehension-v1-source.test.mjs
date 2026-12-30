@@ -54,3 +54,22 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     }
   }
 });
+
+test('list comprehension candidates cover all three spellings, with a separate mixed literal rejection', () => {
+  const heads = new Set();
+  assert.equal(manifest.spec, 'atto-lang/atto-spec#1168');
+  assert.equal(registry.spec, manifest.spec);
+  for (const c of manifest.cases) {
+    const program = readFileSync(new URL(c.path, root), 'utf8');
+    if (c.id === 'LC14') {
+      assert.match(program, /result = \[0, x for x in xs\];/);
+      assert.equal(c.expected.kind, 'compile_rejection');
+      continue;
+    }
+    const head = program.match(/result = (list!|std\.comprehension[!(])\s*for /);
+    assert.ok(head, c.id);
+    assert.match(program, /, -> /);
+    if (c.expected.kind === 'exit') heads.add(head[1]);
+  }
+  assert.deepEqual(heads, new Set(['list!', 'std.comprehension!', 'std.comprehension(']));
+});

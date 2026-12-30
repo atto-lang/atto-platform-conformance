@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const contract = JSON.parse(readFileSync(
   new URL('../contracts/atto-source-control-11-v1.json',import.meta.url),'utf8'));
 const canonical = ['atto','net','hdl','java','realtime','rs','llvm','js',
-  'forge','wasm','cranelift'].map(s=>'atto-lang/atto-source.'+s);
+  'forge','wasm','cranelift'].map(s=>s==='wasm' ? 'atto-lang/atto-runtime.wasm' : (s==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+s));
 const controls = ['001B','007F','0085','061C','200E','200F','2028','2029',
   '202A','202B','202C','202D','202E','2066','2067','2068','2069'];
 const sha40 = /^[a-f0-9]{40}$/;
@@ -29,7 +29,7 @@ function verify(c) {
   for(const b of c.backends) {
     assert.equal(b.guest_certified,false,b.repo);
     assert.equal(b.source_ci_certified,false,b.repo);
-    const suffix=b.repo.slice('atto-lang/atto-source.'.length);
+    const suffix=b.repo.replace(/^atto-lang\/atto-(?:source\.|runtime\.)/,'');
     const status = ['atto','realtime'].includes(suffix)?'BOOTSTRAP_NOT_COMPILER':
       ['hdl','js'].includes(suffix)?'IN_MEMORY_SOURCE_ADMISSION_ONLY':
       suffix==='cranelift'?'SOURCE_INSPECTED_ONLY':'NOT_EXECUTED';

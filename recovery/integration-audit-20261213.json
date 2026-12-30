@@ -59,7 +59,7 @@
       ]
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "original": "994547a3e23b00ab5f5d59a074fe9df89ff2b1e7",
       "status": "TEST_ONLY_DRAFT_NOT_EXECUTED",
       "base": "40f9185315e43bab44b58e26a4037a5a7ea7ba4c",

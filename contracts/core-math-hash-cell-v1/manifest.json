@@ -305,7 +305,7 @@
     },
     {
       "backend": "wasm",
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "pr": 283,
       "commit": "5db502fc89e1291fecabb0711738b0fdeb3f555b",
       "module_admission": "source_only_imports_explicitly_unsupported",
@@ -511,7 +511,7 @@
     "atto-source.java",
     "atto-source.llvm",
     "atto-source.net",
-    "atto-source.wasm",
+    "atto-runtime.wasm",
     "atto-source.rs",
     "atto-source.forge",
     "atto-source.js",

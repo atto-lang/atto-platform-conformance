@@ -25,4 +25,5 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test tests/adt-lazy-guard-v2.test.mjs
-      - run: echo "HOST ONLY: independent compiled guest evidence is required per backend"
+      - run: |-
+          echo "HOST ONLY: independent compiled guest evidence is required per backend"

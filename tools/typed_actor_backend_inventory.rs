@@ -8,7 +8,7 @@ const EXPECTED: [(&str, &str, &str); 11] = [
     ("atto-source.atto", "4ad9665ea4b2a425fd2d859590e26f2c577e7811", "BOOTSTRAP_ONLY"),
     ("atto-source.java", "63f1872944640dda895e172d76e2adc428d64910", "JVM_COMPILER"),
     ("atto-source.llvm", "7150b2a72253732a328f76db12b1f0ebb333b103", "NATIVE_LLVM"),
-    ("atto-source.wasm", "d9349d9bb4e872b9a54b0dad44506e664d1848a5", "WASM_ADAPTER"),
+    ("atto-runtime.wasm", "d9349d9bb4e872b9a54b0dad44506e664d1848a5", "WASM_ADAPTER"),
     ("atto-source.net", "928a439580c94721ed596a54ed00a6b0e931b114", "SKELETON"),
     ("atto-source.forge", "f3c02418330589e4cbccf31a77b53f7914daf6e6", "NATIVE_PRIMITIVES"),
     ("atto-source.rs", "eb7539742c660a1c3379de2de09f76bd72c9ee1e", "RUST_WASM_COMPILER"),

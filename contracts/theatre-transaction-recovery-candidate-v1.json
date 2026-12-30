@@ -136,7 +136,7 @@
       }
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "cases": {
         "TXR01": "NOT_EXECUTED",
         "TXR02": "NOT_EXECUTED",

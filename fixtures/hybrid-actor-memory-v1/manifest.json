@@ -50,7 +50,7 @@
       "compiled_guest_receipt": null
     },
     "wasm": {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "positive": "NOT_EXECUTED",
       "negative": "NOT_EXECUTED",
       "compiled_guest_receipt": null

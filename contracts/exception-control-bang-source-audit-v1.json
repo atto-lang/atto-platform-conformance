@@ -142,7 +142,7 @@
       "canonical_panic_supervisor_guard": "SOURCE_TEST_AUTHORED_NOT_EXECUTED"
     },
     {
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "existing_pr": 119,
       "candidate_head_sha": "f590f9165abd6e9e696ae6ed6a171ed7e510950d",
       "candidate_branch": "draft/bang-exception-keywords-20261120",

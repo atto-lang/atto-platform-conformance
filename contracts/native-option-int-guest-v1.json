@@ -110,7 +110,7 @@
       "status": "NOT_EXECUTED",
       "compiler_guest_receipt": null
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "status": "NOT_EXECUTED",
       "compiler_guest_receipt": null
     },

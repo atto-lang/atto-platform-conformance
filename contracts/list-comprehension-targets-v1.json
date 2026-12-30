@@ -1,6 +1,6 @@
 {
   "status": "TARGET_ONLY",
-  "spec": "atto-lang/atto-spec#861",
+  "spec": "atto-lang/atto-spec#1168",
   "cases": [
     {
       "id": "LC01",

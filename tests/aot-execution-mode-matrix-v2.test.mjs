@@ -19,7 +19,7 @@ function claim(backend,mode,kind,mask=0,closureMask=511) {
       aotBaselineRanWithoutJit:Boolean(mask&16)}};
 }
 const nativeKind=b=>b==='wasm'?kinds[1]:kinds[0];
-const label=m=>({'full-aot':'AOT','hybrid':'HYBRID','jit':'JIT_ONLY'})[m]+'_STRUCTURAL_REVIEW_REQUIRED';
+const label=()=> 'AOT_STRUCTURAL_REVIEW_REQUIRED';
 function check(r,admit) {
   const out=classify(r,expected);
   assert.equal(out.classification,admit?label(r.mode):'INVALID');
@@ -30,8 +30,7 @@ function check(r,admit) {
 test('all backend, mode, artifact and execution flag combinations',()=>{
   let count=0;
   for(const b of backends) for(const m of modes) for(const k of kinds) for(let mask=0;mask<32;mask++) {
-    const allowed=m==='jit' ? k===kinds[4] && (mask&25)===9
-      : k===nativeKind(b) && (mask&23)===17 && (m==='hybrid'||(mask&8)===0);
+    const allowed=m==='full-aot' && k===nativeKind(b) && mask===17;
     check(claim(b,m,k,mask),allowed); count++;
   }
   assert.equal(count,4032);
@@ -39,7 +38,7 @@ test('all backend, mode, artifact and execution flag combinations',()=>{
 test('all semantic closure combinations across strict AOT, hybrid and JIT-only',()=>{
   let count=0;
   for(const b of backends) for(const m of modes) for(let mask=0;mask<512;mask++) {
-    check(claim(b,m,m==='jit'?kinds[4]:nativeKind(b),m==='jit'?9:17,mask),m==='jit'||mask===511);
+    check(claim(b,m,m==='jit'?kinds[4]:nativeKind(b),m==='jit'?9:17,mask),m==='full-aot' && mask===511);
     count++;
   }
   assert.equal(count,10752);

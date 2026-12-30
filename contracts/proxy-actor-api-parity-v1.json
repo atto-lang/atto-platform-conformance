@@ -188,7 +188,7 @@
     },
     {
       "id": "wasm",
-      "host_gate_pr": "https://github.com/atto-lang/atto-source.wasm/pull/38",
+      "host_gate_pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/38",
       "host_gate_status": "DRAFT_UNVERIFIED",
       "compiled_guest_ipc_status": "NOT_EXECUTED",
       "authenticated_transport_status": "NOT_EXECUTED",
@@ -345,7 +345,7 @@
       },
       {
         "id": "wasm",
-        "pr": "https://github.com/atto-lang/atto-source.wasm/pull/310",
+        "pr": "https://github.com/atto-lang/atto-runtime.wasm/pull/310",
         "head": "2616024d329748a2ab74dd44f66981b35426502d",
         "scope": "HOST_MODEL",
         "local_evidence": {

@@ -263,7 +263,7 @@
       "source_model_is_not_guest": true
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "backend": "wasm",
       "reference": {
         "kind": "draft_pr",

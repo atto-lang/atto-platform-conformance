@@ -11,7 +11,7 @@ const receipt=(caseId='hot-path-127-no-slow-poll',backend='llvm')=>({
   backend,case_id:caseId,status:'passed',guest_executed:true,evidence_kind:'compiled-guest',
   head_sha:'a'.repeat(40),tree_sha:'b'.repeat(40),artifact_sha256:'c'.repeat(64),
   fixture_sha256:'d'.repeat(64),workflow_run_id:123,workflow_attempt:1,job_id:456,
-  workflow_url:'https://github.com/atto-lang/atto-source.'+backend+'/actions/runs/123',
+  workflow_url:'https://github.com/atto-lang/'+(backend==='wasm' ? 'atto-runtime.wasm' : 'atto-source.'+backend)+'/actions/runs/123',
   executed_job_steps:5,command:'./compile fixture.atto && ./guest',
   observed:m.cases.find(x=>x.id===caseId).expect,exit_code:0
 });

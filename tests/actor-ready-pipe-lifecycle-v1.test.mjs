@@ -96,12 +96,12 @@ test('all eleven compiler frontends have independent recognition gates and track
   assert.match(contract.unsupported_policy,/before any guest artifact/);
   const expected=['java','llvm','rs','wasm','net','forge','cranelift','js','atto','hdl','realtime'];
   assert.deepEqual(data.backend_evidence.map(b=>b.repo),
-    expected.map(s=>'atto-lang/atto-source.'+s));
+    expected.map(s=>s==='wasm' ? 'atto-lang/atto-runtime.wasm' : (s==='wasm' ? 'atto-lang/atto-runtime.wasm' : 'atto-lang/atto-source.'+s)));
   for (const backend of data.backend_evidence) {
     assert.equal(backend.frontend_contract_status,'NOT_VERIFIED',backend.repo);
     assert.equal(backend.lifecycle_runtime_status,'NOT_EXECUTED',backend.repo);
     assert.match(backend.tracking_url,
-      /^https:\/\/github\.com\/atto-lang\/atto-source\.[a-z]+\/(?:issues|pull)\/\d+$/);
+      /^https:\/\/github\.com\/atto-lang\/(?:atto-source\.[a-z]+|atto-runtime\.wasm)\/(?:issues|pull)\/\d+$/);
     assert.ok(backend.tracking_url.includes('/'+backend.repo.split('/').at(-1)+'/'),
       backend.repo+': wrong tracking repository');
   }

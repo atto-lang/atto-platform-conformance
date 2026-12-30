@@ -51,7 +51,7 @@ fn all_eleven_exact_implementation_repositories_are_accounted_for() {
         let backend = row[0];
         assert!(expected.contains(&backend), "unknown backend: {backend}");
         assert!(seen.insert(backend), "duplicate backend: {backend}");
-        assert_eq!(row[1], format!("atto-lang/atto-source.{backend}"));
+        assert_eq!(row[1], if backend == "wasm" { "atto-lang/atto-runtime.wasm".to_string() } else { format!("atto-lang/atto-source.{backend}") });
         assert!(row[2].chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'));
         assert_eq!(&row[6..9], &["NOT_EXECUTED", "NOT_EXECUTED", "NOT_EXECUTED"]);
         assert_ne!(row[5], "PASS", "a required behavior is not CI evidence");

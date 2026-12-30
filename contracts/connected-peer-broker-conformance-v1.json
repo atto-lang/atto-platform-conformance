@@ -24,7 +24,7 @@
       "status": "not_executed"
     },
     "wasm": {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "status": "not_executed"
     },
     "forge": {

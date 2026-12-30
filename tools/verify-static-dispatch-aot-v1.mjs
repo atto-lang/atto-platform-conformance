@@ -66,7 +66,7 @@ export function validateManifest(m) {
     if(positive !== c.id.startsWith('direct-')) fail('case expectation mismatch');
     if(positive) {
       exactSet(c.targets,c.id==='direct-counter'?
-        ['Counter.add','Counter.read']:['Box.read$arity0','Box.read$arity1'],'direct symbols');
+        ['Counter.add','Counter.read']:['ValueCell.read$arity0','ValueCell.read$arity1'],'direct symbols');
     } else {
       same(c.expect,'reject','negative expectation');
       same(c.diagnostic,{
@@ -74,6 +74,7 @@ export function validateManifest(m) {
         'reject-duplicate-slot':'duplicate-slot','reject-private-access':'private-access'
       }[c.id],'diagnostic class');
     }
+    same(c.file,`fixtures/static-dispatch-aot-v1/${c.id}.atto`,'case source identity');
     if(paths.has(c.file)) fail('duplicate source path');
     paths.add(c.file);
     out.set(c.id,{...c,sha256:safeFixture(c.file)});
@@ -148,4 +149,37 @@ if(process.argv[1] && fileURLToPath(import.meta.url)===resolve(process.argv[1]))
     console.error(String(err.message));
     process.exitCode=1;
   }
+}
+
+// Model one guest dependency edge and one logical call site. A mixed build
+// checks each edge independently. Never infer dispatch from a relocation.
+export function checkBindingPlan(plan) {
+  const fields = ['profile','linkage','dispatch','loaderVerified','authenticated',
+    'abiCompatible','effectsCompatible','beforeInit','jitOff','precompiled',
+    'interpreter','liveRebind','timingBounded','admitted','targets'];
+  keys(plan,fields,'binding plan');
+  for (const key of fields) if (!own(plan,key)) fail('missing '+key);
+  if (!['dev','release','strict-aot','hard-rt'].includes(plan.profile) ||
+      !['static','dynamic'].includes(plan.linkage) ||
+      !['static','dynamic'].includes(plan.dispatch)) fail('unknown binding mode');
+  for (const key of fields.slice(3,-2))
+    if (typeof plan[key] !== 'boolean') fail('invalid '+key);
+  if (!plan.jitOff || !plan.precompiled || plan.interpreter || plan.liveRebind)
+    fail('requires pinned precompiled baseline');
+  if (!plan.authenticated || !plan.abiCompatible || !plan.effectsCompatible || !plan.beforeInit)
+    fail('dependency admission failed');
+  if (plan.linkage === 'dynamic' &&
+      (!plan.loaderVerified || ['strict-aot','hard-rt'].includes(plan.profile)))
+    fail('dynamic binding forbidden');
+  if (plan.profile === 'hard-rt' && !plan.timingBounded) fail('missing timing bound');
+  for (const list of [plan.admitted,plan.targets]) {
+    if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length)
+      fail('empty or duplicate targets');
+    for (const entry of list) boundText(entry,'entry');
+  }
+  if (plan.dispatch === 'static' && plan.targets.length !== 1)
+    fail('static dispatch requires one target');
+  const allowed = new Set(plan.admitted);
+  if (plan.targets.some(t => !allowed.has(t))) fail('unadmitted target');
+  return {status:'SOURCE_CONTRACT_ONLY',verified:false};
 }

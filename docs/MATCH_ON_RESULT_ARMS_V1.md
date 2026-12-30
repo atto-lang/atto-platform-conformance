@@ -33,7 +33,7 @@ This command actually compiles each unchanged `.atto` fixture and instantiates t
 
 - **Atto LLVM browser frontend**: main's parser already requires `on` after `match ... over`, and typed `Result<int,string>` patterns are present in its existing ADT fixtures. That does **not** prove the native LLVM backend lowers arbitrary Result or actor send.
 - **Atto LLVM native AOT**: [LLVM draft #292](https://github.com/atto-lang/atto-source.llvm/pull/292) adds host-only tagged actor mailbox admission; current guest emitter still treats `send` as void/trap. No language-level send Result claimed.
-- **Atto independent Wasm**: [Wasm PR #49](https://github.com/atto-lang/atto-source.wasm/pull/49) reconciles the legacy worker/LLVM-bridge path; neither its host receipts nor a Rust-compiled wasm32 artifact may be substituted for independent Wasm guest Result execution.
+- **Atto independent Wasm**: [Wasm PR #49](https://github.com/atto-lang/atto-runtime.wasm/pull/49) reconciles the legacy worker/LLVM-bridge path; neither its host receipts nor a Rust-compiled wasm32 artifact may be substituted for independent Wasm guest Result execution.
 - **Formatter**: [atto-format #45](https://github.com/atto-lang/atto-format/pull/45) provides a canonical `on Ok`/`on Err` round-trip regression without semantic parsing.
 - **Other targets:** Java, Rust, .NET, Forge and Cranelift require their own exact-source compiler and executable guest proofs.
 

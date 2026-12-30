@@ -329,7 +329,7 @@
     },
     {
       "backend": "wasm",
-      "repo": "atto-lang/atto-source.wasm",
+      "repo": "atto-lang/atto-runtime.wasm",
       "core_source": "STAGED_NOT_EXECUTED",
       "compiler_borrow_admission": "NOT_EXECUTED",
       "compiled_positive": "NOT_EXECUTED",

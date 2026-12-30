@@ -1,11 +1,11 @@
 {
   "status": "CANDIDATE_SOURCE_NOT_EXECUTED",
-  "spec": "atto-lang/atto-spec#861",
+  "spec": "atto-lang/atto-spec#1168",
   "cases": [
     {
       "id": "LC01",
       "path": "LC01.atto",
-      "blob": "d4d2ca2940a9e89185d195f678ca57336333eb5c",
+      "blob": "90ca45ba1082bcdf2ea69fa452c6feee2a838380",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -15,7 +15,7 @@
     {
       "id": "LC02",
       "path": "LC02.atto",
-      "blob": "b4f2a82a347c5b87705a9dcaf2f155952766fb0c",
+      "blob": "fcf96dbc1dfe5aedf2936f7d115c4d82fceb53fa",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -25,7 +25,7 @@
     {
       "id": "LC03",
       "path": "LC03.atto",
-      "blob": "881df6e1b372277018936270ec19566918e6d5d2",
+      "blob": "8f2a2bc8771c52559104dddbdf846dfa3b3a518a",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -35,7 +35,7 @@
     {
       "id": "LC04",
       "path": "LC04.atto",
-      "blob": "bdceef8f7f1eda738cec0254799f77c54243a166",
+      "blob": "9c07702ec9bc123847ab460e818768e7c502b3c9",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -45,7 +45,7 @@
     {
       "id": "LC05",
       "path": "LC05.atto",
-      "blob": "0884db20a8ac07b56444afcd9be35d77e995e8f5",
+      "blob": "2d1b8b19072900c00acab07fa3355c331a15fcd4",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -55,7 +55,7 @@
     {
       "id": "LC06",
       "path": "LC06.atto",
-      "blob": "ffd583f8bd9a71dc823a2c2b0fa8fa40be512a0e",
+      "blob": "986443f2a8f1b45c6f759793c853e7eb71e06931",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -65,7 +65,7 @@
     {
       "id": "LC07",
       "path": "LC07.atto",
-      "blob": "c8f9995f245d1fb746619618ba5b0c31409b65dd",
+      "blob": "70ed742e5a7c328fda223555a761377642df36e5",
       "expected": {
         "kind": "exit",
         "value": 42
@@ -75,7 +75,7 @@
     {
       "id": "LC11",
       "path": "LC11.atto",
-      "blob": "302d302f962260e8ca94137f7e356881b80daa31",
+      "blob": "f6f93d82259ce2b9bdfedad49699230763956e66",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC05"
@@ -85,7 +85,7 @@
     {
       "id": "LC12",
       "path": "LC12.atto",
-      "blob": "9919cf7986e05577c300cf2c9e9328dff3e98fec",
+      "blob": "2c79ac4d3be703bae89d41beabccbdbfbeed110e",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC02"
@@ -95,7 +95,7 @@
     {
       "id": "LC13",
       "path": "LC13.atto",
-      "blob": "b1856a16d9abc3ad3db4f8cbb00a98cdda045809",
+      "blob": "591773207781be69069b727bc4fd9db8ae4c4f9d",
       "expected": {
         "kind": "compile_rejection",
         "positive_control": "LC02"

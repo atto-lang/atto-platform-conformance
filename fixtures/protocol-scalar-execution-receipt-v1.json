@@ -57,7 +57,7 @@
     "atto-source.java": {
       "status": "not_executed"
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "status": "not_executed"
     },
     "atto-source.net": {

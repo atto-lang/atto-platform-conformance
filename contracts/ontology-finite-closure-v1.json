@@ -26,7 +26,7 @@
       "status": "NOT_EXECUTED"
     },
     {
-      "repository": "atto-lang/atto-source.wasm",
+      "repository": "atto-lang/atto-runtime.wasm",
       "role": "JS Wasm host",
       "status": "NOT_EXECUTED"
     },

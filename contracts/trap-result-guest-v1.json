@@ -89,7 +89,7 @@
       "draft_pr": "https://github.com/atto-lang/atto-source.rs/pull/331",
       "notes": "typed Result/Option, ? and trap candidate; new int.parse guest tests need exact current head"
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "role": "Wasm host/target; not independent full source frontend",
       "status": "NOT_EXECUTED",
       "compiler_head": null,

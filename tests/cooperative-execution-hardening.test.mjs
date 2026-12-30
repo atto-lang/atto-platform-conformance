@@ -272,7 +272,7 @@ test('synthetic passing receipt still never grants verified guest status',()=>{
     backend:'wasm',case_id:c.id,status:'passed',
     head_sha:'a'.repeat(40),tree_sha:'b'.repeat(40),
     artifact_sha256:'c'.repeat(64),fixture_sha256:'d'.repeat(64),
-    workflow_run_id:9,workflow_attempt:1,job_id:3,workflow_url:'https://github.com/atto-lang/atto-source.wasm/actions/runs/9',
+    workflow_run_id:9,workflow_attempt:1,job_id:3,workflow_url:'https://github.com/atto-lang/atto-runtime.wasm/actions/runs/9',
     executed_job_steps:7,guest_executed:true,evidence_kind:'compiled-guest',
     command:'guest fixtures',observed:c.expect,exit_code:0
   };

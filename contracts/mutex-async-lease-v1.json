@@ -258,7 +258,7 @@
       "guest_evidence_url": null,
       "diagnostics_evidence_url": null
     },
-    "atto-source.wasm": {
+    "atto-runtime.wasm": {
       "status": "NOT_EXECUTED",
       "compiler_sha": null,
       "guest_evidence_url": null,
@@ -370,7 +370,7 @@
         "profile": "native_llvm_parser_negative_source_admission",
         "status": "NOT_EXECUTED"
       },
-      "atto-source.wasm": {
+      "atto-runtime.wasm": {
         "pr": 48,
         "profile": "scalar_wasm_bridge_negative_source_admission",
         "status": "NOT_EXECUTED"

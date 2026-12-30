@@ -25,9 +25,9 @@ for (const backend of ['java','llvm','net','wasm','cranelift','forge','rs']) {
     assert.equal(out.releaseQualified,false);
   });
 }
-test('hybrid needs a real JIT-off baseline even if optimization JIT ran',()=>{
+test('unpaired hybrid evidence is invalid even with a claimed baseline',()=>{
   const x=good();x.mode='hybrid';x.execution.runtimeGuestJitUsed=true;
-  assert.equal(classify(x).classification,'HYBRID_STRUCTURAL_REVIEW_REQUIRED');
+  assert.equal(classify(x).classification,'INVALID');
   x.execution.aotBaselineRanWithoutJit=false;
   assert.equal(classify(x).classification,'INVALID');
 });
@@ -36,7 +36,7 @@ test('JIT-only cannot masquerade as full AOT',()=>{
   x.execution.aotBaselineRanWithoutJit=false;
   x.execution.runtimeGuestJitUsed=true;
   x.closure.macrosEliminated=false;
-  assert.equal(classify(x).classification,'JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED');
+  assert.equal(classify(x).classification,'INVALID');
   assert.equal(classify(x).releaseQualified,false);
 });
 for(const artifact of ['native-host-runtime','relocatable-guest-object','jit-only-guest','none']) {
@@ -122,7 +122,7 @@ test('structural review cannot be mistaken for successful release gating',()=>{
     const out=classify(x);
     assert.equal(out.ok,false);
     assert.equal(out.releaseQualified,false);
-    assert.equal(out.structurallyValid,true);
+    assert.equal(out.structurallyValid,x.mode==='full-aot');
   }
 });
 
@@ -220,7 +220,7 @@ test('tier request or interpreter execution cannot substitute for observed JIT e
     x.execution.guestInterpreterUsed=true;
     assert.equal(classify(x).classification,'INVALID',backend);
     x.execution.runtimeGuestJitUsed=true;
-    assert.equal(classify(x).classification,'JIT_ONLY_STRUCTURAL_REVIEW_REQUIRED',backend);
+    assert.equal(classify(x).classification,'INVALID',backend);
     assert.equal(classify(x).releaseQualified,false);
   }
 });
@@ -234,4 +234,39 @@ for (const backend of ['forge','rs']) {
       x=>{x.closure.ownershipChecked=false;}
     ]) {const x=good(backend);mutate(x);assert.equal(classify(x).classification,'INVALID');}
   });
+}
+
+import {compareOptionalTier} from '../lib/aot-execution-evidence-v2.mjs';
+
+for (const scheduler of ['single','multi']) {
+  for (const purpose of ['optimization','instrumentation']) {
+    test(scheduler+' '+purpose+' needs an equivalent compiled baseline and safe removal',()=>{
+      const base=good(), selector={...expected,backend:'llvm'};
+      const control={profile:'release',target:'linux-x64',scheduler,inputSha256:digest,
+        effectsSha256:digest,cleanupSha256:digest};
+      const trial={...control,purpose,artifactSha256:digest,outputSha256:digest,
+        jobId:124,completedSteps:1,jitUsed:true,authorized:true,
+        guestInterpreterUsed:false,runtimeGuestCompilerUsed:false,
+        compiledResumeObserved:true,telemetrySha256:purpose==='instrumentation'?digest:null};
+      const check=(patch={},b=base)=>compareOptionalTier(b,selector,control,{...trial,...patch});
+      assert.equal(check().classification,'OPTIONAL_TIER_STRUCTURAL_REVIEW_REQUIRED');
+      assert.equal(check().releaseQualified,false);
+      const other='d'.repeat(64);
+      for (const profile of ['strict-aot','hard-rt','unknown'])
+        assert.equal(compareOptionalTier(base,selector,{...control,profile},{...trial,profile}).classification,'INVALID');
+      for (const patch of [{target:'other'},{scheduler:scheduler==='multi'?'single':'multi'},
+        {inputSha256:other},{artifactSha256:other},{effectsSha256:other},{cleanupSha256:other},
+        {outputSha256:other},{jobId:123},{completedSteps:0},{purpose:'first-use'},
+        {authorized:false},{jitUsed:false},{guestInterpreterUsed:true},
+        {runtimeGuestCompilerUsed:true},{compiledResumeObserved:false},
+        {telemetrySha256:trial.telemetrySha256?null:digest},{extra:true}])
+        assert.equal(check(patch).classification,'INVALID',JSON.stringify(patch));
+      for (const key of Object.keys(trial))
+        assert.equal(check({[key]:undefined}).classification,'INVALID',key);
+      for (const mode of ['jit','hybrid','interpreter'])
+        assert.equal(check({},good('llvm',mode)).classification,'INVALID');
+      base.execution.aotBaselineRanWithoutJit=false;
+      assert.equal(check().classification,'INVALID');
+    });
+  }
 }
