@@ -59,6 +59,13 @@ enabled for the five examples.
 In CI, the compiler and reference jobs run on separate Ubuntu machines.
 The compiler job never fetches the reference. It uploads a data-only bundle
 of local decisions, output logs, rejection evidence and graph reports.
+The compiler-stage manifest records the actual ordinary driver, direct exporter
+command, original collection root, and native compiler artifact digest (checked
+before and after collection). The receiving job checks the captured ordinary
+commands against that manifest. It reconstructs each direct emission invocation
+from the manifest and the pinned source and verifies the original output path,
+exact integer status, empty artifact inventory and unchanged source. The
+receiving evidence directory may be different from the collector's.
 The [transfer checks](transfer.py) bind the bundle to the compiler and platform
 commits and the exact source hashes. Only the receiving job's own fixture
 inventory can name files. It rebuilds the source checkouts independently and
@@ -86,7 +93,9 @@ the compiler can report a lifetime error while the reference distinguishes
 a bad binder from a wrong origin.
 
 The shared nominal frontend makes the LLVM and Cranelift checks correlated.
-This replay does not independently inventory all typed operations or emitted
-instructions, prove interprocedural soundness, inspect a Java native-image
+This replay relies on the trusted external collector for command execution.
+It does not independently inventory all typed operations or emitted
+instructions, transfer positive native build artifacts for independent
+inspection, prove interprocedural soundness, inspect a Java native-image
 artifact or certify every backend under the
 [complete checking requirement](https://github.com/atto-lang/atto-platform-conformance/pull/2535).

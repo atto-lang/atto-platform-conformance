@@ -13,7 +13,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "borrow-suspension"))
 from check import ERRORS, POSITIVE
-from verify_rejected_emission import verify as verify_emission
+from verify_rejected_emission import emission_command, verify as verify_emission
 
 # The v1 ownership graph omits declarations and return provenance.
 CONTRACT = {
@@ -108,19 +108,75 @@ def validate_process(record, source, directory, diagnostic, expected):
             require(status == (0 if key == "check" else expected), f"bad {key} exit {status}")
 
 
+def validate_collection(manifest, backend, commit):
+    require(manifest["schema"] == 1 and type(manifest["schema"]) is int
+            and manifest["backend"] == backend and manifest["commit"] == commit,
+            "wrong compiler collection identity")
+    require(isinstance(manifest["collector_root"], str)
+            and Path(manifest["collector_root"]).is_absolute(), "invalid collector root")
+    for key in ("exporter", "driver"):
+        args = manifest[key]
+        require(isinstance(args, list) and args and all(isinstance(arg, str) and arg for arg in args),
+                f"invalid collection {key}")
+    exporter = manifest["exporter"]
+    identity = manifest["compiler_artifact_sha256"]
+    if backend in {"llvm", "cranelift"}:
+        require(len(exporter) == 1 and Path(exporter[0]).is_absolute(), "invalid native compiler")
+    elif backend == "net":
+        require(len(exporter) == 2 and Path(exporter[0]).name in {"dotnet", "dotnet.exe"}
+                and Path(exporter[1]).is_absolute(), "invalid .NET compiler")
+    if backend != "java":
+        require(isinstance(identity, str) and re.fullmatch("[0-9a-f]{64}", identity),
+                "missing native compiler artifact identity")
+    else:
+        require(identity is None, "unexpected native compiler identity for JVM")
+    return manifest
+
+
+def native_compiler_artifact(exporter, backend):
+    if backend == "java":
+        return None
+    return sha(Path(exporter[-1]))
+
+
+def validate_emitter_rejection(args, directory, source, diagnostic, collection):
+    receipt = json.loads((directory / "direct-emit.json").read_text())
+    destination = Path(collection["collector_root"]) / source.stem / "direct-emission"
+    command = emission_command(args.backend, collection["exporter"], source.resolve(), destination)
+    inspected = directory / "direct-emission"
+    require(receipt["verified"] is True and receipt["backend"] == args.backend
+            and receipt["source_sha256"] == sha(source)
+            and type(receipt["exit"]) is int and receipt["exit"] == 1
+            and type(receipt["stdout_bytes"]) is int and receipt["stdout_bytes"] == 0
+            and receipt["source_changed"] is False and receipt["artifacts"] == []
+            and receipt["command"] == command and receipt["cwd"] == str(destination)
+            and receipt["diagnostic"] == diagnostic and receipt["diagnostic_found"] is True
+            and (directory / "direct-emit.stdout").read_bytes() == b""
+            and diagnostic in (directory / "direct-emit.stderr").read_text()
+            and inspected.is_dir() and not inspected.is_symlink() and not any(inspected.iterdir()),
+            "invalid emitter rejection")
+
+
+def process_commands(driver, backend, source, kind):
+    flags = ["--strict-atto-standalone"] if kind == "demo" and backend == "java" else []
+    prefix = [*driver, *flags]
+    return {"check": [*prefix, "--check", str(source)], "run": [*prefix, str(source)]}
+
+
 def collect(args, directory, source, diagnostic, expected, kind):
     directory.mkdir()
     flags = ["--strict-atto-standalone"] if kind == "demo" and args.backend == "java" else []
-    driver = [*args.driver, *flags]
-    record = {"sha256": sha(source), "commit": args.commit, "backend": args.backend}
+    commands = process_commands(args.driver, args.backend, source, kind)
+    record = {"sha256": sha(source), "commit": args.commit, "backend": args.backend,
+              "commands": commands}
     env = os.environ.copy()
     if diagnostic:
         cache = directory / "reject-cache"
         for key in ["ATTO_NET_SOURCE_CACHE", "ATTO_LLVM_NOMINAL_CACHE", "ATTO_CRANELIFT_REPLAY_CACHE"]:
             env[key] = str(cache)
-    record["check"] = run([*driver, "--check", source], directory / "check", env)
+    record["check"] = run(commands["check"], directory / "check", env)
     require(sha(source) == record["sha256"], "source changed during check")
-    record["run"] = run([*driver, source], directory / "run", env)
+    record["run"] = run(commands["run"], directory / "run", env)
     if diagnostic:
         if args.backend != "java":
             verify_emission(args.backend, args.exporter, source, diagnostic, directory)
@@ -163,19 +219,14 @@ def verify_graph(rows, expected, name, diagnostic):
     return len(functions)
 
 
-def compare(args, directory, source, diagnostic, expected, kind):
+def compare(args, directory, source, diagnostic, expected, kind, collection):
     record = json.loads((directory / "local.json").read_text())
     require(record["commit"] == args.commit and record["backend"] == args.backend, "wrong compiler")
+    require(record["commands"] == process_commands(collection["driver"], args.backend, source, kind),
+            "wrong check or ordinary execution command")
     validate_process(record, source, directory, diagnostic, expected)
     if diagnostic and args.backend != "java":
-        receipt = json.loads((directory / "direct-emit.json").read_text())
-        require(receipt["verified"] is True and receipt["backend"] == args.backend
-                and receipt["source_sha256"] == record["sha256"] and receipt["exit"] == 1
-                and receipt["diagnostic"] == diagnostic and receipt["diagnostic_found"] is True
-                and not receipt["stdout_bytes"] and not receipt["artifacts"]
-                and (directory / "direct-emit.stdout").read_bytes() == b""
-                and diagnostic in (directory / "direct-emit.stderr").read_text()
-                and not any((directory / "direct-emission").iterdir()), "invalid emitter rejection")
+        validate_emitter_rejection(args, directory, source, diagnostic, collection)
     name = source.stem
     if kind != "ownership" or name == "fail_deferred":
         log = directory / "contract.json"
@@ -212,8 +263,16 @@ def main():
     if local:
         require(args.driver and args.exporter and not args.verifier, "separate compiler stage required")
         args.out.mkdir()
+        collection = validate_collection(dict(schema=1, backend=args.backend, commit=args.commit,
+                                              collector_root=str(args.out.resolve()), exporter=args.exporter,
+                                              driver=args.driver,
+                                              compiler_artifact_sha256=native_compiler_artifact(args.exporter, args.backend)),
+                                         args.backend, args.commit)
+        (args.out / "collection.json").write_text(json.dumps(collection, sort_keys=True))
     else:
         require(args.verifier and not args.driver and not args.exporter, "separate verifier stage required")
+        collection = validate_collection(json.loads((args.out / "collection.json").read_text()),
+                                         args.backend, args.commit)
     failures, functions, digests = [], 0, {}
     for kind, source, diagnostic, expected in corpus(args.backend):
         directory = args.out / source.stem
@@ -223,10 +282,13 @@ def main():
             if local:
                 collect(args, directory, source, diagnostic, expected, kind)
             else:
-                functions += compare(args, directory, source, diagnostic, expected, kind)
+                functions += compare(args, directory, source, diagnostic, expected, kind, collection)
         except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired) as exc:
             failures.append(source.name)
             print(f"{source.name} failed {exc}", file=sys.stderr, flush=True)
+    if local:
+        require(native_compiler_artifact(args.exporter, args.backend) == collection["compiler_artifact_sha256"],
+                "native compiler artifact changed during collection")
     print(json.dumps(dict(phase=args.phase, backend=args.backend, commit=args.commit,
                           functions=functions, failures=failures, sources=digests)))
     return int(bool(failures) or len(digests) != 36 or (not local and functions != 41))

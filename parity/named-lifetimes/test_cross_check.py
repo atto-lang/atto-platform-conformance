@@ -1,8 +1,10 @@
 """Failures that must block a guest-to-reference comparison."""
+import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import cross_check as gate
@@ -66,6 +68,32 @@ class GateTests(unittest.TestCase):
                 gate.validate_process(altered, self.source, self.root, "E_MOVED", 42)
         with self.assertRaises(ValueError):
             gate.validate_process(record, self.source, self.root, "E_BORROW", 42)
+
+    def test_transferred_emitter_receipt_is_revalidated_against_collection(self):
+        collector = self.root / "collector"
+        original = collector / self.source.stem
+        original.mkdir(parents=True)
+        exporter = [str(self.root / "native-compiler")]
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1, b"", b"E_MOVED")):
+            receipt = verify("llvm", exporter, self.source, "E_MOVED", original)
+        import shutil
+        copied = self.root / "new-reference-receipts" / self.source.stem
+        shutil.copytree(original, copied)
+        collection = dict(collector_root=str(collector.resolve()), exporter=exporter)
+        args = SimpleNamespace(backend="llvm")
+        gate.validate_emitter_rejection(args, copied, self.source, "E_MOVED", collection)
+        for change in [dict(exit=True), dict(stdout_bytes=False), dict(source_changed=True),
+                       dict(command=["fictional-test-only-emitter"]), dict(cwd=str(copied)),
+                       dict(artifacts=None), dict(artifacts={}), dict(source_sha256="wrong"),
+                       dict(command=[*exporter, "--emit-nominal-llvm-v1", str(self.source.resolve()),
+                                     "-o", str(self.root / "other.ll")])]:
+            (copied / "direct-emit.json").write_text(json.dumps(dict(receipt, **change)))
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gate.validate_emitter_rejection(args, copied, self.source, "E_MOVED", collection)
+        (copied / "direct-emit.json").write_text(json.dumps(receipt))
+        (copied / "direct-emission" / "empty.o").touch()
+        with self.assertRaises(ValueError):
+            gate.validate_emitter_rejection(args, copied, self.source, "E_MOVED", collection)
 
     def test_empty_file_or_object_bytes_invalidate_emitter_rejection(self):
         for index, (stdout, file) in enumerate([(b"object", False), (b"", True)]):

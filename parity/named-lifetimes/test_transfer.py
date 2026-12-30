@@ -1,4 +1,6 @@
 """Only original compiler evidence may travel to a fresh reference machine."""
+import base64
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +18,10 @@ class TransferTests(unittest.TestCase):
         self.src.mkdir()
         self.cases = []
         self.scope = ("llvm", "c" * 40, "d" * 40)
+        self.manifest = dict(schema=1, backend="llvm", commit="c" * 40,
+                             collector_root=str(self.src.resolve()), exporter=[str(self.root / "native-compiler")],
+                             driver=[str(self.root / "ordinary-driver")], compiler_artifact_sha256="e" * 64)
+        (self.src / "collection.json").write_text(json.dumps(self.manifest))
         for i in range(36):
             source = self.root / f"guest{i}.atto"
             source.write_text(f"// {i}")
@@ -34,6 +40,7 @@ class TransferTests(unittest.TestCase):
         dest = self.root / "compare"
         unpack(pack(self.src, *self.scope), dest, *self.scope)
         self.assertEqual((dest / "guest0" / "run.stderr").read_bytes(), b"\xff\x00")
+        self.assertEqual(json.loads((dest / "collection.json").read_text()), self.manifest)
         self.assertFalse((dest / "guest0" / "comparison.jsonl").exists())
         self.assertEqual(list((dest / "guest0" / "direct-emission").iterdir()), [])
 
@@ -65,6 +72,18 @@ class TransferTests(unittest.TestCase):
         bundle["cases"]["guest0"]["emission"] = ["guest.o"]
         with self.assertRaises(ValueError):
             unpack(bundle, self.root / "tainted", *self.scope)
+
+    def test_collection_identity_and_scope_cannot_be_omitted(self):
+        bundle = pack(self.src, *self.scope)
+        for n, bad in enumerate([dict(self.manifest, commit="f" * 40),
+                                 dict(self.manifest, exporter=["fictional"]),
+                                 dict(self.manifest, compiler_artifact_sha256=None)]):
+            encoded = base64.b64encode(json.dumps(bad).encode()).decode()
+            with self.assertRaises(ValueError):
+                unpack(dict(bundle, collection=encoded), self.root / f"bad{n}", *self.scope)
+        (self.src / "collection.json").write_text(json.dumps(dict(self.manifest, collector_root="/other")))
+        with self.assertRaisesRegex(ValueError, "collector directory"):
+            pack(self.src, *self.scope)
 
     def test_verifier_checks_source_bytes_independently(self):
         bundle = pack(self.src, *self.scope)

@@ -7,6 +7,27 @@ from pathlib import Path
 import subprocess
 
 
+def emission_command(backend, exporter, source, destination):
+    """Build the direct compiler command from independently collected invocation data."""
+    if backend not in {"llvm", "cranelift", "net"}:
+        raise ValueError(f"unsupported native emission backend {backend}")
+    if not exporter or not all(isinstance(arg, str) and arg for arg in exporter):
+        raise ValueError("a direct compiler command is required")
+    command = list(exporter)
+    if backend == "llvm":
+        command += ["--emit-nominal-llvm-v1", str(source), "-o", str(destination / "guest.ll")]
+    elif backend == "cranelift":
+        command += ["emit-hosted-nominal-object-v1", str(source)]
+    else:
+        root = next((parent for parent in source.parents
+                     if (parent / ".atto.pkg.toml").is_file()), None)
+        if root is None:
+            raise ValueError(f"source has no declared package root: {source}")
+        command += ["emit-owned-nominal-modules-csharp", str(source), "--root", str(root),
+                    "--out", str(destination / "Guest.g.cs")]
+    return command
+
+
 def verify(backend, exporter, source, diagnostic, directory):
     """Require direct emission to reject before writing an artifact.
 
@@ -24,18 +45,7 @@ def verify(backend, exporter, source, diagnostic, directory):
     destination.mkdir()
     before = hashlib.sha256(source.read_bytes()).hexdigest()
 
-    command = list(exporter)
-    if backend == "llvm":
-        command += ["--emit-nominal-llvm-v1", str(source), "-o", str(destination / "guest.ll")]
-    elif backend == "cranelift":
-        command += ["emit-hosted-nominal-object-v1", str(source)]
-    else:
-        root = next((parent for parent in source.parents
-                     if (parent / ".atto.pkg.toml").is_file()), None)
-        if root is None:
-            raise ValueError(f"source has no declared package root: {source}")
-        command += ["emit-owned-nominal-modules-csharp", str(source), "--root", str(root),
-                    "--out", str(destination / "Guest.g.cs")]
+    command = emission_command(backend, exporter, source, destination)
 
     receipt = {"backend": backend, "command": command, "cwd": str(destination),
                "source_sha256": before, "diagnostic": diagnostic}

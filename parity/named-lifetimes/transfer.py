@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from cross_check import EARLY, ERRORS, corpus, require, sha
+from cross_check import EARLY, ERRORS, corpus, require, sha, validate_collection
 
 
 def files_for(name, backend, rejected):
@@ -23,6 +23,9 @@ def regular_bytes(path):
 
 
 def pack(root, backend, revision, platform):
+    collection = regular_bytes(root / "collection.json")
+    manifest = validate_collection(json.loads(collection), backend, revision)
+    require(manifest["collector_root"] == str(root.resolve()), "wrong collector directory")
     records = {}
     for _, source, diagnostic, _ in corpus(backend):
         name = source.stem
@@ -40,16 +43,20 @@ def pack(root, backend, revision, platform):
         payload = {f: base64.b64encode(regular_bytes(case / f)).decode("ascii") for f in sorted(files)}
         records[name] = {"sha256": sha(source), "files": payload, "emission": emission}
     require(len(records) == 36, "incomplete local collection")
-    return {"schema": 1, "backend": backend, "compiler": revision, "platform": platform, "cases": records}
+    return {"schema": 2, "backend": backend, "compiler": revision, "platform": platform,
+            "collection": base64.b64encode(collection).decode("ascii"), "cases": records}
 
 
 def unpack(bundle, root, backend, revision, platform):
-    require(bundle["schema"] == 1 and bundle["backend"] == backend
+    require(type(bundle["schema"]) is int and bundle["schema"] == 2 and bundle["backend"] == backend
             and bundle["compiler"] == revision and bundle["platform"] == platform,
             "wrong evidence scope")
+    collection = base64.b64decode(bundle["collection"], validate=True)
+    validate_collection(json.loads(collection), backend, revision)
     pending = dict(bundle["cases"])
     require(len(pending) == 36, "incomplete transfer")
     root.mkdir()
+    (root / "collection.json").write_bytes(collection)
     for _, source, diagnostic, _ in corpus(backend):
         # Only local inventory names can select destination directories and files.
         case = root / source.stem
