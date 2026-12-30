@@ -2,4 +2,4 @@ spin	atto-lang/atto-spin	2e306b7fc026e8959e5af4eba40975e464b120de	13d7b515b07b15
 cli	atto-poc/atto-stdio-cli-demo.atto	1d24fffe7d6c3b963ed90eb15b83ded199819213	14b62c9da3a0437fe59cacefbd43b4b56068ee85	verification/log_cursor.atto	12
 pingora	atto-poc/atto-pingora-clone.atto	71575c2fde34baabc7fd38fde5df0f3b0a91f7dc	627356ff57bc7356054b7bc6d9a5d50ddc0f73cc	tests/scenarios/pool_expiry.atto	10
 graph	atto-poc/atto-streaming-graph.atto	bb2a2b8f48df4dd240be85d314b35ab9bb0f57de	85a77a6e112ffbf511fa805195dfd673f7a29630	src/checkpoint_view.atto	17
-nats	atto-poc/atto-nats-clone.atto	aa75a30c3af0cd6dbcce6a3d2e5a4fecec96967f	b36aca15446909e4054ccda7d5663dd8183ee508	src/core/queue_member_view.atto	38
+nats	atto-poc/atto-nats-clone.atto	d0e9e78f9e40d4c667358703483ad0e8929123ff	0d942f56a1d006dea691d29d17a1dc2b6cbb0688	src/core/queue_member_view.atto	38
