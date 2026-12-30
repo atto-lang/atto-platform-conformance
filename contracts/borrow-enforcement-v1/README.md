@@ -18,6 +18,62 @@ This gate applies to **every** current and future `atto-lang/atto-source.*` comp
 
 Run `python3 -B -m unittest discover -s contracts/borrow-enforcement-v1` to exercise the gate. The actual guest replay and typed graph comparison run separately. Missing evidence fails this gate.
 
+### Observation requirements
+
+Supply each row's ordinary compiler decision (`compiler_exit`, `artifact_bytes`,
+`guest_exit`, `local`), standalone reference decision (`canonical`), the two
+source digests, repository and case, and the existing independence and
+coverage fields. The following receipt fields are required as well:
+
+- `identities` pins the `compiler`, `runtime`, `reference`, `spec` and `contract`
+  by Git `revision` and `tree`. Compiler, runtime and reference additionally
+  carry `sha256` of the actual executable or executable inventory. A runtime
+  from an external release may use its exact `version` and `sha256` instead.
+  The spec, contract and reference are consistent across the entire run, and
+  compiler and runtime identities are consistent across each repository.
+- `boundary` contains SHA-256 identities for `compiler_environment` and
+  `reference_environment` (distinct isolated environments), plus the audited
+  `build_dependencies_sha256`, `linked_objects_sha256`, `subprocesses_sha256`
+  and `entrypoint_inventory_sha256`. The last identifies an independent census
+  of production compiler entrypoints, including all available modes.
+- `comparison` contains `inventory_sha256`, `compiler_report_sha256`,
+  `reference_receipt_sha256`, `inventory_checked`, `require_mir`,
+  `require_agreement`, `functions_expected` and `functions_agreed`. The
+  checked inventory includes the independently enumerated ownership facts
+  and edges described above. The three flags must be true, and the nonzero
+  expected and agreed function counts must match.
+- `entrypoints` maps each mode to an audited receipt. The minimum census is
+  `check`, `ordinary`, `direct-run`, `debug`, `optimized`, `incremental`,
+  `linked-package` and `cached`, plus any additional production entrypoints.
+  `check` and `ordinary` are required. A mode with no separate implementation
+  may have `status: not-present` and `receipt_sha256` of its independently
+  audited absence. Presence, absence and entrypoint kind must remain
+  consistent across a compiler's cases. Skipped or unsupported cases in a
+  present mode fail. In incremental and cached modes the runner must exercise
+  the reuse/invalidation path, including stale positive ownership decisions;
+  a fresh cold compile cannot establish that mode's correctness.
+- An executed entrypoint has `status: executed`, `kind: check` or
+  `kind: build-run`, `receipt_sha256`, `source_sha256`,
+  `compiler_binary_sha256`, `destination_empty_before`, `local`,
+  `compiler_exit`, `guest_exit`, `artifacts` and `executed_artifact`.
+  The ordinary path and each present build/run mode must produce the correct
+  native, managed or other target artifact and execute that exact artifact
+  on a positive case. `artifacts` lists all destination entries as relative
+  `path`, `kind` (`file` or `directory`), `bytes` and `sha256` (null for a
+  directory). The executed artifact identifies its `path` and `sha256` and
+  must be a nonempty file in this inventory, with the actual guest exit 42.
+  Rejections and the check-only path must leave the destination empty, including
+  zero-length files, and have null `guest_exit` and `executed_artifact`.
+
+The gate consumes independent, already-verified observations. Digest fields
+identify the retained receipts and do not authenticate a producer by themselves.
+An external runner must validate the referenced bytes, exact commands, input
+and output identities, process outcomes and audited isolation before invoking
+the gate. In particular, no compiler-supplied status summary, invented absence
+receipt or self-reported reference dependency flag can substitute for that audit.
+This baseline is a necessary qualification check and does not itself certify
+complete checking of all Atto programs.
+
 ## Current source and archived evidence
 
 The current qualification inputs for the [write-loan acceptance](current/BCV1-007.atto)
