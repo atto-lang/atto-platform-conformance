@@ -79,3 +79,15 @@ The [generic cases](generic-overloads-v1.json) exercise seven guest results and 
 An owner has one explicit int or bool parameter. Check both instantiations even if only one is used. Keep their nominal identities distinct. A method may infer scalar variables from supplied arguments. Repeated occurrences must agree. Reject two equal-length signatures if any independent substitution makes every slot equal. A return annotation cannot distinguish signatures. The compiler emits direct calls. This experimental profile excludes generic bounds, nested generic arguments and generic defaults.
 
 Run `z3 generic-overload.smt2` in this directory. Expect unsat, sat, unsat, unsat, sat, unsat. The [model](generic-overload.smt2) compares equality closure with exhaustive substitution for two local variables per declaration and two scalar types, and checks post-filter precedence for three candidates. It does not certify an implementation. The JS differential test checks 5,888 source cases separately.
+
+## Initialized class field reads
+
+The 16 programs in [initialized-reads-v1.json](initialized-reads-v1.json) cover classes whose fields are deferred final integers. A read requires a prior assignment on every path to the read. A branch guard cannot rely on assignments in preceding sibling arms. An assignment cannot initialize its own right-hand side. Passing the partially constructed receiver to another function must fail.
+
+Run the paired check from the atto-source.llvm checkout with Node and Clang available.
+
+```sh
+node frontend/tests/initialized_reads.mjs "$FIXTURES/initialized-reads-v1.json" frontend/target/debug/attoc target/debug/atto-llvm
+```
+
+Six programs must return their declared values on Wasm and at both native optimization levels. Ten must fail compilation with a field initialization, native admission or borrow diagnostic and leave no output artifact. This suite covers integer fields only. It does not exercise resource destructors.
