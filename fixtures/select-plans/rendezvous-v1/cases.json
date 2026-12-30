@@ -1,0 +1,98 @@
+[
+  {
+    "name": "writer-first",
+    "value": 42
+  },
+  {
+    "name": "reader-first",
+    "value": 42
+  },
+  {
+    "name": "case-reader",
+    "value": 42
+  },
+  {
+    "name": "orphan-write",
+    "error": "E_LIVE_WRITE_WOULD_BLOCK"
+  },
+  {
+    "name": "cancelled-writer",
+    "error": "E_SELECT_CANCELLED"
+  },
+  {
+    "name": "live-remove-readd",
+    "value": 42
+  },
+  {
+    "name": "no-self-match",
+    "value": 42
+  },
+  {
+    "name": "losing-send",
+    "value": 42
+  },
+  {
+    "name": "plan-all",
+    "value": 42
+  },
+  {
+    "name": "upon-all",
+    "value": 42
+  },
+  {
+    "name": "rollback-buffer",
+    "value": 42
+  },
+  {
+    "name": "quorum-ordinal",
+    "value": 42
+  },
+  {
+    "name": "cancel-partial",
+    "error": "E_SELECT_CANCELLED"
+  },
+  {
+    "name": "augment-reader-first",
+    "value": 42
+  },
+  {
+    "name": "augment-writer-first",
+    "value": 42
+  },
+  {
+    "name": "case-any",
+    "value": 42
+  },
+  {
+    "name": "quorum-wait",
+    "value": 42
+  },
+  {
+    "name": "partial-write",
+    "error": "E_LIVE_WRITE_WOULD_BLOCK"
+  },
+  {
+    "name": "replacement-payload",
+    "value": 73
+  },
+  {
+    "name": "snapshot-retains-writer",
+    "value": 40
+  },
+  {
+    "name": "ordered-difference",
+    "value": 29
+  },
+  {
+    "name": "augment-selected-key",
+    "value": 19
+  },
+  {
+    "name": "remove-preserves-buffer",
+    "value": 53
+  },
+  {
+    "name": "two-independent-writers",
+    "value": 27
+  }
+]

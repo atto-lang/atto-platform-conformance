@@ -1,0 +1,12 @@
+pub susp fnc main(): int {
+  val Channel<int> a = Channel.new<int>(1);
+  val SelectPlan<int> p = SelectPlan.new<int>();
+  val Channel<int> z = Channel.new<int>(0);
+  p.put_write(1,z,8);
+  const Future<Selection<int>> f = select live from p;
+  writech a,37;
+  const int v = await select<int> { upon<all>(a >> val x,z >> val y) -> x - y;
+  };
+  await f;
+  return v;
+}
