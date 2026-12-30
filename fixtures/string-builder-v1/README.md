@@ -3,13 +3,14 @@
 Source candidate [atto-common-source #547](https://github.com/atto-lang/atto-common-source/pull/547)
 at 3fe590daed7a632961bd2fdc5f5ef27918feff01. The growth fixture embeds the
 unchanged stdlib/core/string_growth.atto followed by a test entry point.
-The three class fixtures require ordinary compiler admission of alloc/string_builder.
+The three imported builder fixtures require ordinary compiler admission of alloc/string_builder.
 Do not substitute a mock module, translated host class or custom parser.
 
 | Guest | Required evidence |
 | --- | --- |
 | growth | Return i64 42 from 14 scalar checks. No builder or allocator coverage. |
 | core-imports | Run the pinned compiler-owned string_growth, byte_bounds and unicode units. Check exact and geometric growth, integer boundaries, emoji encoding and invalid input, returning 42. |
+| inline-receiver | Execute a seven-byte ASCII class using checked mutable methods. Reject the eighth byte without changing state, clear, reuse and return 42. No shared builder import. |
 | builder | Return i64 42 after bounded Unicode appends, clear, decimal output and shrinking. |
 | after-move | Reject the final read of b after take! with a use-after-move diagnostic and no artifact. |
 | shared-write | Reject append inside mutate through a shared loan and emit no artifact. |
@@ -78,3 +79,14 @@ resolution. No shared implementation body is copied into that guest.
 The three class imports failed at 1:1 with E_IMPORT before class resolution.
 The probe returned 1 and reported IMPORT_BLOCKED. No ownership rejection
 was credited. The earlier LLVM and Cranelift observations predate core-imports.
+
+## Inline receiver control
+
+At atto-source.rs 920a9ae4a9ab97f23b9f9d1659f098a159405034, the local locked attoc build
+compiled inline-receiver.atto to Wasm with SHA-256
+d405c4ded425f814356f4d757275330434c7b32f501732e1974e40bca19fce8b.
+The fixture returned 42 with zero panic code, as did growth and core-imports.
+The compiler regression tests/mutable_receiver_leaf.rs also exercised ten
+expected rejections, including moved, read-only and borrowed receivers.
+The control isolates scalar mutation and capacity checks. The three actual
+StringBuilder fixtures still stopped at E_IMPORT. Overall probe exit was 1.

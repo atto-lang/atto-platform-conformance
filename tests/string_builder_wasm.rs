@@ -39,6 +39,11 @@ fn main() {
             true,
             "e0ea3464c4b60127544b63800b76f4aeff38bdb7",
         ),
+        (
+            "inline-receiver",
+            true,
+            "12a914d4460d6783c986159e74a900fec6b55a95",
+        ),
         ("builder", true, "da46c2b9ad776853b38024d1b04a9f33b1cc5ce7"),
         (
             "after-move",
