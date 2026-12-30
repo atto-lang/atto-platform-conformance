@@ -4,7 +4,7 @@
 
 ## Architectural decision
 
-Define ownership and borrow semantics **once**, distribute a versioned compiler-produced MIR contract and adversarial conformance cases across Java/GraalVM, .NET NativeAOT, LLVM, Wasm, and standalone Cranelift. Do not maintain five divergent language definitions. Each backend may implement a verified native algorithm or call the same independent Rust analysis core, while retaining backend-specific heap, code-generation, runtime, actor-incarnation and region-lifetime enforcement. Forge is a distinct further backend that should join this protocol before a full oreslang-source.* parity claim.
+The [mandatory enforcement contract](../contracts/borrow-enforcement-v1/README.md) supersedes the original shared-core proposal. Every `atto-source.*` compiler implements complete borrow checking in its own ordinary compilation passes. Compilers must never invoke, link or embed the standalone Rust reference. The external runner compares compiler results with `atto-borrow-checker.rs` independently. The miniature model below remains historical evidence only.
 
 ## Minimum shared rules
 
