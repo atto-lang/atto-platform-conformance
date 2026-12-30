@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Collect ordinary compiler decisions, then check them in a separate process."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "borrow-suspension"))
+from check import ERRORS, POSITIVE
+from verify_rejected_emission import verify as verify_emission
+
+# The v1 ownership graph omits declarations and return provenance.
+CONTRACT = {
+    "fail_compact": "E_LIFETIME_BINDING", "fail_comment": "E_LIFETIME_BINDING",
+    "fail_arm": "E_LIFETIME_ORIGIN", "fail_local": "E_LIFETIME_ORIGIN",
+    "fail_origin": "E_LIFETIME_ORIGIN", "fail_escape": "E_LIFETIME_ESCAPE",
+    "fail_duplicate": "E_LIFETIME_BINDING", "fail_detached": "E_LIFETIME_BINDING",
+    "fail_unbound": "E_LIFETIME_BINDING", "fail_positional": "E_LIFETIME_BINDING",
+    "fail_moved": "E_USE_AFTER_MOVE_OR_DROP", "fail_deferred": "E_BORROWED_SUSPENDING_CALL",
+}
+EARLY = set(CONTRACT) - {"fail_moved"}
+MOVED = {"fail_move", "fail_move_break", "fail_move_catch", "fail_moved"}
+SUSPEND = {"fail_break", "fail_catch", "fail_sleep", "fail_await"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(source):
+    return hashlib.sha256(source.read_bytes()).hexdigest()
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", root, *args], text=True).strip()
+
+
+def checkout(path, commit, tree):
+    require(git(path, "rev-parse", "HEAD") == commit
+            and git(path, "rev-parse", "HEAD^{tree}") == tree
+            and not git(path, "status", "--porcelain", "--untracked-files=all"),
+            f"unexpected revision or dirty tree in {path}")
+
+
+def inventory(source, backend, commit):
+    data = source.read_bytes()
+    names = re.findall(rb"^(?:pub )?(?:susp )?fnc ([a-zA-Z0-9_]+)[(<]", data, re.M)
+    require(names and len(names) == data.count(b"fnc ") == len(set(names)),
+            f"unsupported function inventory in {source}")
+    functions = [{"functionId": n, "function": name.decode("ascii")}
+                 for n, name in enumerate(names, 1)]
+    return {"schema": "atto-borrow-report-inventory-v1", "backend": backend,
+            "compilerGitSha": commit,
+            "sources": [{"sourceUnitId": 1, "sourcePath": str(source),
+                         "sourceSha256": hashlib.sha256(data).hexdigest(),
+                         "functions": functions}]}
+
+
+def corpus(backend):
+    ownership = HERE.parent / "borrow-suspension" / "fixtures"
+    controls = dict.fromkeys(POSITIVE)
+    controls.update(ERRORS[backend])
+    require({p.stem for p in ownership.glob("*.atto")} == set(controls), "ownership corpus drift")
+    for name, diagnostic in controls.items():
+        yield "ownership", ownership / (name + ".atto"), diagnostic, 42
+    named = (set(CONTRACT) - {"fail_deferred"}) | {"prefer", "long", "left", "conditional"}
+    require({p.stem for p in (HERE / "fixtures").glob("*.atto")} == named, "lifetime corpus drift")
+    for name in sorted(named):
+        diagnostic = None
+        if name in CONTRACT:
+            diagnostic = "NET_NOMINAL_LIFETIME" if backend == "net" else "E_LIFETIME"
+        if name == "fail_moved":
+            diagnostic = {"java": "E_MOVED", "net": "NET_NOMINAL_MOVED"}.get(backend, "use after move: x")
+        yield "named", HERE / "fixtures" / (name + ".atto"), diagnostic, 42
+    root = Path(os.environ["DEMO_ROOT"])
+    with (HERE / "demos.tsv").open() as file:
+        rows = list(csv.reader(file, delimiter="\t"))
+    require(sorted(r[0] for r in rows) == ["cli", "graph", "nats", "pingora", "spin"], "demo inventory")
+    for name, _, revision, tree, path, expected in rows:
+        directory = (root / name).resolve()
+        checkout(directory, revision, tree)
+        yield "demo", directory / path, None, int(expected)
+
+
+def run(command, log, env=None):
+    result = subprocess.run(command, capture_output=True, timeout=300, env=env)
+    log.write_bytes(result.stdout)
+    log.with_suffix(log.suffix + ".stderr").write_bytes(result.stderr)
+    return result.returncode
+
+
+def validate_process(record, source, directory, diagnostic, expected):
+    require(record["sha256"] == sha(source), "source changed")
+    for key in ["check", "run"]:
+        status = record[key]
+        require(type(status) is int, f"bad {key} exit")
+        if diagnostic:
+            require(status == 1 and diagnostic in (directory / (key+".stderr")).read_text(),
+                    f"missing {key} rejection {diagnostic}, exit {status}")
+        else:
+            require(status == (0 if key == "check" else expected), f"bad {key} exit {status}")
+
+
+def collect(args, directory, source, diagnostic, expected, kind):
+    directory.mkdir()
+    flags = ["--strict-atto-standalone"] if kind == "demo" and args.backend == "java" else []
+    driver = [*args.driver, *flags]
+    record = {"sha256": sha(source), "commit": args.commit, "backend": args.backend}
+    env = os.environ.copy()
+    if diagnostic:
+        cache = directory / "reject-cache"
+        for key in ["ATTO_NET_SOURCE_CACHE", "ATTO_LLVM_NOMINAL_CACHE", "ATTO_CRANELIFT_REPLAY_CACHE"]:
+            env[key] = str(cache)
+    record["check"] = run([*driver, "--check", source], directory / "check", env)
+    require(sha(source) == record["sha256"], "source changed during check")
+    record["run"] = run([*driver, source], directory / "run", env)
+    if diagnostic:
+        if args.backend != "java":
+            verify_emission(args.backend, args.exporter, source, diagnostic, directory)
+        outputs = [p.name for p in cache.rglob("*") if p.is_file() and p.suffix != ".lock"]
+        require(not outputs, f"rejected build left artifacts in driver cache {outputs}")
+    (directory / "local.json").write_text(json.dumps(record))
+    validate_process(record, source, directory, diagnostic, expected)
+    if source.stem not in EARLY:
+        export = [*args.exporter, "--emit-borrow-report", source, "--out", directory / "report.jsonl",
+                  "--compiler-git-sha", args.commit, *flags]
+        require(run(export, directory / "export") == 0, "compiler export failed")
+        require(sha(source) == record["sha256"], "source changed during export")
+
+
+def verify_graph(rows, expected, name, diagnostic):
+    summary = rows[-1]["summary"]
+    functions = expected["sources"][0]["functions"]
+    require(summary["level"] == "L3-cross-check" and summary["records"] == len(functions)
+            and summary["counts"] == {"AGREE": len(functions)} and summary["failures"] == 0
+            and summary["sourceInventoryChecked"] is True and summary["requireMir"] is True
+            and summary["requireAgreement"] is True and summary["allowStricter"] is False,
+            "incomplete comparison")
+    require(sorted(r["function"] for r in rows[:-1]) == sorted(f["function"] for f in functions),
+            "missing or duplicate functions")
+    rejected = []
+    for row in rows[:-1]:
+        require(row["class"] == "AGREE" and row["fails"] is False and row["mirUnavailable"] is None
+                and row["backend"] == expected["backend"] and row["compilerGitSha"] == expected["compilerGitSha"]
+                and row["sourcePath"] == expected["sources"][0]["sourcePath"]
+                and row["local"]["verdict"] == row["canonical"]["verdict"], "unverified function")
+        if row["canonical"]["verdict"] == "reject":
+            require(row["canonical"]["class"] == "SEMANTIC", "adapter error is not a semantic result")
+            rejected.append((row["function"], row["canonical"]["code"]))
+        else:
+            require(row["canonical"]["verdict"] == "accept", "missing verdict")
+    code = ("E_USE_AFTER_MOVE_OR_DROP" if name in MOVED else "E_SUSPEND_WITH_LIVE_LOAN"
+            if name in SUSPEND else "E_BORROW_CONFLICT" if name == "fail_read_move" else None)
+    require(bool(code) == bool(diagnostic) and rejected == ([("main", code)] if code else []),
+            f"ordinary and graph outcomes disagree {rejected}")
+    return len(functions)
+
+
+def compare(args, directory, source, diagnostic, expected, kind):
+    record = json.loads((directory / "local.json").read_text())
+    require(record["commit"] == args.commit and record["backend"] == args.backend, "wrong compiler")
+    validate_process(record, source, directory, diagnostic, expected)
+    if diagnostic and args.backend != "java":
+        receipt = json.loads((directory / "direct-emit.json").read_text())
+        require(receipt["verified"] is True and receipt["backend"] == args.backend
+                and receipt["source_sha256"] == record["sha256"] and receipt["exit"] == 1
+                and receipt["diagnostic"] == diagnostic and receipt["diagnostic_found"] is True
+                and not receipt["stdout_bytes"] and not receipt["artifacts"]
+                and (directory / "direct-emit.stdout").read_bytes() == b""
+                and diagnostic in (directory / "direct-emit.stderr").read_text()
+                and not any((directory / "direct-emission").iterdir()), "invalid emitter rejection")
+    name = source.stem
+    if kind != "ownership" or name == "fail_deferred":
+        log = directory / "contract.json"
+        rc = run([args.verifier, "source-contract", source], log)
+        require(rc == int(bool(diagnostic)) and sha(source) == record["sha256"], "source checker failed")
+        require(json.loads(log.read_text()) == {
+            "schema": "atto-borrow-source-contract-v1", "sourcePath": str(source),
+            "verdict": "reject" if diagnostic else "accept", "code": CONTRACT.get(name)},
+            "source contract mismatch")
+    if name in EARLY:
+        require(diagnostic and name in CONTRACT, "early rejection requires source check")
+        return 0
+    inv, log = directory / "inventory.json", directory / "comparison.jsonl"
+    spec = inventory(source, args.backend, args.commit)
+    inv.write_text(json.dumps(spec))
+    rc = run([args.verifier, "cross-check", directory / "report.jsonl", "--source-inventory", inv,
+              "--require-mir", "--require-agreement"], log)
+    require(rc == 0 and sha(source) == record["sha256"], "Rust graph comparison failed")
+    return verify_graph([json.loads(line) for line in log.read_bytes().splitlines()], spec, name, diagnostic)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=["collect", "compare"])
+    parser.add_argument("backend", choices=ERRORS)
+    parser.add_argument("commit")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--verifier", type=Path)
+    parser.add_argument("--exporter", type=json.loads)
+    parser.add_argument("--driver", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    require(re.fullmatch("[0-9a-f]{40}", args.commit), "compiler revision")
+    local = args.phase == "collect"
+    if local:
+        require(args.driver and args.exporter and not args.verifier, "separate compiler stage required")
+        args.out.mkdir()
+    else:
+        require(args.verifier and not args.driver and not args.exporter, "separate verifier stage required")
+    failures, functions, digests = [], 0, {}
+    for kind, source, diagnostic, expected in corpus(args.backend):
+        directory = args.out / source.stem
+        require(source.stem not in digests, "duplicate case")
+        digests[source.stem] = sha(source)
+        try:
+            if local:
+                collect(args, directory, source, diagnostic, expected, kind)
+            else:
+                functions += compare(args, directory, source, diagnostic, expected, kind)
+        except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired) as exc:
+            failures.append(source.name)
+            print(f"{source.name} failed {exc}", file=sys.stderr, flush=True)
+    print(json.dumps(dict(phase=args.phase, backend=args.backend, commit=args.commit,
+                          functions=functions, failures=failures, sources=digests)))
+    return int(bool(failures) or len(digests) != 36 or (not local and functions != 41))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,11 +2,12 @@
 
 A short read such as `inspect(item)` can infer its lifetime. When a function
 may return a view of either of two inputs, callers need to know how long
-that view is valid. The [lifetime chapter](https://github.com/atto-lang/atto-spec/blob/6c0d0d0c635c2bd10efd3206b806289c95d13928/spec/27-inferred-lifetimes.md)
+that view is valid. The [lifetime chapter](https://github.com/atto-lang/atto-spec/blob/7ce15189e646173dbc8d80ec3b6c83fb43d8c4fa/spec/27-inferred-lifetimes.md)
 defines the signature syntax.
 
 - [Shared lifetime](fixtures/prefer.atto) permits both return origins. The view is valid only while both inputs remain available.
 - [Distinct lifetimes](fixtures/left.atto) ties the result to the first input. [Returning the second input](fixtures/fail_origin.atto) must fail even though both have the same class.
+- [Conditional](fixtures/conditional.atto) allows either branch to select the permitted root. [The opposite arm](fixtures/fail_arm.atto) cannot return the wrong root.
 - [Long spelling](fixtures/long.atto) uses `lifetime!` for the same contract.
 
 These bounded cases exercise private, synchronous, single-file functions
@@ -29,7 +30,7 @@ With a built compiler, use `bash verify.sh BACKEND PROGRAM [FLAGS...]`.
 The driver must support `--check PATH` and `PATH`. Set `DEMO_ROOT` to a directory
 containing clean checkouts named after the first column of `demos.tsv` to
 include all five examples. Without that variable only the local controls
-run. The checker requires three guest exits of 42 and nine rejections
+run. The checker requires four guest exits of 42 and eleven rejections
 with status 1 and an expected diagnostic. An unrelated failure or missing
 compiler cannot satisfy a negative test.
 
@@ -44,3 +45,39 @@ compiler cannot satisfy a negative test.
 The guest exit values are computed from both selector outcomes. These are
 standalone demonstrations. Full server, protocol, performance and independent
 Rust ownership verification have their own suites.
+
+## Independent comparison
+
+The compiler first builds and runs the guests using its own checker. The
+[runner](cross_check.py) collects decisions from both the check-only and
+ordinary execution paths, plus compiler-generated ownership graphs. For
+negative native programs it also calls the [emitter](verify_rejected_emission.py)
+in a fresh directory and rejects even an empty output file or a single byte of
+object output. The Java checks use the JVM, with the strict standalone profile
+enabled for the five examples.
+
+Only after that process has finished does CI fetch and build the pinned
+[standalone reference](https://github.com/atto-lang/atto-borrow-checker.rs).
+The external comparison stage runs its `source-contract` and `cross-check`
+commands. No compiler invokes the reference. A missing, stricter or more
+permissive graph verdict fails the job.
+
+| Input per backend | Source files | Required evidence |
+|---|---:|---|
+| Ownership, transfer, suspension and control flow | 15 | Typed graphs and ordinary decisions |
+| Four valid selectors, one moved input and five demo guests | 10 | Source contracts plus typed graphs and ordinary decisions |
+| Binding, origin, escape and deferred-call errors | 11 | Independent source contracts plus the actual rejection |
+
+The 36 sources include 16 executable guests and 20 rejections. For the 25
+graph inputs the runner independently inventories 41 declared functions. Rust
+checks the submitted graph and classifies each verdict. The 11 earlier errors
+have no required typed graph and earn no graph coverage. Their compiler
+diagnostics are checked at the available category granularity. For instance,
+the compiler can report a lifetime error while the reference distinguishes
+a bad binder from a wrong origin.
+
+The shared nominal frontend makes the LLVM and Cranelift checks correlated.
+This replay does not independently inventory all typed operations or emitted
+instructions, prove interprocedural soundness, inspect a Java native-image
+artifact or certify every backend under the
+[complete checking requirement](https://github.com/atto-lang/atto-platform-conformance/pull/2535).

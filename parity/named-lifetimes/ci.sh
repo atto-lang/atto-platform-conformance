@@ -37,10 +37,13 @@ case "$backend" in
         (cd "$compiler" && mvn -B -ntp -q -DskipTests package \
           org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt)
         cp="$compiler/target/classes:$(cat "$compiler/target/classpath.txt")"
+        exporter=(java -cp "$cp" dev.oreslang.types.BorrowReportCli)
         driver=(java --enable-native-access=ALL-UNNAMED -cp "$cp" dev.oreslang.launcher.OresMain --platform=server)
         ;;
     net)
         (cd "$compiler" && dotnet build compiler/Ores.Net.Compiler -c Release)
+        exporter=(dotnet "$compiler/compiler/Ores.Net.Compiler/bin/Release/net10.0/linux-x64/oresnet.dll")
+        export MSBUILDDISABLENODEREUSE=1
         export ATTO_NET_SOURCE_RID=linux-x64 ATTO_NET_SOURCE_CACHE="$root/cache"
         driver=(python3 -B "$compiler/verification/run-native-source.py" --platform=server)
         ;;
@@ -49,6 +52,7 @@ case "$backend" in
         export ATTO_LLVM_COMPILER_ROOT="$compiler" ATTO_LLVM_SOURCE_RUNTIME="$root/runtime"
         export ATTO_LLVM_NOMINAL_COMPILER="$compiler/nominal-compiler/target/debug/atto-llvm"
         export ATTO_LLVM_NOMINAL_CACHE="$root/cache"
+        exporter=("$ATTO_LLVM_NOMINAL_COMPILER")
         driver=(python3 -B "$compiler/scripts/replay-native-nominal-source.py" --platform=cli)
         ;;
     cranelift)
@@ -57,6 +61,7 @@ case "$backend" in
         export ATTO_CRANELIFT_REPLAY_COMPILER_BINARY="$compiler/target/debug/orescranelift"
         export ATTO_CRANELIFT_REPLAY_RUNTIME_ROOT="$root/runtime" ATTO_CRANELIFT_REPLAY_RUNTIME_SHA="$runtime_rev"
         export ATTO_CRANELIFT_REPLAY_CACHE="$root/cache"
+        exporter=("$ATTO_CRANELIFT_REPLAY_COMPILER_BINARY")
         driver=(python3 -B "$compiler/scripts/replay-cranelift-native.py" --platform=cli)
         ;;
     *) exit 64 ;;
@@ -64,3 +69,18 @@ esac
 test -z "$(git -C "$compiler" status --porcelain)"
 bash "$here/verify.sh" "$backend" "${driver[@]}"
 python3 -B "$here/../borrow-suspension/check.py" "$backend" -- "${driver[@]}"
+
+# Collect ordinary compiler decisions before even fetching the Rust reference.
+receipts=${BORROW_RECEIPTS:-"$root/receipts"}
+exporter_json=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${exporter[@]}")
+python3 -B "$here/cross_check.py" collect "$backend" "$revision" "$receipts" \
+    --exporter "$exporter_json" --driver "${driver[@]}"
+test -z "$(git -C "$compiler" status --porcelain)"
+
+read -r verifier_repo verifier_rev verifier_tree < <(awk '$1 == "verifier" {print $2,$3,$4}' "$here/compilers.tsv")
+test "$verifier_repo" = atto-lang/atto-borrow-checker.rs
+fetch_exact "$verifier_repo" "$verifier_rev" "$verifier_tree" "$root/reference"
+rustup toolchain install 1.99.1 --profile minimal
+(cd "$root/reference" && cargo +1.99.1 build --offline --locked --bin atto-borrow-conform)
+python3 -B "$here/cross_check.py" compare "$backend" "$revision" "$receipts" \
+    --verifier "$root/reference/target/debug/atto-borrow-conform"

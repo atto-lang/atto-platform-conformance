@@ -36,9 +36,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-18 libclang-rt-18-dev libsqlite3-dev zlib1g-dev
-      - name: Compile pinned source, run guests and require rejection diagnostics
+      - name: Check failures in the comparison harness
+        working-directory: parity/named-lifetimes
+        run: python3 -B -m unittest -v test_cross_check
+      - name: Run compiler checks and guests before independent Rust comparison
         working-directory: parity/named-lifetimes
         env:
+          BORROW_RECEIPTS: ${{ runner.temp }}/borrow-evidence
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           BACKEND: ${{ matrix.backend }}
           CLANG: clang-18
@@ -50,3 +54,10 @@ jobs:
             export RUSTUP_TOOLCHAIN=1.99.1
           fi
           bash ci.sh "$BACKEND"
+      - name: Preserve local decisions, exports and standalone receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: borrow-evidence-${{ matrix.backend }}
+          path: ${{ runner.temp }}/borrow-evidence
+          if-no-files-found: error

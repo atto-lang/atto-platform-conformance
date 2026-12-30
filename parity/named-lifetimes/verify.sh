@@ -38,14 +38,14 @@ reject_source() {
     printf '%s %s blob=%s rejected=%s\n' "$backend" "$file" "$before" "$diagnostic"
 }
 
-for fixture in prefer left long; do
+for fixture in prefer left long conditional; do
     check_guest "$here/fixtures/$fixture.atto" 42
 done
-for fixture in arm detached duplicate escape local origin positional unbound; do
+for fixture in arm compact comment detached duplicate escape local origin positional unbound; do
     reject_source "$here/fixtures/fail_$fixture.atto" "$lifetime"
 done
 reject_source "$here/fixtures/fail_moved.atto" "$moved"
-echo "NAMED_LIFETIME_FIXTURES_PASS backend=$backend valid=3 invalid=9"
+echo "NAMED_LIFETIME_FIXTURES_PASS backend=$backend valid=4 invalid=11"
 
 if [[ -n ${DEMO_ROOT:-} ]]; then
     # Keep one committed example per application in the shared run.
