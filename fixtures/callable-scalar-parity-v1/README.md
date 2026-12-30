@@ -91,3 +91,11 @@ result and panic status. Rejections require a diagnostic and no artifact.
 Both forwarding and bounds require the expected diagnostic code. These
 runs exercise standalone modules in Node. Browser scheduling, worker
 isolation and other backends require independent checks.
+
+## Pipeline precedence
+
+Append `pipeline` to the JS, rust, rust-opt or rs command for nine guest
+executions and three rejection controls. With subtraction and doubling,
+`sub::do 26, 5 |> twice` must return 42. Grouping just the last argument
+as `sub::do 26, (5 |> twice)` returns 16. A stage such as `|> sub(4)`
+receives the previous result as its first argument.

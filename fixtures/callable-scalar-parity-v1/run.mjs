@@ -1,11 +1,15 @@
+import {pipeline} from './pipeline.mjs';
 import {bounds} from './bounds.mjs';
 import {cases} from './cases.mjs';
 import {fileURLToPath} from 'node:url';
 const generator=fileURLToPath(new URL('../callable-virtual-v1/',import.meta.url));
 const suite=process.argv[4]??'scalar';
-if(process.argv.length>5||!['scalar','virtual','forwarding','bounds'].includes(suite))throw Error('expected scalar, virtual, forwarding or bounds');
+if(process.argv.length>5||!['scalar','virtual','forwarding','bounds','pipeline'].includes(suite))throw Error('expected scalar, virtual, forwarding, bounds or pipeline');
 const exact=suite==='forwarding'||suite==='bounds';
-if(suite==='bounds'){
+if(suite==='pipeline'){
+  if(pipeline.length!==12||new Set(pipeline.map(c=>c.id)).size!==12)throw Error('incomplete pipeline corpus');
+  cases.splice(0,cases.length,...pipeline);
+}else if(suite==='bounds'){
   if(bounds.length!==212||new Set(bounds.map(c=>c.id)).size!==212)throw Error('incomplete bounds corpus');
   cases.splice(0,cases.length,...bounds);
 }else if(suite==='forwarding'){
