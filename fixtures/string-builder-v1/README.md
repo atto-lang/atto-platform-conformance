@@ -1,9 +1,9 @@
 # Shared StringBuilder guest fixtures
 
 Source candidate [atto-common-source #547](https://github.com/atto-lang/atto-common-source/pull/547)
-at 4c1715dce2087ec5774ad754b086571d3a4f0081. The growth fixture embeds the
+at eb26c8eb44597cfb5fde3c329d52bc6466491e81. The growth fixture embeds the
 unchanged stdlib/core/string_growth.atto followed by a test entry point.
-The three imported builder fixtures require ordinary compiler admission of alloc/string_builder.
+The four dynamic builder fixtures require ordinary compiler admission of alloc/string_builder.
 Do not substitute a mock module, translated host class or custom parser.
 
 | Guest | Required evidence |
@@ -13,6 +13,7 @@ Do not substitute a mock module, translated host class or custom parser.
 | inline-receiver | Execute a seven-byte ASCII class using checked mutable methods. Reject the eighth byte without changing state, clear, reuse and return 42. No shared builder import. |
 | imported-ascii | Import SmallAsciiBuilder, preserve leading NUL, reject non-ASCII and overflow, check bounds, clear and reuse, then return 42. |
 | builder | Return i64 42 after bounded Unicode appends, clear, decimal output and shrinking. |
+| pair | Append two borrowed builders, clear the sources and check all six UTF-8 bytes in the destination. |
 | after-move | Reject the final read of b after take! with a use-after-move diagnostic and no artifact. |
 | shared-write | Reject append inside mutate through a shared loan and emit no artifact. |
 
@@ -104,3 +105,24 @@ spellings and rejected eight invalid inputs without producing Wasm.
 The probe exited 1. The dynamically sized StringBuilder still lacks a
 registered unit. Builder, after-move and shared-write each stopped at line
 1, column 1 with E_IMPORT, before any dynamic ownership checks.
+
+## Batch and slab measurements
+
+At atto-source.rs 07ead45fd0a1fb08596de7ad744c5eba146b00f0, the local Rust browser
+probe again returned 42 for growth, core-imports, inline-receiver and
+imported-ascii. It exited 1 overall. Builder, pair, after-move and
+shared-write each hit E_IMPORT at line 1, column 1. No dynamic guest
+execution or ownership result is established.
+
+The separate Rust host test slab_owned_bytes::utf8::tests::allocation_profiles
+measured 4096 one-byte fragments in an otherwise empty actor slab.
+
+| Strategy | Successful region allocations | Prefix bytes copied on resize | Peak requested live bytes |
+| --- | ---: | ---: | ---: |
+| Geometric from empty | 13 | 4095 | 6144 |
+| Reserve 4096 up front | 1 | 0 | 4096 |
+| One append_parts call | 1 | 0 | 4096 |
+
+Peak includes both live regions during replacement. It excludes slab rounding,
+metadata, input references and process overhead. Each strategy writes 4096
+payload bytes, checks the frozen output and retires all live blocks.

@@ -50,6 +50,7 @@ fn main() {
             "e00f0b36aae83628267adf3da9c27264a01c6e53",
         ),
         ("builder", true, "da46c2b9ad776853b38024d1b04a9f33b1cc5ce7"),
+        ("pair", true, "b4334315bbd8c3990da24ebcda9f51159404dd88"),
         (
             "after-move",
             false,
