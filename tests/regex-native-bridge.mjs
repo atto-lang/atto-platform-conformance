@@ -54,6 +54,26 @@ async function lower(source,cases) {
   }
   const rows=d.rows.flatMap(row=>cols.map(k=>row[k]));
   const flags=values.map((_,arm)=>d.winners.map(w=>w===arm));
+  // Independent finite certificate: every scalar interval covers its
+  // intended domain, never straddles a source cut and copies every row.
+  let next=0;
+  for(const [j,[a,b]] of bounds.entries()){
+    assert.equal(a,next);
+    assert(a<=b && (b<0xd800 || a>=0xe000) && b<=0x10ffff);
+    next=b===0xd7ff?0xe000:b+1;
+    const k=d.cuts.findLastIndex(v=>v<=a);
+    assert(k>=0 && (k+1===d.cuts.length || b<d.cuts[k+1]));
+    for(const [q,row] of d.rows.entries()){
+      assert.equal(rows[q*bounds.length+j],row[k]);
+      assert(Number.isInteger(row[k])&&row[k]>=0&&row[k]<d.rows.length);
+    }
+  }
+  assert.equal(next,0x110000);
+  assert.equal(d.rows.length,d.winners.length);
+  for(const [q,w] of d.winners.entries()){
+    assert.equal(flags.filter(f=>f[q]).length,1);
+    assert.equal(flags.findIndex(f=>f[q]),w);
+  }
   for(const [n,expected] of cases){
     assert.equal(ref.classify(...(dynamic?[n]:[])),BigInt(expected));
   }

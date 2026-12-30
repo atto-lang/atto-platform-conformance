@@ -12,7 +12,7 @@ The following revisions were used for the local comparison.
 
 | Source | Revision |
 | --- | --- |
-| atto-source.js | 18d14530909315a52c524f1a62aa4312553e8e46 |
+| atto-source.js | c8c071a1cb7247af8869de315e48c181d0b64971 |
 | atto-source.rs | f6fa52772fb1a811296cebf79539462cd7e15b9e |
 | atto-source.llvm | 7eec9875a5c5787e91f6b044c32eb16d23d3e9f3 |
 | atto-source.java | 50199659c4c5e5a3073d5f9d92130bb784376db8 |
@@ -36,3 +36,15 @@ parsing, native Atto CLI support, binary ABI stability, captures, Graal AOT,
 or end-to-end cross-backend parity. The C++ test uses the LLVM repository's
 kernel and does not generate LLVM IR. Keep these results separate from
 per-backend guest admission in the registry.
+
+For each generated table the harness separately checks coverage, every copied
+transition and each unique winner. Both runs start at state zero. Equality of
+states after a prefix implies equality after one more scalar because the
+clipped interval selects the same transition. By induction the checked tables
+select the same final state for every valid input string. The flag check
+transfers that state's winner to exactly one accepting vector. This argument
+assumes correct scalar decoding and table execution.
+
+Run `z3 formal/regex-bridge-v1.smt2` for five auxiliary arithmetic and
+set-membership checks. Each negated property must produce `unsat`. These
+lemmas do not verify the implementation of the parser or native code.
