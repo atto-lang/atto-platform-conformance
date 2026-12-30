@@ -1,5 +1,5 @@
-spin	atto-lang/atto-spin	2e306b7fc026e8959e5af4eba40975e464b120de	13d7b515b07b15b571a7b54b62fb37b1df96b6e9	examples/route_budget.atto	4
-cli	atto-poc/atto-stdio-cli-demo.atto	1d24fffe7d6c3b963ed90eb15b83ded199819213	14b62c9da3a0437fe59cacefbd43b4b56068ee85	verification/log_cursor.atto	12
-pingora	atto-poc/atto-pingora-clone.atto	71575c2fde34baabc7fd38fde5df0f3b0a91f7dc	627356ff57bc7356054b7bc6d9a5d50ddc0f73cc	tests/scenarios/pool_expiry.atto	10
-graph	atto-poc/atto-streaming-graph.atto	bb2a2b8f48df4dd240be85d314b35ab9bb0f57de	85a77a6e112ffbf511fa805195dfd673f7a29630	src/checkpoint_view.atto	17
-nats	atto-poc/atto-nats-clone.atto	d0e9e78f9e40d4c667358703483ad0e8929123ff	0d942f56a1d006dea691d29d17a1dc2b6cbb0688	src/core/queue_member_view.atto	38
+spin	atto-lang/atto-spin	2e979f0f52f77bff1859590398e5a88c654701bd	83091684d811ca8438f4e9af34a4d72990d73347	examples/route_budget.atto	4
+cli	atto-poc/atto-stdio-cli-demo.atto	8dbcdbd5701b5a65c77231b7205e98719f43c29c	b9aaf8df1ea20ccbb2bae332067dba8754c4e791	verification/log_cursor.atto	12
+pingora	atto-poc/atto-pingora-clone.atto	72745a32536a7ad5a907598a06bbc4fab95fb3a4	5a3a8b15858730cb5d68ba752a6ff45de4ea776c	tests/scenarios/pool_expiry.atto	10
+graph	atto-poc/atto-streaming-graph.atto	81072e04f662b44ee802a4e6e3049b8704239911	9eb7e7cf428c5ef13f7d4b338827eac069eef553	src/checkpoint_view.atto	17
+nats	atto-poc/atto-nats-clone.atto	588cb4c81c76375cc782b08e395dce20ea16289d	47ffa38885e59ce750581e036e870540d3cea80c	src/core/queue_member_view.atto	38

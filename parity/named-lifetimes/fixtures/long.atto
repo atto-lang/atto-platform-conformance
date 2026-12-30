@@ -7,6 +7,6 @@ pub fnc main() -> int {
   val y = new Item(25);
   val a = left_of(x, y).value;
   val b = left_of(y, x).value;
-  if a != x.value || b != y.value do return 1; fi
+  if a neq x.value || b neq y.value do return 1; fi
   return a + b;
 }
