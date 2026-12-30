@@ -133,6 +133,32 @@
         ]
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC15",
+      "source": "val List<int> xs = [3, 1, 2];\nval flags = list! for x in borrow! xs, -> x > 1;\nval result = list! for xs in take! xs, for b in borrow! flags, when b, -> xs * 2;\nval List<int> expected = [6, 6, 2, 2, 4, 4];\nreturn if xs eq expected then 42 else 1 fi;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC28",
+        "diagnostic": "E_LIST_USE_AFTER_MOVE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC28",
+      "source": "val List<int> xs = [3, 1, 2];\nval flags = list! for x in borrow! xs, -> x > 1;\nval result = list! for xs in take! xs, for b in borrow! flags, when b, -> xs * 2;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          6,
+          6,
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      "status": "NOT_EXECUTED"
     }
   ]
 }

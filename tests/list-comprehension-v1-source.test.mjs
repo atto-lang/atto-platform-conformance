@@ -33,7 +33,7 @@ test('candidate source inventory and provenance', () => {
 
 test('complete programs preserve the snippets and ordered output oracles', () => {
   const snippets = JSON.parse(readFileSync(new URL('../contracts/list-comprehension-source-candidates-v1.json', import.meta.url)));
-  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27'];
+  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27','LC15','LC28'];
   assert.deepEqual(manifest.cases.map(c => c.id), ids);
   assert.deepEqual(snippets.cases.map(c => c.id), ids);
   for (const [index, c] of manifest.cases.entries()) {
@@ -41,9 +41,9 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     const program = readFileSync(new URL(c.path, root), 'utf8');
     assert.doesNotMatch(program, /==|!=|%/, c.id);
     assert.equal(snippet.status, 'NOT_EXECUTED');
-    const indent = c.id === 'LC27' ? '    ' : '  ';
+    const indent = ['LC15','LC27','LC28'].includes(c.id) ? '    ' : '  ';
     assert.ok(program.includes(indent + snippet.source.replaceAll('\n', '\n' + indent) + '\n'), c.id);
-    if (index < 7 || c.id === 'LC27') {
+    if (index < 7 || c.id === 'LC27' || c.id === 'LC28') {
       assert.equal(c.expected.kind, 'exit');
       assert.equal(snippet.expected.kind, 'ordered_values');
       const values = snippet.expected.values.join(', ');
@@ -52,7 +52,7 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     } else {
       assert.equal(c.expected.kind, 'compile_rejection');
       assert.deepEqual(c.expected, snippet.expected);
-      assert.equal(c.expected.positive_control, c.id === 'LC11' ? 'LC05' : 'LC02');
+      assert.equal(c.expected.positive_control, c.id === 'LC15' ? 'LC28' : c.id === 'LC11' ? 'LC05' : 'LC02');
     }
   }
 });
@@ -79,4 +79,13 @@ test('list comprehension candidates cover all three spellings, with a separate m
     if (c.expected.kind === 'exit') heads.add(head[1]);
   }
   assert.deepEqual(heads, new Set(['list!', 'std.comprehension!', 'std.comprehension(']));
+});
+
+test('LC15 changes only the post-move read relative to LC28', () => {
+  const program = id => readFileSync(new URL(id + '.atto', root), 'utf8');
+  const control = program('LC28');
+  assert.match(control, /for xs in take! xs,/);
+  assert.match(control, /return if result eq expected/);
+  assert.equal(program('LC15'), control.replace('return if result eq', 'return if xs eq'));
+  assert.equal(manifest.cases.find(c => c.id === 'LC15').expected.diagnostic, 'E_LIST_USE_AFTER_MOVE');
 });

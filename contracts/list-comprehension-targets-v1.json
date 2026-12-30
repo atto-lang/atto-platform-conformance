@@ -136,6 +136,11 @@
       "id": "LC27",
       "description": "inferred Boolean projection reused by ordered integer comprehension",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC28",
+      "description": "shared iteration followed by one consuming generator with binder shadowing",
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {

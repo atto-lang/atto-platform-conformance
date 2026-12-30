@@ -121,6 +121,27 @@
         "value": 42
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC15",
+      "path": "LC15.atto",
+      "blob": "4bcf8204ad3ddf1069ccf6b52dd38e2382b399b3",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC28",
+        "diagnostic": "E_LIST_USE_AFTER_MOVE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC28",
+      "path": "LC28.atto",
+      "blob": "b5f45ff7939ceacb147ea78d626b9a99550fa947",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {
