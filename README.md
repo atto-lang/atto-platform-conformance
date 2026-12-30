@@ -655,3 +655,18 @@ wire codecs remain separate implementation/verification gates.
 ## AOT / zero-GC controlled-dynamism contract
 
 See [Executable backend conformance review gate](docs/AOT_ZERO_GC_CONTROLLED_DYNAMISM_V1.md) for proposed closed-world AOT admission, statically generated proxies, ownership/reclamation, compile-before-IR rejection and immutable per-backend execution evidence. This is a target; it is not proof of compiler support.
+
+## Single-line named calls
+
+[Guest fixtures](conformance/single-line-named-calls-v1.json) pair each accepted
+call with a parenthesized control. Compile both independently and compare each
+result with the expected integer. For rejected calls require a diagnostic for
+the specified category and no artifact. Unsupported syntax or types do not
+count as expected rejections.
+
+To check fixture consistency, point `ATTO_SPEC_DIR` at the matching spec checkout.
+This command checks registry data only. Omit the variable for local checks only.
+
+```sh
+ATTO_SPEC_DIR=../atto-spec node --test test/single-line-named-calls-v1.test.mjs
+```
