@@ -48,3 +48,21 @@ assumes correct scalar decoding and table execution.
 Run `z3 formal/regex-bridge-v1.smt2` for five auxiliary arithmetic and
 set-membership checks. Each negated property must produce `unsat`. These
 lemmas do not verify the implementation of the parser or native code.
+
+## Independent Rust frontend
+
+Build atto-lang/atto-source.rs#2393 with `cargo build --locked --offline --bin attoc`.
+Use the guest profile explicitly. The default compiler and general-purpose
+template grammar keep their existing admission rules.
+
+    node tests/regex-independent-guests.mjs /path/to/atto-source.js /path/to/attoc
+    python formal/regex-decimal-wasm.py
+
+The first command gives each compiler the same source bytes. Node runs the
+resulting import-free Wasm and ESM independently. Compare 14 registry cases,
+two sets of 503 signed inputs, three arm-isolation cases and four exact-digit
+cases. Seven negative programs must produce the expected diagnostics and no
+Wasm artifact. A successful comparison covers only the shared closed subset.
+The Python check needs z3-solver. It checks modular magnitude and inductive
+decimal reconstruction for the Wasm emitter, assuming the stated instruction
+semantics. It does not verify the emitted bytes or the complete compiler.
