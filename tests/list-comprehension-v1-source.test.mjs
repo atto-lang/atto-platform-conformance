@@ -33,7 +33,7 @@ test('candidate source inventory and provenance', () => {
 
 test('complete programs preserve the snippets and ordered output oracles', () => {
   const snippets = JSON.parse(readFileSync(new URL('../contracts/list-comprehension-source-candidates-v1.json', import.meta.url)));
-  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14'];
+  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27'];
   assert.deepEqual(manifest.cases.map(c => c.id), ids);
   assert.deepEqual(snippets.cases.map(c => c.id), ids);
   for (const [index, c] of manifest.cases.entries()) {
@@ -41,12 +41,14 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     const program = readFileSync(new URL(c.path, root), 'utf8');
     assert.doesNotMatch(program, /==|!=|%/, c.id);
     assert.equal(snippet.status, 'NOT_EXECUTED');
-    assert.ok(program.includes('  ' + snippet.source.replaceAll('\n', '\n  ') + '\n'), c.id);
-    if (index < 7) {
+    const indent = c.id === 'LC27' ? '    ' : '  ';
+    assert.ok(program.includes(indent + snippet.source.replaceAll('\n', '\n' + indent) + '\n'), c.id);
+    if (index < 7 || c.id === 'LC27') {
       assert.equal(c.expected.kind, 'exit');
       assert.equal(snippet.expected.kind, 'ordered_values');
       const values = snippet.expected.values.join(', ');
-      assert.ok(program.endsWith('  val List<int> expected = [' + values + '];\n  return if result eq expected then 42 else 1 fi;\n}\n'), c.id);
+      const name = c.id === 'LC27' ? 'selected' : 'result';
+      assert.ok(program.endsWith(indent + 'val List<int> expected = [' + values + '];\n' + indent + 'return if ' + name + ' eq expected then 42 else 1 fi;\n}\n'), c.id);
     } else {
       assert.equal(c.expected.kind, 'compile_rejection');
       assert.deepEqual(c.expected, snippet.expected);
@@ -64,6 +66,11 @@ test('list comprehension candidates cover all three spellings, with a separate m
     if (c.id === 'LC14') {
       assert.match(program, /result = \[0, x for x in xs\];/);
       assert.equal(c.expected.kind, 'compile_rejection');
+      continue;
+    }
+    if (c.id === 'LC27') {
+      assert.match(program, /val flags = list! for x in xs, -> x > 1;/);
+      assert.match(program, /val selected = list! for b in flags, when b, for n in \[2, 1\], -> n \* 3;/);
       continue;
     }
     const head = program.match(/result = (list!|std\.comprehension[!(])\s*for /);

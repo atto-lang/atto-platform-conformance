@@ -50,6 +50,11 @@
       "candidate": "scalar-only JIT, actor execution unsupported",
       "pr": "https://github.com/ores-truffle-oreslang/oreslang-source.cranelift/pull/63",
       "verified": false
+    },
+    "rust-native": {
+      "candidate": "bounded receive and timer work does not establish this exact lifecycle",
+      "pr": "https://github.com/atto-lang/atto-source.rs/pull/2364",
+      "verified": false
     }
   },
   "notCovered": [

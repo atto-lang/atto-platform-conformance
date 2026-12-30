@@ -1,6 +1,5 @@
 """Bounded reference model and fixture checks. No compiler evidence."""
 import itertools
-import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -94,6 +93,38 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cap.invoke(lambda _: cap.invoke(id))
         self.assertEqual(cap.invoke(id), id(cap.receiver))
+
+    def test_repeated_callbacks(self):
+        rows = list(check.callbacks())
+        self.assertEqual(len({source for _, source in rows}), 48)
+        for case, _ in rows:
+            _, target, shape, n = case["id"].split("-")
+            x = int(n)
+            a, b = {"bare": (1, 1), "explicit": (1, 1),
+                    "partial": (1, -5), "bound": (-1, 30)}[target]
+            expected = {"nested": x + (1 + a)*b, "siblings": 2*a*x + a + 2*b,
+                        "order": 10 + 2*a, "mixed": (2*a + 1)*x + 2*b}
+            self.assertEqual(case["exit"], expected[shape])
+
+    def test_slot_matrix(self):
+        corpus = {case["id"]: (case, source) for case, source in check.programs()}
+        self.assertEqual(len(corpus), 228)
+        for size in range(2, 7):
+            for mask in range(1, 2**size - 1):
+                key = f"{size}-{mask}"
+                a, scoped = corpus["mask-scope-" + key]
+                b, dollar = corpus["mask-dollar-" + key]
+                self.assertEqual(a["exit"], sum(i*i for i in range(1, size + 1)))
+                self.assertEqual(a["exit"], b["exit"])
+                self.assertEqual(dollar.count(b"$"), mask.bit_count())
+                self.assertEqual(scoped, dollar.replace(b"$", b"::"))
+
+    def test_intrinsic_boundary(self):
+        by_id = {case["id"]: case for case in check.validate(check.ROOT)}
+        for name in ("arity-ref", "ref-arity", "ref-signature", "ref-arity-value"):
+            self.assertIn("reject", by_id[name])
+        for name in ("arity", "signature", "ref-direct", "ref-bound", "ref-remaining"):
+            self.assertIn("exit", by_id[name])
 
     def test_manifest_mutations(self):
         with tempfile.TemporaryDirectory() as work:

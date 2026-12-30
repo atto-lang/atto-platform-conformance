@@ -111,6 +111,16 @@
         "positive_control": "LC02"
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC27",
+      "path": "LC27.atto",
+      "blob": "6204f4e036fae91cae7a4d1bc4abed2af8b5d83a",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {

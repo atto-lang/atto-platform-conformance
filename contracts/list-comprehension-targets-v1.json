@@ -131,6 +131,11 @@
       "id": "LC26",
       "description": "explicit loop equivalence",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC27",
+      "description": "inferred Boolean projection reused by ordered integer comprehension",
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {
