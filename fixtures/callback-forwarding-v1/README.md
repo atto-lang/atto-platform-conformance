@@ -14,9 +14,12 @@ python3 -m unittest test_check.py
 python3 check.py --emit out
 ```
 
-The exporter writes 30 UTF-8 Atto files and a manifest with the SHA-256
+The exporter writes 40 UTF-8 Atto files and a manifest with the SHA-256
 of each byte sequence. The checker verifies structure, expected results
 and diagnostic identities. It makes no guest execution claim.
+
+Five pairs exercise `@after_init` across two helpers. They check local scope,
+invocation inside an initializer, early returns, mutable bindings and repeat calls.
 
 ## Backend evidence
 
