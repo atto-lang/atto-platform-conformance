@@ -256,3 +256,29 @@ test('effective slots agree with nearest ancestor search for every four-level ov
       }
   }
 });
+
+test('mutable interface contracts preserve distinct receiver state and propagate overflow',()=>{
+  const bytes=readFileSync(new URL('../contracts/mutable-interface-dispatch-v1.json',import.meta.url));
+  const digest="c3e61913b44a3b2a407b00d2b6803b33d2233fcbee82aa55a457ca5fe279f2a1";
+  assert.equal(hash(bytes),digest);
+  const rows=JSON.parse(bytes);
+  assert.equal(new Set(rows.map(([source])=>source)).size,12);
+  const calculate=(delta,override)=>{
+    const x=3n+delta;
+    if(x>(1n<<63n)-1n) return 'error 65537';
+    const y=3n+5n;
+    return Number(x+y+7n+override);
+  };
+  assert.deepEqual(rows.map(([,want])=>want),[
+    ...[2n,(1n<<63n)-1n].map(delta=>[10n,20n].map(override=>calculate(delta,override))),
+    'immutable receiver','incompatible interface slot','duplicate-slot',
+    'incompatible interface slot','incompatible interface slot','missing interface slot',
+    'unsupported method result context','unsupported method result context',
+    'unexpected token','unexpected token'
+  ]);
+  if(process.env.ATTO_DISPATCH_SPEC!==undefined){
+    const doc=readFileSync(process.env.ATTO_DISPATCH_SPEC,'utf8');
+    assert.deepEqual(doc.match(/<!-- mutable-interface-dispatch-v1 .*? -->/g),
+                     [`<!-- mutable-interface-dispatch-v1 sha256=${digest} -->`]);
+  }
+});
