@@ -1,0 +1,25 @@
+name: Borrow suspension harness unit tests
+on:
+  pull_request:
+    paths:
+      - 'parity/borrow-suspension/**'
+      - '.github/workflows/borrow-suspension-harness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify checkout and exercise fixture and report guards
+        working-directory: parity/borrow-suspension
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 -B -m unittest -v test_check

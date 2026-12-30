@@ -1,0 +1,8 @@
+schema_version = "1"
+
+[package]
+name = "@atto-lang.conformance.borrow-suspension"
+version = "0.1.0"
+
+[source]
+roots = ["fixtures"]

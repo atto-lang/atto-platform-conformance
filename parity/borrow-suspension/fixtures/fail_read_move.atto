@@ -1,0 +1,8 @@
+define class Parcel as
+  pub val int value;
+end
+fnc both(borrow! Parcel a, take! Parcel b) -> int { return a.value + b.value; }
+pub fnc main() -> int {
+  val p = new Parcel(21);
+  return both(p, take! p);
+}

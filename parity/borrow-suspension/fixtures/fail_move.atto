@@ -1,0 +1,9 @@
+define class Parcel as
+  pub val int value;
+end
+
+pub fnc main() -> int {
+  val p = new Parcel(21);
+  val q = take! p;
+  return q.value + p.value;
+}
