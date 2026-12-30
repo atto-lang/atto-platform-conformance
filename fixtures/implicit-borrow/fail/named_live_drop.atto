@@ -1,0 +1,10 @@
+// expect-error: E_BORROW
+// The original owner must remain alive until the final view read.
+define class Item as pub let int value = 21; end
+fnc view<lt! a>(Borrow<Item, lt=a> item): Borrow<Item, lt=a> { return item; }
+pub fnc main(): int {
+  val x = new Item();
+  val v = view(x);
+  drop! x;
+  return v.value;
+}

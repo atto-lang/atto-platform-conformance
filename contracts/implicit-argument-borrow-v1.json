@@ -357,6 +357,69 @@
       "path": "fixtures/implicit-borrow/fail/lifetime_call_spaced.atto",
       "expected_error": "E_LIFETIME_CONTEXT",
       "proof": "Reject lifetime! (line, result) at the binder before name resolution or macro expansion."
+    },
+    {
+      "id": "IB_P_19",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/inferred_identity.atto",
+      "expected_exit": 42,
+      "proof": "A single input determines the returned shared loan."
+    },
+    {
+      "id": "IB_P_20",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_right_origin.atto",
+      "expected_exit": 42,
+      "proof": "Distinct values expose incorrect selection of the first parameter."
+    },
+    {
+      "id": "IB_P_21",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/inferred_field_view.atto",
+      "expected_exit": 42,
+      "proof": "Both reads through a returned field view must retain the owner."
+    },
+    {
+      "id": "IB_P_22",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_field_view.atto",
+      "expected_exit": 42,
+      "proof": "The lifetime of the scalar field is bounded by the containing owner."
+    },
+    {
+      "id": "IB_F_31",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_field_live_write.atto",
+      "expected_error": "E_BORROW",
+      "proof": "Reject a write while the returned field view is live."
+    },
+    {
+      "id": "IB_F_32",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_live_drop.atto",
+      "expected_error": "E_BORROW",
+      "proof": "The original owner must remain alive until the final view read."
+    },
+    {
+      "id": "IB_F_33",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_view_across_await.atto",
+      "expected_error": "E_LOAN_SUSPEND",
+      "proof": "A named return cannot authorize a live loan across unproved suspension."
+    },
+    {
+      "id": "IB_F_34",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_view_actor_send.atto",
+      "expected_error": "E_ACTOR_LOAN_ESCAPE",
+      "proof": "A returned loan cannot escape into an actor mailbox."
+    },
+    {
+      "id": "IB_P_23",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_write_after_last_read.atto",
+      "expected_exit": 42,
+      "proof": "End the returned class loan after its last field read and permit a subsequent write."
     }
   ],
   "backend_status": {

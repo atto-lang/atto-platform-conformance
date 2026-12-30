@@ -1,0 +1,10 @@
+// expect-exit: 42
+// Distinct values expose incorrect selection of the first parameter.
+define class Item as pub let int value = 21; end
+fnc second<lt! a, lt! b>(Borrow<Item, lt=a> first, Borrow<Item, lt=b> other): Borrow<Item, lt=b> { return other; }
+pub fnc main(): int {
+  val x = new Item();
+  let y = new Item();
+  y.value = 42;
+  return second(x, y).value;
+}

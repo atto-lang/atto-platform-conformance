@@ -1,0 +1,9 @@
+// expect-exit: 42
+// A single input determines the returned shared loan.
+define class Item as pub let int value = 21; end
+fnc view(Item item): Borrow<Item> { return item; }
+pub fnc main(): int {
+  val x = new Item();
+  val v = view(x);
+  return v.value + x.value;
+}

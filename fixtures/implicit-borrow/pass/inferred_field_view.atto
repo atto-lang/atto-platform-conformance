@@ -1,0 +1,9 @@
+// expect-exit: 42
+// Both reads through a returned field view must retain the owner.
+define class Item as pub let int value = 21; end
+fnc value_of(Item item): Borrow<int> { return item.value; }
+pub fnc main(): int {
+  val x = new Item();
+  val n = value_of(x);
+  return n + n;
+}
