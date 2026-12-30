@@ -23,6 +23,8 @@ PRs; Forge and .NET include the same text as negative compiler cases.
 - Forge PR #167 denies actor declaration lowering.
 - .NET PR #312 rejects unlowered source actors before CIL.
 - Cranelift PR #63 refuses the guest source in both run and IR paths.
+- Rust PR #2364 covers a separate bounded receive profile. Compile the pinned
+  lifecycle source unchanged before recording any Rust guest result.
 - Platform conformance PR #301 holds the immutable fixture and audit gate.
 
 These source-only / rejected cases establish NO runtime-parity pass.
@@ -46,7 +48,8 @@ These source-only / rejected cases establish NO runtime-parity pass.
    Cranelift cargo fmt --all -- --check, cargo test --locked --all-targets
    and cargo clippy --locked --all-targets -- -D warnings.
 5. Read actual GitHub Actions run metadata, job metadata, and independently
-   fetched job steps via the authenticated API. Join the steps onto the job
+   fetched job steps via the authenticated API. Preserve head_sha and
+   run_attempt on both the run and job. Each pair must match. Join the steps onto the job
    and evaluate with auditActorExecutionJob in
    bin/actor-execution-run-gate.mjs. An unassigned runner or zero job steps
    is classified as infrastructure/admission. A failed test with executed
