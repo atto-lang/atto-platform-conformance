@@ -44,6 +44,11 @@ fn main() {
             true,
             "12a914d4460d6783c986159e74a900fec6b55a95",
         ),
+        (
+            "imported-ascii",
+            true,
+            "e00f0b36aae83628267adf3da9c27264a01c6e53",
+        ),
         ("builder", true, "da46c2b9ad776853b38024d1b04a9f33b1cc5ce7"),
         (
             "after-move",

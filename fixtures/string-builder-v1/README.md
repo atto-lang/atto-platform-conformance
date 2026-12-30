@@ -1,7 +1,7 @@
 # Shared StringBuilder guest fixtures
 
 Source candidate [atto-common-source #547](https://github.com/atto-lang/atto-common-source/pull/547)
-at 3fe590daed7a632961bd2fdc5f5ef27918feff01. The growth fixture embeds the
+at 4c1715dce2087ec5774ad754b086571d3a4f0081. The growth fixture embeds the
 unchanged stdlib/core/string_growth.atto followed by a test entry point.
 The three imported builder fixtures require ordinary compiler admission of alloc/string_builder.
 Do not substitute a mock module, translated host class or custom parser.
@@ -11,6 +11,7 @@ Do not substitute a mock module, translated host class or custom parser.
 | growth | Return i64 42 from 14 scalar checks. No builder or allocator coverage. |
 | core-imports | Run the pinned compiler-owned string_growth, byte_bounds and unicode units. Check exact and geometric growth, integer boundaries, emoji encoding and invalid input, returning 42. |
 | inline-receiver | Execute a seven-byte ASCII class using checked mutable methods. Reject the eighth byte without changing state, clear, reuse and return 42. No shared builder import. |
+| imported-ascii | Import SmallAsciiBuilder, preserve leading NUL, reject non-ASCII and overflow, check bounds, clear and reuse, then return 42. |
 | builder | Return i64 42 after bounded Unicode appends, clear, decimal output and shrinking. |
 | after-move | Reject the final read of b after take! with a use-after-move diagnostic and no artifact. |
 | shared-write | Reject append inside mutate through a shared loan and emit no artifact. |
@@ -90,3 +91,16 @@ The compiler regression tests/mutable_receiver_leaf.rs also exercised ten
 expected rejections, including moved, read-only and borrowed receivers.
 The control isolates scalar mutation and capacity checks. The three actual
 StringBuilder fixtures still stopped at E_IMPORT. Overall probe exit was 1.
+
+## Imported ASCII class on Rust Wasm
+
+At atto-source.rs d87c6b4922047ee0f9aa9b8e58448d6f9b6d7ec8, the local browser compiler
+and Node ran growth, core-imports, inline-receiver and imported-ascii.
+Each returned 42 with zero panic code. The imported-ascii Wasm SHA-256 was
+2458a956c5cba2ad5760f9a6bbe3fb74fbb55458a97a0f58bf7fc35c5c41c038.
+The compiler regression in tests/embedded_class_import.rs ran both import
+spellings and rejected eight invalid inputs without producing Wasm.
+
+The probe exited 1. The dynamically sized StringBuilder still lacks a
+registered unit. Builder, after-move and shared-write each stopped at line
+1, column 1 with E_IMPORT, before any dynamic ownership checks.
