@@ -30,6 +30,28 @@ class GateTests(unittest.TestCase):
     def graph(self, name, diagnostic, *rows):
         return gate.verify_graph([*rows, dict(summary=self.summary)], self.expected, name, diagnostic)
 
+    def test_returned_view_conflict_and_positional_syntax_use_independent_categories(self):
+        self.assertEqual(gate.CONTRACT["fail_escape"], "E_LIFETIME_ESCAPE")
+        self.assertEqual(gate.CONTRACT["fail_positional"], "E_LIFETIME_BINDING")
+        for backend in gate.ERRORS:
+            with self.subTest(backend=backend):
+                escape = gate.named_diagnostic(backend, "fail_escape")
+                self.assertIn("BORROW", escape)
+                self.assertNotIn("E_LIFETIME_ESCAPE", escape)
+                positional = gate.named_diagnostic(backend, "fail_positional")
+                self.assertIn("NET_NOMINAL_LIFETIME" if backend == "net" else "E_SYNTAX", positional)
+                self.assertEqual(gate.named_diagnostic(backend, "left"), None)
+                for name, diagnostic in [("fail_escape", escape), ("fail_positional", positional)]:
+                    self.assertIn(name, gate.EARLY)
+                    record = dict(sha256=gate.sha(self.source), check=1, run=1)
+                    for key in ["check", "run"]:
+                        (self.root / (key + ".stderr")).write_text(diagnostic)
+                    gate.validate_process(record, self.source, self.root, diagnostic, 42)
+                    for key in ["check", "run"]:
+                        (self.root / (key + ".stderr")).write_text("unrelated parser failure")
+                    with self.assertRaises(ValueError):
+                        gate.validate_process(record, self.source, self.root, diagnostic, 42)
+
     def test_complete_inventory(self):
         self.assertEqual(self.graph("pass", None, self.row), 1)
         for bad in [[], [self.row, self.row], [dict(self.row, function="other")],
