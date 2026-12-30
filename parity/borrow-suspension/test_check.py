@@ -50,7 +50,7 @@ class BorrowFixtureTests(unittest.TestCase):
     def test_inventory_is_independent_of_the_exporter(self):
         inputs = sorted((check.HERE / "fixtures").glob("*.atto"))
         functions = [replay.inventory(path, "test")["sources"][0]["functions"] for path in inputs]
-        self.assertEqual(sum(map(len, functions)), 19)
+        self.assertEqual(sum(map(len, functions)), 23)
         for text in ("", "  fnc f() {}", "fnc f() {}\nfnc f() {}"):
             self.source.write_text(text)
             with self.assertRaises(ValueError):

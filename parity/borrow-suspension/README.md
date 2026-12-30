@@ -1,6 +1,6 @@
 # Borrowed calls and suspension
 
-Compile the twelve standalone programs in `fixtures/` with each demo compiler.
+Compile the sixteen standalone programs in `fixtures/` with each demo compiler.
 Use each file as an entry point. They deliberately share declaration names.
 
 | Expected result | Cases |
@@ -8,6 +8,8 @@ Use each file as an entry point. They deliberately share declaration names.
 | Return 42 | Read implicitly or with `borrow!`, then transfer ownership with `take!` |
 | Return 42 | Retain an independent integer across a timer or a task join |
 | Return 42 | Move the input into a suspending helper and await its result |
+| Return 42 | Move a local value, then use an independent owner after a loop or in a handler |
+| Reject | Move an outer value, then reuse it after a break or in a handler |
 | Reject | Read after move, or borrow and move the same owner in one call |
 | Reject | Keep using a borrowed view across a timer or task join |
 | Reject | Use a borrowed view on the exit from a suspended loop or in an exception handler |
@@ -61,10 +63,11 @@ each function was exported. Each report goes through Rust `cross-check` with
 incomplete evidence make the overall command fail. Inspect each inventory,
 JSONL export and log to distinguish an unavailable graph from a disagreement.
 
-Java at `271772212b` and Rust at `de0f9cb7d1` agree on all nine functions in
-four synchronous sources. The eight suspending files lack complete exports, so
-the strict command exits 1 on that pair. Other backends are outside the scope
-of this Java export check.
+Rust at `de0f9cb7d1` agreed with Java `35917e603c` on all 15
+functions in nine files, including two live-loan rejections at suspension.
+Six loop and handler files lack complete graphs. The deferred call fails
+earlier in the type checker. The strict command exits 1 on those revisions.
+Other backends are outside the scope of this Java export check.
 
 Run `python3 -B -m unittest -v test_check` for the harness unit tests. CI runs
 those host tests. Guest execution and Rust comparison need the external builds.

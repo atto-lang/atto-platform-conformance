@@ -8,8 +8,11 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-POSITIVE = ("pass_implicit", "pass_explicit", "pass_sleep", "pass_joined_owned", "pass_await")
+POSITIVE = ("pass_implicit", "pass_explicit", "pass_sleep", "pass_joined_owned",
+            "pass_await", "pass_break", "pass_catch")
 NATIVE = {
+    "fail_move_break": "E_NOMINAL_SOURCE: use after move: p",
+    "fail_move_catch": "E_NOMINAL_SOURCE: use after move: p",
     "fail_break": "E_BORROW_ACROSS_SUSPENSION",
     "fail_catch": "E_BORROW_ACROSS_SUSPENSION",
     "fail_move": "E_NOMINAL_SOURCE: use after move: p",
@@ -22,6 +25,8 @@ ERRORS = {
     "llvm": NATIVE,
     "cranelift": NATIVE,
     "java": {
+        "fail_move_break": "E_MOVED:",
+        "fail_move_catch": "E_MOVED:",
         "fail_break": "E_LOAN_SUSPEND:",
         "fail_catch": "E_LOAN_SUSPEND:",
         "fail_move": "E_MOVED:",
@@ -31,6 +36,8 @@ ERRORS = {
         "fail_sleep": "E_LOAN_SUSPEND:",
     },
     "net": {
+        "fail_move_break": "NET_NOMINAL_MOVED:",
+        "fail_move_catch": "NET_NOMINAL_MOVED:",
         "fail_break": "await cannot preserve a scoped active loan",
         "fail_catch": "await cannot preserve a scoped active loan",
         "fail_move": "NET_NOMINAL_MOVED:",
