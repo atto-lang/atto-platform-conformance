@@ -1,11 +1,20 @@
 name: Pointer slot lifecycle v2 (HOST_ONLY)
 on:
   pull_request:
+    paths:
+      - 'models/pointer_slot_lifecycle_v2.cpp'
+      - '.github/workflows/pointer-slot-lifecycle-model-v2.yml'
   push:
+    paths:
+      - 'models/pointer_slot_lifecycle_v2.cpp'
+      - '.github/workflows/pointer-slot-lifecycle-model-v2.yml'
     branches:
       - draft/pointer-slot-lifecycle-model-20261126
 permissions:
   contents: read
+concurrency:
+  group: pointer-slot-lifecycle-model-v2-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   lifecycle-model:
     runs-on: ubuntu-24.04

@@ -1,10 +1,25 @@
 name: I/O direction shorthand Rust reference model
 on:
   push:
+    paths:
+      - 'tests/io_direction_oracle.rs'
+      - 'tests/io_effect_oracle.rs'
+      - 'tests/stdio_unbounded_oracle.rs'
+      - 'tests/io_detached_oracle.rs'
+      - '.github/workflows/io-direction-reference.yml'
   pull_request:
+    paths:
+      - 'tests/io_direction_oracle.rs'
+      - 'tests/io_effect_oracle.rs'
+      - 'tests/stdio_unbounded_oracle.rs'
+      - 'tests/io_detached_oracle.rs'
+      - '.github/workflows/io-direction-reference.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: io-direction-reference-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   rust-reference-only:
     runs-on: ubuntu-24.04

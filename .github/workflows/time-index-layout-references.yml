@@ -1,0 +1,45 @@
+name: Time index layout references
+on:
+  pull_request:
+    paths:
+      - 'formal/time-index-aligned-layout-v1.mjs'
+      - 'formal/time-index-storage-sizing-v1.mjs'
+      - 'formal/time-index-segment-ranges-v1.mjs'
+      - 'formal/time-index-strided-storage-v1.mjs'
+      - 'fixtures/time-index-aligned-layout-v1/**'
+      - 'fixtures/time-index-storage-sizing-v1/**'
+      - 'fixtures/time-index-segment-ranges-v1/**'
+      - 'fixtures/time-index-strided-storage-v1/**'
+      - 'package.json'
+      - 'formal/package.json'
+      - '.github/workflows/time-index-layout-references.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: time-index-layout-references-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Aligned layout independent reference
+        if: ${{ !cancelled() }}
+        run: node formal/time-index-aligned-layout-v1.mjs
+      - name: Storage sizing independent reference
+        if: ${{ !cancelled() }}
+        run: node formal/time-index-storage-sizing-v1.mjs
+      - name: Segment range coordinate reference
+        if: ${{ !cancelled() }}
+        run: node formal/time-index-segment-ranges-v1.mjs
+      - name: Aligned and strided storage independent reference
+        if: ${{ !cancelled() }}
+        run: node formal/time-index-strided-storage-v1.mjs

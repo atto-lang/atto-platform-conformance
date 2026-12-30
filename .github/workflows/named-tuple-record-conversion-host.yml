@@ -5,6 +5,9 @@ on:
     branches: [test/named-tuple-record-conversion-20261127]
 permissions:
   contents: read
+concurrency:
+  group: named-tuple-record-conversion-host-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   host-model:
     runs-on: ubuntu-24.04

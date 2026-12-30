@@ -1,10 +1,25 @@
 name: Independent checked call inventory v1
 on:
   pull_request:
+    paths:
+      - 'formal/checked-call-inventory-v1*.mjs'
+      - 'formal/CheckedCallInventoryConservationV1.smt2'
+      - 'package.json'
+      - 'formal/package.json'
+      - '.github/workflows/checked-call-inventory-v1.yml'
   push:
+    paths:
+      - 'formal/checked-call-inventory-v1*.mjs'
+      - 'formal/CheckedCallInventoryConservationV1.smt2'
+      - 'package.json'
+      - 'formal/package.json'
+      - '.github/workflows/checked-call-inventory-v1.yml'
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: checked-call-inventory-v1-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   model:
     runs-on: ubuntu-latest
