@@ -109,7 +109,7 @@ fn canonical_bang_vocabulary_and_implicit_call_loans_are_covered() {
     let root = Path::new(file!()).parent().expect("tests/").parent().expect("root/");
     let samples: &[(&str, &[&str])] = &[
         ("implicit-borrow", &["inspect(original)", "inspect(borrow! original)"]),
-        ("write-loan", &["update(mut counter)", "read(borrow! counter)"]),
+
         ("read-loan", &["borrow!"]),
         ("take", &["take!"]),
         ("share", &["share!"]),
@@ -128,6 +128,16 @@ fn canonical_bang_vocabulary_and_implicit_call_loans_are_covered() {
             assert!(source.contains(*spelling),
                 "{} must exercise canonical ownership spelling: {spelling}", path.display());
         }
+    }
+
+    // The two old profile fixtures are archived by Git blob below. A caller
+    // requests a loan with borrow! and the formal selects exclusive access.
+    for case in ["BCV1-007", "BCV1-008"] {
+        let source = std::fs::read_to_string(root.join(format!(
+            "contracts/borrow-enforcement-v1/current/{case}.atto"))).unwrap();
+        assert!(source.contains("update(borrow! mut Counter p)"));
+        assert!(source.contains("update(borrow! counter)"));
+        assert!(!source.contains("update(mut counter)"));
     }
 
     // Legacy Oreslang rt-borrow spellings must never re-enter Atto guest fixtures.

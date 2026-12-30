@@ -17,3 +17,17 @@ This gate applies to **every** current and future `atto-lang/atto-source.*` comp
 `gate.py` checks coverage and consistency of **externally verified** observations for the [40-case baseline](../borrow-checker-v1.tsv). A complete inventory includes all current implementations, even those with zero available results. The caller supplies a fresh organization listing and audited observations from the two isolated stages. Test fixtures in this directory are synthetic. They cannot certify execution, instrumentation integrity or general completeness. No compiler is promoted by this change.
 
 Run `python3 -B -m unittest discover -s contracts/borrow-enforcement-v1` to exercise the gate. The actual guest replay and typed graph comparison run separately. Missing evidence fails this gate.
+
+## Current source and archived evidence
+
+The current qualification inputs for the [write-loan acceptance](current/BCV1-007.atto)
+and [conflict](current/BCV1-008.atto) use call-site `borrow!`. The resolved
+`borrow! mut` formal requests exclusive access. The original v1 experiment's
+two write-loan files are frozen to their historical Rust/Wasm receipt hashes.
+The current gate hashes the new sources and refuses those old receipts.
+
+The local binding cases use `set` for assignment. BCV1-019 tests a writable
+`val` owner and BCV1-020 tests a read-only `const` owner, as required by the
+[local capability table](https://github.com/atto-lang/atto-spec/blob/7ce15189e646173dbc8d80ec3b6c83fb43d8c4fa/spec/27-implicit-const-and-const-mut.md#local-binding-capability-table-v2).
+Passing one of these cases requires the intended behavior or diagnostic.
+Failure on an unrelated expression or an unsupported feature earns no credit.
