@@ -57,7 +57,7 @@ pub fnc main(): int {
     }
   }
   async function instantiate(policy, tenant) {
-    const file = join(dir, tenant + '.mjs');
+    const file = join(dir, (guarded ? 'guarded-' : 'legacy-') + tenant + '.mjs');
     writeFileSync(file, transpile_to_worker(source(policy)).module_source);
     const module = await import(pathToFileURL(file));
     const actor = await module.create_tenant({tenant, generation:1});
@@ -73,6 +73,7 @@ pub fnc main(): int {
     const peer = await instantiate('', 'peer');
     const owner = await instantiate(c.policy, c.id);
     // The guarded profile requires an actual send in main. Its drain is turn one.
+    if (guarded) await assert.rejects(route(owner,1), /E_ADMISSION_PENDING/);
     const turn = n => guarded && n === 1 ? owner.on_drain() : route(owner,1);
     for (let n = 1; n <= c.successes; ++n)
       assert.equal((await turn(n)).stdout, n + '\n');
