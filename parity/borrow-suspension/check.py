@@ -11,12 +11,12 @@ HERE = Path(__file__).resolve().parent
 POSITIVE = ("pass_implicit", "pass_explicit", "pass_sleep", "pass_joined_owned",
             "pass_await", "pass_break", "pass_catch")
 NATIVE = {
-    "fail_move_break": "E_NOMINAL_SOURCE: use after move: p",
-    "fail_move_catch": "E_NOMINAL_SOURCE: use after move: p",
+    "fail_move_break": "E_NOMINAL_SOURCE: E_MOVED: use after move: p",
+    "fail_move_catch": "E_NOMINAL_SOURCE: E_MOVED: use after move: p",
     "fail_break": "E_BORROW_ACROSS_SUSPENSION",
     "fail_catch": "E_BORROW_ACROSS_SUSPENSION",
-    "fail_move": "E_NOMINAL_SOURCE: use after move: p",
-    "fail_read_move": "E_NOMINAL_SOURCE: take requires an owner",
+    "fail_move": "E_NOMINAL_SOURCE: E_MOVED: use after move: p",
+    "fail_read_move": "E_NOMINAL_SOURCE: E_BORROW: take requires an owner",
     "fail_deferred": "E_BORROW_SUSP_CALL_REQUIRES_IMMEDIATE_AWAIT",
     "fail_await": "E_BORROW_ACROSS_SUSPENSION",
     "fail_sleep": "E_BORROW_ACROSS_SUSPENSION",

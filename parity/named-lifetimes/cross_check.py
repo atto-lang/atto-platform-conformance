@@ -29,6 +29,41 @@ MOVED = {"fail_move", "fail_move_break", "fail_move_catch", "fail_moved"}
 SUSPEND = {"fail_break", "fail_catch", "fail_sleep", "fail_await"}
 
 
+# Ordinary compiler verdicts use the verified local diagnostic families.
+# The independent source-contract categories above deliberately retain their
+# historical lifetime-specific codes.
+NAMED_COMPILER_OVERRIDES = {
+    "java": {
+        "fail_escape": "E_BORROW: cannot move",
+        "fail_positional": "E_SYNTAX: a lifetime argument must use lt=name",
+        "fail_moved": "E_MOVED:",
+    },
+    "net": {
+        "fail_escape": "NET_NOMINAL_BORROW:",
+        "fail_positional": "NET_NOMINAL_LIFETIME:",
+        "fail_moved": "NET_NOMINAL_MOVED:",
+    },
+    "cranelift": {
+        "fail_escape": "E_BORROW: take requires an owner",
+        "fail_positional": "E_SYNTAX: E_LIFETIME: lifetime arguments must be named lt=name",
+        "fail_moved": "E_MOVED: use after move: x",
+    },
+    "llvm": {
+        "fail_escape": "E_BORROW: take requires an owner",
+        "fail_positional": "E_SYNTAX: E_LIFETIME: lifetime arguments must be named lt=name",
+        "fail_moved": "E_MOVED: use after move: x",
+    },
+}
+
+
+def named_diagnostic(backend, name):
+    if name not in CONTRACT:
+        return None
+    return NAMED_COMPILER_OVERRIDES[backend].get(
+        name, "NET_NOMINAL_LIFETIME:" if backend == "net" else "E_LIFETIME:"
+    )
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -73,12 +108,7 @@ def corpus(backend):
     named = (set(CONTRACT) - {"fail_deferred"}) | {"prefer", "long", "left", "conditional"}
     require({p.stem for p in (HERE / "fixtures").glob("*.atto")} == named, "lifetime corpus drift")
     for name in sorted(named):
-        diagnostic = None
-        if name in CONTRACT:
-            diagnostic = "NET_NOMINAL_LIFETIME" if backend == "net" else "E_LIFETIME"
-        if name == "fail_moved":
-            diagnostic = {"java": "E_MOVED", "net": "NET_NOMINAL_MOVED"}.get(backend, "use after move: x")
-        yield "named", HERE / "fixtures" / (name + ".atto"), diagnostic, 42
+        yield "named", HERE / "fixtures" / (name + ".atto"), named_diagnostic(backend, name), 42
     root = Path(os.environ["DEMO_ROOT"])
     with (HERE / "demos.tsv").open() as file:
         rows = list(csv.reader(file, delimiter="\t"))

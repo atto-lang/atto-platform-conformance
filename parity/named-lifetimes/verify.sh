@@ -10,18 +10,17 @@ trap 'rm -rf "$scratch"' EXIT
 deadline="$(command -v timeout || command -v gtimeout)"
 driver=("$@")
 case "$backend" in
-    java) lifetime=E_LIFETIME; moved=E_MOVED ;;
-    net) lifetime=NET_NOMINAL_LIFETIME; moved=NET_NOMINAL_MOVED ;;
-    cranelift|llvm) lifetime=E_LIFETIME; moved='use after move: x' ;;
+    java|net|cranelift|llvm) ;;
     *) exit 64 ;;
 esac
 
 check_guest() {
     local file=$1 expected=$2 before actual=0
+    shift 2
     before=$(git hash-object --no-filters "$file")
-    "$deadline" 180 "${driver[@]}" --check "$file"
+    "$deadline" 180 "${driver[@]}" "$@" --check "$file"
     test "$(git hash-object --no-filters "$file")" = "$before"
-    "$deadline" 240 "${driver[@]}" "$file" || actual=$?
+    "$deadline" 240 "${driver[@]}" "$@" "$file" || actual=$?
     test "$(git hash-object --no-filters "$file")" = "$before"
     printf '%s %s blob=%s expected=%s exit=%s\n' "$backend" "$file" "$before" "$expected" "$actual"
     test "$actual" = "$expected"
@@ -41,10 +40,20 @@ reject_source() {
 for fixture in prefer left long conditional; do
     check_guest "$here/fixtures/$fixture.atto" 42
 done
-for fixture in arm compact comment detached duplicate escape local origin positional unbound; do
-    reject_source "$here/fixtures/fail_$fixture.atto" "$lifetime"
-done
-reject_source "$here/fixtures/fail_moved.atto" "$moved"
+(
+    cd "$here"
+    python3 -B - "$backend" <<'PYTHON'
+import sys
+from cross_check import CONTRACT, named_diagnostic
+
+for name in sorted(set(CONTRACT) - {"fail_deferred"}):
+    print(name + "\t" + named_diagnostic(sys.argv[1], name))
+PYTHON
+) > "$scratch/named-errors"
+test "$(wc -l < "$scratch/named-errors" | tr -d ' ')" = 11
+while IFS=$'\t' read -r fixture diagnostic; do
+    reject_source "$here/fixtures/$fixture.atto" "$diagnostic"
+done < "$scratch/named-errors"
 echo "NAMED_LIFETIME_FIXTURES_PASS backend=$backend valid=4 invalid=11"
 
 if [[ -n ${DEMO_ROOT:-} ]]; then
@@ -58,7 +67,11 @@ if [[ -n ${DEMO_ROOT:-} ]]; then
         test -z "$(git -C "$checkout" status --porcelain --untracked-files=all)"
         test "$(git -C "$checkout" rev-parse "HEAD:$path")" = "$(git hash-object --no-filters "$checkout/$path")"
         printf 'demo=%s commit=%s tree=%s\n' "$repo" "$revision" "$tree"
-        check_guest "$checkout/$path" "$expected" </dev/null
+        if [[ "$backend" = java ]]; then
+            check_guest "$checkout/$path" "$expected" --strict-atto-standalone </dev/null
+        else
+            check_guest "$checkout/$path" "$expected" </dev/null
+        fi
         count=$((count + 1))
     done < "$here/demos.tsv"
     test "$count" = 5

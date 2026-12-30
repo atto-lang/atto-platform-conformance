@@ -84,6 +84,8 @@ permissive graph verdict fails the job.
 | Four valid selectors, one moved input and five demo guests | 10 | Source contracts plus typed graphs and ordinary decisions |
 | Binding, origin, escape and deferred-call errors | 11 | Independent source contracts plus the actual rejection |
 
+The ordinary compiler diagnostic oracle distinguishes a move under a live returned loan from malformed lifetime syntax. The independent source-contract checker retains its historical E_LIFETIME_ESCAPE and E_LIFETIME_BINDING classifications. The same source hashes, process checks and direct native emission rejection checks apply to both categories.
+
 The 36 sources include 16 executable guests and 20 rejections. For the 25
 graph inputs the runner independently inventories 41 declared functions. Rust
 checks the submitted graph and classifies each verdict. The 11 earlier errors
