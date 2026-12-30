@@ -12,6 +12,11 @@ node run.mjs rust "$RUST_ROOT/target/debug/attoc-rust"
 node run.mjs rust-opt "$RUST_ROOT/target/debug/attoc-rust"
 ```
 
+Append `virtual` to each command to run the separate 356-case suite
+(316 executions and 40 rejection controls). The runner validates source
+hashes and inventory through the sibling corpus checker. The suites
+overlap on the 228 mask cases. Report them separately.
+
 Build attoc-rust with cargo build on a supported native Linux x86-64 host.
 Use trusted checkouts in a disposable environment. Each native case gets
 a fresh directory. Require compilation, process success and exactly eight
@@ -49,7 +54,6 @@ before qualification. Absence of an adapter is not evidence of rejection.
 - atto-lang/atto-source.wasmtime
 - atto-lang/atto-source.zig
 
-This comparison does not qualify the full virtual callable corpus,
-scheduled waits, actor isolation or resource retirement. Keep the
+This comparison does not qualify scheduled waits, actor isolation or resource retirement. Keep the
 callable-lifecycle-v1 matrix separate and require both scheduling modes
 there. Do not convert unsupported programs into passing negative tests.
