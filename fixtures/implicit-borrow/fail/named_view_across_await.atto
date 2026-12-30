@@ -1,13 +1,10 @@
 // expect-error: E_LOAN_SUSPEND
 // A named return cannot authorize a live loan across unproved suspension.
 define class Payload as pub let int value = 42; end
-define actor Idle as
-  receive(ActorMail<int> mail): void { return; }
-end
 fnc get_view<lt! a>(Borrow<Payload, lt=a> item): Borrow<Payload, lt=a> { return item; }
-pub fnc main(): int {
+pub susp fnc main(): int {
   val owner = new Payload();
   val view = get_view(owner);
-  val idle = await spawn Idle();
+  await sleeper(1ms);
   return view.value;
 }

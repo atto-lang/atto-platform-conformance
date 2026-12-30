@@ -3,7 +3,7 @@
 define class Item as pub let int value = 21; end
 fnc value_of<lt! a>(Borrow<Item, lt=a> item): Borrow<int, lt=a> { return item.value; }
 pub fnc main(): int {
-  let x = new Item();
+  let mut x = new Item();
   val n = value_of(x);
   x.value = 1;
   return n;
