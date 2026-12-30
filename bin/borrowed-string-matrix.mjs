@@ -38,11 +38,21 @@ export function cases() {
   return out;
 }
 
+export function expandedCases() {
+  return ['Ada', '', 'café東京'].flatMap((value, index) =>
+    cases().map(({id, source, expected}) => ({
+      id: id + '-' + index,
+      source: source.replaceAll('"Ada"', JSON.stringify(value)),
+      expected,
+    })));
+}
+
+// Pass --expanded after the new directory to materialize all 168 Java inputs.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2];
   if (!dir) throw Error('Supply a new output directory');
   mkdirSync(dir);
-  const entries = cases().map(({id, source, expected}) => {
+  const entries = (process.argv[3] === "--expanded" ? expandedCases() : cases()).map(({id, source, expected}) => {
     writeFileSync(join(dir, id + '.atto'), source);
     return {id, path: id + '.atto', expected};
   });
