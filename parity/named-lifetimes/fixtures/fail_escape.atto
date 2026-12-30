@@ -1,0 +1,12 @@
+define class Item as pub val int value; end
+fnc left_of<lt! a, lt! b>(Borrow<Item, lt=a> left, Borrow<Item, lt=b> right) -> Borrow<Item, lt=a> {
+  return left;
+}
+pub fnc main() -> int {
+  val x = new Item(17);
+  val y = new Item(25);
+  val view = left_of(x, y);
+  val moved = take! x;
+  val a = view.value;
+  return a + moved.value;
+}
