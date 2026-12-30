@@ -1,9 +1,14 @@
+import {bounds} from './bounds.mjs';
 import {cases} from './cases.mjs';
 import {fileURLToPath} from 'node:url';
 const generator=fileURLToPath(new URL('../callable-virtual-v1/',import.meta.url));
 const suite=process.argv[4]??'scalar';
-if(process.argv.length>5||!['scalar','virtual','forwarding'].includes(suite))throw Error('expected scalar, virtual or forwarding');
-if(suite==='forwarding'){
+if(process.argv.length>5||!['scalar','virtual','forwarding','bounds'].includes(suite))throw Error('expected scalar, virtual, forwarding or bounds');
+const exact=suite==='forwarding'||suite==='bounds';
+if(suite==='bounds'){
+  if(bounds.length!==212||new Set(bounds.map(c=>c.id)).size!==212)throw Error('incomplete bounds corpus');
+  cases.splice(0,cases.length,...bounds);
+}else if(suite==='forwarding'){
   const cwd=fileURLToPath(new URL('../callback-forwarding-v1/',import.meta.url));
   const programs=JSON.parse(execFileSync('python3',['-c',`
 import check, hashlib, json
@@ -39,13 +44,13 @@ const matrix=JSON.parse(execFileSync('python3',['-c',
 if(matrix.length!==228||cases.length!==36)throw Error('incomplete corpus');
 cases.push(...matrix);
 }
-import {lstatSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {readFileSync,lstatSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const [target,path]=process.argv.slice(2);
-if(!path||!['js','rust','rust-opt'].includes(target))throw Error('expected js PROGRAM-V2.MJS or rust[-opt] ATTOC-RUST');
+if(!path||!['js','rust','rust-opt','rs'].includes(target))throw Error('expected js PROGRAM-V2.MJS or rust[-opt] ATTOC-RUST or rs ATTOC');
 const compiler=target==='js'?await import(pathToFileURL(resolve(path))):null;
 async function execute(source){
   if(compiler){
@@ -53,7 +58,7 @@ async function execute(source){
     try{code=compiler.compileProgramV2(source);}
     catch(e){
       if(!(e instanceof compiler.ProgramCompileError))throw e;
-      if(suite!=='forwarding')return null;
+      if(!exact)return null;
       if(!/^E_CALLBACK_[A-Z]+$/.test(e.code))throw e;
       return e.code;
     }
@@ -64,10 +69,26 @@ async function execute(source){
   try{
     const input=join(dir,'input.atto'),output=join(dir,'guest');
     writeFileSync(input,source);
+    if(target==='rs'){
+      const c=spawnSync(resolve(path),[input,'-o',output],{timeout:60000,encoding:'utf8'});
+      if(c.error||c.signal)throw c.error??Error(c.signal);
+      if(c.status===1&&!c.stdout&&!lstatSync(output,{throwIfNoEntry:false})){
+        const diagnostic=c.stderr.match(/^.*input\.atto:\s*\d+:\d+: (E_[A-Z0-9_]+): [^\n]+\n$/);
+        if(!diagnostic)throw Error('unexpected compiler error '+c.stderr);
+        return exact?diagnostic[1]:null;
+      }
+      if(c.status!==0||c.stderr||c.stdout)throw Error('Wasm compilation failed '+c.stderr);
+      const module=new WebAssembly.Module(readFileSync(output));
+      if(WebAssembly.Module.imports(module).length)throw Error('unexpected guest imports');
+      const guest=new WebAssembly.Instance(module).exports;
+      const value=guest.main();
+      if(typeof value!=='bigint'||guest.panic_code?.value!==0)throw Error('invalid Wasm result');
+      return value;
+    }
     const flags=target==='rust-opt'?['--optimize']:[];
     const c=spawnSync(resolve(path),['compile',...flags,input,'-o',output],{timeout:60000,encoding:'utf8'});
     if(c.error||c.signal)throw c.error??Error(c.signal);
-    if(c.status===2&&!c.stdout&&suite==='forwarding'){
+    if(c.status===2&&!c.stdout&&exact){
       if(lstatSync(output,{throwIfNoEntry:false}))throw Error('rejected program emitted an artifact');
       if(!/^E_CALLBACK_[A-Z]+\n$/.test(c.stderr))throw Error('unexpected diagnostic '+c.stderr);
       return c.stderr.trimEnd();
