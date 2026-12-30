@@ -42,9 +42,10 @@ node tests/regex-llvm-jit.mjs "$JS"
 node tests/regex-managed.mjs "$JS" jvm
 node tests/regex-managed.mjs "$JS" net
 node tests/regex-forge.mjs "$JS" "$FORGE"
+RUSTUP_TOOLCHAIN=1.97.0 node tests/regex-cranelift.mjs "$JS"
 python3 formal/regex-decimal-wasm.py
 python3 formal/regex-dispatch-lowering.py
 z3 formal/regex-bridge-v1.smt2
 ```
 
-LLVM 19 MCJIT accepts scalar buffers from the driver on Linux x86-64. JVM and .NET 10 compile generated source. Forge uses runtime scalar assembly for one-hot selection within a four-column group, with a C++ driver choosing the row and group. These checks reuse one frontend. They cannot certify independent frontend parity, general guest AOT, or the full target registry. The SMT checks cover individual arithmetic obligations.
+LLVM 19 MCJIT accepts scalar buffers from the driver on Linux x86-64. Cranelift JIT compiles the transition and terminal selections while the driver supplies scalar inputs. JVM and .NET 10 compile generated source. Forge uses runtime scalar assembly for one-hot selection within a four-column group, with a C++ driver choosing the row and group. These checks reuse one frontend. They cannot certify independent frontend parity, general guest AOT, or the full target registry. The SMT checks cover individual arithmetic obligations.
