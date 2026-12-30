@@ -46,7 +46,7 @@ def validate(root):
         else:
             require(set(case) == {"id", "sha256", "control", "reject"} and
                     case["control"] in positives and case["reject"].strip(), name)
-    require(len(seen) == 73 and len(positives) == 36, "case inventory")
+    require(len(seen) == 80 and len(positives) == 40, "case inventory")
     require(seen == {p.stem for p in root.glob("*.atto")}, "unlisted source")
     generated = list(programs())
     require(len(generated) == len({c["id"] for c, _ in generated}) == 228, "slot inventory")
@@ -93,6 +93,6 @@ if __name__ == "__main__":
     checked = validate(ROOT)
     if options.adapter:
         run(options.adapter.resolve(strict=True), checked)
-        print("349 adapter cases completed")
+        print("356 adapter cases completed")
     else:
-        print("349 fixtures validated. Guest execution NOT_EXECUTED")
+        print("356 fixtures validated. Guest execution NOT_EXECUTED")

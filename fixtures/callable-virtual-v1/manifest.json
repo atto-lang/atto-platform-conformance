@@ -183,6 +183,26 @@
       "exit": 0
     },
     {
+      "id": "fields-read",
+      "sha256": "0cbdf85ad6480ebc35990dc21710043bffd8b48702078bb8a3fc70d06c48a73b",
+      "exit": 10
+    },
+    {
+      "id": "fields-snapshot",
+      "sha256": "3f3609fdfab3662109435aaabe50c03f0cde2d270fa957dbb4aa467750953e77",
+      "exit": 44
+    },
+    {
+      "id": "fields-separate",
+      "sha256": "271f7f5cc49fe4d46136a6f8ef528d783a357aef30fdd90b44ff543c1abfb721",
+      "exit": 50
+    },
+    {
+      "id": "fields-alias",
+      "sha256": "cd86dc403326ef946293bafd421aa36ce3ef4af701c33c5dc7860068b6da91ea",
+      "exit": 20
+    },
+    {
       "id": "arity-ref",
       "sha256": "230a3003911f7f92651e624ef5939ef540418b7b2b82585c8e0ad2a1074db8a6",
       "control": "arity",
@@ -403,6 +423,24 @@
       "sha256": "ff5c595594fd65d4d0ee360525747895e1dd13df98f8797c44e9115edf084c7e",
       "control": "state-bound",
       "reject": "wrong arity"
+    },
+    {
+      "id": "fields-immutable",
+      "sha256": "d62e364ce26910043e0e5236933fcca3788c9fc9d54fee0b28c0f5ef64b2feff",
+      "control": "fields-read",
+      "reject": "write requires mutable receiver"
+    },
+    {
+      "id": "fields-duplicate",
+      "sha256": "790f60bcfed3701f77a4613a88d8a81c70e4a0ccbd34376c237c3887074b56ec",
+      "control": "fields-read",
+      "reject": "duplicate field"
+    },
+    {
+      "id": "fields-missing",
+      "sha256": "a7eb34db6afce0d1c9fc325bb6dec86ff18d8c5e249c3acc26868ff796f9daf8",
+      "control": "fields-read",
+      "reject": "unknown field"
     }
   ]
 }

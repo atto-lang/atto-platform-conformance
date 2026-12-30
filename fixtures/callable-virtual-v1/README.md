@@ -23,7 +23,7 @@ before claiming zero overhead. These checks require separate evidence.
 
 ## Explicit reference checks
 
-The 73 checked-in programs require 36 successful executions and 37 rejections.
+The 80 checked-in programs require 40 successful executions and 40 rejections.
 Per [the intrinsic rules](https://github.com/atto-lang/atto-spec/pull/1132),
 metadata operations have no callable identity. Invoking arity or signature
 is valid. Extracting either operation must fail. Declared methods and
@@ -34,7 +34,7 @@ slot_matrix.py. Each arity from two through six covers every nonempty proper
 subset of open positions with both hole spellings. Distinct ordered weights
 make argument permutations observable. Another 48 programs exercise nested and repeated unary callbacks with bare
 and explicit references, partial captures and fieldless bound methods.
-The combined suite has 349 cases (312 positive and 37 negative).
+The combined suite has 356 cases (316 positive and 40 negative).
 The adapter sees a fresh input.atto in each run. The ref cases compare bare
 and explicit callbacks, exercise bound self, overload context, grouped
 invocation, metadata extraction and malformed selectors. Require the same
