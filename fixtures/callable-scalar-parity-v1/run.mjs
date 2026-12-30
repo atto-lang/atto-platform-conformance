@@ -2,8 +2,23 @@ import {cases} from './cases.mjs';
 import {fileURLToPath} from 'node:url';
 const generator=fileURLToPath(new URL('../callable-virtual-v1/',import.meta.url));
 const suite=process.argv[4]??'scalar';
-if(process.argv.length>5||!['scalar','virtual'].includes(suite))throw Error('expected scalar or virtual');
-if(suite==='virtual'){
+if(process.argv.length>5||!['scalar','virtual','forwarding'].includes(suite))throw Error('expected scalar, virtual or forwarding');
+if(suite==='forwarding'){
+  const cwd=fileURLToPath(new URL('../callback-forwarding-v1/',import.meta.url));
+  const programs=JSON.parse(execFileSync('python3',['-c',`
+import check, hashlib, json
+rows=[]
+for info,source in check.cases((check.ROOT/'pairs.json').read_bytes()):
+    if hashlib.sha256(source.encode()).hexdigest()!=info['sha256']:
+        raise ValueError(info['file'])
+    rows.append(dict(id=info['file'],source=source,value=info['expected']))
+print(json.dumps(rows))
+`],{cwd,encoding:'utf8'}));
+  if(programs.length!==30||new Set(programs.map(c=>c.id)).size!==30||
+     programs.filter(c=>typeof c.value==='string'&&/^E_CALLBACK_[A-Z]+$/.test(c.value)).length!==15)
+    throw Error('incomplete forwarding corpus');
+  cases.splice(0,cases.length,...programs);
+}else if(suite==='virtual'){
   const programs=JSON.parse(execFileSync('python3',['-c',`
 import check, json, hashlib
 generated={c['id']:s for gen in (check.programs,check.callbacks) for c,s in gen()}
@@ -24,7 +39,7 @@ const matrix=JSON.parse(execFileSync('python3',['-c',
 if(matrix.length!==228||cases.length!==36)throw Error('incomplete corpus');
 cases.push(...matrix);
 }
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {lstatSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -36,7 +51,12 @@ async function execute(source){
   if(compiler){
     let code;
     try{code=compiler.compileProgramV2(source);}
-    catch(e){if(e instanceof compiler.ProgramCompileError)return null;throw e;}
+    catch(e){
+      if(!(e instanceof compiler.ProgramCompileError))throw e;
+      if(suite!=='forwarding')return null;
+      if(!/^E_CALLBACK_[A-Z]+$/.test(e.code))throw e;
+      return e.code;
+    }
     const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
     return module.main();
   }
@@ -47,6 +67,11 @@ async function execute(source){
     const flags=target==='rust-opt'?['--optimize']:[];
     const c=spawnSync(resolve(path),['compile',...flags,input,'-o',output],{timeout:60000,encoding:'utf8'});
     if(c.error||c.signal)throw c.error??Error(c.signal);
+    if(c.status===2&&!c.stdout&&suite==='forwarding'){
+      if(lstatSync(output,{throwIfNoEntry:false}))throw Error('rejected program emitted an artifact');
+      if(!/^E_CALLBACK_[A-Z]+\n$/.test(c.stderr))throw Error('unexpected diagnostic '+c.stderr);
+      return c.stderr.trimEnd();
+    }
     if(c.status===2&&!c.stdout&&/^E_(SYNTAX|UNKNOWN_NAME|DUPLICATE_BINDING|UNSUPPORTED)\n$/.test(c.stderr))return null;
     if(c.status!==0||c.stderr||c.stdout)throw Error('compiler failure '+c.stderr);
     const guest=spawnSync(output,[],{timeout:30000});
@@ -58,7 +83,8 @@ let passed=0;
 for(const {id,source,value} of cases){
   try{
     const got=await execute(source);
-    if(got!==(value===null?null:BigInt(value)))throw Error('unexpected result '+got);
+    const expected=typeof value==='number'?BigInt(value):value;
+    if(got!==expected)throw Error('expected '+expected+', received '+got);
     passed++;
   }catch(e){console.error(id,e.message);process.exitCode=1;}
 }

@@ -57,3 +57,15 @@ before qualification. Absence of an adapter is not evidence of rejection.
 This comparison does not qualify scheduled waits, actor isolation or resource retirement. Keep the
 callable-lifecycle-v1 matrix separate and require both scheduling modes
 there. Do not convert unsupported programs into passing negative tests.
+
+## Annotated forwarding
+
+Use the same commands with a final `forwarding` argument to run the 15
+pairs in ../callback-forwarding-v1. Each input is checked against its
+export digest. Positive cases must execute and return the expected integer.
+Negative cases must return the exact callback diagnostic. A generic
+rejection fails. Rust must also leave the fresh artifact path absent.
+JavaScript compilation must throw before returning a module.
+
+This separate suite exercises closed unary targets and a literal scalar
+entry argument. It does not qualify either scheduler mode or actor lifetimes.
