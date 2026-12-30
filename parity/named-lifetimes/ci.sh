@@ -3,7 +3,18 @@
 set -euo pipefail
 backend=${1:?backend}
 here="$(cd "$(dirname "$0")" && pwd -P)"
-root="$(mktemp -d)"
+phase=${2:-both}
+case "$phase" in
+    both) root="$(mktemp -d)" ;;
+    collect|compare)
+        # Compiler reports identify sources by path. Recreate the same location
+        # on two independent runners and verify the bytes against the pins.
+        root="${RUNNER_TEMP:?}/atto-lifetimes-$backend"
+        [[ "$backend" =~ ^(java|llvm|net|cranelift)$ ]]
+        mkdir "$root"
+        ;;
+    *) exit 64 ;;
+esac
 trap 'rm -rf "$root"' EXIT
 export DEMO_ROOT="$root/demos" ATTO_ROOT_CARRIERS=1
 mkdir -p "$DEMO_ROOT"
@@ -27,6 +38,22 @@ done < "$here/demos.tsv"
 git -C "$DEMO_ROOT/spin" submodule update --init --recursive
 compiler="$root/compiler"
 read -r repo revision tree < <(awk -v key="$backend" '$1 == key {print $2,$3,$4}' "$here/compilers.tsv")
+receipts=${BORROW_RECEIPTS:-"$root/receipts"}
+platform=$(git -C "$here" rev-parse HEAD)
+compare_reference() {
+    read -r verifier_repo verifier_rev verifier_tree < <(awk '$1 == "verifier" {print $2,$3,$4}' "$here/compilers.tsv")
+    test "$verifier_repo" = atto-lang/atto-borrow-checker.rs
+    fetch_exact "$verifier_repo" "$verifier_rev" "$verifier_tree" "$root/reference"
+    rustup toolchain install 1.99.1 --profile minimal
+    (cd "$root/reference" && cargo +1.99.1 build --offline --locked --bin atto-borrow-conform)
+    python3 -B "$here/cross_check.py" compare "$backend" "$revision" "$receipts" \
+        --verifier "$root/reference/target/debug/atto-borrow-conform"
+}
+if [[ "$phase" == compare ]]; then
+    python3 -B "$here/transfer.py" unpack "$backend" "$revision" "$platform" "$receipts" "${BORROW_BUNDLE:?}"
+    compare_reference
+    exit 0
+fi
 fetch_exact "$repo" "$revision" "$tree" "$compiler"
 if [[ "$backend" == llvm || "$backend" == cranelift ]]; then
     read -r runtime_repo runtime_rev runtime_tree < <(awk '$1 == "runtime" {print $2,$3,$4}' "$here/compilers.tsv")
@@ -71,16 +98,12 @@ bash "$here/verify.sh" "$backend" "${driver[@]}"
 python3 -B "$here/../borrow-suspension/check.py" "$backend" -- "${driver[@]}"
 
 # Collect ordinary compiler decisions before even fetching the Rust reference.
-receipts=${BORROW_RECEIPTS:-"$root/receipts"}
 exporter_json=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${exporter[@]}")
 python3 -B "$here/cross_check.py" collect "$backend" "$revision" "$receipts" \
     --exporter "$exporter_json" --driver "${driver[@]}"
 test -z "$(git -C "$compiler" status --porcelain)"
-
-read -r verifier_repo verifier_rev verifier_tree < <(awk '$1 == "verifier" {print $2,$3,$4}' "$here/compilers.tsv")
-test "$verifier_repo" = atto-lang/atto-borrow-checker.rs
-fetch_exact "$verifier_repo" "$verifier_rev" "$verifier_tree" "$root/reference"
-rustup toolchain install 1.99.1 --profile minimal
-(cd "$root/reference" && cargo +1.99.1 build --offline --locked --bin atto-borrow-conform)
-python3 -B "$here/cross_check.py" compare "$backend" "$revision" "$receipts" \
-    --verifier "$root/reference/target/debug/atto-borrow-conform"
+if [[ "$phase" == collect ]]; then
+    python3 -B "$here/transfer.py" pack "$backend" "$revision" "$platform" "$receipts" "${BORROW_BUNDLE:?}"
+else
+    compare_reference
+fi

@@ -56,7 +56,16 @@ in a fresh directory and rejects even an empty output file or a single byte of
 object output. The Java checks use the JVM, with the strict standalone profile
 enabled for the five examples.
 
-Only after that process has finished does CI fetch and build the pinned
+In CI, the compiler and reference jobs run on separate Ubuntu machines.
+The compiler job never fetches the reference. It uploads a data-only bundle
+of local decisions, output logs, rejection evidence and graph reports.
+The [transfer checks](transfer.py) bind the bundle to the compiler and platform
+commits and the exact source hashes. Only the receiving job's own fixture
+inventory can name files. It rebuilds the source checkouts independently and
+fetches no compiler. The single-command local reproduction runs both phases
+in sequence on one machine.
+
+Only the receiving job fetches and builds the pinned
 [standalone reference](https://github.com/atto-lang/atto-borrow-checker.rs).
 The external comparison stage runs its `source-contract` and `cross-check`
 commands. No compiler invokes the reference. A missing, stricter or more
