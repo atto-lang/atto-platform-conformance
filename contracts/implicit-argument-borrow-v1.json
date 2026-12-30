@@ -329,6 +329,34 @@
       "path": "fixtures/implicit-borrow/fail/positional_lifetime_argument.atto",
       "expected_error": "E_SYNTAX",
       "proof": "GL-20: named lifetime arguments are required; positional lifetime arguments cannot be interpreted as type parameters."
+    },
+    {
+      "id": "IB_F_27",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lt_call_adjacent.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lt!(line, result) at the binder before name resolution or macro expansion."
+    },
+    {
+      "id": "IB_F_28",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lt_call_spaced.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lt! (line, result) at the binder before name resolution or macro expansion."
+    },
+    {
+      "id": "IB_F_29",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lifetime_call_adjacent.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lifetime!(line, result) at the binder before name resolution or macro expansion."
+    },
+    {
+      "id": "IB_F_30",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lifetime_call_spaced.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lifetime! (line, result) at the binder before name resolution or macro expansion."
     }
   ],
   "backend_status": {

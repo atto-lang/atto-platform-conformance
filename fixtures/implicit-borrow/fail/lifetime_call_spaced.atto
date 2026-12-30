@@ -1,0 +1,7 @@
+// expect-error: E_LIFETIME_CONTEXT
+// TARGET_ONLY: lifetime binders cannot be called in a function body.
+pub fnc main(): int {
+  val line = 42;
+  lifetime! (line, result);
+  return line;
+}

@@ -338,7 +338,7 @@ The [33 proposed collection test vectors](contracts/collection-slice-spread-v1.j
 
 ## Proposed implicit argument borrowing
 
-[Target registry](contracts/implicit-argument-borrow-v1.json): `python3 bin/validate_implicit_argument_borrow.py` validates the 30 source-only fixture expectations and registry paths against all 11 active atto-source.* repositories, including same-call borrow/move exclusions, inferred borrowed-return and named `lt!` lifetime cases. Run `python3 -O tests/implicit_argument_borrow_validator_smoke.py` to confirm invalid manifests fail closed even with assertions disabled (eight deliberate tamper variants). Neither command compiles or executes AttoLang guests. Each compiler/backend needs independent exact-head guest and no-artifact evidence; backend states remain `NOT_EXECUTED`.
+[Target registry](contracts/implicit-argument-borrow-v1.json): `python3 bin/validate_implicit_argument_borrow.py` validates the source-only fixture expectations and registry paths against all 11 active atto-source.* repositories, including same-call borrow/move exclusions, inferred borrowed-return and named `lt!` lifetime cases, including rejection of both `lt!(line, result)` and `lt! (line, result)` and their `lifetime!` aliases. Run `python3 -O tests/implicit_argument_borrow_validator_smoke.py` to confirm invalid manifests fail closed even with assertions disabled (eight deliberate tamper variants). Neither command compiles or executes AttoLang guests. Each compiler/backend needs independent exact-head guest and no-artifact evidence; backend states remain `NOT_EXECUTED`.
 
 ## Ownership-bang interpretation for implicit-call fixtures
 
