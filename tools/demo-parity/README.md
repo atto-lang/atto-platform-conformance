@@ -139,57 +139,68 @@ the independent review/merge gate.
 
 ## Physical scheduler pools under persistent Spin traffic
 
-Build Spin's `tests/sustained-pool-server.atto` ahead of time for each backend.
-These tests require the versions of each runtime that emit scheduler receipts.
-Run on Linux or macOS with Python 3.10+, Rust 1.73+, `ps` and loopback access.
-Only launch trusted binaries. From this directory run
+Use Rust on Linux or macOS. Build the same Spin revision's
+`tests/sustained-pool-server.atto` ahead of time for all four backends.
+Use Java Native Image, .NET NativeAOT and the standalone LLVM and Cranelift
+guests. Keep the compiler build receipts and the actual scheduler revision.
+Only run trusted binaries. From this directory run
 
 ```sh
-rustc --edition=2021 -O -D warnings spin-pool-load.rs -o /tmp/spin-pool-load
-python3 -B test_spin_pools.py
-rustc --edition=2021 --test -D warnings spin-pool-load-test.rs -o /tmp/spin-pool-load-test
-/tmp/spin-pool-load-test
-python3 -B spin_pools.py --backend java --binary "$JAVA_NATIVE_GUEST" \
-    --carrier-library "$CARRIER_LIBRARY" --client /tmp/spin-pool-load \
-    --compiler-commit "$COMPILER_REV" --runtime-commit "$RUNTIME_REV" \
-    --demo-commit "$SPIN_REV" --out "$FRESH_DIRECTORY" \
-    --control 2 --shared 3 --isolated 4 --warmup-ms 7000 --measured-ms 6000
+export CARGO_TARGET_DIR="$(mktemp -d)"
+rustc --edition=2021 -O -D warnings spin-pool-load.rs -o "$CARGO_TARGET_DIR/spin-pool-load"
+rustc --edition=2021 --test -D warnings spin-pool-load-test.rs -o "$CARGO_TARGET_DIR/wire-tests"
+"$CARGO_TARGET_DIR/wire-tests"
+cargo test --locked --manifest-path spin-pool-bench/Cargo.toml
+cargo build --release --locked --manifest-path spin-pool-bench/Cargo.toml
+bench="$CARGO_TARGET_DIR/release/spin-pool-bench"
 ```
 
-For `llvm`, `cranelift` and `net`, omit the Java carrier library and supply the
-matching executable and full revisions. Use Java Native Image and .NET
-NativeAOT. Keep the build receipts with the results. The runner records the
-binary hashes and accepts the declared source revisions from the operator.
-It cannot authenticate the build from the executable alone.
+Use an inputs JSON object with a common `demo_commit`, a `client` for the
+just-built load generator and a `builds` object keyed by `java`, `net`,
+`llvm` and `cranelift`. Each executable record must contain an absolute
+`path` and lowercase `sha256`. Each build also needs `compiler_commit`
+and `runtime_commit`. Java needs a nested `carrier_library` record with its
+absolute path and SHA-256. Use full 40-character Git revisions. Hashes
+pin the files. They cannot authenticate the declared source revisions.
 
-To run all 256 cells, prepare a JSON object with a single `demo_commit`,
-a `client` object and a `builds` object keyed by `java`, `net`, `llvm` and
-`cranelift`. Give the client and each build an absolute `path` and a lowercase
-`sha256` digest. Each build also needs `compiler_commit` and `runtime_commit`.
-Java additionally needs a nested `carrier_library` object containing its
-absolute `path` and `sha256`. Use 40-character Git hashes throughout.
+A profile of 234 requests two control, three shared and four isolated
+carriers. Each limit ranges from two to five. The final two arguments
+are the warmup and measured durations in milliseconds. Use fresh directories.
 
 ```sh
-python3 -B spin_pool_grid.py /absolute/inputs.json /absolute/fresh-output \
-    --seed 20261231 --warmup-ms 400 --measured-ms 800
+"$bench" inputs.json java-minute java 234 7000 60000
+"$bench" audit java-minute
+"$bench" inputs.json screen grid 20261231 400 800
+"$bench" audit screen
 ```
 
-The grid shuffles the four backends and all triples of 2–5 workers. Each
-fresh server serves 16 persistent clients per route. Short measurements
-screen candidates. Repeat finalists over longer windows on an idle host.
-Only requests started and completed in the timed window count toward
-throughput. Latencies also include the final in-flight requests. Every
-response must pass framing, body, actor mode and checkpoint checks.
-Warmup, scored and drained totals must match the application counters.
-The final stop request counts once in the server total. CPU and RSS are
-server-only samples from the host, with precision limited by `ps` and sample
-interval. Never compare a partial configuration as a fully started pool.
+The grid interleaves all 256 trials in a stable order derived from the
+seed, backend and worker counts. A valid trial requires every requested
+worker to start, correct ownership of polling and actor work, zero
+rejections, verified stop and clean retirement. Failures stay in
+`results.jsonl` and make the command exit unsuccessfully. Audit rechecks
+input hashes, wire counts, CPU samples, per-worker receipts, total
+throughput and grid coverage without restarting the guest.
 
-The single trial rejects incomplete startup by default. With `--allow-lazy`,
-a valid observation below its requested cap is recorded as PARTIAL. The
-grid retains partial rows and errors and exits nonzero unless all rows pass.
-Inspect `plan.json`, `results.jsonl`, individual stderr logs and per-trial
-`summary.json`, `scheduler.json`, `guest.stdout` and `client.stdout`.
+Each fresh server serves 16 persistent clients per route. Every response
+must pass framing, body, actor mode and checkpoint checks. The stop request
+counts once in the server total. Only requests started and completed in the
+measured window score. Latency includes the final in-flight requests.
+Each route's `completed_by_second` array counts completions in one-second
+bins, including zeroes. The last bin can be shorter and includes replies
+at the exact deadline. Requests crossing the warmup boundary do not score.
+
+The controller samples guest CPU, client CPU, guest RSS and aggregate host
+activity around every 100 ms. A wall-clock anchor from the client aligns
+the samples with the common start barrier. Throughput, latency and CPU
+rates use monotonic clocks. Only complete intervals inside the measured
+window count towards resource rates. Missing rates appear as null.
+`resources.json` contains the raw counters and the coverage in seconds.
+`host_busy` is the fraction of busy host ticks, including the benchmark.
+Linux treats idle and iowait ticks as idle. Host ticks may include other
+containers or workloads. Use the short grid to screen profiles, then repeat
+finalists on a quiet machine under the same conditions. A successful
+correctness run alone cannot establish a performance target.
 
 Java has an additional serialized root and a cold untrusted pool. Its receipt
 distinguishes platform workers, virtual cleanup and native reaper callbacks.

@@ -5,6 +5,7 @@ on:
       - 'tools/demo-parity/spin_pool*.py'
       - 'tools/demo-parity/test_spin_pools.py'
       - 'tools/demo-parity/spin-pool-load*.rs'
+      - 'tools/demo-parity/spin-pool-bench/**'
       - 'tools/demo-parity/pool-receipts/**'
       - '.github/workflows/spin-physical-pools.yml'
   workflow_dispatch:
@@ -28,7 +29,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           test -z "$(git status --porcelain --untracked-files=all)"
           git rev-parse HEAD 'HEAD^{tree}'
-          python3 -B test_spin_pools.py
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/spin-bench-target"
+          cargo test --locked --manifest-path spin-pool-bench/Cargo.toml
+          cargo clippy --locked --manifest-path spin-pool-bench/Cargo.toml --all-targets -- -D warnings
+          cargo build --locked --release --manifest-path spin-pool-bench/Cargo.toml
           rustc --edition=2021 -D warnings -O spin-pool-load.rs -o "$RUNNER_TEMP/spin-pool-load"
           rustc --edition=2021 -D warnings --test spin-pool-load-test.rs -o "$RUNNER_TEMP/spin-pool-load-test"
           "$RUNNER_TEMP/spin-pool-load-test"
