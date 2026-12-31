@@ -125,7 +125,7 @@
     {
       "id": "three-actor-explicit-coordinator",
       "file": "fixtures/actor-graph/v1/three-stage-explicit-coordinator.ores",
-      "sourceGitBlobSha1": "79d833399d7044ca647df581d678d4eeb5125fea",
+      "sourceGitBlobSha1": "ba4ede465afb5253365631ec65127fc90af92372",
       "expectedStdout": "19",
       "actorCount": 3,
       "forwardHops": 2,

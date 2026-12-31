@@ -98,7 +98,7 @@ and unverified shadow carriers always remain `NOT_EXECUTED` or
 ## First real-guest source candidate (not yet executed)
 
 `fixtures/actor-graph/v1/three-stage-explicit-coordinator.ores` is
-byte-identical (Git blob `79d833399d7044ca647df581d678d4eeb5125fea`)
+byte-identical (Git blob `ba4ede465afb5253365631ec65127fc90af92372`)
 to the resource consumed by
 `oreslang-source.java/src/test/java/dev/oreslang/SourceActorGraphGuestRoutingTest.java`
 (PR #2739). It declares three source `StreamOperator<int,int>` actors,

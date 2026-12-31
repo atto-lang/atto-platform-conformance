@@ -3,14 +3,27 @@
 // stdout-order: unordered across actors
 // expect-stdout: 1
 // expect-stdout: 2
+use namespace counters;
+
+declare actor Counter;
+
 define actor Counter as
     let int total = 0;
     receive(ActorMail<int> mail): void {
-        self.total = self.total + mail.value;
-        stdio.println(self.total);
+        self.add(mail.value);
+        stdio.println(self.current());
         return;
     }
 end
+
+mtd (mut self: Counter) add(int value): void {
+    self.handle_state(critical-write |s| -> { s.total = s.total + value; });
+    return;
+}
+
+mtd (self: Counter) current(): int {
+    return self.handle_state(critical-read |s| -> s.total);
+}
 
 pub fnc main(): int {
     val x = spawn Counter();

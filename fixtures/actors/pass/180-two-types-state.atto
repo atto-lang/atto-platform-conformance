@@ -5,23 +5,46 @@
 // expect-stdout: 3
 // expect-stdout: 102
 // expect-stdout: 105
+use namespace counters;
+
+declare actor Foo1;
+declare actor Foo2;
+
 define actor Foo1 as
     let int base = 0;
     receive(ActorMail<int> mail): void {
-        self.base = self.base + mail.value;
-        stdio.println(self.base);
+        self.add(mail.value);
+        stdio.println(self.current());
         return;
     }
 end
 
+mtd (mut self: Foo1) add(int value): void {
+    self.handle_state(critical-write |s| -> { s.base = s.base + value; });
+    return;
+}
+
+mtd (self: Foo1) current(): int {
+    return self.handle_state(critical-read |s| -> s.base);
+}
+
 define actor Foo2 as
     let int base = 100;
     receive(ActorMail<int> mail): void {
-        self.base = self.base + mail.value;
-        stdio.println(self.base);
+        self.add(mail.value);
+        stdio.println(self.current());
         return;
     }
 end
+
+mtd (mut self: Foo2) add(int value): void {
+    self.handle_state(critical-write |s| -> { s.base = s.base + value; });
+    return;
+}
+
+mtd (self: Foo2) current(): int {
+    return self.handle_state(critical-read |s| -> s.base);
+}
 
 pub fnc main(): int {
     val first = spawn Foo1();
