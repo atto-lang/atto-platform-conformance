@@ -17,6 +17,8 @@ Use one Sensor or RoomView definition per case in a fresh package.
 | taken-list.atto | Reject the second use of the list. |
 | wrong-type.atto | Reject int for AlarmMsg at broadcast. |
 | wrong-subscriber.atto | Reject subscribe in an actor that does not receive ChatEvent. |
+| direct-state.atto | Reject the direct read and the direct write, and name `handle_state`. |
+| serial-direct-state.atto | Reject both for a serial actor too. |
 | direct-read.atto | Reject reading the target list. |
 | nested-write.atto | Reject a broadcast inside a critical-write callback. |
 | missing-effect.atto | Reject broadcast in a callable that does not declare state.read. |

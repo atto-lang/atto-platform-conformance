@@ -1,0 +1,6 @@
+define actor Counter receives int as
+  state { let int count = 0; }
+  receive(ActorMail<int> mail): void using state.read, state.write {
+    self.count = self.count + mail.value;
+  }
+end
