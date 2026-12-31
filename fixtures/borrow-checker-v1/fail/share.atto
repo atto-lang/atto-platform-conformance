@@ -4,6 +4,6 @@ define class Snapshot as pub let int revision = 1; end
 pub fnc main(): int {
   val original = new Snapshot();
   val frozen = share! original;
-  frozen.revision = 42; // shared ordinary data are readonly
+  set frozen.revision <- 42; // shared ordinary data are readonly
   return frozen.revision;
 }

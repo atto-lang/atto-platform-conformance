@@ -4,6 +4,8 @@
 
 The canonical case list is [`contracts/borrow-checker-v1.tsv`](../contracts/borrow-checker-v1.tsv), with each row pointing to an independently readable `.atto` fixture under [`fixtures/borrow-checker-v1/`](../fixtures/borrow-checker-v1/). Each `PASS` row requires a compiled Atto guest that **runs and returns 42**; each `REJECT` row requires the intended ownership/type diagnostic and **zero emitted guest bytes**, not a generic syntax error substituted for the intended type/effect check. Every row starts at `NOT_EXECUTED`, including bounded Rust/Wasm features already verified at a different exact SHA or with different test inputs.
 
+Every current and future `atto-source.*` repository is subject to [mandatory in-pass borrow checking and independent standalone verification](../contracts/borrow-enforcement-v1/README.md). This bounded registry is one required subset.
+
 ## Cross-branch semantic baseline
 
 This registry intentionally assumes the **feature-branch target semantics** will be reconciled and merged, while recording the exact currently reviewed sources:

@@ -6,6 +6,7 @@ on:
     branches:
       - 'ci/borrow-checker-v1-*'
     paths:
+      - 'contracts/borrow-enforcement-v1/**'
       - 'contracts/borrow-checker-v1.tsv'
       - 'contracts/borrow-checker-execution-v1.tsv'
       - 'contracts/borrow-checker-host-parity-v1.tsv'
@@ -18,6 +19,7 @@ on:
       - '.github/workflows/borrow-checker-matrix-v1.yml'
   pull_request:
     paths:
+      - 'contracts/borrow-enforcement-v1/**'
       - 'contracts/borrow-checker-v1.tsv'
       - 'contracts/borrow-checker-execution-v1.tsv'
       - 'contracts/borrow-checker-host-parity-v1.tsv'
@@ -44,6 +46,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Check universal enforcement policy with synthetic observations
+        run: python3 -B -m unittest discover -s contracts/borrow-enforcement-v1
       - name: Node-only synthetic Wasm runner checks (not Atto guest conformance)
         run: node --test tests/borrow_guest_exit_v1.test.mjs
       - name: Install pinned Rust host toolchain (not a guest test)
