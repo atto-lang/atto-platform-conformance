@@ -11,7 +11,7 @@
     "write_call": "write(borrow! foo) requires a declared mut parameter, writable place and exclusive permission. Reject mut and mut! in argument position.",
     "ambiguous": "require explicit borrow! and verified provenance or reject, no guest",
     "call_order": "single evaluation in lexical source order; overlapping loans across later argument evaluation",
-    "breakage": "A callee requires a consuming formal and a matching take! argument to receive ownership of an existing owner. Neither its implementation nor a call marker can upgrade a read formal.",
+    "breakage": "A callee receives ownership of an existing owner only when the caller writes take! and the parameter is marked mut or rebind. The declaration never carries take!. Neither its implementation nor a call marker can upgrade a plain read formal.",
     "cross_actor": "no raw actor-local borrow crosses actor/isolate/send/await boundaries without independently proven capability",
     "returned_borrow": "Borrow<T> distinguishes borrowed result; infer result lifetime only when all returns originate from one provable borrowed parameter or self",
     "named_lifetimes": "lt! a binder (lifetime! a alias), lt=a named generic lifetime; multiple candidate return sources need explicit checked relationships",
@@ -19,7 +19,7 @@
     "escape": "no returned local/temporary, unproved await, actor crossing or captured escaping reference",
     "same_call_aliasing": "multiple ordinary readonly arguments to one owner create overlapping verified shared loans; no copy, move, refcount or Pointer<T> required",
     "same_call_order": "a borrow then take! of one owner in later arguments conflicts with the live loan; take! then borrow is use-after-move; diagnose before any guest output",
-    "explicit_formal_forwarding": "borrow! T and borrow! mut T formal spellings designate read and exclusive write loans; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority",
+    "explicit_formal_forwarding": "borrow!, take!, share! and copy! are call-site operators and are rejected in a signature; T x declares a read loan and mut T x a writable one; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority",
     "temporary": "A fresh, whole owned result can supply a synchronous read only with proof of distinct rooted storage, an exact call loan and cleanup on all exits. Reject an unresolved projected temporary before emission."
   },
   "required_cases": [
