@@ -1,0 +1,90 @@
+{
+  "counts": { "shared": 31754, "isolated": 31384 },
+  "receipt": {
+    "topology": "split-control-shared-coarse-isolated",
+    "configured": { "control": 2, "shared": 3, "isolated": 4 },
+    "started": { "control": 2, "shared": 3, "isolated": 4 },
+    "pools": {
+      "control": {
+        "domain": 1,
+        "configured": 2,
+        "started": 2,
+        "turns": 122964,
+        "data_turns": 1,
+        "wake_turns": 63917,
+        "control_turns": 59046,
+        "reclaims": 0,
+        "io_polls": 1421,
+        "io_parks": 13265,
+        "timer_polls": 99817,
+        "peak_running": 2,
+        "accepted": 122964,
+        "completed": 122964,
+        "abandoned": 0,
+        "rejected": 0,
+        "pending_io": 0,
+        "pending_timers": 0,
+        "carrier_ids": [ 2, 1 ],
+        "carriers": [
+          { "id": 2, "os_thread_id": 46995881, "turns": 60402, "data_turns": 0, "wake_turns": 31711, "control_turns": 28691, "io_polls": 704, "io_parks": 6637, "timer_polls": 48964 },
+          { "id": 1, "os_thread_id": 46995882, "turns": 62562, "data_turns": 1, "wake_turns": 32206, "control_turns": 30355, "io_polls": 717, "io_parks": 6628, "timer_polls": 50853 }
+        ]
+      },
+      "shared": {
+        "domain": 2,
+        "configured": 3,
+        "started": 3,
+        "turns": 95262,
+        "data_turns": 31754,
+        "wake_turns": 63508,
+        "control_turns": 0,
+        "reclaims": 0,
+        "io_polls": 0,
+        "io_parks": 0,
+        "timer_polls": 0,
+        "peak_running": 3,
+        "accepted": 95262,
+        "completed": 95262,
+        "abandoned": 0,
+        "rejected": 0,
+        "pending_io": 0,
+        "pending_timers": 0,
+        "carrier_ids": [ 5, 4, 3 ],
+        "carriers": [
+          { "id": 5, "os_thread_id": 46995883, "turns": 32076, "data_turns": 10661, "wake_turns": 21415, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 },
+          { "id": 4, "os_thread_id": 46995884, "turns": 31721, "data_turns": 10563, "wake_turns": 21158, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 },
+          { "id": 3, "os_thread_id": 46995885, "turns": 31465, "data_turns": 10530, "wake_turns": 20935, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 }
+        ]
+      },
+      "isolated": {
+        "domain": 3,
+        "configured": 4,
+        "started": 4,
+        "turns": 94152,
+        "data_turns": 31384,
+        "wake_turns": 62768,
+        "control_turns": 0,
+        "reclaims": 0,
+        "io_polls": 0,
+        "io_parks": 0,
+        "timer_polls": 0,
+        "peak_running": 4,
+        "accepted": 94152,
+        "completed": 94152,
+        "abandoned": 0,
+        "rejected": 0,
+        "pending_io": 0,
+        "pending_timers": 0,
+        "carrier_ids": [ 8, 7, 9, 6 ],
+        "carriers": [
+          { "id": 8, "os_thread_id": 46995886, "turns": 23439, "data_turns": 7841, "wake_turns": 15598, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 },
+          { "id": 7, "os_thread_id": 46995887, "turns": 23308, "data_turns": 7780, "wake_turns": 15528, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 },
+          { "id": 9, "os_thread_id": 46995888, "turns": 23453, "data_turns": 7748, "wake_turns": 15705, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 },
+          { "id": 6, "os_thread_id": 46995889, "turns": 23952, "data_turns": 8015, "wake_turns": 15937, "control_turns": 0, "io_polls": 0, "io_parks": 0, "timer_polls": 0 }
+        ]
+      }
+    },
+    "root_control_coalesced": 56300,
+    "drained": true
+  }
+}

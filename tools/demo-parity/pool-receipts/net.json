@@ -1,0 +1,99 @@
+{
+  "counts": { "shared": 19917, "isolated": 19971 },
+  "receipt": {
+    "topology": "split-control-shared-coarse-isolated",
+    "carrier_id_kind": "managed_thread_id",
+    "detailed_metrics_captured": true,
+    "configured": { "control": 2, "shared": 3, "isolated": 4 },
+    "started": { "control": 2, "shared": 3, "isolated": 4 },
+    "startup_started": { "control": 1, "shared": 0, "isolated": 0 },
+    "pools": {
+      "control": {
+        "carrier_ids": [ 4, 5 ],
+        "carriers": [
+          { "id": 4, "work_items": 194203, "io_polls": 5033 },
+          { "id": 5, "work_items": 192480, "io_polls": 4992 }
+        ],
+        "work_items": 386683,
+        "host_work_items": 386683,
+        "actor_work_items": 0,
+        "http_actor_wake_segments": 0,
+        "faulted": 0,
+        "rejected": 0,
+        "steals": 0,
+        "io_polls": 10025,
+        "owned_timer_reactor": null,
+        "peak_running": 2,
+        "running": 0,
+        "queued": 0
+      },
+      "shared": {
+        "carrier_ids": [ 10, 17, 18 ],
+        "carriers": [
+          { "id": 10, "work_items": 27754, "io_polls": 0 },
+          { "id": 17, "work_items": 26961, "io_polls": 0 },
+          { "id": 18, "work_items": 24941, "io_polls": 0 }
+        ],
+        "work_items": 79656,
+        "host_work_items": 0,
+        "actor_work_items": 79656,
+        "http_actor_wake_segments": 59750,
+        "faulted": 0,
+        "rejected": 0,
+        "steals": 69,
+        "io_polls": 0,
+        "owned_timer_reactor": null,
+        "peak_running": 3,
+        "running": 0,
+        "queued": 0
+      },
+      "isolated": {
+        "carrier_ids": [ 19, 20, 21, 22 ],
+        "carriers": [
+          { "id": 19, "work_items": 22677, "io_polls": 0 },
+          { "id": 20, "work_items": 21234, "io_polls": 0 },
+          { "id": 21, "work_items": 19519, "io_polls": 0 },
+          { "id": 22, "work_items": 16446, "io_polls": 0 }
+        ],
+        "work_items": 79876,
+        "host_work_items": 0,
+        "actor_work_items": 79876,
+        "http_actor_wake_segments": 59912,
+        "faulted": 0,
+        "rejected": 0,
+        "steals": 132,
+        "io_polls": 0,
+        "owned_timer_reactor": null,
+        "peak_running": 4,
+        "running": 0,
+        "queued": 0
+      }
+    },
+    "untrusted_configured": 5,
+    "untrusted_started": 0,
+    "untrusted_pool": {
+      "carrier_ids": [],
+      "carriers": [],
+      "work_items": 0,
+      "host_work_items": 0,
+      "actor_work_items": 0,
+      "http_actor_wake_segments": 0,
+      "faulted": 0,
+      "rejected": 0,
+      "steals": 0,
+      "io_polls": 0,
+      "owned_timer_reactor": null,
+      "peak_running": 0,
+      "running": 0,
+      "queued": 0
+    },
+    "completed": true,
+    "runtime_disposed": true,
+    "reactor_disposed": true,
+    "actor_timer_reactors_disposed": true,
+    "reactor_failure": null,
+    "retirement_failure": null,
+    "drained": true,
+    "pending": { "actors": 0, "reactor_watches_and_timers": 0, "actor_timer_watches_and_timers": 0 }
+  }
+}

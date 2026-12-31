@@ -136,3 +136,66 @@ prebuilt compiler's build provenance and run the previous Spin wave after
 compiler/runtime changes. `PASSED_SUITE` records execution of this application
 suite with matching receipts; it does not certify every language feature or
 the independent review/merge gate.
+
+## Physical scheduler pools under persistent Spin traffic
+
+Build Spin's `tests/sustained-pool-server.atto` ahead of time for each backend.
+These tests require the versions of each runtime that emit scheduler receipts.
+Run on Linux or macOS with Python 3.10+, Rust 1.73+, `ps` and loopback access.
+Only launch trusted binaries. From this directory run
+
+```sh
+rustc --edition=2021 -O -D warnings spin-pool-load.rs -o /tmp/spin-pool-load
+python3 -B test_spin_pools.py
+rustc --edition=2021 --test -D warnings spin-pool-load-test.rs -o /tmp/spin-pool-load-test
+/tmp/spin-pool-load-test
+python3 -B spin_pools.py --backend java --binary "$JAVA_NATIVE_GUEST" \
+    --carrier-library "$CARRIER_LIBRARY" --client /tmp/spin-pool-load \
+    --compiler-commit "$COMPILER_REV" --runtime-commit "$RUNTIME_REV" \
+    --demo-commit "$SPIN_REV" --out "$FRESH_DIRECTORY" \
+    --control 2 --shared 3 --isolated 4 --warmup-ms 7000 --measured-ms 6000
+```
+
+For `llvm`, `cranelift` and `net`, omit the Java carrier library and supply the
+matching executable and full revisions. Use Java Native Image and .NET
+NativeAOT. Keep the build receipts with the results. The runner records the
+binary hashes and accepts the declared source revisions from the operator.
+It cannot authenticate the build from the executable alone.
+
+To run all 256 cells, prepare a JSON object with a single `demo_commit`,
+a `client` object and a `builds` object keyed by `java`, `net`, `llvm` and
+`cranelift`. Give the client and each build an absolute `path` and a lowercase
+`sha256` digest. Each build also needs `compiler_commit` and `runtime_commit`.
+Java additionally needs a nested `carrier_library` object containing its
+absolute `path` and `sha256`. Use 40-character Git hashes throughout.
+
+```sh
+python3 -B spin_pool_grid.py /absolute/inputs.json /absolute/fresh-output \
+    --seed 20261231 --warmup-ms 400 --measured-ms 800
+```
+
+The grid shuffles the four backends and all triples of 2–5 workers. Each
+fresh server serves 16 persistent clients per route. Short measurements
+screen candidates. Repeat finalists over longer windows on an idle host.
+Only requests started and completed in the timed window count toward
+throughput. Latencies also include the final in-flight requests. Every
+response must pass framing, body, actor mode and checkpoint checks.
+Warmup, scored and drained totals must match the application counters.
+The final stop request counts once in the server total. CPU and RSS are
+server-only samples from the host, with precision limited by `ps` and sample
+interval. Never compare a partial configuration as a fully started pool.
+
+The single trial rejects incomplete startup by default. With `--allow-lazy`,
+a valid observation below its requested cap is recorded as PARTIAL. The
+grid retains partial rows and errors and exits nonzero unless all rows pass.
+Inspect `plan.json`, `results.jsonl`, individual stderr logs and per-trial
+`summary.json`, `scheduler.json`, `guest.stdout` and `client.stdout`.
+
+Java has an additional serialized root and a cold untrusted pool. Its receipt
+distinguishes platform workers, virtual cleanup and native reaper callbacks.
+LLVM and Cranelift record kernel identities. .NET reports distinct managed
+worker identities and separate actor timer reactors. This trusted guest
+measures coarse isolated scheduling. Untrusted workload isolation and
+tenant-level separation need separate execution tests. The CI fixture
+replay and wire tests validate the measurement tools only. They do not
+execute the four guests or grant application qualification.

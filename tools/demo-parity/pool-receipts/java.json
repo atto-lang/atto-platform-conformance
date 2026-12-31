@@ -1,0 +1,152 @@
+{
+  "counts": { "shared": 240, "isolated": 240 },
+  "receipt": {
+    "topology": "split-root-control-shared-coarse-isolated",
+    "carrier_id_kind": "jvm_platform_thread_id",
+    "configured": { "root": 1, "control": 2, "shared": 3, "isolated": 4, "untrusted": 2 },
+    "started": { "root": 1, "control": 2, "shared": 3, "isolated": 4, "untrusted": 0 },
+    "pools": {
+      "root": {
+        "carrier_ids": [ 23 ],
+        "carriers": [
+          { "data_segments": 0, "os_thread_id": 47002939, "resume_segments": 0, "work_items": 501, "io_polls": 0, "id": 23, "retired": true, "continuation_segments": 0 }
+        ],
+        "work_items": 501,
+        "accepted": 501,
+        "rejected": 0,
+        "abandoned": 0,
+        "withdrawn": 0,
+        "faulted": 0,
+        "unreported_carriers": 0,
+        "queued": 0,
+        "running": 0,
+        "peak_running": 1,
+        "io_polls": 0,
+        "data_segments": 0,
+        "continuation_segments": 0,
+        "resume_segments": 0
+      },
+      "control": {
+        "carrier_ids": [ 21, 22 ],
+        "carriers": [
+          { "data_segments": 0, "os_thread_id": 47002937, "resume_segments": 0, "work_items": 889, "io_polls": 189, "id": 21, "retired": true, "continuation_segments": 0 },
+          { "data_segments": 0, "os_thread_id": 47002938, "resume_segments": 0, "work_items": 721, "io_polls": 106, "id": 22, "retired": true, "continuation_segments": 0 }
+        ],
+        "work_items": 1610,
+        "accepted": 1610,
+        "rejected": 0,
+        "abandoned": 0,
+        "withdrawn": 0,
+        "faulted": 0,
+        "unreported_carriers": 0,
+        "queued": 0,
+        "running": 0,
+        "peak_running": 2,
+        "io_polls": 295,
+        "data_segments": 0,
+        "continuation_segments": 0,
+        "resume_segments": 0
+      },
+      "shared": {
+        "carrier_ids": [ 26, 28, 30 ],
+        "carriers": [
+          { "data_segments": 85, "os_thread_id": 47002981, "resume_segments": 163, "work_items": 524, "io_polls": 0, "id": 26, "retired": true, "continuation_segments": 386 },
+          { "data_segments": 88, "os_thread_id": 47002982, "resume_segments": 183, "work_items": 471, "io_polls": 0, "id": 28, "retired": true, "continuation_segments": 348 },
+          { "data_segments": 67, "os_thread_id": 47002983, "resume_segments": 134, "work_items": 319, "io_polls": 0, "id": 30, "retired": true, "continuation_segments": 226 }
+        ],
+        "work_items": 1314,
+        "accepted": 1314,
+        "rejected": 0,
+        "abandoned": 0,
+        "withdrawn": 0,
+        "faulted": 0,
+        "unreported_carriers": 0,
+        "queued": 0,
+        "running": 0,
+        "peak_running": 3,
+        "io_polls": 0,
+        "data_segments": 240,
+        "continuation_segments": 960,
+        "resume_segments": 480
+      },
+      "isolated": {
+        "carrier_ids": [ 32, 34, 36, 38 ],
+        "carriers": [
+          { "data_segments": 86, "os_thread_id": 47002988, "resume_segments": 165, "work_items": 507, "io_polls": 0, "id": 32, "retired": true, "continuation_segments": 371 },
+          { "data_segments": 66, "os_thread_id": 47002989, "resume_segments": 168, "work_items": 408, "io_polls": 0, "id": 34, "retired": true, "continuation_segments": 313 },
+          { "data_segments": 47, "os_thread_id": 47002990, "resume_segments": 106, "work_items": 258, "io_polls": 0, "id": 36, "retired": true, "continuation_segments": 194 },
+          { "data_segments": 41, "os_thread_id": 47002991, "resume_segments": 41, "work_items": 135, "io_polls": 0, "id": 38, "retired": true, "continuation_segments": 82 }
+        ],
+        "work_items": 1308,
+        "accepted": 1308,
+        "rejected": 0,
+        "abandoned": 0,
+        "withdrawn": 0,
+        "faulted": 0,
+        "unreported_carriers": 0,
+        "queued": 0,
+        "running": 0,
+        "peak_running": 4,
+        "io_polls": 0,
+        "data_segments": 240,
+        "continuation_segments": 960,
+        "resume_segments": 480
+      },
+      "untrusted": {
+        "carrier_ids": [],
+        "carriers": [],
+        "work_items": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "abandoned": 0,
+        "withdrawn": 0,
+        "faulted": 0,
+        "unreported_carriers": 0,
+        "queued": 0,
+        "running": 0,
+        "peak_running": 0,
+        "io_polls": 0,
+        "data_segments": 0,
+        "continuation_segments": 0,
+        "resume_segments": 0
+      }
+    },
+    "caller_thread_id": 3,
+    "auxiliary": {
+      "watchdog_thread_id": 24,
+      "physical_stop_virtual": {
+        "sample_truncated": false,
+        "exited_wrapper_ids": [],
+        "exited_wrapper_count": 0,
+        "sample_limit": 256,
+        "observed_ids": [],
+        "observed_count": 0
+      },
+      "actor_scheduler_close_virtual": {
+        "sample_truncated": false,
+        "exited_wrapper_ids": [ 43, 45, 41, 47, 46, 48, 50, 49, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 100, 101, 99, 102, 103, 104, 106, 105, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 131, 130, 132, 133, 134, 135, 136, 137, 138, 140, 141, 142, 144, 143, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 165, 164, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 233, 232, 234, 236, 237, 239, 238, 240, 241, 85, 242, 235, 86, 88, 139 ],
+        "exited_wrapper_count": 200,
+        "sample_limit": 256,
+        "observed_ids": [ 41, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 106, 105, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242 ],
+        "observed_count": 200
+      },
+      "native_reaper_callback": {
+        "verified_os_exit_ids": [ 244, 247, 248, 251, 254, 255, 256 ],
+        "unproved_ids": [],
+        "observed_ids": [ 244, 247, 248, 251, 254, 255, 256 ],
+        "observations": [
+          { "os_thread_id": 47003009, "id": 244 },
+          { "os_thread_id": 47003013, "id": 247 },
+          { "os_thread_id": 47003011, "id": 248 },
+          { "os_thread_id": 47003012, "id": 251 },
+          { "os_thread_id": 47003015, "id": 254 },
+          { "os_thread_id": 47003014, "id": 255 },
+          { "os_thread_id": 47003010, "id": 256 }
+        ]
+      }
+    },
+    "pending": { "reactor_instances": 0, "reactor_timers": 0, "reactor_watches": 0, "actors": 0, "reactor_commands": 0 },
+    "reactor_failed": false,
+    "drained": true
+  }
+}
