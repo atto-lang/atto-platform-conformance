@@ -12,6 +12,9 @@ Use one Sensor or RoomView definition per case in a fresh package.
 | sensor.atto + wiring.atto | Two different actor classes that receive AlarmMsg both admit the message from one receive turn. Sensor records 2. |
 | cycle.atto | The panel and the alarm reach each other. Neither runs a handler before it has its targets. |
 | room-view.atto | Two instances subscribe to room 7. Publishing to room 7 reaches both and publishing to room 8 reaches neither. |
+| restart-fields.atto | Send 5, then -1, then 2 under a restarting supervisor. It prints 5, 1, 7, 2. The result is the same after adding an empty init. |
+| unmarked-list.atto | Reject the list at spawn and name `copy!` and `take!`. |
+| taken-list.atto | Reject the second use of the list. |
 | wrong-type.atto | Reject int for AlarmMsg at broadcast. |
 | wrong-subscriber.atto | Reject subscribe in an actor that does not receive ChatEvent. |
 | direct-read.atto | Reject reading the target list. |

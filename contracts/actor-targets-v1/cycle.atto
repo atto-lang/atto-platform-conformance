@@ -2,5 +2,5 @@
 // Alarm receives AlarmMsg and reports back to the panel.
 val slot = ActorSlot<Panel>.reserve();
 val panel_targets = ActorTargets<PanelMsg>.of(slot.actor_ref())?;
-val alarm = spawn Alarm(panel_targets);
+val alarm = spawn Alarm(take! panel_targets);
 slot.spawn(ActorTargets<AlarmMsg>.of(alarm)?);

@@ -1,4 +1,4 @@
 // Proposed admission fragment. The fixture supplies ready handles siren and
 // logger, which are different actor classes that both receive AlarmMsg.
 val alarms = ActorTargets<AlarmMsg>.of(siren, logger)?;
-val sensor = spawn Sensor(alarms);
+val sensor = spawn Sensor(take! alarms);
