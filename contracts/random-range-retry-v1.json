@@ -1,0 +1,267 @@
+{
+  "schema": "atto.random-range.retry.v1",
+  "status": "TARGET_NOT_EXECUTED",
+  "source": "https://github.com/atto-lang/atto-common-source/pull/383",
+  "scope": "Candidate bounded sampler with explicitly injected test-only word sequence; reduced domains are host reference cases, not production RNG APIs. Null represents unavailable entropy. Maximum budget 64 is candidate-only. No production entropy seeding, generator selection or guest execution claim.",
+  "profiles": [
+    {
+      "profile": "java",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "llvm",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "wasm",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "forge",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "net",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "cranelift",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "rs-native",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "rs-wasm",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "js",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "hdl",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "realtime",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "atto",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "profile": "embedded",
+      "execution": "NOT_EXECUTED"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "RNG01",
+      "domain": 4,
+      "bound": 3,
+      "budget": 2,
+      "words": [
+        3,
+        2
+      ],
+      "expect": {
+        "status": "OK",
+        "value": 2,
+        "draws": 2
+      }
+    },
+    {
+      "id": "RNG02",
+      "domain": 4,
+      "bound": 3,
+      "budget": 2,
+      "words": [
+        3,
+        3,
+        0
+      ],
+      "expect": {
+        "status": "RETRY_EXHAUSTED",
+        "value": null,
+        "draws": 2
+      }
+    },
+    {
+      "id": "RNG03",
+      "domain": 4,
+      "bound": 3,
+      "budget": 3,
+      "words": [
+        3,
+        null,
+        0
+      ],
+      "expect": {
+        "status": "ENTROPY_UNAVAILABLE",
+        "value": null,
+        "draws": 2
+      }
+    },
+    {
+      "id": "RNG04",
+      "domain": 4,
+      "bound": 3,
+      "budget": 2,
+      "words": [
+        4,
+        0
+      ],
+      "expect": {
+        "status": "INVALID_WORD",
+        "value": null,
+        "draws": 1
+      }
+    },
+    {
+      "id": "RNG05",
+      "domain": 4,
+      "bound": 0,
+      "budget": 2,
+      "words": [
+        0
+      ],
+      "expect": {
+        "status": "INVALID_BOUND",
+        "value": null,
+        "draws": 0
+      }
+    },
+    {
+      "id": "RNG06",
+      "domain": 4,
+      "bound": 3,
+      "budget": 0,
+      "words": [
+        0
+      ],
+      "expect": {
+        "status": "INVALID_BUDGET",
+        "value": null,
+        "draws": 0
+      }
+    },
+    {
+      "id": "RNG07",
+      "domain": 4,
+      "bound": 3,
+      "budget": 65,
+      "words": [
+        0
+      ],
+      "expect": {
+        "status": "INVALID_BUDGET",
+        "value": null,
+        "draws": 0
+      }
+    },
+    {
+      "id": "RNG08",
+      "domain": 4,
+      "bound": 3,
+      "budget": 3,
+      "words": [
+        1,
+        3,
+        0
+      ],
+      "expect": {
+        "status": "OK",
+        "value": 1,
+        "draws": 1
+      }
+    },
+    {
+      "id": "RNG09",
+      "domain": 4294967296,
+      "bound": 4294967296,
+      "budget": 1,
+      "words": [
+        4294967295
+      ],
+      "expect": {
+        "status": "OK",
+        "value": 4294967295,
+        "draws": 1
+      }
+    },
+    {
+      "id": "RNG10",
+      "domain": 4294967296,
+      "bound": 2147483649,
+      "budget": 2,
+      "words": [
+        4294967295,
+        2147483648
+      ],
+      "expect": {
+        "status": "OK",
+        "value": 2147483648,
+        "draws": 2
+      }
+    },
+    {
+      "id": "RNG11",
+      "domain": 4294967296,
+      "bound": 1,
+      "budget": 1,
+      "words": [
+        4294967295
+      ],
+      "expect": {
+        "status": "OK",
+        "value": 0,
+        "draws": 1
+      }
+    },
+    {
+      "id": "RNG12",
+      "domain": 4294967296,
+      "bound": 4294967297,
+      "budget": 2,
+      "words": [
+        0
+      ],
+      "expect": {
+        "status": "INVALID_BOUND",
+        "value": null,
+        "draws": 0
+      }
+    },
+    {
+      "id": "RNG13",
+      "domain": 4294967296,
+      "bound": 3,
+      "budget": 1,
+      "words": [
+        -1
+      ],
+      "expect": {
+        "status": "INVALID_WORD",
+        "value": null,
+        "draws": 1
+      }
+    },
+    {
+      "id": "RNG14",
+      "domain": 4294967296,
+      "bound": 3,
+      "budget": 1,
+      "words": [
+        4294967296
+      ],
+      "expect": {
+        "status": "INVALID_WORD",
+        "value": null,
+        "draws": 1
+      }
+    }
+  ]
+}

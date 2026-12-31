@@ -1,0 +1,1077 @@
+{
+  "schema": "atto.security-lifecycle.abstract.v1",
+  "scope": "One key incarnation, one nonce reservation, one pending open, required-approved profile; no unbounded concurrency or cryptographic proof.",
+  "initial": {
+    "provider": "unadmitted",
+    "key": "absent",
+    "nonce": "free",
+    "open": "idle"
+  },
+  "rules": [
+    {
+      "name": "admit_approved",
+      "when": {
+        "provider": "unadmitted"
+      },
+      "set": {
+        "provider": "approved"
+      }
+    },
+    {
+      "name": "admit_key",
+      "when": {
+        "provider": "approved",
+        "key": "absent"
+      },
+      "set": {
+        "key": "live"
+      }
+    },
+    {
+      "name": "reserve",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "nonce": "free"
+      },
+      "set": {
+        "nonce": "reserved"
+      }
+    },
+    {
+      "name": "attempt_seal",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "nonce": "reserved"
+      },
+      "set": {
+        "nonce": "burned"
+      }
+    },
+    {
+      "name": "start_open",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "idle"
+      },
+      "set": {
+        "open": "pending"
+      }
+    },
+    {
+      "name": "provider_auth_ok",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "pending"
+      },
+      "set": {
+        "open": "verified"
+      }
+    },
+    {
+      "name": "provider_auth_fail",
+      "when": {
+        "open": "pending"
+      },
+      "set": {
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "publish",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "verified"
+      },
+      "set": {
+        "open": "published"
+      }
+    },
+    {
+      "name": "cancel_pending",
+      "when": {
+        "open": "pending"
+      },
+      "set": {
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "cancel_verified",
+      "when": {
+        "open": "verified"
+      },
+      "set": {
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_idle_free",
+      "when": {
+        "key": "live",
+        "open": "idle",
+        "nonce": "free"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "retire_idle_reserved",
+      "when": {
+        "key": "live",
+        "open": "idle",
+        "nonce": "reserved"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "retire_idle_burned",
+      "when": {
+        "key": "live",
+        "open": "idle",
+        "nonce": "burned"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "retire_pending_free",
+      "when": {
+        "key": "live",
+        "open": "pending",
+        "nonce": "free"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_pending_reserved",
+      "when": {
+        "key": "live",
+        "open": "pending",
+        "nonce": "reserved"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_pending_burned",
+      "when": {
+        "key": "live",
+        "open": "pending",
+        "nonce": "burned"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_verified_free",
+      "when": {
+        "key": "live",
+        "open": "verified",
+        "nonce": "free"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_verified_reserved",
+      "when": {
+        "key": "live",
+        "open": "verified",
+        "nonce": "reserved"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_verified_burned",
+      "when": {
+        "key": "live",
+        "open": "verified",
+        "nonce": "burned"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_published_free",
+      "when": {
+        "key": "live",
+        "open": "published",
+        "nonce": "free"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "retire_published_reserved",
+      "when": {
+        "key": "live",
+        "open": "published",
+        "nonce": "reserved"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "retire_published_burned",
+      "when": {
+        "key": "live",
+        "open": "published",
+        "nonce": "burned"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "retire_discarded_free",
+      "when": {
+        "key": "live",
+        "open": "discarded",
+        "nonce": "free"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_discarded_reserved",
+      "when": {
+        "key": "live",
+        "open": "discarded",
+        "nonce": "reserved"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "retire_discarded_burned",
+      "when": {
+        "key": "live",
+        "open": "discarded",
+        "nonce": "burned"
+      },
+      "set": {
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_idle_free",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "idle",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_absent_idle_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "idle",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_absent_idle_burned",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "idle",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_absent_pending_free",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "pending",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_pending_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "pending",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_pending_burned",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "pending",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_verified_free",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "verified",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_verified_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "verified",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_verified_burned",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "verified",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_published_free",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "published",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_absent_published_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "published",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_absent_published_burned",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "published",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_absent_discarded_free",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "discarded",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_discarded_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "discarded",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_absent_discarded_burned",
+      "when": {
+        "provider": "approved",
+        "key": "absent",
+        "open": "discarded",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "absent",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_idle_free",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "idle",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_live_idle_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "idle",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_live_idle_burned",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "idle",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_live_pending_free",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "pending",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_pending_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "pending",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_pending_burned",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "pending",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_verified_free",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "verified",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_verified_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "verified",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_verified_burned",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "verified",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_published_free",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "published",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_live_published_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "published",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_live_published_burned",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "published",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_live_discarded_free",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "discarded",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_discarded_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "discarded",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_live_discarded_burned",
+      "when": {
+        "provider": "approved",
+        "key": "live",
+        "open": "discarded",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_idle_free",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "idle",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_retired_idle_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "idle",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_retired_idle_burned",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "idle",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "idle"
+      }
+    },
+    {
+      "name": "revoke_retired_pending_free",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "pending",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_pending_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "pending",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_pending_burned",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "pending",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_verified_free",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "verified",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_verified_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "verified",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_verified_burned",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "verified",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_published_free",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "published",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_retired_published_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "published",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_retired_published_burned",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "published",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "published"
+      }
+    },
+    {
+      "name": "revoke_retired_discarded_free",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "discarded",
+        "nonce": "free"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_discarded_reserved",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "discarded",
+        "nonce": "reserved"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    },
+    {
+      "name": "revoke_retired_discarded_burned",
+      "when": {
+        "provider": "approved",
+        "key": "retired",
+        "open": "discarded",
+        "nonce": "burned"
+      },
+      "set": {
+        "provider": "revoked",
+        "key": "retired",
+        "nonce": "burned",
+        "open": "discarded"
+      }
+    }
+  ],
+  "invariants": [
+    "live key implies approved provider",
+    "pending or verified open implies live key and approved provider",
+    "burned nonce never returns to free or reserved",
+    "retired key never becomes live",
+    "publication transition requires verified open and live approved key",
+    "revoked provider never returns to approved"
+  ],
+  "exploration": {
+    "pass": true,
+    "states": 24,
+    "edges": 64,
+    "negativeControls": [
+      {
+        "name": "bad_publish",
+        "counterexample": {
+          "s": {
+            "provider": "approved",
+            "key": "live",
+            "nonce": "free",
+            "open": "pending"
+          },
+          "r": {
+            "name": "bad_publish",
+            "when": {
+              "open": "pending"
+            },
+            "set": {
+              "open": "published"
+            }
+          },
+          "n": {
+            "provider": "approved",
+            "key": "live",
+            "nonce": "free",
+            "open": "published"
+          }
+        }
+      },
+      {
+        "name": "bad_nonce_reuse",
+        "counterexample": {
+          "s": {
+            "provider": "revoked",
+            "key": "absent",
+            "nonce": "burned",
+            "open": "idle"
+          },
+          "r": {
+            "name": "bad_nonce_reuse",
+            "when": {
+              "nonce": "burned"
+            },
+            "set": {
+              "nonce": "reserved"
+            }
+          },
+          "n": {
+            "provider": "revoked",
+            "key": "absent",
+            "nonce": "reserved",
+            "open": "idle"
+          }
+        }
+      },
+      {
+        "name": "bad_reactivate",
+        "counterexample": {
+          "s": {
+            "provider": "approved",
+            "key": "retired",
+            "nonce": "burned",
+            "open": "idle"
+          },
+          "r": {
+            "name": "bad_reactivate",
+            "when": {
+              "key": "retired"
+            },
+            "set": {
+              "key": "live"
+            }
+          },
+          "n": {
+            "provider": "approved",
+            "key": "live",
+            "nonce": "burned",
+            "open": "idle"
+          }
+        }
+      }
+    ],
+    "evidence": "Host-side abstract enumeration during authoring, NOT guest execution, not a checked-in executable checker."
+  }
+}

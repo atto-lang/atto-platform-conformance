@@ -1,0 +1,34 @@
+name: Security lifecycle bounded Rust model (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'models/security_lifecycle_v2.rs'
+      - 'contracts/security-types-v1.json'
+      - '.github/workflows/security-lifecycle-model-v2.yml'
+  push:
+    branches: [proposal/security-types-conformance-v1]
+permissions:
+  contents: read
+jobs:
+  bounded-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Exact checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check exact identity and run model
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain)"
+          git rev-parse 'HEAD^{tree}'
+          rustc --version
+          rustc --edition=2021 -D warnings --test models/security_lifecycle_v2.rs -o "$RUNNER_TEMP/security-model"
+          "$RUNNER_TEMP/security-model" --nocapture
+          echo 'EVIDENCE_SCOPE=HOST_MODEL_ONLY'
+          echo 'GUEST_CONFORMANCE=NOT_EXECUTED'

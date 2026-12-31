@@ -1,0 +1,482 @@
+{
+  "schema": "atto.security-types.conformance.v1",
+  "status": "TARGET_NOT_EXECUTED",
+  "spec": "https://github.com/atto-lang/atto-spec/pull/740",
+  "notes": [
+    "All cases require paired positive controls and actual semantic diagnostics or runtime evidence; a parser failure is not a semantic rejection.",
+    "No host model, fixture registry or ordinary crypto test is FIPS certification.",
+    "Each target can report unsupported with explicit capability scope, not PASS."
+  ],
+  "profiles": [
+    {
+      "profile": "java",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "llvm",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "wasm",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "forge",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "net",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "cranelift",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "rs-native",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "rs-wasm",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "js",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "hdl",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "realtime",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "atto",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "profile": "embedded",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TYPE01",
+      "name": "simulation_rng_replay",
+      "stage": "compile",
+      "scenario": "Seeded deterministic RNG repeats fixed-version sequence",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE02",
+      "name": "simulation_as_secure",
+      "stage": "compile",
+      "scenario": "SimulationRandom supplied to secure key-generation API",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE03",
+      "name": "secure_rng_forgery",
+      "stage": "compile",
+      "scenario": "Guest constructor, cast, or deserialization mints SecureRandom",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE04",
+      "name": "provider_forgery",
+      "stage": "compile",
+      "scenario": "Guest structural value or erased cast forges CryptoProvider",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE05",
+      "name": "key_algorithm_match",
+      "stage": "compile",
+      "scenario": "Nominal algorithm-specific key accepted for matching operation",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE06",
+      "name": "key_algorithm_mismatch",
+      "stage": "compile",
+      "scenario": "Wrong nominal algorithm passed to operation",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE07",
+      "name": "key_purpose_mismatch",
+      "stage": "compile",
+      "scenario": "Signing key passed to encryption",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE08",
+      "name": "public_key_encode",
+      "stage": "compile",
+      "scenario": "Canonical public key serialization without private material",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE09",
+      "name": "private_key_copy",
+      "stage": "compile",
+      "scenario": "Copy or clone a private key",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE10",
+      "name": "nested_secret_copy",
+      "stage": "compile",
+      "scenario": "Copy generic aggregate transitively containing secret",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE11",
+      "name": "disjoint_public_projection",
+      "stage": "compile",
+      "scenario": "Copy proven independent public field of secret-bearing record",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE12",
+      "name": "secret_log",
+      "stage": "compile",
+      "scenario": "Secret passed to ordinary log or format",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE13",
+      "name": "secret_interpolation",
+      "stage": "compile",
+      "scenario": "Secret in string interpolation or debug formatting",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE14",
+      "name": "nested_secret_serialize",
+      "stage": "compile",
+      "scenario": "Serialize nested Option, Result, List, Record or union containing secret",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE15",
+      "name": "erased_secret_sink",
+      "stage": "compile",
+      "scenario": "Erased interface cannot strip secret classification",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE16",
+      "name": "secret_closure_escape",
+      "stage": "compile",
+      "scenario": "Capture borrowed secret in escaping closure",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE17",
+      "name": "secret_cast",
+      "stage": "compile",
+      "scenario": "Implicit or ordinary explicit conversion to public bytes",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE18",
+      "name": "secret_unsafe_forgery",
+      "stage": "compile",
+      "scenario": "Guest unsafe block attempts opaque handle forgery",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE19",
+      "name": "key_move",
+      "stage": "compile",
+      "scenario": "Move private key once and use new owner",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE20",
+      "name": "key_use_after_move",
+      "stage": "compile",
+      "scenario": "Use original key owner after transfer",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE21",
+      "name": "key_use_after_close",
+      "stage": "compile",
+      "scenario": "Statically known closed key used again",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE22",
+      "name": "nonce_use_after_consume",
+      "stage": "compile",
+      "scenario": "Reuse affine nonce after seal attempt",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE23",
+      "name": "secret_mail",
+      "stage": "compile",
+      "scenario": "Ordinary actor mail carries secret-bearing aggregate",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE24",
+      "name": "secret_borrow_suspend",
+      "stage": "compile",
+      "scenario": "Secret loan crosses suspension without independent proof",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE25",
+      "name": "crypto_hidden_suspend",
+      "stage": "compile",
+      "scenario": "Potentially waiting provider operation in non-suspending context",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE26",
+      "name": "crypto_ignored_error",
+      "stage": "compile",
+      "scenario": "Discard required crypto Result error obligation",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE27",
+      "name": "snapshot_secret",
+      "stage": "compile",
+      "scenario": "Ordinary snapshot schema recursively includes secret",
+      "expect": "REJECT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "TYPE28",
+      "name": "public_projection",
+      "stage": "compile",
+      "scenario": "Explicit public snapshot projection and secret re-provisioning contract",
+      "expect": "ACCEPT",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN01",
+      "name": "entropy_unavailable",
+      "stage": "runtime",
+      "scenario": "Entropy failure returns typed error without fallback",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN02",
+      "name": "entropy_partial",
+      "stage": "runtime",
+      "scenario": "Partial provider fill not exposed as successful secret",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN03",
+      "name": "provider_denied",
+      "stage": "runtime",
+      "scenario": "Missing or revoked provider capability",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN04",
+      "name": "fips_required_approved",
+      "stage": "runtime",
+      "scenario": "Admitted approved service under verified required profile",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN05",
+      "name": "fips_required_nonapproved",
+      "stage": "runtime",
+      "scenario": "Required profile with nonapproved or unverified service",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN06",
+      "name": "fips_no_downgrade",
+      "stage": "runtime",
+      "scenario": "Provider failure cannot select weaker profile",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN07",
+      "name": "nonce_atomic",
+      "stage": "runtime",
+      "scenario": "Concurrent reservations never overlap under one key; check actual history",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN08",
+      "name": "nonce_failure_burn",
+      "stage": "runtime",
+      "scenario": "Failed or cancelled seal consumes reservation; retry denied",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN09",
+      "name": "nonce_wrong_key",
+      "stage": "runtime",
+      "scenario": "Reservation bound to different key/generation",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN10",
+      "name": "nonce_restore",
+      "stage": "runtime",
+      "scenario": "Restore stale reservation or retired key",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN11",
+      "name": "open_valid",
+      "stage": "runtime",
+      "scenario": "Valid authenticated ciphertext and AAD publish secret only after verification",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN12",
+      "name": "open_tampered",
+      "stage": "runtime",
+      "scenario": "Tampered ciphertext/tag/AAD publishes no plaintext",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN13",
+      "name": "open_cancelled",
+      "stage": "runtime",
+      "scenario": "Cancelled open disposes temporary plaintext without publication",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN14",
+      "name": "open_revoked",
+      "stage": "runtime",
+      "scenario": "Revocation before completion publication prevents release",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN15",
+      "name": "open_stale",
+      "stage": "runtime",
+      "scenario": "Late completion from previous actor/provider generation",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN16",
+      "name": "erased_ffi_sink",
+      "stage": "runtime",
+      "scenario": "Runtime rejects secret material through erased/foreign ordinary sink",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN17",
+      "name": "transfer_wrong_tenant",
+      "stage": "runtime",
+      "scenario": "Unauthorized recipient or tenant transfer",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN18",
+      "name": "snapshot_dynamic",
+      "stage": "runtime",
+      "scenario": "Dynamic nested secret rejected by ordinary snapshot/replay boundary",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN19",
+      "name": "replay_reprovision",
+      "stage": "runtime",
+      "scenario": "Restore public projection and independently admit fresh secret handle",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN20",
+      "name": "replay_stale_handle",
+      "stage": "runtime",
+      "scenario": "Ordinary replay cannot restore provider authority or RNG state",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN21",
+      "name": "test_provider_production",
+      "stage": "runtime",
+      "scenario": "Test entropy capability cannot satisfy production key generation",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN22",
+      "name": "zeroization_unavailable",
+      "stage": "runtime",
+      "scenario": "Required verified erasure unsupported; fail closed",
+      "expect": "DENY",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN23",
+      "name": "zeroization_qualified",
+      "stage": "runtime",
+      "scenario": "Qualified non-elidable wipe/disposal across declared exits; inspect optimized artifacts",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    },
+    {
+      "id": "RUN24",
+      "name": "cleanup_cancel",
+      "stage": "runtime",
+      "scenario": "Cancellation/shutdown/failure disposes correct generation exactly once",
+      "expect": "ALLOW",
+      "execution": "NOT_EXECUTED"
+    }
+  ]
+}

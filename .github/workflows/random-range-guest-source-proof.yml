@@ -1,0 +1,76 @@
+name: Random range guest source and arithmetic proof (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'fixtures/random-range-guest-v1/**'
+      - 'formal/random_range_arithmetic_bounds.smt2'
+      - 'models/random_stream_ownership_bounded_v1.mjs'
+      - 'models/random_stream_ownership_bounded_v2.mjs'
+      - 'models/random_stream_transfer_replay_v3.mjs'
+      - 'models/random_stream_multi_ticket_v4.mjs'
+      - 'reference/philox4x32_10_stream_candidate.mjs'
+      - '.github/workflows/random-range-guest-source-proof.yml'
+  push:
+    branches: [proposal/security-types-conformance-v1]
+permissions:
+  contents: read
+jobs:
+  source-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify candidate source identity
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain)"
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("fixtures/random-range-guest-v1")
+          m = json.loads((root / "manifest.json").read_text())
+          def blob(data):
+              return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+          assert m["status"] == "CANDIDATE_SOURCE_NOT_EXECUTED"
+          assert len(m["backendResults"]) == 13
+          assert set(m["backendResults"].values()) == {"not_executed"}
+          assert len(m["cases"]) == 1
+          case = m["cases"][0]
+          assert case["path"] == "random-u32-map.atto"
+          data = (root / case["path"]).read_bytes()
+          assert blob(data) == case["blob"]
+          marker = b"\n// Guest harness follows the byte-identical canonical source above.\n"
+          assert data.count(marker) == 1
+          assert blob(data.split(marker)[0]) == m["source"]["blob"]
+          assert case["expected"] == {"kind": "value", "value": "42"}
+          assert case["status"] == "not_executed"
+          print("SOURCE_IDENTITY_ONLY: guest execution not established")
+          PY
+      - name: Check arithmetic obligations and negative controls
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+          z3 -smt2 formal/random_range_arithmetic_bounds.smt2 > "$RUNNER_TEMP/range.actual"
+          printf '%s\n' unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/range.expected"
+          cat "$RUNNER_TEMP/range.actual"
+          diff -u "$RUNNER_TEMP/range.expected" "$RUNNER_TEMP/range.actual"
+          echo EVIDENCE_SCOPE=HOST_ONLY
+          echo GUEST_CONFORMANCE=NOT_EXECUTED
+      - name: Execute bounded actor stream ownership model
+        run: |
+          set -euo pipefail
+          node models/random_stream_ownership_bounded_v1.mjs
+          node models/random_stream_ownership_bounded_v2.mjs
+          node models/random_stream_transfer_replay_v3.mjs
+          node models/random_stream_multi_ticket_v4.mjs
+          node reference/philox4x32_10_stream_candidate.mjs
+          echo EVIDENCE_SCOPE=HOST_ONLY_BOUNDED_MODEL
+          echo GUEST_CONFORMANCE=NOT_EXECUTED

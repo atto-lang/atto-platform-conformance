@@ -1,0 +1,30 @@
+name: Random range retry BigInt reference (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'contracts/random-range-retry-v1.json'
+      - 'reference/random-range-retry-v1.mjs'
+      - '.github/workflows/random-range-retry-reference.yml'
+  push:
+    branches: [proposal/security-types-conformance-v1]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact head and execute reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain)"
+          git rev-parse 'HEAD^{tree}'
+          node --version
+          node reference/random-range-retry-v1.mjs

@@ -1,0 +1,38 @@
+name: Random range native reference sanitizers (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'reference/random_range_retry_v1.c'
+      - '.github/workflows/random-range-native-reference.yml'
+  push:
+    branches: [proposal/security-types-conformance-v1]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        optimization: [0, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact head and run C11 reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CC: ${{ matrix.compiler }}
+          OPT: ${{ matrix.optimization }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain)"
+          git rev-parse 'HEAD^{tree}'
+          "$CC" --version
+          "$CC" -std=c11 -Wall -Wextra -Werror "-O$OPT" -fsanitize=address,undefined -fno-sanitize-recover=all reference/random_range_retry_v1.c -o "$RUNNER_TEMP/random-range-native"
+          "$RUNNER_TEMP/random-range-native"
+          echo GUEST_CONFORMANCE=NOT_EXECUTED
