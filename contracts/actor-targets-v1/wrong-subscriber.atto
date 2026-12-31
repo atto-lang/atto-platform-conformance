@@ -13,16 +13,16 @@ define actor RoomView receives int as
     val PubSub<ChatTopic, ChatEvent> chat;
     let int joined = 0;
   }
-  init(PubSub<ChatTopic, ChatEvent> chat): void {
+  init(PubSub<ChatTopic, ChatEvent> chat): void using state.write {
     self.handle_state(critical-write |s| -> { s.chat = chat; });
   }
-  on_start(): void {
+  on_start(): void using state.read {
     do match self.chat.subscribe(ChatTopic.Room { id: 7 }) over
       on Ok(_) -> { }
-      on Err(_) -> { panic! "could not subscribe"; }
+      on Err(_) -> { panic! Error("could not subscribe"); }
     end
   }
-  receive(ActorMail<int> mail): void {
+  receive(ActorMail<int> mail): void using state.write {
     self.handle_state(critical-write |s| -> { s.joined = mail.value; });
   }
 end

@@ -16,6 +16,7 @@ Use one Sensor or RoomView definition per case in a fresh package.
 | wrong-subscriber.atto | Reject subscribe in an actor that does not receive ChatEvent. |
 | direct-read.atto | Reject reading the target list. |
 | nested-write.atto | Reject a broadcast inside a critical-write callback. |
+| missing-effect.atto | Reject broadcast in a callable that does not declare state.read. |
 | unused-report.atto | Reject a discarded DeliveryReport. |
 
 Require a specific diagnostic at the offending operation and no executable

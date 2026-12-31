@@ -8,10 +8,10 @@ define actor Sensor receives int as
     val ActorTargets<AlarmMsg> targets;
     let int admitted = 0;
   }
-  init(ActorTargets<AlarmMsg> alarms): void {
+  init(ActorTargets<AlarmMsg> alarms): void using state.write {
     self.handle_state(critical-write |s| -> { s.targets = alarms; });
   }
-  receive(ActorMail<int> mail): void {
+  receive(ActorMail<int> mail): void using state.read {
     self.targets.broadcast(AlarmMsg.Raise { level: mail.value });
   }
 end
