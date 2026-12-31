@@ -94,6 +94,18 @@ class Http3CodecSourceAudit(unittest.TestCase):
         self.assertEqual(len(passed), 6)
         self.assertEqual(len(rejected), 19)
         self.assertEqual(sum(r["executions"] for r in passed), 120)
+        # These two gained the word `serial` after the recorded run. The row keeps
+        # the hash of the bytes that ran, which is the one the receipt names.
+        receipt = json.loads((ROOT / "contracts/native-llvm-actor-aot-v1.json").read_text())
+        ran = {r["path"].replace("tests/", "fixtures/", 1): r["blob"]
+               for r in receipt["guest_fixture_blobs"]}
+        changed = [r for r in rows if "executed_git_blob_sha" in r]
+        self.assertEqual([r["path"] for r in changed],
+                         ["fixtures/actors/pass/180-two-types-state.atto",
+                          "fixtures/actors/pass/181-same-type-separate-state.atto"])
+        for row in changed:
+            self.assertEqual(row["executed_git_blob_sha"], ran[row["path"]])
+            self.assertNotEqual(row["executed_git_blob_sha"], row["git_blob_sha"])
         for row in rows:
             path = row["path"]
             self.assertTrue(path.startswith("fixtures/actors/"))

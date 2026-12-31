@@ -202,13 +202,15 @@
   "actor_fixtures": [
     {
       "path": "fixtures/actors/pass/180-two-types-state.atto",
-      "git_blob_sha": "31a7248917db4fad90069af7d2c236d7a257dfa0",
+      "git_blob_sha": "26f8acbbad9f9a5b0a1fda0af3c64d6a21d4ae24",
+      "executed_git_blob_sha": "31a7248917db4fad90069af7d2c236d7a257dfa0",
       "executions": 20,
       "result": "PASS_LLVM_NATIVE_ELF"
     },
     {
       "path": "fixtures/actors/pass/181-same-type-separate-state.atto",
-      "git_blob_sha": "08b2d59fb772886508eda38ff03de2c61e1dfd5a",
+      "git_blob_sha": "d7538b9785cb43fdf46c87509c9e747e97d5d111",
+      "executed_git_blob_sha": "08b2d59fb772886508eda38ff03de2c61e1dfd5a",
       "executions": 20,
       "result": "PASS_LLVM_NATIVE_ELF"
     },
