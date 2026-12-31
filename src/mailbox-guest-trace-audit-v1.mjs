@@ -10,8 +10,8 @@ const MODES={java:'GRAALVM_GUEST',llvm:'LLVM_NATIVE',wasm:'WASM_GUEST',
 const REPO_SUFFIX={java:'oreslang-source.java',llvm:'oreslang-source.llvm',
   wasm:'oreslang-source.wasm',net:'oreslang-source.net',forge:'oreslang-source.forge'};
 const FIXTURES={
-  ACTOR_SEND_STOP:'139271372d470ef219f62c4d95bc450a19d06d57',
-  ACTOR_INTERLEAVED_STOP:'0e7c9f7e73285aa5501a14ad819bddeca34ec6a5'
+  ACTOR_SEND_STOP:'2faffd0f5bf1e839f988140ad544aec6b70c428d',
+  ACTOR_INTERLEAVED_STOP:'425ce1b4a6a0a7f95e51b87d1636059c27b88eec'
 };
 const BAD=msg=>{throw new Error('INVALID_GUEST_MAILBOX_TRACE: '+msg);};
 const isObject=o=>o!==null && typeof o==='object' && !Array.isArray(o) &&

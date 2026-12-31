@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sha256 = b => createHash("sha256").update(b).digest("hex");
 export const SOURCE_CASES = Object.freeze([
-  { id: "AO01_SOURCE_ORDER", file: "actor-interleaved-stop.ores", backends: ["llvm"], expect: "accept", originBlob: "0e7c9f7e73285aa5501a14ad819bddeca34ec6a5", limitations: "does not prove physical actor overlap or exclusivity" },
-  { id: "AO03_AFTER_STOP", file: "actor-send-after-stop.ores", backends: ["llvm"], expect: "reject", diagnostic: "actor message sent after stop", originBlob: "af6ec44d2205a962c83c24d05b4018b899d746a2", limitations: "source rejection, not a stale native completion trace" },
+  { id: "AO01_SOURCE_ORDER", file: "actor-interleaved-stop.ores", backends: ["llvm"], expect: "accept", originBlob: "425ce1b4a6a0a7f95e51b87d1636059c27b88eec", limitations: "does not prove physical actor overlap or exclusivity" },
+  { id: "AO03_AFTER_STOP", file: "actor-send-after-stop.ores", backends: ["llvm"], expect: "reject", diagnostic: "actor message sent after stop", originBlob: "2f1ef541c093712fb9fe84ac2392ca134c412311", limitations: "source rejection, not a stale native completion trace" },
   { id: "AO04_PRIVATE_STATE", file: "isolated-actor-sealed-write.ores", backends: ["llvm"], expect: "accept", originBlob: "9bec6500694b826ccb3c0d2fc292bba816437dbc", limitations: "one isolated actor; two-heap physical evidence still required" },
   { id: "OW01_MOVE_AFTER_TAKE", file: "move-after-take.ores", expectedBlob: "03098466e48389f78ad0e1c7eca6fdc96c0a19e1", backends: ["java"], expect: "reject", candidate: true, diagnostic: "moved", limitations: "candidate syntax; needs current-head compiler semantic diagnostic" },
   { id: "OW02_ALIAS_MUTABLE", file: "double-mutable-borrow.ores", expectedBlob: "294694220fd727f06368cedef0d70687da55150e", backends: ["java"], expect: "reject", candidate: true, diagnostic: "borrow", limitations: "candidate syntax; needs current-head compiler semantic diagnostic" },

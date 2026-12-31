@@ -6,8 +6,8 @@ This contract operationalizes a first slice of [the actor/ownership research cro
 
 ## Origin and precise limitations
 
-- `AO01_SOURCE_ORDER`: exact LLVM `main` fixture `tests/fixtures/source-actor-interleaved-stop.ores`, blob `0e7c9f7e73285aa5501a14ad819bddeca34ec6a5`. Source ordering and two distinct ActorRefs **do not prove physical overlap**.
-- `AO03_AFTER_STOP`: exact LLVM `main` fixture `tests/fixtures/source-actor-send-after-stop.ores`, blob `af6ec44d2205a962c83c24d05b4018b899d746a2`. Compile-time rejection does not prove stale callback fencing.
+- `AO01_SOURCE_ORDER`: exact LLVM fixture (atto-source.llvm#2733) `tests/fixtures/source-actor-interleaved-stop.ores`, blob `425ce1b4a6a0a7f95e51b87d1636059c27b88eec`. Source ordering and two distinct ActorRefs **do not prove physical overlap**.
+- `AO03_AFTER_STOP`: exact LLVM fixture (atto-source.llvm#2733) `tests/fixtures/source-actor-send-after-stop.ores`, blob `2f1ef541c093712fb9fe84ac2392ca134c412311`. Compile-time rejection does not prove stale callback fencing.
 - `AO04_PRIVATE_STATE`: exact LLVM *draft* [#1215](https://github.com/ores-truffle-oreslang/oreslang-source.llvm/pull/1215) fixture `tests/fixtures/source-isolated-actor-sealed-write.ores`, blob `9bec6500694b826ccb3c0d2fc292bba816437dbc`. One actor's sealed state is **not** distinct-two-heap proof; draft source may be absent from compiler `main`.
 - `OW03_NESTED_RETURN`, `OW03_CLOSURE_ESCAPE`, `OW03_SUSPENSION_ESCAPE`, `OW04_TASK_CAPTURE`: extracted source bodies from *draft* Java [#2098](https://github.com/ores-truffle-oreslang/oreslang-source.java/pull/2098), with semantic diagnostics from `StaticBorrowEscapeBoundaryTest.java`. Do not infer merged support.
 - `OW01_MOVE_AFTER_TAKE` and `OW02_ALIAS_MUTABLE`: **new candidate negative source syntax**; not yet proven to parse/reject for the intended semantic reason on any pinned compiler. They are expected to fail a real source-admission gate if the compiler has incompatible semantics; this is deliberate evidence, not an acceptable green result.
