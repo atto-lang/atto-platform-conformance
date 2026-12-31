@@ -14,7 +14,7 @@ define actor RoomView receives int as
     let int joined = 0;
   }
   init(PubSub<ChatTopic, ChatEvent> chat): void using state.write {
-    self.handle_state(critical-write |s| -> { s.chat = chat; });
+    handle_state(critical-write |s| -> { s.chat = chat; });
   }
   on_start(): void using state.read {
     do match self.chat.subscribe(ChatTopic.Room { id: 7 }) over
@@ -23,6 +23,6 @@ define actor RoomView receives int as
     end
   }
   receive(ActorMail<int> mail): void using state.write {
-    self.handle_state(critical-write |s| -> { s.joined = mail.value; });
+    handle_state(critical-write |s| -> { s.joined = mail.value; });
   }
 end
