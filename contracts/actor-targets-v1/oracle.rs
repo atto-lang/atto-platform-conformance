@@ -28,7 +28,12 @@ struct Actor {
     life: Life,
     incarnation: u32,
     revoked: bool,
+    /// Room held for sends of turns that have not committed.
+    reserved: usize,
+    /// Last number given to an accepted send.
+    sequence: u32,
     queue: Vec<i32>,
+    numbers: Vec<u32>,
 }
 
 impl Actor {
@@ -54,7 +59,43 @@ fn wire(ids: &[usize], actors: &[Actor]) -> Result<Vec<usize>, &'static str> {
     Ok(ids.to_vec())
 }
 
+/// The uncommitted sends of one turn: target, value and sequence number.
+#[derive(Default)]
+struct Turn(Vec<(usize, i32, u32)>);
+
+impl Turn {
+    fn commit(self, actors: &mut [Actor]) {
+        for (id, value, number) in self.0 {
+            let actor = &mut actors[id];
+            actor.reserved -= 1;
+            if actor.life != Life::Ended {
+                actor.queue.push(value);
+                actor.numbers.push(number);
+            }
+        }
+    }
+
+    fn fail(self, actors: &mut [Actor]) {
+        for (id, ..) in self.0 {
+            actors[id].reserved -= 1;
+        }
+    }
+}
+
+/// Broadcast in a turn that commits straight away.
 fn deliver(to: &[usize], actors: &mut [Actor], payload: impl FnOnce() -> i32) -> Vec<Status> {
+    let mut turn = Turn::default();
+    let report = broadcast(to, actors, &mut turn, payload);
+    turn.commit(actors);
+    report
+}
+
+fn broadcast(
+    to: &[usize],
+    actors: &mut [Actor],
+    turn: &mut Turn,
+    payload: impl FnOnce() -> i32,
+) -> Vec<Status> {
     let value = payload();
     to.iter()
         .map(|&id| {
@@ -65,10 +106,12 @@ fn deliver(to: &[usize], actors: &mut [Actor], payload: impl FnOnce() -> i32) ->
                 Terminated
             } else if actor.life == Life::Stopping {
                 Closed
-            } else if actor.queue.len() >= CAPACITY {
+            } else if actor.queue.len() + actor.reserved >= CAPACITY {
                 Full
             } else {
-                actor.queue.push(value);
+                actor.reserved += 1;
+                actor.sequence += 1;
+                turn.0.push((id, value, actor.sequence));
                 Admitted
             }
         })
@@ -194,6 +237,68 @@ fn two_senders_share_one_bounded_mailbox() {
     assert_eq!(deliver(&b, &mut actors, || 7), [Admitted, Admitted]);
     assert_eq!(deliver(&a, &mut actors, || 8), [Admitted, Full]);
     assert_eq!(actors[1].queue, [6, 7]);
+}
+
+#[test]
+fn a_failed_turn_delivers_nothing_it_admitted() {
+    let mut actors = vec![Actor::default(); 2];
+    let mut turn = Turn::default();
+    let report = broadcast(&[0, 1], &mut actors, &mut turn, || 1);
+    assert_eq!(report, [Admitted, Admitted]);
+    turn.fail(&mut actors);
+    assert_eq!(deliver(&[0, 1], &mut actors, || 2), [Admitted, Admitted]);
+    for actor in &actors {
+        assert_eq!(actor.queue, [2]);
+        assert_eq!(actor.numbers, [2], "the failed send leaves a gap");
+        assert_eq!(actor.reserved, 0);
+    }
+}
+
+#[test]
+fn an_open_turn_holds_room_in_the_mailbox() {
+    let mut actors = vec![Actor::default()];
+    let mut open = Turn::default();
+    for x in [1, 2] {
+        assert_eq!(broadcast(&[0], &mut actors, &mut open, || x), [Admitted]);
+    }
+    assert_eq!(deliver(&[0], &mut actors, || 3), [Full]);
+    open.fail(&mut actors);
+    assert_eq!(deliver(&[0], &mut actors, || 3), [Admitted]);
+    assert_eq!(actors[0].queue, [3]);
+}
+
+#[test]
+fn an_await_commits_what_was_sent_before_it() {
+    let mut actors = vec![Actor::default()];
+    let mut turn = Turn::default();
+    broadcast(&[0], &mut actors, &mut turn, || 1);
+    turn.commit(&mut actors); // await
+    let mut turn = Turn::default();
+    broadcast(&[0], &mut actors, &mut turn, || 2);
+    turn.fail(&mut actors);
+    assert_eq!(actors[0].queue, [1]);
+}
+
+#[test]
+fn overlapping_turns_arrive_in_commit_order() {
+    let mut actors = vec![Actor::default()];
+    let (mut first, mut second) = (Turn::default(), Turn::default());
+    broadcast(&[0], &mut actors, &mut first, || 1);
+    broadcast(&[0], &mut actors, &mut second, || 2);
+    second.commit(&mut actors);
+    first.commit(&mut actors);
+    assert_eq!(actors[0].queue, [2, 1]);
+    assert_eq!(actors[0].numbers, [2, 1]);
+}
+
+#[test]
+fn a_target_that_ends_before_the_commit_receives_nothing() {
+    let mut actors = vec![Actor::default()];
+    let mut turn = Turn::default();
+    assert_eq!(broadcast(&[0], &mut actors, &mut turn, || 1), [Admitted]);
+    actors[0].life = Life::Ended;
+    turn.commit(&mut actors);
+    assert!(actors[0].queue.is_empty());
 }
 
 #[test]

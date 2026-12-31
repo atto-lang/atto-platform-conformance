@@ -38,16 +38,20 @@ handle or placement. Build lists before revoking, stopping or ending recipients.
 | Stages | Separate runs with 1, 32, 40 and 256 targets in reverse order, send 7 then 8 | One evaluation per broadcast, all admitted, each target drains [7,8] |
 | Mixed | Targets [5,2,3,1,4,0], prefill 2 with [10,11], end 3, stop 1, revoke and end 4, broadcast 9 | [Admitted,Full,Terminated,Closed,Denied,Admitted], count 6, admitted_count 2. Only 5 and 0 gain a 9. |
 | Restart | Send 1, restart the target, send 2 | Both admitted. The target drains [1,2] in its new incarnation. |
-| Shared | A targets [0,1], B targets [1,2]. Sequence admissions A(6), B(7), A(8) | Final report [Admitted,Full]. Target 1 drains [6,7]. |
+| Shared | A targets [0,1], B targets [1,2]. Commit A(6), B(7), A(8) in that order | Final report [Admitted,Full]. Target 1 drains [6,7]. |
+| Failed turn | Broadcast 1 to two targets, panic in the same turn, then broadcast 2 in a new turn | The first report is [Admitted,Admitted], and each target drains only [2]. |
+| Reserved room | One turn sends 1 and 2 and stays open, another sender sends 3 | The third send reports Full. It is admitted once the first turn has failed. |
+| Await | Send 1, await, send 2, panic | The target drains [1]. This follows the rule proposed as S-67 in atto-spec. |
+| Overlapping turns | One turn sends 1 and stays open, another turn of the same actor sends 2 and commits, then the first commits | The target drains [2,1]. The sequence number of 1 is the lower one. |
 | Slot | Send 1 to a reserved slot, then spawn into it. In a second run, drop the slot | First run handles 1 after init and on_start. Second run reports Terminated for the next send. |
 | Second subscribe | Subscribe twice to one topic, once before and once after a restart, publish 5 | One delivery |
 | No subscribers | Publish, then subscribe | count 0, and nothing is delivered later |
 | Full subscriber | Three subscribers, the second one full, publish 5 | [Admitted,Full,Admitted] |
-| Failure | Abort payload evaluation before the first attempt | No admissions, temporary storage released once |
+| Payload failure | Abort payload evaluation before the first attempt | No admissions, temporary storage released once |
 
 Capture ordered slot attempts, report fields, sender and destination
 incarnations and independent receive traces after explicit drain. Compare
-per-mailbox FIFO without imposing global receive order. No retries, inline
+each mailbox with the commit order of the turns that sent to it, without imposing global receive order. No retries, inline
 receives or delivery to a later actor in the same slot. Test admission rollback under resource pressure,
 teardown and restart with zero outstanding reservations. Record exact guest
 source and compiler hashes, sealed AOT artifact, JIT-off runner steps and
@@ -62,7 +66,7 @@ rustc --edition=2021 --test oracle.rs -o /tmp/actor-targets-tests
 /tmp/actor-targets-tests
 ```
 
-The Rust tests model bounded queues, admission order, revocation, restarts,
+The Rust tests model bounded queues, reservation and commit, admission order, revocation, restarts,
 reserved slots, topic keys, subscriptions, evaluation counts and wiring failures. They do not parse the
 fixtures, simulate tenant authorization, prove cleanup or certify any guest.
 The earlier [typed message oracle](https://github.com/ores-truffle-oreslang/oreslang-platform-conformance/pull/740)
