@@ -26,14 +26,14 @@ Related: [issue #205](https://github.com/ores-truffle-oreslang/oreslang-platform
 | `Future<Future<B>>.flatten()` | `Future<B>` | remove one layer only |
 | `await Future<A>` | `A` | suspend waiter, remove one layer only |
 | `Future<A>.on_success(A -> void)` | `Future<A>` | run the callback, then settle with the original value |
-| `Future<A>.compose(...)` / `.flatMap(...)` | same as `.flat_map(...)` | legacy compatibility; formatter can later normalize |
+| `Future<A>.compose(...)` | same as `.flat_map(...)` | legacy compatibility; formatter can later normalize |
 | `future |> checked_stage()` | checked type-dependent Future result | compiler-lowered operator, **not** a direct `.map` call |
 
 `map(A -> Future<B>)` **must** yield `Future<Future<B>>`; never turn this into `Future<B>` for compatibility. Direct invocation `fn(future)` does not magically become a checked Future-aware `|>` stage. For `Future<Future<Future<C>>>`, a single `await`, `flat_map`, or `flatten` must not collapse all three layers.
 
 The checked source `|>` path in Java draft #2048 is intentionally different: a checked unary stage returning a Future can flatten that stage's returned layer. Preserve compiler-issued provenance and prove stage ownership rather than rewriting arbitrary direct calls into lifted operations.
 
-Only `snake_case` is canonical for Atto methods. The observing member is spelled `on_success`: its callback returns `void`, and the result is a `Future<T>` that settles with the original value once the callback has finished. The older camelCase spelling `onSuccess` is not accepted (owner decision, 2026-12-31). A detachable callback registration is a different feature and still needs its own tracked, scheduler-confined, once-only API (Java issue #1916).
+Only `snake_case` is canonical for Atto methods. The observing member is spelled `on_success`: its callback returns `void`, and the result is a `Future<T>` that settles with the original value once the callback has finished. The older camelCase spellings `onSuccess` and `flatMap` are not accepted (owner decision, 2026-12-31: `snake_case` only, with no camelCase aliases). A detachable callback registration is a different feature and still needs its own tracked, scheduler-confined, once-only API (Java issue #1916).
 
 ## 3. Effects, cancellation and ownership
 
