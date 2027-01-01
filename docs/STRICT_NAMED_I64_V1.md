@@ -6,7 +6,7 @@
 
 The exact 26-vector JSON at contracts/strict-named-i64-v1.json is byte-identical to the signed-i64 contract from [Java implementation PR #2641](https://github.com/ores-truffle-oreslang/oreslang-source.java/pull/2641), head 6804d0d5045b2945770c3e0edc8082dbaef16215, Git blob 3f65f557f06e8cd0d34a738a0d357d6c2e477665, plus SHA-256 dacca2eaf503f854fd7f60ba135ff31b6c210d90aff8d117d4dedb5b88bedec5. The verifier pins both digests, validates every expected result using an independent Node BigInt reference oracle, and checks manifest and candidate guest-source SHA-256 digests.
 
-Operations: Integer.rem(a,b) (truncating remainder); Integer.mod(a,b) (nonnegative Euclidean modulus including signed MIN); Integer.pow(a,b) (checked i64 exponentiation with nonnegative exponent); Integer.bitXor(a,b) (signed 64-bit XOR). Error categories: DIVISOR_ZERO, OVERFLOW, NEGATIVE_EXPONENT.
+Operations: Integer.rem(a,b) (truncating remainder); Integer.mod(a,b) (nonnegative Euclidean modulus including signed MIN); Integer.pow(a,b) (checked i64 exponentiation with nonnegative exponent); Integer.bit_xor(a,b) (signed 64-bit XOR). Error categories: DIVISOR_ZERO, OVERFLOW, NEGATIVE_EXPONENT.
 
 Each proposed .atto guest program prints the full signed-64 value through stdio.println(Integer.operation(a,b)) or deliberately triggers an error. Never infer a full-i64 result from the 8-bit OS process exit code. Positive and negative cases must run through a real authenticated backend compiler and guest execution target with an independently reviewed diagnostic mapping. Host-thrown exceptions are not automatically guest trap results.
 
