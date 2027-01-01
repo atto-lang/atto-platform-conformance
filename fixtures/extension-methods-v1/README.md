@@ -33,9 +33,9 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 
 | Backend | Status |
 | --- | --- |
-| Rust/Wasm | All 93 cases pass locally on [atto-source.rs#2532](https://github.com/atto-lang/atto-source.rs/pull/2532), a draft (checked at `9af467146`). `main` supports `int` and `bool` only |
-| LLVM | All 93 cases pass locally on [atto-source.llvm#2832](https://github.com/atto-lang/atto-source.llvm/pull/2832), a draft (checked at `5a0fb3672`). `main` supports `int` and `bool` only, and cannot import a namespace from a file |
-| Java | The 70 `int`, `bool` and `string` cases pass locally on [atto-source.java#4215](https://github.com/atto-lang/atto-source.java/pull/4215), a draft (checked at `cf74c373a0`). The 23 class cases are not executed: class receivers are unsupported there |
+| Rust/Wasm | All 93 cases pass locally on [atto-source.rs#2532](https://github.com/atto-lang/atto-source.rs/pull/2532), which is merged (checked at `e1c23ed8e`) |
+| LLVM | All 93 cases pass locally on [atto-source.llvm#2832](https://github.com/atto-lang/atto-source.llvm/pull/2832), which is merged (checked at `c908f9be3`) |
+| Java | The 70 `int`, `bool` and `string` cases pass locally on [atto-source.java#4215](https://github.com/atto-lang/atto-source.java/pull/4215), which is merged (checked at `29816cbb2c`). The 23 class cases are not executed: class receivers are unsupported there |
 | All others | NOT_EXECUTED |
 
 ## Not covered
