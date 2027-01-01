@@ -29,7 +29,7 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 
 | Backend | Status |
 | --- | --- |
-| Rust/Wasm | 58 of 58 pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), commit `0a7daa464`, which is an unmerged draft |
+| Rust/Wasm | 58 of 58 pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), which is merged (checked at `1cd104cfd`) |
 | LLVM | 52 of 58 pass locally on [atto-source.llvm#2743](https://github.com/atto-lang/atto-source.llvm/pull/2743), which is merged. The other 6 are not executed: `namespaced-file` and the cases that import a namespace from a file are unsupported there |
 | All others | NOT_EXECUTED |
 
