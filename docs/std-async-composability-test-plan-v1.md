@@ -81,7 +81,7 @@ resolution of Future members and cannot demonstrate operation coverage.
 
 | Backend | Historical 14 | 156 single | 156 multi |
 | --- | --- | --- | --- |
-| Java | local 14/14 | local 156/156, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20261231.json)) | NOT_EXECUTED |
+| Java | local 14/14 | local 156/156, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20270101.json)) | NOT_EXECUTED |
 | rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |

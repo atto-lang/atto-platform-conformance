@@ -68,7 +68,7 @@ test("std.async fixtures: backend claims cite evidence", () => {
 
 import { judge } from "../bin/std-async-judge.mjs";
 test("the local Java single-worker receipt satisfies every current oracle", () => {
-  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20261231.json"), "utf8"));
+  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20270101.json"), "utf8"));
   assert.equal(ev.mode, "single");
   assert.match(ev.compiler.head, /^[a-f0-9]{40}$/);
   assert.deepEqual(ev.cases.map(r => r.source), manifest.cases.map(c => c.source));
