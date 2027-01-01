@@ -15,7 +15,7 @@
 //! Constructs whose meaning is unsettled (int `/`, `%`, the
 //! spelling of an i64::MIN literal) are never generated.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ty {
@@ -412,12 +412,85 @@ fn print_stmts(list: &[Stmt], indent: usize, mode: Parens, out: &mut Vec<String>
     }
 }
 
+/// Calls `f` with each call in `e`, and whether it is inside a `?:`.
+fn calls_in<'a>(e: &'a Expr, in_tern: bool, f: &mut impl FnMut(&'a str, bool)) {
+    match e {
+        Expr::Lit(_) | Expr::Bool(_) | Expr::Var(_) => {}
+        Expr::Neg(x) | Expr::Not(x) => calls_in(x, in_tern, f),
+        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Logic(_, _, a, b) => {
+            calls_in(a, in_tern, f);
+            calls_in(b, in_tern, f);
+        }
+        Expr::Tern(c, a, b) => {
+            for x in [c, a, b] {
+                calls_in(x, true, f);
+            }
+        }
+        Expr::Call(name, args) => {
+            f(name, in_tern);
+            for x in args {
+                calls_in(x, in_tern, f);
+            }
+        }
+    }
+}
+
+fn stmt_calls<'a>(list: &'a [Stmt], f: &mut impl FnMut(&'a str, bool)) {
+    for s in list {
+        match s {
+            Stmt::Decl { e, .. } | Stmt::Assign { e, .. } => calls_in(e, false, f),
+            Stmt::If { c, then, els } => {
+                calls_in(c, false, f);
+                stmt_calls(then, f);
+                stmt_calls(els.as_deref().unwrap_or_default(), f);
+            }
+            Stmt::Guard { c, e } => {
+                calls_in(c, false, f);
+                calls_in(e, false, f);
+            }
+        }
+    }
+}
+
+/// The functions that must be declared `pure`: every one called anywhere
+/// inside a `?:`, and everything those call (atto-spec chapter 27, "Purity of
+/// value conditionals"). The rest stay plain `fnc`, so both kinds are
+/// generated.
+pub fn pure_fns(p: &Program) -> HashSet<&str> {
+    let mut callees: HashMap<&str, Vec<&str>> = HashMap::new();
+    let mut todo = Vec::new();
+    for func in &p.fns {
+        let mut visit = |name, in_tern| {
+            callees.entry(&func.name).or_default().push(name);
+            if in_tern {
+                todo.push(name);
+            }
+        };
+        stmt_calls(&func.body, &mut visit);
+        calls_in(&func.result, false, &mut visit);
+    }
+    let mut pure = HashSet::new();
+    while let Some(name) = todo.pop() {
+        if pure.insert(name) {
+            todo.extend(callees.get(name).into_iter().flatten());
+        }
+    }
+    pure
+}
+
 pub fn print_program(p: &Program, mode: Parens, header: &[String]) -> String {
     let mut out: Vec<String> = header.iter().map(|h| format!("// {h}")).collect();
+    let pure = pure_fns(p);
     for f in &p.fns {
         let params: Vec<String> = f.params.iter().map(|(n, t)| format!("{} {n}", t.name())).collect();
-        let public = if f.name == "main" { "pub " } else { "" };
-        out.push(format!("{public}fnc {}({}): {} {{", f.name, params.join(", "), f.ret.name()));
+        let prefix = if f.name == "main" {
+            "pub "
+        } else if pure.contains(f.name.as_str()) {
+            "pure "
+        } else {
+            ""
+        };
+        out.push(format!("{prefix}fnc {}({}): {} {{", f.name, params.join(", "), f.ret.name()));
         print_stmts(&f.body, 1, mode, &mut out);
         out.push(format!("  return {};", print_expr(&f.result, mode)));
         out.push("}".into());
@@ -429,7 +502,8 @@ pub fn print_program(p: &Program, mode: Parens, header: &[String]) -> String {
 /// process exit status: the generated `main` becomes `fuzz_main`, and a new
 /// `main` returns 42 when the oracle's value comes back, 43 when another
 /// value does. For an expected trap it returns 43 if `fuzz_main` returns at
-/// all. Any other exit status or signal is an abnormal termination.
+/// all. Any other exit status or signal is an abnormal termination. The call
+/// stays outside the `?:`, so `fuzz_main` need not be `pure`.
 pub fn print_self_checking(p: &Program, mode: Parens, expected: &Outcome) -> Option<String> {
     let mut p = p.clone();
     p.fns.last_mut()?.name = "fuzz_main".into();
@@ -442,13 +516,13 @@ pub fn print_self_checking(p: &Program, mode: Parens, expected: &Outcome) -> Opt
             } else {
                 format!("(-{})", v.unsigned_abs())
             };
-            format!("(fuzz_main() == {lit}) ? 42 : 43")
+            format!("(r == {lit}) ? 42 : 43")
         }
-        Outcome::Trap(_) => "(fuzz_main() != 0) ? 43 : 43".into(),
+        Outcome::Trap(_) => "(r != 0) ? 43 : 43".into(),
         Outcome::Unbounded => return None,
     };
     let mut src = print_program(&p, mode, &[]);
-    src.push_str(&format!("pub fnc main(): int {{\n  return {check};\n}}\n"));
+    src.push_str(&format!("pub fnc main(): int {{\n  val r = fuzz_main();\n  return {check};\n}}\n"));
     Some(src)
 }
 
@@ -535,11 +609,30 @@ mod tests {
     }
 
     #[test]
+    fn helpers_reached_from_a_ternary_are_pure() {
+        let call = |n: &str| Expr::Call(n.into(), vec![]);
+        let func = |n: &str, result| Func { name: n.into(), params: vec![], ret: Ty::Int, recursive: false, body: vec![], result };
+        let tern = Expr::Tern(Box::new(Expr::Bool(true)), Box::new(lit(1)), Box::new(Expr::Neg(Box::new(call("f2")))));
+        let p = Program {
+            fns: vec![
+                func("f0", lit(0)),
+                func("f1", lit(1)),
+                func("f2", call("f0")),
+                func("main", bin(Arith::Add, call("f1"), tern)),
+            ],
+        };
+        assert_eq!(pure_fns(&p), HashSet::from(["f0", "f2"]));
+        let src = print_program(&p, Parens::Arith, &[]);
+        let heads: Vec<&str> = src.lines().filter(|l| l.contains("fnc ")).collect();
+        assert_eq!(heads, ["pure fnc f0(): int {", "fnc f1(): int {", "pure fnc f2(): int {", "pub fnc main(): int {"]);
+    }
+
+    #[test]
     fn self_checking_wrapper() {
         let p = main_returning(bin(Arith::Sub, lit(0), lit(5)));
         let src = print_self_checking(&p, Parens::Arith, &evaluate(&p)).unwrap();
-        assert_eq!(src, "fnc fuzz_main(): int {\n  return 0 - 5;\n}\npub fnc main(): int {\n  return (fuzz_main() == (-5)) ? 42 : 43;\n}\n");
+        assert_eq!(src, "fnc fuzz_main(): int {\n  return 0 - 5;\n}\npub fnc main(): int {\n  val r = fuzz_main();\n  return (r == (-5)) ? 42 : 43;\n}\n");
         let min = print_self_checking(&p, Parens::Arith, &Outcome::Value(i64::MIN)).unwrap();
-        assert!(min.contains("(fuzz_main() == (-9223372036854775807 - 1)) ? 42 : 43"));
+        assert!(min.contains("(r == (-9223372036854775807 - 1)) ? 42 : 43"));
     }
 }
