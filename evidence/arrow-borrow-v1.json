@@ -3,7 +3,7 @@
   "contract": "contracts/arrow-borrow-v1.json",
   "date": "2027-01-01",
   "platform": "macOS arm64",
-  "method": "Every program was compiled at the named commit, which is on main. Accepted programs were linked with the native runtime of atto-source.llvm and run; result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name.",
+  "method": "Every program was compiled at the named commit, which is on main. For Cranelift and LLVM, accepted programs were linked with the native runtime of atto-source.llvm and run; for Java, the evaluator ran them. result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name.",
   "categories": {
     "borrow-conflict": "E_BORROW",
     "loan-is-not-ownership": "E_BORROW",
@@ -15,7 +15,6 @@
   },
   "not_executed": [
     "rs",
-    "java",
     "net",
     "wasm",
     "forge",
@@ -327,6 +326,162 @@
         "field-object-read-after-take": {
           "accepted": false,
           "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-string-take": {
+          "result": 42
+        },
+        "field-string-copy": {
+          "result": 42
+        },
+        "field-fresh-value": {
+          "result": 42
+        }
+      }
+    },
+    "java": {
+      "repository": "atto-lang/atto-source.java",
+      "compiler": "The evaluator (atto-source.java on the GraalVM polyglot API), which also ran the accepted programs; no native runtime is involved. The direct compiler StaticNominalAotCli is not covered: on an earlier commit of the pull request it built 5 of the 28 accepted programs and refused the other 23 as unsupported.",
+      "compiler_commit": "8af7b6b241fea93dff148a07f048221a72c9db42",
+      "pull_request": 4294,
+      "category_codes": {
+        "field-needs-take-or-copy": "E_MOVE_UNPROVEN",
+        "read-only-loan": "E_MUTABILITY"
+      },
+      "results": {
+        "int-copy": {
+          "result": 42
+        },
+        "bool-copy": {
+          "result": 42
+        },
+        "string-value-both-readable": {
+          "result": 42
+        },
+        "string-explicit-borrow-same": {
+          "result": 42
+        },
+        "string-value-independent-sets": {
+          "result": 42
+        },
+        "string-value-source-set-later": {
+          "result": 42
+        },
+        "string-value-outlives-source": {
+          "result": 42
+        },
+        "string-take-from-inner-scope": {
+          "result": 42
+        },
+        "string-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use of moved value 't'"
+        },
+        "string-take-then-reinitialize": {
+          "result": 42
+        },
+        "string-copy-is-independent": {
+          "result": 42
+        },
+        "object-borrow-both-readable": {
+          "result": 84
+        },
+        "object-move-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: cannot move 'b' while it is borrowed"
+        },
+        "object-write-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: cannot mutate 'b' while immutably borrowed"
+        },
+        "object-write-through-borrow": {
+          "accepted": false,
+          "diagnostic": "E_MUTABILITY: cannot mutate field 'value' through immutable borrow 'a'"
+        },
+        "object-explicit-borrow-same": {
+          "result": 84
+        },
+        "object-borrow-ends-at-next-set": {
+          "result": 42
+        },
+        "object-borrow-outlives-lender": {
+          "accepted": false,
+          "diagnostic": "E_LIFETIME: 'a' borrows 'b', which ends here; move the value with take! or copy it with copy!"
+        },
+        "object-take-from-inner-scope": {
+          "result": 42
+        },
+        "object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: rt take requires owned data; a borrow cannot regain ownership (including nested borrows)"
+        },
+        "object-take": {
+          "result": 42
+        },
+        "object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use of moved value 'b'"
+        },
+        "object-take-then-reinitialize": {
+          "result": 84
+        },
+        "int-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: 'a' is set from itself"
+        },
+        "string-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: 's' is set from itself"
+        },
+        "object-self-take": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: 'a' is set from itself"
+        },
+        "let-string-value-both-readable": {
+          "result": 42
+        },
+        "let-string-value-source-set-later": {
+          "result": 42
+        },
+        "let-object-borrow-both-readable": {
+          "result": 84
+        },
+        "let-object-borrow-twice": {
+          "result": 84
+        },
+        "let-object-borrow-from-const": {
+          "result": 42
+        },
+        "let-object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: rt take requires owned data; a borrow cannot regain ownership (including nested borrows)"
+        },
+        "let-object-set-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: cannot mutate 'b' while immutably borrowed"
+        },
+        "let-object-take": {
+          "result": 42
+        },
+        "let-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use of moved value 'b'"
+        },
+        "field-object-plain-name": {
+          "accepted": false,
+          "diagnostic": "E_MOVE_UNPROVEN: storing an object in a field needs 'take!' or 'copy!': a field can outlive the name it was read from"
+        },
+        "field-string-plain-name": {
+          "result": 42
+        },
+        "field-int-plain-name": {
+          "result": 42
+        },
+        "field-object-take": {
+          "result": 42
+        },
+        "field-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use of moved value 'b'"
         },
         "field-string-take": {
           "result": 42

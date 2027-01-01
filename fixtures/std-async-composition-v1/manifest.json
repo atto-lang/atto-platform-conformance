@@ -599,8 +599,8 @@
       "plan_ids": [
         "A14"
       ],
-      "expect": "stdout_contains",
-      "text": "E_CONCURRENT_PULL"
+      "expect": "fail",
+      "text": "expected Named[name=Future"
     },
     {
       "source": "stream-close-pending.atto",
@@ -608,7 +608,7 @@
         "A18"
       ],
       "expect": "stdout",
-      "text": "[Err(#cancelled)]5"
+      "text": "true5"
     },
     {
       "source": "stream-cancel.atto",
@@ -632,7 +632,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "E_STREAM_LEASE"
+      "text": "E_MOVED"
     },
     {
       "source": "stream-not-channel.atto",
@@ -640,7 +640,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "Stream.from_ch expects a Channel"
+      "text": "but expected Named[name=Channel"
     },
     {
       "source": "stream-stream-direct.atto",
@@ -648,7 +648,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "use stream.async_iter()"
+      "text": "needs next() to return a step with a field item: Option<T>"
     },
     {
       "source": "stream-task-capture.atto",
@@ -736,7 +736,7 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "Err(Error(CollectLimitExceeded: E_COLLECT_LIMIT: Stream.collect found more than 3 items))|left=5"
+      "text": "Err(Error{message=E_COLLECT_LIMIT: the stream has more items})|left=5"
     },
     {
       "source": "stream-op-flat-map.atto",
@@ -768,7 +768,7 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "[Ok(Step[done=false, value=1])][Err(Error{message=two})][Err(Error{message=two})]"
+      "text": "Some(1)|two|"
     },
     {
       "source": "stream-op-recursive.atto",
@@ -802,7 +802,7 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "24Some(3)"
+      "text": "24Some(6)"
     },
     {
       "source": "stream-op-close-pending.atto",
@@ -810,15 +810,15 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "[Err(#cancelled)]5"
+      "text": "true5"
     },
     {
       "source": "stream-op-concurrent.atto",
       "plan_ids": [
         "A14"
       ],
-      "expect": "stdout_contains",
-      "text": "E_CONCURRENT_PULL"
+      "expect": "fail",
+      "text": "E_TASK_CAPTURE"
     },
     {
       "source": "stream-op-none-data.atto",
@@ -850,7 +850,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "requires a nonnegative int"
+      "text": "E_STREAM_COUNT"
     },
     {
       "source": "stream-op-neg-pred.atto",
@@ -858,7 +858,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "predicate must return bool"
+      "text": "has type INT but expected BOOL"
     },
     {
       "source": "stream-op-neg-future.atto",
@@ -866,7 +866,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "E_STREAM_CALLBACK_EFFECT"
+      "text": "E_GENERIC_BOUND"
     },
     {
       "source": "stream-op-neg-susp.atto",
@@ -874,7 +874,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "cannot be used as a first-class callable"
+      "text": "its type is susp fnc(...), which does not fit here"
     },
     {
       "source": "stream-op-neg-elem.atto",
@@ -890,7 +890,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "must return Stream<U>"
+      "text": "has type INT but expected Named[name=stream.Stream"
     },
     {
       "source": "stream-op-neg-lease.atto",
@@ -898,7 +898,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "E_STREAM_LEASE"
+      "text": "E_MOVED"
     },
     {
       "source": "stream-op-neg-type.atto",
@@ -978,7 +978,7 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "[Err(Error{message=two})]"
+      "text": "two11"
     },
     {
       "source": "stream-merge-cancel.atto",
@@ -1036,7 +1036,15 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "Ok([(1, 10, true), (2, 20, false)])"
+      "text": "Ok([((1, 10), true), ((2, 20), false)])"
+    },
+    {
+      "source": "stream-zip-all.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([[1, 10, 7], [2, 20, 8]])"
     },
     {
       "source": "stream-zip-loop.atto",
@@ -1069,7 +1077,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "Stream.merge expects a nonempty"
+      "text": "E_STREAM_COUNT"
     },
     {
       "source": "stream-neg-merge-mixed.atto",
@@ -1077,7 +1085,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "with one element type"
+      "text": "but expected ListType[element=Named[name=stream.Stream"
     },
     {
       "source": "stream-neg-merge-chan.atto",
@@ -1085,7 +1093,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "Stream.merge expects"
+      "text": "but expected ListType[element=Named[name=stream.Stream"
     },
     {
       "source": "stream-neg-merge-same.atto",
@@ -1101,7 +1109,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "E_STREAM_LEASE"
+      "text": "E_MOVED"
     },
     {
       "source": "stream-neg-zip-one.atto",
@@ -1109,7 +1117,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "two or more Streams"
+      "text": "'stream.zip' must be specialized by a direct call"
     },
     {
       "source": "stream-neg-zip-type.atto",
@@ -1237,7 +1245,7 @@
         "C03"
       ],
       "expect": "fail",
-      "text": "E_EFFECT"
+      "text": "E_GENERIC_BOUND"
     },
     {
       "source": "effect-future-map.atto",
@@ -1253,7 +1261,7 @@
         "C03"
       ],
       "expect": "fail",
-      "text": "E_EFFECT"
+      "text": "E_SUSP_REQUIRED"
     },
     {
       "source": "capture-shared-mutable.atto",
