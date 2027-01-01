@@ -1,6 +1,6 @@
 # Extension methods v1: int, bool, string and classes
 
-93 whole-program cases for the proposed [extension methods v1](https://github.com/atto-lang/atto-spec/pull/1076) (S-64): 32 valid programs with an expected result, and 61 invalid ones. The rules are still under review, so these are target cases, not a ratified contract.
+93 whole-program cases for the proposed [extension methods v1](https://github.com/atto-lang/atto-spec/pull/1076) (S-69): 32 valid programs with an expected result, and 61 invalid ones. The rules are still under review, so these are target cases, not a ratified contract.
 
 `cases.json` holds every source file as a list of lines. Sources are kept in one file because the repository is over its tracked-file limit ([#2344](https://github.com/atto-lang/atto-platform-conformance/pull/2344)). For each case:
 
@@ -34,7 +34,7 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 | Backend | Status |
 | --- | --- |
 | Rust/Wasm | All 93 cases pass locally on [atto-source.rs#2532](https://github.com/atto-lang/atto-source.rs/pull/2532), a draft (checked at `9af467146`). `main` supports `int` and `bool` only |
-| LLVM | 52 of the first 58 cases pass locally on [atto-source.llvm#2743](https://github.com/atto-lang/atto-source.llvm/pull/2743), which is merged. The other 6 are not executed: `namespaced-file` and the cases that import a namespace from a file are unsupported there |
+| LLVM | All 93 cases pass locally on [atto-source.llvm#2832](https://github.com/atto-lang/atto-source.llvm/pull/2832), a draft (checked at `5a0fb3672`). `main` supports `int` and `bool` only, and cannot import a namespace from a file |
 | Java | The 70 `int`, `bool` and `string` cases pass locally on [atto-source.java#4215](https://github.com/atto-lang/atto-source.java/pull/4215), a draft (checked at `cf74c373a0`). The 23 class cases are not executed: class receivers are unsupported there |
 | All others | NOT_EXECUTED |
 
