@@ -1,0 +1,22 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+define pub class Step as
+    pub let Option<Item> item;
+    pub constructor(int n) { self.item = Some(new Item(n)); }
+end
+pub fnc main(): int {
+    stdio.println("ran");
+    val step = new Step(21);
+    let mut int sum = 0;
+    match step.item over
+        on Some(v) -> { val Item mine = take! v; set sum <- mine.n; }
+        on None -> { }
+    end
+    match step.item over
+        on Some(v) -> { val Item mine = take! v; set sum <- sum + mine.n; }
+        on None -> { }
+    end
+    return sum;
+}

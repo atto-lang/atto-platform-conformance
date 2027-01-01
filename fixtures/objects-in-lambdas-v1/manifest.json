@@ -11,7 +11,8 @@
     "OL05": "A lambda may not take, return, throw or move into another lambda an object that it keeps",
     "OL06": "An object that the function owns can be given away, and one that is held can be read",
     "OL07": "An object that a field holds may not be taken or thrown through a match",
-    "OL08": "An Error that is only lent cannot be thrown"
+    "OL08": "An Error that is only lent cannot be thrown",
+    "OL09": "A function may take a value out of a field of an object that it owns, and that uses up the whole object"
   },
   "cases": [
     {
@@ -249,6 +250,42 @@
       "source": "reject-throw-lent.atto",
       "plan_ids": [
         "OL08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "take-from-owned-object.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-take-from-owned-twice.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "NET_NOMINAL_MOVED",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-take-from-lent-object.atto",
+      "plan_ids": [
+        "OL07"
       ],
       "expect": "fail",
       "before_guest_code": true,
