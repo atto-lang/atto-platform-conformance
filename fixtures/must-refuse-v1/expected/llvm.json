@@ -28,6 +28,9 @@
     "share-parameter.atto": "E_SIGNATURE",
     "copy-parameter.atto": "E_SIGNATURE"
   },
+  "call-site-mut": {
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
+  },
   "explicit-return": {
     "bare-value.atto": {
       "other": "expected class field assignment or function call statement"
