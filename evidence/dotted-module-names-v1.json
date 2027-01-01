@@ -1,0 +1,228 @@
+{
+  "schema": "atto.dotted-module-names-evidence.v1",
+  "contract": "contracts/dotted-module-names-v1.json",
+  "date": "2026-12-31",
+  "platform": "macOS arm64",
+  "method": "Each pass fixture was compiled and run: natively for llvm and atto, in Node for js. Each fail fixture was only compiled. The reserved-word cases need the named commits, which were on pull request branches at the time.",
+  "not_executed": [
+    "atto-source.rs",
+    "atto-source.cranelift",
+    "atto-source.java",
+    "atto-source.graal",
+    "atto-source.net",
+    "atto-source.rust",
+    "atto-source.mini",
+    "atto-source.forge",
+    "atto-source.c"
+  ],
+  "backends": {
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler_commit": "a637551f497690c6240a5592bd7284520bc7ac74",
+      "pull_request": 2776,
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "js": {
+      "repository": "atto-lang/atto-source.js",
+      "compiler_commit": "36555ad54d1229632852d469b174ef275a3faa81",
+      "pull_request": 1456,
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "atto": {
+      "repository": "atto-lang/atto-source.atto",
+      "compiler_commit": "367922c58dc0eeac98f9e07ad0ab07e412521884",
+      "pull_request": 91,
+      "note": "This driver reports numbers. Code -67 is its E_MODULE_PATH_AMBIGUOUS.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "code -67"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "code -67"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    }
+  }
+}
