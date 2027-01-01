@@ -48,8 +48,6 @@
     "no-value.atto": "must explicitly return on every path"
   },
   "value-conditional-purity": {
-    "prints-in-arm.atto": {
-      "accepted": "Accepts a call that prints in an arm of a value conditional"
-    }
+    "prints-in-arm.atto": "E_IF_EFFECT"
   }
 }
