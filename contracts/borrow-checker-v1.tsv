@@ -5,8 +5,8 @@ BCV1-003	implicit_borrow	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/implici
 BCV1-004	implicit_borrow	REJECT	E_MOVED	fixtures/borrow-checker-v1/fail/implicit-borrow.atto	atto-spec#89	VERIFIED_NATIVE_RUST_TO_WASM_GUEST	PROFILE_CANDIDATE_DRAFT
 BCV1-005	read_loan	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/read-loan.atto	atto-spec#89	NOT_EXECUTED	TARGET_ONLY
 BCV1-006	read_loan	REJECT	E_BORROW	fixtures/borrow-checker-v1/fail/read-loan.atto	atto-spec#89	NOT_EXECUTED	TARGET_ONLY
-BCV1-007	write_loan	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/write-loan.atto	atto-spec#89	VERIFIED_NATIVE_RUST_TO_WASM_GUEST	PROFILE_CANDIDATE_DRAFT
-BCV1-008	write_loan	REJECT	E_BORROW	fixtures/borrow-checker-v1/fail/write-loan.atto	atto-spec#89	VERIFIED_NATIVE_RUST_TO_WASM_GUEST	PROFILE_CANDIDATE_DRAFT
+BCV1-007	write_loan	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/write-loan.atto	atto-spec#89	NOT_EXECUTED	PROFILE_CANDIDATE_DRAFT
+BCV1-008	write_loan	REJECT	E_BORROW	fixtures/borrow-checker-v1/fail/write-loan.atto	atto-spec#89	NOT_EXECUTED	PROFILE_CANDIDATE_DRAFT
 BCV1-009	take	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/take.atto	atto-spec#92	NOT_EXECUTED	TARGET_ONLY
 BCV1-010	take	REJECT	E_MOVED	fixtures/borrow-checker-v1/fail/take.atto	atto-spec#92	NOT_EXECUTED	TARGET_ONLY
 BCV1-011	share	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/share.atto	atto-spec#90	NOT_EXECUTED	TARGET_ONLY
