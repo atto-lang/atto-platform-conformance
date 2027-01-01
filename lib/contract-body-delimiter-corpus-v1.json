@@ -11,7 +11,7 @@
     {
       "id": "brace-inline-keyword",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 {\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 {\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -20,7 +20,7 @@
     {
       "id": "brace-inline-annotation",
       "stage": "execute",
-      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int {\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int {\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -32,7 +32,7 @@
     {
       "id": "brace-inline-mixed",
       "stage": "execute",
-      "source": "@ensures(result == a / b)\nfnc divide(int a, int b) -> int\n    requires b != 0 {\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@ensures(result == Integer.div_trunc(a, b))\nfnc divide(int a, int b) -> int\n    requires b != 0 {\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -45,7 +45,7 @@
     {
       "id": "brace-next-keyword",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\n{\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\n{\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -54,7 +54,7 @@
     {
       "id": "brace-next-annotation",
       "stage": "execute",
-      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\n{\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\n{\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -66,7 +66,7 @@
     {
       "id": "brace-next-mixed",
       "stage": "execute",
-      "source": "@ensures(result == a / b)\nfnc divide(int a, int b) -> int\n    requires b != 0\n{\n    return a / b;\n}\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@ensures(result == Integer.div_trunc(a, b))\nfnc divide(int a, int b) -> int\n    requires b != 0\n{\n    return Integer.div_trunc(a, b);\n}\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -79,7 +79,7 @@
     {
       "id": "begin-keyword",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\nbegin\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\nbegin\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -88,7 +88,7 @@
     {
       "id": "begin-annotation",
       "stage": "execute",
-      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\nbegin\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\nbegin\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -100,7 +100,7 @@
     {
       "id": "begin-mixed",
       "stage": "execute",
-      "source": "@ensures(result == a / b)\nfnc divide(int a, int b) -> int\n    requires b != 0\nbegin\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@ensures(result == Integer.div_trunc(a, b))\nfnc divide(int a, int b) -> int\n    requires b != 0\nbegin\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -113,7 +113,7 @@
     {
       "id": "double-colon-inline-keyword",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -122,7 +122,7 @@
     {
       "id": "double-colon-inline-annotation",
       "stage": "execute",
-      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -134,7 +134,7 @@
     {
       "id": "double-colon-inline-mixed",
       "stage": "execute",
-      "source": "@ensures(result == a / b)\nfnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@ensures(result == Integer.div_trunc(a, b))\nfnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -147,7 +147,7 @@
     {
       "id": "double-colon-next-keyword",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\n::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0\n::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -156,7 +156,7 @@
     {
       "id": "double-colon-next-annotation",
       "stage": "execute",
-      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\n::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@requires(b != 0)\nfnc divide(int a, int b) -> int\n::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -168,7 +168,7 @@
     {
       "id": "double-colon-next-mixed",
       "stage": "execute",
-      "source": "@ensures(result == a / b)\nfnc divide(int a, int b) -> int\n    requires b != 0\n::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "@ensures(result == Integer.div_trunc(a, b))\nfnc divide(int a, int b) -> int\n    requires b != 0\n::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -200,7 +200,7 @@
     {
       "id": "negative-division",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\nend\npub fnc main() -> int { return divide(-85, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(-85, 2); }\n",
       "expected": {
         "value": -42
       }
@@ -208,7 +208,7 @@
     {
       "id": "zero-precondition",
       "stage": "reject",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 0); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 0); }\n",
       "expected": {
         "category": "precondition",
         "artifact": false
@@ -220,7 +220,7 @@
     {
       "id": "same-line-begin",
       "stage": "reject",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 begin\n    return a / b;\nend\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 begin\n    return Integer.div_trunc(a, b);\nend\n",
       "expected": {
         "category": "syntax",
         "artifact": false
@@ -229,7 +229,7 @@
     {
       "id": "wrong-close",
       "stage": "reject",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\n}\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\n}\n",
       "expected": {
         "category": "syntax",
         "artifact": false
@@ -238,7 +238,7 @@
     {
       "id": "missing-end",
       "stage": "reject",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return a / b;\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 ::\n    return Integer.div_trunc(a, b);\n",
       "expected": {
         "category": "syntax",
         "artifact": false
@@ -256,7 +256,7 @@
     {
       "id": "combined-openers",
       "stage": "reject",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 :: begin\n    return a / b;\nend\nend\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 :: begin\n    return Integer.div_trunc(a, b);\nend\nend\n",
       "expected": {
         "category": "syntax",
         "artifact": false
@@ -265,7 +265,7 @@
     {
       "id": "colon-crlf",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\r\n    requires b != 0 ::\r\n    return a / b;\r\nend\r\npub fnc main() -> int { return divide(84, 2); }\r\n",
+      "source": "fnc divide(int a, int b) -> int\r\n    requires b != 0 ::\r\n    return Integer.div_trunc(a, b);\r\nend\r\npub fnc main() -> int { return divide(84, 2); }\r\n",
       "expected": {
         "value": 42
       },
@@ -274,7 +274,7 @@
     {
       "id": "colon-comment-boundary",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 /* predicate complete */ ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires b != 0 /* predicate complete */ ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
@@ -283,7 +283,7 @@
     {
       "id": "colon-multiline-predicate",
       "stage": "execute",
-      "source": "fnc divide(int a, int b) -> int\n    requires (b !=\n        0) ::\n    return a / b;\nend\npub fnc main() -> int { return divide(84, 2); }\n",
+      "source": "fnc divide(int a, int b) -> int\n    requires (b !=\n        0) ::\n    return Integer.div_trunc(a, b);\nend\npub fnc main() -> int { return divide(84, 2); }\n",
       "expected": {
         "value": 42
       },
