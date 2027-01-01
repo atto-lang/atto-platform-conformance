@@ -63,5 +63,11 @@
   },
   "value-conditional-purity": {
     "prints-in-arm.atto": "E_IF_EFFECT"
+  },
+  "value-conditional-writes": {
+    "unsupported": "found task"
+  },
+  "value-conditional-set-writes": {
+    "unsupported": "found task"
   }
 }

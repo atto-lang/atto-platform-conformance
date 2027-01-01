@@ -46,5 +46,33 @@
   },
   "value-conditional-purity": {
     "unsupported": "Undefined local 'stdio'"
+  },
+  "value-conditional-writes": {
+    "write-in-taken-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-skipped-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-if-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-condition.atto": {
+      "other": "E_SYNC_TASK_WRITEBACK_UNSUPPORTED"
+    }
+  },
+  "value-conditional-set-writes": {
+    "write-in-taken-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-skipped-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-if-arm.atto": {
+      "accepted": "fixed by atto-source.net#1483"
+    },
+    "write-in-condition.atto": {
+      "other": "E_SYNC_TASK_WRITEBACK_UNSUPPORTED"
+    }
   }
 }

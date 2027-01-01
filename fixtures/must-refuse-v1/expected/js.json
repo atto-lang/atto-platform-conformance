@@ -62,5 +62,25 @@
   },
   "value-conditional-purity": {
     "prints-in-arm.atto": "unverified effect in value conditional"
+  },
+  "value-conditional-writes": {
+    "write-in-taken-arm.atto": "unverified effect in value conditional",
+    "write-in-skipped-arm.atto": "unverified effect in value conditional",
+    "write-in-if-arm.atto": "unverified effect in value conditional",
+    "write-in-condition.atto": "unverified effect in value conditional"
+  },
+  "value-conditional-set-writes": {
+    "write-in-taken-arm.atto": {
+      "accepted": "fixed by atto-source.js#1467"
+    },
+    "write-in-skipped-arm.atto": {
+      "accepted": "fixed by atto-source.js#1467"
+    },
+    "write-in-if-arm.atto": {
+      "accepted": "fixed by atto-source.js#1467"
+    },
+    "write-in-condition.atto": {
+      "accepted": "fixed by atto-source.js#1467"
+    }
   }
 }

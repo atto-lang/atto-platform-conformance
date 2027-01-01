@@ -46,5 +46,11 @@
   },
   "value-conditional-purity": {
     "unsupported": "E_PARSE_SYNTAX"
+  },
+  "value-conditional-writes": {
+    "unsupported": "E_PARSE_SYNTAX"
+  },
+  "value-conditional-set-writes": {
+    "unsupported": "E_PARSE_SYNTAX"
   }
 }
