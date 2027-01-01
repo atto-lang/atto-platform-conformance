@@ -1,3 +1,3 @@
 fnc answer(): Future<int> { return task { return 41; }; }
 fnc increment(int x): int { return x + 1; }
-pub fnc main(): int { return answer() |> await |> increment; }
+pub susp fnc main(): int { return answer() |> await |> increment; }
