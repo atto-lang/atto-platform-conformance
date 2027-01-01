@@ -151,6 +151,29 @@
       ]
     },
     {
+      "id": "class-signature-ownership",
+      "rule": "O1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "borrow-parameter.atto",
+          "breaks": "puts borrow! on a class parameter"
+        },
+        {
+          "source": "take-parameter.atto",
+          "breaks": "puts take! on a class parameter"
+        },
+        {
+          "source": "share-parameter.atto",
+          "breaks": "puts share! on a class parameter"
+        },
+        {
+          "source": "copy-parameter.atto",
+          "breaks": "puts copy! on a class parameter"
+        }
+      ]
+    },
+    {
       "id": "call-site-mut",
       "rule": "O2",
       "mode": "check",
