@@ -76,9 +76,12 @@ pub fn run(j: Job) -> bool {
     let errors: u64 = parts.iter().map(|p| p.errors).sum();
     let mut versions = BTreeMap::new();
     for p in &parts { for (k, n) in &p.versions { *versions.entry(k.clone()).or_insert(0) += n; } }
-    println!("{{\"requests\":{},\"rps\":{:.0},\"mib_s\":{:.1},\"p50_ms\":{:.3},\"p99_ms\":{:.3},\"p999_ms\":{:.3},\"cpu_us_per_request\":{},\"errors\":{errors},\"reconnects\":{},\"versions\":{versions:?},\"first_error\":{:?}}}",
-        lat.len(), lat.len() as f64 / el, (lat.len() * j.size) as f64 / el / 1048576.0, q(0.5), q(0.99), q(0.999),
+    // The slowest and the fastest client. Far apart, they show that the proxy serves its connections unevenly.
+    let each = || parts.iter().map(|p| p.lat.len());
+    println!("{{\"requests\":{},\"rps\":{:.0},\"mib_s\":{:.1},\"p50_ms\":{:.3},\"p90_ms\":{:.3},\"p99_ms\":{:.3},\"p999_ms\":{:.3},\"cpu_us_per_request\":{},\"client_requests\":[{},{}],\"errors\":{errors},\"reconnects\":{},\"versions\":{versions:?},\"first_error\":{:?}}}",
+        lat.len(), lat.len() as f64 / el, (lat.len() * j.size) as f64 / el / 1048576.0, q(0.5), q(0.9), q(0.99), q(0.999),
         cpu.map_or("null".into(), |c| format!("{:.1}", c as f64 / lat.len().max(1) as f64)),
+        each().min().unwrap_or(0), each().max().unwrap_or(0),
         parts.iter().map(|p| p.reconnects).sum::<u64>(), parts.iter().find_map(|p| p.first_error.clone()).unwrap_or_default());
     if let Some(ok) = swap {
         if !ok || versions.len() != 2 { eprintln!("FAIL upgrade: expected two versions, saw {versions:?}"); return false; }
