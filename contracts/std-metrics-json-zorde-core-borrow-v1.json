@@ -185,7 +185,7 @@
     {
       "id": "CORE-BORROW-02",
       "source": "fixtures/borrow-checker-v1/fail/implicit-borrow.atto",
-      "blob_sha": "ef644005bc94694e112af3b6832e8fa6f26a072c",
+      "blob_sha": "bb3d1b6a7da802a0a7e241c00f4ee9924ba8ca60",
       "expected": "COMPILER_REJECTION_NO_GUEST_BYTES",
       "expected_exit": null,
       "expected_error": "E_MOVED",
