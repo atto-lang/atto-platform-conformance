@@ -2,7 +2,7 @@
   "schema": "atto.arrow-borrow.target.v1",
   "spec": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-arrow-borrows.md",
   "status": "TARGET_NOT_EXECUTED",
-  "note": "For let and set on a local, a <- b copies an int, bool or float and otherwise takes a read-only loan of b, and a <- take! b moves. A field write of a value that is not copied must say take! or copy!. Expected reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count. Drop counts, failing right-hand sides, branch joins and loops are not covered yet.",
+  "note": "For let and set on a local, a <- b gives a its own value when b is a string or scalar, and otherwise takes a read-only loan of b; a <- take! b moves. A field write of anything that is not a string or scalar must say take! or copy!. Expected reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count. Drop counts, failing right-hand sides, branch joins and loops are not covered yet.",
   "replaces": [
     {
       "contract": "contracts/ownership-arrow-v1.json",
@@ -54,7 +54,7 @@
       "source": "pub fnc main(): int {\n    let a = false; let b = true; set a <- b; set b <- false; return a ? 42 : 1;\n}\n"
     },
     {
-      "id": "string-borrow-both-readable",
+      "id": "string-value-both-readable",
       "kind": "execute",
       "expected": 42,
       "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
@@ -66,21 +66,21 @@
       "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- borrow! t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
     },
     {
-      "id": "string-borrow-ends-at-next-set",
+      "id": "string-value-independent-sets",
       "kind": "execute",
       "expected": 42,
       "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; set s <- \"c\"; set t <- \"d\"; return s eq \"c\" && t eq \"d\" ? 42 : 1;\n}\n"
     },
     {
-      "id": "string-set-lender-while-borrowed",
-      "kind": "reject",
-      "expected": "borrow-conflict",
+      "id": "string-value-source-set-later",
+      "kind": "execute",
+      "expected": 42,
       "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; set t <- \"c\"; return s eq \"b\" ? 42 : 1;\n}\n"
     },
     {
-      "id": "string-borrow-outlives-lender",
-      "kind": "reject",
-      "expected": "lifetime",
+      "id": "string-value-outlives-source",
+      "kind": "execute",
+      "expected": 42,
       "source": "pub fnc main(): int {\n    let string s = \"a\"; if true do let string t = \"b\"; set s <- t; fi return s eq \"b\" ? 42 : 1;\n}\n"
     },
     {
@@ -132,6 +132,30 @@
       "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let mut a = new Parcel(); let b = new Parcel(); set a <- b; set a.value <- 1; return b.value;\n}\n"
     },
     {
+      "id": "object-explicit-borrow-same",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- borrow! b; return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "object-borrow-ends-at-next-set",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let mut b = new Parcel(); set a <- b; set a <- new Parcel(); set b.value <- 1; return a.value;\n}\n"
+    },
+    {
+      "id": "object-borrow-outlives-lender",
+      "kind": "reject",
+      "expected": "lifetime",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); if true do let b = new Parcel(); set a <- b; fi return a.value;\n}\n"
+    },
+    {
+      "id": "object-take-from-inner-scope",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); if true do let b = new Parcel(); set a <- take! b; fi return a.value;\n}\n"
+    },
+    {
       "id": "object-take-from-borrower",
       "kind": "reject",
       "expected": "loan-is-not-ownership",
@@ -174,15 +198,15 @@
       "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); set a <- take! a; return a.value;\n}\n"
     },
     {
-      "id": "let-string-borrow-both-readable",
+      "id": "let-string-value-both-readable",
       "kind": "execute",
       "expected": 42,
       "source": "pub fnc main(): int {\n    let string t = \"b\"; let string s <- t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
     },
     {
-      "id": "let-string-set-lender-while-borrowed",
-      "kind": "reject",
-      "expected": "borrow-conflict",
+      "id": "let-string-value-source-set-later",
+      "kind": "execute",
+      "expected": 42,
       "source": "pub fnc main(): int {\n    let string t = \"b\"; let string s <- t; set t <- \"c\"; return s eq \"b\" ? 42 : 1;\n}\n"
     },
     {
@@ -235,9 +259,9 @@
     },
     {
       "id": "field-string-plain-name",
-      "kind": "reject",
-      "expected": "field-needs-take-or-copy",
-      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let string t = \"b\"; set shelf.label <- t; return shelf.label eq \"b\" ? 42 : 1;\n}\n"
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let string t = \"b\"; set shelf.label <- t; return shelf.label eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
     },
     {
       "id": "field-int-plain-name",
