@@ -32,7 +32,7 @@ jobs:
           - {backend: llvm, repo: llvm, sha: 4abbcf18853dec9462d23b98a55bee620accc485}
           - {backend: llvm-nominal, repo: llvm, sha: 4abbcf18853dec9462d23b98a55bee620accc485}
           - {backend: net, repo: net, sha: 1644253ed95d9d305e71c16a998474bba1014b09}
-          - {backend: java, repo: java, sha: d8865f814e0c3d05c86932218307986517bad97e}
+          - {backend: java, repo: java, sha: f61d6791cc4ca896d87a091204530b8edffa8517}
           - {backend: graal, repo: graal, sha: 8ebd343499f333f977a087d9a74698e758a2a400}
     env:
       EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
