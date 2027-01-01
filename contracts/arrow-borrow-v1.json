@@ -33,7 +33,7 @@
   ],
   "backends": {
     "rs": "EXECUTED_NOMINAL_COMPILER_AND_35_OF_43_ON_BROWSER_COMPILER",
-    "java": "EXECUTED_EVALUATOR_ONLY",
+    "java": "EXECUTED",
     "llvm": "EXECUTED_NOMINAL_COMPILER_ONLY",
     "net": "EXECUTED_NOMINAL_COMPILER_ONLY",
     "wasm": "NOT_EXECUTED",

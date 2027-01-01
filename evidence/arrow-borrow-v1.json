@@ -3,7 +3,7 @@
   "contract": "contracts/arrow-borrow-v1.json",
   "date": "2027-01-01",
   "platform": "macOS arm64",
-  "method": "Every program was compiled at the named commit, which is on main. For Cranelift and LLVM, accepted programs were linked with the native runtime of atto-source.llvm and run; for Java, the evaluator ran them; for .NET, the generated C# was built and run on CoreCLR; for Rust, Node.js ran the WebAssembly. result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name. unsupported marks a program that this compiler cannot build yet. It counts neither as accepted nor as refused. A platform named under a backend replaces the one above.",
+  "method": "Every program was compiled at the named commit, which is on main. For Cranelift and LLVM, accepted programs were linked with the native runtime of atto-source.llvm and run; for Java, the evaluator ran them, and the direct compiler built them as class files that were run too; for .NET, the generated C# was built and run on CoreCLR; for Rust, Node.js ran the WebAssembly. result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name. unsupported marks a program that this compiler cannot build yet. It counts neither as accepted nor as refused. A platform named under a backend replaces the one above.",
   "categories": {
     "borrow-conflict": "E_BORROW",
     "loan-is-not-ownership": "E_BORROW",
@@ -338,9 +338,15 @@
     },
     "java": {
       "repository": "atto-lang/atto-source.java",
-      "compiler": "The evaluator (atto-source.java on the GraalVM polyglot API), which also ran the accepted programs; no native runtime is involved. The direct compiler StaticNominalAotCli is not covered: on an earlier commit of the pull request it built 5 of the 28 accepted programs and refused the other 23 as unsupported.",
+      "compiler": "The evaluator (atto-source.java on the GraalVM polyglot API) ran the accepted programs; no native runtime is involved.",
       "compiler_commit": "8af7b6b241fea93dff148a07f048221a72c9db42",
       "pull_request": 4294,
+      "direct_compiler": {
+        "compiler": "StaticNominalAotCompiler, which writes class files with no evaluator",
+        "compiler_commit": "cfa66143df5f337f563a996b590885c24e6525dd",
+        "pull_request": 4318,
+        "note": "The same 43 results: the class files of the 28 accepted programs return the same values, and the 15 others are refused with the same diagnostics."
+      },
       "category_codes": {
         "field-needs-take-or-copy": "E_MOVE_UNPROVEN",
         "read-only-loan": "E_MUTABILITY"
