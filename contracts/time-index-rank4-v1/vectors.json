@@ -1,7 +1,7 @@
 {
   "schema": "atto-time-index-rank4-v1",
   "scope": "TARGET_ONLY",
-  "kernelBlob": "ac647b29a84f60d2214ee0a51124b74013bb5f96",
+  "kernelBlob": "7768d5abc080dbe0ba563c7ef5deac3e249b8113",
   "expectedResult": 100,
   "cases": [
     {
