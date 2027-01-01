@@ -3,7 +3,7 @@
   "contract": "contracts/arrow-borrow-v1.json",
   "date": "2027-01-01",
   "platform": "macOS arm64",
-  "method": "Every program was compiled at the named commit, which is on main. For Cranelift and LLVM, accepted programs were linked with the native runtime of atto-source.llvm and run; for Java, the evaluator ran them. result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name.",
+  "method": "Every program was compiled at the named commit, which is on main. For Cranelift and LLVM, accepted programs were linked with the native runtime of atto-source.llvm and run; for Java, the evaluator ran them; for .NET, the generated C# was built and run on CoreCLR; for Rust, Node.js ran the WebAssembly. result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name. unsupported marks a program that this compiler cannot build yet. It counts neither as accepted nor as refused. A platform named under a backend replaces the one above.",
   "categories": {
     "borrow-conflict": "E_BORROW",
     "loan-is-not-ownership": "E_BORROW",
@@ -14,8 +14,6 @@
     "field-needs-take-or-copy": "E_FIELD_TRANSFER"
   },
   "not_executed": [
-    "rs",
-    "net",
     "wasm",
     "forge",
     "js"
@@ -491,6 +489,476 @@
         },
         "field-fresh-value": {
           "result": 42
+        }
+      }
+    },
+    "net": {
+      "repository": "atto-lang/atto-source.net",
+      "compiler": "The nominal compiler (oresnet emit-owned-nominal-modules-csharp). The programs ran on CoreCLR, not as NativeAOT builds.",
+      "compiler_commit": "46352716c8528ad7791c6bd867ae48301e71eb88",
+      "pull_request": 1414,
+      "platform": "Linux x64",
+      "run": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53194839448",
+      "category_codes": {
+        "borrow-conflict": "NET_NOMINAL_BORROW",
+        "loan-is-not-ownership": "NET_NOMINAL_OWNERSHIP",
+        "read-only-loan": "NET_NOMINAL_OWNERSHIP",
+        "lifetime": "NET_NOMINAL_LIFETIME",
+        "self-move": "NET_NOMINAL_OWNERSHIP",
+        "use-after-move": "NET_NOMINAL_MOVED",
+        "field-needs-take-or-copy": "NET_NOMINAL_OWNERSHIP"
+      },
+      "results": {
+        "int-copy": {
+          "result": 42
+        },
+        "bool-copy": {
+          "result": 42
+        },
+        "string-value-both-readable": {
+          "result": 42
+        },
+        "string-explicit-borrow-same": {
+          "result": 42
+        },
+        "string-value-independent-sets": {
+          "result": 42
+        },
+        "string-value-source-set-later": {
+          "result": 42
+        },
+        "string-value-outlives-source": {
+          "result": 42
+        },
+        "string-take-from-inner-scope": {
+          "result": 42
+        },
+        "string-read-after-take": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_MOVED: owner t has already moved at offset 93"
+        },
+        "string-take-then-reinitialize": {
+          "result": 42
+        },
+        "string-copy-is-independent": {
+          "result": 42
+        },
+        "object-borrow-both-readable": {
+          "result": 84
+        },
+        "object-move-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: cannot move an owner borrowed by an active loan at offset 152"
+        },
+        "object-write-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: assignment conflicts with an active loan at offset 153"
+        },
+        "object-write-through-borrow": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: assignment requires a rebindable place at offset 153"
+        },
+        "object-explicit-borrow-same": {
+          "result": 84
+        },
+        "object-borrow-ends-at-next-set": {
+          "result": 42
+        },
+        "object-borrow-outlives-lender": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_LIFETIME: `a` borrows `b`, which is out of scope; use take! to move the value instead at offset 159"
+        },
+        "object-take-from-inner-scope": {
+          "result": 42
+        },
+        "object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: take! requires an owning local place at offset 152"
+        },
+        "object-take": {
+          "result": 42
+        },
+        "object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_MOVED: owner b has already moved at offset 151"
+        },
+        "object-take-then-reinitialize": {
+          "result": 84
+        },
+        "int-self-set": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: `a` cannot be set to itself at offset 47"
+        },
+        "string-self-set": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: `s` cannot be set to itself at offset 55"
+        },
+        "object-self-take": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: `a` cannot be set to itself at offset 112"
+        },
+        "let-string-value-both-readable": {
+          "result": 42
+        },
+        "let-string-value-source-set-later": {
+          "result": 42
+        },
+        "let-object-borrow-both-readable": {
+          "result": 84
+        },
+        "let-object-borrow-twice": {
+          "result": 84
+        },
+        "let-object-borrow-from-const": {
+          "result": 42
+        },
+        "let-object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: take! requires an owning local place at offset 131"
+        },
+        "let-object-set-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: assignment conflicts with an active loan at offset 121"
+        },
+        "let-object-take": {
+          "result": 42
+        },
+        "let-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_MOVED: owner b has already moved at offset 129"
+        },
+        "field-object-plain-name": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: a field owns its value; write take! to move one into it, or copy! to copy it at offset 282"
+        },
+        "field-string-plain-name": {
+          "result": 42
+        },
+        "field-int-plain-name": {
+          "result": 42
+        },
+        "field-object-take": {
+          "result": 42
+        },
+        "field-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_MOVED: owner b has already moved at offset 298"
+        },
+        "field-string-take": {
+          "result": 42
+        },
+        "field-string-copy": {
+          "result": 42
+        },
+        "field-fresh-value": {
+          "result": 42
+        }
+      }
+    },
+    "rs": {
+      "repository": "atto-lang/atto-source.rs",
+      "compiler": "atto-nominal-wasm, which shares its checker with LLVM and Cranelift but has its own code generator. The browser compiler is listed under browser_compiler.",
+      "compiler_commit": "3636156bcee4ffb9bc8bad5ca82b470d03d86279",
+      "pull_request": 2552,
+      "platform": "Linux x64",
+      "run": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53195242499",
+      "results": {
+        "int-copy": {
+          "result": 42
+        },
+        "bool-copy": {
+          "result": 42
+        },
+        "string-value-both-readable": {
+          "result": 42
+        },
+        "string-explicit-borrow-same": {
+          "result": 42
+        },
+        "string-value-independent-sets": {
+          "result": 42
+        },
+        "string-value-source-set-later": {
+          "result": 42
+        },
+        "string-value-outlives-source": {
+          "result": 42
+        },
+        "string-take-from-inner-scope": {
+          "result": 42
+        },
+        "string-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: t in callable main"
+        },
+        "string-take-then-reinitialize": {
+          "result": 42
+        },
+        "string-copy-is-independent": {
+          "result": 42
+        },
+        "object-borrow-both-readable": {
+          "result": 84
+        },
+        "object-move-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-write-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: conflicting rooted mutable loan in callable main"
+        },
+        "object-write-through-borrow": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: a readonly loan cannot acquire exclusive authority in callable main"
+        },
+        "object-explicit-borrow-same": {
+          "result": 84
+        },
+        "object-borrow-ends-at-next-set": {
+          "result": 42
+        },
+        "object-borrow-outlives-lender": {
+          "accepted": false,
+          "diagnostic": "E_LIFETIME: a borrows a local that went out of scope; move the value with take! in callable main"
+        },
+        "object-take-from-inner-scope": {
+          "result": 42
+        },
+        "object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-take": {
+          "result": 42
+        },
+        "object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "object-take-then-reinitialize": {
+          "result": 84
+        },
+        "int-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "string-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: s is set from itself in callable main"
+        },
+        "object-self-take": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "let-string-value-both-readable": {
+          "result": 42
+        },
+        "let-string-value-source-set-later": {
+          "result": 42
+        },
+        "let-object-borrow-both-readable": {
+          "result": 84
+        },
+        "let-object-borrow-twice": {
+          "result": 84
+        },
+        "let-object-borrow-from-const": {
+          "result": 42
+        },
+        "let-object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "let-object-set-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: b cannot be set while a borrows it in callable main"
+        },
+        "let-object-take": {
+          "result": 42
+        },
+        "let-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-object-plain-name": {
+          "accepted": false,
+          "diagnostic": "E_FIELD_TRANSFER: a field never borrows; write take! to move the value into item, or copy! to copy it in callable main"
+        },
+        "field-string-plain-name": {
+          "result": 42
+        },
+        "field-int-plain-name": {
+          "result": 42
+        },
+        "field-object-take": {
+          "result": 42
+        },
+        "field-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-string-take": {
+          "result": 42
+        },
+        "field-string-copy": {
+          "result": 42
+        },
+        "field-fresh-value": {
+          "result": 42
+        }
+      },
+      "browser_compiler": {
+        "compiler": "attoc, which has its own checker. Its classes cannot hold an object in a field yet, so the 8 field programs are unsupported.",
+        "pull_request": 2518,
+        "run": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53196293856",
+        "category_codes": {
+          "lifetime": "E_BORROW",
+          "self-move": "E_OWNERSHIP"
+        },
+        "results": {
+          "int-copy": {
+            "result": 42
+          },
+          "bool-copy": {
+            "result": 42
+          },
+          "string-value-both-readable": {
+            "result": 42
+          },
+          "string-explicit-borrow-same": {
+            "result": 42
+          },
+          "string-value-independent-sets": {
+            "result": 42
+          },
+          "string-value-source-set-later": {
+            "result": 42
+          },
+          "string-value-outlives-source": {
+            "result": 42
+          },
+          "string-take-from-inner-scope": {
+            "result": 42
+          },
+          "string-read-after-take": {
+            "accepted": false,
+            "diagnostic": "E_MOVED: use of moved value 't'"
+          },
+          "string-take-then-reinitialize": {
+            "result": 42
+          },
+          "string-copy-is-independent": {
+            "result": 42
+          },
+          "object-borrow-both-readable": {
+            "result": 84
+          },
+          "object-move-lender-while-borrowed": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: take! cannot move a borrowed class alias or owner with live loans"
+          },
+          "object-write-lender-while-borrowed": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: cannot write a field overlapping an active whole-owner loan"
+          },
+          "object-write-through-borrow": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: shared borrow cannot mutate a field"
+          },
+          "object-explicit-borrow-same": {
+            "result": 84
+          },
+          "object-borrow-ends-at-next-set": {
+            "result": 42
+          },
+          "object-borrow-outlives-lender": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: 'a' may borrow an object that is gone or no longer lent here; set it again first"
+          },
+          "object-take-from-inner-scope": {
+            "result": 42
+          },
+          "object-take-from-borrower": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: take! cannot move a borrowed class alias or owner with live loans"
+          },
+          "object-take": {
+            "result": 42
+          },
+          "object-read-after-take": {
+            "accepted": false,
+            "diagnostic": "E_MOVED: use of moved value 'b'"
+          },
+          "object-take-then-reinitialize": {
+            "result": 84
+          },
+          "int-self-set": {
+            "accepted": false,
+            "diagnostic": "E_OWNERSHIP: cannot move a binding into itself"
+          },
+          "string-self-set": {
+            "accepted": false,
+            "diagnostic": "E_OWNERSHIP: cannot move a binding into itself"
+          },
+          "object-self-take": {
+            "accepted": false,
+            "diagnostic": "E_OWNERSHIP: cannot move a binding into itself"
+          },
+          "let-string-value-both-readable": {
+            "result": 42
+          },
+          "let-string-value-source-set-later": {
+            "result": 42
+          },
+          "let-object-borrow-both-readable": {
+            "result": 84
+          },
+          "let-object-borrow-twice": {
+            "result": 84
+          },
+          "let-object-borrow-from-const": {
+            "result": 42
+          },
+          "let-object-take-from-borrower": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: take! cannot move a borrowed class alias or owner with live loans"
+          },
+          "let-object-set-lender-while-borrowed": {
+            "accepted": false,
+            "diagnostic": "E_BORROW: cannot reassign a borrowed alias or owner while the loan is live"
+          },
+          "let-object-take": {
+            "result": 42
+          },
+          "let-object-read-after-take": {
+            "accepted": false,
+            "diagnostic": "E_MOVED: use of moved value 'b'"
+          },
+          "field-object-plain-name": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-string-plain-name": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-int-plain-name": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-object-take": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-object-read-after-take": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-string-take": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-string-copy": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          },
+          "field-fresh-value": {
+            "unsupported": "E_UNSUPPORTED_TYPE: field 'Shelf.item' has type Parcel; class fields may be int, bool, float, string or an enum in the browser compiler"
+          }
         }
       }
     }
