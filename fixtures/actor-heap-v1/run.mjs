@@ -9,9 +9,9 @@
 // Exit 0: every case passed. 1: a case failed. 2: a case was not executed,
 // because the compiler does not accept the program.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
@@ -29,7 +29,10 @@ assert.ok(Number.isInteger(jobs) && jobs > 0 && Number.isInteger(rounds) && roun
 const { cases } = JSON.parse(readFileSync(new URL('cases.json', import.meta.url), 'utf8'));
 const names = options.only ? options.only.split(',') : cases.map((test) => test.name);
 for (const name of names) assert.ok(cases.some((test) => test.name === name), `no case '${name}'`);
-const build = await (await import(pathToFileURL(resolve(adapterPath)))).default(rest);
+// The adapters of this folder are found by name from every working directory.
+const own = new URL(adapterPath, import.meta.url);
+const adapter = basename(adapterPath) === adapterPath && existsSync(own) ? own : pathToFileURL(resolve(adapterPath));
+const build = await (await import(adapter)).default(rest);
 const work = mkdtempSync(join(realpathSync(tmpdir()), 'atto-actor-heap-'));
 
 export function judge(test, { result, stdout, stderr }) {
