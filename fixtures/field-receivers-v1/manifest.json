@@ -104,7 +104,8 @@
         "E_RECEIVER_READONLY",
         "assignment requires a rebindable place",
         "cannot mutate through shared class borrow",
-        "a readonly loan cannot acquire exclusive authority"
+        "a readonly loan cannot acquire exclusive authority",
+        "through immutable borrow 'self'"
       ]
     },
     {
@@ -117,7 +118,8 @@
         "E_RECEIVER_READONLY",
         "assignment requires a rebindable place",
         "cannot mutate through shared class borrow",
-        "a readonly loan cannot acquire exclusive authority"
+        "a readonly loan cannot acquire exclusive authority",
+        "through immutable borrow 'self'"
       ]
     },
     {
