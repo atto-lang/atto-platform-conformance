@@ -1,0 +1,61 @@
+{
+  "actor-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "serial-actor-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "actor-method-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "accepted": "The front end still accepts this operator as a parameter mode"
+    },
+    "take-parameter.atto": {
+      "other": "native take! formal requires a nominal class owner"
+    },
+    "share-parameter.atto": {
+      "other": "expected non-keyword identifier"
+    },
+    "copy-parameter.atto": {
+      "other": "expected non-keyword identifier"
+    }
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": {
+      "accepted": "The front end still accepts this operator as a parameter mode"
+    },
+    "take-parameter.atto": {
+      "accepted": "The front end still accepts this operator as a parameter mode"
+    },
+    "share-parameter.atto": {
+      "other": "expected non-keyword identifier"
+    },
+    "copy-parameter.atto": {
+      "other": "expected non-keyword identifier"
+    }
+  },
+  "call-site-mut": {
+    "mut-argument.atto": {
+      "other": "borrowed reference may only be passed to a borrowed parameter"
+    }
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "expected class field assignment or function call statement"
+    },
+    "no-value.atto": "RETURN_EXPLICIT_REQUIRED"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}
