@@ -136,12 +136,16 @@ try{
     ['wrong-mail-type',text.replace('ActorMail<int>','ActorMail<bool>')],
     ['wrong-field',text.replace('s.count =','s.unknown =')],
     ['extra-statement',text.replace('+ mail.value;','+ mail.value; s.count = 0;')],
-    ['read-guard-writes',text.replace('critical-write','critical-read')],
-    ['direct-access',text.replace(guarded,'self.count = self.count + mail.value;'),/E_SEALED/],
-    ['direct-read-in-guard',text.replace('= s.count','= self.count'),/E_SEALED/],
+    ['read-guard-writes',text.replace('critical-write','critical-read'),
+      {attoc:/E_STATE_BORROW/}],
+    ['direct-access',text.replace(guarded,'self.count = self.count + mail.value;'),{js:/E_SEALED/}],
+    ['direct-read-in-guard',text.replace('= s.count','= self.count'),
+      {attoc:/E_STATE_ACCESS/,js:/E_SEALED/}],
     ['trailing-declaration',text+'\npub fnc main()->int {return 0;}']
   ];
-  for(const [id,invalid,denial=/E_DURABLE_COUNTER_ACTOR_ABI/] of mutations){
+  const abi=/E_DURABLE_COUNTER_ACTOR_ABI/;
+  // Each compiler names its most precise reason; both must refuse.
+  for(const [id,invalid,{attoc=abi,js:jsCode=abi}={}] of mutations){
     assert.notEqual(invalid,text,id);
     const input=join(dir,id+'.atto'),output=join(dir,id+'.wasm');
     writeFileSync(input,invalid);
@@ -149,10 +153,9 @@ try{
         {encoding:'utf8',timeout:30000,maxBuffer:1<<20});
     assert.equal(bad.error,undefined,id);
     assert.equal(bad.status,1,id+': '+bad.stderr);
-    // attoc reports direct state access under the same code as the rest.
-    assert.match(bad.stderr,/E_DURABLE_COUNTER_ACTOR_ABI/,id);
+    assert.match(bad.stderr,attoc,id);
     assert.equal(existsSync(output),false,id);
-    assert.throws(()=>compile_durable_counter_actor_v1(invalid),denial,id);
+    assert.throws(()=>compile_durable_counter_actor_v1(invalid),jsCode,id);
   }
   // The common native subset supports count/balance and mail/event.
   // Bind schema identity to the state field, never the handler parameter.
