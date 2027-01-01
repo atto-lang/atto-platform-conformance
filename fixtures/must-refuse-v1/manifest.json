@@ -3,7 +3,7 @@
   "rules": {
     "S1": {
       "says": "Every actor, serial and durable ones included, reaches its state only through handle_state",
-      "source": "https://github.com/atto-lang/atto-spec/blob/main/spec/18-actors.md"
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/spec/05-actors-and-state.md"
     },
     "O1": {
       "says": "Ownership operators are written at call sites, never in signatures",
@@ -74,6 +74,33 @@
         {
           "source": "read-through-reference.atto",
           "breaks": "reads another actor's state through its reference"
+        }
+      ]
+    },
+    {
+      "id": "actor-method-state",
+      "rule": "S1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "direct-write-in-method.atto",
+          "breaks": "writes self.count in a method without a guard"
+        },
+        {
+          "source": "direct-read-in-method.atto",
+          "breaks": "reads self.count in a method without a guard"
+        },
+        {
+          "source": "direct-write-in-receive.atto",
+          "breaks": "writes self.count in receive without a guard"
+        },
+        {
+          "source": "direct-read-in-guard.atto",
+          "breaks": "reads self.count inside a write guard"
+        },
+        {
+          "source": "write-in-read-guard.atto",
+          "breaks": "writes through a critical-read guard"
         }
       ]
     },

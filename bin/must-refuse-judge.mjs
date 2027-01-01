@@ -2,7 +2,9 @@
 //
 // expected[group] is either
 //   { "unsupported": "<text>" }   the control is refused, with this text
-//   { "<source>": "<text>" }      refused, with this text in the message
+//   { "<source>": "<text>" }      refused because of the rule, with this text
+//   { "<source>": { "other": "<text>" } }   refused, but the message is about
+//       something else, so this does not show that the rule is enforced
 //   { "<source>": { "accepted": "<reason>" } }   a known gap
 
 // One line, without the temporary or checkout path of the program.
@@ -27,8 +29,11 @@ export function compare(manifest, expected, observed) {
       const message = got[source], rule = want.unsupported === undefined ? want[source] : undefined;
       if (message === "ACCEPTED")
         rows.push({ ...row, result: rule?.accepted ? "KNOWN_GAP" : "FAIL", message, ...(rule?.accepted && { reason: rule.accepted }) });
-      else
-        rows.push({ ...row, result: typeof rule === "string" && rule !== "" && message.includes(rule) ? "REFUSED" : "FAIL", message });
+      else {
+        const text = typeof rule === "string" ? rule : rule?.other;
+        const ok = typeof text === "string" && text !== "" && message.includes(text);
+        rows.push({ ...row, result: !ok ? "FAIL" : typeof rule === "string" ? "REFUSED" : "OTHER_REASON", message });
+      }
     }
   }
   return { rows, failed: rows.filter(r => r.result === "FAIL").length };

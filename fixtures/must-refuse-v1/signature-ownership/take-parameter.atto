@@ -1,6 +1,6 @@
 fnc next(take! int x): int {
-    return x + 1;
+    return 1;
 }
 pub fnc main(): int {
-    return next(41);
+    return 42;
 }

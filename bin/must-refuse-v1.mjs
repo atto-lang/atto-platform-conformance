@@ -22,7 +22,7 @@ import { compare, diagnostic } from "./must-refuse-judge.mjs";
 const jvm = (cp, ...args) => ["java", "-cp", cp, "dev.oreslang.launcher.OresMain", ...args];
 const jsModule = (root, module, entry, file) => ["node", "--input-type=module", "-e",
   "const [m,e,f]=process.argv.slice(1);const {readFileSync}=await import('node:fs');" +
-  "const c=await import(m);try{c[e](readFileSync(f,'utf8'))}catch(x){console.error(x.message);process.exit(1)}",
+  "const c=await import(m);try{c[e](readFileSync(f,'utf8'),e==='compileProgramV2'?{stdout:true}:undefined)}catch(x){console.error(x.message);process.exit(1)}",
   join(root, module), entry, file];
 // Several check commands mean separate front ends; the first that accepts the
 // control is used for its group.
@@ -33,8 +33,10 @@ const BACKENDS = {
       (c, f) => jsModule(c, "src/transpile-worker.mjs", "transpile_to_worker", f),
       (c, f) => jsModule(c, "src/program-v2.mjs", "compileProgramV2", f)],
     durable: [(c, f) => jsModule(c, "src/transpile-worker.mjs", "compile_durable_counter_actor_v1", f)] },
-  llvm: { check: [(c, f) => [c, "--check", f], (c, f, o) => [c, "--emit-nominal-llvm-v1", f, "-o", o]],
+  llvm: { check: [(c, f) => [c, "--check", f]],
     durable: [(c, f) => [c, "--durable-counter-actor-v1", f]] },
+  // The LLVM repository's second compiler, for programs with ordinary actors.
+  "llvm-nominal": { check: [(c, f) => [c, "--check-nominal-source-v1", f]], durable: [] },
   cranelift: { check: [(c, f) => [c, "check", f], (c, f) => [c, "check-nominal-source-v1", f]],
     durable: [(c, f) => [c, "emit-durable-counter-object", f]] },
   net: { check: [(c, f) => [c, "check", f]],
@@ -79,7 +81,7 @@ try {
     });
     observed[group.id] = command
       ? Object.fromEntries(group.refuse.map(r => [r.source, check(command, at(r.source)) ?? "ACCEPTED"]))
-      : { unsupported: refusals.join(" | ") };
+      : { unsupported: refusals.join(" | ") || "no command for this kind of program" };
   }
 } finally { rmSync(work, { recursive: true, force: true }); }
 
@@ -91,6 +93,7 @@ if (flag) {
   for (const row of rows) console.log(JSON.stringify({ backend, ...row }));
   console.log(JSON.stringify({ backend, total: rows.length, failed,
     refused: rows.filter(r => r.result === "REFUSED").length,
+    refused_for_another_reason: rows.filter(r => r.result === "OTHER_REASON").length,
     known_gaps: rows.filter(r => r.result === "KNOWN_GAP").length,
     unsupported: rows.filter(r => r.result === "UNSUPPORTED").length }));
   process.exit(failed ? 1 : 0);

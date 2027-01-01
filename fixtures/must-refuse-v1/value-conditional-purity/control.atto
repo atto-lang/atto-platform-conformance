@@ -1,7 +1,9 @@
 fnc pick(int x): int {
+    stdio.println("picked");
     return x + 1;
 }
 pub fnc main(): int {
-    val int y = true ? 42 : pick(1);
+    val int z = pick(1);
+    val int y = true ? 42 : z;
     return y;
 }
