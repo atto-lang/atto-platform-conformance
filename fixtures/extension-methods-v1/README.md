@@ -35,8 +35,8 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 
 | Backend | Status |
 | --- | --- |
-| Rust/Wasm | All 126 cases pass locally on [atto-source.rs#2563](https://github.com/atto-lang/atto-source.rs/pull/2563), a draft (checked at `838a461c4`). `main` does not support struct receivers yet |
-| LLVM | All 126 cases pass locally on [atto-source.llvm#2889](https://github.com/atto-lang/atto-source.llvm/pull/2889), a draft (checked at `4bd3558a0`). `main` has no structs yet |
+| Rust/Wasm | All 126 cases pass on [atto-source.rs#2563](https://github.com/atto-lang/atto-source.rs/pull/2563), a draft (checked at `760978a36`). `main` does not support struct receivers yet |
+| LLVM | All 126 cases pass locally on [atto-source.llvm#2889](https://github.com/atto-lang/atto-source.llvm/pull/2889), a draft (checked at `bb220755a`). `main` has no structs yet |
 | Java | The 70 `int`, `bool` and `string` cases pass locally on [atto-source.java#4215](https://github.com/atto-lang/atto-source.java/pull/4215), which is merged (checked at `29816cbb2c`). The 23 class cases are not executed: class receivers are unsupported there. The 33 struct cases have not been run |
 | All others | NOT_EXECUTED |
 
