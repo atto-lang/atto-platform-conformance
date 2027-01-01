@@ -1,7 +1,7 @@
 {
   "schema": "atto.dotted-module-names.v1",
   "version": 1,
-  "status": "THREE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "ALL_TWELVE_BACKENDS_EXECUTED",
   "spec": {
     "repository": "atto-lang/atto-spec",
     "paths": [

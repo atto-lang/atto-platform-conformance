@@ -1,8 +1,8 @@
 name: Program fuzz differential (EXPLORATORY, not parity evidence)
 # Fixed-seed run of harness/compiler-parity/tools/parity-runner `program-fuzz` against a pinned
-# atto-source.rs compiler. Known, untriaged finding shapes are avoided, so
-# the run fails only on a new disagreement with the oracle. Its result never
-# updates manifest.json, a status file or any backend verdict.
+# atto-source.rs compiler. Nothing is avoided, so the run fails on any
+# disagreement with the oracle. Its result never updates manifest.json, a
+# status file or any backend verdict.
 on:
   pull_request:
     paths:
@@ -32,9 +32,7 @@ permissions:
 env:
   # The compiler under test. Bump deliberately; a new pin can surface findings.
   ATTO_SOURCE_RS_REPO: atto-lang/atto-source.rs
-  ATTO_SOURCE_RS_SHA: b66761aa5fa12b1b2fd11194641a936b194d1b4c
-  # Boolean spellings this pin rejects: `^^` on bools, `and`, `or`, `xor`.
-  FUZZ_AVOID: logic-punct-xor,logic-word,logic-word-xor
+  ATTO_SOURCE_RS_SHA: a4545ba72ff6f4e29ac17e86d1735a6a9defebcf
 jobs:
   program-fuzz:
     runs-on: ubuntu-24.04
@@ -92,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo run --release --locked --manifest-path tools/parity-runner/Cargo.toml --bin program-fuzz -- \
-            --backends rs --seed "$SEED" --count "$COUNT" --avoid "$FUZZ_AVOID" \
+            --backends rs --seed "$SEED" --count "$COUNT" \
             --out fuzz-findings --quiet --fail-on-findings
       - name: Upload receipts
         if: always()
