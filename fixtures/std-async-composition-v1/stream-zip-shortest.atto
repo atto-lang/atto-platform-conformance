@@ -1,4 +1,5 @@
 // When the left source ends, nothing is taken from the right.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   writech a, 1;
@@ -8,7 +9,7 @@ pub susp fnc main(): void {
   writech b, 10;
   writech b, 20;
   writech b, 30;
-  stdio.stdout.write(await Stream.zip(Stream.from_ch(a), Stream.from_ch(b)).collect(10));
+  stdio.stdout.write(await stream.zip(stream.from_ch(a), stream.from_ch(b)).collect(10));
   stdio.stdout.write("|left=");
   stdio.stdout.write(readch b);
 }

@@ -1,7 +1,8 @@
 // take(0) reads nothing.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(16);
   writech ch, 1;
-  stdio.stdout.write(await Stream.from_ch(ch).take(0).collect(10));
+  stdio.stdout.write(await stream.take(stream.from_ch(ch), 0).collect(10));
   stdio.stdout.write(readch ch);
 }

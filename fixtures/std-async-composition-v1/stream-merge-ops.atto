@@ -1,4 +1,5 @@
 // Sources and the result may carry operators.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   writech a, 1;
@@ -10,5 +11,5 @@ pub susp fnc main(): void {
   writech b, 20;
   writech b, 30;
   b.close();
-  stdio.stdout.write(await Stream.merge([Stream.from_ch(a).map(|int x| -> x * 100), Stream.from_ch(b).filter(|int x| -> x > 10)]).take(4).collect(10));
+  stdio.stdout.write(await stream.take(stream.merge([stream.map(stream.from_ch(a), |int x| -> x * 100), stream.filter(stream.from_ch(b), |int x| -> x > 10)]), 4).collect(10));
 }

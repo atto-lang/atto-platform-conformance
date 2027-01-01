@@ -1,14 +1,14 @@
 // A ready first source means the second is not read.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   writech a, 1;
   writech a, 2;
   val Channel<int> b = Channel.new<int>(8);
   writech b, 10;
-  val it = Stream.merge([Stream.from_ch(a), Stream.from_ch(b)]).async_iter();
+  val it = stream.merge([stream.from_ch(a), stream.from_ch(b)]);
   val x = await it.next();
-  await it.close();
-  stdio.stdout.write(x.value);
+  stdio.stdout.write(x.item);
   stdio.stdout.write(readch a);
   stdio.stdout.write(readch b);
 }

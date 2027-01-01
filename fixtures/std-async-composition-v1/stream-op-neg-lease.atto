@@ -1,9 +1,8 @@
-// Rejected: derived streams share one lease.
+// Rejected: an operator took the stream.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
-  val Channel<int> ch = Channel.new<int>(16);
-  writech ch, 1;
-  ch.close();
-  val s = Stream.from_ch(ch);
-  val a = s.async_iter();
-  val b = s.map(|int x| -> x).async_iter();
+  val Channel<int> ch = Channel.new<int>(4);
+  val s = stream.from_ch(ch);
+  val a = stream.map<int, int>(take! s, |int x| -> x);
+  val step = await s.next();
 }

@@ -99,10 +99,10 @@
     {
       "id": "HU09",
       "initiative": "CBC21",
-      "control": "negative",
+      "control": "positive",
       "obligation": "HU-P1",
-      "intent": "queued message whose type changed without conversion is rejected to sender, not dropped",
-      "expected": "TYPED_REJECTION_TO_SENDER",
+      "intent": "queued message whose type changed without conversion runs on generation N before the switch; it is neither dropped nor delivered to N+1",
+      "expected": "OLD_MAIL_HANDLED_BY_GENERATION_N",
       "status": "NOT_EXECUTED"
     },
     {
@@ -180,10 +180,10 @@
     {
       "id": "HU18",
       "initiative": "CBC21",
-      "control": "negative",
+      "control": "positive",
       "obligation": "HU-P1",
-      "intent": "queued message whose type name is unchanged but whose nested type changed is rejected to sender",
-      "expected": "TYPED_REJECTION_TO_SENDER",
+      "intent": "queued message whose type name is unchanged but whose nested type changed runs on generation N before the switch; once the upgrade is under way, a new send of it returns a typed error",
+      "expected": "OLD_MAIL_HANDLED_BY_GENERATION_N_NEW_SEND_REFUSED",
       "status": "NOT_EXECUTED"
     },
     {
@@ -200,8 +200,8 @@
       "initiative": "CBC21",
       "control": "positive",
       "obligation": "HU-P1",
-      "intent": "enum message gains a variant: queued messages of unchanged variants arrive as the same variant even if discriminants moved; one whose own variant was removed or changed is rejected to sender",
-      "expected": "UNCHANGED_VARIANTS_DELIVERED_OTHERS_REJECTED",
+      "intent": "enum message gains a variant: queued messages of unchanged variants arrive as the same variant even if discriminants moved; one whose own variant was removed or changed runs on generation N before the switch, and generation N stays if the deadline expires first under roll-back",
+      "expected": "UNCHANGED_VARIANTS_DELIVERED_OTHERS_HANDLED_BY_GENERATION_N",
       "status": "NOT_EXECUTED"
     }
   ]

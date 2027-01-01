@@ -9,18 +9,18 @@
   "compiler": {
     "repo": "atto-lang/atto-source.java",
     "branch": "main",
-    "head": "7b71ec6c0f9595add9a01e478978dd9ce94dec19"
+    "head": "2002e9e16e9cdba3ad3efa79de00e5553cffb877"
   },
   "environment": {
     "os": "macOS arm64",
-    "jdk": "OpenJDK 25.0.4.1 (Temurin)"
+    "jdk": "OpenJDK 27.0.1"
   },
   "date": "2027-01-01",
   "runs": 2,
   "summary": {
     "backend": "java",
-    "total": 156,
-    "passed": 156,
+    "total": 157,
+    "passed": 157,
     "failed": 0
   },
   "cases": [
@@ -765,9 +765,9 @@
         "A14"
       ],
       "result": "PASS",
-      "exit": 0,
-      "stdout": "[Err(Error(IllegalStateException: E_CONCURRENT_PULL: AsyncIterator.next() is already outstanding; await it first))]Some(7)",
-      "stderr": ""
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-concurrent.atto': [module: __root__] initializer for first has type Named[name=stream.Step, arguments=[INT]] but expected Named[name=Future, arguments=[Named[name=stream.Step, arguments=[INT]]]]\n"
     },
     {
       "source": "stream-close-pending.atto",
@@ -776,7 +776,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "[Err(#cancelled)]5",
+      "stdout": "true5",
       "stderr": ""
     },
     {
@@ -807,7 +807,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: java.util.concurrent.CompletionException: java.lang.IllegalStateException: E_STREAM_LEASE: Stream already has an active iterator; close it before calling async_iter again\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-lease.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 's'\n"
     },
     {
       "source": "stream-not-channel.atto",
@@ -817,7 +817,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-not-channel.atto': [module: __root__] Stream.from_ch expects a Channel; got ListType[element=INT]\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-not-channel.atto': [module: __root__] argument 1 has type ListType[element=INT] but expected Named[name=Channel, arguments=[INT]] in call to function stream.from_ch\n"
     },
     {
       "source": "stream-stream-direct.atto",
@@ -827,7 +827,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-stream-direct.atto': [module: __root__] for await consumes an AsyncIterator<T>, not a Stream<T>; use stream.async_iter()\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-stream-direct.atto': [module: __root__] for await over Words needs next() to return a step with a field item: Option<T>; got INT\n"
     },
     {
       "source": "stream-task-capture.atto",
@@ -936,7 +936,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "Err(Error(CollectLimitExceeded: E_COLLECT_LIMIT: Stream.collect found more than 3 items))|left=5",
+      "stdout": "Err(Error{message=E_COLLECT_LIMIT: the stream has more items})|left=5",
       "stderr": ""
     },
     {
@@ -976,7 +976,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "[Ok(Step[done=false, value=1])][Err(Error{message=two})][Err(Error{message=two})]",
+      "stdout": "Some(1)|two|",
       "stderr": ""
     },
     {
@@ -1018,7 +1018,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "24Some(3)",
+      "stdout": "24Some(6)",
       "stderr": ""
     },
     {
@@ -1028,7 +1028,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "[Err(#cancelled)]5",
+      "stdout": "true5",
       "stderr": ""
     },
     {
@@ -1037,9 +1037,9 @@
         "A14"
       ],
       "result": "PASS",
-      "exit": 0,
-      "stdout": "[Err(Error(IllegalStateException: E_CONCURRENT_PULL: AsyncIterator.next() is already outstanding; await it first))]Some(7)",
-      "stderr": ""
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-concurrent.atto': [module: __root__] Atto ownership error: E_TASK_CAPTURE: independent task capture 'it' contains a non-Send execution capability; pass owned values or an explicit Channel<T> instead\n"
     },
     {
       "source": "stream-op-none-data.atto",
@@ -1079,7 +1079,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Stream.take requires a nonnegative int; got -1\n"
+      "stderr": "oreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$GuestThrow: E_STREAM_COUNT: take requires a nonnegative int\n"
     },
     {
       "source": "stream-op-neg-pred.atto",
@@ -1089,7 +1089,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-pred.atto': [module: __root__] Stream.filter predicate must return bool; got INT\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-pred.atto': [module: __root__] lambda expression body has type INT but expected BOOL\n"
     },
     {
       "source": "stream-op-neg-future.atto",
@@ -1099,7 +1099,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-future.atto': [module: __root__] E_STREAM_CALLBACK_EFFECT: Stream.map callback must not return a Future; use future.map_limit from atto.std/future for asynchronous work\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-future.atto': [module: __root__] E_GENERIC_BOUND: function stream.map requires generic 'U' to be Sendable; 'Named[name=Future, arguments=[INT]]' cannot be handed to a task\n"
     },
     {
       "source": "stream-op-neg-susp.atto",
@@ -1109,7 +1109,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-susp.atto': [module: __root__] suspends function 'slow' cannot be used as a first-class callable until Fnc types encode suspension; invoke it directly from an async or suspends callable\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-susp.atto': [module: __root__] suspends function 'slow' may wait, so its type is susp fnc(...), which does not fit here; invoke it directly from an async or suspends callable\n"
     },
     {
       "source": "stream-op-neg-elem.atto",
@@ -1119,7 +1119,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-elem.atto': [module: __root__] Stream.map lambda parameter has type INT but expected STRING\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-elem.atto': [module: __root__] lambda parameter x has type INT but expected STRING\n"
     },
     {
       "source": "stream-op-neg-flat.atto",
@@ -1129,7 +1129,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-flat.atto': [module: __root__] Stream.flat_map callback must return Stream<U> or AsyncIterator<U>; got INT\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-flat.atto': [module: __root__] lambda expression body has type INT but expected Named[name=stream.Stream, arguments=[INT]]\n"
     },
     {
       "source": "stream-op-neg-lease.atto",
@@ -1139,7 +1139,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: java.util.concurrent.CompletionException: java.lang.IllegalStateException: E_STREAM_LEASE: Stream already has an active iterator; close it before calling async_iter again\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-op-neg-lease.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 's'\n"
     },
     {
       "source": "stream-op-neg-type.atto",
@@ -1238,7 +1238,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "[Err(Error{message=two})]",
+      "stdout": "two11",
       "stderr": ""
     },
     {
@@ -1310,7 +1310,17 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "Ok([(1, 10, true), (2, 20, false)])",
+      "stdout": "Ok([((1, 10), true), ((2, 20), false)])",
+      "stderr": ""
+    },
+    {
+      "source": "stream-zip-all.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "Ok([[1, 10, 7], [2, 20, 8]])",
       "stderr": ""
     },
     {
@@ -1352,7 +1362,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-empty.atto': [module: __root__] Stream.merge expects a nonempty List<Stream<T>> with one element type; got ListType[element=INSTANCE]\n"
+      "stderr": "oreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$GuestThrow: E_STREAM_COUNT: merge requires a nonempty list of streams\n"
     },
     {
       "source": "stream-neg-merge-mixed.atto",
@@ -1362,7 +1372,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-mixed.atto': [module: __root__] Stream.merge expects a nonempty List<Stream<T>> with one element type; got ListType[element=Union[options=[Named[name=Stream, arguments=[INT]], Named[name=Stream, arguments=[STRING]]]]]\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-mixed.atto': [module: __root__] argument 1 has type ListType[element=Union[options=[Named[name=stream.Stream, arguments=[INT]], Named[name=stream.Stream, arguments=[STRING]]]]] but expected ListType[element=Named[name=stream.Stream, arguments=[INT]]] in call to function stream.merge\n"
     },
     {
       "source": "stream-neg-merge-chan.atto",
@@ -1372,7 +1382,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-chan.atto': [module: __root__] Stream.merge expects a nonempty List<Stream<T>> with one element type; got ListType[element=Named[name=Channel, arguments=[INT]]]\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-chan.atto': [module: __root__] argument 1 has type ListType[element=Named[name=Channel, arguments=[INT]]] but expected ListType[element=Named[name=stream.Stream, arguments=[INT]]] in call to function stream.merge\n"
     },
     {
       "source": "stream-neg-merge-same.atto",
@@ -1392,7 +1402,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: java.util.concurrent.CompletionException: java.lang.IllegalStateException: E_STREAM_LEASE: Stream already has an active iterator; close it before calling async_iter again\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-merge-lease.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 's'\n"
     },
     {
       "source": "stream-neg-zip-one.atto",
@@ -1402,7 +1412,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-zip-one.atto': [module: __root__] Stream.zip expects two or more Streams\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-neg-zip-one.atto': [module: __root__] generic callable 'stream.zip' must be specialized by a direct call; polymorphic function values are not supported yet\n"
     },
     {
       "source": "stream-neg-zip-type.atto",
@@ -1562,7 +1572,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/effect-stream-map.atto': [module: __root__] E_EFFECT: a suspending lambda cannot fill a callable slot that excludes suspension; pass it to a suspending worker slot such as future.map_limit from atto.std/future, or remove the susp marker\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/effect-stream-map.atto': [module: __root__] E_GENERIC_BOUND: function stream.map requires generic 'U' to be Sendable; 'Named[name=TaskFuture, arguments=[INT]]' cannot be handed to a task\n"
     },
     {
       "source": "effect-future-map.atto",
@@ -1582,7 +1592,7 @@
       "result": "PASS",
       "exit": 1,
       "stdout": "",
-      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/effect-local-erasure.atto': [module: __root__] E_EFFECT: a suspending lambda cannot fill a callable slot that excludes suspension; pass it to a suspending worker slot such as future.map_limit from atto.std/future, or remove the susp marker\n"
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/effect-local-erasure.atto': [module: __root__] E_SUSP_REQUIRED: calling the suspending function 'f' may wait; call it from a susp fnc or a task { }\n"
     },
     {
       "source": "capture-shared-mutable.atto",

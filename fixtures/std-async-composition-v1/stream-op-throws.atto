@@ -1,18 +1,22 @@
-import module future from "atto.std/future";
-// A callback failure is sticky.
+// A callback failure fails the pull.
+import module stream from "atto.std/stream";
 fnc bad(int x): int {
   if x == 2; do throw! Error("two"); fi
   return x;
 }
+
 pub susp fnc main(): void {
-  val Channel<int> ch = Channel.new<int>(16);
+  val Channel<int> ch = Channel.new<int>(4);
   writech ch, 1;
   writech ch, 2;
   writech ch, 3;
   ch.close();
-  val it = Stream.from_ch(ch).map(bad).async_iter();
-  stdio.stdout.write(await future.all_settled([it.next()]));
-  stdio.stdout.write(await future.all_settled([it.next()]));
-  stdio.stdout.write(await future.all_settled([it.next()]));
-  await it.close();
+  val it = stream.map(stream.from_ch(ch), bad);
+  for (let int i = 0; i < 2; set i <- i + 1) {
+    try {
+      val step = await it.next();
+      stdio.stdout.write(step.item);
+    } catch (e) { stdio.stdout.write(e.message); }
+    stdio.stdout.write("|");
+  }
 }

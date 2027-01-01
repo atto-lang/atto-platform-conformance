@@ -1,10 +1,11 @@
 // Cancelling leaves no reader that could take later items.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   val Channel<int> b = Channel.new<int>(8);
   let Future<void> t = task {
     defer stdio.stdout.write("d");
-    val n = await Stream.merge([Stream.from_ch(a).map(|int x| -> x), Stream.from_ch(b)]).fold(0, |int s, int x| -> s + x);
+    val n = await stream.merge([stream.map(stream.from_ch(a), |int x| -> x), stream.from_ch(b)]).fold(0, |int s, int x| -> s + x);
     return;
   };
   let mut int i = 0;

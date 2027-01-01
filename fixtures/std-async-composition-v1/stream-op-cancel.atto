@@ -1,9 +1,10 @@
 // Cancelling the consumer of a terminal frees the channel read.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
   let Future<void> t = task {
     defer stdio.stdout.write("d");
-    val n = await Stream.from_ch(ch).map(|int x| -> x + 1).fold(0, |int a, int x| -> a + x);
+    val n = await stream.map(stream.from_ch(ch), |int x| -> x + 1).fold(0, |int a, int x| -> a + x);
     stdio.stdout.write("never");
     return;
   };

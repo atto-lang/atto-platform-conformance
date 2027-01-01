@@ -1,4 +1,5 @@
 // zip builds tuples of mixed types.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   writech a, 1;
@@ -10,5 +11,5 @@ pub susp fnc main(): void {
   writech b, "y";
   writech b, "z";
   b.close();
-  stdio.stdout.write(await Stream.zip(Stream.from_ch(a), Stream.from_ch(b)).collect(10));
+  stdio.stdout.write(await stream.zip(stream.from_ch(a), stream.from_ch(b)).collect(10));
 }
