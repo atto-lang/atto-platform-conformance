@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "fixture": "fixtures/tenant-vm-shared-core-v1/manifest.json",
+  "scope": "Which host ran which table. All hosts load the same runtime, libtenantvm, so this compares hosts and not independent implementations. It does not admit untrusted code on any backend.",
+  "status_vocabulary": [
+    "TESTED",
+    "RUNTIME_ENFORCED",
+    "UNSUPPORTED",
+    "NOT_EXECUTED"
+  ],
+  "fixture_sha": "25132670ee218f31e909de048573e7e025f1a165",
+  "compilers": {
+    "guests/scalar": {
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c"
+    },
+    "guests/typed": {
+      "source_repo": "atto-lang/atto-source.rs",
+      "source_sha": "31db67015771a47966999007be052df2aa453dd0"
+    }
+  },
+  "libtenantvm": {
+    "source_repo": "atto-lang/atto-source.llvm",
+    "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c"
+  },
+  "entries": [
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "cpp-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c",
+      "markers": [
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "The runner in C++ calls the C API of libtenantvm. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "cpp-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c",
+      "markers": [
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "The runner in C++ calls the C API of libtenantvm. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "cpp-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c",
+      "markers": [
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "The runner in C++ calls the C API of libtenantvm. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "rust-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.cranelift",
+      "source_sha": "9508a21cf17d45cd67eef55df2a5e8897022ab3c",
+      "markers": [
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "The Rust crate for TenantVM. Its guests come from the LLVM and Rust compilers, not from Cranelift. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "rust-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.cranelift",
+      "source_sha": "9508a21cf17d45cd67eef55df2a5e8897022ab3c",
+      "markers": [
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "The Rust crate for TenantVM. Its guests come from the LLVM and Rust compilers, not from Cranelift. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "rust-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.cranelift",
+      "source_sha": "9508a21cf17d45cd67eef55df2a5e8897022ab3c",
+      "markers": [
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "The Rust crate for TenantVM. Its guests come from the LLVM and Rust compilers, not from Cranelift. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "net-jit-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "The .NET library on CoreCLR. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "net-jit-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "The .NET library on CoreCLR. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "net-jit-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "The .NET library on CoreCLR. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "net-native-aot-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "The .NET library as a NativeAOT program, without a JIT. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "net-native-aot-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "The .NET library as a NativeAOT program, without a JIT. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "net-native-aot-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f4409ba381df60e051e00070ad7ffcccda4f1112",
+      "markers": [
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "The .NET library as a NativeAOT program, without a JIT. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "java-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.java",
+      "source_sha": "1d063554e5d78e6e3a7bb482689345a159400d91",
+      "markers": [
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "The Java library on GraalVM Community 25.0.2, in JVM mode. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "java-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.java",
+      "source_sha": "1d063554e5d78e6e3a7bb482689345a159400d91",
+      "markers": [
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "The Java library on GraalVM Community 25.0.2, in JVM mode. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "java-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.java",
+      "source_sha": "1d063554e5d78e6e3a7bb482689345a159400d91",
+      "markers": [
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "The Java library on GraalVM Community 25.0.2, in JVM mode. Three of three runs passed on each processor, and a table with one wrong answer was refused."
+    },
+    {
+      "table": "scalar-cases.tsv",
+      "profile": "graal-isolates-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.graal",
+      "source_sha": "131c4307b86337c3fe8ad0dc1c8cc4f3417cb7bf",
+      "markers": [
+        "ISOLATE_SUITE_PASS: 6 isolates",
+        "ATTO_SUITE_PASS: 11 cases, then 220 tenants at once"
+      ],
+      "notes": "Six Graal isolates in one process at once, each with its own host, in a native image. Two of two runs passed on each processor. A table with one wrong answer was refused."
+    },
+    {
+      "table": "typed-cases.tsv",
+      "profile": "graal-isolates-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.graal",
+      "source_sha": "131c4307b86337c3fe8ad0dc1c8cc4f3417cb7bf",
+      "markers": [
+        "ISOLATE_SUITE_PASS: 6 isolates",
+        "ATTO_SUITE_PASS: 8 cases, then 160 tenants at once"
+      ],
+      "notes": "Six Graal isolates in one process at once, each with its own host, in a native image. Two of two runs passed on each processor. A table with one wrong answer was refused."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "graal-isolates-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.graal",
+      "source_sha": "131c4307b86337c3fe8ad0dc1c8cc4f3417cb7bf",
+      "markers": [
+        "ISOLATE_SUITE_PASS: 6 isolates",
+        "HOSTILE_SUITE_PASS: 31 cases"
+      ],
+      "notes": "Six Graal isolates in one process at once, each with its own host, in a native image. Four of four runs passed on each processor."
+    },
+    {
+      "table": "typed-frames.tsv",
+      "profile": "cpp-host",
+      "status": "TESTED",
+      "run_url": "https://github.com/cprev/atto-ci/actions/runs/53159453089",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (private mirror; atto-lang Actions queue full)",
+      "executed_material_steps": 5,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c",
+      "markers": [
+        "tenant_vm_types_test passed"
+      ],
+      "notes": "Only the C++ codec test read this table in this run. The other hosts compare the bytes in their own repositories."
+    },
+    {
+      "table": "attack-cases.tsv",
+      "profile": "untrusted-actors",
+      "status": "UNSUPPORTED",
+      "notes": "Every compiler refuses untrusted actors. No Spectre attack tests ran, and there was no outside security review."
+    }
+  ]
+}

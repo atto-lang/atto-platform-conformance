@@ -25,10 +25,22 @@ test("std.async fixtures: manifest is consistent", () => {
 test("std.async fixtures: callable names are snake_case", () => {
   for (const c of manifest.cases) {
     const src = readFileSync(join(dir, c.source), "utf8");
-    for (const [, name] of src.matchAll(/Future\.([A-Za-z_]+)\(/g)) {
-      assert.match(name, /^[a-z][a-z0-9_]*$/, `${c.source}: Future.${name}`);
+    for (const [call, name] of src.matchAll(/[Ff]uture\.([A-Za-z_]+)[(<]/g)) {
+      assert.match(name, /^[a-z][a-z0-9_]*$/, `${c.source}: ${call}`);
     }
   }
+});
+
+test("std.async fixtures: library functions come from the shared module", () => {
+  let imports = 0;
+  for (const c of manifest.cases) {
+    const src = readFileSync(join(dir, c.source), "utf8").replace(/\/\/.*$/gm, "");
+    assert.doesNotMatch(src, /\bFuture\.(all_settled|any|map_limit|parallel_limit)\b/, c.source);
+    const uses = /\bfuture\.(all_settled|any|map_limit|parallel_limit)\b/.test(src);
+    assert.equal(src.includes('import module future from "atto.std/future";'), uses, c.source);
+    if (uses) imports++;
+  }
+  assert.ok(imports > 0);
 });
 
 test("std.async fixtures: backend claims cite evidence", () => {
@@ -56,7 +68,7 @@ test("std.async fixtures: backend claims cite evidence", () => {
 
 import { judge } from "../bin/std-async-judge.mjs";
 test("the local Java single-worker receipt satisfies every current oracle", () => {
-  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20261231.json"), "utf8"));
+  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20270101.json"), "utf8"));
   assert.equal(ev.mode, "single");
   assert.match(ev.compiler.head, /^[a-f0-9]{40}$/);
   assert.deepEqual(ev.cases.map(r => r.source), manifest.cases.map(c => c.source));

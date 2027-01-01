@@ -1,7 +1,8 @@
+import module future from "atto.std/future";
 // A05: an invalid limit is rejected before any item is read.
 susp fnc id(int x): int { return x; }
 pub susp fnc main(): void {
   val Channel<int> input = Channel.new<int>(1);
   val Channel<int> output = Channel.new<int>(1);
-  stdio.stdout.write(await Future.map_limit(input, 0, id, output));
+  stdio.stdout.write(await future.map_limit(input, 0, id, output));
 }

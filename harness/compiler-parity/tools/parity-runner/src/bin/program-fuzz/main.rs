@@ -625,7 +625,7 @@ mod tests {
         let g: Value = serde_json::from_str(include_str!("../../../tests/fixtures/program-fuzz-v1-golden.json")).unwrap();
         assert_eq!(g["generator"], GENERATOR_VERSION);
         let seeded = g["seeded"].as_array().unwrap();
-        assert_eq!(seeded.len(), 300);
+        assert_eq!(seeded.len(), 325);
         for e in seeded {
             let avoid = e["avoid"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_string()).collect();
             let cfg = GenConfig::with_avoid(avoid).unwrap();
@@ -661,7 +661,7 @@ mod tests {
     #[test]
     fn a_receipt_from_another_generator_version_is_refused() {
         assert!(check_receipt_generator(&json!({ "generator": GENERATOR_VERSION })).is_ok());
-        assert!(check_receipt_generator(&json!({ "generator": "atto.program-fuzz.v1" })).is_err());
+        assert!(check_receipt_generator(&json!({ "generator": "atto.program-fuzz.v2" })).is_err());
         assert!(check_receipt_generator(&json!({})).is_err());
     }
 

@@ -206,13 +206,34 @@ function printStmts(list, indent, opts, out) {
   }
 }
 
+// The functions that must be declared `pure`: every one called anywhere inside
+// a `?:`, and everything those call (atto-spec chapter 27, "Purity of value
+// conditionals"). The rest stay plain `fnc`, so both kinds are generated.
+export function pureFns(program) {
+  const callees = new Map(program.fns.map(f => [f.name, new Set()]));
+  const pure = new Set();
+  const walk = (n, caller, inTern) => {
+    if (!n || typeof n !== 'object') return;
+    if (n.k === 'call') {
+      callees.get(caller).add(n.fn);
+      if (inTern) pure.add(n.fn);
+    }
+    for (const v of Object.values(n)) walk(v, caller, inTern || n.k === 'tern');
+  };
+  for (const f of program.fns) walk([f.body, f.result], f.name, false);
+  // Iterating a Set also visits what is added on the way.
+  for (const name of pure) for (const callee of callees.get(name)) pure.add(callee);
+  return pure;
+}
+
 export function printProgram(program, opts = {}) {
+  const pure = pureFns(program);
   const out = [];
   if (opts.header) for (const line of opts.header) out.push(`// ${line}`);
   for (const fn of program.fns) {
     const params = fn.params.map(q => `${q.t} ${q.name}`).join(', ');
-    const pub = fn.name === 'main' ? 'pub ' : '';
-    out.push(`${pub}fnc ${fn.name}(${params}): ${fn.ret} {`);
+    const prefix = fn.name === 'main' ? 'pub ' : pure.has(fn.name) ? 'pure ' : '';
+    out.push(`${prefix}fnc ${fn.name}(${params}): ${fn.ret} {`);
     printStmts(fn.body, 1, opts, out);
     out.push(`  return ${printExpr(fn.result, opts)};`);
     out.push('}');

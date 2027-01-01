@@ -1,7 +1,7 @@
 // Compile and execute every case with one backend adapter.
 // usage: node run.mjs <adapter.mjs> [adapter arguments...]
 //
-// An adapter default-exports `(args) => run`, where `run({ dir, entry, transitive })`
+// An adapter default-exports `(args) => run`, where `run({ dir, entry, transitive, package })`
 // resolves to one of:
 //   { status: 'ran', result: bigint, stdout: string }
 //   { status: 'rejected', code: string, artifact: boolean }
@@ -53,7 +53,7 @@ for (const test of [...cases].sort((a, b) => ('reject' in a) - ('reject' in b)))
     // only when the paired valid program works.
     verdict = test.control && outcomes.get(test.control) !== 'pass'
       ? ['not-executed', `control '${test.control}' did not pass`]
-      : judge(test, await run({ dir, entry: 'main.atto', transitive: test.name.startsWith('transitive-') }));
+      : judge(test, await run({ dir, entry: 'main.atto', transitive: test.name.startsWith('transitive-'), package: test.package === true }));
   } catch (error) {
     verdict = ['fail', `adapter error: ${error.message}`];
   } finally {
