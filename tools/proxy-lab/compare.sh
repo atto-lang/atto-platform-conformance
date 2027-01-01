@@ -2,7 +2,7 @@
 # Compares proxies. Input lines: NAME <tab> ADDRESS <tab> COMMAND [<tab> WARM-UP SECONDS]. See README.md.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-lab="${LAB:-$here/target/release/proxy-lab}"
+lab="${PROXY_LAB:-$here/target/release/proxy-lab}"
 out="$(mktemp -d)"
 trap 'rm -rf -- "$out"' EXIT
 cat > "$out/proxies"
