@@ -33,7 +33,7 @@ export ORES_PARITY_LLVM_RUN='{artifact}'
 
 ### CI
 
-[`.github/workflows/program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) builds `attoc` from a pinned `atto-source.rs` commit. It checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs` with every shape enabled and `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` artifact. It can be run manually with another seed and count. LLVM is `not_executed` in CI because it needs a CMake/LLVM build; a run on LLVM needs `--avoid pure-fnc` (see below). Bump `ATTO_SOURCE_RS_SHA` deliberately: a new compiler can surface new findings.
+[`.github/workflows/program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) has one job per compiler, and each builds its compiler from a pinned commit. The `rs` job checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs`. The `llvm` job builds `oreslang-llvmc` with LLVM 18 and runs the same 300 programs on it. Both enable every shape and use `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` and `program-fuzz-llvm-receipts` artifacts. The workflow can be run manually with another seed and count. Bump `ATTO_SOURCE_RS_SHA` and `ATTO_SOURCE_LLVM_SHA` deliberately: a new compiler can surface new findings.
 
 ### Keeping the two implementations identical
 
@@ -46,7 +46,7 @@ The generator's sequence of random draws is part of the format. `tests/fixtures/
 - **Generic shrinking.** [`shrink.mjs`](shrink.mjs) shrinks the choice sequence, not the AST. The generator marks a span for each statement, expression and list element, and the shrinker deletes and hoists whole spans, then deletes, zeroes and lowers raw choices. A candidate replaces the current best only when it is smaller in shortlex order and still triggers the same failure, so shrinking always terminates. Shrinking keeps the same failure signature, including the normalized diagnostic, so it can't drift to a different bug.
 - **Exact oracle.** [`lang.mjs`](lang.mjs) evaluates with BigInt: checked i64 `+ - *` and unary `-` trap on overflow (spec ch. 17), `?:` evaluates only the chosen arm, and/or stop at the deciding operand, and exclusive or evaluates both. About 25–30% of generated programs trap, so overflow detection is tested as heavily as values are.
 - **Termination by construction.** Helpers call only earlier helpers. The only recursion is a self call that decreases a `fuel` parameter, with a literal of 0–6 at every outside call site.
-- **`pure` where the spec requires it.** The condition and both arms of a `?:` may call only functions proven pure ([atto-spec chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-conditional-expression-modes.md), "Purity of value conditionals"). The printer declares a helper `pure` exactly when a `?:` reaches it, directly or through other helpers, and leaves the rest as plain `fnc`. Overflow traps are allowed in a `pure` function. `--avoid pure-fnc` keeps calls out of `?:` instead, for compilers without the keyword: `atto-source.llvm` `79e72bd` rejects it ("native pure modifier awaits transitive observable-effect verification").
+- **`pure` where the spec requires it.** The condition and both arms of a `?:` may call only functions proven pure ([atto-spec chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-conditional-expression-modes.md), "Purity of value conditionals"). The printer declares a helper `pure` exactly when a `?:` reaches it, directly or through other helpers, and leaves the rest as plain `fnc`. Overflow traps are allowed in a `pure` function. `--avoid pure-fnc` keeps calls out of `?:` instead, for compilers without the keyword. `atto-source.llvm` needed that until [atto-source.llvm#2897](https://github.com/atto-lang/atto-source.llvm/pull/2897); older builds reject `pure` ("native pure modifier awaits transitive observable-effect verification").
 - **Receipts.** Each finding directory holds `shrunk.atto`, `original.atto` and `receipt.json`. The receipt records the seeds, the shrunk choice sequence, the oracle, every observation, and the path and SHA-256 of each compiler binary.
 
 ### Generated subset
@@ -60,6 +60,8 @@ It deliberately excludes loops (the LLVM compiler rejects source loops without c
 ### `pure` helpers (2027-01-01, generator v3)
 
 Newer `atto-source.rs` compilers enforce the chapter 27 purity rule, so they rejected 396 of 1,200 generator v2 programs (seeds 20261219, 1, 2 and 3) with `E_IF_EFFECT`. The programs were wrong, not the compiler. With generator v3 the same seeds give 1,200 programs that all compile and agree with the oracle, with every Boolean spelling enabled. The compiler was `main` `6a6a39a1d` plus [atto-source.rs#2475](https://github.com/atto-lang/atto-source.rs/pull/2475), which added `xor` and `^^` on bools. CI now pins `a4545ba72`, which includes that change.
+
+LLVM rejected the `pure` keyword until [atto-source.llvm#2897](https://github.com/atto-lang/atto-source.llvm/pull/2897). With that change it agrees with the oracle on 300 programs (seeds 20261219, 1 and 2, 100 each), and so does `rs` on the same programs. CI runs LLVM since then.
 
 ### Boolean operators (2026-12-26, generator v2)
 
@@ -100,4 +102,4 @@ The first 1,140 programs reported two `rs` rejections: a ternary inside an `if` 
 - The `rs` backend starts Node once per program, which makes a Rust run about 2.5x slower than the JS prototype, which ran wasm in-process. A long-lived guest runner would remove that cost.
 - Grow the subset as backends admit features: classes and objects (ownership moves), actors (mail sequences, which make this a model-based test), and loops once LLVM lowers them.
 - Promote a triaged finding into `programs/` as a self-checking fixture (`return result == expected ? 42 : 1;`) through the normal validation process.
-- Add a scheduled random-seed run and an LLVM lane to the CI workflow.
+- Add a scheduled random-seed run to the CI workflow.
