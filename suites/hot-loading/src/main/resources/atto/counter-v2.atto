@@ -21,9 +21,9 @@ pub async routine request(port: int): int {
   val worker = spawn Counter();
   await worker.get_ready();
   worker.send(port);
-  val firstStep = await worker.outputs.next();
-  if firstStep.done; do return -1; fi
-  val first = firstStep.value.unwrap();
+  val first_step = await worker.outputs.next();
+  if first_step.done; do return -1; fi
+  val first = first_step.value.unwrap();
   // The request remains in flight and owns the live actor across this I/O wait.
   // After cutover it sends a second message to the same old actor.
   val socket = await network.connect("127.0.0.1", port);
@@ -31,12 +31,12 @@ pub async routine request(port: int): int {
   if command != "release"; do val invalid = arr[1][port]; fi
   await socket.close();
   worker.send(port);
-  val secondStep = await worker.outputs.next();
-  if secondStep.done; do return -2; fi
-  val second = secondStep.value.unwrap();
-  val cleanupStep = await worker.outputs.next();
-  if cleanupStep.done; do return -3; fi
-  val cleanup = cleanupStep.value.unwrap();
+  val second_step = await worker.outputs.next();
+  if second_step.done; do return -2; fi
+  val second = second_step.value.unwrap();
+  val cleanup_step = await worker.outputs.next();
+  if cleanup_step.done; do return -3; fi
+  val cleanup = cleanup_step.value.unwrap();
   await worker.get_done();
   // Check each observed mailbox value without a checked nominal cast.
   if first.value != 12; do return -4; fi

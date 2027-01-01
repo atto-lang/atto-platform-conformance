@@ -64,7 +64,7 @@ test('source shape distinguishes typed kernel from CPU function and effectful ne
   assert.match(positive, /out\[i\] = alpha \* x\[i\] \+ y\[i\]/);
   assert.doesNotMatch(positive, /<<<|>>>/);
   for (const [id, diagnostic, regex] of [
-    ['host-call', 'GPU-KERNEL-006', /hostCall\(\)/],
+    ['host-call', 'GPU-KERNEL-006', /host_call\(\)/],
     ['readonly-store', 'GPU-KERNEL-005', /GpuReadBuffer<f32> out/],
     ['writeonly-load', 'GPU-KERNEL-005', /GpuWriteBuffer<f32> x/],
     ['scalar-mismatch', 'GPU-KERNEL-002', /int alpha/],
