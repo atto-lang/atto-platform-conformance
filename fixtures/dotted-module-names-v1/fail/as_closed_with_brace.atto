@@ -1,0 +1,7 @@
+// The closer must match the opener.
+define module foo.bar as
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return 42;
+}
