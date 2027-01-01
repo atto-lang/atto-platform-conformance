@@ -14,7 +14,7 @@ for ((round = 1; round <= ${ROUNDS:-3}; round++)); do
       [[ -n "$name" ]] || continue
       read -ra argv <<<"$command"
       if "$lab" load --with-origin --proxy "$addr" --target "${TARGET:-/a}/bytes/$size" --size "$size" \
-        --clients "${CLIENTS:-64}" --secs "${SECS:-3}" -- "${argv[@]}" </dev/null >"$out/run"; then ok=true; else ok=false; failed=1; fi
+        --clients "${CLIENTS:-64}" --secs "${SECS:-3}" --warm "${WARM:-0.5}" -- "${argv[@]}" </dev/null >"$out/run"; then ok=true; else ok=false; failed=1; fi
       [[ -s "$out/run" ]] || { echo "$name did not run" >&2; continue; }
       jq -c --arg name "$name" --argjson size "$size" --argjson ok "$ok" '. + {name: $name, size: $size, ok: $ok}' "$out/run" >>"$out/all"
     done <"$out/proxies"

@@ -36,7 +36,9 @@ a name, an address and a command, separated by tabs:
 printf 'nginx\t127.0.0.1:18180\t./nginx.sh 4\nours\t127.0.0.1:18180\t./reverse-proxy\n' | ./compare.sh
 ```
 
-`ROUNDS` (3), `SECS` (3), `CLIENTS` (64), `SIZES` ("1024 65536") and `TARGET` (`/a`) can be set in the environment.
+`ROUNDS` (3), `SECS` (3), `WARM` (0.5, seconds of load before measuring), `CLIENTS` (64), `SIZES` ("1024 65536") and `TARGET` (`/a`) can be set in the environment.
+
+`build-atto.sh` builds the three Atto proxies with one of the five compilers and writes a start script for each.
 
 `reference-pingora/` is a minimal proxy on the real Pingora library and `nginx.conf` is a matching nginx setup.
 
@@ -46,4 +48,5 @@ printf 'nginx\t127.0.0.1:18180\t./nginx.sh 4\nours\t127.0.0.1:18180\t./reverse-p
   the figures are not the most a proxy can do.
 - The load is closed-loop: each client waits for its answer before it asks again. A stalled proxy is
   therefore asked less often, and the high percentiles look better than they would with a fixed arrival rate.
+- Give the JVM backends a warm-up of several seconds, or the numbers mostly show compilation.
 - The references do less work than a full setup would. They have no access log, TLS or filters.

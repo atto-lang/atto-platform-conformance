@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 const USAGE: &str = "proxy-lab origin [--a ADDR] [--b ADDR] [--raw ADDR]
 proxy-lab wire reverse|forward|pingora --proxy ADDR [--a ADDR] [--b ADDR] [--raw ADDR] [--denied ADDR] [-- PROXY COMMAND...]
-proxy-lab load --proxy ADDR --target T --size N [--clients 64] [--secs 5] [--fresh] [--tunnel ADDR] [--halfway SHELL_COMMAND] [--with-origin] [-- PROXY COMMAND...]
+proxy-lab load --proxy ADDR --target T --size N [--clients 64] [--secs 5] [--warm 0.5] [--fresh] [--tunnel ADDR] [--halfway SHELL_COMMAND] [--with-origin] [-- PROXY COMMAND...]
 A proxy command is started first and stopped at the end.
 --halfway runs a command under load (a hot upgrade) and then requires two X-Proxy-Version values and no failed request.";
 
@@ -72,7 +72,7 @@ fn main() {
             let _s = a.has("--with-origin").then(origins);
             let addr = a.addr("--proxy", "");
             let guard = launch(&cmd, addr);
-            let r = load::run(load::Job { addr, target: a.get("--target").unwrap_or_else(|| die("--target")).into(), host: addr.to_string(), size: a.num("--size", 0), clients: a.num("--clients", 64), secs: a.num("--secs", 5.0), fresh: a.has("--fresh"), tunnel: a.get("--tunnel").map(Into::into), halfway: a.get("--halfway").map(Into::into) });
+            let r = load::run(load::Job { addr, target: a.get("--target").unwrap_or_else(|| die("--target")).into(), host: addr.to_string(), size: a.num("--size", 0), clients: a.num("--clients", 64), secs: a.num("--secs", 5.0), warm: a.num("--warm", 0.5), fresh: a.has("--fresh"), tunnel: a.get("--tunnel").map(Into::into), halfway: a.get("--halfway").map(Into::into) });
             drop(guard);
             r
         }

@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Barrier};
 use std::time::{Duration, Instant};
 
-pub struct Job { pub addr: SocketAddr, pub target: String, pub host: String, pub size: usize, pub clients: usize, pub secs: f64, pub fresh: bool, pub tunnel: Option<String>, pub halfway: Option<String> }
+pub struct Job { pub addr: SocketAddr, pub target: String, pub host: String, pub size: usize, pub clients: usize, pub secs: f64, pub warm: f64, pub fresh: bool, pub tunnel: Option<String>, pub halfway: Option<String> }
 #[derive(Default)]
 struct Part { lat: Vec<u32>, errors: u64, first_error: Option<String>, versions: BTreeMap<String, u64>, reconnects: u64 }
 
@@ -43,7 +43,7 @@ pub fn run(j: Job) -> bool {
                 Ok(())
             };
             let warm = Instant::now();
-            while warm.elapsed() < Duration::from_millis(500) { if one(&mut c, &mut p).is_err() { c = None; std::thread::sleep(Duration::from_millis(5)); } }
+            while warm.elapsed().as_secs_f64() < j.warm { if one(&mut c, &mut p).is_err() { c = None; std::thread::sleep(Duration::from_millis(5)); } }
             p = Part::default();
             gate.wait();
             let t0 = Instant::now();
