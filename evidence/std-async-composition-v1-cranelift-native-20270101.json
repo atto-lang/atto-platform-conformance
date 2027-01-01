@@ -1,0 +1,1580 @@
+{
+ "schema": "atto.evidence.v1",
+ "suite": "fixtures/std-async-composition-v1",
+ "backend": "cranelift-native-aot",
+ "status": "MOSTLY_REJECTED",
+ "meaning": "PASS means compiled, linked, run and judged by the suite runner, or refused with the expected diagnostic. REJECTED means that the compiler refused a program that it should accept. That is not a pass.",
+ "not_ci_evidence": "Local developer run, not hosted CI.",
+ "compiler": {
+  "repo": "atto-lang/atto-source.cranelift",
+  "head": "93c412cfdc4e1a1faada16f3f24ac766fb8b96c6",
+  "pull_request": "https://github.com/atto-lang/atto-source.cranelift/pull/1384",
+  "merged": false,
+  "runtime": {
+   "repo": "atto-lang/atto-source.llvm",
+   "head": "af7e8ea7910d9f69814984a8008db0f7fba74d86"
+  }
+ },
+ "environment": {
+  "os": "macOS (arm64)"
+ },
+ "date": "2027-01-01",
+ "summary": {
+  "total": 164,
+  "passed": 2,
+  "rejected": 162,
+  "failed": 0
+ },
+ "first_diagnostics": [
+  {
+   "count": 74,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "count": 36,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation"
+  },
+  {
+   "count": 11,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future"
+  },
+  {
+   "count": 11,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token N)"
+  },
+  {
+   "count": 7,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token N)"
+  },
+  {
+   "count": 5,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with N parameters"
+  },
+  {
+   "count": 4,
+   "diagnostic": "E_NOMINAL_SOURCE: expected {, found HttpError (token N)"
+  },
+  {
+   "count": 3,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function take with N parameters"
+  },
+  {
+   "count": 3,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FUNCTION_TYPE: a function value cannot suspend yet"
+  },
+  {
+   "count": 2,
+   "diagnostic": "E_NOMINAL_SOURCE: generic type has no nominal lowering"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function from_ch with N parameters"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected identifier, found :"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: task admission requires suspendable owner scope"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function flat_map with N parameters"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function map with N parameters"
+  },
+  {
+   "count": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FAILURE_TRAIT: throw! requires an Error or a class that implements Throwable"
+  }
+ ],
+ "cases": [
+  {
+   "source": "all-settled-order.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-empty.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-panic.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-first-success.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-all-failed.atto",
+   "plan_ids": [
+    "ANY-02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-empty.atto",
+   "plan_ids": [
+    "ANY-03"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-bound-order.atto",
+   "plan_ids": [
+    "A03",
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-workers.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-zero.atto",
+   "plan_ids": [
+    "A05"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-fail-fast.atto",
+   "plan_ids": [
+    "A08",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-parent-cancel.atto",
+   "plan_ids": [
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-limit-steps.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-limit-started.atto",
+   "plan_ids": [
+    "PL-02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-limit-susp-callee-cancel.atto",
+   "plan_ids": [
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-ordered.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-empty.atto",
+   "plan_ids": [
+    "ALL-EMPTY"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "race-empty.atto",
+   "plan_ids": [
+    "RACE-EMPTY"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "race-single.atto",
+   "plan_ids": [
+    "RACE-SINGLE"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "any-all-cancel.atto",
+   "plan_ids": [
+    "ANY-04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-empty.atto",
+   "plan_ids": [
+    "PL-03"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-negative.atto",
+   "plan_ids": [
+    "A05"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-v.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-vv.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-vvv.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-vvvv.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-vvvvv.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-vvvvvvv.atto",
+   "plan_ids": [
+    "A01-TASK"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "all-settled-v.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-e.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-c.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-ee.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-cc.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-cv.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-ev.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-ve.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-cec.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "all-settled-evcv.atto",
+   "plan_ids": [
+    "A02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-v.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-cv.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-vc.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-evc.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-cve.atto",
+   "plan_ids": [
+    "ANY-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-ecc.atto",
+   "plan_ids": [
+    "ANY-02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-ece.atto",
+   "plan_ids": [
+    "ANY-02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "any-ce.atto",
+   "plan_ids": [
+    "ANY-02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-1-limit-1.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-1-limit-4.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-2-limit-1.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-3-limit-2.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-3-limit-3.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-4-limit-3.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-5-limit-1.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-5-limit-3.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "map-5-limit-8.atto",
+   "plan_ids": [
+    "A04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-1-limit-1.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-1-limit-2.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-2-limit-2.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-3-limit-1.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-3-limit-2.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "parallel-3-limit-5.atto",
+   "plan_ids": [
+    "PL-01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-order.atto",
+   "plan_ids": [
+    "A04",
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-chain.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-empty.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-fail-fast.atto",
+   "plan_ids": [
+    "A08",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-fail-while-blocked.atto",
+   "plan_ids": [
+    "A08",
+    "A15"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-backpressure.atto",
+   "plan_ids": [
+    "A15"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-parent-cancel.atto",
+   "plan_ids": [
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-non-channel.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "channel-stage-zero.atto",
+   "plan_ids": [
+    "A05"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "stream-for-await.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 71)"
+  },
+  {
+   "source": "stream-typed.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function take with 2 parameters"
+  },
+  {
+   "source": "stream-none-is-data.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 77)"
+  },
+  {
+   "source": "stream-break.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 52)"
+  },
+  {
+   "source": "stream-concurrent.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-close-pending.atto",
+   "plan_ids": [
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-cancel.atto",
+   "plan_ids": [
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 56)"
+  },
+  {
+   "source": "stream-pipeline.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "stream-lease.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function take with 2 parameters"
+  },
+  {
+   "source": "stream-not-channel.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function from_ch with 1 parameters"
+  },
+  {
+   "source": "stream-stream-direct.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 45)"
+  },
+  {
+   "source": "stream-task-capture.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-chain.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 63)"
+  },
+  {
+   "source": "stream-op-infer.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-type-change.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-skip-take.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-take-lazy.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-take-zero.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-fold.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-fold-empty.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-collect-exact.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-collect-over.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-flat-map.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: generic type has no nominal lowering"
+  },
+  {
+   "source": "stream-op-flat-take.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: generic type has no nominal lowering"
+  },
+  {
+   "source": "stream-op-lazy.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function take with 2 parameters"
+  },
+  {
+   "source": "stream-op-throws.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-recursive.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-cancel.atto",
+   "plan_ids": [
+    "A14",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 111)"
+  },
+  {
+   "source": "stream-op-cancel-next.atto",
+   "plan_ids": [
+    "A14",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 93)"
+  },
+  {
+   "source": "stream-op-break.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 76)"
+  },
+  {
+   "source": "stream-op-close-pending.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-concurrent.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-none-data.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-long.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 46)"
+  },
+  {
+   "source": "stream-op-flat-gen.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected identifier, found :"
+  },
+  {
+   "source": "stream-op-neg-count.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-neg-pred.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-neg-future.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: task admission requires suspendable owner scope in callable later"
+  },
+  {
+   "source": "stream-op-neg-susp.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-neg-elem.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-op-neg-flat.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function flat_map with 2 parameters"
+  },
+  {
+   "source": "stream-op-neg-lease.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function map with 2 parameters"
+  },
+  {
+   "source": "stream-op-neg-type.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 38)"
+  },
+  {
+   "source": "stream-merge-fair.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-uneven.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-empty-source.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-one.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-ready-first.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-ops.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-nested.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-merge-producers.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 63)"
+  },
+  {
+   "source": "stream-merge-failure.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 121)"
+  },
+  {
+   "source": "stream-merge-keeps-error.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected {, found HttpError (token 201)"
+  },
+  {
+   "source": "stream-merge-cancel.atto",
+   "plan_ids": [
+    "A14",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 131)"
+  },
+  {
+   "source": "stream-merge-cancel-next.atto",
+   "plan_ids": [
+    "A14",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 113)"
+  },
+  {
+   "source": "stream-merge-release.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-pairs.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-shortest.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-right-short.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-three.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-all.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-loop.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 86)"
+  },
+  {
+   "source": "stream-zip-map.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-zip-cancel.atto",
+   "plan_ids": [
+    "A14",
+    "A18"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected do, found { (token 100)"
+  },
+  {
+   "source": "stream-zip-keeps-error.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected {, found HttpError (token 199)"
+  },
+  {
+   "source": "stream-zip-all-keeps-error.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected {, found HttpError (token 201)"
+  },
+  {
+   "source": "stream-neg-merge-empty.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with 1 parameters"
+  },
+  {
+   "source": "stream-neg-merge-mixed.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with 1 parameters"
+  },
+  {
+   "source": "stream-neg-merge-chan.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with 1 parameters"
+  },
+  {
+   "source": "stream-neg-merge-same.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with 1 parameters"
+  },
+  {
+   "source": "stream-neg-merge-lease.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_GENERIC: no generic function merge with 1 parameters"
+  },
+  {
+   "source": "stream-neg-zip-one.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unknown imported provider operation in callable main"
+  },
+  {
+   "source": "stream-neg-zip-type.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected (, found await (token 86)"
+  },
+  {
+   "source": "compose-susp-lambda.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-susp-block-lambda.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-task-lambda.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-module-susp.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-method-lambda.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-steps-mixed.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-stage-susp-lambda.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-stage-stream-fold.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "compose-all-of-folds.atto",
+   "plan_ids": [
+    "C01"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: unbound name Future in callable main"
+  },
+  {
+   "source": "typed-worker-input.atto",
+   "plan_ids": [
+    "C02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "typed-susp-worker-input.atto",
+   "plan_ids": [
+    "C02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "typed-stage-output.atto",
+   "plan_ids": [
+    "C02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "typed-map-result.atto",
+   "plan_ids": [
+    "C02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "typed-parallel-result.atto",
+   "plan_ids": [
+    "C02"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "effect-stream-map.atto",
+   "plan_ids": [
+    "C03"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FUNCTION_TYPE: a function value cannot suspend yet"
+  },
+  {
+   "source": "effect-future-map.atto",
+   "plan_ids": [
+    "C03"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FUNCTION_TYPE: a function value cannot suspend yet"
+  },
+  {
+   "source": "effect-local-erasure.atto",
+   "plan_ids": [
+    "C03"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FUNCTION_TYPE: a function value cannot suspend yet"
+  },
+  {
+   "source": "capture-shared-mutable.atto",
+   "plan_ids": [
+    "C04"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_LIBRARY_PROFILE_UNSUPPORTED: compiler-owned modules require verified profile lowering"
+  },
+  {
+   "source": "rethrow-keeps-error.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: expected {, found HttpError (token 129)"
+  },
+  {
+   "source": "rethrow-closed-channel.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "PASS",
+   "exit": 0
+  },
+  {
+   "source": "rethrow-neg-message.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "REJECTED",
+   "exit": 1,
+   "diagnostic": "E_NOMINAL_SOURCE: E_FAILURE_TRAIT: throw! requires an Error or a class that implements Throwable in callable main"
+  },
+  {
+   "source": "rethrow-neg-moved.atto",
+   "plan_ids": [
+    "A14"
+   ],
+   "result": "PASS",
+   "exit": 1
+  }
+ ]
+}
