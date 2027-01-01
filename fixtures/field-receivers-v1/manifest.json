@@ -105,7 +105,8 @@
         "assignment requires a rebindable place",
         "cannot mutate through shared class borrow",
         "a readonly loan cannot acquire exclusive authority",
-        "through immutable borrow 'self'"
+        "through immutable borrow 'self'",
+        "declares a read-only receiver"
       ]
     },
     {
@@ -119,7 +120,8 @@
         "assignment requires a rebindable place",
         "cannot mutate through shared class borrow",
         "a readonly loan cannot acquire exclusive authority",
-        "through immutable borrow 'self'"
+        "through immutable borrow 'self'",
+        "declares a read-only receiver"
       ]
     },
     {
