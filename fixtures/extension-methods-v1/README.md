@@ -1,6 +1,6 @@
-# Extension methods v1: int and bool
+# Extension methods v1: int, bool and string
 
-58 whole-program cases for the proposed [extension methods v1](https://github.com/atto-lang/atto-spec/pull/1076) (S-64): 20 valid programs with an expected result, and 38 invalid ones. The rules are still under review, so these are target cases, not a ratified contract.
+70 whole-program cases for the proposed [extension methods v1](https://github.com/atto-lang/atto-spec/pull/1076) (S-64): 24 valid programs with an expected result, and 46 invalid ones. The rules are still under review, so these are target cases, not a ratified contract.
 
 `cases.json` holds every source file as a list of lines. Sources are kept in one file because the repository is over its tracked-file limit ([#2344](https://github.com/atto-lang/atto-platform-conformance/pull/2344)). For each case:
 
@@ -29,10 +29,10 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 
 | Backend | Status |
 | --- | --- |
-| Rust/Wasm | 58 of 58 pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), which is merged (checked at `1cd104cfd`) |
-| LLVM | 52 of 58 pass locally on [atto-source.llvm#2743](https://github.com/atto-lang/atto-source.llvm/pull/2743), which is merged. The other 6 are not executed: `namespaced-file` and the cases that import a namespace from a file are unsupported there |
+| Rust/Wasm | The first 58 cases, for `int` and `bool`, pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), which is merged (checked at `1cd104cfd`) |
+| LLVM | 52 of the first 58 cases pass locally on [atto-source.llvm#2743](https://github.com/atto-lang/atto-source.llvm/pull/2743), which is merged. The other 6 are not executed: `namespaced-file` and the cases that import a namespace from a file are unsupported there |
 | All others | NOT_EXECUTED |
 
 ## Not covered
 
-Struct, class, enum, record and `string` receivers, and therefore rules D2, D4, D5 and C2. Generic functions, suspending extensions and package imports are also left out.
+Struct, class, enum and record receivers, and therefore rules D2 and D5. Generic functions, suspending extensions and package imports are also left out.

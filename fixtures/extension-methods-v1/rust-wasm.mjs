@@ -9,13 +9,19 @@ import { join, resolve } from 'node:path';
 function execute(bytes) {
   const module = new WebAssembly.Module(bytes);
   let stdout = '';
-  const host = { print_i64: (value) => { stdout += value; }, print_newline: () => { stdout += '\n'; } };
+  let instance;
+  const host = {
+    print_i64: (value) => { stdout += value; },
+    print_str: (at, length) => { stdout += Buffer.from(instance.exports.memory.buffer, at, length).toString('utf8'); },
+    print_newline: () => { stdout += '\n'; },
+  };
   const imports = {};
   for (const { module: space, name } of WebAssembly.Module.imports(module)) {
     assert.ok(name in host, `unexpected guest import ${name}`);
     (imports[space] ??= {})[name] = host[name];
   }
-  const result = new WebAssembly.Instance(module, imports).exports.main();
+  instance = new WebAssembly.Instance(module, imports);
+  const result = instance.exports.main();
   return { status: 'ran', result, stdout };
 }
 

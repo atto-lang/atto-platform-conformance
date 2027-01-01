@@ -3,7 +3,8 @@
   "spec": "https://github.com/atto-lang/atto-spec/pull/1076",
   "receivers": [
     "int",
-    "bool"
+    "bool",
+    "string"
   ],
   "cases": [
     {
@@ -1566,6 +1567,255 @@
           "import extension step from \"./leaf.atto\";",
           "",
           "pub fnc twice(int n): int { return n.step().step(); }"
+        ]
+      }
+    },
+    {
+      "name": "string-method-call",
+      "rule": "D1",
+      "result": 42,
+      "stdout": [
+        "*yes*"
+      ],
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) is_yes(): bool {",
+          "    return self == \"yes\";",
+          "}",
+          "",
+          "extension mtd (self: string) wrap(string mark): string {",
+          "    return mark + self + mark;",
+          "}",
+          "",
+          "pub fnc main(): int {",
+          "    val word = \"yes\";",
+          "    if \"no\".is_yes() { return 1; }",
+          "    if !word.is_yes() { return 2; }",
+          "    stdio.println(word.wrap(\"*\"));",
+          "    return 42;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-chained-with-members",
+      "rule": "C2",
+      "result": 42,
+      "files": {
+        "main.atto": [
+          "// Members and extensions of the same receiver can be chained.",
+          "extension mtd (string self) twice(): string {",
+          "    return self + self;",
+          "}",
+          "",
+          "extension mtd (string self) has_ab(): bool {",
+          "    return self.contains_literal(\"ab\");",
+          "}",
+          "",
+          "pub fnc main(): int {",
+          "    if \"ba\".has_ab() { return 1; }",
+          "    if !\"ba\".twice().has_ab() { return 2; }",
+          "    if \"ba\".twice().starts_with(\"bab\") { return 42; }",
+          "    return 3;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-same-name-as-int",
+      "rule": "I5",
+      "result": 42,
+      "stdout": [
+        "a?"
+      ],
+      "files": {
+        "main.atto": [
+          "import extension describe from \"./support/words.atto\";",
+          "import extension describe from \"./support/numbers.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    stdio.println(\"a\".describe());",
+          "    return 41.describe();",
+          "}"
+        ],
+        "support/words.atto": [
+          "pub extension mtd (string self) describe(): string {",
+          "    return self + \"?\";",
+          "}"
+        ],
+        "support/numbers.atto": [
+          "pub extension mtd (int self) describe(): int {",
+          "    return self + 1;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-import",
+      "rule": "I1",
+      "result": 42,
+      "stdout": [
+        "yes!"
+      ],
+      "files": {
+        "main.atto": [
+          "import extension shout, is_yes as agrees from \"./support/words.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    if \"no\".agrees() { return 1; }",
+          "    stdio.println(\"yes\".shout());",
+          "    return 42;",
+          "}"
+        ],
+        "support/words.atto": [
+          "// Extensions on string, with a private helper.",
+          "pub extension mtd (string self) shout(): string {",
+          "    return self + self.mark();",
+          "}",
+          "",
+          "pub extension mtd (string self) is_yes(): bool {",
+          "    return self == \"yes\";",
+          "}",
+          "",
+          "extension mtd (string self) mark(): string {",
+          "    return \"!\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-shadows-starts-with",
+      "rule": "D4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) starts_with(string other): bool { return self == other; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-shadows-trim",
+      "rule": "D4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) trim(): string { return self; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-shadow-ignores-signature",
+      "rule": "D4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) trim(int from, int to): int { return to - from; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-alias-shadows-member",
+      "rule": "I4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "string-import",
+      "files": {
+        "main.atto": [
+          "import extension is_yes as starts_with from \"./support/words.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
+        ],
+        "support/words.atto": [
+          "// Extensions on string, with a private helper.",
+          "pub extension mtd (string self) shout(): string {",
+          "    return self + self.mark();",
+          "}",
+          "",
+          "pub extension mtd (string self) is_yes(): bool {",
+          "    return self == \"yes\";",
+          "}",
+          "",
+          "extension mtd (string self) mark(): string {",
+          "    return \"!\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-mutable-receiver",
+      "rule": "S7",
+      "reject": "E_EXTENSION_RECEIVER",
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (mut self: string) clear(): int { return 0; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-extension-on-int",
+      "rule": "C4",
+      "reject": null,
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) is_yes(): bool { return self == \"yes\"; }",
+          "",
+          "pub fnc main(): int {",
+          "    if 1.is_yes() { return 1; }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "string-bad-member-call-never-falls-back",
+      "rule": "C2",
+      "reject": null,
+      "control": "string-method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (string self) is_yes(): bool { return self == \"yes\"; }",
+          "",
+          "pub fnc main(): int {",
+          "    if \"yes\".starts_with(1) { return 1; }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "int-shadows-to-string",
+      "rule": "D4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "method-call",
+      "files": {
+        "main.atto": [
+          "extension mtd (int self) to_string(): string { return \"n\"; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 0;",
+          "}"
         ]
       }
     }

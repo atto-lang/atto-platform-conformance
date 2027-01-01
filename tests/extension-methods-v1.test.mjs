@@ -13,8 +13,8 @@ const { cases } = JSON.parse(readFileSync(join(root, 'cases.json'), 'utf8'));
 const valid = cases.filter((c) => 'result' in c);
 const invalid = cases.filter((c) => 'reject' in c);
 
-test('cases are unique, complete and limited to int and bool receivers', () => {
-  assert.deepEqual([cases.length, valid.length, invalid.length], [58, 20, 38]);
+test('cases are unique, complete and limited to int, bool and string receivers', () => {
+  assert.deepEqual([cases.length, valid.length, invalid.length], [70, 24, 46]);
   assert.equal(new Set(cases.map((c) => c.name)).size, cases.length);
   for (const c of cases) {
     assert.match(c.name, /^[a-z0-9-]+$/);
@@ -56,7 +56,7 @@ function runWith(body) {
 }
 
 test('the runner accepts a correct backend and nothing less', () => {
-  assert.deepEqual(runWith('return r;'), [0, '58 passed, 0 failed, 0 not executed']);
+  assert.deepEqual(runWith('return r;'), [0, '70 passed, 0 failed, 0 not executed']);
   const broken = {
     'wrong result': "return r.status === 'ran' ? { ...r, result: r.result + 1n } : r;",
     'wrong output': "return r.status === 'ran' ? { ...r, stdout: 'x' } : r;",
@@ -70,7 +70,7 @@ test('the runner accepts a correct backend and nothing less', () => {
 
 test('a backend without the feature earns no rejection credit', () => {
   assert.deepEqual(runWith("return { status: 'unsupported', reason: 'none' };"),
-    [2, '0 passed, 0 failed, 58 not executed']);
+    [2, '0 passed, 0 failed, 70 not executed']);
   assert.deepEqual(runWith("return { status: 'rejected', code: 'E_SYNTAX', artifact: false };"),
-    [1, '0 passed, 20 failed, 38 not executed']);
+    [1, '0 passed, 24 failed, 46 not executed']);
 });
