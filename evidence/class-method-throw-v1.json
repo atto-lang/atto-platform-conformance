@@ -1,0 +1,81 @@
+{
+  "schema": "atto.class-method-throw-evidence.v1",
+  "contract": "contracts/class-method-throw-v1.json",
+  "date": "2027-01-01",
+  "platform": "macOS arm64",
+  "method": "Every program was compiled to WebAssembly by the named compiler. Accepted programs were run in Node.js, calling main twice; result is the value main returned both times. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name.",
+  "categories": {
+    "missing-result": "E_RETURN",
+    "throw-of-non-throwable": "E_TYPE"
+  },
+  "not_executed": [
+    "java",
+    "llvm",
+    "net",
+    "wasm",
+    "forge",
+    "cranelift",
+    "js"
+  ],
+  "backends": {
+    "rs": {
+      "repository": "atto-lang/atto-source.rs",
+      "compiler_commit": "349e6a00a6a55f996915d53e28e076baf7512589",
+      "pull_requests": [
+        2575,
+        2590
+      ],
+      "compiler_commit_note": "The commit of pull request 2590, which was not on main yet. Main at 98e00e6c3 writes an invalid WebAssembly file for unwrap-some.",
+      "javascript_output": "Not run here. The compiler refuses throw for JavaScript output.",
+      "results": {
+        "throw-not-taken": {
+          "result": 842
+        },
+        "throw-caught-by-caller": {
+          "result": 51
+        },
+        "throw-from-void-method": {
+          "result": 7
+        },
+        "throw-through-calling-method": {
+          "result": 52
+        },
+        "throw-keeps-earlier-changes": {
+          "result": 13
+        },
+        "throw-from-static-method": {
+          "result": 9
+        },
+        "throw-runs-caller-finally": {
+          "result": 320
+        },
+        "throw-in-loop-object-stays-usable": {
+          "result": 210
+        },
+        "throw-to-trap-gives-err": {
+          "result": 11
+        },
+        "no-throw-to-trap-gives-ok": {
+          "result": 50
+        },
+        "unwrap-some": {
+          "result": 36
+        },
+        "unwrap-none-is-an-ordinary-throw": {
+          "result": 23
+        },
+        "unwrap-none-to-trap-gives-err": {
+          "result": 33
+        },
+        "throw-on-one-path-leaves-other-without-value": {
+          "accepted": false,
+          "diagnostic": "4:9: E_RETURN: non-void method 'Gate.pass' must explicitly return on every path"
+        },
+        "throw-an-integer": {
+          "accepted": false,
+          "diagnostic": "5:39: E_TYPE: throw requires an Error subclass; this browser slice admits only throw Error(message)"
+        }
+      }
+    }
+  }
+}
