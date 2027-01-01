@@ -1,0 +1,7 @@
+// A member without `pub` stays inside its module.
+define module foo.bar {
+  fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return foo.bar.one();
+}

@@ -1,0 +1,835 @@
+{
+  "schema": "atto.dotted-module-names-evidence.v1",
+  "contract": "contracts/dotted-module-names-v1.json",
+  "date": "2027-01-01",
+  "platform": "macOS arm64",
+  "method": "Each pass fixture was compiled and run: natively for llvm, atto, cranelift and forge, in Node for js and rs, on the JVM for java and graal, on .NET for net, as Linux programs in a container for rust (x86-64) and mini (arm64), and as C built with gcc in the same kind of container (arm64) for c. Each fail fixture was only compiled. The named commits are on main.",
+  "not_executed": [],
+  "backends": {
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler_commit": "a637551f497690c6240a5592bd7284520bc7ac74",
+      "pull_request": 2776,
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "js": {
+      "repository": "atto-lang/atto-source.js",
+      "compiler_commit": "36555ad54d1229632852d469b174ef275a3faa81",
+      "pull_request": 1456,
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "atto": {
+      "repository": "atto-lang/atto-source.atto",
+      "compiler_commit": "367922c58dc0eeac98f9e07ad0ab07e412521884",
+      "pull_request": 91,
+      "note": "This driver reports numbers. Code -67 is its E_MODULE_PATH_AMBIGUOUS.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "code -67"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "code -67"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "cranelift": {
+      "repository": "atto-lang/atto-source.cranelift",
+      "compiler_commit": "4eb9ab88d63519d9114af9cd4ea0da5ecd2c8f7e",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "rs": {
+      "repository": "atto-lang/atto-source.rs",
+      "compiler_commit": "dd773b3d892c002d4b7a2787cea611d76920f58e",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "java": {
+      "repository": "atto-lang/atto-source.java",
+      "compiler_commit": "81b1439ae0f89027e9cd5551d0daea50c7b67a70",
+      "note": "Run on the JVM through AttoMain, in the interpreter.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "net": {
+      "repository": "atto-lang/atto-source.net",
+      "compiler_commit": "7885adf2d86f000856ba040e6bf1ab015210cba7",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "rust": {
+      "repository": "atto-lang/atto-source.rust",
+      "compiler_commit": "ae990f1f23ecc48bc6b8a763c3392834977dcb88",
+      "note": "Comment lines were removed first: this compiler does not read comments.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "mini": {
+      "repository": "atto-lang/atto-source.mini",
+      "compiler_commit": "26bd7582c3a55bdf705a7b25d892f79e68c7f96b",
+      "note": "Comment lines were removed first: this compiler does not read comments.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "forge": {
+      "repository": "atto-lang/atto-source.forge",
+      "compiler_commit": "77bc44bdf8823aac5880d65aa3980351a463be89",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "c": {
+      "repository": "atto-lang/atto-source.c",
+      "compiler_commit": "83fa52e51a689c53a00181c05104280d9ea4db86",
+      "note": "exit is the returned number that the program prints.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    },
+    "graal": {
+      "repository": "atto-lang/atto-source.graal",
+      "compiler_commit": "19f6a9569ddfc194e762d454fca39f7ee825f076",
+      "note": "Run on the JVM through AttoMain, in the interpreter.",
+      "results": {
+        "as_end_body": {
+          "exit": 42
+        },
+        "braced_body": {
+          "exit": 42
+        },
+        "eight_components": {
+          "exit": 42
+        },
+        "name_free_without_path": {
+          "exit": 42
+        },
+        "plain_name_braced": {
+          "exit": 42
+        },
+        "prefixes_are_separate": {
+          "exit": 42
+        },
+        "unreserved_word": {
+          "exit": 42
+        },
+        "as_closed_with_brace": {
+          "accepted": false
+        },
+        "brace_closed_with_end": {
+          "accepted": false
+        },
+        "duplicate_name": {
+          "accepted": false
+        },
+        "local_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "nine_components": {
+          "accepted": false
+        },
+        "no_short_name": {
+          "accepted": false
+        },
+        "parameter_shares_first_part": {
+          "accepted": false,
+          "diagnostic": "E_MODULE_PATH_AMBIGUOUS"
+        },
+        "prefix_is_not_a_module": {
+          "accepted": false
+        },
+        "private_member": {
+          "accepted": false
+        },
+        "reserved_first_part": {
+          "accepted": false
+        },
+        "reserved_last_part": {
+          "accepted": false
+        },
+        "reserved_word": {
+          "accepted": false
+        },
+        "trailing_dot": {
+          "accepted": false
+        }
+      }
+    }
+  }
+}

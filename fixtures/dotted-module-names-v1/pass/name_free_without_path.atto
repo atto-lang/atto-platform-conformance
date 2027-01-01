@@ -1,0 +1,10 @@
+// `other` does not use the path, so it may have a parameter named `foo`.
+define module foo.bar {
+  pub fnc one(): int { return 40; }
+}
+fnc other(int foo): int {
+  return foo;
+}
+pub fnc main(): int {
+  return foo.bar.one() + other(2);
+}
