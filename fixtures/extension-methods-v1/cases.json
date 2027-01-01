@@ -3079,10 +3079,10 @@
           "    int m;",
           "end",
           "",
-          "fnc own(Extra e): int { return e.m; }",
+          "fnc entry_own(Extra e): int { return e.m; }",
           "",
           "pub fnc main(): int {",
-          "    return from_own() + twice(9) + held() + own(Extra{m: 2});",
+          "    return from_own() + twice(9) + held() + entry_own(Extra{m: 2});",
           "}"
         ],
         "own.atto": [
