@@ -2,8 +2,8 @@ fnc decimal(int number) -> String {
   val mut Array<int> digits = new Array<int>();
   let int remaining = number;
   while remaining > 0 do
-    digits.add(48 + remaining - (remaining / 10) * 10);
-    set remaining <- remaining / 10;
+    digits.add(48 + remaining - Integer.div_trunc(remaining, 10) * 10);
+    set remaining <- Integer.div_trunc(remaining, 10);
   done
   val mut Array<int> points = new Array<int>();
   let int index = digits.size;

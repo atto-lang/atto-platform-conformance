@@ -1,0 +1,7 @@
+// A reserved word never names a module.
+define module class {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return 42;
+}

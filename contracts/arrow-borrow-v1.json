@@ -1,0 +1,303 @@
+{
+  "schema": "atto.arrow-borrow.target.v1",
+  "spec": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-arrow-borrows.md",
+  "status": "TARGET_NOT_EXECUTED",
+  "note": "For let and set on a local, a <- b gives a its own value when b is a string or scalar, and otherwise takes a read-only loan of b; a <- take! b moves. A field write of anything that is not a string or scalar must say take! or copy!. Expected reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count. Drop counts, failing right-hand sides, branch joins and loops are not covered yet.",
+  "replaces": [
+    {
+      "contract": "contracts/ownership-arrow-v1.json",
+      "case": "owned-read-after-set",
+      "reason": "It expects a read of b after set a <- b to fail; b is now only borrowed."
+    },
+    {
+      "contract": "contracts/ownership-arrow-v1.json",
+      "case": "owned-read-after-let",
+      "reason": "It expects a read of b after let a <- b to fail; b is now only borrowed."
+    },
+    {
+      "contract": "contracts/ownership-arrow-v1.json",
+      "case": "owned-double-move",
+      "reason": "It expects a second let c <- b to fail; two read-only loans are allowed."
+    },
+    {
+      "contract": "contracts/ownership-arrow-v1.json",
+      "case": "owned-reinitialize",
+      "reason": "It gives b a new value after let a <- b and then reads a; that is now a borrow conflict."
+    },
+    {
+      "contract": "contracts/ownership-arrow-v1.json",
+      "case": "owned-const-source",
+      "reason": "It rejects let a <- b from a const because it moved; borrowing from a const is allowed."
+    }
+  ],
+  "backends": {
+    "rs": "NOT_EXECUTED",
+    "java": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "net": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED"
+  },
+  "cases": [
+    {
+      "id": "int-copy",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let a = 0; let b = 21; set a <- b; set b <- 0; return a + 21;\n}\n"
+    },
+    {
+      "id": "bool-copy",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let a = false; let b = true; set a <- b; set b <- false; return a ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-value-both-readable",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-explicit-borrow-same",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- borrow! t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-value-independent-sets",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; set s <- \"c\"; set t <- \"d\"; return s eq \"c\" && t eq \"d\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-value-source-set-later",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- t; set t <- \"c\"; return s eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-value-outlives-source",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; if true do let string t = \"b\"; set s <- t; fi return s eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-take-from-inner-scope",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; if true do let string t = \"b\"; set s <- take! t; fi return s eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-read-after-take",
+      "kind": "reject",
+      "expected": "use-after-move",
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- take! t; return t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-take-then-reinitialize",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string prev = \"a\"; let string cur = \"b\"; set prev <- take! cur; set cur <- \"c\"; return prev eq \"b\" && cur eq \"c\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "string-copy-is-independent",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; let string t = \"b\"; set s <- copy! t; set t <- \"c\"; return s eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "object-borrow-both-readable",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- b; return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "object-move-lender-while-borrowed",
+      "kind": "reject",
+      "expected": "borrow-conflict",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- b; let c = take! b; return a.value + c.value;\n}\n"
+    },
+    {
+      "id": "object-write-lender-while-borrowed",
+      "kind": "reject",
+      "expected": "borrow-conflict",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let mut b = new Parcel(); set a <- b; set b.value <- 1; return a.value;\n}\n"
+    },
+    {
+      "id": "object-write-through-borrow",
+      "kind": "reject",
+      "expected": "read-only-loan",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let mut a = new Parcel(); let b = new Parcel(); set a <- b; set a.value <- 1; return b.value;\n}\n"
+    },
+    {
+      "id": "object-explicit-borrow-same",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- borrow! b; return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "object-borrow-ends-at-next-set",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let mut b = new Parcel(); set a <- b; set a <- new Parcel(); set b.value <- 1; return a.value;\n}\n"
+    },
+    {
+      "id": "object-borrow-outlives-lender",
+      "kind": "reject",
+      "expected": "lifetime",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); if true do let b = new Parcel(); set a <- b; fi return a.value;\n}\n"
+    },
+    {
+      "id": "object-take-from-inner-scope",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); if true do let b = new Parcel(); set a <- take! b; fi return a.value;\n}\n"
+    },
+    {
+      "id": "object-take-from-borrower",
+      "kind": "reject",
+      "expected": "loan-is-not-ownership",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- b; let c = take! a; return c.value;\n}\n"
+    },
+    {
+      "id": "object-take",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- take! b; return a.value;\n}\n"
+    },
+    {
+      "id": "object-read-after-take",
+      "kind": "reject",
+      "expected": "use-after-move",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- take! b; return b.value;\n}\n"
+    },
+    {
+      "id": "object-take-then-reinitialize",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); let b = new Parcel(); set a <- take! b; set b <- new Parcel(); return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "int-self-set",
+      "kind": "reject",
+      "expected": "self-move",
+      "source": "pub fnc main(): int {\n    let a = 42; set a <- a; return a;\n}\n"
+    },
+    {
+      "id": "string-self-set",
+      "kind": "reject",
+      "expected": "self-move",
+      "source": "pub fnc main(): int {\n    let string s = \"a\"; set s <- s; return s eq \"a\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "object-self-take",
+      "kind": "reject",
+      "expected": "self-move",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let a = new Parcel(); set a <- take! a; return a.value;\n}\n"
+    },
+    {
+      "id": "let-string-value-both-readable",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string t = \"b\"; let string s <- t; return s eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "let-string-value-source-set-later",
+      "kind": "execute",
+      "expected": 42,
+      "source": "pub fnc main(): int {\n    let string t = \"b\"; let string s <- t; set t <- \"c\"; return s eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "let-object-borrow-both-readable",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- b; return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "let-object-borrow-twice",
+      "kind": "execute",
+      "expected": 84,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- b; let c <- b; return a.value + c.value;\n}\n"
+    },
+    {
+      "id": "let-object-borrow-from-const",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    const b = new Parcel(); let a <- b; return a.value;\n}\n"
+    },
+    {
+      "id": "let-object-take-from-borrower",
+      "kind": "reject",
+      "expected": "loan-is-not-ownership",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- b; let c <- take! a; return c.value;\n}\n"
+    },
+    {
+      "id": "let-object-set-lender-while-borrowed",
+      "kind": "reject",
+      "expected": "borrow-conflict",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- b; set b <- new Parcel(); return a.value + b.value;\n}\n"
+    },
+    {
+      "id": "let-object-take",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- take! b; return a.value;\n}\n"
+    },
+    {
+      "id": "let-object-read-after-take",
+      "kind": "reject",
+      "expected": "use-after-move",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\npub fnc main(): int {\n    let b = new Parcel(); let a <- take! b; return b.value;\n}\n"
+    },
+    {
+      "id": "field-object-plain-name",
+      "kind": "reject",
+      "expected": "field-needs-take-or-copy",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let b = new Parcel(); set shelf.item <- b; return shelf.item.value;\n}\n"
+    },
+    {
+      "id": "field-string-plain-name",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let string t = \"b\"; set shelf.label <- t; return shelf.label eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "field-int-plain-name",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let n = 42; set shelf.count <- n; return shelf.count;\n}\n"
+    },
+    {
+      "id": "field-object-take",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let b = new Parcel(); set shelf.item <- take! b; return shelf.item.value;\n}\n"
+    },
+    {
+      "id": "field-object-read-after-take",
+      "kind": "reject",
+      "expected": "use-after-move",
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let b = new Parcel(); set shelf.item <- take! b; return b.value;\n}\n"
+    },
+    {
+      "id": "field-string-take",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let string t = \"b\"; set shelf.label <- take! t; return shelf.label eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "field-string-copy",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); let string t = \"b\"; set shelf.label <- copy! t; return shelf.label eq \"b\" && t eq \"b\" ? 42 : 1;\n}\n"
+    },
+    {
+      "id": "field-fresh-value",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Parcel as\n    pub let int value = 42;\nend\ndefine class Shelf as\n    pub let Parcel item = new Parcel();\n    pub let string label = \"a\";\n    pub let int count = 0;\nend\npub fnc main(): int {\n    let mut Shelf shelf = new Shelf(); set shelf.item <- new Parcel(); return shelf.item.value;\n}\n"
+    }
+  ]
+}

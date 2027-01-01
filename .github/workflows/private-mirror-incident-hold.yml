@@ -10,8 +10,8 @@ permissions:
   contents: read
 # A newer push to a branch or pull request replaces the older run. Runs on main are kept.
 concurrency:
-  group: private-mirror-incident-hold-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
-  cancel-in-progress: true
+  group: private-mirror-incident-hold-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   fail-closed-export-admission:
@@ -49,7 +49,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 1
+          # One test reads fixtures at the older commits its receipts name.
+          fetch-depth: 0
           persist-credentials: false
       - name: Confirm exact source-repository head
         env:

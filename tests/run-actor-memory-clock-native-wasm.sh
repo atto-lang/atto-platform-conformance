@@ -20,4 +20,4 @@ clang --target=wasm32-unknown-unknown -std=c11 -O2 -Wall -Wextra -Werror \
   -Wl,--export=clock_input -Wl,--export=clock_reset -Wl,--export=clock_admit \
   -Wl,--export=clock_tick -Wl,--export=clock_initialized \
   tests/actor-memory-clock-wasm-probe.c -o "$work/probe.wasm"
-node tests/actor-memory-clock-native-wasm.test.mjs "$work/native" "$work/probe.wasm"
+node tests/actor-memory-clock-native-wasm.check.mjs "$work/native" "$work/probe.wasm"

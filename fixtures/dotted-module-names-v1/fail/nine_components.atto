@@ -1,0 +1,7 @@
+// One component more than the limit.
+define module a.b.c.d.e.f.g.h.i {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return 42;
+}

@@ -1,0 +1,11 @@
+// expect-error: E_MODULE_PATH_AMBIGUOUS
+// The same with a parameter.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+fnc other(int foo): int {
+  return foo.bar.one() + foo;
+}
+pub fnc main(): int {
+  return other(0);
+}

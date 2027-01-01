@@ -29,8 +29,8 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 
 | Backend | Status |
 | --- | --- |
-| Rust/Wasm | 58 of 58 pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), commit `dc3096b9b`, which is an unmerged draft |
-| LLVM | Same-file cases: 25 of 27 pass locally on [atto-source.llvm#2512](https://github.com/atto-lang/atto-source.llvm/pull/2512), commit `2fbf07696`, which is an unmerged draft. `void-statement` fails because that compiler needs `return;` at the end of every `void` body. `namespaced-file` is unsupported there. Imports are not implemented |
+| Rust/Wasm | 58 of 58 pass locally on [atto-source.rs#2321](https://github.com/atto-lang/atto-source.rs/pull/2321), which is merged (checked at `1cd104cfd`) |
+| LLVM | 52 of 58 pass locally on [atto-source.llvm#2743](https://github.com/atto-lang/atto-source.llvm/pull/2743), which is merged. The other 6 are not executed: `namespaced-file` and the cases that import a namespace from a file are unsupported there |
 | All others | NOT_EXECUTED |
 
 ## Not covered

@@ -1,0 +1,7 @@
+// The same module with a braced body.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return foo.bar.one();
+}

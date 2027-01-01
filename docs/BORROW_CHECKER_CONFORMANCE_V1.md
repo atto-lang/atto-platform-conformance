@@ -84,6 +84,10 @@ The runner verifies both the compiler and fixture checkout Git HEAD/root tree be
 
 The included workflow runs **host Rust unit tests** for this runner and for the immutable compiled-guest/byte-parity receipts; these checks do not substitute for the independently executed compiler jobs linked below. An authorized, exact-tree carrier runner must supply the actual compiler artifact, runtime and reviewed command before backend conformance can be promoted.
 
+## Write-loan programs changed (1 January 2027)
+
+`BCV1-007` and `BCV1-008` called `update(mut counter)`. A call may not use `mut` ([atto-spec decision](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-ownership-operators-call-site-only.md)), so both now call `update(borrow! counter)` and are `NOT_EXECUTED` again. Their old receipts were for the old bytes and are no longer in the two receipt files. The sections below describe the runs as they were in November 2026, with six verified cases; four of them still apply.
+
 ## Verified native-versus-wasm32 compiler byte-parity execution (19 November 2026 UTC)
 
 The independent exact-tree private carrier [run #44449360766](https://github.com/gha-indie-worker/atto-ci/actions/runs/44449360766), job `135309223758`, completed **successfully with executed compiler-build and six-case differential-test steps**. It verified the immutable Git subtrees `de57c0a7f46d2b2a1cbd830e032fc0587b67c80d` (PR #80 tested fixtures), `ade22902d998dfd5f413806079107f867389676e` (#347 compiler) and `4598d74edef27dffd5f637f5e754213b517693c5` (#265 compiler).
@@ -112,7 +116,7 @@ The registry's `backend_status` now uses `VERIFIED_NATIVE_RUST_TO_WASM_GUEST` fo
 
 | Backend | Initial status | Note |
 | --- | --- | --- |
-| Native Rust compiler to generated Wasm guest | PARTIAL: 6/40 verified | Exact #347 and #265 heads only; 34 target-only cases not executed, no standalone wasm32 compiler differential |
+| Native Rust compiler to generated Wasm guest | PARTIAL: 4/40 verified | Exact #347 and #265 heads only; 36 other cases not executed, no standalone wasm32 compiler differential |
 | Independent Wasm backend | NOT_EXECUTED | Worker/actor semantics need independent compiled guests |
 | Java / GraalVM Native Image | NOT_EXECUTED | Host JVM tests are not Native Image execution |
 | LLVM native | NOT_EXECUTED | Needs compiled native guest and sanitizer/ownership checks |

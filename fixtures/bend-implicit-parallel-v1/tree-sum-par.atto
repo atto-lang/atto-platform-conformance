@@ -5,7 +5,7 @@ pub fnc range_sum(Sequence<int> xs, int lo, int hi): int {
   if hi - lo == 1 {
     return xs[lo];
   }
-  val int mid = lo + (hi - lo) / 2;
+  val int mid = lo + Integer.div_trunc(hi - lo, 2);
   return par do
     branch left = range_sum(xs, lo, mid);
     branch right = range_sum(xs, mid, hi);
