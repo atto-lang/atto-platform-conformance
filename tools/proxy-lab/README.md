@@ -39,6 +39,7 @@ printf 'nginx\t127.0.0.1:18180\t./nginx.sh 4\nours\t127.0.0.1:18180\t./reverse-p
 `ROUNDS` (3), `SECS` (3), `WARM` (0.5, seconds of load before measuring), `CLIENTS` (64), `SIZES` ("1024 65536") and `TARGET` (`/a`) can be set in the environment.
 
 `build-atto.sh` builds the three Atto proxies with one of the five compilers and writes a start script for each.
+`upgrade-atto.sh` then replaces the worker of the running reverse proxy under load.
 
 `reference-pingora/` is a minimal proxy on the real Pingora library and `nginx.conf` is a matching nginx setup.
 
