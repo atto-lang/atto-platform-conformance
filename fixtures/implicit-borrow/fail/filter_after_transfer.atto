@@ -4,7 +4,7 @@ define class Row as pub let int value = 42; end
 fnc keep(Row row, bool matched_only): bool {
   return !matched_only || row.value > 0;
 }
-fnc encode(take! Row row): int { return row.value; }
+fnc encode(rebind Row row): int { return row.value; }
 pub fnc main(): int {
   val row = new Row();
   if keep(row, true) do

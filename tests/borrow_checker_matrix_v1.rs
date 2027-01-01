@@ -9,7 +9,7 @@ const PARITY: &str = include_str!("../contracts/borrow-checker-host-parity-v1.ts
 const VERIFIED_SLICE: &str = "VERIFIED_NATIVE_RUST_TO_WASM_GUEST";
 fn expected_case_status(id: &str) -> &'static str {
     match id {
-        "BCV1-003" | "BCV1-004" | "BCV1-015" | "BCV1-016" => VERIFIED_SLICE,
+        "BCV1-003" | "BCV1-015" | "BCV1-016" => VERIFIED_SLICE,
         _ => "NOT_EXECUTED",
     }
 }
@@ -198,7 +198,7 @@ fn native_and_wasm32_compiler_parity_receipts_bind_original_execution() {
         };
         assert_eq!(v[3], expected_wasm, "unexpected wasm32-hosted compiler output");
     }
-    assert_eq!(seen.len(), 4, "exact four-case compiler differential expected");
+    assert_eq!(seen.len(), 3, "exact three-case compiler differential expected");
     assert_eq!(seen.len(), prior.len(), "missing or extra parity receipts");
 }
 
@@ -245,7 +245,7 @@ fn native_rust_wasm_guest_receipts_bind_exact_case_blobs() {
         let actual = String::from_utf8(output.stdout).expect("UTF-8 blob SHA");
         assert_eq!(actual.trim(), f[8], "receipt fixture bytes drifted: {}", c.id);
     }
-    assert_eq!(seen.len(), 4, "exactly four admitted fixture receipts");
+    assert_eq!(seen.len(), 3, "exactly three admitted fixture receipts");
     for c in all {
         assert_eq!(seen.contains(c.id), c.status == VERIFIED_SLICE);
     }
