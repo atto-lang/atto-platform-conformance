@@ -1,0 +1,6 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc giver(rebind Item item): (fnc() => Item) { return || : Item -> { return take! item; }; }
+pub fnc main(): int { stdio.println("ran"); val f = giver(new Item(21)); return f().n + f().n; }

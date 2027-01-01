@@ -1,0 +1,264 @@
+{
+  "schema": "atto.objects-in-lambdas.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-objects-in-lambdas.md",
+  "status": "NOT_EXECUTED",
+  "notes": "What a lambda may do with an object from outside, and the same rule for an object that a field or a caller holds. Run with bin/std-async-composition-v1.mjs --suite objects-in-lambdas-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails. Drops are not counted.",
+  "requirements": {
+    "OL01": "A lambda that is kept takes over the objects and the variables it sets, and copies other values",
+    "OL02": "What moved into a lambda cannot be used by its old name",
+    "OL03": "A lambda that is kept may not keep an object that its function was only lent",
+    "OL04": "A lambda can be called many times, and may read and lend what it keeps",
+    "OL05": "A lambda may not take, return, throw or move into another lambda an object that it keeps",
+    "OL06": "An object that the function owns can be given away, and one that is held can be read",
+    "OL07": "An object that a field holds may not be taken or thrown through a match",
+    "OL08": "An Error that is only lent cannot be thrown"
+  },
+  "cases": [
+    {
+      "source": "owned-object-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "copied-value-stays-usable.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "set-variable-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-object-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "NET_NOMINAL_MOVED"
+      ]
+    },
+    {
+      "source": "reject-set-variable-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "NET_NOMINAL_CAPTURE"
+      ]
+    },
+    {
+      "source": "reject-lent-object-kept.atto",
+      "plan_ids": [
+        "OL03"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "kept-object-is-lent.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "kept-option-is-read.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "kept-list-gives-elements.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-take-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-return-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-inner-lambda-keeps.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-take-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-throw-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-throw-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "throw-owned-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "throw-copy-of-kept-message.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-throw-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-take-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "read-field-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-throw-lent.atto",
+      "plan_ids": [
+        "OL08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    }
+  ]
+}
