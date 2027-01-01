@@ -126,17 +126,22 @@ try{
   // Exercise the actual compiler denial path with identical source bytes.
   // A crash, timeout, missing diagnostic, or published artifact is not denial.
   const text=source.toString('utf8');
+  // Every actor reaches its state only through handle_state.
+  const guarded='self.handle_state(critical-write |s| -> { s.count = s.count + mail.value; });';
+  assert.ok(text.includes(guarded));
   const mutations=[
     ['volatile',text.replace('durable actor','actor')],
     ['wrong-initial-state',text.replace('= 0;','= 1;')],
-    ['wrong-operation',text.replace('self.count + mail.value','self.count - mail.value')],
+    ['wrong-operation',text.replace('s.count + mail.value','s.count - mail.value')],
     ['wrong-mail-type',text.replace('ActorMail<int>','ActorMail<bool>')],
-    ['wrong-field',text.replace('self.count =','self.unknown =')],
-    ['extra-statement',text.replace('self.count = self.count + mail.value;',
-        'self.count = self.count + mail.value; self.count = 0;')],
+    ['wrong-field',text.replace('s.count =','s.unknown =')],
+    ['extra-statement',text.replace('+ mail.value;','+ mail.value; s.count = 0;')],
+    ['read-guard-writes',text.replace('critical-write','critical-read')],
+    ['direct-access',text.replace(guarded,'self.count = self.count + mail.value;'),/E_SEALED/],
+    ['direct-read-in-guard',text.replace('= s.count','= self.count'),/E_SEALED/],
     ['trailing-declaration',text+'\npub fnc main()->int {return 0;}']
   ];
-  for(const [id,invalid] of mutations){
+  for(const [id,invalid,denial=/E_DURABLE_COUNTER_ACTOR_ABI/] of mutations){
     assert.notEqual(invalid,text,id);
     const input=join(dir,id+'.atto'),output=join(dir,id+'.wasm');
     writeFileSync(input,invalid);
@@ -144,9 +149,10 @@ try{
         {encoding:'utf8',timeout:30000,maxBuffer:1<<20});
     assert.equal(bad.error,undefined,id);
     assert.equal(bad.status,1,id+': '+bad.stderr);
+    // attoc reports direct state access under the same code as the rest.
     assert.match(bad.stderr,/E_DURABLE_COUNTER_ACTOR_ABI/,id);
     assert.equal(existsSync(output),false,id);
-    assert.throws(()=>compile_durable_counter_actor_v1(invalid),/E_DURABLE_COUNTER_ACTOR_ABI/,id);
+    assert.throws(()=>compile_durable_counter_actor_v1(invalid),denial,id);
   }
   // The common native subset supports count/balance and mail/event.
   // Bind schema identity to the state field, never the handler parameter.
