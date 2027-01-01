@@ -18,7 +18,7 @@ const argv = process.argv.slice(2);
 const sep = argv.indexOf("--");
 const backendAt = argv.indexOf("--backend");
 const suites = ["std-async-composition-v1", "std-async-library-combinators-v1",
-  "function-type-spellings-v1", "parameter-order-v1", "async-is-susp-v1"];
+  "function-type-spellings-v1", "parameter-order-v1", "async-is-susp-v1", "stored-function-values-v1"];
 const suite = argv[2] === "--suite" ? argv[3] : suites[0];
 if (sep !== (argv[2] === "--suite" ? 4 : 2) || sep === argv.length - 1 || backendAt !== 0
     || !argv[1].trim() || !suites.includes(suite)) {
