@@ -602,6 +602,57 @@
         "NATIVE_COUNTER_DYNAMIC_CODE_DISABLED"
       ],
       "notes": "Partial traffic to a version with no way back returns RollbackUnavailable and routes nothing. The same 30 percent split to a version with a downgrade to block is admitted over 60 actors."
+    },
+    {
+      "id": "HU09",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53185845109",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (public mirror; atto-lang runners had a full queue)",
+      "executed_material_steps": 1,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1473",
+      "source_sha": "df7a64bb7ebb4d46f47ab2ba18d0039e838b1cc8",
+      "source_merge": "9665412916 (net #1473 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS queued numbers are old mail for code that takes text"
+      ],
+      "notes": "int messages are queued behind a suspended receive when the actor is upgraded to code that takes a String. The old code handles all of them, and then the actor switches."
+    },
+    {
+      "id": "HU18",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53185845109",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (public mirror; atto-lang runners had a full queue)",
+      "executed_material_steps": 1,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1473",
+      "source_sha": "df7a64bb7ebb4d46f47ab2ba18d0039e838b1cc8",
+      "source_merge": "9665412916 (net #1473 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS a changed nested type ends on the old code"
+      ],
+      "notes": "A class inside the message class gets a renamed, retyped or reordered field, or the message class another name. Queued messages end on the old code. While the actor waits, a sender of the new form gets FULL. After the switch, a sender of the old form gets CLOSED."
+    },
+    {
+      "id": "HU20",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53185845109",
+      "runner": "ubuntu-24.04 and ubuntu-24.04-arm (public mirror; atto-lang runners had a full queue)",
+      "executed_material_steps": 1,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1473",
+      "source_sha": "df7a64bb7ebb4d46f47ab2ba18d0039e838b1cc8",
+      "source_merge": "9665412916 (net #1473 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS queued variants keep their meaning",
+        "PASS old mail that takes too long keeps the old code",
+        "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages",
+        "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages, too late"
+      ],
+      "notes": "The new enum loses one variant, gains one and moves the others. Queued messages of the lost variant run on the old code, those of kept variants behind them on the new code. With an expired deadline the actor stays on the old code and loses nothing. The cancel policy does not exist on this backend."
     }
   ],
   "assertions_not_tested": [
