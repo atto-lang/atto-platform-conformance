@@ -18,14 +18,14 @@ Six cases start with `core-`. They use only `int` mail, scalar and `String` stat
 ## Running a backend
 
 ```sh
-node run.mjs dotnet.mjs ATTO_SOURCE_NET COMPILER_DIR RUNTIME_DIR
+node run.mjs dotnet.mjs ATTO_SOURCE_NET COMPILER_DIR RUNTIME_DIR [RUN_DLL]
 node run.mjs native.mjs llvm ATTO_LLVM ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
 node run.mjs native.mjs cranelift ATTOC_CRANELIFT ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
 node run.mjs java.mjs LAUNCHER
 node run.mjs rust-wasm.mjs ATTOC ATTO_LANG_GITHUB_IO/play
 ```
 
-`scripts/compile-shared-program.sh` in atto-source.net says how to build the two .NET directories. `LAUNCHER` is any command that takes the arguments of `dev.oreslang.launcher.OresMain`. `SANITIZE` is 1 for AddressSanitizer.
+`scripts/compile-shared-program.sh` in atto-source.net says how to build the two .NET directories. `LAUNCHER` is any command that takes the arguments of `dev.oreslang.launcher.OresMain`. `RUN_DLL` is a command that runs a `.dll` on another .NET, such as a 32-bit one. `SANITIZE` is 1 for AddressSanitizer and `thread` for ThreadSanitizer.
 
 Options come first: `--jobs N`, `--rounds N` to repeat each program, `--only NAME,NAME`.
 
