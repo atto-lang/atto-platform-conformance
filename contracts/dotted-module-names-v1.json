@@ -1,0 +1,144 @@
+{
+  "schema": "atto.dotted-module-names.v1",
+  "version": 1,
+  "status": "THREE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "spec": {
+    "repository": "atto-lang/atto-spec",
+    "paths": [
+      "decisions/2026-12-31-dotted-module-names.md",
+      "spec/01-source-and-syntax.md",
+      "spec/16-lexical-and-grammar-reference.md"
+    ],
+    "commit": "5669eb1928c640476b5c6fe52ba808857369ce62"
+  },
+  "rules": {
+    "body": "every module, dotted or not, takes `as ... end` or a braced body, and the closer matches the opener",
+    "flat": "a dotted name is one flat name; no prefix has to exist, and the longest declared name followed by a member wins",
+    "ambiguous": "a callable that uses a path may not also have a local, parameter or field named like its first part",
+    "limit": "a name has at most eight components",
+    "reserved": "no component is in the keyword table of chapter 16"
+  },
+  "expected_error": "The canonical code. null means that every backend must reject the program but the code is not decided.",
+  "required_cases": [
+    {
+      "id": "as_end_body",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/as_end_body.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "braced_body",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/braced_body.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "eight_components",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/eight_components.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "name_free_without_path",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/name_free_without_path.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "plain_name_braced",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/plain_name_braced.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "prefixes_are_separate",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/prefixes_are_separate.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "unreserved_word",
+      "kind": "pass",
+      "path": "fixtures/dotted-module-names-v1/pass/unreserved_word.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "as_closed_with_brace",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/as_closed_with_brace.atto",
+      "expected_error": null
+    },
+    {
+      "id": "brace_closed_with_end",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/brace_closed_with_end.atto",
+      "expected_error": null
+    },
+    {
+      "id": "duplicate_name",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/duplicate_name.atto",
+      "expected_error": null
+    },
+    {
+      "id": "local_shares_first_part",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/local_shares_first_part.atto",
+      "expected_error": "E_MODULE_PATH_AMBIGUOUS"
+    },
+    {
+      "id": "nine_components",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/nine_components.atto",
+      "expected_error": null
+    },
+    {
+      "id": "no_short_name",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/no_short_name.atto",
+      "expected_error": null
+    },
+    {
+      "id": "parameter_shares_first_part",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/parameter_shares_first_part.atto",
+      "expected_error": "E_MODULE_PATH_AMBIGUOUS"
+    },
+    {
+      "id": "prefix_is_not_a_module",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/prefix_is_not_a_module.atto",
+      "expected_error": null
+    },
+    {
+      "id": "private_member",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/private_member.atto",
+      "expected_error": null
+    },
+    {
+      "id": "reserved_first_part",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/reserved_first_part.atto",
+      "expected_error": null
+    },
+    {
+      "id": "reserved_last_part",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/reserved_last_part.atto",
+      "expected_error": null
+    },
+    {
+      "id": "reserved_word",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/reserved_word.atto",
+      "expected_error": null
+    },
+    {
+      "id": "trailing_dot",
+      "kind": "fail",
+      "path": "fixtures/dotted-module-names-v1/fail/trailing_dot.atto",
+      "expected_error": null
+    }
+  ]
+}
