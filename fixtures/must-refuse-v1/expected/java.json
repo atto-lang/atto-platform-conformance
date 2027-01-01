@@ -29,32 +29,16 @@
     }
   },
   "signature-ownership": {
-    "borrow-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "take-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "share-parameter.atto": {
-      "other": "expected parameter name after type"
-    },
-    "copy-parameter.atto": {
-      "other": "expected parameter name after type"
-    }
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
   },
   "class-signature-ownership": {
-    "borrow-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "take-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "share-parameter.atto": {
-      "other": "expected parameter name after type"
-    },
-    "copy-parameter.atto": {
-      "other": "expected parameter name after type"
-    }
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
   },
   "call-site-mut": {
     "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
