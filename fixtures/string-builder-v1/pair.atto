@@ -1,0 +1,17 @@
+import class StringBuilder from "atto.alloc/string_builder";
+
+pub fnc main(): int throws Error {
+  let mut StringBuilder left = new StringBuilder(2, 2);
+  let mut StringBuilder right = new StringBuilder(4, 4);
+  let mut StringBuilder out_text = new StringBuilder(0, 6);
+  left.append_scalar(233);
+  right.append_scalar(128512);
+  out_text.append_pair(borrow! left, borrow! right);
+  left.clear();
+  right.clear();
+  if out_text.byte_len() != 6 || out_text.capacity() != 6 then return 1; fi
+  if out_text.read_u8(0) != 195 || out_text.read_u8(1) != 169 then return 2; fi
+  if out_text.read_u8(2) != 240 || out_text.read_u8(3) != 159 then return 3; fi
+  if out_text.read_u8(4) != 152 || out_text.read_u8(5) != 128 then return 4; fi
+  return 42;
+}

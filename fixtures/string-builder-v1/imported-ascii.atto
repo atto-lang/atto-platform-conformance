@@ -1,0 +1,15 @@
+import class SmallAsciiBuilder from "atto.alloc/small_ascii_builder";
+
+pub fnc main(): int {
+  let mut SmallAsciiBuilder b = new SmallAsciiBuilder();
+  if !b.append(0) || !b.append(65) || !b.append(127) then return 1; fi
+  if b.byte_at(0) != 0 || b.byte_at(1) != 65 || b.byte_at(2) != 127 then return 2; fi
+  if b.append(128) || b.byte_len() != 3 then return 3; fi
+  if !b.append(4) || !b.append(5) || !b.append(6) || !b.append(7) then return 4; fi
+  if b.append(8) || b.byte_len() != 7 || b.byte_at(6) != 7 then return 5; fi
+  if b.byte_at(7) != -1 || b.byte_at(-1) != -1 then return 6; fi
+  b.clear();
+  if b.byte_len() != 0 || b.byte_at(0) != -1 then return 7; fi
+  if !b.append(42) then return 8; fi
+  return b.byte_at(0);
+}

@@ -1,0 +1,37 @@
+// Receiver control only. Seven ASCII bytes fit in a signed 64-bit word.
+// This fixture has no allocator or library dependency.
+define class InlineAscii as
+  let mut int bits = 0;
+  let mut int used = 0;
+
+  pub append(mut self)(int octet): bool {
+    if octet < 0 then return false; fi
+    if octet > 127 then return false; fi
+    if self.used >= 7 then return false; fi
+    self.bits = self.bits * 256 + octet;
+    self.used = self.used + 1;
+    return true;
+  }
+
+  pub clear(mut self)(): void {
+    self.used = 0;
+    self.bits = 0;
+  }
+
+  pub packed(): int { return self.bits; }
+  pub byte_len(): int { return self.used; }
+end
+
+pub fnc main(): int {
+  let mut InlineAscii b = new InlineAscii();
+  if !b.append(65) || !b.append(66) || !b.append(0) then return 1; fi
+  if b.packed() != 4276736 || b.byte_len() != 3 then return 2; fi
+  if b.append(128) then return 3; fi
+  if !b.append(1) || !b.append(2) || !b.append(3) || !b.append(4) then return 4; fi
+  val int before = b.packed();
+  if b.append(5) || b.packed() != before || b.byte_len() != 7 then return 5; fi
+  b.clear();
+  if b.byte_len() != 0 || b.packed() != 0 then return 6; fi
+  if !b.append(42) then return 7; fi
+  return b.packed();
+}

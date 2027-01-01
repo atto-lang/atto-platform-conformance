@@ -1,0 +1,16 @@
+import class StringBuilder from "atto.alloc/string_builder";
+
+pub fnc main(): int throws Error {
+  let mut StringBuilder b = new StringBuilder(0, 32);
+  b.reserve_exact(6);
+  b.append("é");
+  b.append_scalar(128512);
+  if b.byte_len() != 6 || b.capacity() != 6 then return 1; fi
+  if b.read_u8(0) != 195 || b.read_u8(5) != 128 then return 2; fi
+  b.clear();
+  if b.byte_len() != 0 || b.capacity() != 6 then return 3; fi
+  b.append_int(-42);
+  b.shrink_to_fit();
+  if b.capacity() != 3 || b.read_u8(0) != 45 then return 4; fi
+  return (b.read_u8(1) - 48) * 10 + b.read_u8(2) - 48;
+}
