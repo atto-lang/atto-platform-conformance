@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A04 + A14: results leave in input order although later items finish first;
 // output closes once input is closed and drained.
 susp fnc dbl(int x): int {
@@ -20,7 +21,7 @@ pub susp fnc main(): void {
     input.close();
     return;
   };
-  val Future<int> stage = Future.map_limit(input, 2, dbl, output);
+  val Future<int> stage = future.map_limit(input, 2, dbl, output);
   let mut int n = 0;
   while n < 5 {
     stdio.stdout.write(readch output);

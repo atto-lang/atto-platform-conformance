@@ -1,5 +1,6 @@
+import module future from "atto.std/future";
 susp fnc bad(int x): int { throw! Error("boom"); }
 pub susp fnc main(): void {
   let Future<int> a = task { return bad(0); };
-  stdio.stdout.write(await Future.all_settled([a]));
+  stdio.stdout.write(await future.all_settled([a]));
 }
