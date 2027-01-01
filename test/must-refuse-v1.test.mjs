@@ -26,7 +26,7 @@ test("every program is listed once, differs from its control and names a rule", 
 });
 
 test("every compiler has an exact expectation for every program", () => {
-  assert.deepEqual(readdirSync(join(dir, "expected")).sort(), BACKENDS.map(b => b + ".json"));
+  assert.deepEqual(readdirSync(join(dir, "expected")).sort(), BACKENDS.map(b => b + ".json").sort());
   for (const backend of BACKENDS) {
     const expected = json(join(dir, "expected", backend + ".json"));
     assert.deepEqual(Object.keys(expected).sort(), manifest.groups.map(g => g.id).sort(), backend);

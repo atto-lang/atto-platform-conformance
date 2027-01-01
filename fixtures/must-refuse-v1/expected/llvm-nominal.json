@@ -1,0 +1,64 @@
+{
+  "actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "serial-actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "actor-method-state": {
+    "direct-write-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-write-in-receive.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-guard.atto": {
+      "other": "unbound name self"
+    },
+    "write-in-read-guard.atto": "state write requires an exclusive critical-write loan"
+  },
+  "durable-actor-state": {
+    "unsupported": "no command for this kind of program"
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "other": "unsupported parameter ownership"
+    },
+    "take-parameter.atto": {
+      "other": "unsupported parameter ownership"
+    },
+    "share-parameter.atto": {
+      "other": "expected identifier, found share!"
+    },
+    "copy-parameter.atto": {
+      "other": "expected identifier, found copy!"
+    }
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": {
+      "accepted": "The front end still accepts this operator as a parameter mode"
+    },
+    "take-parameter.atto": {
+      "accepted": "The front end still accepts this operator as a parameter mode"
+    },
+    "share-parameter.atto": {
+      "other": "expected identifier, found share!"
+    },
+    "copy-parameter.atto": {
+      "other": "expected identifier, found copy!"
+    }
+  },
+  "call-site-mut": {
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
+  },
+  "explicit-return": {
+    "bare-value.atto": "missing return on a control-flow path",
+    "no-value.atto": "missing return on a control-flow path"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}

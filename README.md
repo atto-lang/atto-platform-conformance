@@ -57,6 +57,23 @@ Each pair is one declaration written two ways, so declaring both in one program 
 node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v1 -- <command...>
 ```
 
+## Programs every compiler must refuse
+
+[`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
+
+```sh
+node bin/must-refuse-v1.mjs <backend> <compiler>
+```
+
+`expected/<backend>.json` records what each compiler does with every program, and any difference fails:
+
+- **text**: refused because of the rule, with this text in the message.
+- **`other`**: refused, but the message is about something else. This is not evidence that the rule is enforced.
+- **`accepted`**: a known gap, with the reason. Closing the gap also fails until the entry is updated.
+- **`unsupported`**: the control is refused too, so the compiler cannot be tested on this rule.
+
+To add a rule, add a folder with `control.atto` and the programs that break it, list them in the manifest, run each compiler with `--observe`, and review the output before recording it.
+
 ## Numeric guest source candidates — no execution proof
 
 [Manifest](fixtures/numeric-guest-v1/manifest.json) pins eleven canonical `.atto` programs for checked int/i64 division, remainder, zero divisors and MIN / -1 overflow. Each source has an independently verifiable Git blob SHA. Run `node --test tests/numeric-guest-source-v1.test.mjs` to validate the source-only contract (not compiler support).
