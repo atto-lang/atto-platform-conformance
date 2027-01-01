@@ -4,7 +4,7 @@ define class Item as
 end
 define class Box as
   val Item item;
-  pub constructor(rebind Item item) { self.item = take! item; }
+  constructor(rebind Item item) { self.item = take! item; }
   pub get(): int { return self.item.x; }
 end
 define interface Sink as
