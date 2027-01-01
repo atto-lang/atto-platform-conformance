@@ -1,0 +1,4 @@
+// Proposed admission fragment, with siren as in wiring.atto. The list is not
+// used again, and passing it without copy! or take! is still an error.
+val alarms = ActorTargets<AlarmMsg>.of(siren)?;
+val sensor = spawn Sensor(alarms);

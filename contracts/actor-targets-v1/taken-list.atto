@@ -1,0 +1,4 @@
+// Proposed admission fragment, with siren as in wiring.atto.
+val alarms = ActorTargets<AlarmMsg>.of(siren)?;
+val first = spawn Sensor(take! alarms);
+val second = spawn Sensor(copy! alarms);

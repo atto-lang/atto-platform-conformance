@@ -1,0 +1,33 @@
+define enum ChatTopic {
+  Lobby,
+  Room { id: int }
+}
+
+define enum ChatEvent {
+  Joined { user: int },
+  Left { user: int }
+}
+
+define actor RoomView receives ChatEvent as
+  state {
+    val PubSub<ChatTopic, ChatEvent> chat;
+    let int joined = 0;
+  }
+  init(PubSub<ChatTopic, ChatEvent> chat): void using state.write {
+    handle_state(critical-write |s| -> { s.chat = chat; });
+  }
+  on_start(): void using state.read {
+    do match self.chat.subscribe(ChatTopic.Room { id: 7 }) over
+      on Ok(_) -> { }
+      on Err(_) -> { panic! Error("could not subscribe"); }
+    end
+  }
+  receive(ActorMail<ChatEvent> mail): void using state.write {
+    do match mail.value over
+      on Joined { user } -> {
+        handle_state(critical-write |s| -> { s.joined = s.joined + 1; });
+      }
+      on Left { user } -> { }
+    end
+  }
+end

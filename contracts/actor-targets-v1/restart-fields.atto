@@ -1,0 +1,15 @@
+define actor Counter receives int as
+  state {
+    let int count;
+    let int starts = 0;
+  }
+  on_start(): void using state.write {
+    handle_state(critical-write |s| -> { s.count = 0; s.starts = s.starts + 1; });
+  }
+  receive(ActorMail<int> mail): void using state.read, state.write {
+    if (mail.value < 0) { panic! Error("restart"); }
+    handle_state(critical-write |s| -> { s.count = s.count + mail.value; });
+    stdio.println(handle_state(critical-read |s| -> s.count));
+    stdio.println(handle_state(critical-read |s| -> s.starts));
+  }
+end
