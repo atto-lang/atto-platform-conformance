@@ -68,7 +68,7 @@ test('tail guard and host-effect mutation fixtures are present in exact blobs', 
     assert.doesNotMatch(fixture(byId['unguarded-store']), /if i >= n/);
     assert.match(fixture(byId['wrong-lane']), /gpu\.global_id\(1\)/);
     assert.match(fixture(byId['reversed-tail-guard']), /if i <= n/);
-    assert.match(fixture(byId['unbound-host-call']), /hostCall\(\)/);
+    assert.match(fixture(byId['unbound-host-call']), /host_call\(\)/);
     assert.match(fixture(byId['await-in-kernel']), /\bawait\b/);
     assert.match(fixture(byId['readonly-store']), /GpuArray<f32> out/);
     assert.match(fixture(byId['unrelated-bound']), /if i >= m/);

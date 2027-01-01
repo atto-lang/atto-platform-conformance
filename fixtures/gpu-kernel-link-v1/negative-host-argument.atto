@@ -7,7 +7,7 @@ pub gpu fnc saxpy(
     if i < n { out[i] = alpha * x[i] + y[i]; } fi
 }
 pub fnc main(): void {
-    val pending = launch saxpy(alpha, x, y, out, hostCall()) on gpu(device) {
+    val pending = launch saxpy(alpha, x, y, out, host_call()) on gpu(device) {
         over: [n], group: [256], queue: queue
     };
     return;
