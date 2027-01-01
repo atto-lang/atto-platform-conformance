@@ -27,12 +27,12 @@ jobs:
         include:
           - {backend: rs, repo: rs, sha: dd773b3d892c002d4b7a2787cea611d76920f58e}
           - {backend: js, repo: js, sha: 5afc1c0ee462611f255eaf3fecdde724ea7d59b9}
-          - {backend: cranelift, repo: cranelift, sha: 575f5af89860c4e25214afa8f6158239259156bd}
+          - {backend: cranelift, repo: cranelift, sha: abf9e4be5c58b61a22bcb696b99e6637d7d58345}
           - {backend: forge, repo: forge, sha: 77bc44bdf8823aac5880d65aa3980351a463be89}
-          - {backend: llvm, repo: llvm, sha: 87b5c3f360bd201455f144fac3e00c8fda737ec6}
-          - {backend: llvm-nominal, repo: llvm, sha: 87b5c3f360bd201455f144fac3e00c8fda737ec6}
+          - {backend: llvm, repo: llvm, sha: 1c3357a4b577a6fe907b3936ce6babfcafe57b87}
+          - {backend: llvm-nominal, repo: llvm, sha: 1c3357a4b577a6fe907b3936ce6babfcafe57b87}
           - {backend: net, repo: net, sha: 1644253ed95d9d305e71c16a998474bba1014b09}
-          - {backend: java, repo: java, sha: ae8d30054029e104fdf7524904fbae2ffff331b4}
+          - {backend: java, repo: java, sha: bb4d90ac951de1d31539fec731430754a0d3c9e6}
           - {backend: graal, repo: graal, sha: ce031f51142a3dea0afcd26d303fbeab4326aac3}
     env:
       EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
