@@ -1,0 +1,40 @@
+name: proxy-lab
+on:
+  pull_request:
+    paths: ['tools/proxy-lab/**', '.github/workflows/proxy-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  references:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/proxy-lab
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build the tool and the Pingora reference
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx-light cmake
+          RUSTFLAGS='-D warnings' cargo build --release --locked
+          cargo build --release --locked --manifest-path reference-pingora/Cargo.toml
+          nginx -v; lscpu | grep -E 'Model name|^CPU\(s\)'
+      # Report only. These are other projects' proxies, and they make different choices on a few checks.
+      - name: Wire checks on nginx and Pingora
+        run: |
+          lab=target/release/proxy-lab
+          echo '== nginx'; "$lab" wire reverse --proxy 127.0.0.1:18180 -- ./nginx.sh 4 || true
+          echo '== pingora'; THREADS=4 "$lab" wire reverse --proxy 127.0.0.1:18180 -- reference-pingora/target/release/reference-pingora || true
+      # This one gates: a single wrong or missing body fails the job.
+      - name: Compare nginx and Pingora
+        run: |
+          set -o pipefail
+          for threads in 1 4; do
+            echo "### $threads worker threads"
+            printf 'nginx\t127.0.0.1:18180\t./nginx.sh %s\npingora\t127.0.0.1:18180\tenv THREADS=%s reference-pingora/target/release/reference-pingora\n' "$threads" "$threads" | ./compare.sh
+          done | tee -a "$GITHUB_STEP_SUMMARY"
