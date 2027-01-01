@@ -1,0 +1,5 @@
+pub fnc main(): int {
+    let int count = 0;
+    val int y = true ? 42 : sync task<int> { set count = 2; return 40; };
+    return y + count;
+}

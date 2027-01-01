@@ -49,5 +49,17 @@
   },
   "value-conditional-purity": {
     "prints-in-arm.atto": "E_IF_EFFECT"
+  },
+  "value-conditional-writes": {
+    "write-in-taken-arm.atto": "E_IF_EFFECT",
+    "write-in-skipped-arm.atto": "E_IF_EFFECT",
+    "write-in-if-arm.atto": "E_IF_EFFECT",
+    "write-in-condition.atto": "E_IF_EFFECT"
+  },
+  "value-conditional-set-writes": {
+    "write-in-taken-arm.atto": "E_IF_EFFECT",
+    "write-in-skipped-arm.atto": "E_IF_EFFECT",
+    "write-in-if-arm.atto": "E_IF_EFFECT",
+    "write-in-condition.atto": "E_IF_EFFECT"
   }
 }

@@ -44,5 +44,11 @@
   },
   "value-conditional-purity": {
     "prints-in-arm.atto": "E_IF_EFFECT"
+  },
+  "value-conditional-writes": {
+    "unsupported": "'sync' expressions is not supported"
+  },
+  "value-conditional-set-writes": {
+    "unsupported": "'sync' expressions is not supported"
   }
 }
