@@ -209,6 +209,52 @@
           "breaks": "does I/O in the arm that is not taken"
         }
       ]
+    },
+    {
+      "id": "value-conditional-writes",
+      "rule": "C1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "write-in-taken-arm.atto",
+          "breaks": "changes a variable in the arm that is taken"
+        },
+        {
+          "source": "write-in-skipped-arm.atto",
+          "breaks": "changes a variable in the arm that is not taken"
+        },
+        {
+          "source": "write-in-if-arm.atto",
+          "breaks": "changes a variable in an arm of if ... then ... else ... fi"
+        },
+        {
+          "source": "write-in-condition.atto",
+          "breaks": "changes a variable in the condition"
+        }
+      ]
+    },
+    {
+      "id": "value-conditional-set-writes",
+      "rule": "C1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "write-in-taken-arm.atto",
+          "breaks": "changes a variable in the arm that is taken"
+        },
+        {
+          "source": "write-in-skipped-arm.atto",
+          "breaks": "changes a variable in the arm that is not taken"
+        },
+        {
+          "source": "write-in-if-arm.atto",
+          "breaks": "changes a variable in an arm of if ... then ... else ... fi"
+        },
+        {
+          "source": "write-in-condition.atto",
+          "breaks": "changes a variable in the condition"
+        }
+      ]
     }
   ]
 }
