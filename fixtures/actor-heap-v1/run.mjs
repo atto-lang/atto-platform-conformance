@@ -1,5 +1,5 @@
 // Compile and run every case with one backend adapter.
-// usage: node run.mjs [--jobs N] [--rounds N] [--only NAME,NAME] ADAPTER.mjs [adapter arguments...]
+// usage: node run.mjs [--jobs N] [--rounds N] [--only NAME,NAME] [--cases FILE] ADAPTER.mjs [adapter arguments...]
 //
 // An adapter default-exports `async (args) => build`. `build({ dir, source, name })`
 // resolves to one of:
@@ -15,18 +15,18 @@ import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
-const options = { jobs: '4', rounds: '1', only: '' };
+const options = { jobs: '4', rounds: '1', only: '', cases: 'cases.json' };
 while (args[0]?.startsWith('--')) {
   const name = args.shift().slice(2);
   assert.ok(name in options && args.length, `unknown option --${name}`);
   options[name] = args.shift();
 }
 const [adapterPath, ...rest] = args;
-assert.ok(adapterPath, 'usage: node run.mjs [--jobs N] [--rounds N] [--only NAME,NAME] ADAPTER.mjs [adapter arguments...]');
+assert.ok(adapterPath, 'usage: node run.mjs [--jobs N] [--rounds N] [--only NAME,NAME] [--cases FILE] ADAPTER.mjs [adapter arguments...]');
 const jobs = Number(options.jobs), rounds = Number(options.rounds);
 assert.ok(Number.isInteger(jobs) && jobs > 0 && Number.isInteger(rounds) && rounds > 0, '--jobs and --rounds take a positive number');
 
-const { cases } = JSON.parse(readFileSync(new URL('cases.json', import.meta.url), 'utf8'));
+const { schema, cases } = JSON.parse(readFileSync(new URL(options.cases, import.meta.url), 'utf8'));
 const names = options.only ? options.only.split(',') : cases.map((test) => test.name);
 for (const name of names) assert.ok(cases.some((test) => test.name === name), `no case '${name}'`);
 // The adapters of this folder are found by name from every working directory.
@@ -71,5 +71,5 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
-console.log(`actor-heap-v1: ${totals.pass} passed, ${totals.fail} failed, ${totals['not-executed']} not executed, ${rounds} rounds`);
+console.log(`${schema}: ${totals.pass} passed, ${totals.fail} failed, ${totals['not-executed']} not executed, ${rounds} rounds`);
 process.exitCode = totals.fail ? 1 : totals['not-executed'] ? 2 : 0;

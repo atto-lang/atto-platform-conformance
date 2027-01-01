@@ -27,7 +27,7 @@ node run.mjs rust-wasm.mjs ATTOC ATTO_LANG_GITHUB_IO/play
 
 `scripts/compile-shared-program.sh` in atto-source.net says how to build the two .NET directories. `LAUNCHER` is any command that takes the arguments of `dev.oreslang.launcher.OresMain`. `RUN_DLL` is a command that runs a `.dll` on another .NET, such as a 32-bit one. `SANITIZE` is 1 for AddressSanitizer and `thread` for ThreadSanitizer.
 
-Options come first: `--jobs N`, `--rounds N` to repeat each program, `--only NAME,NAME`.
+Options come first: `--jobs N`, `--rounds N` to repeat each program, `--only NAME,NAME`, `--cases FILE` to run another case file.
 
 The runner exits 0 when every case passes, 1 when a case fails and 2 when a compiler does not accept a program. Those cases are `not-executed`, never a pass.
 
@@ -59,6 +59,37 @@ Why programs are not executed:
 - **LLVM and Cranelift** do not accept `waiting-owned-objects` (an `await` there) and `waiting-interfaces` (`mtd` in a class that implements an interface).
 - **Java** does not accept arrays in the state, inverted classes, `enum` mail with fields, or an actor that uses a function or type from its own file.
 - **Rust/Wasm** does not accept `String`, `enum` or class mail, arrays in the state, or `process.sleep_async`.
+
+## Execution cases
+
+`execution-cases.json` has seven more programs, in the same format. Run them with `--cases execution-cases.json`. `rule` names the chapter of the specification.
+
+| Case | What it shows |
+| --- | --- |
+| `default-receives-overlap` | Four receives of an ordinary actor are live at once. A value read before an `await` is out of date after it, so three of four additions are lost |
+| `serial-receives-do-not-overlap` | The same program with the word `serial`. One receive is live at a time and no addition is lost |
+| `serial-keeps-mail-order` | A serial actor finishes one message, also across `await`, before it starts the next |
+| `default-guards-lose-nothing` | 16,000 additions inside `critical-write` are all kept |
+| `runaway-recursion` | An actor that calls itself without end fails alone, restarts with its stored state and handles its next message |
+| `runaway-recursion-large-frames` | The same with 230 numbers in each call |
+| `serial-runaway-recursion` | The same with a serial actor |
+
+Results, 2027-01-01, macOS arm64, 3 rounds (Java: each case run several times, not all in one pass):
+
+| Backend | Commit | Pass | Fail | Not executed |
+| --- | --- | --- | --- | --- |
+| .NET | `59d350cf91` | 7 | 0 | 0 |
+| LLVM | `b21dad6dc7` with [atto-source.llvm#2952](https://github.com/atto-lang/atto-source.llvm/pull/2952) | 7 | 0 | 0 |
+| Cranelift | `6e3cfd61ac`, the same runtime | 7 | 0 | 0 |
+| Java | `bdc72c7cdc` ([atto-source.java#4301](https://github.com/atto-lang/atto-source.java/pull/4301)), JIT off | 7 on a quiet machine | up to 5 on a busy one | 0 |
+| Rust/Wasm | `96ef0a0c2d` | 4 | 0 | 3 |
+| Graal | | | | NOT_EXECUTED |
+
+- **LLVM and Cranelift** need [atto-source.llvm#2952](https://github.com/atto-lang/atto-source.llvm/pull/2952). Without it, `runaway-recursion-large-frames` ends the whole process on macOS, where a thread has 512 KiB of stack by default.
+- **Java** stops waiting for queued mail 5 seconds after `main` returns and ends with exit code 1. On a busy machine that is too short, and the remaining mail is lost. Java `main` at `99e3df7c4a` also fails the three recursion cases on a quiet machine, because it does not restart a failed actor.
+- **Rust/Wasm** refuses the three recursion programs when it compiles them (`E_ACTOR_STACK_RECURSION`).
+
+These cases do not show that an ordinary actor runs on more than one thread, or that a serial actor always runs on the same thread.
 
 ## Not covered
 
