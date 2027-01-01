@@ -3,7 +3,7 @@
 // the wasm32 compiler and are not executed without the second argument.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 function execute(bytes) {
@@ -50,7 +50,7 @@ export default async function adapter([attocPath, wasmPath]) {
   const attoc = resolve(attocPath);
   const api = wasmPath && (await WebAssembly.instantiate(readFileSync(wasmPath), {})).instance.exports;
 
-  return ({ dir, entry, transitive }) => {
+  return ({ dir, entry, transitive, package: isPackage }) => {
     if (transitive) {
       if (!api) return { status: 'unsupported', reason: 'needs atto_compiler.wasm' };
       const bytes = project(dir, entry);
@@ -62,7 +62,10 @@ export default async function adapter([attocPath, wasmPath]) {
       return rejected(text, api.result_length() !== 0);
     }
     const out = join(dir, 'guest.wasm');
-    const built = spawnSync(attoc, [join(dir, entry), '-o', out], { encoding: 'utf8', timeout: 30_000 });
+    // Only package mode imports classes.
+    if (isPackage) writeFileSync(join(dir, '.atto.pkg.toml'), '[package]\nname = "demo"\nversion = "1.0.0"\n');
+    const input = isPackage ? ['--package-root', dir, '--entry', entry] : [join(dir, entry)];
+    const built = spawnSync(attoc, [...input, '-o', out], { encoding: 'utf8', timeout: 30_000 });
     if (built.error) throw built.error;
     assert.equal(built.signal, null, 'compiler was killed');
     if (built.status === 0) return execute(readFileSync(out));
