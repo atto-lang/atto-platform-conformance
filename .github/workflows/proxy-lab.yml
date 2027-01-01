@@ -21,7 +21,7 @@ jobs:
       - name: Build the tool and the Pingora reference
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq nginx-light cmake
-          RUSTFLAGS='-D warnings' cargo build --release --locked
+          RUSTFLAGS='-D warnings' cargo build --release --locked && cargo test --release --locked
           cargo build --release --locked --manifest-path reference-pingora/Cargo.toml
           nginx -v; lscpu | grep -E 'Model name|^CPU\(s\)'
       # Report only. These are other projects' proxies, and they make different choices on a few checks.

@@ -1,5 +1,5 @@
 //! proxy-lab: origin, load generator and wire checks for the Atto proxies. Loopback only.
-mod http; mod load; mod origin; mod wire;
+mod cpu; mod http; mod load; mod origin; mod wire;
 use std::net::SocketAddr;
 use std::process::{exit, Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -72,7 +72,7 @@ fn main() {
             let _s = a.has("--with-origin").then(origins);
             let addr = a.addr("--proxy", "");
             let guard = launch(&cmd, addr);
-            let r = load::run(load::Job { addr, target: a.get("--target").unwrap_or_else(|| die("--target")).into(), host: addr.to_string(), size: a.num("--size", 0), clients: a.num("--clients", 64), secs: a.num("--secs", 5.0), warm: a.num("--warm", 0.5), fresh: a.has("--fresh"), tunnel: a.get("--tunnel").map(Into::into), halfway: a.get("--halfway").map(Into::into) });
+            let r = load::run(load::Job { addr, target: a.get("--target").unwrap_or_else(|| die("--target")).into(), host: addr.to_string(), size: a.num("--size", 0), clients: a.num("--clients", 64), secs: a.num("--secs", 5.0), warm: a.num("--warm", 0.5), fresh: a.has("--fresh"), tunnel: a.get("--tunnel").map(Into::into), halfway: a.get("--halfway").map(Into::into), pid: guard.as_ref().map(|p| p.0.id()) });
             drop(guard);
             r
         }

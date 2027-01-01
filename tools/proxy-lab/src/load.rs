@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Barrier};
 use std::time::{Duration, Instant};
 
-pub struct Job { pub addr: SocketAddr, pub target: String, pub host: String, pub size: usize, pub clients: usize, pub secs: f64, pub warm: f64, pub fresh: bool, pub tunnel: Option<String>, pub halfway: Option<String> }
+pub struct Job { pub addr: SocketAddr, pub target: String, pub host: String, pub size: usize, pub clients: usize, pub secs: f64, pub warm: f64, pub fresh: bool, pub tunnel: Option<String>, pub halfway: Option<String>, pub pid: Option<u32> }
 #[derive(Default)]
 struct Part { lat: Vec<u32>, errors: u64, first_error: Option<String>, versions: BTreeMap<String, u64>, reconnects: u64 }
 
@@ -59,6 +59,7 @@ pub fn run(j: Job) -> bool {
     }).collect();
     gate.wait();
     let t0 = Instant::now();
+    let cpu0 = j.pid.and_then(crate::cpu::micros);
     let swap = j.halfway.clone().map(|cmd| {
         std::thread::sleep(Duration::from_secs_f64(j.secs / 2.0));
         let t = Instant::now();
@@ -68,14 +69,16 @@ pub fn run(j: Job) -> bool {
     });
     let parts: Vec<Part> = hs.into_iter().map(|h| h.join().unwrap()).collect();
     let el = t0.elapsed().as_secs_f64();
+    let cpu = cpu0.and_then(|a| Some(crate::cpu::micros(j.pid?)?.saturating_sub(a)));
     let mut lat: Vec<u32> = parts.iter().flat_map(|p| p.lat.iter().copied()).collect();
     lat.sort_unstable();
     let q = |f: f64| lat.get(((lat.len() as f64 * f) as usize).min(lat.len().saturating_sub(1))).copied().unwrap_or(0) as f64 / 1000.0;
     let errors: u64 = parts.iter().map(|p| p.errors).sum();
     let mut versions = BTreeMap::new();
     for p in &parts { for (k, n) in &p.versions { *versions.entry(k.clone()).or_insert(0) += n; } }
-    println!("{{\"requests\":{},\"rps\":{:.0},\"mib_s\":{:.1},\"p50_ms\":{:.3},\"p99_ms\":{:.3},\"p999_ms\":{:.3},\"errors\":{errors},\"reconnects\":{},\"versions\":{versions:?},\"first_error\":{:?}}}",
+    println!("{{\"requests\":{},\"rps\":{:.0},\"mib_s\":{:.1},\"p50_ms\":{:.3},\"p99_ms\":{:.3},\"p999_ms\":{:.3},\"cpu_us_per_request\":{},\"errors\":{errors},\"reconnects\":{},\"versions\":{versions:?},\"first_error\":{:?}}}",
         lat.len(), lat.len() as f64 / el, (lat.len() * j.size) as f64 / el / 1048576.0, q(0.5), q(0.99), q(0.999),
+        cpu.map_or("null".into(), |c| format!("{:.1}", c as f64 / lat.len().max(1) as f64)),
         parts.iter().map(|p| p.reconnects).sum::<u64>(), parts.iter().find_map(|p| p.first_error.clone()).unwrap_or_default());
     if let Some(ok) = swap {
         if !ok || versions.len() != 2 { eprintln!("FAIL upgrade: expected two versions, saw {versions:?}"); return false; }

@@ -30,7 +30,7 @@ The exit code is 0 only when every check passed, or when a load run had no error
 ## Comparing proxies
 
 `compare.sh` runs several proxies in turn, round by round, and prints the median for each. Each line of its input is
-a name, an address and a command, separated by tabs:
+a name, an address and a command, separated by tabs, and if needed a warm-up time in seconds for that proxy:
 
 ```sh
 printf 'nginx\t127.0.0.1:18180\t./nginx.sh 4\nours\t127.0.0.1:18180\t./reverse-proxy\n' | ./compare.sh
@@ -48,5 +48,6 @@ printf 'nginx\t127.0.0.1:18180\t./nginx.sh 4\nours\t127.0.0.1:18180\t./reverse-p
   the figures are not the most a proxy can do.
 - The load is closed-loop: each client waits for its answer before it asks again. A stalled proxy is
   therefore asked less often, and the high percentiles look better than they would with a fixed arrival rate.
-- Give the JVM backends a warm-up of several seconds, or the numbers mostly show compilation.
+- CPU per request covers the proxy and its child processes. It is measured on Linux only.
+- Give the JVM backends a warm-up of 30 seconds, or the numbers mostly show compilation.
 - The references do less work than a full setup would. They have no access log, TLS or filters.
