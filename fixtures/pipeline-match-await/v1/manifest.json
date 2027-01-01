@@ -138,7 +138,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "trapped-call.atto",
-      "sourceGitBlobSha1": "dace6ae93766cedb465e23dd7f5b46e807db8b0f",
+      "sourceGitBlobSha1": "8416290e516312c0c09e5f6c6a215d831ffd85e0",
       "confirmedBackends": []
     },
     {
@@ -376,7 +376,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "guard-alias-lazy.atto",
-      "sourceGitBlobSha1": "12b12350b51e14adb4986d1a8e9d6ad99def8ce3",
+      "sourceGitBlobSha1": "c69f149abf289d6b0b3e6d6155827701df5cb00e",
       "confirmedBackends": []
     },
     {
