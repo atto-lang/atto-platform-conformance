@@ -1,0 +1,48 @@
+{
+  "actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_STATE_ACCESS",
+    "write-in-read-guard.atto": "E_STATE_BORROW",
+    "read-through-reference.atto": "E_PRIVATE"
+  },
+  "serial-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_STATE_ACCESS",
+    "write-in-read-guard.atto": "E_STATE_BORROW",
+    "read-through-reference.atto": "E_PRIVATE"
+  },
+  "actor-method-state": {
+    "unsupported": "namespace-scoped actor declarations and mtd methods"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    },
+    "direct-write-after-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    },
+    "direct-read-in-guard.atto": "E_STATE_ACCESS",
+    "write-in-read-guard.atto": "E_STATE_BORROW"
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE: ownership operators belong to call sites",
+    "take-parameter.atto": "E_SIGNATURE: ownership operators belong to call sites",
+    "share-parameter.atto": "E_SIGNATURE: ownership operators belong to call sites",
+    "copy-parameter.atto": "E_SIGNATURE: ownership operators belong to call sites"
+  },
+  "class-signature-ownership": {
+    "unsupported": "fields without an initializer"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": "found keyword 'mut'"
+  },
+  "explicit-return": {
+    "bare-value.atto": "must explicitly return on every path",
+    "no-value.atto": "must explicitly return on every path"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}
