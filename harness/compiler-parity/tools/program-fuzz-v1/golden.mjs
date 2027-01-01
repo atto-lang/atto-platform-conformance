@@ -36,6 +36,8 @@ const configs = [
   // One Boolean spelling left, then none.
   { parens: 'arith', avoid: ['logic-punct', 'logic-punct-xor', 'logic-word', 'logic-word-xor', 'logic-call'], seed: 21n, count: 25 },
   { parens: 'arith', avoid: ['logic-punct', 'logic-punct-xor', 'logic-word', 'logic-word-xor', 'logic-call', 'logic-call-xor'], seed: 22n, count: 25 },
+  // No call inside `?:`, so no `pure` helper.
+  { parens: 'arith', avoid: ['pure-fnc'], seed: 23n, count: 25 },
 ];
 
 const seeded = [];
