@@ -1,4 +1,5 @@
 // No item is lost or repeated with two live producers.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(0);
   val Channel<int> b = Channel.new<int>(1);
@@ -20,7 +21,7 @@ pub susp fnc main(): void {
     b.close();
     return;
   };
-  stdio.stdout.write(await Stream.merge([Stream.from_ch(a), Stream.from_ch(b)]).fold(0, |int s, int x| -> s + x));
+  stdio.stdout.write(await stream.merge([stream.from_ch(a), stream.from_ch(b)]).fold(0, |int s, int x| -> s + x));
   await pa;
   await pb;
 }

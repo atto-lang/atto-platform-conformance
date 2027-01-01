@@ -1,4 +1,5 @@
 // Rows flow through operators.
+import module stream from "atto.std/stream";
 fnc sum((int, int) row): int {
   val (x, y) = row;
   return x + y;
@@ -14,5 +15,5 @@ pub susp fnc main(): void {
   writech b, 20;
   writech b, 30;
   b.close();
-  stdio.stdout.write(await Stream.zip(Stream.from_ch(a), Stream.from_ch(b)).map(sum).collect(10));
+  stdio.stdout.write(await stream.map(stream.zip(stream.from_ch(a), stream.from_ch(b)), sum).collect(10));
 }

@@ -1,9 +1,10 @@
 // Cancelling the reader task revokes its pull without taking later items.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
   let Future<void> t = task {
     defer stdio.stdout.write("d");
-    val it = Stream.from_ch(ch).async_iter();
+    val it = stream.from_ch(ch);
     for await const v of it {
       stdio.stdout.write(v);
     }

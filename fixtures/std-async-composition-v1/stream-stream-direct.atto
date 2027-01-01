@@ -1,7 +1,13 @@
-// A Stream is not itself an iterator.
+// for await refuses an object whose next() does not return a step with an item.
+import module stream from "atto.std/stream";
+define pub class Words as
+  pub constructor() { return; }
+  pub susp fnc next(): int { return 1; }
+end
+
 pub susp fnc main(): void {
-  val Channel<int> ch = Channel.new<int>(4);
-  for await const v of Stream.from_ch(ch) {
+  val w = new Words();
+  for await const v of w {
     stdio.stdout.write(v);
   }
 }
