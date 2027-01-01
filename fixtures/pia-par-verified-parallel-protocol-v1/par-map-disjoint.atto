@@ -1,0 +1,7 @@
+// PPV1-001 candidate: par map over a finite input, implicit index partition.
+fnc void <- square_into(Sequence<f32> xs, DeviceWrite<f32> out)
+  requires xs.length <= 65536;
+  requires out.length == xs.length;
+::
+  par map xs with |x: f32| : f32 -> x * x;
+end

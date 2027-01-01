@@ -1,0 +1,7 @@
+// PPV1-108 negative: the result is published before the terminal fence.
+fnc void <- publish_early(DeviceKernel session, DeviceWrite<f32> out)
+::
+  out[0] = session.result[0];
+  session.fence!();
+  ^;
+end

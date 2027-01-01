@@ -1,0 +1,60 @@
+name: Pia-Par reference proof (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'formal/pia-par-inductive-v1.smt2'
+      - 'formal/pia-par-multidim-v1.smt2'
+      - 'formal/pia-par-session-isolation-v1.smt2'
+      - 'formal/pia-par-signed-lane-v1.smt2'
+      - 'formal/pia-par-footprint-sweep-v1.smt2'
+      - 'formal/pia-par-checked-reduction-v1.smt2'
+      - 'contracts/pia-par-heterogeneous-v1.json'
+      - 'tests/pia-par-bounded-model-v1.mjs'
+      - 'tests/pia-par-proof-receipt-v1.test.mjs'
+      - 'contracts/pia-par-verified-parallel-protocol-v1.json'
+      - 'fixtures/pia-par-verified-parallel-protocol-v1/manifest.json'
+      - 'tests/pia-par-verified-parallel-protocol-v1.test.mjs'
+      - '.github/workflows/pia-par-reference-proof.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact source head
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - name: Install solver
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Run independent reference obligations
+        run: |
+          set -euo pipefail
+          z3 --version
+          node tests/pia-par-bounded-model-v1.mjs
+          node --test tests/pia-par-proof-receipt-v1.test.mjs
+          node --test tests/pia-par-verified-parallel-protocol-v1.test.mjs
+          z3 -T:90 -smt2 formal/pia-par-inductive-v1.smt2 > "$RUNNER_TEMP/pia-par-actual"
+          printf '%s\n' unsat sat unsat sat unsat sat unsat sat unsat sat > "$RUNNER_TEMP/pia-par-expected"
+          diff -u "$RUNNER_TEMP/pia-par-expected" "$RUNNER_TEMP/pia-par-actual"
+          z3 -T:90 -smt2 formal/pia-par-multidim-v1.smt2 > "$RUNNER_TEMP/pia-par-multidim-actual"
+          printf '%s\n' unsat sat unsat sat unsat sat unsat sat > "$RUNNER_TEMP/pia-par-multidim-expected"
+          diff -u "$RUNNER_TEMP/pia-par-multidim-expected" "$RUNNER_TEMP/pia-par-multidim-actual"
+          z3 -T:90 -smt2 formal/pia-par-session-isolation-v1.smt2 > "$RUNNER_TEMP/pia-par-session-actual"
+          printf '%s\n' unsat sat unsat sat unsat sat unsat sat unsat sat sat > "$RUNNER_TEMP/pia-par-session-expected"
+          diff -u "$RUNNER_TEMP/pia-par-session-expected" "$RUNNER_TEMP/pia-par-session-actual"
+          z3 -T:90 -smt2 formal/pia-par-signed-lane-v1.smt2 > "$RUNNER_TEMP/pia-par-lane-actual"
+          printf '%s\n' unsat sat unsat sat unsat sat sat > "$RUNNER_TEMP/pia-par-lane-expected"
+          diff -u "$RUNNER_TEMP/pia-par-lane-expected" "$RUNNER_TEMP/pia-par-lane-actual"
+          z3 -T:90 -smt2 formal/pia-par-footprint-sweep-v1.smt2 > "$RUNNER_TEMP/pia-par-sweep-actual"
+          printf '%s\n' unsat sat sat sat unsat sat sat > "$RUNNER_TEMP/pia-par-sweep-expected"
+          diff -u "$RUNNER_TEMP/pia-par-sweep-expected" "$RUNNER_TEMP/pia-par-sweep-actual"
+          z3 -T:90 -smt2 formal/pia-par-checked-reduction-v1.smt2 > "$RUNNER_TEMP/pia-par-reduction-actual"
+          printf '%s\n' sat sat unsat sat unsat unsat sat > "$RUNNER_TEMP/pia-par-reduction-expected"
+          diff -u "$RUNNER_TEMP/pia-par-reduction-expected" "$RUNNER_TEMP/pia-par-reduction-actual"
+          echo 'HOST_ONLY: no compiler, device, or guest execution'

@@ -1,0 +1,12 @@
+// PPV1-005 candidate: O3 disjointness of an even/odd tile by affine reasoning.
+fnc void <- interleave(DeviceWrite<f32> out, DeviceRead<f32> xs)
+  requires out.length == xs.length;
+  requires xs.length <= 65536;
+::
+  par on gpu do
+    for i in gpu.global_range(out.length / 2) do
+      out[2 * i] = xs[2 * i];
+      out[2 * i + 1] = xs[2 * i + 1];
+    end
+  end;
+end

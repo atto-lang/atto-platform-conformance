@@ -1,0 +1,7 @@
+// PPV1-008 candidate: O3 and O2 proved, so the bounds and overflow checks are erased.
+fnc u32 <- scale_at(Sequence<u32> xs, i64 i, u32 k)
+  requires i < xs.length;
+  requires xs.length <= 65536;
+::
+  ^ xs[i] * k;
+end

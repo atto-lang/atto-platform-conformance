@@ -1,0 +1,10 @@
+// PPV1-102 negative: O3 fails, both branches write out[0] without a proved partition.
+fnc void <- collide(DeviceWrite<f32> out, DeviceRead<f32> xs)
+  requires out.length == xs.length;
+::
+  par do
+    branch a = out[0] = xs[0];
+    branch b = out[0] = xs[1];
+    yield;
+  end;
+end

@@ -1,0 +1,7 @@
+// PPV1-106 negative: runtime kernel compilation violates the AOT contract.
+fnc void <- compile_at_runtime(String source)
+::
+  let kernel = Device.compile(source);
+  Device.launch(kernel);
+  ^;
+end

@@ -1,0 +1,7 @@
+// PPV1-103 negative: O6 fails, a device lease is affine and cannot be copied.
+fnc void <- duplicate(DeviceRead<f32> lease)
+::
+  let copy = lease;
+  let again = lease;
+  ^;
+end

@@ -1,0 +1,13 @@
+// PPV1-104 negative: a two-state protocol cycle with no terminal state.
+define protocol PingPong
+    sends Ping, Pong
+    receives Pong, Ping
+as
+    initial Waiting
+    state Waiting as
+        on Ping -> AwaitingPong replies Pong
+    end
+    state AwaitingPong as
+        on Pong -> Waiting replies Ping
+    end
+end

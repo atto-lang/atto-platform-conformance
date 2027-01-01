@@ -1,0 +1,12 @@
+// PPV1-006 candidate: tree-shaped fan-in, finite descent, no sibling wait.
+fnc i64 <- tree_total(Sequence<i64> values)
+  requires values.length <= 65536;
+  decreases values.length;
+  law associative Integer.checked_add;
+::
+  ^ par do
+      branch left = tree_total(values.first_half);
+      branch right = tree_total(values.second_half);
+      yield Integer.checked_add(left, right);
+    end;
+end

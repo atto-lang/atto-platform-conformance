@@ -1,0 +1,7 @@
+// PPV1-101 negative: O4/O5 are unproved because no law clause states associativity.
+fnc i64 <- total(Sequence<i64> values)
+  requires values.length <= 65536;
+::
+  ^ par reduce 0 over values with
+      |a: i64, b: i64| : i64 -> a + b;
+end

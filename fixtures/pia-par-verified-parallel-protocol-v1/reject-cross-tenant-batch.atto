@@ -1,0 +1,9 @@
+// PPV1-107 negative: two tenants share one launch and one output buffer.
+fnc void <- batch_shared(Tenant a, Tenant b, DeviceWrite<f32> out)
+::
+  par do
+    branch x = tenant_run(a, out);
+    branch y = tenant_run(b, out);
+    yield;
+  end;
+end
