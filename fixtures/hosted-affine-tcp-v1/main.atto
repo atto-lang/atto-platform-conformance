@@ -14,7 +14,7 @@ fnc decimal(int number) -> String {
   return String.from_codepoints(borrow! points).unwrap();
 }
 
-susp fnc read_half(rebind NioReader input, Channel<Bytes> echo) -> int {
+susp fnc read_half(mut NioReader input, Channel<Bytes> echo) -> int {
   let pending = Bytes.empty();
   while true do
     val next = await input.read_owned_bytes_async(3);
@@ -39,7 +39,7 @@ susp fnc read_half(rebind NioReader input, Channel<Bytes> echo) -> int {
   return 0;
 }
 
-susp fnc write_half(rebind NioWriter output, Channel<Bytes> echo) -> int {
+susp fnc write_half(mut NioWriter output, Channel<Bytes> echo) -> int {
   val prefix = Bytes.from_list([0, 255, 13, 10]);
   await output.write_owned_bytes_async(take! prefix);
   val response = readch echo;
