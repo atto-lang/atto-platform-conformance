@@ -33,11 +33,11 @@ export ORES_PARITY_LLVM_RUN='{artifact}'
 
 ### CI
 
-[`.github/workflows/program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) builds `attoc` from a pinned `atto-source.rs` commit. It checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs`, avoiding the Boolean spellings the pinned compiler rejects, and `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` artifact. It can be run manually with another seed and count. LLVM is `not_executed` in CI because it needs a CMake/LLVM build. Bump `ATTO_SOURCE_RS_SHA` deliberately: a new compiler can surface new findings.
+[`.github/workflows/program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) builds `attoc` from a pinned `atto-source.rs` commit. It checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs` with every shape enabled and `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` artifact. It can be run manually with another seed and count. LLVM is `not_executed` in CI because it needs a CMake/LLVM build; a run on LLVM needs `--avoid pure-fnc` (see below). Bump `ATTO_SOURCE_RS_SHA` deliberately: a new compiler can surface new findings.
 
 ### Keeping the two implementations identical
 
-The generator's sequence of random draws is part of the format. `tests/fixtures/program-fuzz-v1-golden.json` (from `node tools/program-fuzz-v1/golden.mjs`) pins 300 seeded cases and 20 arbitrary replays: each one's choice record, spans, printed source and oracle result. The Rust test `matches_the_js_reference_golden_fixture` must match it byte for byte. Any change to the generator bumps `GENERATOR_VERSION` and regenerates the fixture. `--replay` refuses a receipt from another generator version, because its choices would decode to a different program. The JS test suite still runs with `node --test tests/program-fuzz-v1.test.mjs`.
+The generator's sequence of random draws is part of the format. `tests/fixtures/program-fuzz-v1-golden.json` (from `node tools/program-fuzz-v1/golden.mjs`) pins 325 seeded cases and 20 arbitrary replays: each one's choice record, spans, printed source and oracle result. The Rust test `matches_the_js_reference_golden_fixture` must match it byte for byte. Any change to the generator bumps `GENERATOR_VERSION` and regenerates the fixture. `--replay` refuses a receipt from another generator version, because its choices would decode to a different program. The JS test suite still runs with `node --test tests/program-fuzz-v1.test.mjs`.
 
 ## Design
 
@@ -46,21 +46,26 @@ The generator's sequence of random draws is part of the format. `tests/fixtures/
 - **Generic shrinking.** [`shrink.mjs`](shrink.mjs) shrinks the choice sequence, not the AST. The generator marks a span for each statement, expression and list element, and the shrinker deletes and hoists whole spans, then deletes, zeroes and lowers raw choices. A candidate replaces the current best only when it is smaller in shortlex order and still triggers the same failure, so shrinking always terminates. Shrinking keeps the same failure signature, including the normalized diagnostic, so it can't drift to a different bug.
 - **Exact oracle.** [`lang.mjs`](lang.mjs) evaluates with BigInt: checked i64 `+ - *` and unary `-` trap on overflow (spec ch. 17), `?:` evaluates only the chosen arm, and/or stop at the deciding operand, and exclusive or evaluates both. About 25–30% of generated programs trap, so overflow detection is tested as heavily as values are.
 - **Termination by construction.** Helpers call only earlier helpers. The only recursion is a self call that decreases a `fuel` parameter, with a literal of 0–6 at every outside call site.
+- **`pure` where the spec requires it.** The condition and both arms of a `?:` may call only functions proven pure ([atto-spec chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-conditional-expression-modes.md), "Purity of value conditionals"). The printer declares a helper `pure` exactly when a `?:` reaches it, directly or through other helpers, and leaves the rest as plain `fnc`. Overflow traps are allowed in a `pure` function. `--avoid pure-fnc` keeps calls out of `?:` instead, for compilers without the keyword: `atto-source.llvm` `79e72bd` rejects it ("native pure modifier awaits transitive observable-effect verification").
 - **Receipts.** Each finding directory holds `shrunk.atto`, `original.atto` and `receipt.json`. The receipt records the seeds, the shrunk choice sequence, the oracle, every observation, and the path and SHA-256 of each compiler binary.
 
 ### Generated subset
 
-Apart from the Boolean operators, this is the intersection that both local backends accepted when probed on 2026-12-18: `fnc` helpers with `int` and `bool` parameters and results, self-recursion on fuel, `val` and `let` locals (with and without `: T`), assignment to `let`, `if … then … [else …] fi` and the guard `if c then return e; fi`, `?:`, `< <= > >= == !=` on ints, `== !=` and `!` on bools, and/or/xor in all nine spellings (`&& || ^^`, `and or xor`, two-argument `And Or Xor`), `+ - *`, unary `-`, and literals biased toward i64 boundaries.
+Apart from the Boolean operators and `pure`, this is the intersection that both local backends accepted when probed on 2026-12-18: `fnc` and `pure fnc` helpers with `int` and `bool` parameters and results, self-recursion on fuel, `val` and `let` locals (with and without `: T`), assignment to `let`, `if … then … [else …] fi` and the guard `if c then return e; fi`, `?:`, `< <= > >= == !=` on ints, `== !=` and `!` on bools, and/or/xor in all nine spellings (`&& || ^^`, `and or xor`, two-argument `And Or Xor`), `+ - *`, unary `-`, and literals biased toward i64 boundaries.
 
 It deliberately excludes loops (the LLVM compiler rejects source loops without continuation lowering), `let mut` (rejected by the LLVM compiler), `elif`, braces, `/` and `%` (result type undecided or removed), `And`/`Or`/`Xor` with three or more arguments or an array, and a bare `-9223372036854775808` literal (MIN is generated as `-9223372036854775807 - 1`). `--parens arith` relies only on `+ - *` precedence, which `programs/02-operator-precedence` already pins. Every other compound operand gets parentheses, so the oracle never depends on an unsettled precedence.
 
 ## Findings so far
 
+### `pure` helpers (2027-01-01, generator v3)
+
+Newer `atto-source.rs` compilers enforce the chapter 27 purity rule, so they rejected 396 of 1,200 generator v2 programs (seeds 20261219, 1, 2 and 3) with `E_IF_EFFECT`. The programs were wrong, not the compiler. With generator v3 the same seeds give 1,200 programs that all compile and agree with the oracle, with every Boolean spelling enabled. The compiler was `main` `6a6a39a1d` plus [atto-source.rs#2475](https://github.com/atto-lang/atto-source.rs/pull/2475), which added `xor` and `^^` on bools. CI now pins `a4545ba72`, which includes that change.
+
 ### Boolean operators (2026-12-26, generator v2)
 
 The language owner decided on 2026-12-19 that `&&` `||` `^^`, `and` `or` `xor`, and `And()` `Or()` `Xor()` are all Boolean operators. [`CANONICAL_BOOLEAN_OPERATORS_V1.md`](https://github.com/atto-lang/atto-spec/blob/main/docs/CANONICAL_BOOLEAN_OPERATORS_V1.md) records this since [atto-spec#1086](https://github.com/atto-lang/atto-spec/pull/1086), merged on 2026-12-31. The oracle takes evaluation order from that document: and/or stop at the deciding operand, `Xor` evaluates both. The owner confirmed on 2026-12-26 that the word forms evaluate exactly like the punctuation.
 
-| Spelling | Shape | `rs` `b66761aa5` (`main`, 2026-12-11, the CI pin) | `rs` `2245d1f38` (unpushed repair branch, 2026-12-26) | `llvm` `932a00030` (`main`, 2026-12-26) |
+| Spelling | Shape | `rs` `b66761aa5` (`main`, 2026-12-11, the CI pin then) | `rs` `2245d1f38` (unpushed repair branch, 2026-12-26) | `llvm` `932a00030` (`main`, 2026-12-26) |
 | --- | --- | --- | --- | --- |
 | `&&` `\|\|` | `logic-punct` | agrees | agrees | agrees |
 | `And` `Or` | `logic-call` | agrees | agrees | agrees |
@@ -69,7 +74,7 @@ The language owner decided on 2026-12-19 that `&&` `||` `^^`, `and` `or` `xor`, 
 | `xor` | `logic-word-xor` | rejected | rejected | rejected |
 | `^^` on bools | `logic-punct-xor` | rejected | rejected | rejected |
 
-These are the results of 2026-12-26. LLVM accepts every spelling since [atto-source.llvm#2502](https://github.com/atto-lang/atto-source.llvm/pull/2502), merged on 2026-12-31.
+These are the results of 2026-12-26. LLVM accepts every spelling since [atto-source.llvm#2502](https://github.com/atto-lang/atto-source.llvm/pull/2502), merged on 2026-12-31, and `rs` since [atto-source.rs#2475](https://github.com/atto-lang/atto-source.rs/pull/2475), merged on 2027-01-01.
 
 With the rejected spellings avoided there was no disagreement: 300 programs on the pinned `rs`, 500 on the repair branch and 240 on LLVM. `atto-source.rs` `main` itself (`ab476295e`) did not compile on 2026-12-26, so it was not tested.
 

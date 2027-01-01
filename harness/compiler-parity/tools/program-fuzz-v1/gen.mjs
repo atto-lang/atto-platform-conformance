@@ -13,7 +13,7 @@
 
 import { SplitMix64 } from './prng.mjs';
 
-export const GENERATOR_VERSION = 'atto.program-fuzz.v2';
+export const GENERATOR_VERSION = 'atto.program-fuzz.v3';
 
 export class Choices {
   constructor({ seed = null, replay = null, maxChoices = 50_000 } = {}) {
@@ -117,6 +117,7 @@ export const KNOWN_SHAPES = {
   'logic-word-xor': '`xor`',
   'logic-call': '`And(a, b)` and `Or(a, b)`',
   'logic-call-xor': '`Xor(a, b)`',
+  'pure-fnc': 'a helper declared `pure`, and so any call inside `?:`',
 };
 
 // Every Boolean operator spelling, with the shape that avoids it. The order
@@ -137,6 +138,7 @@ export function generate(ch, cfg = {}) {
   cfg = { ...DEFAULTS, ...cfg };
   const avoid = new Set(cfg.avoid);
   for (const a of avoid) if (!(a in KNOWN_SHAPES)) throw new Error(`unknown --avoid shape ${a}`);
+  const noPure = avoid.has('pure-fnc');
   const logicOps = LOGIC_OPS.filter(o => !avoid.has(o.shape));
   const fns = [];
 
@@ -221,6 +223,7 @@ export function generate(ch, cfg = {}) {
   }
 
   function tern(t, depth, scope) {
+    if (noPure) scope = { ...scope, callable: [] };
     return { k: 'tern', c: expr('bool', depth - 1, scope), a: expr(t, depth - 1, scope), b: expr(t, depth - 1, scope) };
   }
 
@@ -292,21 +295,22 @@ export function generate(ch, cfg = {}) {
   }
 
   // The returned expression of a recursive helper contains exactly one self
-  // call, with fuel - 1 as its first argument.
+  // call, with fuel - 1 as its first argument. The last form puts that call
+  // inside `?:`.
   function recursiveResult(fn, scope) {
     const fuel = fn.params[0].name;
     const args = fn.params.map((p, i) =>
       i === 0 ? { k: 'bin', op: '-', a: { k: 'var', name: fuel, t: 'int' }, b: { k: 'lit', v: 1n } } : expr(p.t, exprDepth(), scope));
     const self = { k: 'call', fn: fn.name, args };
     if (fn.ret === 'int') {
-      switch (ch.draw(4)) {
+      switch (ch.draw(noPure ? 3 : 4)) {
         case 0: return self;
         case 1: return { k: 'bin', op: '+', a: expr('int', exprDepth(), scope), b: self };
         case 2: return { k: 'bin', op: '*', a: self, b: expr('int', exprDepth(), scope) };
         default: return { k: 'tern', c: expr('bool', exprDepth(), scope), a: self, b: expr('int', exprDepth(), scope) };
       }
     }
-    switch (ch.draw(3)) {
+    switch (ch.draw(noPure ? 2 : 3)) {
       case 0: return self;
       case 1: return { k: 'not', e: self };
       default: return { k: 'tern', c: expr('bool', exprDepth(), scope), a: self, b: expr('bool', exprDepth(), scope) };

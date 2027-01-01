@@ -4,6 +4,6 @@ end
 fnc adjust(mut Foo f): void { set f.value <- 21; }
 pub fnc main(): int {
   let mut item = new Foo();
-  adjust(mut item);
+  adjust(borrow! mut item);
   return item.value * 2;
 }

@@ -16,7 +16,7 @@
 use crate::lang::{Arith, Cmp, Expr, Form, Func, Logic, Program, Stmt, Ty};
 use crate::prng::SplitMix64;
 
-pub const GENERATOR_VERSION: &str = "atto.program-fuzz.v2";
+pub const GENERATOR_VERSION: &str = "atto.program-fuzz.v3";
 
 pub struct Choices {
     prng: Option<SplitMix64>,
@@ -106,7 +106,7 @@ const EDGES: [i64; 20] = [
 ];
 
 /// Shapes to stop generating once they are a known, triaged finding.
-pub const KNOWN_SHAPES: [(&str, &str); 8] = [
+pub const KNOWN_SHAPES: [(&str, &str); 9] = [
     ("cond-ternary", "a ternary anywhere inside an `if` condition"),
     ("else-leading-if", "an `else` branch whose first statement is an `if`"),
     ("logic-punct", "`&&` and `||`"),
@@ -115,6 +115,7 @@ pub const KNOWN_SHAPES: [(&str, &str); 8] = [
     ("logic-word-xor", "`xor`"),
     ("logic-call", "`And(a, b)` and `Or(a, b)`"),
     ("logic-call-xor", "`Xor(a, b)`"),
+    ("pure-fnc", "a helper declared `pure`, and so any call inside `?:`"),
 ];
 
 /// Every Boolean operator spelling, with the shape that avoids it. The order
@@ -290,6 +291,13 @@ impl Gen<'_> {
     }
 
     fn tern(&mut self, t: Ty, depth: u64, scope: &Scope) -> Expr {
+        let no_calls;
+        let scope = if self.cfg.avoids("pure-fnc") {
+            no_calls = Scope { callable: Vec::new(), ..scope.clone() };
+            &no_calls
+        } else {
+            scope
+        };
         let c = self.expr(Ty::Bool, depth - 1, scope);
         let a = self.expr(t, depth - 1, scope);
         let b = self.expr(t, depth - 1, scope);
@@ -396,7 +404,8 @@ impl Gen<'_> {
     }
 
     /// The returned expression of a recursive helper contains exactly one
-    /// self call, with `fuel - 1` as its first argument.
+    /// self call, with `fuel - 1` as its first argument. The last form puts
+    /// that call inside `?:`.
     fn recursive_result(&mut self, sig: &Sig, scope: &Scope) -> Expr {
         let mut args = Vec::new();
         for (i, p) in sig.params.iter().enumerate() {
@@ -412,8 +421,9 @@ impl Gen<'_> {
             let d = g.expr_depth();
             Box::new(g.expr(t, d, scope))
         };
+        let tern_form = if self.cfg.avoids("pure-fnc") { 0 } else { 1 };
         match sig.ret {
-            Ty::Int => match self.ch.draw(4) {
+            Ty::Int => match self.ch.draw(3 + tern_form) {
                 0 => *me,
                 1 => Expr::Bin(Arith::Add, e(self, Ty::Int), me),
                 2 => Expr::Bin(Arith::Mul, me, e(self, Ty::Int)),
@@ -422,7 +432,7 @@ impl Gen<'_> {
                     Expr::Tern(c, me, e(self, Ty::Int))
                 }
             },
-            Ty::Bool => match self.ch.draw(3) {
+            Ty::Bool => match self.ch.draw(2 + tern_form) {
                 0 => *me,
                 1 => Expr::Not(me),
                 _ => {

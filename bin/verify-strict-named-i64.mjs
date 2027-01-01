@@ -17,7 +17,7 @@ export const REPOS=Object.freeze({
   forge:'ores-truffle-oreslang/oreslang-source.forge',
   net:'ores-truffle-oreslang/oreslang-source.net'
 });
-const operationName={rem:'rem',mod:'mod',pow:'pow',bit_xor:'bitXor'};
+const operationName={rem:'rem',mod:'mod',pow:'pow',bit_xor:'bit_xor'};
 const dec=/^(?:0|-?[1-9][0-9]*)$/,sha40=/^[0-9a-f]{40}$/,sha64=/^[0-9a-f]{64}$/;
 const MIN=-(1n<<63n),MAX=(1n<<63n)-1n;
 const object=x=>x!==null && typeof x==='object' && !Array.isArray(x);

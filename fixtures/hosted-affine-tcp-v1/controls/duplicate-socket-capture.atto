@@ -1,4 +1,4 @@
-susp fnc retire(take! NioConnection socket) -> int {
+susp fnc retire(rebind NioConnection socket) -> int {
   await socket.close_async();
   return 0;
 }

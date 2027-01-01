@@ -10,7 +10,7 @@ import test from 'node:test';
 import { availableBackends } from '../tools/program-fuzz-v1/backends.mjs';
 import { classify, diagKey, makeCase } from '../tools/program-fuzz-v1/fuzz.mjs';
 import { Choices, generate } from '../tools/program-fuzz-v1/gen.mjs';
-import { I64_MAX, evaluate, printExpr, printProgram } from '../tools/program-fuzz-v1/lang.mjs';
+import { I64_MAX, evaluate, printExpr, printProgram, pureFns } from '../tools/program-fuzz-v1/lang.mjs';
 import { SplitMix64, caseSeed } from '../tools/program-fuzz-v1/prng.mjs';
 import { shrinkChoices } from '../tools/program-fuzz-v1/shrink.mjs';
 
@@ -126,11 +126,10 @@ test('the generator uses every Boolean spelling, and each avoid shape removes it
 });
 
 test('a CI-sized run can expose a compiler that evaluates and/or eagerly', () => {
-  // The seed, count and avoid list of .github/workflows/program-fuzz.yml.
-  const avoid = ['logic-punct-xor', 'logic-word', 'logic-word-xor'];
+  // The seed and count of .github/workflows/program-fuzz.yml.
   let exposing = 0;
   for (let i = 0; i < 300; i++) {
-    const p = generate(new Choices({ seed: caseSeed(20261219n, i) }), { avoid });
+    const p = generate(new Choices({ seed: caseSeed(20261219n, i) }));
     const right = evaluate(p), wrong = evaluate(p, { eagerLogic: true });
     if (right.kind !== wrong.kind) exposing++;
   }
@@ -166,6 +165,28 @@ test('--avoid shapes are honored', () => {
     walk(p.fns, false);
   }
   assert.throws(() => generate(new Choices({ replay: [] }), { avoid: ['nope'] }), /unknown --avoid/);
+});
+
+test('a helper is pure exactly when a ternary reaches it', () => {
+  const call = fn => ({ k: 'call', fn, args: [] });
+  const fn = (name, result) => ({ name, params: [], ret: 'int', body: [], result });
+  const tern = { k: 'tern', c: { k: 'bool', v: true }, a: lit(1), b: { k: 'neg', e: call('f2') } };
+  const p = { fns: [fn('f0', lit(0)), fn('f1', lit(1)), fn('f2', call('f0')), fn('main', bin('+', call('f1'), tern))] };
+  assert.deepEqual([...pureFns(p)].sort(), ['f0', 'f2']);
+  assert.deepEqual(printProgram(p).split('\n').filter(l => l.includes('fnc ')),
+    ['pure fnc f0(): int {', 'fnc f1(): int {', 'pure fnc f2(): int {', 'pub fnc main(): int {']);
+});
+
+test('generated programs declare both kinds of helper, and pure-fnc avoids the keyword', () => {
+  const count = (avoid, re) => {
+    let n = 0;
+    for (let i = 0; i < 300; i++) n += (printProgram(generate(new Choices({ seed: caseSeed(6n, i) }), { avoid })).match(re) || []).length;
+    return n;
+  };
+  assert.ok(count([], /^pure fnc /gm) > 30);
+  assert.ok(count([], /^fnc /gm) > 30);
+  assert.equal(count(['pure-fnc'], /^pure /gm), 0);
+  assert.ok(count(['pure-fnc'], / \? /g) > 30);
 });
 
 test('the shrinker reaches the minimal program for a synthetic property', () => {

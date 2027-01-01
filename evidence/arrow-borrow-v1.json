@@ -1,0 +1,343 @@
+{
+  "schema": "atto.arrow-borrow-evidence.v1",
+  "contract": "contracts/arrow-borrow-v1.json",
+  "date": "2027-01-01",
+  "platform": "macOS arm64",
+  "method": "Every program was compiled at the named commit, which is on main. Accepted programs were linked with the native runtime of atto-source.llvm and run; result is the value main returned. Rejected programs were only compiled; diagnostic is the compiler's first error, without the file name.",
+  "categories": {
+    "borrow-conflict": "E_BORROW",
+    "loan-is-not-ownership": "E_BORROW",
+    "read-only-loan": "E_BORROW",
+    "lifetime": "E_LIFETIME",
+    "self-move": "E_SELF_MOVE",
+    "use-after-move": "E_MOVED",
+    "field-needs-take-or-copy": "E_FIELD_TRANSFER"
+  },
+  "not_executed": [
+    "rs",
+    "java",
+    "net",
+    "wasm",
+    "forge",
+    "js"
+  ],
+  "backends": {
+    "cranelift": {
+      "repository": "atto-lang/atto-source.cranelift",
+      "compiler_commit": "cf898a31ea26129b1284454ff547c3169846e7fe",
+      "pull_request": 1292,
+      "runtime": {
+        "repository": "atto-lang/atto-source.llvm",
+        "commit": "5129e45896a7f960e57dba126d6dba64d4e4bc49"
+      },
+      "linux_test": {
+        "run": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53093606571",
+        "commit": "b60e272d",
+        "note": "The same programs as repository tests, linked with a small C stand-in for the runtime. The commit is an earlier one of the pull request."
+      },
+      "results": {
+        "int-copy": {
+          "result": 42
+        },
+        "bool-copy": {
+          "result": 42
+        },
+        "string-value-both-readable": {
+          "result": 42
+        },
+        "string-explicit-borrow-same": {
+          "result": 42
+        },
+        "string-value-independent-sets": {
+          "result": 42
+        },
+        "string-value-source-set-later": {
+          "result": 42
+        },
+        "string-value-outlives-source": {
+          "result": 42
+        },
+        "string-take-from-inner-scope": {
+          "result": 42
+        },
+        "string-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: t in callable main"
+        },
+        "string-take-then-reinitialize": {
+          "result": 42
+        },
+        "string-copy-is-independent": {
+          "result": 42
+        },
+        "object-borrow-both-readable": {
+          "result": 84
+        },
+        "object-move-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-write-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: conflicting rooted mutable loan in callable main"
+        },
+        "object-write-through-borrow": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: a readonly loan cannot acquire exclusive authority in callable main"
+        },
+        "object-explicit-borrow-same": {
+          "result": 84
+        },
+        "object-borrow-ends-at-next-set": {
+          "result": 42
+        },
+        "object-borrow-outlives-lender": {
+          "accepted": false,
+          "diagnostic": "E_LIFETIME: a borrows a local that went out of scope; move the value with take! in callable main"
+        },
+        "object-take-from-inner-scope": {
+          "result": 42
+        },
+        "object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-take": {
+          "result": 42
+        },
+        "object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "object-take-then-reinitialize": {
+          "result": 84
+        },
+        "int-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "string-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: s is set from itself in callable main"
+        },
+        "object-self-take": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "let-string-value-both-readable": {
+          "result": 42
+        },
+        "let-string-value-source-set-later": {
+          "result": 42
+        },
+        "let-object-borrow-both-readable": {
+          "result": 84
+        },
+        "let-object-borrow-twice": {
+          "result": 84
+        },
+        "let-object-borrow-from-const": {
+          "result": 42
+        },
+        "let-object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "let-object-set-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: b cannot be set while a borrows it in callable main"
+        },
+        "let-object-take": {
+          "result": 42
+        },
+        "let-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-object-plain-name": {
+          "accepted": false,
+          "diagnostic": "E_FIELD_TRANSFER: a field never borrows; write take! to move the value into item, or copy! to copy it in callable main"
+        },
+        "field-string-plain-name": {
+          "result": 42
+        },
+        "field-int-plain-name": {
+          "result": 42
+        },
+        "field-object-take": {
+          "result": 42
+        },
+        "field-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-string-take": {
+          "result": 42
+        },
+        "field-string-copy": {
+          "result": 42
+        },
+        "field-fresh-value": {
+          "result": 42
+        }
+      }
+    },
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler": "atto-llvm, the nominal compiler. The C++ compiler oreslang-llvmc was not run.",
+      "compiler_commit": "5129e45896a7f960e57dba126d6dba64d4e4bc49",
+      "pull_request": 2817,
+      "linux_test": {
+        "run": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53099522437",
+        "commit": "c4df6986",
+        "note": "The same programs as repository tests. The commit is the last one of the pull request."
+      },
+      "results": {
+        "int-copy": {
+          "result": 42
+        },
+        "bool-copy": {
+          "result": 42
+        },
+        "string-value-both-readable": {
+          "result": 42
+        },
+        "string-explicit-borrow-same": {
+          "result": 42
+        },
+        "string-value-independent-sets": {
+          "result": 42
+        },
+        "string-value-source-set-later": {
+          "result": 42
+        },
+        "string-value-outlives-source": {
+          "result": 42
+        },
+        "string-take-from-inner-scope": {
+          "result": 42
+        },
+        "string-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: t in callable main"
+        },
+        "string-take-then-reinitialize": {
+          "result": 42
+        },
+        "string-copy-is-independent": {
+          "result": 42
+        },
+        "object-borrow-both-readable": {
+          "result": 84
+        },
+        "object-move-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-write-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: conflicting rooted mutable loan in callable main"
+        },
+        "object-write-through-borrow": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: a readonly loan cannot acquire exclusive authority in callable main"
+        },
+        "object-explicit-borrow-same": {
+          "result": 84
+        },
+        "object-borrow-ends-at-next-set": {
+          "result": 42
+        },
+        "object-borrow-outlives-lender": {
+          "accepted": false,
+          "diagnostic": "E_LIFETIME: a borrows a local that went out of scope; move the value with take! in callable main"
+        },
+        "object-take-from-inner-scope": {
+          "result": 42
+        },
+        "object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "object-take": {
+          "result": 42
+        },
+        "object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "object-take-then-reinitialize": {
+          "result": 84
+        },
+        "int-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "string-self-set": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: s is set from itself in callable main"
+        },
+        "object-self-take": {
+          "accepted": false,
+          "diagnostic": "E_SELF_MOVE: a is set from itself in callable main"
+        },
+        "let-string-value-both-readable": {
+          "result": 42
+        },
+        "let-string-value-source-set-later": {
+          "result": 42
+        },
+        "let-object-borrow-both-readable": {
+          "result": 84
+        },
+        "let-object-borrow-twice": {
+          "result": 84
+        },
+        "let-object-borrow-from-const": {
+          "result": 42
+        },
+        "let-object-take-from-borrower": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "let-object-set-lender-while-borrowed": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: b cannot be set while a borrows it in callable main"
+        },
+        "let-object-take": {
+          "result": 42
+        },
+        "let-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-object-plain-name": {
+          "accepted": false,
+          "diagnostic": "E_FIELD_TRANSFER: a field never borrows; write take! to move the value into item, or copy! to copy it in callable main"
+        },
+        "field-string-plain-name": {
+          "result": 42
+        },
+        "field-int-plain-name": {
+          "result": 42
+        },
+        "field-object-take": {
+          "result": 42
+        },
+        "field-object-read-after-take": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: b in callable main"
+        },
+        "field-string-take": {
+          "result": 42
+        },
+        "field-string-copy": {
+          "result": 42
+        },
+        "field-fresh-value": {
+          "result": 42
+        }
+      }
+    }
+  }
+}
