@@ -80,3 +80,32 @@ test('a program that the compiler refuses is not executed, and not a pass', () =
 test('an adapter that throws is a failure', () => {
   assert.deepEqual(summary(runWith("if (name === 'enum-mail') throw new Error('link failed');")), [1, [25, 1, 0]]);
 });
+
+test('the execution cases are complete and pair the default with serial', () => {
+  const { schema, cases } = JSON.parse(readFileSync(join(root, 'execution-cases.json'), 'utf8'));
+  assert.equal(schema, 'atto-actor-execution-v1');
+  const byName = new Map(cases.map((c) => [c.name, c]));
+  assert.deepEqual([cases.length, byName.size], [7, 7]);
+  for (const c of cases) assert.ok(c.rule && c.stdout.length > 0 && c.result === 0, c.name);
+  // The pairs differ in the word `serial` only, so a different result comes from it.
+  const code = (name) => byName.get(name).source.filter((line) => !line.startsWith('//')).join('\n');
+  for (const [plain, serial] of [['default-receives-overlap', 'serial-receives-do-not-overlap'], ['runaway-recursion', 'serial-runaway-recursion']]) {
+    assert.notEqual(code(plain), code(serial));
+    assert.equal(code(plain), code(serial).replace('define serial actor', 'define actor'));
+  }
+});
+
+test('the runner reads the case file that --cases names', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'atto-actor-execution-'));
+  try {
+    writeFileSync(join(dir, 'adapter.mjs'), `import { readFileSync } from 'node:fs';
+      const { cases } = JSON.parse(readFileSync(${JSON.stringify(join(root, 'execution-cases.json'))}, 'utf8'));
+      export default async () => async ({ name }) => ({ status: 'built', run: async () =>
+        ({ result: 0, stderr: '', stdout: cases.find((c) => c.name === name).stdout.join('\\n') + '\\n' }) });`);
+    const done = spawnSync(process.execPath, [join(root, 'run.mjs'), '--cases', 'execution-cases.json', join(dir, 'adapter.mjs')], { encoding: 'utf8' });
+    assert.deepEqual(summary(done), [0, [7, 0, 0]], done.stderr);
+    assert.match(done.stdout, /^atto-actor-execution-v1: /m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
