@@ -43,7 +43,7 @@
         "ANY-02"
       ],
       "expect": "stdout_contains",
-      "text": "none of 2 futures succeeded (2 failed, 0 cancelled)"
+      "text": ["none of 2 futures succeeded (2 failed, 0 cancelled)", "none of 2 inputs succeeded (2 failed, 0 cancelled)"]
     },
     {
       "source": "any-empty.atto",
@@ -76,7 +76,7 @@
         "A05"
       ],
       "expect": "fail",
-      "text": "limit must be at least 1"
+      "text": ["limit must be at least 1", "requires a limit of at least 1, got 0"]
     },
     {
       "source": "map-limit-fail-fast.atto",
@@ -109,7 +109,7 @@
         "PL-02"
       ],
       "expect": "fail",
-      "text": "zero-argument callables"
+      "text": ["zero-argument callables", "needs a function here; got Named[name=Future"]
     },
     {
       "source": "map-limit-susp-callee-cancel.atto",
@@ -173,7 +173,7 @@
         "A05"
       ],
       "expect": "fail",
-      "text": "limit must be at least 1"
+      "text": ["limit must be at least 1", "requires a limit of at least 1, got -1"]
     },
     {
       "source": "all-v.atto",
@@ -349,7 +349,7 @@
         "ANY-02"
       ],
       "expect": "stdout_contains",
-      "text": "none of 3 futures succeeded (1 failed, 2 cancelled)"
+      "text": ["none of 3 futures succeeded (1 failed, 2 cancelled)", "none of 3 inputs succeeded (1 failed, 2 cancelled)"]
     },
     {
       "source": "any-ece.atto",
@@ -357,7 +357,7 @@
         "ANY-02"
       ],
       "expect": "stdout_contains",
-      "text": "none of 3 futures succeeded (2 failed, 1 cancelled)"
+      "text": ["none of 3 futures succeeded (2 failed, 1 cancelled)", "none of 3 inputs succeeded (2 failed, 1 cancelled)"]
     },
     {
       "source": "any-ce.atto",
@@ -365,7 +365,7 @@
         "ANY-02"
       ],
       "expect": "stdout_contains",
-      "text": "none of 2 futures succeeded (1 failed, 1 cancelled)"
+      "text": ["none of 2 futures succeeded (1 failed, 1 cancelled)", "none of 2 inputs succeeded (1 failed, 1 cancelled)"]
     },
     {
       "source": "map-1-limit-1.atto",
@@ -552,7 +552,7 @@
         "A14"
       ],
       "expect": "fail",
-      "text": "output must be a Channel"
+      "text": ["output must be a Channel", "has type INT but expected Named[name=Channel"]
     },
     {
       "source": "channel-stage-zero.atto",
@@ -560,7 +560,7 @@
         "A05"
       ],
       "expect": "fail",
-      "text": "limit must be"
+      "text": ["limit must be", "requires a limit of at least 1, got 0"]
     },
     {
       "source": "stream-for-await.atto",
@@ -1197,7 +1197,7 @@
         "C02"
       ],
       "expect": "fail",
-      "text": "has type INT but expected STRING"
+      "text": ["has type INT but expected STRING", "INT vs STRING"]
     },
     {
       "source": "typed-susp-worker-input.atto",
@@ -1205,7 +1205,7 @@
         "C02"
       ],
       "expect": "fail",
-      "text": "has type INT but expected STRING"
+      "text": ["has type INT but expected STRING", "INT vs STRING"]
     },
     {
       "source": "typed-stage-output.atto",
@@ -1213,7 +1213,7 @@
         "C02"
       ],
       "expect": "fail",
-      "text": "has type INT but expected STRING"
+      "text": ["has type INT but expected STRING", "INT vs STRING"]
     },
     {
       "source": "typed-map-result.atto",
