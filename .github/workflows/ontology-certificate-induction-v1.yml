@@ -1,0 +1,91 @@
+name: Ontology certificate local induction (abstract model)
+on:
+  pull_request:
+    paths:
+      - 'verification/formal/ontology-certificate-induction-v1.smt2'
+      - 'verification/formal/ontology-verifier-work-v1.smt2'
+      - 'verification/formal/ontology-typed-grounding-induction-v1.smt2'
+      - 'verification/formal/ontology-finite-progress-v1.smt2'
+      - 'verification/formal/ontology-ground4-abi-v1.smt2'
+      - 'verification/formal/ontology-tuple-order-v1.smt2'
+      - 'verification/formal/ontology-join-binding-v1.smt2'
+      - 'verification/formal/ontology-ground4-closure-v1.smt2'
+      - 'verification/formal/ontology-join-matrix-v1.smt2'
+      - 'verification/formal/ontology-verifier-trace-work-v1.smt2'
+      - '.github/workflows/ontology-certificate-induction-v1.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Replay quantified induction obligations and mutants
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          z3 --version
+          timeout 90s z3 verification/formal/ontology-certificate-induction-v1.smt2 > "$RUNNER_TEMP/actual"
+          printf '%s\n' unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/expected"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - name: Replay portable work arithmetic obligations
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-verifier-work-v1.smt2 > "$RUNNER_TEMP/work-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/work-expected"
+          diff -u "$RUNNER_TEMP/work-expected" "$RUNNER_TEMP/work-actual"
+      - name: Replay typed grounding preservation and negative controls
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-typed-grounding-induction-v1.smt2 > "$RUNNER_TEMP/types-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/types-expected"
+          diff -u "$RUNNER_TEMP/types-expected" "$RUNNER_TEMP/types-actual"
+      - name: Replay finite progress and duplicate step mutation controls
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-finite-progress-v1.smt2 > "$RUNNER_TEMP/progress-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/progress-expected"
+          diff -u "$RUNNER_TEMP/progress-expected" "$RUNNER_TEMP/progress-actual"
+      - name: Replay ground4 Wasm ABI arithmetic and mutation obligations
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-ground4-abi-v1.smt2 > "$RUNNER_TEMP/ground-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/ground-expected"
+          diff -u "$RUNNER_TEMP/ground-expected" "$RUNNER_TEMP/ground-actual"
+      - name: Replay tuple ordering local lemmas and mutation controls
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-tuple-order-v1.smt2 > "$RUNNER_TEMP/order-actual"
+          printf '%s\n' unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/order-expected"
+          diff -u "$RUNNER_TEMP/order-expected" "$RUNNER_TEMP/order-actual"
+      - name: Replay typed join binding refinement and counterexamples
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-join-binding-v1.smt2 > "$RUNNER_TEMP/join-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/join-expected"
+          diff -u "$RUNNER_TEMP/join-expected" "$RUNNER_TEMP/join-actual"
+      - name: Prove symbolic ground4 closure for arbitrary rule masks
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-ground4-closure-v1.smt2 > "$RUNNER_TEMP/ground4-closure-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/ground4-closure-expected"
+          diff -u "$RUNNER_TEMP/ground4-closure-expected" "$RUNNER_TEMP/ground4-closure-actual"
+      - name: Replay typed matrix join proof and negative controls
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-join-matrix-v1.smt2 > "$RUNNER_TEMP/join-matrix-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat sat sat sat > "$RUNNER_TEMP/join-matrix-expected"
+          diff -u "$RUNNER_TEMP/join-matrix-expected" "$RUNNER_TEMP/join-matrix-actual"
+      - name: Replay trace-dependent work bounds and budget controls
+        run: |
+          set -euo pipefail
+          timeout 90s z3 verification/formal/ontology-verifier-trace-work-v1.smt2 > "$RUNNER_TEMP/trace-work-actual"
+          printf '%s\n' unsat unsat unsat unsat unsat unsat sat sat > "$RUNNER_TEMP/trace-work-expected"
+          diff -u "$RUNNER_TEMP/trace-work-expected" "$RUNNER_TEMP/trace-work-actual"
