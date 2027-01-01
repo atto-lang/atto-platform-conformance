@@ -1,0 +1,9 @@
+define class Counter as
+  let int count = 2;
+end
+pub mtd (self: Counter) pick(int a) -> int { return a; }
+pub mtd (mut self: Counter) pick(a: int) -> int { return a; }
+pub fnc main(): int {
+  val c = new Counter();
+  return c.pick(42);
+}
