@@ -1,12 +1,18 @@
 // flat_map accepts an async generator.
-async gen* twice(int x): AsyncIterator<int> {
-  yield x;
-  yield x;
+import module stream from "atto.std/stream";
+fnc twice(int x): stream.Stream<int> {
+  let mut int left = 2;
+  return stream.from_pull<int>(susp || : stream.Step<int> -> {
+    if left == 0; do return stream.ended<int>(); fi
+    set left <- left - 1;
+    return stream.yielded<int>(x);
+  });
 }
+
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
   writech ch, 1;
   writech ch, 2;
   ch.close();
-  stdio.stdout.write(await Stream.from_ch(ch).flat_map(twice).collect(10));
+  stdio.stdout.write(await stream.flat_map(stream.from_ch(ch), twice).collect(10));
 }

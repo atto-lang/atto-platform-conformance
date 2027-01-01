@@ -1,5 +1,6 @@
-import module future from "atto.std/future";
 // A stage closing its output ends the downstream loop.
+import module future from "atto.std/future";
+import module stream from "atto.std/stream";
 susp fnc dbl(int x): int { rt cooperate; return x * 2; }
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(1);
@@ -14,7 +15,7 @@ pub susp fnc main(): void {
     return;
   };
   val stage = future.map_limit(a, 2, dbl, b);
-  for await const v of Stream.from_ch(b).async_iter() {
+  for await const v of stream.from_ch(b) {
     stdio.stdout.write(v);
     stdio.stdout.write(" ");
   }

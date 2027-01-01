@@ -1,5 +1,6 @@
-import module future from "atto.std/future";
 // Future, Channel and Stream compose end to end with plain functions.
+import module future from "atto.std/future";
+import module stream from "atto.std/stream";
 fnc inc(int x): int { return x + 1; }
 fnc sum(int a, int b): int { return a + b; }
 pub susp fnc main(): void {
@@ -7,6 +8,6 @@ pub susp fnc main(): void {
   val Channel<int> b = Channel.new<int>(4);
   writech a, 1; writech a, 2; a.close();
   val stage = future.map_limit(a, 2, inc, b);
-  stdio.stdout.write(await Stream.from_ch(b).map(inc).fold(0, sum));
+  stdio.stdout.write(await stream.map(stream.from_ch(b), inc).fold(0, sum));
   stdio.stdout.write(await stage);
 }

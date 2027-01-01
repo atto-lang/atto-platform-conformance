@@ -1,7 +1,8 @@
-// An iterator cannot be captured by another task.
+// A stream cannot be captured by another task.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
-  val it = Stream.from_ch(ch).async_iter();
+  val it = stream.from_ch(ch);
   let Future<void> t = task {
     val step = await it.next();
     return;
