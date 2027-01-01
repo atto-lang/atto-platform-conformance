@@ -33,20 +33,29 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a comp
 
 `node --test tests/actor-heap-v1.test.mjs` checks the case file and the runner. It does not compile Atto.
 
-## Results, 2027-01-01, macOS arm64
+## Results, 2027-01-01
 
 | Backend | Commit | Pass | Fail | Not executed |
 | --- | --- | --- | --- | --- |
 | .NET | `26ec1409b` | 26 | 0 | 0 |
 | LLVM | `e833d421f1` | 24 | 0 | 2 |
 | Cranelift | `a8dd8f4c`, runtime `e833d421f1` | 24 | 0 | 2 |
-| Java | `4f402031cb`, JIT off | 10 | 2 | 14 |
+| Java | `77395662f3` ([atto-source.java#4301](https://github.com/atto-lang/atto-source.java/pull/4301)) | 12 | 0 | 14 |
 | Rust/Wasm | `71fa83e9` ([atto-source.rs#2570](https://github.com/atto-lang/atto-source.rs/pull/2570)) | 6 | 0 | 20 |
 | Graal | | | | NOT_EXECUTED |
 
-The six `core-` cases pass on all five.
+Java ran on Linux arm64 with the JIT off, 10 rounds. The others ran on macOS arm64. The six `core-` cases pass on all five.
 
-- **Java fails** `text-state` and `failure-ends-only-its-actor`. When a receive fails, the program ends with exit code 1. [Chapter 18](https://github.com/atto-lang/atto-spec/blob/main/spec/18-runtime-guarantees.md) says that a failed actor is restarted from its stored state by default.
+Repeated runs on Linux, each with the same result as in the table:
+
+| Backend | Machines | Runs |
+| --- | --- | --- |
+| LLVM and Cranelift | x64 and arm64 | 30 rounds each on 1, 4 and 16 threads; 5 rounds with AddressSanitizer; 5 rounds with ThreadSanitizer |
+| .NET | x64 and arm64 | 20 rounds |
+| .NET | 32-bit ARM | 5 rounds |
+
+Why programs are not executed:
+
 - **LLVM and Cranelift** do not accept `waiting-owned-objects` (an `await` there) and `waiting-interfaces` (`mtd` in a class that implements an interface).
 - **Java** does not accept arrays in the state, inverted classes, `enum` mail with fields, or an actor that uses a function or type from its own file.
 - **Rust/Wasm** does not accept `String`, `enum` or class mail, arrays in the state, or `process.sleep_async`.
