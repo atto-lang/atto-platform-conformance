@@ -17,37 +17,19 @@
     }
   },
   "signature-ownership": {
-    "borrow-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "take-parameter.atto": {
-      "other": "native take! formal requires a nominal class owner"
-    },
-    "share-parameter.atto": {
-      "other": "expected non-keyword identifier"
-    },
-    "copy-parameter.atto": {
-      "other": "expected non-keyword identifier"
-    }
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
   },
   "class-signature-ownership": {
-    "borrow-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "take-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "share-parameter.atto": {
-      "other": "expected non-keyword identifier"
-    },
-    "copy-parameter.atto": {
-      "other": "expected non-keyword identifier"
-    }
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
   },
   "call-site-mut": {
-    "mut-argument.atto": {
-      "other": "borrowed reference may only be passed to a borrowed parameter"
-    }
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
   },
   "explicit-return": {
     "bare-value.atto": {

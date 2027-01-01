@@ -43,18 +43,10 @@
     }
   },
   "class-signature-ownership": {
-    "borrow-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "take-parameter.atto": {
-      "accepted": "The front end still accepts this operator as a parameter mode"
-    },
-    "share-parameter.atto": {
-      "other": "expected identifier, found share!"
-    },
-    "copy-parameter.atto": {
-      "other": "expected identifier, found copy!"
-    }
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
   },
   "call-site-mut": {
     "mut-argument.atto": {
