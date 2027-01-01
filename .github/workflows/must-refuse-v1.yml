@@ -29,11 +29,11 @@ jobs:
           - {backend: js, repo: js, sha: 5afc1c0ee462611f255eaf3fecdde724ea7d59b9}
           - {backend: cranelift, repo: cranelift, sha: b9cedc4e2def70fa0bdce02d7a5cfe51b6b400e2}
           - {backend: forge, repo: forge, sha: 77bc44bdf8823aac5880d65aa3980351a463be89}
-          - {backend: llvm, repo: llvm, sha: 3bfca4f8eabc36f2156727e3b56937ca91640e4b}
-          - {backend: llvm-nominal, repo: llvm, sha: 3bfca4f8eabc36f2156727e3b56937ca91640e4b}
+          - {backend: llvm, repo: llvm, sha: 4abbcf18853dec9462d23b98a55bee620accc485}
+          - {backend: llvm-nominal, repo: llvm, sha: 4abbcf18853dec9462d23b98a55bee620accc485}
           - {backend: net, repo: net, sha: 1644253ed95d9d305e71c16a998474bba1014b09}
-          - {backend: java, repo: java, sha: ac7f6a87bd7834367ab0cbbd7f9e0aad77dd86e8}
-          - {backend: graal, repo: graal, sha: 8e6426e1922f0a6e748d2d275c2301e9f141eb69}
+          - {backend: java, repo: java, sha: d8865f814e0c3d05c86932218307986517bad97e}
+          - {backend: graal, repo: graal, sha: 8ebd343499f333f977a087d9a74698e758a2a400}
     env:
       EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       BACKEND: ${{ matrix.backend }}
