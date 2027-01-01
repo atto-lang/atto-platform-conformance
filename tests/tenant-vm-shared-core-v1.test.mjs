@@ -66,3 +66,31 @@ test('the frames and the attacks are complete rows', () => {
     assert.ok(!row[5].split(',').includes('Ok') || row[6] === '-', `${row[0]}: a tenant that answered is not ended`);
   }
 });
+
+test('the evidence covers every host and table, and claims nothing for untrusted code', () => {
+  const evidence = JSON.parse(readFileSync(new URL('contracts/tenant-vm-shared-core-v1-evidence.json', ROOT), 'utf8'));
+  const COMMIT = /^[0-9a-f]{40}$/;
+  for (const made of [...Object.values(evidence.compilers), evidence.libtenantvm]) assert.match(made.source_sha, COMMIT);
+  assert.equal(evidence.libtenantvm.source_sha, manifest.source_sha, 'the run used the pinned cases');
+
+  const seen = new Set();
+  for (const entry of evidence.entries) {
+    const key = `${entry.profile} ${entry.table}`;
+    assert.ok(!seen.has(key), `${key} is there twice`);
+    seen.add(key);
+    assert.ok(manifest.files[entry.table], key);
+    assert.ok(evidence.status_vocabulary.includes(entry.status), key);
+    assert.ok(entry.notes, key);
+    if (entry.status !== 'TESTED') continue;
+    assert.match(entry.source_sha, COMMIT, key);
+    assert.match(entry.run_url, /^https:\/\/github\.com\/[\w-]+\/[\w-]+\/actions\/runs\/\d+$/, key);
+    assert.ok(entry.executed_material_steps > 0 && entry.markers.length > 0, key);
+    const cases = entry.markers.join(' ').match(/(\d+) cases/);
+    if (cases) assert.equal(Number(cases[1]), rows(entry.table).length, `${key}: every case ran`);
+  }
+  for (const host of ['cpp', 'rust', 'net-jit', 'net-native-aot', 'java', 'graal-isolates']) {
+    for (const table of ['scalar', 'typed', 'attack']) assert.ok(seen.has(`${host}-host ${table}-cases.tsv`), `${host} ${table}`);
+  }
+  const untrusted = evidence.entries.filter(entry => entry.profile === 'untrusted-actors');
+  assert.ok(untrusted.length && untrusted.every(entry => entry.status === 'UNSUPPORTED'));
+});
