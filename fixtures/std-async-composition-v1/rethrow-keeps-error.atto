@@ -1,0 +1,14 @@
+// A caught error keeps its class and message when it is thrown again, across await.
+define class HttpError extends Error as
+end
+susp fnc first(): int { rt cooperate; throw! new HttpError("gone"); }
+susp fnc second(): int { try { return await first(); } catch (e) { throw! e; } }
+fnc div(int d): int { try { return Integer.div_trunc(1, d); } catch (e) { throw! e; } }
+pub susp fnc main(): void {
+  val Future<int> t = task { return await second(); };
+  try { val n = await t; } catch (e) {
+    if e is type HttpError; do stdio.stdout.write("http|"); fi
+    stdio.stdout.write(e.message);
+  }
+  try { val n = div(0); } catch (e) { if e is type DivisionByZeroError; do stdio.stdout.write("|div"); fi }
+}
