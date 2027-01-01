@@ -6,6 +6,6 @@ pub mtd (mut Counter self) add(by: int, bool twice) -> int {
   return self.count;
 }
 pub fnc main(): int {
-  val c = new Counter();
+  val mut c = new Counter();
   return c.add(40, true);
 }

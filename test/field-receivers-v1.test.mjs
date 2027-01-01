@@ -19,7 +19,8 @@ test("each refused write differs from an accepted program by one word", () => {
   const good = read("write-type-first.atto");
   assert.equal(read("reject-write-read-receiver.atto"), good.replace("(mut self: Counter)", "(self: Counter)"));
   assert.equal(read("reject-write-read-receiver-type-first.atto"), good.replace("(mut self: Counter)", "(Counter self)"));
-  assert.equal(read("reject-const-object.atto"), good.replace("val c", "const c"));
+  assert.equal(read("reject-const-object.atto"), good.replace("val mut c", "const c"));
+  assert.equal(read("write-plain-val.atto"), good.replace("val mut c", "val c"));
   assert.equal(read("write-name-first.atto"), good.replace("int by, bool twice", "by: int, twice: bool"));
 });
 

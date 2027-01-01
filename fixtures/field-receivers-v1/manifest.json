@@ -2,7 +2,7 @@
   "schema": "atto.field-receivers.v1",
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md",
   "status": "NOT_EXECUTED",
-  "notes": "Methods declared outside a class that has a field. Run with bin/std-async-composition-v1.mjs --suite field-receivers-v1. A compiler that fails the matching positive case gets no credit for a rejection.",
+  "notes": "Methods declared outside a class that has a field. Run with bin/std-async-composition-v1.mjs --suite field-receivers-v1. A compiler that fails the matching positive case gets no credit for a rejection. Objects are written val mut, so that only write-plain-val.atto depends on plain val.",
   "requirements": {
     "R01": "A mut receiver lets a method outside its class write a let field, in every receiver spelling and parameter order",
     "R02": "A receiver that names only the class leaves it to the body whether the method writes",
@@ -10,7 +10,8 @@
     "R04": "A write is seen by later calls on the same object, and only on that object",
     "R05": "A receiver written without mut promises that the method writes nothing, and the compiler checks it",
     "R06": "A method that writes cannot be called through a const object",
-    "R07": "The receiver is not part of a method's identity, so two methods that differ only in mut are duplicates"
+    "R07": "The receiver is not part of a method's identity, so two methods that differ only in mut are duplicates",
+    "R08": "Plain val allows writes to the object, as val mut does (spec/27-implicit-const-and-const-mut.md, local bindings v2)"
   },
   "cases": [
     {
@@ -86,13 +87,23 @@
       "code": 42
     },
     {
+      "source": "write-plain-val.atto",
+      "plan_ids": [
+        "R08"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
       "source": "reject-write-read-receiver.atto",
       "plan_ids": [
         "R05"
       ],
       "expect": "fail",
       "text": [
-        "E_RECEIVER_READONLY"
+        "E_RECEIVER_READONLY",
+        "assignment requires a rebindable place",
+        "cannot mutate through shared class borrow"
       ]
     },
     {
@@ -102,7 +113,9 @@
       ],
       "expect": "fail",
       "text": [
-        "E_RECEIVER_READONLY"
+        "E_RECEIVER_READONLY",
+        "assignment requires a rebindable place",
+        "cannot mutate through shared class borrow"
       ]
     },
     {
@@ -112,7 +125,10 @@
       ],
       "expect": "fail",
       "text": [
-        "write requires mutable receiver"
+        "write requires mutable receiver",
+        "operation requires a writable referent",
+        "cannot mutably borrow immutable owner",
+        "mutable class method requires a fresh mutable owner"
       ]
     },
     {

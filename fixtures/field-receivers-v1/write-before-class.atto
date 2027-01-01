@@ -6,6 +6,6 @@ define class Counter as
   let int count = 2;
 end
 pub fnc main(): int {
-  val c = new Counter();
+  val mut c = new Counter();
   return c.add(40, true);
 }
