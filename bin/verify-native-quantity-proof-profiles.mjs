@@ -46,7 +46,7 @@ const adversarial=[
  ["widen-after-overflow","val Largest max=2147483647; val int wide=max+1; return wide-2147483606;",{kind:"arithmeticFailure",category:"i32Overflow"}],
  ["widen-before-negation","val Smallest min=-2147483648; val int wide=min; return -wide-2147483606;",{kind:"value",decimal:"42"}],
  ["wide-then-narrow-cast","val int wide=2147483648; return wide as Positive;",{kind:"refinementFailure",category:"refinementViolation"}],
- ["first-trap","val Largest max=2147483647; val unused=max+1; return 1/0;",{kind:"arithmeticFailure",category:"i32Overflow"}],
+ ["first-trap","val Largest max=2147483647; val unused=max+1; return Integer.div_trunc(1, 0);",{kind:"arithmeticFailure",category:"i32Overflow"}],
  ["negative-literal-range","val Smallest min=-2147483648; return min + -2147483649;",{kind:"diagnostic",category:"E_I32_RANGE"}]
 ].map(([id,body,expected])=>({source:id+".atto",text:pre+"pub fnc main() -> int { "+body+" }",expected}));
 const profiles=narrowGate?[["i32-carriers",narrow,false],["i32-adversarial",adversarial,false],["helpers",typedBindingCases,false]]:[["helpers",typedBindingCases,false],["refinements",refinement,false],["strict",strict,true]];
