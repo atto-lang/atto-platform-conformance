@@ -31,7 +31,7 @@ pub fnc main(): int {
   a.flush_blocking();
   b.send(42);
   b.flush_blocking();
-  stop a;
-  stop b;
+  stop! a;
+  stop! b;
   return 42;
 }

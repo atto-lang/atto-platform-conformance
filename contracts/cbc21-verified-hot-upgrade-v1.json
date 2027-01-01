@@ -167,6 +167,42 @@
       "intent": "same pinned source gives the same upgrade outcome and receipts on Java, Rust and LLVM, or a static exclusion with a recorded reason; silent divergence fails",
       "expected": "CROSS_BACKEND_EQUAL_OR_EXCLUDED",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "HU17",
+      "initiative": "CBC21",
+      "control": "negative",
+      "obligation": "HU-M4",
+      "intent": "a type nested in a state field changed while the field name and type name did not; refused before the old state is touched",
+      "expected": "REFUSED_OLD_STATE_UNTOUCHED",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "HU18",
+      "initiative": "CBC21",
+      "control": "negative",
+      "obligation": "HU-P1",
+      "intent": "queued message whose type name is unchanged but whose nested type changed is rejected to sender",
+      "expected": "TYPED_REJECTION_TO_SENDER",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "HU19",
+      "initiative": "CBC21",
+      "control": "positive",
+      "obligation": "HU-M4",
+      "intent": "only comments, method bodies or the order of state fields changed; every field is carried",
+      "expected": "PUBLISHED",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "HU20",
+      "initiative": "CBC21",
+      "control": "positive",
+      "obligation": "HU-P1",
+      "intent": "enum message gains a variant: queued messages of unchanged variants arrive as the same variant even if discriminants moved; one whose own variant was removed or changed is rejected to sender",
+      "expected": "UNCHANGED_VARIANTS_DELIVERED_OTHERS_REJECTED",
+      "status": "NOT_EXECUTED"
     }
   ]
 }

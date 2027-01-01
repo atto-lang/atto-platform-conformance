@@ -15,7 +15,7 @@ const manifestVerifier = join(
   root,
   "fixtures/execution-context-callbacks/v1/verify_fixture_manifest.py",
 );
-const fixtureBlob = "83f7db76fd6437d7d4994210e78034b93a5bff26";
+const fixtureBlob = "72729d99c7a314c8cce1607ddeda7ab168e42c0b";
 const stdout = [
   "before_callback",
   "callback_enter",

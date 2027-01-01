@@ -7,6 +7,11 @@ on:
     paths: ['verification/formal/continuation_control_block_lifetime.smt2', 'verification/formal/replay_continuation_control_block_lifetime.py', '.github/workflows/continuation-control-block-lifetime.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: continuation-control-block-lifetime-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   model:
     runs-on: ubuntu-24.04

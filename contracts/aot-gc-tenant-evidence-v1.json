@@ -14,7 +14,7 @@
     {
       "id": "fleet",
       "path": "fixtures/aot-tenant/fleet.atto",
-      "git_blob_sha": "faef434ee5dc23ad52181f2385c4fa2dba09c581",
+      "git_blob_sha": "5931acd6869732385585a8c7a36a326936eec654",
       "origin": "ores-truffle-oreslang/oreslang-source.llvm@5fb92b40f12f4554c80ebbbef7de6e3b3eb00944/tests/tenant-vm/lowered/atto/fleet.atto",
       "status": "CANDIDATE_NEEDS_BACKEND_GUEST_EXECUTION"
     }

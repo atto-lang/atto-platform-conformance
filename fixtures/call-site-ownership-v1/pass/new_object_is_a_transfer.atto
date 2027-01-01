@@ -1,0 +1,14 @@
+// A new object has no other owner, so it needs no operator.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  pub constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc wrap(rebind Item item): Box { return new Box(take! item); }
+pub fnc main(): int {
+  let Box b = wrap(new Item(42));
+  return b.get();
+}

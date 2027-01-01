@@ -12,6 +12,11 @@ env:
   LLVM_SHA: 390c7724da3aa264be07036beaf96eb42ed9d9b3
   JAVA_SHA: d4f61bf8e8b9d4fc0ba1c8cb4e89d8d999951cf6
   RUST_SHA: a5fded5825b946003919a8e736ab2184600693ad
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: cbc21-upgrade-verdict-parity-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   parity:
     runs-on: ubuntu-24.04

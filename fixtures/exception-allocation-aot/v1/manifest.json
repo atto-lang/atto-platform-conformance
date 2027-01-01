@@ -21,7 +21,7 @@
     },
     {
       "path": "contracts/aot-gc-tenant-evidence-v1.json",
-      "git_blob_sha1": "b31f8a5b86a4d9529b89cd1ff2a8b379c33d3dfa"
+      "git_blob_sha1": "1e061ced4695c5280c3889500136fa3e932549cd"
     },
     {
       "path": "contracts/strict-guest-aot-lanes-v1.json",

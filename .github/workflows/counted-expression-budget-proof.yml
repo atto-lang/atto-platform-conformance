@@ -7,6 +7,11 @@ on:
     paths: ['formal/counted-expression-budget-v1.smt2','formal/verify-counted-expression-budget-v1.sh','tests/fixtures/counted-expression-budget-v1.json','.github/workflows/counted-expression-budget-proof.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: counted-expression-budget-proof-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

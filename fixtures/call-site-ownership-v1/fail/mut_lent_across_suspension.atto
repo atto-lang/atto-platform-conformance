@@ -1,0 +1,10 @@
+// An exclusive loan may not cross a suspension.
+define class Item as
+  pub let int x;
+end
+susp fnc later(mut Item item): int { await process.sleep_async(5); return item.x; }
+pub susp fnc main(): int {
+  let mut Item a = new Item(41);
+  val int n = await later(borrow! a);
+  return n;
+}

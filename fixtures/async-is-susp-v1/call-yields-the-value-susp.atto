@@ -1,0 +1,2 @@
+susp fnc ready(): int { rt cooperate; return 41; }
+pub susp fnc main(): int { val int n = ready(); return n + 1; }

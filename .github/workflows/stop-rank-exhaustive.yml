@@ -7,6 +7,11 @@ on:
     paths: ['verification/formal/atto_stop_rank_explorer.py', '.github/workflows/stop-rank-exhaustive.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: stop-rank-exhaustive-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   reference:
     runs-on: ubuntu-24.04

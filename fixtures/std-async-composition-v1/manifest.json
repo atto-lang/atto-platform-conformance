@@ -657,6 +657,611 @@
       ],
       "expect": "fail",
       "text": "E_TASK_CAPTURE"
+    },
+    {
+      "source": "stream-op-chain.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "20 40 |end"
+    },
+    {
+      "source": "stream-op-infer.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([2, 3, 4])"
+    },
+    {
+      "source": "stream-op-type-change.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([false, true, true])"
+    },
+    {
+      "source": "stream-op-skip-take.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([3, 4, 5])"
+    },
+    {
+      "source": "stream-op-take-lazy.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 2])|left=3"
+    },
+    {
+      "source": "stream-op-take-zero.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([])1"
+    },
+    {
+      "source": "stream-op-fold.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "110"
+    },
+    {
+      "source": "stream-op-fold-empty.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "7"
+    },
+    {
+      "source": "stream-op-collect-exact.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 2, 3])"
+    },
+    {
+      "source": "stream-op-collect-over.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Err(Error(CollectLimitExceeded: E_COLLECT_LIMIT: Stream.collect found more than 3 items))|left=5"
+    },
+    {
+      "source": "stream-op-flat-map.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([2, 11, 3, 21, 4, 31])"
+    },
+    {
+      "source": "stream-op-flat-take.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 10])Ok([2, 20, 3])"
+    },
+    {
+      "source": "stream-op-lazy.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "built|iter|fSome(1)"
+    },
+    {
+      "source": "stream-op-throws.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "[Ok(Step[done=false, value=1])][Err(Error{message=two})][Err(Error{message=two})]"
+    },
+    {
+      "source": "stream-op-recursive.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 2, 6, 24, 120])"
+    },
+    {
+      "source": "stream-op-cancel.atto",
+      "plan_ids": [
+        "A14",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "d#cancelled9"
+    },
+    {
+      "source": "stream-op-cancel-next.atto",
+      "plan_ids": [
+        "A14",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "#cancelled9"
+    },
+    {
+      "source": "stream-op-break.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "24Some(3)"
+    },
+    {
+      "source": "stream-op-close-pending.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "[Err(#cancelled)]5"
+    },
+    {
+      "source": "stream-op-concurrent.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout_contains",
+      "text": "E_CONCURRENT_PULL"
+    },
+    {
+      "source": "stream-op-none-data.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([None])"
+    },
+    {
+      "source": "stream-op-long.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "10000"
+    },
+    {
+      "source": "stream-op-flat-gen.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 1, 2, 2])"
+    },
+    {
+      "source": "stream-op-neg-count.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "requires a nonnegative int"
+    },
+    {
+      "source": "stream-op-neg-pred.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "predicate must return bool"
+    },
+    {
+      "source": "stream-op-neg-future.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "E_STREAM_CALLBACK_EFFECT"
+    },
+    {
+      "source": "stream-op-neg-susp.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "cannot be used as a first-class callable"
+    },
+    {
+      "source": "stream-op-neg-elem.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "expected STRING"
+    },
+    {
+      "source": "stream-op-neg-flat.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "must return Stream<U>"
+    },
+    {
+      "source": "stream-op-neg-lease.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "E_STREAM_LEASE"
+    },
+    {
+      "source": "stream-op-neg-type.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "expected INT"
+    },
+    {
+      "source": "stream-merge-fair.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 10, 2, 20, 3, 30])"
+    },
+    {
+      "source": "stream-merge-uneven.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 10, 20, 30])"
+    },
+    {
+      "source": "stream-merge-empty-source.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([10])"
+    },
+    {
+      "source": "stream-merge-one.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([1, 2])"
+    },
+    {
+      "source": "stream-merge-ready-first.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Some(10)Some(20)Some(1)true"
+    },
+    {
+      "source": "stream-merge-ops.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([100, 20, 200, 30])"
+    },
+    {
+      "source": "stream-merge-nested.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "73"
+    },
+    {
+      "source": "stream-merge-producers.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "249500"
+    },
+    {
+      "source": "stream-merge-failure.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "[Err(Error{message=two})]"
+    },
+    {
+      "source": "stream-merge-cancel.atto",
+      "plan_ids": [
+        "A14",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "d#cancelled12"
+    },
+    {
+      "source": "stream-merge-cancel-next.atto",
+      "plan_ids": [
+        "A14",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "#cancelled12"
+    },
+    {
+      "source": "stream-merge-release.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Some(1)210"
+    },
+    {
+      "source": "stream-zip-pairs.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([(1, x), (2, y), (3, z)])"
+    },
+    {
+      "source": "stream-zip-shortest.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([(1, 10), (2, 20)])|left=30"
+    },
+    {
+      "source": "stream-zip-right-short.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([(1, 10)])|left=3"
+    },
+    {
+      "source": "stream-zip-three.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([(1, 10, true), (2, 20, false)])"
+    },
+    {
+      "source": "stream-zip-loop.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "11 22 33 "
+    },
+    {
+      "source": "stream-zip-map.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "Ok([11, 22, 33])"
+    },
+    {
+      "source": "stream-zip-cancel.atto",
+      "plan_ids": [
+        "A14",
+        "A18"
+      ],
+      "expect": "stdout",
+      "text": "#cancelled23"
+    },
+    {
+      "source": "stream-neg-merge-empty.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "Stream.merge expects a nonempty"
+    },
+    {
+      "source": "stream-neg-merge-mixed.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "with one element type"
+    },
+    {
+      "source": "stream-neg-merge-chan.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "Stream.merge expects"
+    },
+    {
+      "source": "stream-neg-merge-same.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "E_MOVED"
+    },
+    {
+      "source": "stream-neg-merge-lease.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "E_STREAM_LEASE"
+    },
+    {
+      "source": "stream-neg-zip-one.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "two or more Streams"
+    },
+    {
+      "source": "stream-neg-zip-type.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "expected INT"
+    },
+    {
+      "source": "compose-susp-lambda.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[11, 12, 13]"
+    },
+    {
+      "source": "compose-susp-block-lambda.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[11, 12, 13]"
+    },
+    {
+      "source": "compose-task-lambda.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[11, 12, 13]"
+    },
+    {
+      "source": "compose-module-susp.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[11, 12, 13]"
+    },
+    {
+      "source": "compose-method-lambda.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[11, 12, 13]"
+    },
+    {
+      "source": "compose-steps-mixed.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[1, 2, 13]"
+    },
+    {
+      "source": "compose-stage-susp-lambda.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "21112"
+    },
+    {
+      "source": "compose-stage-stream-fold.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "72"
+    },
+    {
+      "source": "compose-all-of-folds.atto",
+      "plan_ids": [
+        "C01"
+      ],
+      "expect": "stdout",
+      "text": "[3, 5]"
+    },
+    {
+      "source": "typed-worker-input.atto",
+      "plan_ids": [
+        "C02"
+      ],
+      "expect": "fail",
+      "text": "has type INT but expected STRING"
+    },
+    {
+      "source": "typed-susp-worker-input.atto",
+      "plan_ids": [
+        "C02"
+      ],
+      "expect": "fail",
+      "text": "has type INT but expected STRING"
+    },
+    {
+      "source": "typed-stage-output.atto",
+      "plan_ids": [
+        "C02"
+      ],
+      "expect": "fail",
+      "text": "has type INT but expected STRING"
+    },
+    {
+      "source": "typed-map-result.atto",
+      "plan_ids": [
+        "C02"
+      ],
+      "expect": "fail",
+      "text": "expected ListType[element=STRING]"
+    },
+    {
+      "source": "typed-parallel-result.atto",
+      "plan_ids": [
+        "C02"
+      ],
+      "expect": "fail",
+      "text": "expected ListType[element=STRING]"
+    },
+    {
+      "source": "effect-stream-map.atto",
+      "plan_ids": [
+        "C03"
+      ],
+      "expect": "fail",
+      "text": "E_EFFECT"
+    },
+    {
+      "source": "effect-future-map.atto",
+      "plan_ids": [
+        "C03"
+      ],
+      "expect": "fail",
+      "text": "E_EFFECT"
+    },
+    {
+      "source": "effect-local-erasure.atto",
+      "plan_ids": [
+        "C03"
+      ],
+      "expect": "fail",
+      "text": "E_EFFECT"
+    },
+    {
+      "source": "capture-shared-mutable.atto",
+      "plan_ids": [
+        "C04"
+      ],
+      "expect": "fail",
+      "text": "E_MOVED"
     }
   ],
   "backends": {

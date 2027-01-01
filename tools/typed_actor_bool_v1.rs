@@ -6,7 +6,7 @@ use std::{fs, path::Path, process::Command};
 const CASES: [(&str, &str, &str, &str, &str); 4] = [
     ("ACTOR-BOOL-01", "ACCEPT", "NONE",
      "fixtures/typed-actor-bool-v1/actor-bool-never-parity-v1.atto",
-     "a103999dd9b047e24ae79fedd88398374bc10590"),
+     "2634cf6fdb1d8bb74ded3eb9d6d0339a8d73300b"),
     ("ACTOR-BOOL-02", "REJECT", "E_ACTOR_RECEIVES",
      "fixtures/typed-actor-bool-v1/02-receives-handler-mismatch.atto",
      "fe76f70ef141b7bba74254ecaf7708f881144f32"),
@@ -39,7 +39,9 @@ fn verify(root: &Path) -> Result<usize, String> {
         }
         let source = fs::read_to_string(&absolute)
             .map_err(|e| format!("bad source UTF-8 {path}: {e}"))?;
-        if !source.contains("define actor Flag") ||
+        // The accepted program is serial: it handles one message at a time.
+        let header = if expected == "ACCEPT" { "define serial actor Flag" } else { "define actor Flag" };
+        if !source.contains(header) ||
            !source.contains("receive(ActorMail<bool>") ||
            !source.contains("sends ") {
             return Err(format!("expected actor syntax absent: {id}"));

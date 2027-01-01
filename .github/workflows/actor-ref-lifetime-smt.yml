@@ -10,6 +10,11 @@ on:
       - formal/actor-ref-lifetime-20261203
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: actor-ref-lifetime-smt-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   prove:
     runs-on: ubuntu-latest

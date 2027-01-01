@@ -1,0 +1,26 @@
+// Through the interface, a `rebind` parameter is always given the value.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  pub constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+define interface Sink as
+  accept(rebind Item item): int;
+end
+define class Reader implements Sink as
+  pub accept(rebind Item item): int { return item.x; }
+end
+define class Keeper implements Sink as
+  pub accept(rebind Item item): int { let Box b = new Box(take! item); return b.get() + 1; }
+end
+fnc send(Sink sink, rebind Item item): int { return sink.accept(take! item); }
+pub fnc main(): int {
+  let Sink reader = new Reader();
+  let Sink keeper = new Keeper();
+  val int read = send(reader, new Item(20));
+  val int kept = send(keeper, new Item(21));
+  return read + kept;
+}

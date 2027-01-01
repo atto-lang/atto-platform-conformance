@@ -1505,13 +1505,13 @@
     {
       "name": "transitive-each-file-uses-its-own-import",
       "rule": "I1",
-      "result": 420,
+      "result": 120,
       "files": {
         "main.atto": [
           "import fnc twice from \"./middle.atto\";",
           "import extension step from \"./tens.atto\";",
           "",
-          "pub fnc main(): int { return twice(40).step(); }"
+          "pub fnc main(): int { return twice(10).step(); }"
         ],
         "leaf.atto": [
           "pub extension mtd (int self) step(): int { return self + 1; }"
@@ -1535,7 +1535,7 @@
         "main.atto": [
           "import fnc twice from \"./middle.atto\";",
           "",
-          "pub fnc main(): int { return twice(40).step(); }"
+          "pub fnc main(): int { return twice(10).step(); }"
         ],
         "leaf.atto": [
           "pub extension mtd (int self) step(): int { return self + 1; }"

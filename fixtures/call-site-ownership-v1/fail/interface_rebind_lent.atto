@@ -1,0 +1,17 @@
+// expect-error: E_OWNERSHIP
+// The signature decides, although the only implementation just reads.
+define class Item as
+  pub let int x;
+end
+define interface Sink as
+  accept(rebind Item item): int;
+end
+define class Reader implements Sink as
+  pub accept(rebind Item item): int { return item.x; }
+end
+fnc send(Sink sink, Item item): int { return sink.accept(item); }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  let Sink reader = new Reader();
+  return send(reader, a);
+}

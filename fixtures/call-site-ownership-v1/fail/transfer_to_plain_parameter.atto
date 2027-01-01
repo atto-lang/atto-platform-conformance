@@ -1,0 +1,10 @@
+// expect-error: E_BORROW
+// A parameter with neither `mut` nor `rebind` only borrows.
+define class Item as
+  pub let int x;
+end
+fnc plain(Item item): int { return item.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return plain(take! a);
+}

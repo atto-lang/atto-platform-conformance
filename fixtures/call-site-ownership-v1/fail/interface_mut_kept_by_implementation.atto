@@ -1,0 +1,16 @@
+// Callers may lend to `mut`, so an implementation may not keep the value.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  pub constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+define interface Sink as
+  bump(mut Item item): int;
+end
+define class Keeper implements Sink as
+  pub bump(mut Item item): int { let Box b = new Box(take! item); return b.get(); }
+end
+pub fnc main(): int { return 0; }

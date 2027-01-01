@@ -1,5 +1,5 @@
-pub async fnc seed(): int { return 21; }
-pub async fnc double_it(int number): int { return number * 2; }
+pub fnc seed(): Future<int> { return task { return 21; }; }
+pub fnc double_it(int number): Future<int> { return task { return number * 2; }; }
 
 pub fnc main(): void {
     val Future<int> invalid = seed().map(|int number| -> {

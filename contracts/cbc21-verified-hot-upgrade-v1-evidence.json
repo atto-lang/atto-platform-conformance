@@ -101,24 +101,52 @@
     {
       "id": "HU05",
       "profile": "llvm-native",
-      "status": "UNSUPPORTED",
-      "notes": "Same reason as HU04: no linear fields natively."
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53044466168",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 1,
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2689",
+      "source_sha": "8f56186871db08f8f74d793f53e9c819f1c5222b",
+      "source_merge": "9ce61ffcad (llvm #2689 merged; the gate ran on the PR head source_sha)",
+      "admission": "COMPILE_TIME",
+      "diagnostic": "E_UPGRADE_STATE_DUPLICATED",
+      "markers": [
+        "ATTO_MIGRATION_REFUSED_PASS files=18"
+      ],
+      "notes": "Partial: in a migration block, reading an old field after drop! and assigning one new field twice are refused with this code (refused/read-after-drop.atto, refused/assigned-twice.atto). Actor fields are ints there, so a real move of an owned value is NOT_EXECUTED. A block returns nothing, so 'yield new while returning old' cannot be written."
     },
     {
       "id": "HU06",
       "profile": "llvm-native",
-      "status": "RUNTIME_ENFORCED",
-      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53044466168",
       "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
-      "executed_material_steps": 7,
+      "executed_material_steps": 1,
       "source_repo": "atto-lang/atto-source.llvm",
-      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
-      "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+      "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2689",
+      "source_sha": "8f56186871db08f8f74d793f53e9c819f1c5222b",
+      "source_merge": "9ce61ffcad (llvm #2689 merged; the gate ran on the PR head source_sha)",
+      "admission": "COMPILE_TIME",
+      "diagnostic": "E_UPGRADE_MIGRATE_IMPURE",
       "markers": [
-        "ATTO_DEPLOY_SCHEMA_GATE_PASS refused=renamed,nonconstant"
+        "ATTO_MIGRATION_REFUSED_PASS files=18"
       ],
-      "notes": "Partial: a non-constant new-field initializer is refused at staging. I/O, await and unbounded-allocation refusal in migrate is NOT_EXECUTED. The same initializer is also refused at compile time (llvm #2508, recorded under HU03).",
-      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+      "notes": "A migration block that prints, calls a function or reads the new state is refused at compile time (refused/prints.atto, refused/calls.atto, refused/reads-new-state.atto). Blocks admit constants, arithmetic and the given fields only, so nothing in them can allocate. await in a block has no test of its own: NOT_EXECUTED.",
+      "runtime_evidence": {
+        "status": "RUNTIME_ENFORCED",
+        "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/51818543497",
+        "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+        "executed_material_steps": 7,
+        "source_repo": "atto-lang/atto-source.llvm",
+        "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2492",
+        "source_sha": "8fdaf06df118097ca48ec7795d620f68d54b5874",
+        "markers": [
+          "ATTO_DEPLOY_SCHEMA_GATE_PASS refused=renamed,nonconstant"
+        ],
+        "notes": "Partial: a non-constant new-field initializer is refused at staging. I/O, await and unbounded-allocation refusal in migrate is NOT_EXECUTED. The same initializer is also refused at compile time (llvm #2508, recorded under HU03).",
+        "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+      }
     },
     {
       "id": "HU07",
@@ -154,6 +182,21 @@
           "atto_deploy_heap_digest_v1",
           "atto_source_actor_migration_evidence_v1"
         ]
+      },
+      "migration_block_evidence": {
+        "status": "TESTED",
+        "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53044466168",
+        "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+        "executed_material_steps": 1,
+        "source_repo": "atto-lang/atto-source.llvm",
+        "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2689",
+        "source_sha": "8f56186871db08f8f74d793f53e9c819f1c5222b",
+        "source_merge": "9ce61ffcad (llvm #2689 merged; the gate ran on the PR head source_sha)",
+        "markers": [
+          "ATTO_MIGRATION_FAILURE_PASS hu=HU07 one_way=1 failed_actor_kept_v1=1 new_layout_code_refused=1",
+          "ATTO_MIGRATION_FAILED_CANARY_ROLLBACK_PASS hu=HU07,HU15 by_hand=1 by_controller=1"
+        ],
+        "notes": "The same obligation for a block written in Atto source: one of 40 actors has a block that divides by zero. It keeps answering as version 1 with its old state while the others move. No heap digest was recorded in this run."
       }
     },
     {
@@ -169,8 +212,23 @@
       "markers": [
         "ATTO_DEPLOY_SCHEMA_MIGRATION_PASS rollback_refused=1"
       ],
-      "notes": "Refusal branch only: a post-publication move-back returns status 9 (ROLLBACK_UNAVAILABLE). The reverse-migrator branch is not implemented: NOT_EXECUTED.",
-      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+      "notes": "A post-publication move-back without a reverse migrator returns status 9 (ROLLBACK_UNAVAILABLE). The reverse-migrator branch was NOT_EXECUTED in this run; migration_block_evidence covers it.",
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)",
+      "migration_block_evidence": {
+        "status": "TESTED",
+        "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53044466168",
+        "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+        "executed_material_steps": 1,
+        "source_repo": "atto-lang/atto-source.llvm",
+        "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2689",
+        "source_sha": "8f56186871db08f8f74d793f53e9c819f1c5222b",
+        "source_merge": "9ce61ffcad (llvm #2689 merged; the gate ran on the PR head source_sha)",
+        "markers": [
+          "ATTO_MIGRATION_CANARY_ROLLBACK_PASS hu=HU08,HU15 moved=14 of=40",
+          "ATTO_MIGRATION_FRESH_DOWNGRADE_PASS hu=HU08 block_image_kept_until_used=1 unloaded=1"
+        ],
+        "notes": "Reverse-migrator branch: with a downgrade to block, 14 of 40 actors move to version 2 and back to version 1, and an actor created on version 2 can also go back."
+      }
     },
     {
       "id": "HU14",
@@ -280,7 +338,22 @@
         "ATTO_DEPLOY_SCHEMA_MIGRATION_PASS canary_refused=1"
       ],
       "notes": "A schema-changing partial-traffic canary with no reverse migrator is refused (status 9).",
-      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)"
+      "source_merge": "4a202e0bd5 (llvm #2492 merged; the gate ran on the PR head source_sha)",
+      "migration_block_evidence": {
+        "status": "TESTED",
+        "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53044466168",
+        "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+        "executed_material_steps": 1,
+        "source_repo": "atto-lang/atto-source.llvm",
+        "source_pr": "https://github.com/atto-lang/atto-source.llvm/pull/2689",
+        "source_sha": "8f56186871db08f8f74d793f53e9c819f1c5222b",
+        "source_merge": "9ce61ffcad (llvm #2689 merged; the gate ran on the PR head source_sha)",
+        "markers": [
+          "ATTO_MIGRATION_CANARY_ROLLBACK_PASS hu=HU08,HU15 moved=14 of=40",
+          "ATTO_MIGRATION_FAILED_CANARY_ROLLBACK_PASS hu=HU07,HU15 by_hand=1 by_controller=1"
+        ],
+        "notes": "The positive counterpart: a canary whose version has a downgrade to block is admitted, and it returns to version 1 both by hand and through the controller after a failed migration."
+      }
     },
     {
       "id": "HU01",
@@ -442,6 +515,93 @@
         "staged": 32
       },
       "notes": "One byte under the staged size is refused with NoMemory; block and values are unchanged, and a budget equal to the staged size succeeds. Host API test of the actor-memory half; no compiled .atto image is published."
+    },
+    {
+      "id": "HU05",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53038902295",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 2,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1365",
+      "source_sha": "4f60c6ac6d5c48ce98e75822508c654ebd626d2a",
+      "source_merge": "3a4a5875b8 (net #1365 merged; the gate ran on the PR head source_sha)",
+      "admission": "COMPILE_TIME",
+      "diagnostic": "E_UPGRADE_STATE_DUPLICATED",
+      "markers": [
+        "SUITE_LEDGER ran=150 failed=0"
+      ],
+      "notes": "Partial: ActorScalarSourceTests, one of the 150 suites, compiles the 18 refusal files shared with LLVM and requires each expected message. read-after-drop.atto and assigned-twice.atto carry this code. Actor fields are ints there, so a real move of an owned value is NOT_EXECUTED."
+    },
+    {
+      "id": "HU06",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53038902295",
+      "runner": "ubuntu-24.04 (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 2,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1365",
+      "source_sha": "4f60c6ac6d5c48ce98e75822508c654ebd626d2a",
+      "source_merge": "3a4a5875b8 (net #1365 merged; the gate ran on the PR head source_sha)",
+      "admission": "COMPILE_TIME",
+      "diagnostic": "E_UPGRADE_MIGRATE_IMPURE",
+      "markers": [
+        "SUITE_LEDGER ran=150 failed=0"
+      ],
+      "notes": "ActorScalarSourceTests, one of the 150 suites, requires this code for a block that prints, calls a function or reads the new state. await in a block has no test of its own: NOT_EXECUTED."
+    },
+    {
+      "id": "HU07",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53038902295",
+      "runner": "ubuntu-24.04 and windows-2022 NativeAOT, dynamic code disabled (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 2,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1365",
+      "source_sha": "4f60c6ac6d5c48ce98e75822508c654ebd626d2a",
+      "source_merge": "3a4a5875b8 (net #1365 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS ActorMigrationBlockChecks histories=9",
+        "NATIVE_COUNTER_DYNAMIC_CODE_DISABLED"
+      ],
+      "notes": "A block that divides by zero returns Declined with 'migration block failed'. The old code stays current and the next reply is computed from the old state, for 2 of the 9 histories by construction. No heap digest is recorded on .NET."
+    },
+    {
+      "id": "HU08",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53038902295",
+      "runner": "ubuntu-24.04 and windows-2022 NativeAOT, dynamic code disabled (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 2,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1365",
+      "source_sha": "4f60c6ac6d5c48ce98e75822508c654ebd626d2a",
+      "source_merge": "3a4a5875b8 (net #1365 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS ActorMigrationBlockChecks histories=9",
+        "NATIVE_COUNTER_DYNAMIC_CODE_DISABLED"
+      ],
+      "notes": "Both branches: version 3 has no way back, so its move-back is refused and it keeps serving; version 2 has a downgrade to block and moves back with the writes made on it kept. The single-actor refusal is reported as status Shape; only the traffic call names RollbackUnavailable."
+    },
+    {
+      "id": "HU15",
+      "profile": "dotnet",
+      "status": "TESTED",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53038902295",
+      "runner": "ubuntu-24.04 and windows-2022 NativeAOT, dynamic code disabled (public mirror; atto-lang Actions billing-blocked)",
+      "executed_material_steps": 2,
+      "source_repo": "atto-lang/atto-source.net",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1365",
+      "source_sha": "4f60c6ac6d5c48ce98e75822508c654ebd626d2a",
+      "source_merge": "3a4a5875b8 (net #1365 merged; the gate ran on the PR head source_sha)",
+      "markers": [
+        "PASS ActorMigrationBlockChecks histories=9",
+        "NATIVE_COUNTER_DYNAMIC_CODE_DISABLED"
+      ],
+      "notes": "Partial traffic to a version with no way back returns RollbackUnavailable and routes nothing. The same 30 percent split to a version with a downgrade to block is admitted over 60 actors."
     }
   ],
   "assertions_not_tested": [

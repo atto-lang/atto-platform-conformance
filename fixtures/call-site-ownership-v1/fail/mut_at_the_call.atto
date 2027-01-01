@@ -1,0 +1,11 @@
+// expect-error: E_CALLSITE_MUT_REQUIRES_BORROW
+// `mut` belongs to the parameter, not to the call.
+define class Item as
+  pub let int x;
+end
+fnc bump(mut Item item): void { set item.x <- item.x + 1; return; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  bump(mut a);
+  return a.x;
+}

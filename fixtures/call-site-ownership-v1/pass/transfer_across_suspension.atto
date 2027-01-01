@@ -1,0 +1,10 @@
+// A suspending function owns a transferred value after it suspends.
+define class Item as
+  pub let int x;
+end
+susp fnc later(mut Item item): int { await process.sleep_async(5); return item.x; }
+pub susp fnc main(): int {
+  let mut Item a = new Item(42);
+  val int n = await later(take! a);
+  return n;
+}

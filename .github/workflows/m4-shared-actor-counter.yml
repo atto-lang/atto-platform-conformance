@@ -3,17 +3,28 @@ on:
   pull_request:
     paths:
       - 'fixtures/m4/shared_actor_counter.atto'
+      - 'fixtures/m4/shared_actor_counter_v2.atto'
       - 'contracts/m4-shared-actor-counter-v1.json'
+      - 'contracts/m4-shared-actor-counter-v2.json'
       - 'tests/test_m4_shared_actor_counter.py'
+      - 'tests/m4-shared-actor-counter-v2.test.mjs'
       - '.github/workflows/m4-shared-actor-counter.yml'
   push:
     paths:
       - 'fixtures/m4/shared_actor_counter.atto'
+      - 'fixtures/m4/shared_actor_counter_v2.atto'
       - 'contracts/m4-shared-actor-counter-v1.json'
+      - 'contracts/m4-shared-actor-counter-v2.json'
       - 'tests/test_m4_shared_actor_counter.py'
+      - 'tests/m4-shared-actor-counter-v2.test.mjs'
       - '.github/workflows/m4-shared-actor-counter.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: m4-shared-actor-counter-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   source-semantic-contract-only:
     runs-on: ubuntu-24.04
@@ -33,5 +44,7 @@ jobs:
       - name: Validate exact source blob and 11 mutation/semantic checks
         run: |
           python3 -m unittest discover -s tests -p test_m4_shared_actor_counter.py -v
+      - name: Validate version 2 source and contract
+        run: node --test tests/m4-shared-actor-counter-v2.test.mjs
       - name: No executable guest certification in this contract job
         run: echo 'M4_CONTRACT_CHECK_ONLY; LLVM/GRAAL_GUEST_EXECUTION_MUST_BE_SEPARATELY_PROVEN'

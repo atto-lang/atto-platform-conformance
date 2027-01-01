@@ -1,0 +1,365 @@
+{
+  "schema": "atto.call-site-ownership-evidence.v1",
+  "contract": "contracts/call-site-ownership-v1.json",
+  "date": "2026-12-31",
+  "platform": "macOS arm64",
+  "method": "Each pass fixture was compiled to a native executable and run. Each fail fixture was only compiled. A diagnostic is the compiler's first error, without file name and offset.",
+  "not_executed": [
+    "atto-source.rs",
+    "atto-source.java"
+  ],
+  "backends": {
+    "cranelift": {
+      "repository": "atto-lang/atto-source.cranelift",
+      "compiler_commit": "7c342692f1f6b1db34f096decbc08af277bf6b03",
+      "runtime": {
+        "repository": "atto-lang/atto-source.llvm",
+        "commit": "9502ad6cb510b04c8ceb62d908f5ca8bba77cbcc"
+      },
+      "results": {
+        "each_parameter_alone": {
+          "exit": 81
+        },
+        "interface_known_class_lends": {
+          "exit": 42
+        },
+        "interface_mut_lent_and_transferred": {
+          "exit": 42
+        },
+        "interface_rebind_transferred": {
+          "exit": 42
+        },
+        "kept_on_one_path": {
+          "exit": 42
+        },
+        "mut_lent": {
+          "exit": 42
+        },
+        "mut_transferred_to_writer": {
+          "exit": 42
+        },
+        "mut_written_and_kept": {
+          "exit": 42
+        },
+        "new_object_is_a_transfer": {
+          "exit": 42
+        },
+        "rebind_kept": {
+          "exit": 41
+        },
+        "rebind_lent_to_reader": {
+          "exit": 42
+        },
+        "rebind_mut_lent_and_transferred": {
+          "exit": 71
+        },
+        "task_outlives_its_caller": {
+          "accepted": false,
+          "diagnostic": "suspending call requires suspendable owner in callable start"
+        },
+        "transfer_across_suspension": {
+          "exit": 42
+        },
+        "interface_mut_kept_by_implementation": {
+          "accepted": false,
+          "diagnostic": "interface implementation signature mismatch bump"
+        },
+        "interface_rebind_lent": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable send"
+        },
+        "kept_on_one_path_lent": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "loan_forwarded_as_transfer": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable leak"
+        },
+        "mut_at_the_call": {
+          "accepted": false,
+          "diagnostic": "E_CALLSITE_MUT_REQUIRES_BORROW: use borrow! for a mutable formal"
+        },
+        "mut_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "mut_lent_across_suspension": {
+          "accepted": false,
+          "diagnostic": "exclusive call loan cannot cross suspension in callable main"
+        },
+        "operator_after_rebind": {
+          "accepted": false,
+          "diagnostic": "an ownership operator belongs at the call, not in a rebind parameter"
+        },
+        "plain_argument_to_mut": {
+          "accepted": false,
+          "diagnostic": "E_BORROW_MUT_REQUIRED: mutable formal item requires an exclusive borrow! in callable main"
+        },
+        "rebind_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "rebind_kept_plain_argument": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "take_in_signature": {
+          "accepted": true
+        },
+        "transfer_to_plain_parameter": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take! requires a consuming formal, not a read or write loan; declare the parameter mut or rebind in callable main"
+        },
+        "transfer_while_lent": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "use_after_transfer_to_reader": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: a in callable main"
+        },
+        "write_through_rebind": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: a readonly loan cannot acquire exclusive authority in callable write"
+        }
+      },
+      "not_conforming": {
+        "take_in_signature": "Accepted on purpose while libraries still use the old spelling.",
+        "task_outlives_its_caller": "Refused: this compiler starts a task only from a suspending function. .NET runs the program."
+      }
+    },
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler_commit": "52427609ea7b00096bec67826a03421009c9af68",
+      "branch": "land/llvm-demos-20261231",
+      "results": {
+        "each_parameter_alone": {
+          "exit": 81
+        },
+        "interface_known_class_lends": {
+          "exit": 42
+        },
+        "interface_mut_lent_and_transferred": {
+          "exit": 42
+        },
+        "interface_rebind_transferred": {
+          "exit": 42
+        },
+        "kept_on_one_path": {
+          "exit": 42
+        },
+        "mut_lent": {
+          "exit": 42
+        },
+        "mut_transferred_to_writer": {
+          "exit": 42
+        },
+        "mut_written_and_kept": {
+          "exit": 42
+        },
+        "new_object_is_a_transfer": {
+          "exit": 42
+        },
+        "rebind_kept": {
+          "exit": 41
+        },
+        "rebind_lent_to_reader": {
+          "exit": 42
+        },
+        "rebind_mut_lent_and_transferred": {
+          "exit": 71
+        },
+        "task_outlives_its_caller": {
+          "accepted": false,
+          "diagnostic": "suspending call requires suspendable owner in callable start"
+        },
+        "transfer_across_suspension": {
+          "exit": 42
+        },
+        "interface_mut_kept_by_implementation": {
+          "accepted": false,
+          "diagnostic": "interface implementation signature mismatch bump"
+        },
+        "interface_rebind_lent": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable send"
+        },
+        "kept_on_one_path_lent": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "loan_forwarded_as_transfer": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable leak"
+        },
+        "mut_at_the_call": {
+          "accepted": false,
+          "diagnostic": "E_CALLSITE_MUT_REQUIRES_BORROW: use borrow! for a mutable formal"
+        },
+        "mut_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "mut_lent_across_suspension": {
+          "accepted": false,
+          "diagnostic": "exclusive call loan cannot cross suspension in callable main"
+        },
+        "operator_after_rebind": {
+          "accepted": false,
+          "diagnostic": "an ownership operator belongs at the call, not in a rebind parameter"
+        },
+        "plain_argument_to_mut": {
+          "accepted": false,
+          "diagnostic": "E_BORROW_MUT_REQUIRED: mutable formal item requires an exclusive borrow! in callable main"
+        },
+        "rebind_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "rebind_kept_plain_argument": {
+          "accepted": false,
+          "diagnostic": "E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main"
+        },
+        "take_in_signature": {
+          "accepted": true
+        },
+        "transfer_to_plain_parameter": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take! requires a consuming formal, not a read or write loan; declare the parameter mut or rebind in callable main"
+        },
+        "transfer_while_lent": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: take requires an owner without any active loans in callable main"
+        },
+        "use_after_transfer_to_reader": {
+          "accepted": false,
+          "diagnostic": "E_MOVED: use after move: a in callable main"
+        },
+        "write_through_rebind": {
+          "accepted": false,
+          "diagnostic": "E_BORROW: a readonly loan cannot acquire exclusive authority in callable write"
+        }
+      },
+      "not_conforming": {
+        "take_in_signature": "Accepted on purpose while libraries still use the old spelling.",
+        "task_outlives_its_caller": "Refused: this compiler starts a task only from a suspending function. .NET runs the program."
+      }
+    },
+    "net": {
+      "repository": "atto-lang/atto-source.net",
+      "compiler_commit": "fe41b475783de0b6c5096c40452d0ae45c4dd4ff",
+      "branch": "land/net-demos-20261231",
+      "results": {
+        "each_parameter_alone": {
+          "exit": 81
+        },
+        "interface_known_class_lends": {
+          "exit": 42
+        },
+        "interface_mut_lent_and_transferred": {
+          "exit": 42
+        },
+        "interface_rebind_transferred": {
+          "exit": 42
+        },
+        "kept_on_one_path": {
+          "exit": 42
+        },
+        "mut_lent": {
+          "exit": 42
+        },
+        "mut_transferred_to_writer": {
+          "exit": 42
+        },
+        "mut_written_and_kept": {
+          "exit": 42
+        },
+        "new_object_is_a_transfer": {
+          "exit": 42
+        },
+        "rebind_kept": {
+          "exit": 41
+        },
+        "rebind_lent_to_reader": {
+          "exit": 42
+        },
+        "rebind_mut_lent_and_transferred": {
+          "exit": 71
+        },
+        "task_outlives_its_caller": {
+          "exit": 42
+        },
+        "transfer_across_suspension": {
+          "exit": 42
+        },
+        "interface_mut_kept_by_implementation": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_TYPE: missing conforming interface method bump"
+        },
+        "interface_rebind_lent": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "kept_on_one_path_lent": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "loan_forwarded_as_transfer": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: take! requires an owning local place"
+        },
+        "mut_at_the_call": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: E_CALLSITE_MUT_REQUIRES_BORROW: mut is a declaration qualifier; use borrow! at the callsite"
+        },
+        "mut_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "mut_lent_across_suspension": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "operator_after_rebind": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_SIGNATURE: an ownership operator belongs at the call, not in a rebind formal"
+        },
+        "plain_argument_to_mut": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: E_BORROW_MUT_REQUIRED: writable formal requires borrow! of an owning place"
+        },
+        "rebind_kept_borrowed": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "rebind_kept_plain_argument": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take!"
+        },
+        "take_in_signature": {
+          "accepted": true
+        },
+        "transfer_to_plain_parameter": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: ownership transfer cannot initialize a readonly loan formal; declare it mut or rebind"
+        },
+        "transfer_while_lent": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_BORROW: cannot move an owner borrowed by an active loan"
+        },
+        "use_after_transfer_to_reader": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_MOVED: owner a has already moved"
+        },
+        "write_through_rebind": {
+          "accepted": false,
+          "diagnostic": "NET_NOMINAL_OWNERSHIP: assignment requires a rebindable place"
+        }
+      },
+      "not_conforming": {
+        "take_in_signature": "Accepted on purpose while libraries still use the old spelling."
+      }
+    }
+  }
+}

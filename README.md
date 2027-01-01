@@ -36,6 +36,27 @@ This repository is maintained at [atto-lang/atto-platform-conformance](https://g
 
 [Java PR #1736](https://github.com/atto-lang/atto-source.java/pull/1736) is the narrow **current-main** forward-port corresponding to this numerical fixture set. It preserves newer `Result` trap handling rather than overwriting it from stale [Java #1329](https://github.com/atto-lang/atto-source.java/pull/1329). Its source CI [run 44968407111](https://github.com/atto-lang/atto-source.java/actions/runs/44968407111) has zero steps; all target compiler lanes remain `not_executed`, including Java native AOT.
 
+## Parameter order: `int a` and `a: int`
+
+Every compiler must accept both orders in `fnc`, `routine` and `mtd` ([rule](https://github.com/atto-lang/atto-spec/blob/main/spec/01-source-and-syntax.md)):
+
+```atto
+fnc hi(int a, bool b) -> void {}
+fnc hi(a: int, b: bool) -> void {}
+
+routine hi(int a, bool b) -> void {}
+routine hi(a: int, b: bool) -> void {}
+
+mtd (X self) hi(int a, bool b) -> void {}
+mtd (X self) hi(a: int, b: bool) -> void {}
+```
+
+Each pair is one declaration written two ways, so declaring both in one program is a duplicate. The [twelve fixtures](fixtures/parameter-order-v1/manifest.json) cover each order, mixed lists and the duplicates. Run them against a compiler with:
+
+```sh
+node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v1 -- <command...>
+```
+
 ## Numeric guest source candidates — no execution proof
 
 [Manifest](fixtures/numeric-guest-v1/manifest.json) pins eleven canonical `.atto` programs for checked int/i64 division, remainder, zero divisors and MIN / -1 overflow. Each source has an independently verifiable Git blob SHA. Run `node --test tests/numeric-guest-source-v1.test.mjs` to validate the source-only contract (not compiler support).
@@ -664,3 +685,17 @@ See [Executable backend conformance review gate](docs/AOT_ZERO_GC_CONTROLLED_DYN
 ## Runtime deadlock obligations contract
 
 [runtime-deadlock-obligations-v1.json](contracts/runtime-deadlock-obligations-v1.json) records 29 runtime obligations (R1–R29) from [atto-spec runtime deadlock obligations v1](https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md): epoch-fenced wait tickets, cycle rejection with a witness, one lease-suspension diagnostic, non-suspending send with effect-system proof, generation-fenced replies, affine protocol handles, turn and reentrancy rules, structured scope parent edges, mandatory supervision intensity and ordered shutdown, typed deadlines, cancellation, fairness and wait-queue admission, telemetry, blocked-dump, deterministic single-thread explorer, remote wait boundary, STM, protocol duality and progress checking, model-checked standard-library protocols, a Ravenscar-style verified profile, blocking-call admission and carrier-exhaustion detection, lifecycle waits as wait-graph nodes (readiness, activation, drain, upgrade, migration), wakeup integrity and lane separation, resource and quota waits with fail-closed graph budgets, livelock classification and bounded teardown without self-join. It extends [cooperative-deadlock-v1.json](contracts/cooperative-deadlock-v1.json). Every backend row (java, llvm, forge, cranelift, net, wasm, rs, js) starts `NOT_EXECUTED`; the [registry integrity test](tests/runtime-deadlock-obligations-v1.test.mjs) checks structure only and does not execute a compiler or guest.
+
+## Consolidated conformance harnesses, suites, and benchmarks
+
+The following formerly standalone differential-parity, subsystem-conformance, and benchmark repositories are consolidated into `atto-platform-conformance` with full Git history and preserved `<repo>/heads/*`, `<repo>/tags/*`, and `<repo>/pull/*` tags:
+
+- [Cross-backend differential parity harness (`harness/compiler-parity/`)](harness/compiler-parity/README.md) — consolidated from `atto-compilers-parity-testing`.
+- [Parity verdict library and CLI contracts (`harness/atto-parity/`)](harness/atto-parity/README.md) — consolidated from `atto-parity.rs`.
+- [Hot-loading and generation-fencing conformance (`suites/hot-loading/`)](suites/hot-loading/README.md) — consolidated from `atto-hot-loading-tests`.
+- [Async, channel, mailbox, and scheduler proof harness (`suites/async-concurrency/`)](suites/async-concurrency/README.md) — consolidated from `async-testing`.
+- [Machine-learning and deterministic numeric conformance (`suites/ml-numeric/`)](suites/ml-numeric/README.md) — consolidated from `atto-ml-conformance`.
+- [CLI check-verdict and launcher conformance (`suites/cli/`)](suites/cli/README.md) — consolidated from `atto-cli-conformance`.
+- [Tooling schema, diagnostic, and runtime trace conformance (`suites/tooling/`)](suites/tooling/README.md) — consolidated from `atto-tooling-conformance`.
+- [Core runtime and actor messaging benchmarks (`benchmarks/core/`)](benchmarks/core/README.md) — consolidated from `atto-benchmarks`.
+- [HTTP / REST server performance benchmarks (`benchmarks/restful-server/`)](benchmarks/restful-server/README.md) — consolidated from `atto-restful-server-perf-benchmarks`.

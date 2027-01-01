@@ -7,6 +7,11 @@ on:
     paths: ['tests/actor-cache-migration-pins-v1.mjs', 'formal/ActorCacheMigrationBudget64.smt2', 'verification/ActorCacheMigrationV1.cpp', 'verification/ActorCacheMigrationV1.java', '.github/workflows/actor-cache-migration-pins.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: actor-cache-migration-pins-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   reference:
     runs-on: ubuntu-24.04

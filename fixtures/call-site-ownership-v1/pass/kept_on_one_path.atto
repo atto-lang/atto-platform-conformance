@@ -1,0 +1,23 @@
+// Keeping the value on one path is keeping it.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  pub constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc maybe(rebind Item item, bool keep): int {
+  if (keep) {
+    let Box b = new Box(take! item);
+    return b.get();
+  }
+  return item.x + 1;
+}
+pub fnc main(): int {
+  let mut Item a = new Item(20);
+  let mut Item b = new Item(21);
+  val int kept = maybe(take! a, true);
+  val int read = maybe(take! b, false);
+  return kept + read;
+}

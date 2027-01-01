@@ -7,6 +7,11 @@ on:
     paths: ['verification/formal/absolute-periodic-publication-v1.smt2', '.github/workflows/absolute-periodic-publication-v1.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: absolute-periodic-publication-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

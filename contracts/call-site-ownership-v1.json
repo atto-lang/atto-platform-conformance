@@ -1,0 +1,200 @@
+{
+  "schema": "atto.call-site-ownership.v1",
+  "version": 1,
+  "status": "THREE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "spec": {
+    "repository": "atto-lang/atto-spec",
+    "path": "decisions/2026-12-31-ownership-operators-call-site-only.md",
+    "commit": "6a98f5216b9d7345cc2169e0c0cba56c86814b88"
+  },
+  "rules": {
+    "signature": "borrow!, take!, share! and copy! never appear in a signature; a parameter that can receive ownership is mut, rebind or rebind mut",
+    "keeping": "when the body stores, returns or moves a mut or rebind parameter on any path, every call transfers it",
+    "borrowing": "when the body only reads or writes it, a call may lend or transfer, and a transfer still ends the caller's use",
+    "without_a_body": "rebind always needs a transfer; mut can be lent, so an implementation may not keep it"
+  },
+  "expected_error": "The canonical code. null means that every backend must reject the program but the code is not decided.",
+  "required_cases": [
+    {
+      "id": "each_parameter_alone",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/each_parameter_alone.atto",
+      "expected_exit": 81
+    },
+    {
+      "id": "interface_known_class_lends",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_known_class_lends.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_mut_lent_and_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_mut_lent_and_transferred.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_rebind_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_rebind_transferred.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "kept_on_one_path",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/kept_on_one_path.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_lent",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_lent.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_transferred_to_writer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_transferred_to_writer.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_written_and_kept",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_written_and_kept.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "new_object_is_a_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/new_object_is_a_transfer.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_kept",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_kept.atto",
+      "expected_exit": 41
+    },
+    {
+      "id": "rebind_lent_to_reader",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_lent_to_reader.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_mut_lent_and_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_mut_lent_and_transferred.atto",
+      "expected_exit": 71
+    },
+    {
+      "id": "task_outlives_its_caller",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/task_outlives_its_caller.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "transfer_across_suspension",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/transfer_across_suspension.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_mut_kept_by_implementation",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/interface_mut_kept_by_implementation.atto",
+      "expected_error": null
+    },
+    {
+      "id": "interface_rebind_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/interface_rebind_lent.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "kept_on_one_path_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/kept_on_one_path_lent.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loan_forwarded_as_transfer",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/loan_forwarded_as_transfer.atto",
+      "expected_error": null
+    },
+    {
+      "id": "mut_at_the_call",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_at_the_call.atto",
+      "expected_error": "E_CALLSITE_MUT_REQUIRES_BORROW"
+    },
+    {
+      "id": "mut_kept_borrowed",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_kept_borrowed.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "mut_lent_across_suspension",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_lent_across_suspension.atto",
+      "expected_error": null
+    },
+    {
+      "id": "operator_after_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/operator_after_rebind.atto",
+      "expected_error": null
+    },
+    {
+      "id": "plain_argument_to_mut",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/plain_argument_to_mut.atto",
+      "expected_error": "E_BORROW_MUT_REQUIRED"
+    },
+    {
+      "id": "rebind_kept_borrowed",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/rebind_kept_borrowed.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "rebind_kept_plain_argument",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/rebind_kept_plain_argument.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "take_in_signature",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/take_in_signature.atto",
+      "expected_error": null,
+      "required_from": "when the shared libraries no longer write take! in signatures"
+    },
+    {
+      "id": "transfer_to_plain_parameter",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/transfer_to_plain_parameter.atto",
+      "expected_error": "E_BORROW"
+    },
+    {
+      "id": "transfer_while_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/transfer_while_lent.atto",
+      "expected_error": null
+    },
+    {
+      "id": "use_after_transfer_to_reader",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/use_after_transfer_to_reader.atto",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "write_through_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/write_through_rebind.atto",
+      "expected_error": null
+    }
+  ]
+}

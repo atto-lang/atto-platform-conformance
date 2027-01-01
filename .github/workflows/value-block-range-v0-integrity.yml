@@ -16,6 +16,11 @@ on:
       - '.github/workflows/value-block-range-v0-integrity.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: value-block-range-v0-integrity-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   source-free-integrity-not-guest-evidence:
     runs-on: ubuntu-24.04

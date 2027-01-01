@@ -7,6 +7,11 @@ on:
     paths: ['formal/CleanupWakeReceipt.smt2','.github/workflows/cleanup-wake-receipt.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: cleanup-wake-receipt-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

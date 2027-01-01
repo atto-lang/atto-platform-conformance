@@ -7,6 +7,11 @@ on:
     paths: ['formal/select-late-arm-induction-v1.smt2', 'formal/select-late-arm-induction-v1.md', '.github/workflows/select-late-arm-induction.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: select-late-arm-induction-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-latest

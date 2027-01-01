@@ -7,6 +7,11 @@ on:
     paths: ['formal/sql_binding_fold_model_v1.mjs', '.github/workflows/sql-binding-fold-model-v1.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: sql-binding-fold-model-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   model:
     runs-on: ubuntu-24.04

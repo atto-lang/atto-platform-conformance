@@ -17,14 +17,14 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../fixtures/future-chaining/v2/', import.meta.url));
 const expected = new Map([
-  ['flat-map-one-layer', ['positive', '42', 'db7006ae3b564c8ebcb80680ac113a72c065f507']],
-  ['flat-map-preserves-deeper-nesting', ['positive', '84', '2cf2bff1a2f516fde2b8f85272bacf52de180d55']],
-  ['map-preserves-nested', ['positive', '42', 'c62fbae210bc2c501cb1b30a6887219086f78391']],
-  ['flatten-one-layer', ['positive', '42', 'ce032c78f574d0d61f0496a719d881af63dc580c']],
-  ['reject-flat-map-scalar', ['compile_reject', 'FUTURE_CALLBACK_NOT_FUTURE', '5f9f51d91f32bb1a7154f7bc1d1a4ece1015d94c']],
-  ['reject-flat-map-deeper-nesting', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', '979ea56ccb11c8e90ca2dcc7029ff081364eb8e4']],
-  ['reject-implicit-map-flatten', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', '8a2f07c2453763ed585462556cf1c4c5330774fd']],
-  ['reject-one-await-flatten', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', 'e99a49f2b30964cbdbba4cb6250859fbc1180fd6']]
+  ['flat-map-one-layer', ['positive', '42', '892dff20e112269d0d503823c17e9fd625f18a7f']],
+  ['flat-map-preserves-deeper-nesting', ['positive', '84', '17ce2374c8147509d146f58291cfc145035c51d9']],
+  ['map-preserves-nested', ['positive', '42', '519c18bcfcec89f69a1e8af730fa63d2f3f17b24']],
+  ['flatten-one-layer', ['positive', '42', '4a76079b3bbf791e6426428d99f8f7fc5395004c']],
+  ['reject-flat-map-scalar', ['compile_reject', 'FUTURE_CALLBACK_NOT_FUTURE', 'fa9630be8013ac1ff329f57477f57a42dd124000']],
+  ['reject-flat-map-deeper-nesting', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', 'e82f2b1a340552e07b44da3a81ce52310058ca46']],
+  ['reject-implicit-map-flatten', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', '1bc8cf251990d337e482edb97450ef954088f8a5']],
+  ['reject-one-await-flatten', ['compile_reject', 'WRAPPER_LAYER_MISMATCH', '853ab1bbadc67d0538e00e8c9764bdb8ca31e71f']]
 ]);
 const hash = (algo, data) => createHash(algo).update(data).digest('hex');
 const blobSha1 = data => createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex');
