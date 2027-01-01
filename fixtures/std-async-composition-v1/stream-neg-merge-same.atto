@@ -1,8 +1,7 @@
 // Rejected: one Stream value used twice.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
-  val Channel<int> a = Channel.new<int>(8);
-  writech a, 1;
-  a.close();
-  val s = Stream.from_ch(a);
-  val it = Stream.merge([s, s]).async_iter();
+  val Channel<int> ch = Channel.new<int>(4);
+  val s = stream.from_ch(ch);
+  val it = stream.merge<int>([take! s, take! s]);
 }

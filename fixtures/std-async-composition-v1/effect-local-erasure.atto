@@ -1,5 +1,8 @@
 // EFFECT-004: a binding may not erase the marker.
-pub susp fnc main(): void {
+fnc plain(): int {
   const f = susp |int x| : int -> x + 1;
-  stdio.stdout.write(f(1));
+  return f(1);
+}
+pub susp fnc main(): void {
+  stdio.stdout.write(plain());
 }

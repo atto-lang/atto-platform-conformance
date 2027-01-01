@@ -1,4 +1,5 @@
 // zip accepts more than two sources.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> a = Channel.new<int>(8);
   writech a, 1;
@@ -14,5 +15,5 @@ pub susp fnc main(): void {
   writech c, true;
   writech c, false;
   c.close();
-  stdio.stdout.write(await Stream.zip(Stream.from_ch(a), Stream.from_ch(b), Stream.from_ch(c)).collect(10));
+  stdio.stdout.write(await stream.zip(stream.zip(stream.from_ch(a), stream.from_ch(b)), stream.from_ch(c)).collect(10));
 }

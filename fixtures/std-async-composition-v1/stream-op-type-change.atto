@@ -1,9 +1,10 @@
 // map may change the element type.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(16);
   writech ch, 1;
   writech ch, 2;
   writech ch, 3;
   ch.close();
-  stdio.stdout.write(await Stream.from_ch(ch).map(|int x| -> x > 1).collect(5));
+  stdio.stdout.write(await stream.map(stream.from_ch(ch), |int x| -> x > 1).collect(5));
 }

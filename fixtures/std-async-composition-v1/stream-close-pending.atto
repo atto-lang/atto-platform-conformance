@@ -1,11 +1,10 @@
-import module future from "atto.std/future";
-// close cancels the pending pull, and later items stay in the channel.
+// A read that gives up at its due time leaves later items in the channel.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
-  val it = Stream.from_ch(ch).async_iter();
-  val pending = it.next();
-  await it.close();
-  stdio.stdout.write(await future.all_settled([pending]));
+  val it = stream.from_ch(ch);
+  val step = await it.next_until(process.monotonic_ns() + 20000000);
+  stdio.stdout.write(step.late);
   writech ch, 5;
   stdio.stdout.write(readch ch);
 }

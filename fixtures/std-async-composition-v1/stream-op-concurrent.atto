@@ -1,13 +1,8 @@
-import module future from "atto.std/future";
-// Overlapping pulls are rejected; the first completes.
+// A pipeline cannot be read by another task while its owner reads it.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
-  val it = Stream.from_ch(ch).map(|int x| -> x).async_iter();
-  val first = it.next();
-  val second = it.next();
-  stdio.stdout.write(await future.all_settled([second]));
-  writech ch, 7;
-  val step = await first;
-  stdio.stdout.write(step.value);
-  await it.close();
+  val it = stream.map(stream.from_ch(ch), |int x| -> x);
+  let Future<bool> first = task { val step = await it.next(); return step.ended; };
+  val second = await it.next();
 }
