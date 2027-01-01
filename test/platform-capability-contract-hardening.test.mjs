@@ -76,10 +76,10 @@ test("cannot dilute or extend v1 promotion rules without a version bump", () => 
     mutation(policy);
     denied(receipt(), policy, /promotionRules/);
   }
-  // Array ordering is not evidence; membership, count and uniqueness are.
+  // The v1 lists are sealed in order too, as platform-capability-mutation-matrix requires.
   const reordered = structuredClone(contract);
   reordered.promotionRules.all.reverse();
-  assert.equal(verifyPlatformCapabilityReceipt(receipt(), reordered).ok, true);
+  denied(receipt(), reordered, /promotionRules/);
 });
 
 test("v1 non-evidence taxonomy cannot be removed, duplicated or reclassified", () => {

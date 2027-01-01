@@ -17,7 +17,7 @@
   "authority_refs": [
     {
       "path": "contracts/full-aot-executable-gates-v1.json",
-      "git_blob_sha1": "40984e89e6e44b6963e5fe77f442184baf497368"
+      "git_blob_sha1": "3669d59bf4db8202febec2159cfe3a9815357616"
     },
     {
       "path": "contracts/aot-gc-tenant-evidence-v1.json",

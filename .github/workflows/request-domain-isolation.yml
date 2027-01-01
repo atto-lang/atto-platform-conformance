@@ -14,7 +14,7 @@ on:
       - 'formal/RequestCounterBoundary.java'
       - 'formal/RequestCounterBoundary.cs'
       - 'formal/request-counter-boundary.wat'
-      - 'formal/request-counter-wasm-test.mjs'
+      - 'formal/request-counter-wasm.check.mjs'
       - 'formal/request-completion-race-model.mjs'
       - 'formal/request-counter-boundary.sv'
       - '.github/workflows/request-domain-isolation.yml'
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           sudo apt-get install -y --no-install-recommends wabt iverilog
           wat2wasm formal/request-counter-boundary.wat -o "$RUNNER_TEMP/counter.wasm"
-          node formal/request-counter-wasm-test.mjs "$RUNNER_TEMP/counter.wasm"
+          node formal/request-counter-wasm.check.mjs "$RUNNER_TEMP/counter.wasm"
           dotnet new console --no-restore -o "$RUNNER_TEMP/counter-dotnet"
           cp formal/RequestCounterBoundary.cs "$RUNNER_TEMP/counter-dotnet/Program.cs"
           dotnet run --project "$RUNNER_TEMP/counter-dotnet" -c Release

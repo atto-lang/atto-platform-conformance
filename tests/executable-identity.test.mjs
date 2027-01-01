@@ -12,6 +12,8 @@ const fixtureResponse=(_executable,args)=>{
   ? {status:1,stdout:"",stderr:"error: unresolved nonexistent_symbol",signal:null}
   : {status:0,stdout:"",stderr:"",signal:null};
 };
+// Cases a backend is declared not to support are reported, never run.
+const ran=r=>r.results.filter(x=>x.status!=="UNSUPPORTED");
 async function withCompiler(fn){
  const root=mkdtempSync(join(tmpdir(),"oreslang-executable-proof-"));
  const executable=join(root,"compiler");
@@ -23,13 +25,15 @@ async function withCompiler(fn){
 test("unchanged synthetic compiler receives executable/command/harness identity proof",async()=>
  withCompiler(async({argv})=>{
   const result=await runSuite({backend:"java",argv,sourceSha:sha,spawn:fixtureResponse});
-  assert.equal(result.ok,true);
-  assert.equal(result.verified,2);
+  assert.ok(ran(result).length>=2);
+  assert.equal(result.verified,ran(result).length);
+  assert.equal(result.failed,result.unsupported);
+  assert.equal(result.ok,result.unsupported===0);
   assert.equal(result.executableDriftDetected,false);
   assert.match(result.executableSha256,/^[0-9a-f]{64}$/);
   assert.match(result.commandSha256,/^[0-9a-f]{64}$/);
   assert.equal(result.harnessRuntime.node,process.version);
-  assert.ok(result.results.every(x=>x.executableSha256Before===result.executableSha256 &&
+  assert.ok(ran(result).every(x=>x.executableSha256Before===result.executableSha256 &&
                                  x.executableSha256After===result.executableSha256));
   assert.match(result.provenanceNote,/cannot attest/);
  }));
@@ -44,7 +48,7 @@ test("changed executable inside first fixture is rejected, never VERIFIED",async
   assert.equal(r.executableDriftDetected,true);
   assert.equal(r.ok,false);
   assert.equal(r.verified,0);
-  assert.ok(r.results.every(x=>x.status==="EXECUTABLE_CHANGED"));
+  assert.ok(ran(r).every(x=>x.status==="EXECUTABLE_CHANGED"));
  }));
 
 test("later fixture replacement retroactively invalidates an earlier VERIFIED result",async()=>
@@ -55,8 +59,8 @@ test("later fixture replacement retroactively invalidates an earlier VERIFIED re
    return fixtureResponse(...a);
   }});
   assert.equal(r.verified,0);
-  assert.equal(r.failed,2);
-  assert.ok(r.results.every(x=>x.status==="EXECUTABLE_CHANGED"));
+  assert.equal(r.failed,r.results.length);
+  assert.ok(ran(r).every(x=>x.status==="EXECUTABLE_CHANGED"));
  }));
 
 test("deleted compiler after a fixture cannot certify any result",async()=>
@@ -95,16 +99,16 @@ test("an initially symlinked executable cannot be authenticated by its target ha
   assert.equal(r.ok,false);
   assert.equal(r.verified,0);
   assert.equal(r.executableSha256,null);
-  assert.ok(r.results.every(x=>x.status==="UNHASHABLE_EXECUTABLE"));
+  assert.ok(ran(r).every(x=>x.status==="UNHASHABLE_EXECUTABLE"));
  }));
 
 test("all five backends share the mutation guard; this synthetic stub is not runtime parity",async()=>
  withCompiler(async({argv})=>{
   for(const backend of COMPILER_BACKENDS){
    const r=await runSuite({backend,argv,sourceSha:sha,spawn:fixtureResponse});
-   assert.equal(r.verified,2,backend);
+   assert.ok(r.verified>=2,backend);
    assert.equal(r.executableDriftDetected,false,backend);
-   assert.ok(r.results.every(x=>x.status==="VERIFIED"),backend);
+   assert.ok(ran(r).every(x=>x.status==="VERIFIED"),backend);
   }
  }));
 

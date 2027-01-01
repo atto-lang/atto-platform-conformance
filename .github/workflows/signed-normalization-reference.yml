@@ -30,7 +30,7 @@ jobs:
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           cd formal/signed-normalization-reference
           test "$(git hash-object normalize.c)" = 863cf8ec39df7e225b33c935bb4d8e493dc73cee
-          test "$(git hash-object test.mjs)" = dac971db757a206bf217f2f15db8d0550ef67b40
+          test "$(git hash-object reference.check.mjs)" = dac971db757a206bf217f2f15db8d0550ef67b40
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends clang lld gcc
           for mode in gcc clang san; do
@@ -44,7 +44,7 @@ jobs:
             test "$result" = 'NORMALIZATION_NATIVE_PASS cases=250169'
           done
           clang --target=wasm32 -O2 -nostdlib -Wl,--no-entry -Wl,--export=normalize normalize.c -o "$RUNNER_TEMP/ref.wasm"
-          result=$(timeout 60s node test.mjs "$RUNNER_TEMP/ref.wasm")
+          result=$(timeout 60s node reference.check.mjs "$RUNNER_TEMP/ref.wasm")
           test "$result" = 'NORMALIZATION_WASM_PASS cases=250169'
           for mutant in OMIT_ADJUSTMENT WRONG_SIGN; do
             gcc -std=c11 -O2 -D"$mutant" normalize.c -o "$RUNNER_TEMP/mutant"
@@ -54,7 +54,7 @@ jobs:
             grep -Fx NORMALIZATION_MISMATCH "$RUNNER_TEMP/native.log"
             clang --target=wasm32 -O2 -nostdlib -D"$mutant" -Wl,--no-entry -Wl,--export=normalize normalize.c -o "$RUNNER_TEMP/mutant.wasm"
             rc=0
-            timeout 60s node test.mjs "$RUNNER_TEMP/mutant.wasm" > "$RUNNER_TEMP/wasm.log" 2>&1 || rc=$?
+            timeout 60s node reference.check.mjs "$RUNNER_TEMP/mutant.wasm" > "$RUNNER_TEMP/wasm.log" 2>&1 || rc=$?
             test "$rc" = 1
             grep -F 'AssertionError [ERR_ASSERTION]: NORMALIZATION_MISMATCH' "$RUNNER_TEMP/wasm.log"
           done
