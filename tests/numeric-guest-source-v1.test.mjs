@@ -51,7 +51,7 @@ test('candidate source is never mistaken for authenticated compiler/AOT evidence
   assert.match(accepted, /return\s+Integer\.div_trunc\(lhs, rhs\)/);
   assert.match(accepted, /return\s+Integer\.rem\(lhs, rhs\)/);
   const zeroDivisor = readFileSync(new URL('reject-i64-zero-divisor.atto', root), 'utf8');
-  assert.match(zeroDivisor, /7\s*\/\s*divisor/);
+  assert.match(zeroDivisor, /Integer\.div_trunc\(7, divisor\)/);
   const zeroRemainder = readFileSync(new URL('reject-i64-zero-remainder.atto', root), 'utf8');
   assert.match(zeroRemainder, /Integer\.rem\(7, divisor\)/);
   const overflow = readFileSync(new URL('reject-i64-min-overflow.atto', root), 'utf8');
