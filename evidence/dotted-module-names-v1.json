@@ -3,7 +3,7 @@
   "contract": "contracts/dotted-module-names-v1.json",
   "date": "2026-12-31",
   "platform": "macOS arm64",
-  "method": "Each pass fixture was compiled and run: natively for llvm and atto, in Node for js. Each fail fixture was only compiled. The reserved-word cases need the named commits, which were on pull request branches at the time.",
+  "method": "Each pass fixture was compiled and run: natively for llvm and atto, in Node for js. Each fail fixture was only compiled. The named commits are on main.",
   "not_executed": [
     "atto-source.rs",
     "atto-source.cranelift",
