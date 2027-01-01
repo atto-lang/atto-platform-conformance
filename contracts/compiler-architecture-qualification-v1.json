@@ -1,0 +1,451 @@
+{
+  "schema": "atto.compiler-architecture-qualification-snapshot.v1",
+  "scope": "12-workstream coordination overlay; not a replacement for normative contracts, authenticated receipts or full feature inventory",
+  "releaseQualified": false,
+  "profiles": [
+    {
+      "id": "java",
+      "repository": "atto-lang/atto-source.java",
+      "observed": {
+        "head": "ae95c32190a81d55e2767c95c1e973c53d8ae71f",
+        "tree": "7d8da3ee0e85cbd7b2a9e172712a6937f192a28b"
+      }
+    },
+    {
+      "id": "llvm",
+      "repository": "atto-lang/atto-source.llvm",
+      "observed": {
+        "head": "163b10a13eb406bf05f65728f49c21e674d03526",
+        "tree": "a6da01a583b68db34e350d88b4bf8df0bacc33a8"
+      }
+    },
+    {
+      "id": "net",
+      "repository": "atto-lang/atto-source.net",
+      "observed": {
+        "head": "ec9009c35285ac08506af153a21e86546b25f7a3",
+        "tree": "6cf144207527d7e91803e9a6a4d97cecd168e149"
+      }
+    },
+    {
+      "id": "wasm",
+      "repository": "atto-lang/atto-source.wasm",
+      "observed": {
+        "head": "ca79a43cec436f818f0c4e545a3d70f682598a85",
+        "tree": "07a8406fbec8c851f749dbfd47061b03a992d549"
+      }
+    },
+    {
+      "id": "forge",
+      "repository": "atto-lang/atto-source.forge",
+      "observed": {
+        "head": "fbc33de60494d87492e8eff85525f27051fc978e",
+        "tree": "f501a8a51c940616e9e1d99e865a74b474defb65"
+      }
+    },
+    {
+      "id": "cranelift",
+      "repository": "atto-lang/atto-source.cranelift",
+      "observed": {
+        "head": "9c26678ee1befe8d058034f4b49f4d6935e7e6fa",
+        "tree": "195796bb2044b0217a4ba99417d2c8680b5005b8"
+      }
+    },
+    {
+      "id": "rs",
+      "repository": "atto-lang/atto-source.rs",
+      "observed": {
+        "head": "ee5d3f6e59979063cd910f5f3b0df04eb6256e38",
+        "tree": "eb168d3f466cc5d86c6fab2554bf6c179204a3b6"
+      }
+    },
+    {
+      "id": "js",
+      "repository": "atto-lang/atto-source.js",
+      "observed": {
+        "head": "c67ba2c331b458b53ce60c83d9996b6aab6b102a",
+        "tree": "4dc5df58027e6e14c4302263da6863fa99cd8778"
+      }
+    },
+    {
+      "id": "atto",
+      "repository": "atto-lang/atto-source.atto",
+      "observed": {
+        "head": "df72fbd9ac8f009b6e266cba5ae3949a80934dbc",
+        "tree": "75b8c6d1bcf7c1c7d673db41dd7d87e307ed28d9"
+      }
+    },
+    {
+      "id": "hdl",
+      "repository": "atto-lang/atto-source.hdl",
+      "observed": {
+        "head": "61d5a38e04d93785c20536ded03cb3463339a555",
+        "tree": "520353434b35c63f963a0afd7d9279a24b1e5d43"
+      }
+    },
+    {
+      "id": "realtime",
+      "repository": "atto-lang/atto-source.realtime",
+      "observed": {
+        "head": "93e13cb1da1f3df3f13748c0d27376fac2fbea2a",
+        "tree": "eae3758e199d4d0a35be2e2a8026eb9f6f63756c"
+      }
+    },
+    {
+      "id": "wasmtime",
+      "repository": "atto-lang/atto-source.wasmtime",
+      "observed": null
+    },
+    {
+      "id": "rust",
+      "repository": "atto-lang/atto-source.rust",
+      "observed": null
+    },
+    {
+      "id": "mini",
+      "repository": "atto-lang/atto-source.mini",
+      "observed": null
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "rust-baseline",
+      "priority": "P0",
+      "dependsOn": [],
+      "references": [
+        "atto-source.rs#1989",
+        "atto-source.rs#2110",
+        "atto-source.rs#2006"
+      ],
+      "completion": "Locked all-target compile, strict clippy, complete test inventory, positive emitted guests and negative no-artifact cases; current-main source CI must be stepful.",
+      "cells": {
+        "java": "OUT_OF_WORKSTREAM_SCOPE",
+        "llvm": "OUT_OF_WORKSTREAM_SCOPE",
+        "net": "OUT_OF_WORKSTREAM_SCOPE",
+        "wasm": "OUT_OF_WORKSTREAM_SCOPE",
+        "forge": "OUT_OF_WORKSTREAM_SCOPE",
+        "cranelift": "OUT_OF_WORKSTREAM_SCOPE",
+        "rs": "UNASSESSED",
+        "js": "OUT_OF_WORKSTREAM_SCOPE",
+        "atto": "OUT_OF_WORKSTREAM_SCOPE",
+        "hdl": "OUT_OF_WORKSTREAM_SCOPE",
+        "realtime": "OUT_OF_WORKSTREAM_SCOPE",
+        "wasmtime": "OUT_OF_WORKSTREAM_SCOPE",
+        "rust": "OUT_OF_WORKSTREAM_SCOPE",
+        "mini": "OUT_OF_WORKSTREAM_SCOPE"
+      }
+    },
+    {
+      "id": "parity-matrix",
+      "priority": "P0",
+      "dependsOn": [],
+      "references": [
+        "contracts/atto-source-repository-parity-audit-v1.json",
+        "contracts/atto-source-toolchain-parity-v2.json"
+      ],
+      "completion": "Independently authenticated per-profile positive compilation, actual guest execution and negative diagnostics; no blanket promotion from another backend.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "hir-mir",
+      "priority": "P0",
+      "dependsOn": [
+        "rust-baseline"
+      ],
+      "references": [
+        "contracts/borrow-mir-v1/semantic-cases.json",
+        "contracts/effects-lifetimes-v1/contract.json"
+      ],
+      "completion": "Normalize typed places, ownership events, effects, cleanup edges and control flow; compare canonical traces across lowered guests.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "ownership-bang",
+      "priority": "P0",
+      "dependsOn": [
+        "hir-mir"
+      ],
+      "references": [
+        "contracts/ownership-vocabulary-v1.json",
+        "contracts/ownership-capabilities-v1.json"
+      ],
+      "completion": "Parser, formatter, checker and runtime agree on transfer, alias and lifetime semantics; moved owner and invalid aliases rejected.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "borrow-checking",
+      "priority": "P0",
+      "dependsOn": [
+        "hir-mir",
+        "ownership-bang"
+      ],
+      "references": [
+        "contracts/borrow-check-unification-v1.json",
+        "contracts/borrow-mir-v1/semantic-cases.json"
+      ],
+      "completion": "Path-sensitive lifetime proof/refinement for suspension, closure capture, actor handoff and FFI; positive and negative guests.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "immediate-cleanup",
+      "priority": "P0",
+      "dependsOn": [
+        "hir-mir",
+        "borrow-checking"
+      ],
+      "references": [
+        "atto-platform-conformance#2004",
+        "atto-spec#752",
+        "contracts/telemetry-using-scoped-v1.json"
+      ],
+      "completion": "Capacity-one reacquire before the next outside statement; LIFO and exactly-once release on all managed exits; preserve pending errors.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "mandatory-errors",
+      "priority": "P0",
+      "dependsOn": [
+        "hir-mir"
+      ],
+      "references": [
+        "atto-source.rs#306",
+        "contracts/explicit-error-disposition-logging-v1.json"
+      ],
+      "completion": "Every recoverable incident or must-handle value has an explicit disposition; no discarded obligations at joins or boundaries.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "throws-raises",
+      "priority": "P0",
+      "dependsOn": [
+        "mandatory-errors"
+      ],
+      "references": [
+        "atto-source.rs#306",
+        "contracts/effects-lifetimes-v1/contract.json"
+      ],
+      "completion": "Transitive nominal error sets, per-kind declarations, catch/trap/recover separation, unknown effects fail closed.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "result-option",
+      "priority": "P0",
+      "dependsOn": [
+        "mandatory-errors",
+        "ownership-bang"
+      ],
+      "references": [
+        "atto-source.rs#55",
+        "contracts/trap-result-guest-v1.json"
+      ],
+      "completion": "Exhaustive tagged matches, ownership-preserving propagation and exact target ABI; invalid variants emit no guest.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "mutation",
+      "priority": "P1",
+      "dependsOn": [
+        "hir-mir",
+        "borrow-checking"
+      ],
+      "references": [
+        "atto-source.rs#2109",
+        "atto-spec#748"
+      ],
+      "completion": "Explicit set; prefix/postfix and compound/arrow results; evaluate target once; checked overflow and no illegal mutation.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "named-generics",
+      "priority": "P1",
+      "dependsOn": [
+        "hir-mir"
+      ],
+      "references": [
+        "atto-platform-conformance#2009",
+        "contracts/named-generic-call-v1.json"
+      ],
+      "completion": "Colon argument/pun binding, generic defaults, source order, ownership/effects and formatter idempotence.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    },
+    {
+      "id": "structural-inspection",
+      "priority": "P1",
+      "dependsOn": [
+        "hir-mir",
+        "result-option"
+      ],
+      "references": [
+        "atto-spec#741",
+        "contracts/structural-member-witness-v1.json"
+      ],
+      "completion": "AOT metadata-based missing-key detection, distinguish missing versus present-null, static shape bounds; no runtime code generation.",
+      "cells": {
+        "java": "UNASSESSED",
+        "llvm": "UNASSESSED",
+        "net": "UNASSESSED",
+        "wasm": "UNASSESSED",
+        "forge": "UNASSESSED",
+        "cranelift": "UNASSESSED",
+        "rs": "UNASSESSED",
+        "js": "UNASSESSED",
+        "atto": "UNASSESSED",
+        "hdl": "UNASSESSED",
+        "realtime": "UNASSESSED",
+        "wasmtime": "UNASSESSED",
+        "rust": "UNASSESSED",
+        "mini": "UNASSESSED"
+      }
+    }
+  ]
+}
