@@ -5,7 +5,8 @@
     "int",
     "bool",
     "string",
-    "class"
+    "class",
+    "struct"
   ],
   "cases": [
     {
@@ -1836,6 +1837,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -1871,6 +1874,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -1903,6 +1908,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -1936,6 +1943,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -1970,6 +1979,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2007,6 +2018,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2038,6 +2051,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2074,6 +2089,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2103,6 +2120,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2130,6 +2149,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2157,6 +2178,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2182,6 +2205,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2216,6 +2241,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2243,6 +2270,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2271,6 +2300,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2306,6 +2337,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2340,6 +2373,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2367,6 +2402,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2394,6 +2431,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2423,6 +2462,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2453,6 +2494,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2488,6 +2531,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2522,6 +2567,8 @@
           "}"
         ],
         "shapes.atto": [
+          "use namespace shapes;",
+          "",
           "define pub class Point as",
           "    pub let mut int x = 1;",
           "    let int hidden = 7;",
@@ -2536,6 +2583,1012 @@
           "",
           "pub extension mtd (Point self) doubled(): int { return self.x * 2; }",
           "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-read",
+      "rule": "C3",
+      "result": 42,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    val p = Point{x: 40, y: 2};",
+          "    return p.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-write",
+      "rule": "S7",
+      "result": 24,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 10, y: 1};",
+          "    p.move_by(1);",
+          "    p.move_by(2);",
+          "    return p.sum() + 10;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-new-value",
+      "rule": "S7",
+      "result": 7,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 4, y: 3}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-field-order",
+      "rule": "C3",
+      "result": 13,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) packed(): int { return self.x * 10 + self.y; }",
+          "",
+          "pub fnc main(): int {",
+          "    val p = Point{y: 3, x: 1};",
+          "    return p.packed();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-returned-by-function",
+      "rule": "C3",
+      "result": 7,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import fnc make_point from \"./shapes.atto\";",
+          "import extension sum from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    val p = make_point(5);",
+          "    return p.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-returned-by-extension",
+      "rule": "S7",
+      "result": 16,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    val p = Point{x: 1, y: 2};",
+          "    val q = p.moved(10);",
+          "    return p.sum() + q.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-qualified-read",
+      "rule": "C5",
+      "result": 10,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import namespace points from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    val p = Point{x: 8, y: 2};",
+          "    return points.sum(p);",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-qualified-write",
+      "rule": "C5",
+      "result": 10,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import namespace points from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 5, y: 2};",
+          "    points.move_by(borrow! p, 3);",
+          "    return points.sum(p);",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-declared-by-caller",
+      "rule": "D1",
+      "result": 9,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) tripled(): int { return self.x * 3; }",
+          "",
+          "extension mtd (mut self: Point) grow(): void { self.x = self.tripled(); }",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 3, y: 0};",
+          "    p.grow();",
+          "    return p.x;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-through-loans",
+      "rule": "S7",
+      "result": 10,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "fnc push(mut Point p): void { p.move_by(5); }",
+          "",
+          "fnc show(Point p): int { return p.sum(); }",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 2, y: 3};",
+          "    push(borrow! p);",
+          "    return show(p);",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-bool-and-string-fields",
+      "rule": "C3",
+      "result": 21,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type User from \"./users.atto\";",
+          "",
+          "extension mtd (User self) score(): int {",
+          "    if self.active then return self.points + 1; fi",
+          "    return 0;",
+          "}",
+          "",
+          "extension mtd (User self) is_named(string name): bool { return self.name == name; }",
+          "",
+          "pub fnc main(): int {",
+          "    val u = User{name: \"ada\", active: true, points: 20};",
+          "    if u.is_named(\"bob\") then return 1; fi",
+          "    if u.is_named(\"ada\") then return u.score(); fi",
+          "    return 2;",
+          "}"
+        ],
+        "users.atto": [
+          "use namespace users;",
+          "",
+          "define pub struct User as",
+          "    string name;",
+          "    bool active;",
+          "    int points;",
+          "end"
+        ]
+      }
+    },
+    {
+      "name": "struct-same-name-in-two-files",
+      "rule": "C4",
+      "result": 12,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point as Flat from \"./shapes.atto\";",
+          "import type Point as Deep from \"./solids.atto\";",
+          "",
+          "extension mtd (Flat self) flat_size(): int { return self.x + self.y; }",
+          "",
+          "extension mtd (Deep self) deep_size(): int { return self.x * self.z; }",
+          "",
+          "pub fnc main(): int {",
+          "    val f = Flat{x: 1, y: 5};",
+          "    val d = Deep{x: 2, z: 3};",
+          "    return f.flat_size() + d.deep_size();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "solids.atto": [
+          "use namespace solids;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int z;",
+          "end"
+        ]
+      }
+    },
+    {
+      "name": "struct-owned",
+      "rule": "D2",
+      "reject": "E_EXTENSION_OWNED",
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "define struct Local as",
+          "    int x;",
+          "end",
+          "",
+          "extension mtd (Local self) f(): int { return 1; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-shadows-field",
+      "rule": "D4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) y(): int { return 1; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-alias-shadows-field",
+      "rule": "I4",
+      "reject": "E_EXTENSION_SHADOWS_MEMBER",
+      "control": "struct-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import extension sum as x from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-wrong-same-name",
+      "rule": "C4",
+      "reject": null,
+      "control": "struct-same-name-in-two-files",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point as Flat from \"./shapes.atto\";",
+          "import type Point as Deep from \"./solids.atto\";",
+          "",
+          "extension mtd (Flat self) flat_size(): int { return self.x + self.y; }",
+          "",
+          "pub fnc main(): int {",
+          "    val d = Deep{x: 2, z: 3};",
+          "    return d.flat_size();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "solids.atto": [
+          "use namespace solids;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int z;",
+          "end"
+        ]
+      }
+    },
+    {
+      "name": "struct-write-const",
+      "rule": "S7",
+      "reject": null,
+      "control": "struct-write",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    const p = Point{x: 2, y: 1};",
+          "    p.move_by(1);",
+          "    return p.x;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-write-readonly-parameter",
+      "rule": "S7",
+      "reject": null,
+      "control": "struct-through-loans",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "fnc push(Point p): void { p.move_by(5); }",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-write-readonly-self",
+      "rule": "S7",
+      "reject": null,
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) reset(): void { self.x = 2; }",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-aliased-argument",
+      "rule": "S7",
+      "reject": null,
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (mut self: Point) copy_from(Point other): void { self.x = other.x; }",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 1, y: 2};",
+          "    p.copy_from(p);",
+          "    return p.x;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-qualified-write-without-loan",
+      "rule": "C5",
+      "reject": null,
+      "control": "struct-qualified-write",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import namespace points from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    let mut p = Point{x: 5, y: 2};",
+          "    points.move_by(p, 3);",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-not-imported",
+      "rule": "C3",
+      "reject": null,
+      "control": "struct-qualified-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import namespace points from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    val p = Point{x: 5, y: 2};",
+          "    return p.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-private",
+      "rule": "D7",
+      "reject": "E_PRIVATE",
+      "control": "struct-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Hidden from \"./hidden.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "hidden.atto": [
+          "use namespace hidden;",
+          "",
+          "define struct Hidden as",
+          "    int x;",
+          "end",
+          "",
+          "pub fnc one(): int { return 1; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-missing-name",
+      "rule": "I5",
+      "reject": "E_UNBOUND",
+      "control": "struct-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Circle from \"./shapes.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-imported-as-class",
+      "rule": "I5",
+      "reject": "E_IMPORT_KIND",
+      "control": "struct-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import class Point from \"./shapes.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-imported-as-function",
+      "rule": "I5",
+      "reject": "E_IMPORT_KIND",
+      "control": "struct-read",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import fnc Point from \"./shapes.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return 1;",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-literal-misses-field",
+      "rule": "D1",
+      "reject": null,
+      "control": "struct-new-value",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 4}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-literal-unknown-field",
+      "rule": "D1",
+      "reject": null,
+      "control": "struct-new-value",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 4, y: 1, z: 2}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-literal-wrong-type",
+      "rule": "D1",
+      "reject": null,
+      "control": "struct-new-value",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: true, y: 1}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
         ]
       }
     }
