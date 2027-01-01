@@ -1,7 +1,7 @@
 {
   "schema": "atto.call-site-ownership.v1",
   "version": 1,
-  "status": "THREE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "FOUR_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
   "spec": {
     "repository": "atto-lang/atto-spec",
     "path": "decisions/2026-12-31-ownership-operators-call-site-only.md",
