@@ -6,10 +6,10 @@ define class Html as
     self.encoded = preescaped;
   }
   pub markup() -> String { return self.encoded; }
-  static fnc wrap(String tag, borrow! Html child) -> Html {
+  static fnc wrap(String tag, Html child) -> Html {
     return new Html("<" + tag + ">" + child.encoded + "</" + tag + ">");
   }
-  pub static html = fnc(borrow! Html child): Html -> Html.wrap("html", borrow! child);
+  pub static html = fnc(Html child): Html -> Html.wrap("html", borrow! child);
 end
 pub fnc main(): int {
   let Html child = new Html("&lt;safe&gt;");
