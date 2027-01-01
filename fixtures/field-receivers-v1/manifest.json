@@ -103,7 +103,8 @@
       "text": [
         "E_RECEIVER_READONLY",
         "assignment requires a rebindable place",
-        "cannot mutate through shared class borrow"
+        "cannot mutate through shared class borrow",
+        "a readonly loan cannot acquire exclusive authority"
       ]
     },
     {
@@ -115,7 +116,8 @@
       "text": [
         "E_RECEIVER_READONLY",
         "assignment requires a rebindable place",
-        "cannot mutate through shared class borrow"
+        "cannot mutate through shared class borrow",
+        "a readonly loan cannot acquire exclusive authority"
       ]
     },
     {
@@ -128,7 +130,9 @@
         "write requires mutable receiver",
         "operation requires a writable referent",
         "cannot mutably borrow immutable owner",
-        "mutable class method requires a fresh mutable owner"
+        "mutable class method requires a fresh mutable owner",
+        "exclusive loan requires writable object authority",
+        "cannot mutate field-mutating method receiver"
       ]
     },
     {
