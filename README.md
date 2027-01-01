@@ -518,7 +518,11 @@ Treat a normal nonprimitive call `inspect(owner)` as an implicit readonly
 `inspect(borrow! owner)` must yield identical scoped loan rights and retain
 the original owner; neither permits mutation or an owned return. Mutable
 `update(mut owner)` and explicit `update(borrow! mut owner)` require unique
-write authority. Consuming calls must use `take!` at the formal and caller.
+write authority. Consuming calls write `take!` at the call only; the parameter is
+marked `mut` or `rebind`. `borrow!`, `take!`, `share!` and `copy!` never appear
+in a signature (owner decision, 2026-12-31). Fixtures that still declare
+`borrow! T x` or `take! T x` predate that decision and are pinned to compilers
+that accept the old form; they are not evidence for the current rule.
 
 Related operations remain separate: `share!` requires frozen or guarded
 shared authority; `copy!` is a proven shallow copy and `copy!!` an
