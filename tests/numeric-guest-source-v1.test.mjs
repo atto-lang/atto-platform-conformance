@@ -48,7 +48,7 @@ test('candidate source is never mistaken for authenticated compiler/AOT evidence
     ]
   );
   const accepted = readFileSync(new URL('checked-i64-quotient.atto', root), 'utf8');
-  assert.match(accepted, /return\s+lhs\s*\/\s*rhs/);
+  assert.match(accepted, /return\s+Integer\.div_trunc\(lhs, rhs\)/);
   assert.match(accepted, /return\s+Integer\.rem\(lhs, rhs\)/);
   const zeroDivisor = readFileSync(new URL('reject-i64-zero-divisor.atto', root), 'utf8');
   assert.match(zeroDivisor, /7\s*\/\s*divisor/);
