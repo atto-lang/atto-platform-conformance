@@ -2729,6 +2729,42 @@
       }
     },
     {
+      "name": "struct-negative-literal-order",
+      "rule": "D1",
+      "result": 3,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{y: -1, x: 4}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
       "name": "struct-returned-by-function",
       "rule": "C3",
       "result": 7,
@@ -3030,6 +3066,48 @@
       }
     },
     {
+      "name": "struct-name-reused-by-import",
+      "rule": "D1",
+      "result": 42,
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import fnc from_own from \"./own.atto\";",
+          "import fnc twice, fnc held from \"./plain.atto\";",
+          "",
+          "define struct Extra as",
+          "    int m;",
+          "end",
+          "",
+          "fnc own(Extra e): int { return e.m; }",
+          "",
+          "pub fnc main(): int {",
+          "    return from_own() + twice(9) + held() + own(Extra{m: 2});",
+          "}"
+        ],
+        "own.atto": [
+          "use namespace own;",
+          "",
+          "define struct Extra as",
+          "    int n;",
+          "end",
+          "",
+          "fnc own(Extra e): int { return e.n; }",
+          "pub fnc from_own(): int { return own(Extra{n: 20}); }"
+        ],
+        "plain.atto": [
+          "use namespace plain;",
+          "",
+          "define pub struct Holder as",
+          "    int Extra;",
+          "end",
+          "",
+          "pub fnc twice(int Extra): int { return Extra + Extra; }",
+          "pub fnc held(): int { let h = Holder{Extra: 2}; return h.Extra; }"
+        ]
+      }
+    },
+    {
       "name": "struct-owned",
       "rule": "D2",
       "reject": "E_EXTENSION_OWNED",
@@ -3045,6 +3123,37 @@
           "",
           "pub fnc main(): int {",
           "    return 1;",
+          "}"
+        ]
+      }
+    },
+    {
+      "name": "struct-owned-across-files",
+      "rule": "D2",
+      "reject": "E_EXTENSION_OWNED",
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "use namespace shapes;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 40, y: 2}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
           "}"
         ]
       }
@@ -3531,6 +3640,43 @@
           "",
           "pub fnc main(): int {",
           "    return Point{x: 4, y: 1, z: 2}.sum();",
+          "}"
+        ],
+        "shapes.atto": [
+          "use namespace shapes;",
+          "",
+          "define pub struct Point as",
+          "    int x;",
+          "    int y;",
+          "end",
+          "",
+          "pub fnc make_point(int x): Point {",
+          "    return Point{x: x, y: 2};",
+          "}"
+        ],
+        "points.atto": [
+          "use namespace points;",
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "pub extension mtd (Point self) sum(): int { return self.x + self.y; }",
+          "pub extension mtd (mut self: Point) move_by(int n): void { self.x = self.x + n; }",
+          "pub extension mtd (Point self) moved(int n): Point { return Point{x: self.x + n, y: self.y}; }"
+        ]
+      }
+    },
+    {
+      "name": "struct-literal-repeats-field",
+      "rule": "D1",
+      "reject": "E_DUPLICATE",
+      "control": "struct-new-value",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "import extension sum, move_by, moved from \"./points.atto\";",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 4, y: 1, x: 2}.sum();",
           "}"
         ],
         "shapes.atto": [
