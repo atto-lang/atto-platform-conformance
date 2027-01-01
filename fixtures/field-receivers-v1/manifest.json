@@ -1,0 +1,131 @@
+{
+  "schema": "atto.field-receivers.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Methods declared outside a class that has a field. Run with bin/std-async-composition-v1.mjs --suite field-receivers-v1. A compiler that fails the matching positive case gets no credit for a rejection.",
+  "requirements": {
+    "R01": "A mut receiver lets a method outside its class write a let field, in every receiver spelling and parameter order",
+    "R02": "A receiver that names only the class leaves it to the body whether the method writes",
+    "R03": "A method may come before its class",
+    "R04": "A write is seen by later calls on the same object, and only on that object",
+    "R05": "A receiver written without mut promises that the method writes nothing, and the compiler checks it",
+    "R06": "A method that writes cannot be called through a const object",
+    "R07": "The receiver is not part of a method's identity, so two methods that differ only in mut are duplicates"
+  },
+  "cases": [
+    {
+      "source": "write-type-first.atto",
+      "plan_ids": [
+        "R01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-name-first.atto",
+      "plan_ids": [
+        "R01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-mixed.atto",
+      "plan_ids": [
+        "R01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-type-first-receiver.atto",
+      "plan_ids": [
+        "R01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-owner-only.atto",
+      "plan_ids": [
+        "R02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-before-class.atto",
+      "plan_ids": [
+        "R03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "void-write-then-read.atto",
+      "plan_ids": [
+        "R04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "two-objects.atto",
+      "plan_ids": [
+        "R04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "mut-without-fields.atto",
+      "plan_ids": [
+        "R01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-write-read-receiver.atto",
+      "plan_ids": [
+        "R05"
+      ],
+      "expect": "fail",
+      "text": [
+        "E_RECEIVER_READONLY"
+      ]
+    },
+    {
+      "source": "reject-write-read-receiver-type-first.atto",
+      "plan_ids": [
+        "R05"
+      ],
+      "expect": "fail",
+      "text": [
+        "E_RECEIVER_READONLY"
+      ]
+    },
+    {
+      "source": "reject-const-object.atto",
+      "plan_ids": [
+        "R06"
+      ],
+      "expect": "fail",
+      "text": [
+        "write requires mutable receiver"
+      ]
+    },
+    {
+      "source": "reject-both-receivers.atto",
+      "plan_ids": [
+        "R07"
+      ],
+      "expect": "fail",
+      "text": [
+        "duplicate",
+        "Duplicate",
+        "DUPLICATE"
+      ]
+    }
+  ]
+}

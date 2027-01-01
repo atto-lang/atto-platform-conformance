@@ -1,0 +1,7 @@
+define class X as
+end
+pub mtd (mut self: X) pick(a: int, int b) -> int { return a - b; }
+pub fnc main(): int {
+  val x = new X();
+  return x.pick(50, 8);
+}

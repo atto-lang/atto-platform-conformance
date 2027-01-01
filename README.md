@@ -57,6 +57,10 @@ Each pair is one declaration written two ways, so declaring both in one program 
 node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v1 -- <command...>
 ```
 
+## Methods that write a field from outside their class
+
+`mtd (mut self: Counter) add(int by) -> int` may write the fields of `Counter`; `(self: Counter)` may not, and `(Counter)` leaves it to the body ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md)). The [thirteen fixtures](fixtures/field-receivers-v1/manifest.json) cover each receiver spelling, both parameter orders, and the programs that must be refused. Run them with `--suite field-receivers-v1`, as above.
+
 ## Programs every compiler must refuse
 
 [`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
