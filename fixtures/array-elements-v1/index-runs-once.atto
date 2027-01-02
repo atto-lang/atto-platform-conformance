@@ -1,0 +1,12 @@
+define class Counter as
+  let int count;
+  pub constructor() { self.count = 0; }
+  pub next(mut self): int { self.count = self.count + 1; return self.count; }
+  pub get_count(self): int { return self.count; }
+end
+pub fnc main(): int {
+  let counter = new Counter();
+  let Array<int> items = [0, 0, 0];
+  items[counter.next()] = 41;
+  return items[1] + counter.get_count();
+}

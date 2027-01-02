@@ -1,0 +1,142 @@
+{
+  "schema": "atto.array-elements.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/language/array-slot-replacement-v1.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Reading and writing one element of an Array<int>. Run with bin/std-async-composition-v1.mjs --suite array-elements-v1. A panic program prints \"before\", uses a bad index, and returns 0 if it goes on, so a pass needs both the text and a failing exit. Negative indexes are not covered: the contract lists them as an open question. That a failed write leaves every element unchanged is not covered either, because a program cannot look after the panic.",
+  "requirements": {
+    "A01": "An index from 0 to size - 1 reads that element",
+    "A02": "A write replaces exactly one element",
+    "A03": "The index of a write runs once",
+    "A04": "An index equal to the size, or above it, panics on a read",
+    "A05": "An index equal to the size, or above it, panics on a write",
+    "A06": "A bad index is a panic (spec/17-primitives-and-core-types.md), so catch does not handle it",
+    "A07": "Elements are written through a parameter only if it is mut"
+  },
+  "cases": [
+    {
+      "source": "read-first-and-last.atto",
+      "plan_ids": [
+        "A01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "write-one-element.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "update-one-element.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "index-runs-once.atto",
+      "plan_ids": [
+        "A02",
+        "A03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "panic-read-at-size.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-read-far-past-the-end.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-write-at-size.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-write-far-past-the-end.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-update-at-size.atto",
+      "plan_ids": [
+        "A04",
+        "A05"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-read-is-not-caught.atto",
+      "plan_ids": [
+        "A04",
+        "A06"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "panic-write-is-not-caught.atto",
+      "plan_ids": [
+        "A05",
+        "A06"
+      ],
+      "expect": "fail",
+      "text": [
+        "before"
+      ]
+    },
+    {
+      "source": "write-through-mut-parameter.atto",
+      "plan_ids": [
+        "A07"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-write-through-plain-parameter.atto",
+      "plan_ids": [
+        "A07"
+      ],
+      "expect": "fail",
+      "text": [
+        "E_IMMUTABLE"
+      ],
+      "before_guest_code": true
+    }
+  ]
+}

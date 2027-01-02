@@ -1,0 +1,4 @@
+pub fnc main(): int {
+  let Array<int> items = [30, 1, 12];
+  return items[0] + items[items.size - 1];
+}
