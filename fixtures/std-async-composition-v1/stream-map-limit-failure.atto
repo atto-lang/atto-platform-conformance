@@ -1,0 +1,31 @@
+// A failure comes in its item's place and stays. Item 4 would work for an hour,
+// but is cancelled.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+fnc tell(Channel<int> ch, int x): void {
+  val told = try writech ch, x;
+  return;
+}
+pub susp fnc main(): void {
+  val Channel<int> stopped = Channel.new<int>(4);
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(numbers(4)), 4, susp |int x| : int -> {
+    if x == 3; do throw new Error("three"); fi
+    if x < 3; do await sleep(20 * (3 - x)); return x; fi
+    defer tell(stopped, x);
+    await sleep(3600000);
+    return x;
+  });
+  for (let int i = 0; i < 4; set i <- i + 1) {
+    try {
+      val step = await s.next();
+      stdio.println(step.item.unwrap_or(0).to_string());
+    } catch (e) { stdio.println(e.message); }
+  }
+  val int which = readch stopped;
+  stdio.stdout.write("stopped " + which.to_string());
+}

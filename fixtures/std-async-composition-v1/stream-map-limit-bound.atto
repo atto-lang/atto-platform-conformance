@@ -1,0 +1,20 @@
+// At most `limit` items are taken before a result is given. A read that gives up
+// at its due time loses no work.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  val Channel<int> ch = numbers(5);
+  val Channel<int> release = Channel.new<int>(5);
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(ch), 2, susp |int x| : int -> x * (readch release));
+  val step = await s.next_until(process.monotonic_ns() + 30000000);
+  val int left = readch ch;
+  stdio.stdout.write(if step.late then "late" else "early" fi);
+  stdio.stdout.write(", left " + left.to_string() + ", then ");
+  for (let int i = 0; i < 4; set i <- i + 1) { writech release, 1; }
+  for await (const n of s) { stdio.stdout.write(n.to_string() + " "); }
+}

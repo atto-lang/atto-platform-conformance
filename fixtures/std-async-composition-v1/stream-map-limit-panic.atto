@@ -1,0 +1,14 @@
+// A panic in a worker is not an ordinary failure, so it is not caught.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+susp fnc broken(int x): int { panic new Error("kaboom"); }
+pub susp fnc main(): void {
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(numbers(1)), 1, broken);
+  try { val step = await s.next(); } catch (e) { stdio.println("caught"); }
+  stdio.println("not reached");
+}

@@ -1,0 +1,20 @@
+// In a merge, work that is not ready does not hold up the other stream.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  val Channel<int> release = Channel.new<int>(2);
+  val Channel<int> other = Channel.new<int>(1);
+  val worked = stream.map_limit<int, int>(stream.from_ch<int>(numbers(2)), 2, susp |int x| : int -> x * (readch release));
+  val both = stream.merge<int>([take! worked, stream.from_ch<int>(other)]);
+  val Future<int> feeder = task { await sleep(30); writech other, 9; other.close(); return 0; };
+  for await (const n of both) {
+    stdio.stdout.write(n.to_string() + " ");
+    if n == 9; do writech release, 1; writech release, 1; fi
+  }
+  val fed = await feeder;
+}
