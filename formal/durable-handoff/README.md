@@ -49,3 +49,23 @@ the incarnation, checks the event sequence across two page boundaries,
 keeps stale handles, and drops the first downstream confirmation. The sink
 records 132 unique deliveries in 264 attempts per run. The test exercises
 one local SQLite database per run. It does not simulate a network quorum.
+
+## Replicated journal check
+
+With the same pinned journal checkout, copy `handoff.rs` to
+`net/tests/handoff.rs` and run
+`cargo test --locked --manifest-path net/Cargo.toml --test handoff -- --test-threads=1`.
+Each voter is a separate process on the same Linux host. Start with five
+voters and change membership to 3, 5 or 7 before appending. Stop the
+leader and enough other voters to leave exactly a majority alive.
+
+The new owner must observe all 16 earlier events and return the original
+receipt when the last call is retried. The old connection may report
+`Unknown` after a transport retry. A direct append using the old epoch
+at the new leader must return `StaleEpoch` with the new epoch. After
+16 more appends and restart, read every voter individually and require
+the same 32 events in order.
+
+This tests the replicated journal's Stream API. The SQLite actor mailbox
+above uses a separate local storage profile. Physical host loss and
+power failure are outside both checks.

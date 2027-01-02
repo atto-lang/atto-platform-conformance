@@ -1,4 +1,4 @@
-name: Durable handoff model and negative controls
+name: Durable handoff model and journal recovery
 on:
   pull_request:
     paths: ['formal/durable-handoff/**', '.github/workflows/durable-handoff.yml']
@@ -43,3 +43,27 @@ jobs:
           test ! -e journal/tests/actor_history.rs
           cp suite/formal/durable-handoff/actor_history.rs journal/tests/
           cargo test --locked --manifest-path journal/Cargo.toml --test actor_history
+  voter-handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: suite
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: atto-open-infra/atto-eventlog.rs
+          ref: 4c5c8030ba9f4d20d87db631274c3c0dd4c12185
+          persist-credentials: false
+          path: journal
+      - name: Run the replicated journal on three, five and seven voters
+        run: |
+          set -euo pipefail
+          test "$(git -C journal rev-parse HEAD)" = 4c5c8030ba9f4d20d87db631274c3c0dd4c12185
+          test ! -e journal/net/tests/handoff.rs
+          sudo apt-get update -q
+          sudo apt-get install -qy clang libsqlite3-dev
+          cp suite/formal/durable-handoff/handoff.rs journal/net/tests/
+          cargo test --locked --manifest-path journal/net/Cargo.toml --test handoff -- --test-threads=1 --nocapture
