@@ -1,7 +1,7 @@
 // Source-backed two-turn isolated actor conformance, v1.
 // main traps after any incorrect mailbox output or delivery order.
 define isoactor Counter as
-  let int count;
+  state { let int count; }
 
   on_start(): void {
     self.count = 0;

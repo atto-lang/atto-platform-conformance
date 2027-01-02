@@ -1,5 +1,5 @@
 define actor Worker as
-    let int state = 0;
+    state { let int state = 0; }
 end
 define value class Bad as
     pub final Worker worker;
