@@ -98,3 +98,17 @@ The shared case covers two independent observers, ordinary termination,
 a late observer and invalid arity. The native root currently permits
 65,536 watch allocations over its lifetime. Standalone Wasm supports a
 single incarnation per actor.
+
+## Runtime-local actor directory
+
+A trusted shared mail actor can register one or more names with
+`ref.register_name("worker")`. Each root has room for 256 entries and
+names contain 1 to 128 UTF-8 bytes. Registration returns false on collision.
+Only the registered actor reference can release the name using
+`ref.unregister_name("worker")`. A name becomes reusable after termination.
+
+`peer.lookup_name("worker")` uses the caller's existing reference as a type
+witness. A successful result carries another reference of the same actor
+type. Missing, terminated and differently typed entries return an error.
+The shared fixture checks that even two declarations with identical
+mail types cannot be confused.

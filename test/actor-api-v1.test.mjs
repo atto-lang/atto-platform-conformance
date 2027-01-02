@@ -41,6 +41,7 @@ function verify(results) {
         if (c.name === 'reject-mailbox-type') assert.match(c.diagnostic, /bool|message does not match/i);
         if (c.name === 'reject-mailbox-drop') assert.match(c.diagnostic, /reject|overflow/i);
         if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(c.name)) assert.match(c.diagnostic, /E_MAILBOX/);
+        if (c.name === 'reject-directory-type') assert.match(c.diagnostic, /string|text/i);
         if (c.name === 'reject-watch-arity') assert.match(c.diagnostic, /E_ACTOR_WATCH/);
         if (c.name === 'reject-pipe-source') assert.match(c.diagnostic, /future/i);
         if (c.name === 'reject-pipe-mail') assert.match(c.diagnostic, /bool/i);
