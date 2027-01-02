@@ -369,7 +369,7 @@ new base and retain its production source pins.
 | Draft | Head / tree | Core | Alloc | Std | Verification |
 | --- | --- | ---: | ---: | ---: | --- |
 | [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `4574af30c47af6e2578ed33ab6b5b35331eb675f` / `3bbd65506ea1ce65505a9d9712b3f16415245f5b` | 84.99% | 100% | 76.18% | 1,540 external Stage-0 scalar cases and a 31-check math/hash/cell guest returned 42. The host-projected source driver passed 187 programs, 346 denials and the imported guest linked with Clang returned 42. Latest origin jobs pending. |
-| [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `14aab2264059d78f32cb0aa95937101e34b378bc` / `a6e45adb69c890ce922365b866655209587c2195` | 91.33% | 96.72% | 76.46% | 160 actual replay guest receipts across the legacy and canonical imports, 14 proof/reference workflow jobs under local tools, four registry/package JUnit tests. Prior head's shared core and arena receipts are retained. |
+| [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `0ddd7a5503d4e9ea0c528b65a22bee44b1b9a594` / `1708dc0b30c2454ea61c4db218d8652b6f596f41` | 91.33% | 96.72% | 78.10% | 26 focused JUnit tests, six executed database-pool import selectors, canonical policy and ring-buffer guests, legacy log smoke, and 19 source tests. Earlier replay qualification is recorded below. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
@@ -393,7 +393,8 @@ core units. Its hosted assertion and test-result guests were rejected by
 generic-constraint and constructor-arity admission respectively. These runs
 establish cross-backend source evidence only.
 
-The Java draft's latest adoption pins canonical `alloc/replay_stream` at
+The Java replay adoption at prior head
+`14aab2264059d78f32cb0aa95937101e34b378bc` pins canonical `alloc/replay_stream` at
 `879c6b45309a144a115f7e81b001749b5c51248e`, with one local forwarding
 `window` export that preserves the existing relative-path API. Every prior
 pinned unit's bytes remain unchanged. The assembled replay source SHA-256 is
@@ -415,6 +416,22 @@ The origin JDK21 x64 gate is separate. Earlier exact head
 `a66b4ce5ac926765f8f88e36e6f9716b9756d485` supplied the 35 library harness
 cases, 42 executed targeted JUnit tests, ten launcher guests and arena
 differential receipts in the preceding comparison.
+
+The latest Java head retains the same common pin and packages the canonical
+`library/alloc/db_pool.atto` under the existing `@std/db_pool.ores` resource
+identity as well as `@atto.alloc/db_pool.atto`. The duplicate physical
+`stdlib/db_pool.atto` has been removed. Both packaged resources have SHA-256
+`e12f7a2df15673c7503b989ed1fdf201f79c0ca254609c9dcbac60d4dcd5fd43`.
+The hosted `stdlib/log.atto` forwards five severity and budget policy
+functions to `atto.std/log` and retains its existing `actor_id` record
+and queue API. The canonical `atto.std/log_buffer` ring buffer retains
+its `source_id` interface. The exact committed-tree audit reports 85.85%
+total Atto bytes. The three canonical fixtures match the common pin byte
+for byte. All 26 focused JUnit tests executed against the candidate classes
+and resources, with six database-pool selector receipts and successful
+canonical log-policy, 1,000-record ring-buffer and legacy log smoke guests.
+All 19 JavaScript source-contract tests passed. The normal Maven lifecycle
+was still compiling its full test tree at this evidence checkpoint.
 
 The realtime alloc gap is its preallocated trace-ring admission policy. The
 candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
