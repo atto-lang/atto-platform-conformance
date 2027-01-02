@@ -8,7 +8,8 @@ on:
       - 'fixtures/mutable-receiver-v1/**'
       - 'tools/mutable-receiver-v1.sh'
       - 'tools/mutable-receiver-v1.mjs'
-      - 'adapters/java/ImplicitSelfDifferentialTest.java'
+      - 'adapters/java/direct-receivers.rs'
+      - 'adapters/graal/ImplicitSelfDifferentialTest.java'
       - 'adapters/cil/**'
       - 'adapters/js/implicit-receiver-v1.mjs'
       - 'tools/implicit-receiver-v1.rs'
@@ -19,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  java:
+  java-direct:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -37,9 +38,34 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.java a8013e407b55f9ab56dc30ffa07c5ac4f11ec31a
-          cp platform-conformance/adapters/java/ImplicitSelfDifferentialTest.java source.java/src/test/java/dev/oreslang/
+          fetch source.java 64740226f16b03bc2f11167ca663d6059c5327bf
           cd source.java
+          mvn -B -ntp -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+          export COMPILER_CP="$PWD/target/classes:$(cat target/classpath.txt)"
+          cd ../platform-conformance
+          rustc --edition 2021 -Dwarnings adapters/java/direct-receivers.rs -o direct-receivers
+          ./direct-receivers
+  graal-hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        with:
+          java-version: '25'
+          distribution: graalvm
+      - run: |
+          set -eu
+          fetch() {
+            git init -q "$1"
+            git -C "$1" fetch --depth=1 https://github.com/atto-lang/atto-"$1".git "$2"
+            git -C "$1" checkout --detach FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$2"
+            echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
+          }
+          fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
+          fetch source.graal 80e2986fe145d07e85e10b0fa7607b4c33e0e724
+          cp platform-conformance/adapters/graal/ImplicitSelfDifferentialTest.java source.graal/src/test/java/dev/oreslang/
+          cd source.graal
           mvn -B -ntp -Dores.runtime.carriers=native -Ddispatch.corpus="$PWD/../platform-conformance/fixtures/implicit-receiver-v1" -Dtest=ImplicitSelfDifferentialTest -DfailIfNoTests=true test
           grep 'tests="16"' target/surefire-reports/TEST-dev.oreslang.ImplicitSelfDifferentialTest.xml | grep 'skipped="0"'
   net:
@@ -173,4 +199,32 @@ jobs:
           fetch source.rs 73390b672f2d334d56d798ad0cd8b25a391b6aab
           for compiler in source.js source.rs; do
             cargo run --locked --manifest-path common-source/tools/atto-stdlib/Cargo.toml -- --compiler "$compiler" check --upstream pinned-common
+          done
+
+  jvm-layers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - run: |
+          set -eu
+          fetch() {
+            git init -q "$1"
+            git -C "$1" fetch --depth=1 https://github.com/atto-lang/atto-"$1".git "$2"
+            git -C "$1" checkout --detach FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$2"
+            echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
+          }
+          fetch common-source ef9d877070f07a97e2fd026394beebcd6a9a9432
+          (cd common-source && node --test tests/library-layers.test.mjs && node src/library-layers.mjs .)
+          fetch source.java 64740226f16b03bc2f11167ca663d6059c5327bf
+          fetch source.graal 80e2986fe145d07e85e10b0fa7607b4c33e0e724
+          for compiler in source.java source.graal; do
+            lock="$compiler/vendor/atto-stdlib/lock.json"
+            sha=$(jq -er .upstream.commit "$lock")
+            tree=$(jq -er .upstream.tree "$lock")
+            [[ "$sha" =~ ^[0-9a-f]{40}$ && "$tree" =~ ^[0-9a-f]{40}$ ]]
+            git -C common-source fetch --depth=1 https://github.com/atto-lang/atto-common-source.git "$sha"
+            git -C common-source worktree add --detach "../pinned-$compiler" "$sha"
+            test "$(git -C "pinned-$compiler" rev-parse HEAD^{tree})" = "$tree"
+            cargo run --quiet --locked --manifest-path common-source/tools/atto-stdlib/Cargo.toml -- --compiler "$compiler" check --upstream "pinned-$compiler"
           done

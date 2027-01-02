@@ -9,7 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Shared LLVM fixtures. Hosted guest execution does not establish full guest AOT. */
+/** Graal hosted execution. These checks do not certify direct AOT or JIT compilation. */
 final class ImplicitSelfDifferentialTest {
     private static String read(String name) throws Exception {
         return Files.readString(Path.of(System.getProperty("dispatch.corpus"), name + ".atto"));
