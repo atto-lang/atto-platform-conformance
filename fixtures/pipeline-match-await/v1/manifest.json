@@ -422,14 +422,14 @@
       "expect": "exit",
       "exit": 42,
       "file": "incoming-alias-rebind.atto",
-      "sourceGitBlobSha1": "389e63ac3aea25b4f20d2baac14908d98809b57a",
+      "sourceGitBlobSha1": "cf26ae71e781fec83ea17d5cd000f712a33961b8",
       "confirmedBackends": []
     },
     {
       "id": "incoming-alias-fixed-reject",
       "expect": "reject",
       "file": "incoming-alias-fixed-reject.atto",
-      "sourceGitBlobSha1": "3f8fbcd373405d950a16bcc2779d78d46027f493",
+      "sourceGitBlobSha1": "bf9a4fef1bf267116fe3cb5c1ae172244e6f4c6d",
       "confirmedBackends": []
     },
     {

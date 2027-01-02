@@ -17,9 +17,9 @@ async fnc gen* fourth(): AsyncIterator<int> {
 }
 pub async fnc main(): int {
   let int total = 0;
-  for const value of first() { total = total + value; }
-  for const value of second() { total = total + value; }
-  for const value of third() { total = total + value; }
-  for await const value of fourth() { total = total + value; }
+  for const value of first() { set total <- total + value; }
+  for const value of second() { set total <- total + value; }
+  for const value of third() { set total <- total + value; }
+  for await const value of fourth() { set total <- total + value; }
   return total;
 }

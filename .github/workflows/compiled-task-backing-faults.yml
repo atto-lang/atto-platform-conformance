@@ -28,7 +28,7 @@ jobs:
           test "$(git hash-object 'verification/compiled-task-backing-v1/faults.mjs')" = 16fc9491ebb558c01b6cb4305839be680896bf98
           test "$(git hash-object 'verification/compiled-task-backing-v1/normal.atto')" = 24dcee9aeecd65c09a0e81b09f79ff6a62fd8bca
           test "$(git hash-object 'verification/compiled-task-backing-v1/trap.atto')" = d53232572037c198ba6bf25e0de1286b429d4bef
-          test "$(git hash-object 'verification/compiled-task-backing-v1/loop.atto')" = efd94d43d3f17f1b3d0b345b2898c8171702f356
+          test "$(git hash-object 'verification/compiled-task-backing-v1/loop.atto')" = bdefb5dd53ea9a403b0c0da418a05eab2d4fe475
           export GIT_TERMINAL_PROMPT=0
           fetch_public(){
            git init -q "$RUNNER_TEMP/$1"

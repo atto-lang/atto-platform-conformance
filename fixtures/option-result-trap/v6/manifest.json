@@ -27,7 +27,7 @@
     },
     {
       "path": "inline-task-failure.atto",
-      "git_blob_sha1": "446624a894788834550ac7a13a7a76ea5d06444c",
+      "git_blob_sha1": "f84983ca2da8f2c980cb9ebcac3440013e1da862",
       "expected": {
         "result": 42,
         "stdout": "D"

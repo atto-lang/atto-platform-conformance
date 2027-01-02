@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {validateDopGuestReceipt} from '../verification/dop-scalar-guest-v1.mjs';
 
 const contract = {contract: 'attolang.dop.scalar-guest/1',
-  fixture: {gitBlobSha: 'aedc778e3e8dd2940600f047540c159b0129830a'}};
+  fixture: {gitBlobSha: 'c8b514ba3f908e67835310898d8adbaec4d99d80'}};
 const hash = 'b'.repeat(64);
 const head = 'a'.repeat(40);
 const steps = ['checkout-head','compile-guest','execute-guest'].map((id, i) => ({

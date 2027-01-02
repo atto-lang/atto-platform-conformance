@@ -41,7 +41,7 @@
     {
       "id": "rebind-preserves-prior-view",
       "path": "fixtures/ordinary-string-view-candidate-v1/pass/rebind-preserves-prior-view.atto",
-      "source_blob_sha": "90557800f35459b7aa08905a819fe9764c65565d",
+      "source_blob_sha": "40124b92a066a6652c4450128d3e7288d9a77eb6",
       "expect": "accept",
       "expected_exit": 42
     },
