@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const backends = ['java', 'llvm', 'cranelift', 'net', 'rs'];
-const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle', 'pipe-self', 'watch', 'directory', 'behavior'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle', 'pipe-self', 'watch', 'directory', 'behavior', 'supervisor-child'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
-  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family'];
+  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family', 'reject-supervisor-child', 'reject-policy-parens'];
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const reports = backends.map(b => JSON.parse(read('evidence/actor-api-v1/' + b + '.json')));
 const hash = /^[a-f0-9]{64}$/;
@@ -42,6 +42,8 @@ function verify(results) {
         if (c.name === 'reject-mailbox-drop') assert.match(c.diagnostic, /reject|overflow/i);
         if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(c.name)) assert.match(c.diagnostic, /E_MAILBOX/);
         if (c.name.startsWith('reject-behavior-')) assert.match(c.diagnostic, /E_ACTOR_BEHAVIOR/);
+        if (c.name === 'reject-supervisor-child') assert.match(c.diagnostic, /E_SUPERVISOR_CHILD/);
+        if (c.name === 'reject-policy-parens') assert.match(c.diagnostic, /E_SUPERVISOR/);
         if (c.name === 'reject-directory-type') assert.match(c.diagnostic, /string|text/i);
         if (c.name === 'reject-watch-arity') assert.match(c.diagnostic, /E_ACTOR_WATCH/);
         if (c.name === 'reject-pipe-source') assert.match(c.diagnostic, /future/i);
@@ -60,7 +62,7 @@ function verify(results) {
   }
 }
 
-test('five local compiler receipts agree on all thirty actor guests', () => verify(reports));
+test('five local compiler receipts agree on all thirty-three actor guests', () => verify(reports));
 test('missing runs, dirty builds, stale inputs and false positives fail validation', () => {
   for (const mutate of [
     r => r.pop(), r => r[2].compiler.dirty = true, r => r[3].cases.pop(),
