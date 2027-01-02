@@ -31,6 +31,17 @@ test('every case is complete and has its own name', () => {
   }
 });
 
+test('local writes and loop counters use explicit updates in the heap programs', () => {
+  for (const c of cases) {
+    // Only statement starts and for updates. Declarations, named arguments,
+    // equality checks and writes through the sealed state have separate rules.
+    for (const line of c.source) {
+      const code = line.replace(/\/\/.*|"(?:\\.|[^"\\])*"/g, '');
+      assert.doesNotMatch(code, /(?:^|[;{]|\b(?:do|else)\b)\s*[a-zA-Z_]\w*\s*(?:=(?!=|>)|\+\+|--)/, c.name + ' ' + line);
+    }
+  }
+});
+
 test('core cases keep to the syntax that every compiler accepts', () => {
   for (const c of cases.filter((c) => c.name.startsWith('core-'))) {
     const code = c.source.join('\n').replace(/\/\/.*|"(?:\\.|[^"\\])*"/g, '');
