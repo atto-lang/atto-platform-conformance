@@ -1,0 +1,35 @@
+name: Reactive epoch oracle and proof
+on:
+  pull_request:
+    paths:
+      - 'research/actor-reactor/**'
+      - '.github/workflows/reactive-epoch.yml'
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check original and all fault injections
+        working-directory: research/actor-reactor
+        run: |
+          set -eu
+          git rev-parse HEAD 'HEAD^{tree}'
+          rustc --edition=2021 mutations.rs -o "$RUNNER_TEMP/mutations"
+          "$RUNNER_TEMP/mutations"
+      - name: Check induction and reachable counterexamples
+        working-directory: research/actor-reactor/proofs
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          z3 --version
+          actual=$(z3 diamond.smt2)
+          printf '%s\n' "$actual"
+          expected=$(printf '%s\n' unsat unsat sat sat sat sat sat sat sat sat sat sat sat sat)
+          test "$actual" = "$expected"
