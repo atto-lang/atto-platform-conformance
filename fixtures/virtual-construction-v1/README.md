@@ -150,3 +150,28 @@ node "$suite" llvm/native-c ../atto-source.llvm/frontend/target/debug/attoc
 ```
 
 For the other paths use the JVM commands above and the [native Rust](https://github.com/atto-lang/atto-source.rs/blob/main/native/STRUCT_VALUES.md), [CIL](https://github.com/atto-lang/atto-source.net/blob/main/verification/struct_values.md) and [Forge](https://github.com/atto-lang/atto-source.forge/blob/main/tests/struct_parity.py) instructions. Pass this fixture directory to each test.
+
+### Expanded static overload suite
+
+`static_overloads.py` pins 538 distinct programs and expected outcomes. The original 128 cases are a subset. The expansion crosses constructor attachment style, field delimiters, parameter spelling and declaration order. It checks complete typed matches, holes, named arguments, defaults referring to earlier parameters, ambiguous overloads and illegal uses of partially initialized `self`.
+
+* `A::make{}` initializes an empty shape directly, including when no zero-argument overload can win.
+* `A::make()` performs constructor resolution. The argument count can eliminate candidates. Selection also needs static types, supplied positions and valid omissions.
+* `int x` and `x: int` describe the same parameter. Omission defaults are checked at declaration and evaluated in formal order for the chosen overload. Supplied `None` remains distinct from an omitted argument.
+
+Positive cases compare full signed results for 377 programs. The 161 negative cases check primary diagnostics during compilation. Only the positive programs run in the emitted image. A separate `class_lifecycle.py` checks the 25 class constructor programs using the launcher on the classpath in `CP`. The historical multi-compiler evidence stays tied to the original source revisions.
+
+For the Java compiler, use the following from its repository root with JDK 21 or newer.
+
+```sh
+suite=../atto-platform-conformance/fixtures/virtual-construction-v1
+bash scripts/build-struct-aot.sh
+java -m jdk.compiler/com.sun.tools.javac.Main -proc:none -cp target/struct-compiler -d target/struct-compiler scripts/StructImageInputs.java
+python3 -B "$suite/qualify_expanded.py" jvm target/struct-compiler
+java -m jdk.compiler/com.sun.tools.javac.Main -proc:none -cp target/struct-compiler -d target/struct-compiler "$suite/StructIndexCheck.java"
+java -Xmx128m -cp target/struct-compiler dev.oreslang.parser.StructIndexCheck
+```
+
+On Linux with GraalVM, use `native-image` in place of `jvm` to add an isolated Native Image execution. In the separate Graal repository `truffle` exercises normal hosted evaluation. The `jit` and `hybrid` drivers test an opt-in closed scalar plan with compiled-code observations. They need compatible runtime and Truffle versions. Neither driver grants coverage to an arbitrary scheduled application.
+
+The Java index check compares 74,880 selections with a simple scan in both declaration orders. The timing loop constructs synthetic overload families with 1 through 10,000 members and queries exact and omitted signatures under a 128 MiB heap limit. Timings are informational. They do not change the source admission bound of 128 specialized members.
