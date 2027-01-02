@@ -9,7 +9,26 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift'};
+const required = ['java','llvm','net','cranelift'];
+// Spin's two Java launchers share a flag interface. Their execution evidence is disjoint.
+const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift', graal:'java'};
+const javaLanes = {
+  java: {repository:'atto-source.java', adapter:'java-native.sh', mode:'direct-native-image'},
+  graal: {repository:'atto-source.graal', adapter:'java-candidate.sh', mode:'hosted-truffle'}
+};
+export function passed(rows) {
+  return required.every(name=>rows[name]?.status==='PASSED_SUITE');
+}
+export function javaLane(name, origin, spin, probe, adapter) {
+  const lane = javaLanes[name];
+  const repo = origin.match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)atto-lang\/(atto-source\.(?:java|graal))(?:\.git)?\/?$/i);
+  if (repo?.[1].toLowerCase()!==lane.repository)
+    throw Error(name+' requires the atto-lang/'+lane.repository+' checkout');
+  const expected = resolve(spin,'scripts/adapters',lane.adapter);
+  if (probe!==expected || (adapter!==undefined && adapter!==expected))
+    throw Error(name+' requires Spin’s '+lane.adapter+' for the probe and execution');
+  return lane;
+}
 const LINKED = new Set(['alloc-budget-growth-v2','alloc-budget-growth-monotonic-v6',
   'escape-reserve-composition-v7','html-text-width-v1'].map(n=>'tests/fixtures/'+n+'.atto'));
 const signalPid = (pid, name) => { try { process.kill(pid, name); } catch (e) {
@@ -86,8 +105,8 @@ export function inventory(paths) {
 export function receipts(log, {programs, modules, linked}) {
   const lines = log.split(/\r?\n/);
   const records = lines.filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
-  return records.some(r=>r.result==='PASS' && r.checks===144 &&
-      r.functional_checks===119 && r.raw_wire_checks===25) &&
+  return records.some(r=>r.result==='PASS' && r.checks===151 &&
+      r.functional_checks===126 && r.raw_wire_checks===25) &&
     records.some(r=>r.result==='PASS' && r.fixture==='profiled-concurrent-server.atto' &&
       r.shared===16 && r.isolated===16 && r.accepted===33 && r.completed===33 &&
       r.active===0 && Number.isInteger(r.peak_active) && r.peak_active>=2 &&
@@ -109,7 +128,15 @@ async function check(spin, sha, name, cfg, row) {
   row.compiler = revision(root);
   row.compilerTree = git(root, 'rev-parse', 'HEAD^{tree}');
   row.probeHash = digest(probe);
-  const env = name==='java' ? {SPIN_JAVA_CHECKOUT:root,SPIN_JAVA_SHA:row.compiler} : {};
+  const adapter = cfg.adapter ? realpathSync(cfg.adapter) : undefined;
+  const env = {};
+  if (javaLanes[name]) {
+    const lane = javaLane(name,git(root,'remote','get-url','origin'),spin,probe,adapter);
+    git(spin,'ls-files','--error-unmatch','--','scripts/adapters/'+lane.adapter);
+    row.repository = 'atto-lang/'+lane.repository;
+    row.mode = lane.mode;
+    Object.assign(env,{SPIN_JAVA_CHECKOUT:root,SPIN_JAVA_SHA:row.compiler});
+  }
   row.check = await run(spin,'bash',['scripts/probe-compiler-entrypoints.sh',backends[name],probe],env);
   if (row.check.exit !== 0) { row.status='FAILED'; return; }
   const summary = row.check.stdout.trimEnd().split('\n').at(-1);
@@ -119,25 +146,26 @@ async function check(spin, sha, name, cfg, row) {
     .split('\n').filter(path=>path && path!=='examples/render_support/page.atto').length;
   if (count !== expectedCount || summary !== 'COMPILE_ONLY backend='+backends[name]+' passed='+count+' failed=0 guest_execution=NOT_EXECUTED')
     throw Error('Incomplete compiler probe inventory');
-  if (!cfg.adapter) { row.status='PARTIAL'; return; }
-  const adapter = realpathSync(cfg.adapter);
+  if (!adapter) { row.status='PARTIAL'; return; }
   row.adapterHash = digest(adapter);
   row.expected = inventory(git(spin,'ls-files','--','*.atto').split('\n'));
-  row.execution = await run(spin,'bash',['scripts/check-portable-server.sh',name,sha,root,row.compiler,adapter],env);
+  const cli = name==='graal' ? 'java' : name;
+  row.execution = await run(spin,'bash',['scripts/check-portable-server.sh',cli,sha,root,row.compiler,adapter],env);
   if (revision(spin)!==sha || revision(root)!==row.compiler ||
       digest(adapter)!==row.adapterHash || digest(probe)!==row.probeHash)
     throw Error('Source or launcher changed during execution');
-  const identity = 'BACKEND='+name+'\nSPIN_HEAD='+sha+'\nCOMPILER_HEAD='+row.compiler+'\n';
-  row.status = row.execution.exit===0 && row.execution.stdout.includes(identity) && receipts(row.execution.stdout, row.expected) ? 'PASSED_SUITE' : 'FAILED';
+  const identity = 'BACKEND='+cli+'\nSPIN_HEAD='+sha+'\nCOMPILER_HEAD='+row.compiler+'\n';
+  const success = row.execution.exit===0 && row.execution.stdout.includes(identity) && receipts(row.execution.stdout, row.expected);
+  row.status = success ? (name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE') : 'FAILED';
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const spin=realpathSync(process.argv[2]), config=JSON.parse(readFileSync(process.argv[3],'utf8'));
   const sha=revision(spin), rows={};
-  for (const name of Object.keys(backends)) {
+  for (const name of [...required,...(config.graal ? ['graal'] : [])]) {
     const row=rows[name]={status:'NOT_EXECUTED'};
     try { await check(spin,sha,name,config[name],row); }
     catch(e) { row.status='FAILED'; row.error=e.message; }
   }
   console.log(JSON.stringify({spin:sha,spinTree:git(spin,'rev-parse','HEAD^{tree}'),rows},null,2));
-  if (Object.values(rows).some(r=>r.status!=='PASSED_SUITE')) process.exitCode=1;
+  if (!passed(rows) || (config.graal && rows.graal.status!=='PASSED_HOSTED_SUITE')) process.exitCode=1;
 }

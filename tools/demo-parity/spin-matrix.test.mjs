@@ -4,14 +4,40 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {inventory, receipts, run} from './spin-matrix.mjs';
+import {inventory, javaLane, passed, receipts, run} from './spin-matrix.mjs';
+
+test('the hosted runtime cannot supply the direct compiler result',()=>{
+  const aot = {status:'PASSED_SUITE'}, graal = {status:'PASSED_HOSTED_SUITE'};
+  const three = {llvm:aot,net:aot,cranelift:aot};
+  assert.equal(passed({...three,java:aot}),true);
+  assert.equal(passed({...three,graal}),false);
+  assert.equal(passed({...three,java:graal}),false);
+  assert.equal(passed({...three,java:{status:'FAILED'},graal}),false);
+});
+test('reject swapped checkouts, probes and adapters before launching a compiler',()=>{
+  const direct = '/spin/scripts/adapters/java-native.sh';
+  const hosted = '/spin/scripts/adapters/java-candidate.sh';
+  const java = 'git@github.com:atto-lang/atto-source.java.git';
+  const graal = 'https://github.com/atto-lang/atto-source.graal.git';
+  assert.equal(javaLane('java',java,'/spin',direct,direct).mode,'direct-native-image');
+  assert.equal(javaLane('graal',graal,'/spin',hosted,hosted).mode,'hosted-truffle');
+  assert.equal(javaLane('java',java,'/spin',direct).repository,'atto-source.java');
+  for (const [name,origin,correct,wrong,other] of [
+    ['java',java,direct,hosted,graal],['graal',graal,hosted,direct,java]
+  ]) {
+    assert.throws(()=>javaLane(name,other,'/spin',correct,correct),/checkout/);
+    assert.throws(()=>javaLane(name,origin+'.other','/spin',correct,correct),/checkout/);
+    assert.throws(()=>javaLane(name,origin,'/spin',wrong,correct),/probe/);
+    assert.throws(()=>javaLane(name,origin,'/spin',correct,wrong),/execution/);
+  }
+});
 
 // Reduced receipt schema. The new actor-profile lines represent required
 // future execution evidence, not an already-passing full guest run.
 const lines = [
   "BOUNDED_HTML_TEXT_GUEST_PASS",
   "HTML_TEXT_GUEST_PASS=42",
-  "{\"checks\": 144, \"functional_checks\": 119, \"raw_wire_checks\": 25, \"result\": \"PASS\"}",
+  "{\"checks\": 151, \"functional_checks\": 126, \"raw_wire_checks\": 25, \"result\": \"PASS\"}",
   "{\"fixture\": \"profiled-concurrent-server.atto\", \"shared\": 16, \"isolated\": 16, \"accepted\": 33, \"completed\": 33, \"active\": 0, \"peak_active\": 12, \"routing_samples\": 32, \"result\": \"PASS\"}",
   "SPIN_DUAL_RENDER_GUEST_PASS shared=16 isolated=16 exact_pages=32",
   "SPIN_MIXED_GUEST_PASS shared=8 isolated=8",
@@ -29,7 +55,9 @@ test('requires every independent receipt',()=>{
   }
 });
 test('rejects partial work, missing overlap, leaks and skipped guests',()=>{
-  for (const [from,to] of [['"checks": 144','"checks": 143'],['"active": 0','"active": 1'],
+  for (const [from,to] of [['"checks": 151','"checks": 144'],
+    ['"functional_checks": 126','"functional_checks": 119'],['"raw_wire_checks": 25','"raw_wire_checks": 24'],
+    ['"active": 0','"active": 1'],
     ['"peak_active": 12','"peak_active": 1'],['exact_pages=32','exact_pages=31'],
     ['linked_blocked_not_executed=0','linked_blocked_not_executed=1'],
     ['serial responses=8 receive_peak=1','serial responses=8 receive_peak=2'],

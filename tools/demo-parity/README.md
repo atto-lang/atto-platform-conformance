@@ -7,12 +7,19 @@ node --test tools/demo-parity/spin-matrix.test.mjs
 node tools/demo-parity/spin-matrix.mjs /absolute/atto-spin /absolute/config.json > /tmp/spin-results.json
 ```
 
-Example partial config for a Java checkout built at the checkout commit with Maven classes and target/classpath.txt, and Oracle GraalVM matching the pinned Truffle version (set `SPIN_JAVA_BIN` to that Java executable), and a diagnostic LLVM C++ build.
+Use [atto-source.java](https://github.com/atto-lang/atto-source.java) for the direct compiler. Build its Maven classes, native thread library and target/classpath.txt at the checked-out revision. Set `JAVA_HOME` to the matching GraalVM distribution with Native Image and `SPIN_JAVA_NATIVE_CACHE` to a fresh external directory. The optional [atto-source.graal](https://github.com/atto-lang/atto-source.graal) checkout runs Truffle. Build it separately and set `SPIN_JAVA_BIN` to the Java executable matching its pinned Truffle version.
+
+Both checkouts need their canonical GitHub origin. The runner checks that each probe and adapter resolves to its tracked file in Spin. Those checks catch configuration mistakes. Verify the revisions, built classes and native executable independently. Both adapters use the same legacy Java CLI flags. The runner keeps their results under distinct keys.
 
 ```json
 {
   "java": {
     "root": "/absolute/atto-source.java",
+    "probe": "/absolute/atto-spin/scripts/adapters/java-native.sh",
+    "adapter": "/absolute/atto-spin/scripts/adapters/java-native.sh"
+  },
+  "graal": {
+    "root": "/absolute/atto-source.graal",
     "probe": "/absolute/atto-spin/scripts/adapters/java-candidate.sh",
     "adapter": "/absolute/atto-spin/scripts/adapters/java-candidate.sh"
   },
@@ -23,7 +30,9 @@ Example partial config for a Java checkout built at the checkout commit with Mav
 }
 ```
 
-Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+This partial example includes a diagnostic LLVM C++ build. Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+
+The current HTTP receipt requires 126 functional checks and 25 wire checks. Optional hosted runs must pass as `PASSED_HOSTED_SUITE` when requested. They never satisfy the Java row. The Java native adapter currently targets HTTP programs. The portable matrix also requires scalar programs, so a successful native HTTP run alone leaves the full qualification open.
 
 Exit zero requires all four PASSED_SUITE outcomes. Each requires a successful full inventory, the exact program and module counts of the Spin checkout, and the real server suite, including concurrent traffic, drain, bounded rendering, exact escaped pages and the six actor profiles. The serial and concurrent one-worker routes must report peaks of one and at least two respectively, and the pooled example must exercise four reusable workers. The runner records checkout revisions and launcher digests. Review build provenance separately, especially for wrapper scripts. The runner cannot attest AOT code generation, certify an arbitrary launcher, or qualify other applications.
 
