@@ -1,0 +1,2016 @@
+{
+  "backend": "rs",
+  "compiler": {
+    "commit": "ea057bc0dcfa152e4eb6e146b4e47792055ceee5",
+    "tree": "58c7c9fb20b0441a901f6d30e934564ef5b51c2b"
+  },
+  "contract_blob": "956ddbd109d4b6b19670156b596d78a33dd452cb",
+  "failures": 0,
+  "platform": "macos-aarch64",
+  "results": {
+    "borrow_then_move_both": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "81c64d9be5327138a67d14132299358897ee4048"
+    },
+    "borrow_then_move_mut": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "8625e80f8995536909450971f2b53a48f5453d52"
+    },
+    "borrow_then_move_rebind": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "69c7544d284b07fe293494f879d147b94cd17e85"
+    },
+    "both_branch_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bd0b90d066c2a62e981bfda0ccc584ff0c879678"
+    },
+    "both_branch_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 7,
+      "source_blob": "4a517daf917c23fe7287d609ce613cc9946ac2a2"
+    },
+    "both_forward_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0b43429e73f62a80f1240e23f6f05c1f98f6ba37"
+    },
+    "both_forward_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "f15858ab31f76dea762ceb587d8c995f6a2bc600"
+    },
+    "both_read": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "13d78aecd3590af52eb27e9b229a8477d984766f"
+    },
+    "both_replace": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "16f4058cabf1bbacdb585e91a0e7a810fd37adf0"
+    },
+    "both_return_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e5964267071705c2bf4db8c6da0259fd41adfa6c"
+    },
+    "both_return_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "c00f1b1183427524888b9f3169cf1d9e0df2ee78"
+    },
+    "both_stale": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "97df3f2996af1427c3071445490d475f08cf7aba"
+    },
+    "both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "d1c1510c64e3477b7eb66d53303a68c4fb2b13f7"
+    },
+    "both_write": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "b488d7df2858090d9693449983b08b475441d5af"
+    },
+    "branch_move_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "2c209f280a7b9b77deb645a31c3d9588655857de"
+    },
+    "branch_move_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "7d51f10c714cca3523902af8293e0cc7fa01b60b"
+    },
+    "branch_move_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "d5eacdee92ee008d870a02369577b071ce6965a9"
+    },
+    "branch_move_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "7c8a9dde0ed9170f603e4be0a1572fce6b6351b1"
+    },
+    "branch_move_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "837a9bab48dbfce8437722fee898f2503513ed1d"
+    },
+    "branch_move_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "d94143d3d5d1e299140fdd525c71fa36f66675a8"
+    },
+    "branch_skip_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "cec31f630bf0afb6ccb54ca9da083df1b198907e"
+    },
+    "branch_skip_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 8,
+      "source_blob": "48baf92471d4806a967820b194ad65169553563e"
+    },
+    "branch_skip_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "5660048d2c092aaa6db1b75807c8591684ec5784"
+    },
+    "branch_skip_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 8,
+      "source_blob": "8009f8bac850d7eea4ef443cbb4cbeece18e2b33"
+    },
+    "branch_skip_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bcf63de971d9783ce374821f69c2d74017550779"
+    },
+    "branch_skip_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 8,
+      "source_blob": "22c0426d054b615415022f4d91f005a6bb9f001e"
+    },
+    "catch_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ceaccaf795ae0300bfad2f46d7748703ef9646fd"
+    },
+    "catch_move_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "2cce7399620dae831ce1f4899e13a11f84043e01"
+    },
+    "catch_move_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "ff1cb38bcf14302db0f89a0e9b6c8522461fb83d"
+    },
+    "catch_move_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bbc630a38dbe091ad60d874fbe93d054a1cc76ec"
+    },
+    "catch_move_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "e1c74030ef406019bdcad24a9e6482843fc7059d"
+    },
+    "catch_move_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a133989b8ac06c9f30632adc80daba98d14606b8"
+    },
+    "catch_move_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "6e9a6a70a8d6c82c091efbf4cf55daf602c61608"
+    },
+    "catch_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "13751039e660cce5fa746f828df93ec7e4548a53"
+    },
+    "cleanup_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "6b2512a813d5c9452ad406136880fb7d9f8ba8bb"
+    },
+    "cleanup_read_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f76d46dfa0afafed0b37d062ef1e0fd1991a767c"
+    },
+    "cleanup_read_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "2a3ecb7dac60b298122949e3597ff0cfa9e57f09"
+    },
+    "cleanup_read_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "17869877061070d346c4c518929dc1696f9c7216"
+    },
+    "cleanup_read_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "ee137516d3fa699ef46fa6a86863f2ad235beb80"
+    },
+    "cleanup_read_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dab1287537b365fc169846aa721535dbf70e5649"
+    },
+    "cleanup_read_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "c6b74bc9cab33b23bce6c84e37cef8f6128fcb5c"
+    },
+    "cleanup_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "27593fc84f478b9e815412f312db0791ca8179e0"
+    },
+    "closure_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "11b7952901a659a9fcceb559aee4751fd3896641"
+    },
+    "closure_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "39932ad94ab2d33594c0cabc0ae45a7890cf9d77"
+    },
+    "collection_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b0d1f716a16b289aaa4087b449555b9f9f73d375"
+    },
+    "collection_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "838c4233ec152c96126cd99fe5b19108800060e2"
+    },
+    "each_parameter_alone": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 81,
+      "source_blob": "6882b9e509ac7756fbabee0a61cfece6a072cfbe"
+    },
+    "early_return_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "40968308e7597c8a74fe9be958c0cde69f204af7"
+    },
+    "early_return_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 7,
+      "source_blob": "0d5aae52c422e0802c026bd0551132385f00507c"
+    },
+    "interface_known_class_lends": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "5c94e055d904516802bb3aee6ba05b460c91df97"
+    },
+    "interface_mut_kept_by_implementation": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: interface implementation signature mismatch bump",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "652e1809f43d57fd5edeb663b728faa5f8df7996"
+    },
+    "interface_mut_lent_and_transferred": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "332e14f40422b61c1b13fdf4ba47da120ccc8a56"
+    },
+    "interface_rebind_lent": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: through an interface, rebind parameter item always receives the value; pass it with take! in callable send",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dc1ab34fefe01a15f7b96bd2046bcd0d56a17577"
+    },
+    "interface_rebind_transferred": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "00904fe8fdb853f11e97fc38dec2ac26d1b6a052"
+    },
+    "kept_on_one_path": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "11c7e0b3cabf6bfc2e10880ed0464bd61a295f2c"
+    },
+    "kept_on_one_path_lent": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "358d9a64286ac092aaa570b33b738e2f39443750"
+    },
+    "loan_forwarded_as_transfer": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_BORROW: take requires an owner without any active loans in callable leak",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dbcfb3f3369cae4421ea21d8082ea38f7656da87"
+    },
+    "loop_exit_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e37f39d251016edd46d21b697fb9d1d522b9a878"
+    },
+    "loop_exit_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 43,
+      "source_blob": "60597559c31f83f5ad195b7f52522c83f923ab8e"
+    },
+    "loop_exit_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0e8b0851fae2ff9784bbdfceaabba266757585e4"
+    },
+    "loop_exit_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 43,
+      "source_blob": "b3f30c033f008f8d8f6bc304847fe95504f8b58d"
+    },
+    "loop_exit_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "550e639e4248896c2b6d41b417c3da4bd529391e"
+    },
+    "loop_exit_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 43,
+      "source_blob": "6561c5851263e01cbb42b378b197c8430ba36c6a"
+    },
+    "loop_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "4dc6c9ae712cf662753ed721f31ba710558aa935"
+    },
+    "loop_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "bbc1d39894a0ed23605bacdc775b21746e4d630f"
+    },
+    "mixed_constructor_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "cfa6881fca72081f83176f9f742ddf9160e5fc21"
+    },
+    "mixed_constructor_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ca954b3769590e6426cb307708da13354ad9123e"
+    },
+    "mixed_constructor_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bf502f10289c8d12fda827f1b61994212e7ff5ba"
+    },
+    "mixed_constructor_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "df722fda7aaf947309ad116124fa7446b110a4aa"
+    },
+    "mixed_generic_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "141637d069e920cf8bf92c7b3c4045acfa6c0ac6"
+    },
+    "mixed_generic_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b6f1c255528d428fe65372c206d1808312f61381"
+    },
+    "mixed_generic_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "92d2c70b1111e30dbfa29266437418378f3c9d11"
+    },
+    "mixed_generic_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dd99ab64f505def42b4e4f257ce8b968ab7b2696"
+    },
+    "mixed_interface_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a4c1854cfcfdb1c01e305c8f26ae4af19b957387"
+    },
+    "mixed_interface_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "6f58556d99fea7452827a92a8361e3cdfd20fcd9"
+    },
+    "mixed_interface_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "1af62e0e509179a0edbd0ced005383f3b7dfdc5e"
+    },
+    "mixed_interface_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "399d384da46cfb2290431af6c4631a1f47c80609"
+    },
+    "mixed_method_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "5fc8912f77b737fb23981b614522f97c14bbe876"
+    },
+    "mixed_method_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "1f96ca17bd00c7e43dd8b7fda10f7c0598b041c1"
+    },
+    "mixed_method_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dc7607353ea6332fe06a83a78bec6b170f22d5c0"
+    },
+    "mixed_method_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "da57a065ca8e265daa1b2359e11027565db7f80a"
+    },
+    "mixed_positional_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "63e5ec7bcd07610c8f81c45c9f6adeafc906c18f"
+    },
+    "mixed_positional_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "13b83659c1540239e1927522c2959145e2e95bc7"
+    },
+    "mixed_positional_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "fd4527404ba21f5a508e74208c4a653e844a77f2"
+    },
+    "mixed_positional_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f5df8be6c84303dd320792860628c1ffb9ee82ec"
+    },
+    "mixed_suspending_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "128328454e98fcd2422076a8c01d51fda5096278"
+    },
+    "mixed_suspending_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ae7a4eb86550f93c6b7789375913ac8995d91dfc"
+    },
+    "mixed_suspending_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "91c93bb885012d685e4376013755f956c4eb3a46"
+    },
+    "mixed_suspending_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e4923b0676c985f03c553c22efc42289f95c3bd1"
+    },
+    "move_then_borrow_both": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ff7155e9d1dd11e7a09b1d59eefe048fa8c3f8a7"
+    },
+    "move_then_borrow_mut": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "c0747d1eb849909bd53c5fabc568a845b6b19344"
+    },
+    "move_then_borrow_rebind": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "2c1d32d40ae102d91334beadef63d1a4accbcee7"
+    },
+    "move_twice_both": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "81a25048b061e27d732975d4395a94fa3af4c32d"
+    },
+    "move_twice_mut": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "2c8536aee14cd35e11709ebaed91460cf6f5e651"
+    },
+    "move_twice_rebind": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "d4604b44f0f776f2c8957385d8764e085e3a62b5"
+    },
+    "mut_at_the_call": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_CALLSITE_MUT_REQUIRES_BORROW: use borrow! for a mutable formal",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "7c636e151e246837144bff15655c2924a6c549a1"
+    },
+    "mut_branch_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "4378cc493b7af854da1f1099edbd041bc51a1817"
+    },
+    "mut_branch_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 7,
+      "source_blob": "0bff6ad918bf26fc12c7d76728a449441e30576d"
+    },
+    "mut_forward_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "5f696be616de3d5b1b78e2dee529221a1a731f9b"
+    },
+    "mut_forward_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "fb6b68e67bf2f8d49f58938bf70f0310d91fcd1a"
+    },
+    "mut_kept_borrowed": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "491d272470d2a439eb0d3b6c7f5531a9749279a2"
+    },
+    "mut_lent": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "8e5fac2f4dfc314533d007aa1d0ac399a36637bb"
+    },
+    "mut_lent_across_suspension": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: exclusive call loan cannot cross suspension in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0f2e5791dd92ea197ea58420e43c339bbaa73f53"
+    },
+    "mut_read": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "5fea5a042a6fb409fa708808da3f08da6b65d108"
+    },
+    "mut_replace": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_IMMUTABLE_REBIND: set requires a rebindable scalar or owner in callable inspect",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "614913795bc690786e4e5f38d3135bd16eff5b51"
+    },
+    "mut_return_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f01f00ce36c00df61c8ad2f02def518e83a7b85a"
+    },
+    "mut_return_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "978847fc5d6a74d273c85437b0dee6726657946a"
+    },
+    "mut_stale": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bb9197753fe21111700ea8e41f8407146d63d108"
+    },
+    "mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "43a51c47a62a487960e2611a39c45f0963ebf420"
+    },
+    "mut_transferred_to_writer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "bb4f0abff4cef670839727cd15824a4cbbbf5483"
+    },
+    "mut_write": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "0e39c004baa02cc933a865f58c29fd2049bd8a91"
+    },
+    "mut_written_and_kept": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "6bfbee46a641e1991999c9fd7510e2f41a579f8d"
+    },
+    "new_object_is_a_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "14389676dccfcab9f082fd553cf1251303310c9e"
+    },
+    "operator_after_rebind": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "79f3bf5e80be908a75e8a0c3217e896134a8339e"
+    },
+    "plain_argument_to_mut": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_BORROW_MUT_REQUIRED: mutable formal item requires an exclusive borrow! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "6a149e464cd4a3fa92c412e6fdb294080c8e604c"
+    },
+    "plain_read": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "d4e1a13ac61aa46a49b71918ed172d1ec77b303c"
+    },
+    "plain_replace": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_IMMUTABLE_REBIND: set requires a rebindable scalar or owner in callable inspect",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "9c9f8e6185a93b302f1b2f8248714755c132160e"
+    },
+    "plain_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_BORROW: take! requires a consuming formal, not a read or write loan; declare the parameter mut or rebind in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "8cdbf1eb09cebf37a1920efdc708b3e15c2826ff"
+    },
+    "plain_write": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MUTABILITY: parameter does not grant write permission in callable inspect",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "219e7c8e45ed24ab06c67f48c59679466358e13b"
+    },
+    "read_both": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "7364d87e90f58aed9e6d8db03141e924cd2c66fb"
+    },
+    "read_mut": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "da22d03f4b5b26331f236df4a15daca73a87321c"
+    },
+    "read_rebind": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 82,
+      "source_blob": "341fe6b34da3e5ce4963246bf11e352e701b176b"
+    },
+    "rebind_branch_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "4ab84f37677d8c2af32f982a0e7478e000eaaf73"
+    },
+    "rebind_branch_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 7,
+      "source_blob": "24414842cc1a89b9837cf7953f62efbc5217ae8e"
+    },
+    "rebind_forward_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "1b039e9fab7bf385778cc227853a5131fd123685"
+    },
+    "rebind_forward_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "ea4ba23955efb94ca5682a0521f049081bcf2d8e"
+    },
+    "rebind_kept": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "527dc0827ddef0224219ef86fbbabc8cdc8b6e23"
+    },
+    "rebind_kept_borrowed": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f73d85762ede99f3695dbb64d37512cf4db2b1a6"
+    },
+    "rebind_kept_plain_argument": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter item, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "1f2461baa8581dc1fa27234eaa3cb377baca5875"
+    },
+    "rebind_lent_to_reader": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "8e1cc78b349aa8676d717debf8edad5ae9f5a1fd"
+    },
+    "rebind_mut_lent_and_transferred": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 71,
+      "source_blob": "32a5edc05b2d916a252bcfe79ed6bfc882ca5109"
+    },
+    "rebind_read": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "5a3f5912f8682d70f7c286b4d089a1b72bc31938"
+    },
+    "rebind_replace": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "267d54abd822a317c4e01f8dbb874d1b397ce89a"
+    },
+    "rebind_return_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter p, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "60498b9170b082ca1898869a575ad7cc98bf3def"
+    },
+    "rebind_return_transfer": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "5140792a3fd87f67d375957b3190d643ab921172"
+    },
+    "rebind_stale": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "8d5a8375e2defee4a766cabb3424d9b06cfdd158"
+    },
+    "rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "69076c5f2dfdb4e05f8eaf9c1203b2c80a3249d2"
+    },
+    "rebind_write": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MUTABILITY: parameter does not grant write permission in callable inspect",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b9fb45472eebce1283557beb50911f27fb283737"
+    },
+    "relay_both_into_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "2724ad95834a9d552b3def491e067f095e9ce773"
+    },
+    "relay_both_into_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "c3665cda3b9273097db281f69b33f5e28b343b5e"
+    },
+    "relay_both_into_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f6b9e79399e772f8db1f03e2449c881947b291da"
+    },
+    "relay_both_into_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "f0aa87927ae0e82dfbcaa6df5119ad5a8cbbfa19"
+    },
+    "relay_both_into_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f86f27382f3b737a349c0823149d12fec282093e"
+    },
+    "relay_both_into_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "21022c14eea30ebc3c3e4986b93a0e027fb75203"
+    },
+    "relay_mut_into_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "81892b6c6cc3be4988f9cb7b7917e7338969fa38"
+    },
+    "relay_mut_into_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "f9b7bf846c8565c6f4c9679dec848e09a712cb16"
+    },
+    "relay_mut_into_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "39af011e9924a46633724552abad8ac51d7121b2"
+    },
+    "relay_mut_into_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "ad2b43b5ff18878f6f4b3b6ffd069e9bc8f8b52a"
+    },
+    "relay_mut_into_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "8562ba76814ddb7e9a6513ec601bd7fb636e3e0b"
+    },
+    "relay_mut_into_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "e236818a3c7f61b02f689a21ba66ec5715f7446d"
+    },
+    "relay_rebind_into_both_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "83a796e13c9c24ba991b9228566fd87d0192886d"
+    },
+    "relay_rebind_into_both_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "ac8015ba6f815f7ba09239d3f11c4cb77f370c5d"
+    },
+    "relay_rebind_into_mut_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e5cff4f55baade1040f2816873fc91449ff43614"
+    },
+    "relay_rebind_into_mut_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "326b62262c8aff233a61c50e4282d14fb3507406"
+    },
+    "relay_rebind_into_rebind_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_OWNERSHIP: the body keeps parameter q, so a loan is not enough; pass it with take! in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ab56d619e2a117b176877265fdcfa10eee9d0c42"
+    },
+    "relay_rebind_into_rebind_take": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 41,
+      "source_blob": "403a347fb4c590f2dbe3e9375c726981a18cd4b8"
+    },
+    "signature_callback_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "04338be8779e4fffe54ef5c2efe11c6b3ceecc22"
+    },
+    "signature_callback_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e4b906a6469ebd5c3d9742b3d131e5ef7dc37537"
+    },
+    "signature_callback_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a87a7f248751df0055619976850dce2943667116"
+    },
+    "signature_callback_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a45eaa38feabafb2a1e81fe3d7e8a2aa5c62638f"
+    },
+    "signature_constructor_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "8758b895cc2e776a7526aa4b63f46285484f34f0"
+    },
+    "signature_constructor_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "af7acd308f5e95f2a3284864e6a2588796ab81de"
+    },
+    "signature_constructor_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e950915b1a297db7822fbc24ae27e4c04222bc0e"
+    },
+    "signature_constructor_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b085129181cd16da47e81039863113768d34032d"
+    },
+    "signature_generic_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0119c5c39134c3957b6c2535453194182219f2f1"
+    },
+    "signature_generic_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "67e62f886400242d3bc310bf7c0d9f2ab8c3f1c2"
+    },
+    "signature_generic_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "5a7763fed734e647351c9e71dccd2de034da057d"
+    },
+    "signature_generic_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "85c7b7dbb81dab3734e48f93cbf65c9e7574a90a"
+    },
+    "signature_interface_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "c61fdf08ce1cd8d3c30dda049737deb352cd6251"
+    },
+    "signature_interface_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0713f301507323e0b5c55e419be5abd5af5dbb2d"
+    },
+    "signature_interface_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "be99f62b7868fdb17ea1aff13a9b844528ba0cec"
+    },
+    "signature_interface_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "cddaef6e889fcca5fa6db80a655e8f50e2bbe86b"
+    },
+    "signature_lambda_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bfb4e8e6621248ef4d0f54543546e646ba906ec8"
+    },
+    "signature_lambda_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "e0737b7930a83ccb05077f15ec83a60a50a0151c"
+    },
+    "signature_lambda_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "861751fd4c0b35a3c04307982802df95041f25dc"
+    },
+    "signature_lambda_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b7b53dda60642bc4821fd5ed56cde06f9548a544"
+    },
+    "signature_method_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f2770e2c35810ce2174a34e6baf65cd71f461c33"
+    },
+    "signature_method_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "511357446cbb4926b8d1102dc56d734df4e9cc03"
+    },
+    "signature_method_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dd7d79c443f5ebcc50f8df58e97e9730dfe603a1"
+    },
+    "signature_method_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "c83f1e0b474846378ede5fcc37dce138de49f575"
+    },
+    "signature_named_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a78451291773972fbf7a642458bbf52be9389519"
+    },
+    "signature_named_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "568ac3cbd2646f2b4f59aec1b0e35a509b3347f7"
+    },
+    "signature_named_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "d8d6ee60b8bed4486f34cbf9ba3019cf02f5e275"
+    },
+    "signature_named_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "b06bb1fb7d42c4088028c69d55af50cece1dc2ed"
+    },
+    "signature_positional_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "72c0f2222643b4de73cea08b7f22e8dfd0d001ba"
+    },
+    "signature_positional_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "84142d5a90f08aa44c93dc3c4877ed0f45c554be"
+    },
+    "signature_positional_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ac64a426f68de33f06900c8458cb7c58ce6d9824"
+    },
+    "signature_positional_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f0089f0708f430a69d0bc4d4d2c5a90ebe5b9a2c"
+    },
+    "signature_suspending_borrow": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: borrow! belongs at the call, not on a parameter; write 'T x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "19f2a1183b4a2fbb3fd6f0aeddc67cfecf954d0f"
+    },
+    "signature_suspending_copy": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: copy! belongs at the call, not on a parameter; write 'T x' and copy at the call",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "a9e437820a8ad64c4644a0e55158042370ee2f10"
+    },
+    "signature_suspending_share": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: share! belongs at the call, not on a parameter; write 'Shared<T> x'",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "8a40fc3e66425887ab6c39f224acf7c78126da23"
+    },
+    "signature_suspending_take": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "bf74ba12a794d8fe70fa4b8db417708c00ec1f28"
+    },
+    "take_in_signature": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SIGNATURE: take! belongs at the call, not on a parameter; write 'rebind T x', or 'mut T x' to write through it",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "dd1f6a60d951d93124fb91d33f45604d251d0a91"
+    },
+    "task_outlives_its_caller": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "960fda913163fb71b7cd6ed0a1e47f820c85edf4"
+    },
+    "task_parent_reuses_capture": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable start",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "f8503ecc8b927364dcc8d9cedd9f415d32b78dad"
+    },
+    "transfer_across_suspension": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "",
+      "guest_exit": 0,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "fb3794432e336fb49559fb6dfa51c2d1a04ff7b9"
+    },
+    "transfer_to_plain_parameter": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_BORROW: take! requires a consuming formal, not a read or write loan; declare the parameter mut or rebind in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "193af3111df250d8fb5039755ef9ea292dea9b5a"
+    },
+    "transfer_while_lent": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_BORROW: take requires an owner without any active loans in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "0d31de4b166ef81510ccbbf887bc2deb9f4f0c4d"
+    },
+    "use_after_transfer_to_reader": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MOVED: use after move: a in callable main",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "abcaf39516ac4c15aea48a1a4348b077f71245a6"
+    },
+    "write_through_rebind": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MUTABILITY: parameter does not grant write permission in callable write",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "afa4ee44e0fc9592bf3d7500c53ce960cc6799ba"
+    }
+  },
+  "runtime_source": {
+    "commit": "ea057bc0dcfa152e4eb6e146b4e47792055ceee5",
+    "tree": "58c7c9fb20b0441a901f6d30e934564ef5b51c2b"
+  }
+}
