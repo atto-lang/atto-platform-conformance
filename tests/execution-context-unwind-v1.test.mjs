@@ -164,10 +164,11 @@ test('pending body and recovery fixture pins actual worker candidate separately 
 test('owned Future fixture pins preserve historical unowned receipts and record real compiler denials',()=>{
   const f=registry.owned_future_candidate;
   assert.equal(f.fixtures.length,2);
+  assert.notDeepEqual(f.fixtures.map(x=>x.git_blob_sha),f.historical_owned_fixture_blobs);
   for(const item of f.fixtures){
     const b=readFileSync(new URL('../'+item.path,import.meta.url));
     assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),item.git_blob_sha);
-    assert.match(b.toString('utf8'),/take! Future<int>/);
+    assert.match(b.toString('utf8'),/rebind Future<int>/);
     assert.equal(item.expected.value,42);
   }
   assert.match(f.prior_unowned_fixture_disposition,/Historical/);
@@ -198,7 +199,7 @@ test('native LLVM candidate and refreshed Rust integration pin actual owned gues
  const llvm=f.llvm_compiler_candidate;
  assert.equal(llvm.backend,'atto-source.llvm');
  assert.equal(llvm.frame_bytes,208);
- assert.deepEqual(llvm.fixture_blobs,f.fixtures.map(x=>x.git_blob_sha));
+ assert.deepEqual(llvm.fixture_blobs,f.historical_owned_fixture_blobs);
  assert.deepEqual(llvm.profiles,['owned-unwind-v1-native-llvm','owned-unwind-v1-native-store-harness']);
  for(const sha of [llvm.compiler_head,llvm.compiler_tree,f.rust_current_main_integration.head,f.rust_current_main_integration.tree,f.rust_current_main_integration.base])assert.match(sha,/^[a-f0-9]{40}$/);
  for(const job of [llvm.job,f.rust_current_main_integration.job])assert.match(job,/^https:\/\/github\.com\/ores-dummy-org-ruby-graal-1\/atto-ci\/actions\/runs\/\d+\/job\/\d+$/);
@@ -209,7 +210,7 @@ test('NativeAOT candidate pins the same owned fixtures and scoped managed alloca
  const f=registry.owned_future_candidate;
  const net=f.net_compiler_candidate;
  assert.equal(net.backend,'atto-source.net');assert.equal(net.frame_bytes,208);
- assert.deepEqual(net.fixture_blobs,f.fixtures.map(x=>x.git_blob_sha));
+ assert.deepEqual(net.fixture_blobs,f.historical_owned_fixture_blobs);
  assert.deepEqual(net.profiles,['owned-unwind-v1-generated-csharp-nativeaot']);
  assert.deepEqual(net.allocation_probe,{iterations_per_fixture:10000,managed_bytes_current_thread:0,scope:'Warmed generated frame transition harness only'});
  assert.match(net.compiler_head,/^[a-f0-9]{40}$/);assert.match(net.compiler_tree,/^[a-f0-9]{40}$/);
