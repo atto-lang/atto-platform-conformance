@@ -1,32 +1,32 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "f118ccbb40f6683d79c94a34df201e77935e55c4",
-    "tree": "cad5a5e7a9182e404f5030a2ac5095a1a62993b7",
+    "commit": "5d65b2ffe63be6d77f293c4b5a6c0990aee06e10",
+    "tree": "a0972a668b8629156559ff29f89b06ae21f38186",
     "dirty": false
   },
   "fixtures": {
-    "commit": "ce37f5f6139a90eb1b6b0cfdd0953dcf7daeb0b0",
-    "tree": "6be9cea7e3575ca0499e1257fd894e786c349bc3",
+    "commit": "004f237b1803b95eb809d377cac808f9290da903",
+    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
     "dirty": false
   },
   "cases": [
     {
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
-      "binary": "5596649b2b7d657b6c0f194b3ddd1c6161fcc36256317785066feae4405b9466",
+      "binary": "8e859577eab149cb1d93e8c959b67c6a1e554696db86c5e45ef88098560a527a",
       "output": "42"
     },
     {
       "name": "supervisor-escalation",
       "sha256": "062b4604acfd020ceca664e6511a75855ecedb7fd62d73094de5c28ca09371e5",
-      "binary": "32c206c981217f66edb43ddcf0a234e6f162daae72bf87673dafd00e98f0747f",
+      "binary": "7ffdea8788e852ed48e81c26eaa8de8b0e7323db39c8cdae08f209424eb664e9",
       "output": "42"
     },
     {
       "name": "supervisor-independent",
       "sha256": "27da583beab647cd453fa0d0c461d6aaf18a7a09255b3c169d5d36b333656827",
-      "binary": "8d917d22af31803a3eb09364dce472b78e567933562c3d8de4db18fe41ef2550",
+      "binary": "7e0e95b79aec0297e3a6f77a6dd7ed355ebf24f10a8b4b0ffd49b36caf3c5e03",
       "output": "42"
     },
     {
@@ -37,23 +37,35 @@
     {
       "name": "supervisor-budget",
       "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
-      "binary": "0fb9508e3ff33cb7a8ae93f9411d011649aa70e6b77e6bba30d87f911501341f",
+      "binary": "37eba9ed119161a4172b5fd8c6485e93fa6207488cc98f9edd6dc541dd45776f",
       "output": "42"
     },
     {
       "name": "supervisor-expiry",
       "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
-      "binary": "4894eff69d011e99833b46a83bf67b6349abfe32c4330dc914f89afc712fa256",
+      "binary": "d31804225d107b62e87c8cfc715ba84b103d013246b8eb03686103aae1686679",
       "output": "42"
     },
     {
       "name": "supervisor-siblings",
       "sha256": "bb3f9b76babce63f95136009867d7caec8261ebbddb1db432132adec02be5180",
-      "binary": "28d37c3aef551ca7cd13bc31afdd2d61f0a9fa867984f133d425f6d30096c81b",
+      "binary": "b553461851bcaff4e4bdbe152e35c0cab6e211079603e686559cc3460f68ce6e",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-group",
+      "sha256": "a35ccde9b82bc7e1f64903cf9328d99a6dd1065c9a9d7f2c01b03cf4394ca256",
+      "binary": "76ab3fb91d364d536c2686eb79819a65fbb7a221dfb942bbb946c4edbb802a5e",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-suffix",
+      "sha256": "0bd7c830dd8b24f0368b95eca07514d60c813957b2ab3e147734b2d0af93c99b",
+      "binary": "495af40b31c328d4daa7e34a133057894cb11646dfd47439e49b74a841b000a8",
       "output": "42"
     }
   ],
-  "compilerBinary": "412d131d8780641b7022310283a503caaafc9c45b9d7dad7cb02ec3b6c39bffd",
-  "httpRuntime": "72535b63ac97adcd606f032f43536f87adb8539a10a3ab6693b908952a838546",
-  "compilerCore": "366c39bf013833fda1d97b87037f305b67c4e7adb80c7a81f654efea93503510"
+  "compilerBinary": "15e14e80093793fec686c78e8e2988f3ee49f42d9ec3e22013022adcef650a32",
+  "httpRuntime": "edd2e85b8d56e8fbc9b5967d009be164a08df1b7312951e6784624f6ae2e9cf0",
+  "compilerCore": "6218f7792d9335899e61d103cb3cbde463da735c3736f7c97153e6d4a7ac43aa"
 }

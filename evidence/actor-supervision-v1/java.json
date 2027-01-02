@@ -1,13 +1,13 @@
 {
   "backend": "java",
   "compiler": {
-    "commit": "b3959be602e728ace4bc5f583530a6a6bd767554",
-    "tree": "921bac71e3a53783b9436ac18a631e5c8fe9862c",
+    "commit": "7a1cfd8c24f41ca749982ae8f6d90fa27edebf61",
+    "tree": "7992abbe55dd5d71a8267705adb90c6239dc62b8",
     "dirty": false
   },
   "fixtures": {
-    "commit": "ce37f5f6139a90eb1b6b0cfdd0953dcf7daeb0b0",
-    "tree": "6be9cea7e3575ca0499e1257fd894e786c349bc3",
+    "commit": "004f237b1803b95eb809d377cac808f9290da903",
+    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
     "dirty": false
   },
   "cases": [
@@ -34,7 +34,17 @@
   ],
   "mavenGoal": "surefire:test",
   "siblingTest": "siblingsShareRestartBudget",
-  "replay": "4859ce1ae3166f15fa91b0251bb97876438792629926867e3b2870731018c4eb",
+  "groupTests": [
+    {
+      "mode": "group",
+      "junit": "transientGroups(String)[1]"
+    },
+    {
+      "mode": "suffix",
+      "junit": "transientGroups(String)[2]"
+    }
+  ],
+  "replay": "1f4f8f989ee715d956a513a9e8ae2a3a9e117ac792695217e6912a383138f5a5",
   "boundaries": [
     {
       "row": "single\t0,9999\t1\t2\t1\t1\tescalated",
@@ -45,5 +55,5 @@
       "junit": "replay(String)[7]"
     }
   ],
-  "surefire": "3463d070418f7dd85fa1ace628d64039f95b641cfb2ca00f07b97b5bf9dc2256"
+  "surefire": "babef2b3c7d9698a9e49aaf27f62db37473b55d354850cef086ca728a1182312"
 }
