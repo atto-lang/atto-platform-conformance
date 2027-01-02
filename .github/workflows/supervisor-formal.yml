@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'formal/supervision/**'
+      - 'fixtures/supervision/recovery-v1/**'
+      - 'test/supervisor_recovery.rs'
       - 'test/supervisor-lifecycle.test.mjs'
       - 'test/restart-refinement-contract.test.mjs'
       - 'bin/compare-supervisor-restart-traces.mjs'
@@ -15,6 +17,8 @@ on:
   pull_request:
     paths:
       - 'formal/supervision/**'
+      - 'fixtures/supervision/recovery-v1/**'
+      - 'test/supervisor_recovery.rs'
       - 'test/supervisor-lifecycle.test.mjs'
       - 'test/restart-refinement-contract.test.mjs'
       - 'bin/compare-supervisor-restart-traces.mjs'
@@ -40,6 +44,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Replay declarative recovery vectors
+        run: |
+          rustc --edition 2021 --test test/supervisor_recovery.rs -o "$RUNNER_TEMP/recovery"
+          "$RUNNER_TEMP/recovery"
       - name: Run bounded explorer and negative trace mutation gates
         run: node --test test/supervisor-lifecycle.test.mjs test/supervisor-trace.test.mjs test/supervisor-registry-transition-parity.test.mjs
   tlc-safety-and-mutants:
