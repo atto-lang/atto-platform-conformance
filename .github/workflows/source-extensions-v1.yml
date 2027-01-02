@@ -1,0 +1,104 @@
+name: Source extension conformance
+on:
+  pull_request:
+    paths:
+      - suites/source-extensions-v1/**
+      - .github/workflows/source-extensions-v1.yml
+  push:
+    branches: [main]
+    paths:
+      - suites/source-extensions-v1/**
+      - .github/workflows/source-extensions-v1.yml
+permissions:
+  contents: read
+concurrency:
+  group: source-extensions-v1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linked-scalar:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [forge, graal, rust, cranelift]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check the suite and its negative controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: suites/source-extensions-v1
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse 'HEAD^{tree}'
+          rustfmt --edition 2021 --check matrix.rs
+          rustc --edition 2021 -Dwarnings --test matrix.rs -o "$RUNNER_TEMP/controls"
+          "$RUNNER_TEMP/controls"
+          rustc --edition 2021 -Dwarnings matrix.rs -o "$RUNNER_TEMP/matrix"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'forge'
+        with:
+          repository: atto-lang/atto-source.forge
+          ref: 03fd48b031e2cf1d86744de545a70a7f4f651adf
+          path: _forge
+          persist-credentials: false
+      - name: Build pinned Forge and execute the guest matrix
+        if: matrix.backend == 'forge'
+        run: |
+          test "$(git -C _forge rev-parse 'HEAD^{tree}')" = 88b522840335b480dde85acb792ada30852b2863
+          cmake -S _forge -B "$RUNNER_TEMP/build" -DBUILD_TESTING=OFF
+          cmake --build "$RUNNER_TEMP/build" --target oresforge --parallel 2
+          timeout 90 "$RUNNER_TEMP/matrix" --legacy forge "$RUNNER_TEMP/build/oresforge"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'graal'
+        with:
+          repository: atto-lang/atto-source.graal
+          ref: fb4aed409ec4ff7cd3cabedc78f031673da0ddc6
+          path: _graal
+          persist-credentials: false
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        if: matrix.backend == 'graal'
+        with:
+          version: '25.3'
+          java-version: '25'
+          distribution: graalvm
+      - name: Build the pinned Graal compiler and execute the guest matrix
+        if: matrix.backend == 'graal'
+        working-directory: _graal
+        run: |
+          test "$(git rev-parse 'HEAD^{tree}')" = a612bbab142a9e7d4503f67b2d64112f4afb2146
+          mvn -B -ntp compile dependency:build-classpath -Dmdep.outputFile=target/classpath
+          timeout 240 "$RUNNER_TEMP/matrix" graal "$JAVA_HOME/bin/java" \
+            --enable-native-access=ALL-UNNAMED -Dpolyglot.engine.WarnInterpreterOnly=false \
+            -cp "$PWD/target/classes:$(cat target/classpath)" dev.oreslang.launcher.OresMain
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'rust'
+        with:
+          repository: atto-lang/atto-source.rs
+          ref: a7e22230fd8578b5c8839e6e414c00593e9a0b9a
+          path: _rust
+          persist-credentials: false
+      - name: Compile with the pinned Rust backend and run the Wasm guests in Node
+        if: matrix.backend == 'rust'
+        working-directory: _rust
+        run: |
+          test "$(git rev-parse 'HEAD^{tree}')" = e158b6464ffff9e33678f45da932ee97633abd36
+          CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --bin attoc
+          timeout 90 "$RUNNER_TEMP/matrix" rust "$PWD/target/debug/attoc"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'cranelift'
+        with:
+          repository: atto-lang/atto-source.cranelift
+          ref: 1f8297023d70b6fb6eac03a2439dc72b13078230
+          path: _cranelift
+          persist-credentials: false
+      - name: Build pinned Cranelift and execute the guest matrix
+        if: matrix.backend == 'cranelift'
+        working-directory: _cranelift
+        run: |
+          test "$(git rev-parse 'HEAD^{tree}')" = e5fcb8c6a010c9ba2f95e1b131134fadbbeb07a4
+          CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --bin attoc-cranelift
+          timeout 90 "$RUNNER_TEMP/matrix" cranelift "$PWD/target/debug/attoc-cranelift"
