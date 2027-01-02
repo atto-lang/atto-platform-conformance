@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "Ordinary object code whose objects are stored in columns with `inverted`: classes, structs, `impl` blocks, and the state of actors.",
+  "normative": [
+    "atto-spec/spec/27-collection-layout-named-generics.md",
+    "atto-spec/spec/10-dop-and-realtime.md"
+  ],
+  "evidence": "contracts/inverted-objects-v1-evidence.json",
+  "fixtures": "fixtures/inverted-objects-v1",
+  "rule": "A `pass` program compiles and prints exactly its .out file. A `reject` program does not compile. The text of the error is up to the compiler.",
+  "pass": {
+    "objects": "Methods, fields, loops, and functions that borrow a stored row work as for any class. The columns hold String, int, double, bool and a plain enum.",
+    "objects_apart": "The same program without `inverted` prints the same lines: the keyword changes only how the objects are stored.",
+    "removal": "`erase_swap` moves the last row into the gap, with all of its columns.",
+    "structs": "An inverted struct with an `impl` block works like one that is not inverted.",
+    "state": "An actor keeps rows with String and double columns, and an Array<String>, in its state. They last from one message to the next."
+  },
+  "reject": {
+    "plain_array": "Objects of an inverted class cannot be kept in an Array.",
+    "row_taken_out": "`take!` of a stored row is refused: the row is a part of the columns.",
+    "grown_in_loop": "The array cannot grow while a loop reads its rows.",
+    "read_in_writing_loop": "While a loop lends each row for writing, its body cannot read the array by another way.",
+    "state_read_in_writing_loop": "The same holds for an array in the state of an actor.",
+    "inverted_actor": "`inverted` on an actor is refused. It belongs to the classes and structs in the actor's state."
+  },
+  "open_questions": [
+    "`rows[0].rename(rows[0].title + \"x\")`: the argument reads the row that the call changes. Cranelift, LLVM and .NET refuse it; Java and Graal accept it. The specification does not say which is right, so no program here depends on it.",
+    "Whether `handle_state` may call functions and use `new` (atto-spec #1403). The program `state` does both."
+  ]
+}

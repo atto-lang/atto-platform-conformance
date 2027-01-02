@@ -1,0 +1,6 @@
+// An actor is not a row: `inverted` belongs to the classes and structs of its state.
+define inverted actor Bad as
+  state { let int n = 0; }
+  receive(ActorMail<int> mail): void { return; }
+end
+pub fnc main(): int { return 0; }

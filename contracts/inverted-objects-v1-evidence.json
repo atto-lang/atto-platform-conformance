@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "registry": "contracts/inverted-objects-v1.json",
+  "scope": "What each compiler did with each program on 2027-01-02. Claude ran them by hand on one Mac (macOS, arm64), not in a hosted run.",
+  "status_vocabulary": [
+    "AS_REQUIRED",
+    "WRONG",
+    "NOT_SUPPORTED"
+  ],
+  "sources": {
+    "cranelift": {
+      "repo": "atto-lang/atto-source.cranelift",
+      "sha": "c2ba984176569f02cbb8970e7e9b623d8197c763"
+    },
+    "llvm": {
+      "repo": "atto-lang/atto-source.llvm",
+      "sha": "7d8e59a82efec6ffa3e24b014221ce1ad85bd786",
+      "note": "The branch of #3072. It also supplied the runtime for the Cranelift programs."
+    },
+    "dotnet": {
+      "repo": "atto-lang/atto-source.net",
+      "sha": "67d710eba92dd2de616f7bd4eb1a84caa4534393"
+    },
+    "java": {
+      "repo": "atto-lang/atto-source.java",
+      "sha": "5e965edf71fe92e0ab8e8026f9ec57e5c95c09e5",
+      "note": "Merged with #4515."
+    },
+    "graal": {
+      "repo": "atto-lang/atto-source.graal",
+      "sha": "dd5827cae34d2b97b2114bf5c0c8b6879583f81e",
+      "note": "Merged with #195."
+    }
+  },
+  "results": {
+    "cranelift": {
+      "objects": {
+        "status": "AS_REQUIRED"
+      },
+      "objects_apart": {
+        "status": "AS_REQUIRED"
+      },
+      "removal": {
+        "status": "AS_REQUIRED"
+      },
+      "structs": {
+        "status": "AS_REQUIRED"
+      },
+      "state": {
+        "status": "AS_REQUIRED"
+      },
+      "plain_array": {
+        "status": "AS_REQUIRED"
+      },
+      "row_taken_out": {
+        "status": "AS_REQUIRED"
+      },
+      "grown_in_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "read_in_writing_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "state_read_in_writing_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "inverted_actor": {
+        "status": "AS_REQUIRED"
+      }
+    },
+    "llvm": {
+      "objects": {
+        "status": "AS_REQUIRED"
+      },
+      "objects_apart": {
+        "status": "AS_REQUIRED"
+      },
+      "removal": {
+        "status": "AS_REQUIRED"
+      },
+      "structs": {
+        "status": "AS_REQUIRED"
+      },
+      "state": {
+        "status": "AS_REQUIRED"
+      },
+      "plain_array": {
+        "status": "AS_REQUIRED"
+      },
+      "row_taken_out": {
+        "status": "AS_REQUIRED"
+      },
+      "grown_in_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "read_in_writing_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "state_read_in_writing_loop": {
+        "status": "WRONG",
+        "note": "Gap: the compiler accepts the program. It is fixed in atto-source.cranelift #1475, which LLVM copies later."
+      },
+      "inverted_actor": {
+        "status": "AS_REQUIRED"
+      }
+    },
+    "dotnet": {
+      "objects": {
+        "status": "AS_REQUIRED"
+      },
+      "objects_apart": {
+        "status": "AS_REQUIRED"
+      },
+      "removal": {
+        "status": "AS_REQUIRED"
+      },
+      "structs": {
+        "status": "AS_REQUIRED"
+      },
+      "state": {
+        "status": "AS_REQUIRED"
+      },
+      "plain_array": {
+        "status": "AS_REQUIRED"
+      },
+      "row_taken_out": {
+        "status": "AS_REQUIRED"
+      },
+      "grown_in_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "read_in_writing_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "state_read_in_writing_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "inverted_actor": {
+        "status": "AS_REQUIRED"
+      }
+    },
+    "java": {
+      "objects": {
+        "status": "AS_REQUIRED"
+      },
+      "objects_apart": {
+        "status": "AS_REQUIRED"
+      },
+      "removal": {
+        "status": "AS_REQUIRED"
+      },
+      "structs": {
+        "status": "AS_REQUIRED"
+      },
+      "state": {
+        "status": "NOT_SUPPORTED",
+        "note": "ACTOR_STATE_GUARD: this compiler refuses `new` and calls inside handle_state (atto-spec #1403 asks whether it should)."
+      },
+      "plain_array": {
+        "status": "AS_REQUIRED"
+      },
+      "row_taken_out": {
+        "status": "AS_REQUIRED"
+      },
+      "grown_in_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "read_in_writing_loop": {
+        "status": "WRONG",
+        "note": "Gap: the compiler accepts the program."
+      },
+      "state_read_in_writing_loop": {
+        "status": "NOT_SUPPORTED",
+        "note": "It is refused, but for another reason. ACTOR_STATE_GUARD: this compiler refuses `new` and calls inside handle_state (atto-spec #1403 asks whether it should)."
+      },
+      "inverted_actor": {
+        "status": "AS_REQUIRED"
+      }
+    },
+    "graal": {
+      "objects": {
+        "status": "AS_REQUIRED"
+      },
+      "objects_apart": {
+        "status": "AS_REQUIRED"
+      },
+      "removal": {
+        "status": "AS_REQUIRED"
+      },
+      "structs": {
+        "status": "AS_REQUIRED"
+      },
+      "state": {
+        "status": "NOT_SUPPORTED",
+        "note": "ACTOR_STATE_GUARD: this compiler refuses `new` and calls inside handle_state (atto-spec #1403 asks whether it should)."
+      },
+      "plain_array": {
+        "status": "AS_REQUIRED"
+      },
+      "row_taken_out": {
+        "status": "AS_REQUIRED"
+      },
+      "grown_in_loop": {
+        "status": "AS_REQUIRED"
+      },
+      "read_in_writing_loop": {
+        "status": "WRONG",
+        "note": "Gap: the compiler accepts the program."
+      },
+      "state_read_in_writing_loop": {
+        "status": "NOT_SUPPORTED",
+        "note": "It is refused, but for another reason. ACTOR_STATE_GUARD: this compiler refuses `new` and calls inside handle_state (atto-spec #1403 asks whether it should)."
+      },
+      "inverted_actor": {
+        "status": "AS_REQUIRED"
+      }
+    }
+  }
+}
