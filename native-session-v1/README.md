@@ -159,3 +159,10 @@ Choose one CompCert repository mode per run.
   host runtime.
 
 Neither mode allows native execution in tenant profiles.
+
+### Separate JVM targets
+
+The Java FFM archive guest uses the direct Java adapter. The copy inherited
+by atto-source.graal does not execute a Truffle call target. Keep Graal
+pending here until a Truffle archive guest is measured. The independent
+native-buffer-v1 suite tests direct Java and Truffle byte returns separately.
