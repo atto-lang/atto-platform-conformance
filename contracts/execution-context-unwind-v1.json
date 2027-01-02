@@ -1302,7 +1302,7 @@
     {
       "case_id": "bound-closure-factory",
       "path": "fixtures/execution-context-unwind-v1/bound-closure.atto",
-      "git_blob_sha": "786074542e8123bfee70c35c95137ce091c6ed55",
+      "git_blob_sha": "2b98f16d9f38272abf68e7a7d5a108e0ad8eca65",
       "expected": {
         "kind": "return",
         "value": 42

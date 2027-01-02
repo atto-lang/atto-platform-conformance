@@ -9,7 +9,7 @@ const backends = Object.freeze(['java-jvm','java-native-image','dotnet-coreclr',
   'cranelift','hdl','self-hosted-atto','realtime']);
 const pins = Object.freeze([
   ['checked-unwrap.atto','90c6166041963d1f466bc51f105c66a0a7be15ac',{result:42}],
-  ['inline-task-failure.atto','446624a894788834550ac7a13a7a76ea5d06444c',{result:42,stdout:'D'}],
+  ['inline-task-failure.atto','f84983ca2da8f2c980cb9ebcac3440013e1da862',{result:42,stdout:'D'}],
   ['short-circuit.atto','d24442cf7daf1dd86876b418f0cb9e793cbb23c2',{result:42,stdout:'RR'}],
   ['terminal-expect.atto','864e6b34fe46de9c260a7e537f3f008caa7c8b79',{runtime_failure:'uncaught_guest_panic'}],
   ['piped-match-none.atto','fb1653c04f6556e130ec0dc51f8a0fd933e34580',{result:42}],
@@ -25,7 +25,7 @@ const blob = bytes => createHash('sha1').update('blob '+bytes.length+'\0').updat
 export function parsePinnedCheckedUnwrapManifest(bytes) {
   assert.ok(bytes instanceof Uint8Array && bytes.length>0 && bytes.length<=131072,
     'invalid manifest bytes');
-  assert.equal(blob(bytes),'e94694be7bd6f5ade1b5058262903616448fca86',
+  assert.equal(blob(bytes),'33660ef4150401fbbf7a7b8ae89b724a23f77a03',
     'manifest blob drift');
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }

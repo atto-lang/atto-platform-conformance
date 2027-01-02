@@ -1430,6 +1430,102 @@
       ],
       "expect": "fail",
       "text": "kaboom in run 1"
+    },
+    {
+      "source": "stream-map-limit-order.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "30 20 10 "
+    },
+    {
+      "source": "stream-map-limit-lazy.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "made\nwork 1\ngot 1\nleft 2"
+    },
+    {
+      "source": "stream-map-limit-bound.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "late, left 3, then 1 2 4 5 "
+    },
+    {
+      "source": "stream-map-limit-starts-at-once.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "11 2 "
+    },
+    {
+      "source": "stream-map-limit-failure.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "1\n2\nthree\nthree\nstopped 4"
+    },
+    {
+      "source": "stream-map-limit-source-failure.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "1\n2\nsource"
+    },
+    {
+      "source": "stream-map-limit-retry.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "10 20 30 "
+    },
+    {
+      "source": "stream-map-limit-merge.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "9 1 2 "
+    },
+    {
+      "source": "stream-map-limit-timed-source.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "0 1 2 3 "
+    },
+    {
+      "source": "stream-map-limit-panic.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "fail",
+      "text": "kaboom"
+    },
+    {
+      "source": "stream-map-limit-zero.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "stdout",
+      "text": "E_STREAM_COUNT"
+    },
+    {
+      "source": "stream-map-limit-neg-shared.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "expect": "fail",
+      "text": "E_TASK_CAPTURE"
     }
   ],
   "backends": {

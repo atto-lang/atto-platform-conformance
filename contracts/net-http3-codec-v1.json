@@ -15,7 +15,7 @@
   "fixtures": [
     {
       "path": "fixtures/net/quic_varint_rfc9000.atto",
-      "git_blob_sha": "cc92894305401e8858561d2cd3d62c6e37b1be63",
+      "git_blob_sha": "13c6a060e6443b3d53a1fa28bfa58355d95509f2",
       "cases": 308,
       "expected_exit_code": 42
     },
@@ -155,7 +155,7 @@
   },
   "llvm_native_aot_evidence": {
     "receipt": "contracts/native-llvm-aot-v1.json",
-    "git_blob_sha": "f46dbc38b78b7d891229b9e543661fb397e72b9f",
+    "git_blob_sha": "b2cee32878864dde396a3f5b3912af2a46df26e0",
     "url": "https://github.com/athlet-o/athleto-e2e/actions/runs/43649930185",
     "verified_source_head": "034c4b00f357c1456ed4d1840437dadfa6924d85",
     "verified_source_tree": "d02b401e5c7a3a524c4a70db8db8520c6ae408ee",
@@ -170,7 +170,7 @@
   },
   "llvm_native_aot_output_hardening": {
     "evidence": "contracts/native-llvm-aot-hardening-v1.json",
-    "git_blob_sha": "e3914edcd5a6d7c885c504f56c6f6edafe83e716",
+    "git_blob_sha": "5892bf73125ea67c1e77ac24c9503525cfa5afc0",
     "executed_run": "https://github.com/athlet-o/athleto-e2e/actions/runs/43651073559",
     "exact_source_commit": "ec2c04024b10f0dc1005c90fa73c6e741615df39",
     "exact_source_tree": "bf71ea154bf87bb80c7534678e716d5daa94f455",

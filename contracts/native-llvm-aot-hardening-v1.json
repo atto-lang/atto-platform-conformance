@@ -2,7 +2,7 @@
   "schema": "atto.llvm.native-aot-atomic-publish.v1",
   "status": "PASS_LINUX_X86_64_SCALAR_GUEST_AND_OUTPUT_HARDENING",
   "base_receipt": "contracts/native-llvm-aot-v1.json",
-  "base_receipt_blob": "f46dbc38b78b7d891229b9e543661fb397e72b9f",
+  "base_receipt_blob": "b2cee32878864dde396a3f5b3912af2a46df26e0",
   "source_repo": "atto-lang/atto-source.llvm",
   "audited_source_commit": "ec2c04024b10f0dc1005c90fa73c6e741615df39",
   "audited_full_tree": "bf71ea154bf87bb80c7534678e716d5daa94f455",

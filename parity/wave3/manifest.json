@@ -52,8 +52,8 @@
       "id": "cleanup-normal",
       "task": 11,
       "path": "fixtures/cleanup-normal.ores",
-      "gitBlobSha1": "ca7e100e023cce379872e51f6df32fe9bf687585",
-      "sha256": "b2c3774865e5690c600668fad2dfe30b20eb707d5b5283b7361a24daf8484506",
+      "gitBlobSha1": "16f96239ac68a25c617bf6abe7b8289775c2e3c0",
+      "sha256": "0589af4108634c2f4662b4d2082747c8a423c1e2cf26caaf88bb6814b6cb4485",
       "mode": "candidate-check",
       "rule": "cleanup normal source candidate",
       "backendReadiness": {

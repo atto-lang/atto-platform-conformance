@@ -1,0 +1,16 @@
+// An item that arrives while the reader waits for an older result starts at
+// once: item 1 ends only after item 2 has started.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(2);
+  val Channel<int> started = Channel.new<int>(1);
+  writech ch, 1;
+  val Future<int> feeder = task { await sleep(30); writech ch, 2; ch.close(); return 0; };
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(ch), 2, susp |int x| : int -> {
+    if x == 1; do return x + (readch started); fi
+    writech started, 10;
+    return x;
+  });
+  for await (const n of s) { stdio.stdout.write(n.to_string() + " "); }
+  val fed = await feeder;
+}

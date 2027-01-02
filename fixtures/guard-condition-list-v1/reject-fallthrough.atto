@@ -1,5 +1,5 @@
 pub fnc main(): int {
     let int count = 0;
-    guard true, false { count = count + 1; }
+    guard true, false { set count <- count + 1; }
     return count;
 }

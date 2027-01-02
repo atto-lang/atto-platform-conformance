@@ -48,7 +48,7 @@ function referenceRun(kind, rows, sweeps) {
 
 test('pinned .atto fixture is byte-identical to LLVM PR #1308, not a fabricated interpreter', () => {
   const blob = createHash('sha1').update('blob ' + fixture.length + '\0').update(fixture).digest('hex');
-  assert.equal(manifest.fixture.gitBlobSha, 'aedc778e3e8dd2940600f047540c159b0129830a');
+  assert.equal(manifest.fixture.gitBlobSha, 'c8b514ba3f908e67835310898d8adbaec4d99d80');
   assert.equal(blob, manifest.fixture.gitBlobSha);
   assert.match(fixture.toString('utf8'), /pub routine main\(\): int/);
   assert.match(fixture.toString('utf8'), /new Array<int>\(\)/);

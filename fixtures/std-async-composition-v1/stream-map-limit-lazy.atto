@@ -1,0 +1,21 @@
+// Nothing runs before the first read, and a limit of 1 reads nothing ahead.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  val Channel<int> ch = numbers(2);
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(ch), 1, |int x| : int -> {
+    stdio.println("work " + x.to_string());
+    return x;
+  });
+  await sleep(20);
+  stdio.println("made");
+  val step = await s.next();
+  stdio.println("got " + step.item.unwrap_or(0).to_string());
+  val int left = readch ch;
+  stdio.stdout.write("left " + left.to_string());
+}

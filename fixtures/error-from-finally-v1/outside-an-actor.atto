@@ -1,0 +1,12 @@
+// Outside an actor the second error replaces the first, and is caught as an ordinary one.
+fnc both(): void { try { throw! new Error("first"); } finally { throw! new Error("second"); } }
+fnc only(): void { try { val int n = 1; } finally { throw! new Error("only"); } }
+fnc kept(): void {
+  try { throw! new Error("first"); } finally { try { throw! new Error("inner"); } catch (e) { } }
+}
+pub fnc main(): int {
+  try { both(); } catch (e) { stdio.println(e.message); } finally { stdio.println("cleanup"); }
+  try { only(); } catch (e) { stdio.println(e.message); }
+  try { kept(); } catch (e) { stdio.println(e.message); }
+  return 0;
+}

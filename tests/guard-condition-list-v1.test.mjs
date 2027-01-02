@@ -11,13 +11,13 @@ import {createHash} from "node:crypto";
 const pins = [
   [
     "trap-sync-task-defer.atto",
-    "bcd5e2692aaaaf4c4c070a5746cd6c3ab9e5082a",
+    "6eb80fd803308902d87caa30e6ee91cbefd9f1ae",
     42,
     "D"
   ],
   [
     "trap-sync-task-defer-process.atto",
-    "c511c17818f725c9fc5d52a129ca257790276477",
+    "9c22226cb3d1ed49e40ffb37812f709b7927e168",
     42,
     "D"
   ],
@@ -41,7 +41,7 @@ const pins = [
   ],
   [
     "reject-fallthrough.atto",
-    "11949e9065098f4e994d49afd48decde01cf969c",
+    "72d2aaab0c433f05805d1c749842edd7a0c9260c",
     null,
     null
   ]
