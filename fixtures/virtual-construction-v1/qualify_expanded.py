@@ -71,7 +71,7 @@ def main():
         else:
             cmd = ([args.driver] if args.mode == 'hybrid' else
                    ['java', '--enable-native-access=ALL-UNNAMED', '-cp', args.driver,
-                    'dev.oreslang.StructExecutionSuite'])
+                    'dev.oreslang.StructExecutionSuite' if args.mode == 'truffle' else 'dev.oreslang.StructTierSuite'])
             rows = run(*cmd, args.mode, root, str(len(items)), limit=900)
             compare([(key, f'{i} {e}') for i, (key, _, e) in enumerate(items)], rows, args.mode)
     good = sum(isinstance(e, int) for k,s,e in items)
