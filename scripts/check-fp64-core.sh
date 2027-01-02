@@ -15,7 +15,7 @@ fetch_tree(){
   git -C "$1" log -1 --format='%H %T'
 }
 fetch_tree common-source 57089615b61268a35836fdd147e6de3551429a43 52d130c7a59d44227e41f8b2a0ea15683edfe13b
-fetch_tree source.js 5dbc71f41e0b43e73e2107156f053669019c2e43 21c35be00313af8ee2a0842944878ad3b8c2434e
+fetch_tree source.js 8902ed912a31092344354b33309b4e12a7902929 9a268bad315f9b0686f46bbda4d9be7c76270685
 fetch_tree source.llvm 1dd0f913988a15bba78e624ac378706f255227be 7130aebb034f6703170a7af34227fb8aff4fd829
 fetch_tree source.rs a7e22230fd8578b5c8839e6e414c00593e9a0b9a e158b6464ffff9e33678f45da932ee97633abd36
 # Both the embedded library text and the versioned vendor source must
