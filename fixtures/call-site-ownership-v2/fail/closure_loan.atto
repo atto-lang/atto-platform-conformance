@@ -1,0 +1,9 @@
+// expect-error: E_OWNERSHIP
+define class Item as
+  pub let int x;
+end
+fnc save(rebind Item p): (fnc(int) => int) { return |int n| -> p.x + n; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val f = save(borrow! a); return f(1);
+}

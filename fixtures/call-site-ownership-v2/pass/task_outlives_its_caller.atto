@@ -1,0 +1,13 @@
+// The child owns the transferred value even after start returns.
+define class Item as
+  pub let int x;
+end
+susp fnc later(rebind Item item): int { await process.sleep_async(5); return item.x; }
+fnc start(): Future<int> {
+  let mut Item a = new Item(42);
+  return task<int> { return later(take! a); };
+}
+pub susp fnc main(): int {
+  val int n = await start();
+  return n;
+}
