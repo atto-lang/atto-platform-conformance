@@ -10,6 +10,14 @@
     "cranelift": {
       "status": "EXECUTED_LOCAL",
       "evidence": "evidence/susp-function-values-v1-cranelift-20270102.json"
+    },
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/susp-function-values-v1-java-20270102.json"
+    },
+    "graal": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/susp-function-values-v1-graal-20270102.json"
     }
   },
   "notes": "Functions that may wait, used as values. Objects in such lambdas are in objects-in-lambdas-v1. Run with bin/std-async-composition-v1.mjs --suite. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",

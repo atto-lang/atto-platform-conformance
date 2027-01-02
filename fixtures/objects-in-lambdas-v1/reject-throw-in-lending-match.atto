@@ -1,0 +1,11 @@
+fnc check(rebind Option<Error> reason): int {
+    match reason over
+        on Some(e) -> { throw! e; }
+        on None -> { return 21; }
+    end
+}
+pub fnc main(): int {
+    stdio.println("ran");
+    try { return check(Some(new Error("stop"))); }
+    catch (e) { return 1; }
+}

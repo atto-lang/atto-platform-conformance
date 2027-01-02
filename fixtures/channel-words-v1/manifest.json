@@ -18,6 +18,10 @@
     "cranelift": {
       "status": "EXECUTED_LOCAL",
       "evidence": "evidence/channel-words-v1-cranelift-20270102.json"
+    },
+    "llvm": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/channel-words-v1-llvm-20270102.json"
     }
   },
   "notes": "do, nb and try before readch and writech. Whether the Future of an nb operation can be stored in an array or a field is not tested, because the decision does not say. The arrow forms of rule 6 (do ch << v, nb (ch << v)) are not tested yet: no compiler builds them. Run with bin/std-async-composition-v1.mjs --suite channel-words-v1. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",

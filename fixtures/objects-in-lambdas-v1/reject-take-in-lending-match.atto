@@ -1,0 +1,14 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc given(rebind Option<Item> found): int {
+    match found over
+        on Some(v) -> { val Item mine = take! v; return mine.n; }
+        on None -> { return 0; }
+    end
+}
+pub fnc main(): int {
+    stdio.println("ran");
+    return given(Some(new Item(42)));
+}

@@ -18,6 +18,10 @@
     "cranelift": {
       "status": "EXECUTED_LOCAL",
       "evidence": "evidence/try-values-v1-cranelift-20270102.json"
+    },
+    "llvm": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/try-values-v1-llvm-20270102.json"
     }
   },
   "notes": "try … end as a value and do try … end as the statement. Not tested: a try … end statement without do, which is still accepted for now, and a panic in a value form. Run with bin/std-async-composition-v1.mjs --suite try-values-v1. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",

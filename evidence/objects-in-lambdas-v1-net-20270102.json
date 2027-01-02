@@ -1,0 +1,205 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/objects-in-lambdas-v1",
+  "backend": "net",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "environment": {
+    "os": "macOS arm64"
+  },
+  "compiler": {
+    "repo": "atto-lang/atto-source.net",
+    "head": "136f0e35d923e3eed8c8a04af480e1baf7fd853a"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "net",
+    "total": 26,
+    "passed": 26,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "owned-object-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "copied-value-stays-usable.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "set-variable-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-object-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-set-variable-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-lent-object-kept.atto",
+      "plan_ids": [
+        "OL03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-object-is-lent.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-option-is-read.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-list-gives-elements.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-return-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-inner-lambda-keeps.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "throw-owned-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "throw-copy-of-kept-message.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "read-field-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-lent.atto",
+      "plan_ids": [
+        "OL08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "take-from-owned-object.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-from-owned-twice.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-from-lent-object.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "result": "PASS"
+    }
+  ]
+}
