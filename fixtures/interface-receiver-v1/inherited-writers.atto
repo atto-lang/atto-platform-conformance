@@ -1,0 +1,27 @@
+define interface Stepper as
+  step(mut self)(int by): void;
+end
+define interface Counter extends Stepper as
+  has_value(int n): bool;
+end
+define class Up implements Counter as
+  let int n = 10;
+  pub step(mut self)(int by): void { self.n = self.n + by; return; }
+  pub has_value(int n): bool { return self.n eq n; }
+end
+define class Down implements Counter as
+  let int n = 32;
+  pub step(int by): void { self.n = self.n - by; return; }
+  pub has_value(int n): bool { return self.n eq n; }
+end
+fnc change(mut Stepper s, int n): void { s.step(n); return; }
+fnc move_by(mut Counter c, int n): void { c.step(n); change(borrow! c, 1); return; }
+fnc inspect(Counter c, int n): bool { return c.has_value(n); }
+pub fnc main(): int {
+  val a = new Up();
+  val b = new Down();
+  move_by(borrow! a, 3);
+  move_by(borrow! b, 7);
+  if inspect(a, 14) && inspect(b, 24) do return 42; fi
+  return 0;
+}
