@@ -20,9 +20,22 @@ else
 fi
 [[ ! -s "$tmp/denied.ll" ]]
 grep -q 'E_ACTOR_FIELD' "$tmp/diagnostic"
+# Use the same valid actor and send. Only the payload changes.
+for field in left.total left.state.total; do
+    sed "s/right.send(17);/right.send($field);/" "$source" > "$tmp/foreign.atto"
+    if "$compiler" "$tmp/foreign.atto" > "$tmp/foreign.ll" 2> "$tmp/foreign.err"; then
+        echo "foreign actor state accepted" >&2
+        exit 1
+    else
+        [[ $? == 1 ]]
+    fi
+    [[ ! -s "$tmp/foreign.ll" ]]
+    cat "$tmp/foreign.err"
+    grep -Fq 'E_STATE_ACCESS' "$tmp/foreign.err"
+done
 "$clang" -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -pthread \
-    -std=c11 -DORESLANG_SOURCE_ACTOR_TESTING -I "$cpp" -Wl,--wrap=main \
+    -std=c11 -DORESLANG_SOURCE_ACTOR_TESTING -I "$cpp" -Wl,--wrap=main -fno-builtin-calloc -fno-builtin-free -Wl,--wrap=calloc,--wrap=free,--wrap=ores_actor_i64_heap_open \
     "$tmp/guest.ll" "$here/isolation-llvm.c" \
     "$cpp"/oreslang/runtime/{ActorOwnedI64Heap,NativeActorScheduler,NativeOresVM,NativeActorFuture,SourceActorBootstrap,NativeActorLogicalFramesV1,NativeExecutionContextStore,NativeContinuationStore,NativeAwaitTraceBridge,NativeLogicalTrace}.c \
     -o "$tmp/guest"
-timeout 45 "$tmp/guest" | grep -Fx 'ISOLATION_COUNTER_OK retired=5 peer=43 replacement=7 stale_rejected=2'
+timeout 45 "$tmp/guest" | grep -Fx 'ISOLATION_COUNTER_OK retired=5 peer=43 replacement=7 stale_rejected=2 blocked=1 scrubbed=1'
