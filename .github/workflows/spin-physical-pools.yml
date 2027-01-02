@@ -1,0 +1,38 @@
+name: Spin pool evidence checks
+on:
+  pull_request:
+    paths:
+      - 'tools/demo-parity/spin_pool*.py'
+      - 'tools/demo-parity/test_spin_pools.py'
+      - 'tools/demo-parity/spin-pool-load*.rs'
+      - 'tools/demo-parity/pool-receipts/**'
+      - '.github/workflows/spin-physical-pools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipt-and-wire-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact source head
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SHA"
+          python3 scripts/verify_raw_checkout.py
+      - name: Replay pool receipts and test the HTTP client
+        working-directory: tools/demo-parity
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD 'HEAD^{tree}'
+          python3 -B test_spin_pools.py
+          rustc --edition=2021 -D warnings -O spin-pool-load.rs -o "$RUNNER_TEMP/spin-pool-load"
+          rustc --edition=2021 -D warnings --test spin-pool-load-test.rs -o "$RUNNER_TEMP/spin-pool-load-test"
+          "$RUNNER_TEMP/spin-pool-load-test"
