@@ -61,6 +61,10 @@ node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v
 
 `mtd (mut self: Counter) add(int by) -> int` may write the fields of `Counter`; `(self: Counter)` may not, and `(Counter)` leaves it to the body ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md)). The [fourteen fixtures](fixtures/field-receivers-v1/manifest.json) cover each receiver spelling, both parameter orders, and the programs that must be refused. Run them with `--suite field-receivers-v1`, as above.
 
+## Elements of an array
+
+Reading or writing `items[i]` with an index at or above `items.size` is a panic, so `catch` does not handle it ([write rule](https://github.com/atto-lang/atto-spec/blob/main/language/array-slot-replacement-v1.md), [panic target](https://github.com/atto-lang/atto-spec/blob/main/spec/17-primitives-and-core-types.md)). The [thirteen fixtures](fixtures/array-elements-v1/manifest.json) cover good and bad indexes, and writes through a `mut` parameter. Negative indexes are still an open question in the spec and are not covered. Run them with `--suite array-elements-v1`, as above.
+
 ## Programs every compiler must refuse
 
 [`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
