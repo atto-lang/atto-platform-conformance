@@ -82,7 +82,7 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.net 6153a6f8ecbc344717dbfe4f171908a6a8f125c9
+          fetch source.net 97c3f64336e605a33ce389b08285db61520071a3
           cd source.net
           dotnet build compiler/Atto.Cil.Compiler -c Release -o ../build
           cd ../platform-conformance
@@ -103,7 +103,7 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.forge c7e6cd191c31a0ccc9ac9333fa1f5a3cd8a4645a
+          fetch source.forge 443cc85f734ecb99baa44ea62fbc7687fd9c49ef
           cd source.forge
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build --target oresforge_static_dispatch_aot_verifier --parallel 2
@@ -126,7 +126,7 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.llvm 76d283515f31ce22137ecb58738cb27435640f4c
+          fetch source.llvm c79206cfbb1cab0eba06b95b65a64134484f412a
           sudo apt-get update -qq
           sudo apt-get install -y llvm-dev clang
           cmake -S source.llvm -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -149,10 +149,10 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.rs 55abd0e452c0f673945743d5f33b62d6120aea6a
+          fetch source.rs f1c7a3f5bbee228a15cc20ef08c90bbb494bfbe6
           cd source.rs
           CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline --locked --features local-owner-permissions --bin attoc
-          CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --features local-owner-permissions --test implicit_mutable_receiver
+          CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --features local-owner-permissions --test implicit_mutable_receiver --test local_owner_permissions --test field_receivers
           cd ../platform-conformance
           rustc --edition 2021 tools/implicit-receiver-v1.rs -o receiver
           ./receiver wasm ../source.rs/target/debug/attoc wasm-results
@@ -195,9 +195,12 @@ jobs:
           (cd common-source && node --test tests/library-layers.test.mjs && node src/library-layers.mjs .)
           fetch source.java 54f53026e59ac8d9379e25b0c0dba9f00a3cec65
           fetch source.graal 0845e48756e4b9112dba3930007a7aab6dd3f44d
-          fetch source.rs 55abd0e452c0f673945743d5f33b62d6120aea6a
+          fetch source.rs f1c7a3f5bbee228a15cc20ef08c90bbb494bfbe6
           fetch source.js 9f95111e76c3e01dce67e0f4276778970a1397b8
-          for compiler in source.java source.graal source.rs source.js; do
+          fetch source.llvm c79206cfbb1cab0eba06b95b65a64134484f412a
+          fetch source.forge 443cc85f734ecb99baa44ea62fbc7687fd9c49ef
+          fetch source.net 97c3f64336e605a33ce389b08285db61520071a3
+          for compiler in source.java source.graal source.rs source.js source.llvm source.forge source.net; do
             lock="$compiler/vendor/atto-stdlib/lock.json"
             sha=$(jq -er .upstream.commit "$lock")
             tree=$(jq -er .upstream.tree "$lock")
