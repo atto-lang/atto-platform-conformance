@@ -1,7 +1,7 @@
 // Correctness preflight for the restricted native actor source profile.
 // Explicit flush means STOP may not silently abandon DATA.
 define actor Worker as {
-  let digest: int = 0;
+  state { let int digest = 0; }
   pub fnc on_message(int n): int {
     set digest <- digest * 11 + n;
     return digest;

@@ -3,16 +3,19 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {constants,copyFileSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const [backend,compilerPath]=process.argv.slice(2);
-assert.ok(['forge','cranelift','llvm','net','java','llvm-wasm'].includes(backend)&&compilerPath&&process.argv.length===4,
-  'usage: node tests/durable-counter-native-replay.mjs forge|cranelift|llvm|net|java|llvm-wasm /path/to/compiler (Java: absolute classpath)');
+const [backend,compilerPath,option,output]=process.argv.slice(2);
+const handoff=option==='--handoff-to'&&output&&process.argv.length===6&&
+  ['java','net','cranelift'].includes(backend);
+assert.ok(['forge','cranelift','llvm','net','java','llvm-wasm'].includes(backend)&&compilerPath&&(process.argv.length===4||handoff),
+  'usage: node tests/durable-counter-native-replay.mjs forge|cranelift|llvm|net|java|llvm-wasm /path/to/compiler (Java: absolute classpath) [--handoff-to new-executable]');
 const compiler=backend==='java'?compilerPath:resolve(compilerPath);
-const fixture=fileURLToPath(new URL('../fixtures/actors/persistence/durable_counter_broker_v1.atto',import.meta.url));
+const fixture=fileURLToPath(new URL(handoff?'../verification/durable-handoff-v1/counter.atto':
+  '../fixtures/actors/persistence/durable_counter_broker_v1.atto',import.meta.url));
 const source=readFileSync(fixture);
 const dir=mkdtempSync(join(tmpdir(),'atto-native-replay-'));
 const limit=1000000000n,min=-(1n<<63n),max=(1n<<63n)-1n;
@@ -249,6 +252,8 @@ return 0;
     ...(backend==='forge'?['-DFORGE']:backend==='llvm'?['-DLLVM','-Wno-override-module']:[]),driverFile,artifact,'-o',guest]);
   if(backend!=='llvm-wasm'){
   verifyOutput(run(guest,[],inputVectors),backend==='java'?'java-native-image':backend);
+  // Only make a validated binary available to the separate recovery test.
+  if(handoff)copyFileSync(guest,resolve(output),constants.COPYFILE_EXCL);
   console.log(JSON.stringify({status:'NATIVE_RESTRICTED_COUNTER_REPLAY_PASS',backend,
     originalCases:244,extendedSignedI64Cases:12,replayStats,terminal,
     totalCases:vectors.length,executedProfiles:backend==='java'?['java-jvm','java-native-image']:[backend],fixtureSha256:hash(source),artifactSha256:hash(bytes),

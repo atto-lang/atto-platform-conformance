@@ -14,13 +14,24 @@ rustc --edition 2021 tools/implicit-receiver-v1.rs -o receiver
 
 Each run requires six real executions returning 42 and five compiler rejections with matching diagnostics and no emitted code. LLVM repeats execution at O0 and O2. The Wasm lane uses the Rust compiler and Node WebAssembly.
 
-For the hosted Java subset, copy `adapters/java/ImplicitSelfDifferentialTest.java` into a fresh Java checkout under `src/test/java/dev/oreslang/`. In that checkout run the following with GraalVM 25.
+For hosted Graal, copy `adapters/graal/ImplicitSelfDifferentialTest.java` into a fresh `atto-source.graal` checkout under `src/test/java/dev/oreslang/`. In that checkout run the following with GraalVM 25.
 
 ```sh
 mvn -B -ntp -Dores.runtime.carriers=native -Ddispatch.corpus=/absolute/path/to/fixtures/implicit-receiver-v1 -Dtest=ImplicitSelfDifferentialTest -DfailIfNoTests=true test
 ```
 
-Java covers six positive and five negative fixtures, including both loop binders. Hosted execution does not establish Native Image parity. Report unsupported compiler profiles separately from failed tests and unexecuted targets. These cases do not qualify actor state, mutable receivers, virtual tables, or explicit package and import selectors.
+Both JVM backends run these eleven cases and the eleven mutable cases. Count each rejection once per compiler. Hosted Graal checks parsing, type errors and polyglot execution. It provides no evidence of optimizing JIT or native execution.
+
+For direct Java, use sibling checkouts named `source.java` and `platform-conformance`. From the conformance root with GraalVM 25, Native Image and Rust installed, run
+
+```sh
+(cd ../source.java && mvn -B -ntp -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt)
+export COMPILER_CP="$PWD/../source.java/target/classes:$(cat ../source.java/target/classpath.txt)"
+rustc --edition 2021 adapters/java/direct-receivers.rs -o direct-receivers
+./direct-receivers
+```
+
+Use a fresh output directory. The driver creates `direct-results` and refuses stale output. It invokes the production compiler separately for each fixture and requires the negative cases to fail before publication. It packages the twelve generated entries and a minimal runtime, then checks their full integer results from a JAR and a no-fallback Native Image of the suite. Neither artifact includes the compiler or Truffle. These cases do not qualify actor state, virtual tables, or explicit package and import selectors.
 
 For the .NET direct CIL profile, build the compiler from a separate checkout and run the following from this repository root.
 

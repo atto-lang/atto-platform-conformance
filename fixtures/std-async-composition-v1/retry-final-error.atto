@@ -1,0 +1,19 @@
+// A failure that the test turns down is not tried again.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc refused(): int { stdio.println("try"); throw new Error("denied"); }
+pub susp fnc main(): void {
+  val outcome = await Future.settle(timer.retry<int>(5, ms(1), ms(2),
+    |Error cause| : bool -> cause.message != "denied", susp || : int -> refused()));
+  tell(outcome);
+}

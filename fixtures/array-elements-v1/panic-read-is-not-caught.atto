@@ -1,0 +1,7 @@
+pub fnc main(): int {
+  let Array<int> items = [1, 2, 3];
+  let at = items.size;
+  stdio.println("before");
+  try { if (items[at] > 100) { return 1; } } catch (Error e) { return 0; }
+  return 0;
+}

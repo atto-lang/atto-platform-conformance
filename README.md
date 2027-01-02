@@ -61,6 +61,10 @@ node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v
 
 `mtd (mut self: Counter) add(int by) -> int` may write the fields of `Counter`; `(self: Counter)` may not, and `(Counter)` leaves it to the body ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md)). The [fourteen fixtures](fixtures/field-receivers-v1/manifest.json) cover each receiver spelling, both parameter orders, and the programs that must be refused. Run them with `--suite field-receivers-v1`, as above.
 
+## Elements of an array
+
+Reading or writing `items[i]` with an index at or above `items.size` is a panic, so `catch` does not handle it ([write rule](https://github.com/atto-lang/atto-spec/blob/main/language/array-slot-replacement-v1.md), [panic target](https://github.com/atto-lang/atto-spec/blob/main/spec/17-primitives-and-core-types.md)). The [thirteen fixtures](fixtures/array-elements-v1/manifest.json) cover good and bad indexes, and writes through a `mut` parameter. Negative indexes are still an open question in the spec and are not covered. Run them with `--suite array-elements-v1`, as above.
+
 ## Programs every compiler must refuse
 
 [`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
@@ -498,8 +502,28 @@ counts as `val`. It also covers constructors that `throw`. Of its 25 programs,
 
 This replaces two cases of v2 above, where a `let` or `val` field without an
 initializer was refused as unsupported. It is now refused only if the
-constructor leaves it without a value. Only the Rust compiler has run these
-programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
+constructor leaves it without a value.
+
+Results so far, out of 25 (`evidence/constructor-field-lifecycle-v1.json`):
+
+| Compiler | As expected | What differs |
+| --- | --- | --- |
+| Rust | 25 | |
+| Java, evaluator | 24 | Runs a program that assigns a field with no binding word twice |
+| Cranelift | 16 | Refuses field assignments inside a branch or loop, a second assignment to a `let` field, and a constructor that always throws |
+| LLVM, nominal compiler | 16 | The same as Cranelift, whose checker it shares |
+
+## Throw in class methods
+
+`contracts/class-method-throw-v1.json` covers class methods that `throw` or call
+`unwrap()`: catching the error in the caller, passing it through another method,
+`finally`, `trap`, static methods, and using the object afterwards. Of its
+15 programs, 13 must run and 2 must be refused. They follow chapter 7 of the
+language spec.
+
+All 15 give the expected result with the Rust compiler, Java's evaluator,
+Cranelift and LLVM's nominal compiler, on Linux. The commits and results are in
+`evidence/class-method-throw-v1.json`.
 
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 

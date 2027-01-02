@@ -20,12 +20,23 @@ test('version 2 pins its exact source', async () => {
   assert.notEqual(v2.source_git_blob_sha, v1.source_git_blob_sha);
 });
 
-test('only the serial marker and the two stop statements changed', async () => {
+test('only the serial marker, the state access and the two stop statements changed', async () => {
   const before = await text(v1.fixture);
   const after = await text(v2.fixture);
   assert.deepEqual(after.match(/^  stop! \w+;$/gm), ['  stop! first;', '  stop! second;']);
   assert.equal(after.match(/^define serial actor Counter as \{$/gm).length, 1);
-  assert.equal(after.replaceAll('stop! ', 'stop ').replace('define serial actor', 'define actor'), before);
+  const asVersion1 = [
+    ['stop! first', 'stop first'],
+    ['stop! second', 'stop second'],
+    ['define serial actor', 'define actor'],
+    ['state { let int total = 0; }', 'let total: int = 0;'],
+    ['self.handle_state(critical-write |s| -> { s.total = s.total + increment; });', 'total = total + increment;'],
+    ['self.handle_state(critical-read |s| -> s.total)', 'total'],
+  ].reduce((source, [now, then]) => {
+    assert.equal(source.split(now).length, 2, now);
+    return source.replace(now, then);
+  }, after);
+  assert.equal(asVersion1, before);
 });
 
 test('the program and its expected results are the same', () => {

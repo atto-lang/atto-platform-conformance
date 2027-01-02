@@ -1,0 +1,21 @@
+define serial actor Ledger as
+  state { let int balance = 0; }
+  susp receive(ActorMail<int> mail): void using state.read, state.write {
+    val int n = mail.value;
+    self.handle_state(critical-write |s| -> { set s.balance <- s.balance + n; });
+    await sleep(1ms);
+    self.handle_state(critical-write |s| -> { set s.balance <- s.balance + 100; });
+    if n eq 5 do throw! new Error("post-commit failure"); fi
+    val int now = self.handle_state(critical-read |s| -> s.balance);
+    stdio.println(to_string(n) + " " + to_string(now));
+  }
+end
+
+pub fnc main(): int {
+  val ledger = spawn Ledger();
+  ledger.send(2);
+  ledger.send(5);
+  ledger.send(7);
+  ledger.send(11);
+  return 0;
+}

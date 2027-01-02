@@ -1,30 +1,39 @@
 # Compiler parity
 
-Each row is a separate target. Pending means no result imported here. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.
+Each row is a separate target. Pending means no result imported here. Partial links to bounded guest execution with open qualification work. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.
 
-| Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| java/jvm | [Harness](https://github.com/atto-lang/atto-source.java/pull/3888) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| llvm/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| cranelift/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| forge/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| js/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasm/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasm/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasmtime/host | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rust/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| mini/native | Pending | Pending | Pending | Excluded | Pending | Pending | Pending | Pending |
-| atto/bootstrap | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| realtime/bounded | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| hdl/simulation | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+Direct Java produces JVM classes for a jar or Native Image. Graal profiles require evidence of Truffle interpretation, optimized guest execution, or a native runtime with guest JIT respectively. Native Image alone cannot establish hybrid execution.
+
+The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull/3888) uses a polyglot Context. It establishes neither direct bytecode execution nor a specific Graal execution tier.
+
+| Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index | Structs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| graal/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/hybrid | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| llvm/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| cranelift/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| forge/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| js/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasm/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasm/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasmtime/host | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| rust/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| mini/native | Pending | Pending | Pending | Excluded | Pending | Pending | Pending | Pending | Pending |
+| atto/bootstrap | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| realtime/bounded | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| hdl/simulation | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 
 ## First acceptance tests
+
+Use [virtual construction](../fixtures/virtual-construction-v1/README.md) for Structs. Direct JAR, Truffle, guest JIT, hybrid and Native Image evidence stay separate.
 
 - **Tuples** — Run 13 values, 8 rejections and 2 overflows against the pinned tuple corpus.
 - **Borrow** — Exercise move, rollback and release on early exit (#2004).
@@ -34,17 +43,18 @@ Each row is a separate target. Pending means no result imported here. Harness li
 - **AOT** — Run a sealed artifact without compiler or JIT fallback.
 - **ABI** — Swap a compatible provider, reject a bad version and recover.
 - **Index** — Compare typed symbols and source spans with another producer.
+- **Structs** — Run 67 struct programs and 48 exact denials, then 13 overload and delegation controls. Qualify each execution mode independently.
 
 See [resource cleanup](https://github.com/atto-lang/atto-platform-conformance/issues/2004) and [actor contracts](https://github.com/atto-lang/atto-platform-conformance/pull/2305). Require compiler commit, profile, fixture and artifact digests, executed steps and case outcomes before promotion. Record expected rejections separately from infrastructure errors.
 
 ## Reproduce
 
-Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Each must match Git blob d9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec.
+Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Append the Graal copy to audit both siblings. Each must match Git blob d9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec.
 
 ~~~sh
 node matrix.mjs > README.md
 node matrix.mjs check
-node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON"
+node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON" "$GRAAL_JSON"
 node matrix.mjs plan
 ~~~
 

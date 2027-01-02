@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 // Structural/source-only evidence. This harness does not execute Atto guests.
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const c = JSON.parse(read('contracts/core-alloc-std-v1.json'));
-const ids = ['java','llvm','wasm','rs','net','forge','cranelift','js','atto','hdl'];
+const ids = ['java','graal','llvm','wasm','rs','net','forge','cranelift','js','atto','hdl'];
 const expected = ['EXIT_1','EXIT_1','EXIT_1','COMPILE_IMMUTABLE',
                   'THROWS_BUFFER_BOUNDS','EXIT_1','EXIT_1','COMPILE_SEALED_ALLOC'];
 

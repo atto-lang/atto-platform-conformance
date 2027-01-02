@@ -1,0 +1,4 @@
+import codec from "native:reverse";
+pub fnc main(Bytes payload): Bytes {
+    return codec.reverse_blocking(other);
+}

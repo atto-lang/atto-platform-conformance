@@ -1,0 +1,19 @@
+// Each attempt can have its own time limit.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc hangs(): int { stdio.println("try"); await sleep(60000); return 1; }
+pub susp fnc main(): void {
+  val outcome = await Future.settle(timer.retry<int>(2, ms(1), ms(1), susp || : int ->
+    await timer.within<int>(ms(20), susp || : int -> hangs())));
+  tell(outcome);
+}

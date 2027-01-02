@@ -53,7 +53,7 @@ Funded Java/GraalVM 25 run: https://github.com/zed-pkg-test/java-app/actions/run
 
 An independent Java-dialect fixture, now committed to Java PR #645, compiled and executed three actor stages with two INT64_MIN downstream values and two INT64_MAX upstream values. Its source Git blob is 8fcb0a15ff5001b2b4c41a6159438121a6d53577, **different** from the LLVM guest source blob 8e455f246a671c25d719ffc6a3e5b8b227d98b9f that ran above. The Java run passed 1,471 Maven tests and its exact expected four-hop stdout result. The Java parser required a real fix to accept the negative signed-i64 endpoint without allowing positive overflow (parser blob f5b5a74ff5830467b6aaf320f8f6ac774e88050a).
 
-The LLVM guest has since changed its three stop statements to `stop!` (atto-spec #1223). `manifest.json` pins the new bytes, blob 8e455f246a671c25d719ffc6a3e5b8b227d98b9f, which have not been executed yet.
+The LLVM guest has since changed its three stop statements to `stop!` (atto-spec #1223). Its state is in `state { }` since atto-spec #1354. `manifest.json` pins the new bytes, blob b96e8b30f94aa64febae66565e39f9ef444cf934, which have not been executed yet.
 
 The same-source release gate remains BLOCKED until frontend syntax/lowering is reconciled, the exact same .ores Git blob executes in both backends, and each real host writes authoritative FD3 V2 audit records. These two green dialect-specific runs **cannot** be combined to claim compiler or source parity.
 

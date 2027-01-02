@@ -14,10 +14,15 @@ fetch_tree(){
   test "$(git -C "$1" rev-parse 'HEAD^{tree}')" = "$3"
   git -C "$1" log -1 --format='%H %T'
 }
-fetch_tree common-source 0f556354c4c2996f3cce4e1f27f0e929a7e9665f 2c553c8bd07df8d99a2239ef6ae366da03a3c16a
-fetch_tree source.js 109c44d73c0209be9edcb6f2693e44d742a90849 65e5a616208ca92f767dfa2f20e0f02123bd5bad
-fetch_tree source.llvm 6dbc1efe66d7da098d0d8fad962387051d65367b 847d1d57b95ebf336d1bc36fdb8a99caed3f6f61
-fetch_tree source.rs f2618f131b52436454d23191b49710f50cd6abf5 6fe091975452a8ce61d8753bb37342d1a4d4fd8f
+fetch_tree common-source 57089615b61268a35836fdd147e6de3551429a43 52d130c7a59d44227e41f8b2a0ea15683edfe13b
+fetch_tree source.js 8902ed912a31092344354b33309b4e12a7902929 9a268bad315f9b0686f46bbda4d9be7c76270685
+fetch_tree source.llvm 1dd0f913988a15bba78e624ac378706f255227be 7130aebb034f6703170a7af34227fb8aff4fd829
+fetch_tree source.rs a7e22230fd8578b5c8839e6e414c00593e9a0b9a e158b6464ffff9e33678f45da932ee97633abd36
+# Both the embedded library text and the versioned vendor source must
+# agree with the library contract used by these guests.
+cmp common-source/stdlib/core/fp64_storage.atto source.rs/library/core/fp64_storage.atto
+cmp common-source/stdlib/core/fp64_storage.atto source.rs/vendor/atto-stdlib/upstream/stdlib/core/fp64_storage.atto
+cmp common-source/stdlib/alloc/arena.atto source.rs/vendor/atto-stdlib/upstream/stdlib/alloc/arena.atto
 (
   cd common-source
   rustc --edition=2021 --test -D warnings tests/stdlib_profiles.rs -o "$work/profiles"

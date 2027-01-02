@@ -3,8 +3,8 @@
   "status": "NOT_EXECUTED",
   "canonicalSource": {
     "repo": "atto-lang/atto-common-source",
-    "revision": "1e29ec38b5fb2511d95f1b0c89dd3a8841130dc0",
-    "tree": "dbf191b2f9bd37d3d22970831493f0d538a94a8c",
+    "revision": "00220b69e60e2a28ea254685c59fce1dba91efcc",
+    "tree": "df36552f62fbe8d07c0a7020774bca0ab8046bca",
     "path": "stdlib/core/identity.atto",
     "gitBlob": "40aa48e5508c8fe24aa5ef7ebe2bde73aaad0b57",
     "sha256": "bed9da0b8cc8c9bee0e6e7fe302df1a1b2734699fd220f59af8a52ac67c18688",
@@ -23,6 +23,11 @@
     },
     {
       "backend": "forge",
+      "execution": "NOT_EXECUTED",
+      "artifact": "NOT_VERIFIED"
+    },
+    {
+      "backend": "graal",
       "execution": "NOT_EXECUTED",
       "artifact": "NOT_VERIFIED"
     },
