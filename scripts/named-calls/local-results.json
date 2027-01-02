@@ -1,0 +1,73 @@
+{
+  "suite": "0552199b4b0ff0e0b3913cc2061c662c1714f331",
+  "environment": "local macOS arm64",
+  "commands": "README.md",
+  "results": [
+    {
+      "repository": "atto-lang/atto-source.llvm",
+      "revision": "a9eacda1714328b4c7fc463d90229f7e70f48e0a",
+      "runtime": "linked LLVM IR",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": 181,
+      "summary": "llvm passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.cranelift",
+      "revision": "04c3da63b5b48af872aa06dc580c081dfe349395",
+      "runtime": "linked host object",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": 181,
+      "summary": "cranelift passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.java",
+      "revision": "47fd55e8c555bebd2b571e15e94653633523a477",
+      "runtime": "Interpreted",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": null,
+      "summary": "java passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.graal",
+      "revision": "e07b27aca38654933ee4d7bab0f756620e72ebbd",
+      "runtime": "Oracle GraalVM",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": null,
+      "summary": "graal passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.rs",
+      "revision": "54f551f632ca58b3cc6049dbef7d87424061b576",
+      "runtime": "Node WebAssembly",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": 181,
+      "summary": "rs passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.js",
+      "revision": "ace2c9f19fa964bb6571b4925970651c77f1f466",
+      "runtime": "Node ESM",
+      "exit": 0,
+      "accepted": 181,
+      "controls": 181,
+      "rejected": 13,
+      "identicalArtifacts": 181,
+      "summary": "js passed 194 cases including 181 paired controls"
+    }
+  ]
+}
