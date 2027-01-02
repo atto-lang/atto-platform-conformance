@@ -33,8 +33,8 @@
       "tree": "fa557cb596ec5d380003acd47aaf6c3f90c77e5d"
     },
     "wasm": {
-      "commit": "8683c934e9d0d1583eaba67016c84f20dd841275",
-      "tree": "5114f9164925e2a0d7713e6ceff05dea1f9dfbb3"
+      "commit": "5d34a6a4f6830e058dda0fba5f893cca6744950b",
+      "tree": "fb3204287e10f754d685481f3342d3cbf58d70f2"
     },
     "wasmtime": {
       "commit": "4688dbf9c52008f3156194977212eac4bae3c0ee",
@@ -81,6 +81,10 @@
     "rs": {
       "commit": "590747a586564a8ff91ae8d328844fca64b14bec",
       "tree": "85b59f8981a9f218cd77250618b53d93380906d7"
+    },
+    "wasm": {
+      "commit": "8683c934e9d0d1583eaba67016c84f20dd841275",
+      "tree": "5114f9164925e2a0d7713e6ceff05dea1f9dfbb3"
     }
   }
 }
