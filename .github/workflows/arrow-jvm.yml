@@ -1,10 +1,10 @@
-name: Arrow borrowing on direct JVM and Truffle
+name: Arrow borrowing and XOR on direct JVM and Truffle
 on:
   pull_request:
-    paths: ['compiler-parity/arrow-jvm/**', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
+    paths: ['compiler-parity/arrow-jvm/**', 'bin/xor-guests-v2.mjs', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
   push:
     branches: [main]
-    paths: ['compiler-parity/arrow-jvm/**', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
+    paths: ['compiler-parity/arrow-jvm/**', 'bin/xor-guests-v2.mjs', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           - backend: graal
             revision: a43eb886df72ed5f0e218263e6d70d792e43023b
           - backend: java
-            revision: 8ca99adc98d362988bcf4011ceb20f52ca33f955
+            revision: 0d663884b39b97d98b5408bb93d497f52eff77a6
     env:
       BACKEND: ${{ matrix.backend }}
       REVISION: ${{ matrix.revision }}

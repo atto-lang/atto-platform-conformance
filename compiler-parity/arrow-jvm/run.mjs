@@ -1,4 +1,5 @@
 // Run after building the selected Maven project. Each run owns its output.
+import {xorGuests} from '../../bin/xor-guests-v2.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -20,6 +21,8 @@ const cases = contract.cases;
 assert.equal(cases.length, 43);
 assert.equal(new Set(cases.map(c => c.id)).size, 43);
 assert.equal(cases.filter(c => c.kind === 'execute').length, 28);
+const xor = xorGuests().map(c => ({...c, kind: 'execute', expected: 42}));
+assert.equal(xor.length, 12);
 const scratch = mkdtempSync(join(tmpdir(), 'atto-arrow-'));
 const read = path => readFileSync(path, 'utf8');
 const out = resolve(project, 'target/classes');
@@ -30,7 +33,7 @@ const run = (program, args) => execFileSync(program, args, {
   cwd: scratch, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'inherit']
 });
 try {
-  const rows = cases.map(({id, kind, expected, source}) => {
+  const rows = [...cases, ...xor].map(({id, kind, expected, source}) => {
     assert.match(id, /^[a-z][a-z0-9-]*$/);
     assert.ok(['execute', 'reject'].includes(kind));
     const result = kind === 'execute' ? expected : categories[expected];
@@ -55,7 +58,7 @@ try {
       : read(path + '.actual');
     assert.equal(actual, expected, id);
   }
-  console.log(JSON.stringify({profile: direct ? 'java/jvm' : 'graal/truffle', executed: 28, denied: 15}));
+  console.log(JSON.stringify({profile: direct ? 'java/jvm' : 'graal/truffle', arrowExecuted: 28, arrowDenied: 15, xorRoundTrips: xor.length}));
 } finally {
   rmSync(scratch, {recursive: true, force: true});
 }
