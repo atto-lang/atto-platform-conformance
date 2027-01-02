@@ -24,11 +24,18 @@ const actions = [
   'Run 67 struct programs and 48 exact denials, then 13 overload and delegation controls. Qualify each execution mode independently.'
 ]
 const harness = {'net/native-aot':1233,'rs/wasm':2269}
+// Bounded guest execution. Keep frontend-only LLVM C/Wasm results and
+// supplementary runtime modes in the fixture report, outside release rows.
+const partialStructs = new Set([
+  'java/jvm','graal/truffle','net/native-aot','rs/native','rs/wasm','forge/aot','js/node'
+])
+const structReport = 'https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results'
 const profiles = Object.entries(rows).flatMap(([repo,modes])=>modes.map(mode=>repo+'/'+mode))
 const pin = 'd9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec'
 const matrix = profiles.map(profile=>{
   const [repo] = profile.split('/')
   const cells = features.map(feature=>{
+    if(feature==='Structs' && partialStructs.has(profile)) return '[Partial]('+structReport+')'
     if(feature==='Tuples' && Object.hasOwn(harness,profile))
       return '[Harness](https://github.com/atto-lang/atto-source.'+repo+'/pull/'+harness[profile]+')'
     if(repo==='mini' && feature==='Isolation') return 'Excluded'
@@ -53,7 +60,7 @@ function audit(bytes) {
 const table = cells=>'| '+cells.join(' | ')+' |'
 const md = [
   '# Compiler parity','',
-  'Each row is a separate target. Pending means no result imported here. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.','',
+  'Each row is a separate target. Pending means no result imported here. Partial links to bounded guest execution with open qualification work. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.','',
   'Direct Java produces JVM classes for a jar or Native Image. Graal profiles require evidence of Truffle interpretation, optimized guest execution, or a native runtime with guest JIT respectively. Native Image alone cannot establish hybrid execution.','',
   'The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull/3888) uses a polyglot Context. It establishes neither direct bytecode execution nor a specific Graal execution tier.','',
   table(['Profile',...features]),table(features.map(()=> '---').concat('---')),
@@ -70,8 +77,11 @@ const md = [
 const drafts = matrix.flatMap(({profile,cells})=>features.map((feature,i)=>({
   key:'['+feature+'] '+profile,
   title:'['+feature+'] '+profile+' — '+(cells[i]==='Excluded'?'actor-free Mini excludes actor messaging':actions[i]),
-  status:cells[i]==='Excluded'?'UNSUPPORTED':'NOT_EXECUTED',
-  body:[cells[i],actions[i],'Attach revision, toolchain, target, fixture digest, executed steps and outcomes. Review profile applicability before qualification.'].join('\n\n')
+  status:cells[i]==='Excluded'?'UNSUPPORTED':
+    feature==='Structs' && partialStructs.has(profile)?'PARTIAL':'NOT_EXECUTED',
+  body:[cells[i],feature==='Structs' && partialStructs.has(profile)
+    ?'75 guest results and 53 expected rejections. Repeat on the candidate tree and retain artifact digests.'
+    :actions[i],'Attach revision, toolchain, target, fixture digest, executed steps and outcomes. Review profile applicability before qualification.'].join('\n\n')
 })))
 function missing(items){
   return drafts.filter(d=>{
@@ -119,6 +129,12 @@ switch(cmd){
       assert.ok(!gaps.some(d=>d.key==='[Structs] '+a))
     }
     assert.equal(drafts.filter(d=>d.status==='UNSUPPORTED').length,1)
+    const partial = drafts.filter(d=>d.status==='PARTIAL')
+    assert.equal(partial.length,7)
+    assert.ok(partial.every(d=>d.key.startsWith('[Structs] ') && d.body.includes(structReport)))
+    for (const profile of ['java/native-image','graal/jit','graal/hybrid','llvm/native','forge/jit','js/browser']) {
+      assert.equal(drafts.find(d=>d.key==='[Structs] '+profile).status,'NOT_EXECUTED')
+    }
     assert.equal(missing(drafts).length,0)
     assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,197)
     assert.throws(()=>missing([drafts[0],drafts[0]]),/duplicate/)
@@ -127,7 +143,9 @@ switch(cmd){
     assert.equal(matrix.flatMap(r=>r.cells).length,198)
     assert.equal(matrix.flatMap(r=>r.cells).filter(c=>c.startsWith('[Harness]')).length,2)
     for (const profile of ['java/jvm','java/native-image','graal/truffle','graal/jit','graal/hybrid']) {
-      assert.deepEqual(matrix.find(r=>r.profile===profile).cells,Array(features.length).fill('Pending'))
+      const expected = Array(features.length).fill('Pending')
+      if (profile==='java/jvm' || profile==='graal/truffle') expected[features.indexOf('Structs')]='[Partial]('+structReport+')'
+      assert.deepEqual(matrix.find(r=>r.profile===profile).cells,expected)
       const other = profile.startsWith('java/') ? 'graal/truffle' : 'java/jvm'
       const gaps=missing([{title:'[Borrow] '+other}])
       assert.ok(gaps.some(d=>d.key==='[Borrow] '+profile))
