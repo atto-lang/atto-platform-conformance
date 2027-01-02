@@ -1,0 +1,15 @@
+// Results keep the order of the items, although the last item is ready first.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(numbers(3)), 3, susp |int x| : int -> {
+    await sleep(40 * (3 - x));
+    return 40 - x * 10;
+  });
+  for await (const n of s) { stdio.stdout.write(n.to_string() + " "); }
+}

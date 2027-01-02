@@ -68,7 +68,7 @@ test("std.async fixtures: backend claims cite evidence", () => {
 
 import { judge } from "../bin/std-async-judge.mjs";
 test("the local Java single-worker receipt satisfies every current oracle", () => {
-  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20270101.json"), "utf8"));
+  const ev = JSON.parse(readFileSync(join(dir, "../../evidence/std-async-composition-v1-java-single-20270102.json"), "utf8"));
   assert.equal(ev.mode, "single");
   assert.match(ev.compiler.head, /^[a-f0-9]{40}$/);
   // Only the last run's output is kept, so a failure in an earlier run shows here alone.

@@ -1,0 +1,13 @@
+// Workers run at the same time, so they may not share a mutable local.
+import module stream from "atto.std/stream";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  let mut int total = 0;
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(numbers(2)), 2, susp |int x| : int -> { set total <- total + x; return total; });
+  for await (const n of s) { stdio.stdout.write(n.to_string()); }
+}
