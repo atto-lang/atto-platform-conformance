@@ -1,7 +1,9 @@
 {
   "schema": "atto.call-site-ownership.v1",
   "version": 1,
-  "status": "FOUR_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "PARTIAL",
+  "execution_note": "Historical results for task_outlives_its_caller predate the explicit task. Requalify that program with its current source before counting it.",
+  "task_contract": "fixtures/async-is-susp-v1/manifest.json",
   "spec": {
     "repository": "atto-lang/atto-spec",
     "path": "decisions/2026-12-31-ownership-operators-call-site-only.md",

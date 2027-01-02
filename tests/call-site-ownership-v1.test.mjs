@@ -2,6 +2,7 @@
 // write an ownership operator in one. This runs no compiler; recorded compiler
 // results are in evidence/call-site-ownership-v1.json.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import test from 'node:test';
 
@@ -38,7 +39,20 @@ test('signatures contain no ownership operator', () => {
   }
 });
 
-test('recorded results name exact commits and match the contract', () => {
+test('the escaping task owns its argument and uses the async contract', () => {
+  const item = cases.find(c => c.id === 'task_outlives_its_caller');
+  assert.equal(item.expected_exit, 42);
+  const source = read(item.path);
+  assert.match(source, /return\s+task\s*\{\s*return\s+later\(take!\s+a\);\s*\};/);
+  assert.match(source, /await\s+start\(\)/);
+  const asyncContract = JSON.parse(read(contract.task_contract));
+  assert.ok(asyncContract.requirements.A02);
+  assert.ok(asyncContract.requirements.A05);
+  const prior = evidence.historical_fixtures[item.id];
+  assert.notEqual(createHash('sha256').update(source).digest('hex'), prior.source_sha256);
+});
+
+test('historical results name exact commits and preserve the expected values', () => {
   for (const [backend, record] of Object.entries(evidence.backends)) {
     assert.match(record.compiler_commit, /^[0-9a-f]{40}$/, backend);
     assert.deepEqual(Object.keys(record.results).sort(), cases.map(item => item.id).sort(), backend);
