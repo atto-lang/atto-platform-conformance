@@ -5,8 +5,16 @@ import {assessNioActorEvidence, nioActorBackends, nioActorRequiredVectors} from 
 
 const manifest = JSON.parse(readFileSync(new URL('../contracts/v1/nio-actor-parity-v1.json', import.meta.url), 'utf8'));
 const head = 'a'.repeat(40), tree = 'b'.repeat(40);
-const pin = (backend='java') => ({backend,repository:manifest.repositories[backend],head_sha:head,tree_sha:tree,required_vectors:[...nioActorRequiredVectors]});
-const good = (backend='java') => ({
+const compiler_sha = 'c'.repeat(40), runtime_sha = 'e'.repeat(40), fixture_sha = 'f'.repeat(40);
+const sha256 = 'sha256:'+'d'.repeat(64);
+const modes = {
+  'java/jvm':['jvm','direct-bytecode'], 'java/native-image':['native-image','direct-aot'],
+  'graal/truffle':['jvm','truffle-interpreted'], 'graal/jit':['jvm','truffle-optimized'],
+  'graal/hybrid':['native-image','truffle-optimized']
+};
+const pin = (backend='java/jvm') => ({backend,repository:manifest.repositories[backend],head_sha:head,
+  tree_sha:tree,compiler_sha,runtime_sha,fixture_sha,required_vectors:[...nioActorRequiredVectors]});
+const good = (backend='java/jvm') => ({
   backend,repository:manifest.repositories[backend],head_sha:head,tree_sha:tree,
   site:'source-org',scope:'private-source-compiler-runtime',host:'node',raw_tcp:'unsupported',
   run:{id:123,attempt:1,head_sha:head,repository:manifest.repositories[backend],status:'completed',conclusion:'success'},
@@ -16,19 +24,68 @@ const good = (backend='java') => ({
   ]}],
   review:{reviewer:'ORESoftware',author:'the1mills',head_sha:head,state:'APPROVED',review_id:778},
   security_review:{reviewer:'independent-security-auditor',head_sha:head,state:'APPROVED',review_id:779},
-  compiler:{commit:'c'.repeat(40)},artifact:{sha256:'sha256:'+'d'.repeat(64),source_sha:head},
-  vectors:nioActorRequiredVectors.map(id => ({id,outcome:'pass',guest_executed:true,job_id:456}))
+  compiler:{commit:compiler_sha},artifact:{sha256,source_sha:head,profile:backend,fixture_sha},
+  execution:{profile:backend,runtime_sha,artifact_sha256:sha256,job_id:456,
+    host:modes[backend]?.[0] ?? backend.split('/')[1],guest:modes[backend]?.[1],
+    optimization_trace_sha256:'sha256:'+'1'.repeat(64)},
+  vectors:nioActorRequiredVectors.map(id => ({
+    id,outcome:'pass',guest_executed:true,job_id:456,profile:backend,
+    ...(id==='nio_nonblocking_syscalls' ? {trace_sha256:'sha256:'+'2'.repeat(64),blocking_data_calls:0} : {}),
+    ...(id==='nio_stalled_peer_progress' ? {trace_sha256:'sha256:'+'3'.repeat(64),worker_budget:32,
+      peak_workers:32,pending_reads:40,marker_ns:500,deadline_ns:1000,
+      sibling_before_release:true,control_before_release:true} : {})
+  }))
 });
 const classify = (e,p=pin(e.backend)) => assessNioActorEvidence(e,p).classification;
 
-test('five source backends have exact, distinct identities',()=>{
+test('all compiler profiles have an explicit actor scope and current repository',()=>{
   assert.equal(manifest.schema,'oreslang.nio-actor-parity/1');
   assert.equal(manifest.status,'normative_target_not_execution_evidence');
-  assert.deepEqual(manifest.backends,['java','llvm','wasm','cranelift','net']);
+  const matrix = readFileSync(new URL('../compiler-parity/README.md', import.meta.url),'utf8');
+  const rows = [...matrix.matchAll(/^\| ([a-z-]+\/[a-z-]+) \|/gm)].map(m => m[1]);
+  assert.deepEqual(Object.keys(manifest.excludedProfiles),['mini/native']);
+  assert.deepEqual(manifest.backends,rows.filter(p => p !== 'mini/native'));
   assert.deepEqual(manifest.backends,nioActorBackends);
   for (const backend of manifest.backends)
-    assert.equal(manifest.repositories[backend],'ores-truffle-oreslang/oreslang-source.'+backend);
-  assert.equal(new Set(Object.values(manifest.repositories)).size,5);
+    assert.equal(manifest.repositories[backend],'atto-lang/atto-source.'+backend.split('/')[0]);
+  assert.deepEqual(Object.keys(manifest.repositories),manifest.backends);
+});
+test('legacy Java and cross-profile evidence never confer execution credit',()=>{
+  assert.equal(classify(good('java')),'UNVERIFIED');
+  for (const a of Object.keys(modes)) for (const b of Object.keys(modes)) {
+    if (a===b) continue;
+    const e=good(a);
+    assert.equal(classify(e,pin(b)),'UNVERIFIED');
+    const [host,guest]=modes[b];
+    Object.assign(e.execution,{host,guest});
+    assert.equal(classify(e),'UNVERIFIED');
+  }
+});
+test('optimized profiles require guest compilation evidence',()=>{
+  for (const b of ['graal/jit','graal/hybrid']) {
+    const e=good(b);
+    delete e.execution.optimization_trace_sha256;
+    assert.equal(classify(e),'UNVERIFIED');
+  }
+});
+test('a successful unrelated job cannot supply the execution vectors',()=>{
+  const e=good();
+  e.jobs.push({...e.jobs[0],id:987,steps:[{...e.jobs[0].steps[0],name:'Upload report'}]});
+  e.vectors[0].job_id=987;
+  assert.equal(classify(e),'UNVERIFIED');
+});
+test('a pass label cannot override missing traces, saturation, CONTROL or latency checks',()=>{
+  for (const [id,values] of [
+    ['nio_nonblocking_syscalls',{trace_sha256:null,blocking_data_calls:1}],
+    ['nio_stalled_peer_progress',{trace_sha256:null,worker_budget:-1,peak_workers:33,pending_reads:32,
+      marker_ns:1000,deadline_ns:0,sibling_before_release:false,control_before_release:false}]
+  ]) {
+    for (const [field,bad] of Object.entries(values)) {
+      const e=good();
+      e.vectors.find(v=>v.id===id)[field]=bad;
+      assert.equal(classify(e),'UNVERIFIED',field);
+    }
+  }
 });
 test('mandatory source-free safety and runner clauses are present',()=>{
   assert.deepEqual(manifest.requiredVectors,nioActorRequiredVectors);
@@ -44,6 +101,14 @@ for (const backend of nioActorBackends) {
   });
 }
 const mutations = [
+  ['missing runtime record',e=>{delete e.execution},'UNVERIFIED'],
+  ['wrong runtime',e=>{e.execution.runtime_sha=head},'UNVERIFIED'],
+  ['wrong compiler',e=>{e.compiler.commit=head},'UNVERIFIED'],
+  ['wrong fixture',e=>{e.artifact.fixture_sha=head},'UNVERIFIED'],
+  ['different artifact ran',e=>{e.execution.artifact_sha256='sha256:'+'0'.repeat(64)},'UNVERIFIED'],
+  ['wrong artifact profile',e=>{e.artifact.profile='rs/wasm'},'UNVERIFIED'],
+  ['wrong execution profile',e=>{e.execution.profile='wasm/node'},'UNVERIFIED'],
+  ['borrowed vector',e=>{e.vectors[0].profile='graal/jit'},'UNVERIFIED'],
   ['zero-step admission',e=>{e.jobs[0].steps=[]},'ADMISSION_FAILURE'],
   ['unassigned runner',e=>{e.jobs[0].runner_id=0},'ADMISSION_FAILURE'],
   ['queued steps only',e=>{e.jobs[0].steps.forEach(x => x.status='queued')},'ADMISSION_FAILURE'],
@@ -80,8 +145,8 @@ const mutations = [
 ];
 for (const [name,mutate,want] of mutations) {
   test('fail-closed: '+name,()=>{
-    const e=good('wasm');mutate(e);
-    assert.equal(classify(e,pin('wasm')),want);
+    const e=good('wasm/browser');mutate(e);
+    assert.equal(classify(e,pin('wasm/browser')),want);
   });
 }
 test('trusted vector inventory cannot be reduced by supplied receipt',()=>{

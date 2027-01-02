@@ -1,0 +1,28 @@
+name: NIO actor profile evidence checks
+on:
+  pull_request:
+    paths:
+      - 'contracts/v1/nio-actor-parity-v1.json'
+      - 'contracts/v1/NIO_ACTOR_EXECUTION_V1.md'
+      - 'compiler-parity/README.md'
+      - 'tests/nio-actor-*.test.mjs'
+      - 'tools/verify-nio-actor-parity-v1.mjs'
+      - '.github/workflows/nio-actor-profiles.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Test profile separation and evidence classification
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          node --test tests/nio-actor-execution-contract.test.mjs tests/nio-actor-parity-v1.test.mjs

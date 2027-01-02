@@ -141,6 +141,41 @@ Separate terminal-journal, lifecycle-observer, telemetry-retention, or restart-p
 
 ## 8. Evidence boundary
 
+The [profile inventory](nio-actor-parity-v1.json) uses the same profile
+names as the [compiler matrix](../../compiler-parity/README.md). The
+`backend` field now requires a complete profile. Legacy family names and
+repository aliases cannot qualify a profile. The inventory excludes the
+actor-free Mini target. An inventory row alone carries no execution credit.
+
+The independent pins include `head_sha`, `tree_sha`, `compiler_sha`,
+`runtime_sha` and the common guest source blob `fixture_sha`. The artifact
+must identify that fixture and profile. The `execution` record binds its
+`artifact_sha256`, `profile`, `runtime_sha` and `job_id`. Every vector must
+reference the same profile and the job that executed the guest.
+
+| Profile | execution.host | execution.guest |
+| --- | --- | --- |
+| java/jvm | jvm | direct-bytecode |
+| java/native-image | native-image | direct-aot |
+| graal/truffle | jvm | truffle-interpreted |
+| graal/jit | jvm | truffle-optimized |
+| graal/hybrid | native-image | truffle-optimized |
+
+Optimized execution requires `execution.optimization_trace_sha256` and
+independent verification that the relevant guest code reached that tier.
+An image build or optimizer startup alone cannot qualify a guest.
+The [commit and recovery fixture](../../fixtures/actor-commit-recovery-v1/README.md)
+exercises two of these profiles.
+
+Both successful progress and syscall vectors require `trace_sha256` for
+independent inspection. The syscall vector must report zero
+`blocking_data_calls`. The progress vector must report integer
+`worker_budget`, `peak_workers`, `pending_reads`, `marker_ns` and
+`deadline_ns`. The peak cannot exceed the budget, pending reads must
+outnumber the budget and the marker must precede the deadline.
+`sibling_before_release` and `control_before_release` must both be true.
+These metadata checks never establish that a trace is authentic or complete.
+
 Conformance evidence for an implementation claim SHOULD record the exact source commit, Git tree, relevant contract blob, runner-executed job/step evidence, compiler/runtime profile, and source-level positive and negative fixtures.
 
 A zero-step workflow proves neither pass nor fail. Documentation-only agreement with this contract proves semantics were specified, not implemented.

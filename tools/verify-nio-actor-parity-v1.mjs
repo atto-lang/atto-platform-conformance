@@ -1,10 +1,23 @@
-// Source-free evidence classifier for NIO/actor five-backend parity.
+// Source-free evidence classifier for NIO/actor execution profiles.
 // JSON is untrusted input. A metadata-only result is NEVER a certification.
 const SHA = /^[a-f0-9]{40}$/;
 const DIGEST = /^sha256:[a-f0-9]{64}$/;
-const BACKENDS = ['java', 'llvm', 'wasm', 'cranelift', 'net'];
+// Independent of the submitted manifest. Never infer a tier from a repository.
+const BACKENDS = [
+  'java/jvm', 'java/native-image', 'graal/truffle', 'graal/jit', 'graal/hybrid',
+  'net/native-aot', 'rs/wasm', 'rs/native', 'llvm/native', 'cranelift/native',
+  'forge/jit', 'forge/aot', 'js/node', 'js/browser', 'wasm/node', 'wasm/browser',
+  'wasmtime/host', 'rust/native', 'atto/bootstrap', 'realtime/bounded', 'hdl/simulation'
+];
 const OWNERS = Object.fromEntries(BACKENDS.map(backend => [backend,
-  'ores-truffle-oreslang/oreslang-source.' + backend]));
+  'atto-lang/atto-source.' + backend.split('/')[0]]));
+const MODES = {
+  'java/jvm': ['jvm', 'direct-bytecode'],
+  'java/native-image': ['native-image', 'direct-aot'],
+  'graal/truffle': ['jvm', 'truffle-interpreted'],
+  'graal/jit': ['jvm', 'truffle-optimized'],
+  'graal/hybrid': ['native-image', 'truffle-optimized']
+};
 const REQUIRED = [
   'nio_ready_once', 'nio_cancel_before_ready', 'nio_cancel_after_ready',
   'nio_close_pending', 'nio_stale_generation', 'nio_descriptor_reuse_aba',
@@ -20,12 +33,15 @@ const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x) &&
   Object.getPrototypeOf(x) === Object.prototype &&
   Object.keys(x).every(k => own(Object.getOwnPropertyDescriptor(x,k),'value'));
 const positive = n => Number.isSafeInteger(n) && n > 0;
+const count = n => Number.isSafeInteger(n) && n >= 0;
+const digest = s => typeof s === 'string' && DIGEST.test(s);
 const unverified = reason => ({classification:'UNVERIFIED',reason});
 
 export function assessNioActorEvidence(e, pin) {
   if (!obj(e) || !obj(pin) || !BACKENDS.includes(pin.backend) ||
       pin.repository !== OWNERS[pin.backend] ||
-      !SHA.test(pin.head_sha ?? '') || !SHA.test(pin.tree_sha ?? '') ||
+      ![pin.head_sha, pin.tree_sha, pin.compiler_sha, pin.runtime_sha, pin.fixture_sha]
+        .every(s => typeof s === 'string' && SHA.test(s)) ||
       !Array.isArray(pin.required_vectors) ||
       pin.required_vectors.length !== REQUIRED.length ||
       new Set(pin.required_vectors).size !== REQUIRED.length ||
@@ -90,28 +106,50 @@ export function assessNioActorEvidence(e, pin) {
       nums.add(step.number);
     }
   }
-  const steps = e.jobs.flatMap(j => j.steps.map(s => s.name));
-  for (const name of ['Compile Oreslang guest source', 'Execute compiled Oreslang guest'])
-    if (steps.filter(s => s === name).length !== 1)
+  const stepJob = name => e.jobs.flatMap(j => j.steps.filter(s => s.name === name).map(() => j.id));
+  const execute = 'Execute compiled Oreslang guest';
+  for (const name of ['Compile Oreslang guest source', execute])
+    if (stepJob(name).length !== 1)
       return unverified('missing or duplicate executed step: ' + name);
-  if (!obj(e.compiler) || !SHA.test(e.compiler.commit ?? '') ||
-      !obj(e.artifact) || !DIGEST.test(e.artifact.sha256 ?? '') ||
-      e.artifact.source_sha !== pin.head_sha)
-    return unverified('compiler identity or compiled artifact digest unavailable');
+  const [executionJob] = stepJob(execute);
+  if (!obj(e.compiler) || e.compiler.commit !== pin.compiler_sha ||
+      !obj(e.artifact) || !digest(e.artifact.sha256) ||
+      e.artifact.source_sha !== pin.head_sha || e.artifact.profile !== pin.backend ||
+      e.artifact.fixture_sha !== pin.fixture_sha)
+    return unverified('compiler, fixture or compiled artifact identity mismatch');
+  const x = e.execution;
+  if (!obj(x) || x.profile !== pin.backend || x.runtime_sha !== pin.runtime_sha ||
+      x.artifact_sha256 !== e.artifact.sha256 || x.job_id !== executionJob)
+    return unverified('execution does not bind the profile, runtime, artifact and guest job');
+  const mode = MODES[pin.backend];
+  if (mode && (x.host !== mode[0] || x.guest !== mode[1]))
+    return unverified('wrong JVM or Native Image guest execution mode');
+  if (mode && mode[1] === 'truffle-optimized' && !digest(x.optimization_trace_sha256))
+    return unverified('missing guest optimization trace');
   if (!Array.isArray(e.vectors) || e.vectors.length !== REQUIRED.length ||
       !e.vectors.every(obj)) return unverified('incomplete guest vector inventory');
   const seen = new Set();
   for (const v of e.vectors) {
     if (!REQUIRED.includes(v.id) || seen.has(v.id) ||
         !['pass','fail','unsupported'].includes(v.outcome) ||
-        v.guest_executed !== true || !positive(v.job_id) || !ids.has(v.job_id))
+        v.guest_executed !== true || v.job_id !== executionJob || v.profile !== pin.backend)
       return unverified('invalid, duplicate, or unexecuted vector');
     seen.add(v.id);
     if (v.outcome === 'unsupported' && (typeof v.reason !== 'string' || !v.reason.trim()))
       return unverified('unsupported vector lacks explicit reason');
+    if (v.outcome !== 'pass') continue;
+    if (v.id === 'nio_nonblocking_syscalls' &&
+        (!digest(v.trace_sha256) || v.blocking_data_calls !== 0))
+      return unverified('nonblocking claim requires a syscall trace and zero blocking data calls');
+    if (v.id === 'nio_stalled_peer_progress' &&
+        (!digest(v.trace_sha256) || !count(v.worker_budget) || !count(v.peak_workers) ||
+         v.peak_workers > v.worker_budget || !positive(v.pending_reads) || v.pending_reads <= v.worker_budget ||
+         !count(v.marker_ns) || !positive(v.deadline_ns) || v.marker_ns >= v.deadline_ns ||
+         v.sibling_before_release !== true || v.control_before_release !== true))
+      return unverified('stalled-peer evidence lacks bounded progress under saturation');
   }
-  if (e.backend === 'wasm' && e.host === 'browser' &&
-      e.raw_tcp === 'supported')
+  if ((e.backend.endsWith('/browser') || (e.backend === 'rs/wasm' &&
+      (e.host === 'browser' || x.host === 'browser'))) && e.raw_tcp === 'supported')
     return unverified('browser WASM raw TCP claim requires unavailable host capability');
   if (e.vectors.some(v => v.outcome === 'fail'))
     return {classification:'EXECUTED_TEST_FAILURE',reason:'guest vector failed with runner evidence'};
