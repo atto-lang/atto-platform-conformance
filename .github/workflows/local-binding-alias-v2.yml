@@ -3,8 +3,10 @@ on:
   pull_request:
     paths:
       - 'contracts/local-binding-alias-v2.json'
+      - 'contracts/arrow-borrow-v1.json'
       - 'bin/verify-local-binding-alias-v2.mjs'
       - 'bin/verify-xor-roundtrip-v2.mjs'
+      - 'bin/xor-guests-v2.mjs'
       - 'bin/local-binding-evidence.mjs'
       - 'bin/local-binding-diagnostic.mjs'
       - '.github/workflows/local-binding-alias-v2.yml'
@@ -12,8 +14,10 @@ on:
     branches: [main]
     paths:
       - 'contracts/local-binding-alias-v2.json'
+      - 'contracts/arrow-borrow-v1.json'
       - 'bin/verify-local-binding-alias-v2.mjs'
       - 'bin/verify-xor-roundtrip-v2.mjs'
+      - 'bin/xor-guests-v2.mjs'
       - 'bin/local-binding-evidence.mjs'
       - 'bin/local-binding-diagnostic.mjs'
       - '.github/workflows/local-binding-alias-v2.yml'
@@ -51,7 +55,7 @@ jobs:
           }
           node --check bin/verify-local-binding-alias-v2.mjs
           fetch_exact atto-source.rs d87f9b06aa0a48f6306ad9124ca7864bac870928
-          fetch_exact atto-source.js aa9a5d48f0c9d45e99e052e9677fdf8fcc2219ed
+          fetch_exact atto-source.js 821ca102c707543302cfbe9a9414046e64966eb4
           (cd "$RUNNER_TEMP/atto-source.rs" && cargo build --locked --bin attoc)
           RS_ATTOC="$RUNNER_TEMP/atto-source.rs/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs rs
           export JS_WORKER_COMPILER="$RUNNER_TEMP/atto-source.js/src/transpile-worker.mjs"
@@ -59,7 +63,7 @@ jobs:
           node bin/verify-local-binding-alias-v2.mjs js
           node bin/verify-local-binding-alias-v2.mjs js-worker
           fetch_exact atto-source.llvm 8590f9e97cff5a7b6c9e1e7b1cc636a9161988a0
-          fetch_exact atto-source.forge 086c454dcc573dfa7a6c73de7e20a6e180ddb715
+          fetch_exact atto-source.forge ec3f844f5137931e035f355bec2129b4d3d3ff69
           (cd "$RUNNER_TEMP/atto-source.llvm/frontend" && cargo build --locked --bin attoc)
           c++ -std=c++20 -O1 -Wall -Wextra -Werror -pedantic -I"$RUNNER_TEMP/atto-source.forge/include" "$RUNNER_TEMP/atto-source.forge/tools/forge_scalar.cpp" -o "$RUNNER_TEMP/forge_scalar"
           LLVM_BROWSER_ATTOC="$RUNNER_TEMP/atto-source.llvm/frontend/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs llvm-browser

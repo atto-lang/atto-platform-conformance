@@ -1,6 +1,6 @@
 # Compiler parity
 
-Each row is a separate target. Pending means no result imported here. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.
+Each row is a separate target. Pending means no result imported here. Partial links to bounded guest execution with open qualification work. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.
 
 Direct Java produces JVM classes for a jar or Native Image. Graal profiles require evidence of Truffle interpretation, optimized guest execution, or a native runtime with guest JIT respectively. Native Image alone cannot establish hybrid execution.
 
@@ -8,19 +8,19 @@ The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull
 
 | Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index | Structs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
 | java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
 | graal/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | graal/hybrid | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
 | llvm/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | cranelift/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | forge/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
+| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | [Partial](https://github.com/atto-lang/atto-platform-conformance/blob/main/fixtures/virtual-construction-v1/README.md#closed-struct-results) |
 | js/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | wasm/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | wasm/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |

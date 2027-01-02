@@ -2,7 +2,7 @@
   "schema": "oreslang.actor-isolation.evidence.v1",
   "fixture": {
     "path": "contracts/v1/actor-isolation/actor-isolation-v1.ores",
-    "gitBlobSha": "afc61521a12725362499ec89ad3902506cfb7899"
+    "gitBlobSha": "a38e391a7beefb8b385513390ecf3a943411b2ed"
   },
   "cases": [
     {
@@ -32,9 +32,39 @@
   ],
   "backends": [
     {
+      "backend": "atto",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
+    },
+    {
+      "backend": "cranelift",
+      "status": "pending",
+      "reason": "Standalone Cranelift backend has not executed the shared isolation fixture"
+    },
+    {
+      "backend": "forge",
+      "status": "pending",
+      "reason": "Full identical source-actor contract has not executed on this backend"
+    },
+    {
+      "backend": "graal",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
+    },
+    {
+      "backend": "hdl",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
+    },
+    {
       "backend": "java",
       "status": "pending",
       "reason": "Full identical source-actor contract has not executed on this backend"
+    },
+    {
+      "backend": "js",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
     },
     {
       "backend": "llvm",
@@ -47,19 +77,19 @@
       "reason": "Full identical source-actor contract has not executed on this backend"
     },
     {
+      "backend": "realtime",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
+    },
+    {
+      "backend": "rs",
+      "status": "pending",
+      "reason": "No complete, independently verified isolation run for this target"
+    },
+    {
       "backend": "wasm",
       "status": "pending",
       "reason": "Full identical source-actor contract has not executed on this backend"
-    },
-    {
-      "backend": "forge",
-      "status": "pending",
-      "reason": "Full identical source-actor contract has not executed on this backend"
-    },
-    {
-      "backend": "cranelift",
-      "status": "pending",
-      "reason": "Standalone Cranelift backend has not executed the shared isolation fixture"
     }
   ]
 }

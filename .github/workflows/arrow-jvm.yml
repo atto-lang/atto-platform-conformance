@@ -1,0 +1,71 @@
+name: Arrow borrowing and XOR on direct JVM and Truffle
+on:
+  pull_request:
+    paths: ['compiler-parity/arrow-jvm/**', 'bin/xor-guests-v2.mjs', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
+  push:
+    branches: [main]
+    paths: ['compiler-parity/arrow-jvm/**', 'bin/xor-guests-v2.mjs', 'contracts/arrow-borrow-v1.json', 'evidence/arrow-borrow-v1.json', '.github/workflows/arrow-jvm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: graal
+            revision: f70c719ef0b7346585a14a59fe48259d2b2a795b
+          - backend: java
+            revision: 7386eca4f5f33dfdcf76944c5b7f1fc018119b32
+    env:
+      BACKEND: ${{ matrix.backend }}
+      REVISION: ${{ matrix.revision }}
+      GIT_TERMINAL_PROMPT: 0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: platform
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check out pinned compiler and library trees
+        env:
+          PLATFORM_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C platform rev-parse HEAD)" = "$PLATFORM_SHA"
+          test -z "$(git -C platform status --porcelain)"
+          fetch() {
+            git init -q "$1"
+            git -C "$1" -c credential.helper= fetch -q --no-tags --depth=1 "https://github.com/atto-lang/$2.git" "$3"
+            git -C "$1" switch -q -c exact FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$3"
+            test -z "$(git -C "$1" status --porcelain)"
+            git -C "$1" rev-parse 'HEAD^{tree}'
+          }
+          fetch compiler "atto-source.$BACKEND" "$REVISION"
+          fetch common atto-common-source "$(jq -r '.upstream.commit' compiler/vendor/atto-stdlib/lock.json)"
+          test "$(git -C common rev-parse 'HEAD^{tree}')" = "$(jq -r '.upstream.tree' compiler/vendor/atto-stdlib/lock.json)"
+      - name: Plan all adopted roots under their library profiles
+        run: |
+          set -euo pipefail
+          tool=(cargo run --quiet --locked --manifest-path common/tools/atto-stdlib/Cargo.toml -- --compiler compiler)
+          "${tool[@]}" check-profile --backend "$BACKEND" --upstream common
+          "${tool[@]}" profile --backend "$BACKEND" --upstream common --revision "$(git -C common rev-parse HEAD)" > selection.json
+          node platform/compiler-parity/arrow-jvm/layers.mjs "$BACKEND" compiler common selection.json
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        with:
+          version: '25.3'
+          java-version: '25'
+          distribution: graalvm
+      - name: Build the selected compiler
+        working-directory: compiler
+        run: |
+          mvn -B -ntp -Dmaven.test.skip=true compile dependency:build-classpath -Dmdep.outputFile=target/arrow-classpath
+      - name: Run the platform corpus on the selected backend
+        run: node platform/compiler-parity/arrow-jvm/run.mjs "$BACKEND" compiler

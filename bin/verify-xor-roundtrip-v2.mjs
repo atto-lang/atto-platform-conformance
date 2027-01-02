@@ -1,7 +1,8 @@
 // Executed signed-i64 examples only. No claim about arbitrary RIR regions.
+import {xorGuests} from './xor-guests-v2.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -30,30 +31,53 @@ const guest=`
   }else assert.equal(mod.main(),42n);
   console.log('OK');
 `;
-const min=-(1n<<63n),max=~min;
-const cases=[[min,-43n],[max,-43n],[-1n,min],[0n,max],[42n,0n],[42n,-1n]];
 try{
-  for(const [i,[x,mask]] of cases.entries()){
-    // Compare the full forward value inside the guest before returning a
-    // small status. A no-op pair would otherwise pass a round-trip test.
-    const expected=BigInt.asIntN(64,x^mask);
-    const source=`pub fnc main(): int {
-      const x = ${x};
-      const mask = ${mask};
-      const middle = x ^^ mask;
-      const back = middle ^^ mask;
-      return if middle eq ${expected} then if back eq x then 42 else 1 fi else 2 fi;
-    }\n`;
-    const base=join(dir,String(i));
-    writeFileSync(base+'.atto',source,{flag:'wx'});
-    run(FORGE_SCALAR,[base+'.atto','-o',base+'.cpp'],'',30000);
-    run('c++',['-std=c++20','-O1','-I',FORGE_INCLUDE,base+'.cpp','-o',base],'',30000);
-    run(base,[],'42\n');
-    for(const [lane,code] of [['scalar',compileProgramV2(source)],['worker',transpile_to_worker(source).module_source]]){
-      const path=base+'-'+lane+'.mjs';
-      writeFileSync(path,code,{flag:'wx'});
-      run(process.execPath,['--input-type=module','-e',guest,path,lane],'OK\n');
-    }
-  }
-  console.log(JSON.stringify({cases:cases.length,lanes:['forge','js','js-worker'],status:'EXECUTED_SCALAR_ONLY'}));
+  const cases=xorGuests();
+  assert.equal(cases.filter(c=>c.id.startsWith('xor-fixed-')).length,6);
+  assert.equal(cases.filter(c=>c.id.startsWith('xor-mutable-')).length,6);
+  for(const {id,source} of cases)check(id,source);
+  checkArrows();
+  console.log(JSON.stringify({fixed:6,mutable:6,lanes:['forge','js','js-worker'],status:'EXECUTED_SCALAR_ONLY'}));
 }finally{rmSync(dir,{recursive:true,force:true});}
+
+function check(id,source){
+  const base=join(dir,id);
+  writeFileSync(base+'.atto',source,{flag:'wx'});
+  run(FORGE_SCALAR,[base+'.atto','-o',base+'.cpp'],'',30000);
+  run('c++',['-std=c++20','-O1','-I',FORGE_INCLUDE,base+'.cpp','-o',base],'',30000);
+  run(base,[],'42\n');
+  for(const [lane,code] of [['scalar',compileProgramV2(source)],['worker',transpile_to_worker(source).module_source]]){
+    const path=base+'-'+lane+'.mjs';
+    writeFileSync(path,code,{flag:'wx'});
+    run(process.execPath,['--input-type=module','-e',guest,path,lane],'OK\n');
+  }
+}
+
+// The three scalar lanes overlap on integers. Preserve exact source text and
+// demand the semantic diagnostic. A parse failure never earns denial credit.
+function checkArrows(){
+  const contract=JSON.parse(readFileSync(new URL('../contracts/arrow-borrow-v1.json',import.meta.url)));
+  assert.equal(contract.schema,'atto.arrow-borrow.target.v1');
+  const one=id=>{
+    const found=contract.cases.filter(c=>c.id===id);
+    assert.equal(found.length,1,id);
+    return found[0];
+  };
+  const copy=one('int-copy');
+  assert.equal(copy.kind,'execute');assert.equal(copy.expected,42);
+  check(copy.id,copy.source);
+  const self=one('int-self-set');
+  assert.equal(self.kind,'reject');assert.equal(self.expected,'self-move');
+  for(const compile of [compileProgramV2,transpile_to_worker])
+    assert.throws(()=>compile(self.source),{code:'E_SELF_MOVE'});
+  const path=join(dir,'self.atto');
+  const out=join(dir,'self.cpp');
+  writeFileSync(path,self.source,{flag:'wx'});
+  const bad=spawnSync(FORGE_SCALAR,[path,'-o',out],{timeout:5000,killSignal:'SIGKILL',encoding:'utf8',maxBuffer:65536});
+  if(bad.error)throw bad.error;
+  assert.equal(bad.signal,null);assert.equal(bad.status,2);
+  assert.equal(bad.stdout,'');assert.equal(existsSync(out),false);
+  assert.match(bad.stderr,/^E_SELF_MOVE byte=[0-9]+\n$/);
+  assert.equal(Number(bad.stderr.split('=')[1]),self.source.indexOf('set a'));
+  console.log('PASS int-copy and int-self-set on three scalar lanes');
+}

@@ -1,0 +1,20 @@
+// No attempts, or a longest wait below the first, fails before the step runs.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc runs(): int { stdio.println("ran"); return 1; }
+pub susp fnc main(): void {
+  val none = await Future.settle(timer.retry<int>(0, ms(1), ms(1), susp || : int -> runs()));
+  tell(none);
+  val backwards = await Future.settle(timer.retry<int>(2, ms(2), ms(1), susp || : int -> runs()));
+  tell(backwards);
+}

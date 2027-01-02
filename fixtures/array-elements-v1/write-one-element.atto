@@ -1,0 +1,5 @@
+pub fnc main(): int {
+  let Array<int> items = [10, 20, 30];
+  items[1] = 2;
+  return items[0] + items[1] + items[2];
+}

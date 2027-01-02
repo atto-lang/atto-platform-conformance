@@ -1,0 +1,18 @@
+// Cancelling the result ends the wait. The step does not run again.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc fails(Channel<int> tried): int {
+  stdio.println("try");
+  writech tried, 1;
+  throw new Error("no");
+}
+pub susp fnc main(): void {
+  val Channel<int> tried = Channel.new<int>(5);
+  val Future<int> resting = timer.retry<int>(5, ms(60000), ms(60000), susp || : int -> fails(tried));
+  val one = readch tried;
+  await sleep(5);
+  resting.cancel();
+  val outcome = await Future.settle(resting);
+  stdio.println(outcome == Err(#cancelled));
+}

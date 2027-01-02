@@ -1,0 +1,14 @@
+// A panic is not an ordinary failure, so the step does not run again.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc broken(Channel<int> runs): int {
+  val int run = readch runs;
+  panic new Error("kaboom in run " + run.to_string());
+}
+pub susp fnc main(): void {
+  val Channel<int> runs = Channel.new<int>(3);
+  for (const n of [1, 2, 3]) { writech runs, n; }
+  val one = await timer.retry<int>(3, ms(1), ms(2), susp || : int -> broken(runs));
+  stdio.println("not reached");
+}

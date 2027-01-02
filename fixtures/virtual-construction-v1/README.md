@@ -114,3 +114,39 @@ python3 fixtures/virtual-construction-v1/qualify_structs.py graal/truffle "$GRAA
 ```
 
 For direct Java the runner deletes the input source and runs the resulting standalone JAR under `java.base` with JVM JIT disabled. For Graal it invokes the production checker before running positive cases in a Truffle Context. Negative cases must fail before guest execution. Keep the output and exact backend revision for each run. Neither profile qualifies optimized guest JIT, hybrid or Native Image. An unavailable JDK, Maven dependency, or runner is not a language rejection.
+
+## Closed struct results
+
+Each execution path in the table produced 75 expected signed integer results. Each compiler invocation profile rejected the 53 invalid inputs with the expected diagnostic category. CoreCLR and NativeAOT share one CIL compilation pass. The two Forge compiler builds repeat one assembly path. The pinned set combines 115 JSON cases and 13 [overload controls](overloads/manifest.tsv) including delegation, cycle detection and tied calls. It excludes the separate positional, class, ownership and cleanup suites.
+
+| Tested source | Execution path | Test log |
+| --- | --- | --- |
+| [atto-source.java](https://github.com/atto-lang/atto-source.java/tree/e181255341a812051a15d5b92bd094ef557711f1) at `e181255341` | Direct JVM JAR with `java.base` and `-Xint` | [Run 53242190155](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53242190155) |
+| [atto-source.graal](https://github.com/atto-lang/atto-source.graal/tree/b5fb4b941191343d12a5e234e411920e253872c4) at `b5fb4b9411` | Truffle guest through `Context.eval` | [Run 53242190155](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53242190155) |
+| [atto-source.net](https://github.com/atto-lang/atto-source.net/tree/e4ca54a89d86ff93988c24307507718cceeea0f1) at `e4ca54a89d` | CoreCLR and Linux x64 NativeAOT from the same 75 generated assemblies | [Run 53243705054](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53243705054) |
+| [atto-source.rs](https://github.com/atto-lang/atto-source.rs/tree/5661bf21ac8d92981b9927b257e380e7b218c855) at `5661bf21ac` | Linux x64 Cranelift object with a signed i64 observer | [Run 53243267081](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53243267081) |
+| [atto-source.forge](https://github.com/atto-lang/atto-source.forge/tree/723d9bfc87904606ebc15ff42d7a239ae162a4ce) at `723d9bfc87` | Linux x64 assembly linked and executed with ordinary and sanitized compiler builds | [Run 53244019081](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53244019081) |
+| [atto-source.js](https://github.com/atto-lang/atto-source.js/tree/821ca102c707543302cfbe9a9414046e64966eb4) at `821ca102c7` | Attached struct ESM on Node | [Run 53244466050](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53244466050) |
+| [atto-source.llvm](https://github.com/atto-lang/atto-source.llvm/tree/80dd9898cbeb643e67ad1cd34e184f14eed36471) at `80dd9898cb` | Frontend Wasm on Node and generated C compiled with `cc -O2` | [Run 53244466050](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53244466050) |
+| [atto-source.rs](https://github.com/atto-lang/atto-source.rs/tree/5661bf21ac8d92981b9927b257e380e7b218c855) at `5661bf21ac` | Rust-generated Wasm and ESM on Node | [Run 53244466050](https://github.com/ores-data-platform-test/atto-ci/actions/runs/53244466050) |
+
+These runs give partial coverage of immutable closed values. The runners verify the Git trees and blob contents, and the fixture readers check content digests. Access to the test logs requires access to the CI repository. Reproduce the checks using the linked public revisions. Release qualification still needs retained artifact digests and broader coverage.
+
+Keep Java Native Image, optimizing Graal JIT, hybrid execution, browser execution, Forge JIT and direct LLVM IR emission separate. The generated C and Wasm results cover two modes of the LLVM repository's frontend. They give no pass credit to the direct LLVM pipeline. Rust's Cranelift emitter is separate from the standalone Cranelift compiler repository.
+
+### Node and generated C
+
+Run from the conformance repository root with Python 3, Node, Rust and a Linux C compiler available. The JavaScript profile checks the emitter's diagnostic category and reason. The Rust and LLVM profiles check the primary diagnostic code and require no output on rejection. The C host prints a signed i64 so values outside the process exit range remain observable.
+
+```sh
+suite=fixtures/virtual-construction-v1/qualify_node.mjs
+node "$suite" js/node ../atto-source.js/src/attached-struct-v1.mjs
+(cd ../atto-source.rs && cargo build --bin attoc)
+node "$suite" rs/wasm ../atto-source.rs/target/debug/attoc
+node "$suite" rs/js ../atto-source.rs/target/debug/attoc
+(cd ../atto-source.llvm/frontend && cargo build --bin attoc)
+node "$suite" llvm/wasm ../atto-source.llvm/frontend/target/debug/attoc
+node "$suite" llvm/native-c ../atto-source.llvm/frontend/target/debug/attoc
+```
+
+For the other paths use the JVM commands above and the [native Rust](https://github.com/atto-lang/atto-source.rs/blob/main/native/STRUCT_VALUES.md), [CIL](https://github.com/atto-lang/atto-source.net/blob/main/verification/struct_values.md) and [Forge](https://github.com/atto-lang/atto-source.forge/blob/main/tests/struct_parity.py) instructions. Pass this fixture directory to each test.

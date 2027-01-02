@@ -1,0 +1,25 @@
+name: Bounded signal execution profiles
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/reactive_profiles.sh"
+      - "tools/reactive_profiles.mjs"
+      - "tools/reactive_jvm.mjs"
+      - ".github/workflows/reactive-profiles.yml"
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [js, llvm, wasm, net]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile and execute the pinned cases
+        run: bash tools/reactive_profiles.sh "${{ matrix.mode }}"
