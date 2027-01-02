@@ -48,7 +48,7 @@ LLVM and Forge use focused native compiler drivers. Forge's assembly
 emitter is x86-64 only. The C11 path uses the opt-in attoc-c executable.
 The Java and Truffle guests use dedicated entries, separate from the full
 language CLIs. The JS Node host runs in project mode with nativeLock set
-to the absolute path of the manager's six-field lock.
+to the absolute path of the manager’s operator lock.
 
 ## What the results mean
 
@@ -57,11 +57,49 @@ Each measured mode must return exact bytes for empty, binary and random
 source, mismatched package, export and digest, incorrect framing, lock
 replacement and removal of the project declaration. An executable marker
 distinguishes pre-exec rejection from a late error. JS and JVM hosts must
-also reject malformed helper responses and nonzero exits. The C, LLVM and
-Forge guests exec the manager, so their external host validates the binary
+also reject malformed helper responses and nonzero exits. The native
+guests exec the manager, so their external host validates the binary
 frame and exit status. No native library executes inside a guest VM.
 
 The registry in ../native-session-v1/targets.json supplies repository names
 only. This report neither imports nor grants archive session coverage.
 ATTO_REQUIRE_ALL=1 fails with any unmeasured repository. Restricted targets
 require separate denial tests and must never receive a regular native grant.
+
+## Additional regular Linux compilers
+
+With the prerequisites above, run this from the sibling checkout root.
+Add GCC, CMake, Zig 0.17.1, Rust with the locked Cranelift dependencies,
+and the .NET 10 SDK with Native AOT packs, Clang and zlib headers.
+Use a private executable temporary directory. The build is host-native.
+
+```sh
+sh atto-platform-conformance/native-buffer-v1/check-hosts.sh "$ROOT" \
+  "$ROOT/atto-package.rs/target/debug/atto-package"
+```
+
+The script builds a compiler-only checker, then six opt-in drivers. It
+requires the C driver, direct JVM and independent Truffle paths too.
+GCC and Zig link the checker into the host tool. External checker clients
+verify the exact reply and exit status. Each backend emits its own guest.
+
+| Host selector | Output |
+| --- | --- |
+| ATTO_BUFFER_NET | C# compiled with Native AOT and direct P/Invoke |
+| ATTO_BUFFER_RS | oresc ELF object |
+| ATTO_BUFFER_RUST | attoc-rust host assembly |
+| ATTO_BUFFER_CRANELIFT | attoc-cranelift ELF object |
+| ATTO_BUFFER_GCC | C11 compiled by GCC |
+| ATTO_BUFFER_ZIG | Zig object |
+
+For an individual run set a selector to an absolute directory containing
+an executable named driver, then run check.mjs as above. The .NET directory
+also contains native-deps/link.sh. Rust and .NET entries require the trusted
+absolute ATTO_BUFFER_CHECKER. Do not enable these features in tenant builds.
+
+Both images share a manifest, store and multi-module operator lock. Each
+guest still imports one package and receives only its selected grant. The
+suite tests missing, stale and cross-package authorization as well as both
+successful calls. The native launchers delegate frame decoding to the
+outer host. The harness rejects malformed frames and valid data followed
+by a nonzero exit. Unsupported or omitted drivers stay unmeasured.

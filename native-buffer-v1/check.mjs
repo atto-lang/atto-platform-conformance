@@ -41,11 +41,46 @@ if (cDriver) {
   assert(isAbsolute(cDriver));
   drivers.push('c');
 }
-const driver = name => name==='c' ? cDriver : file(name);
 if (machine === 'x86_64') drivers.push('forge');
+const builtIn = new Set(drivers);
+const extensions = {llvm:'ll',c:'c',forge:'s',gcc:'c',zig:'zig',net:'cs',rs:'o',rust:'s',cranelift:'o'};
+const external = new Map();
+for (const name of ['gcc','zig','net','rs','rust','cranelift']) {
+  const dir = process.env['ATTO_BUFFER_'+name.toUpperCase()];
+  if (!dir) continue;
+  assert(isAbsolute(dir),name+' needs an absolute host driver directory');
+  external.set(name,dir);
+  drivers.push(name);
+}
+const driver = name => name==='c' ? cDriver : external.has(name)
+  ? join(external.get(name),'driver') : file(name);
+const usesChecker = name => ['net','rs','rust','cranelift'].includes(name);
+if (drivers.some(usesChecker)) assert(isAbsolute(process.env.ATTO_BUFFER_CHECKER || ''));
 
-function run(exe,args,input=empty,deny=false,timeout=30000) {
-  const r = spawnSync(exe,args,{input,cwd:tmp,timeout,maxBuffer:4194304,killSignal:'SIGKILL'});
+function link(name,exe,output) {
+  const text = exe+'.'+extensions[name], obj = exe+'.o';
+  assert(output.length>0,'empty compiler output from '+name);
+  writeFileSync(text,output);
+  if (name==='net') {
+    run('/bin/sh',[join(external.get(name),'native-deps/link.sh'),text,exe,src('llvm','.')],empty,false,240000);
+    return;
+  }
+  if (name==='llvm') run(process.env.LLC||'llc',['-filetype=obj','-relocation-model=pic','-o',obj,text]);
+  else if (name==='zig') run(process.env.ZIG||'zig',['build-obj','-O','ReleaseSmall','-fPIC','-femit-bin='+obj,text]);
+  else if (extensions[name]==='c') run(name==='gcc' ? process.env.GCC||'gcc' : cc,
+    ['-std=c11','-Wall','-Wextra','-Werror','-fPIC','-c','-o',obj,text]);
+  else if (extensions[name]==='s') run(cc,['-c','-o',obj,text]);
+  run(cc,[obj,file('launch.o'),'-o',exe]);
+}
+
+function decode(frame) {
+  assert(frame.length>=4 && frame.length<=1048580,'invalid frame size');
+  assert.equal(frame.readUInt32LE(0),frame.length-4,'invalid frame length');
+  return frame.subarray(4);
+}
+
+function run(exe,args,input=empty,deny=false,timeout=30000,env=process.env) {
+  const r = spawnSync(exe,args,{input,cwd:tmp,env,timeout,maxBuffer:4194304,killSignal:'SIGKILL'});
   if (r.error) throw r.error;
   assert.equal(r.signal,null);
   if (deny) {
@@ -65,7 +100,7 @@ function build() {
   run(cxx,['-std=c++17',...flags,'-shared','-fPIC','-I'+join(abi,'include'),
     join(here,'invert.cpp'),'-o',file('invert.so')]);
   run(cc,['-std=c17',...flags,'-c',src('llvm','native-deps/launch.c'),'-o',file('launch.o')]);
-  for (const name of drivers) {
+  for (const name of builtIn) {
     if (name==='c') continue;
     const args = name==='llvm'
       ? ['-std=c++17','-I'+src(name,'src/main/cpp'),src(name,'native-deps/driver-test.cpp')]
@@ -81,13 +116,16 @@ function build() {
 
 const counts = new Map();
 const identities = new Set();
-async function exercise(pkg,symbol,fixture,image,expected) {
-  const code = readFileSync(join(here,fixture),'utf8');
+const base = 'schema_version="1"\n[project]\nname="demo"\nversion="1"\nroot="."\n[entrypoints]\nmain="main.atto"\n';
+function modulePin(pkg,symbol,fixture,image,expected) {
   const digest = createHash('sha256').update(readFileSync(image)).digest('hex');
   const pin = 'package="'+pkg+'"\nabi="1.2"\ntarget="linux-'+machine+'"\nsymbol="'+symbol+
     '"\nsignature="bytes->bytes"\nsha256="'+digest+'"\n';
-  const base = 'schema_version="1"\n[project]\nname="demo"\nversion="1"\nroot="."\n[entrypoints]\nmain="main.atto"\n';
-  const declared = base+'[native]\n'+pkg+'="'+digest+'"\n';
+  return {pkg,symbol,digest,fixture,image,expected,pin};
+}
+
+async function exercise({pkg,symbol,digest,fixture,image,expected,pin},other,declared,approved) {
+  const code = readFileSync(join(here,fixture),'utf8');
   const grant = {profile:'regular',package:pkg,symbol,signature:'bytes->bytes',digest,
     manager,mode:'project',helper,manifest,store,nativeLock:lock,workDir:tmp};
   const lower = ['regular',pkg,symbol,digest,source];
@@ -98,15 +136,33 @@ async function exercise(pkg,symbol,fixture,image,expected) {
   writeFileSync(source,code);
   writeFileSync(manifest,declared);
   writeFileSync(lock,pin);
+  run(manager,install,empty,true); // A single pin cannot approve a second declaration.
+  writeFileSync(lock,approved);
   run(manager,install.with(2,'tenant'),empty,true);
   assert(!existsSync(join(store,digest)));
   run(manager,install);
   assert.deepEqual(lowerNativeMain(code,grant),{package:pkg,symbol,signature:'bytes->bytes'});
   assert.throws(()=>compileNativeNodeMain(code,{...grant,profile:'tenant'}),/E_NATIVE_DENIED/);
   for (const name of drivers) {
-    if (name!=='c') run(file(name+'-tenant'),args(lower),empty,true);
+    if (builtIn.has(name) && name!=='c') run(file(name+'-tenant'),args(lower),empty,true);
     run(driver(name),args(lower).slice(0,-1),empty,true);
     run(driver(name),args(lower).with(-1,'bytes->i64'),empty,true);
+  }
+  if (pkg==='reverse') {
+    const wrongChecker = file('wrong-checker');
+    for (const name of drivers.filter(usesChecker)) {
+      const attempt = path => run(driver(name),args(lower),empty,true,30000,
+        {...process.env, ATTO_BUFFER_CHECKER:path});
+      attempt('relative');
+      const reply = 'bytes->bytes '+pkg+' '+symbol+' '+digest;
+      for (const [text,status] of [[reply+'x',0],[reply.replace(pkg,'other'),0],[reply,1]]) {
+        writeFileSync(wrongChecker,"#!/bin/sh\necho '"+text+"'\nexit "+status+"\n",{mode:0o700});
+        attempt(wrongChecker);
+      }
+      run(driver(name),args(lower.with(0,'tenant')),empty,true,30000,
+        {...process.env,ATTO_BUFFER_CHECKER:sentinel});
+      assert(!existsSync(marker),name+' contacted checker for a tenant');
+    }
   }
   const reject = a => {
     run(java,[...direct,...a],empty,true);
@@ -148,17 +204,11 @@ async function exercise(pkg,symbol,fixture,image,expected) {
     calls.set('java-image',(a,b,d)=>run(exe,a,b,d).stdout);
   }
   for (const name of drivers) {
-    const exe=file(pkg+'-'+name), text=exe+(name==='llvm'?'.ll':name==='c'?'.c':'.s');
-    writeFileSync(text,run(driver(name),args(lower)).stdout);
-    if (name==='llvm') run(process.env.LLC||'llc',
-      ['-filetype=obj','-relocation-model=pic','-o',exe+'.o',text]);
-    run(cc,['-std=c11','-Wall','-Wextra','-Werror',name==='llvm'?exe+'.o':text,file('launch.o'),'-o',exe]);
+    const exe=file(pkg+'-'+name);
+    link(name,exe,run(driver(name),args(lower)).stdout);
     calls.set(name,(a,b,d)=>{
       const frame=run(exe,a,b,d).stdout;
-      if (d) return;
-      assert(frame.length>=4 && frame.length<=1048580);
-      assert.equal(frame.readUInt32LE(0),frame.length-4);
-      return frame.subarray(4);
+      if (!d) return decode(frame);
     });
   }
   const wrong = (digest[0]==='0'?'1':'0')+digest.slice(1);
@@ -180,8 +230,11 @@ async function exercise(pkg,symbol,fixture,image,expected) {
       writeFileSync(fake,"#!/bin/sh\nprintf '"+octets+"'\nexit "+status+"\n",{mode:0o700});
       await assert.rejects(negative.main(empty),status ? /E_NATIVE_EXIT/ : /E_NATIVE_RESULT/);
       for (const [name,call] of calls) {
-        // C, LLVM and Forge exec the manager. Their outer host decodes the frame.
-        if (!drivers.includes(name)) call(runtime.with(4,fake),empty,true);
+        // Native launchers exec the manager. Validate its output at the host boundary.
+        if (drivers.includes(name)) {
+          assert.throws(()=>call(runtime.with(4,fake),empty,false),error=>
+            error.code==='ERR_ASSERTION' && (status ? error.actual===status : /invalid frame/.test(error.message)));
+        } else call(runtime.with(4,fake),empty,true);
       }
     }
   }
@@ -193,9 +246,13 @@ async function exercise(pkg,symbol,fixture,image,expected) {
     await assert.rejects(js.main(empty),/E_NATIVE_EXIT 2/);
     for (const call of calls.values()) call(runtime,empty,true);
   };
-  writeFileSync(lock,pin.replace(symbol,'other'));
+  writeFileSync(lock,approved.replace(symbol,'other'));
   await denied();
-  writeFileSync(lock,pin);
+  writeFileSync(lock,approved.replace(other.digest,wrong));
+  await denied();
+  writeFileSync(lock,approved);
+  writeFileSync(manifest,declared.replace(other.digest,wrong));
+  await denied();
   writeFileSync(manifest,base);
   await denied();
   writeFileSync(manifest,declared);
@@ -213,8 +270,13 @@ async function exercise(pkg,symbol,fixture,image,expected) {
 
 try {
   build();
-  await exercise('reverse','reverse_blocking','reverse.atto',join(abi,'build/reverse.so'),x=>Buffer.from(x).reverse());
-  await exercise('bits_codec','invert_blocking','invert.atto',file('invert.so'),x=>x.map(b=>b^255));
+  const modules = [
+    modulePin('reverse','reverse_blocking','reverse.atto',join(abi,'build/reverse.so'),x=>Buffer.from(x).reverse()),
+    modulePin('bits_codec','invert_blocking','invert.atto',file('invert.so'),x=>x.map(b=>b^255))
+  ];
+  const declared = base+'[native]\n'+modules.map(m=>m.pkg+'="'+m.digest+'"\n').join('');
+  const approved = 'schema_version="1"\n'+modules.map(m=>'[[modules]]\n'+m.pin).join('');
+  for (const [i,mod] of modules.entries()) await exercise(mod,modules[1-i],declared,approved);
   const executed=new Set();
   for (const [label,n] of counts) {
     assert.equal(n,6);
