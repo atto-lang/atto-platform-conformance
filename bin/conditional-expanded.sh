@@ -5,9 +5,24 @@ backend=${1:?missing backend}
 workspace=$PWD
 unset PYTHONOPTIMIZE
 RUNNER_TEMP=${RUNNER_TEMP:-$(mktemp -d)}
-cd "atto-source.$backend"
-cmp ../atto-spec/conformance/pure-conditionals-scalar-v1.json tests/fixtures/pure-conditionals-scalar-v1.json
+cd "atto-source.${backend%%-*}"
 case "$backend" in
+  java|graal|graal-image) ;;
+  *) cmp ../atto-spec/conformance/pure-conditionals-scalar-v1.json tests/fixtures/pure-conditionals-scalar-v1.json ;;
+esac
+case "$backend" in
+  java|graal)
+    export JAVA_HOME="$JAVA_HOME_25_X64"
+    export PATH="$JAVA_HOME/bin:$PATH"
+    ;;
+  graal-image)
+    native-image --version
+    mvn -B -ntp -Pnative-aot -DskipTests package
+    target/ores-aot --build-info
+    ;;
+  net-aot)
+    dotnet build compiler/Atto.Cil.Compiler/Atto.Cil.Compiler.csproj -c Release
+    ;;
   js)
     node --test --test-reporter=tap tests/pure-conditionals.test.mjs | tee "$RUNNER_TEMP/conditional.tap"
     grep -Fx '# pass 9' "$RUNNER_TEMP/conditional.tap"

@@ -100,7 +100,98 @@ def llvm(root, tmp, cases):
             verify(run(exe), "", (i, opt))
 
 
-def net(root, tmp, cases):
+def java(root, tmp, cases):
+    # The compiler runs on a separate classpath. The emitted jar can use only java.base.
+    deps = tmp / "deps"
+    run("mvn", "-B", "-ntp", "-Dmaven.test.skip=true", "compile", "dependency:build-classpath",
+        "-Dmdep.outputFile=" + str(deps), cwd=root, timeout=300)
+    cp = str(root / "target/classes") + ":" + deps.read_text().strip()
+    emitter = tmp / "Emit.java"
+    emitter.write_text("""
+import dev.oreslang.compiler.PureConditionalCompiler;
+import java.nio.file.*;
+class Emit {
+    public static void main(String[] args) throws Exception {
+        int id = 0;
+        for (String source : Files.readAllLines(Path.of("cases"))) {
+            String pkg = "g" + id++;
+            var out = PureConditionalCompiler.compile(source);
+            Files.writeString(Files.createDirectory(Path.of(pkg)).resolve("AttoGuest.java"),
+                              "package " + pkg + "; " + out.javaSource());
+        }
+    }
+}
+""")
+    (tmp / "cases").write_text("\n".join(c["source"] for c in cases))
+    run("java", "-cp", cp, emitter, cwd=tmp)
+    calls = [f"for(long x=-16;x<16;x++) System.out.println(g{i}.AttoGuest.run(x));"
+             for i in range(len(cases))]
+    runner = tmp / "Runner.java"
+    runner.write_text("public class Runner { public static void main(String[] a) {"
+                      + "\n".join(calls) + "}}")
+    classes = tmp / "classes"
+    classes.mkdir()
+    run("javac", "-proc:none", "--limit-modules", "java.base", "-cp", classes,
+        "-sourcepath", classes, "-d", classes, runner, *tmp.glob("g*/AttoGuest.java"))
+    jar = tmp / "guests.jar"
+    run("jar", "--create", "--file", jar, "--main-class", "Runner", "-C", classes, ".")
+    result = run("java", "--limit-modules", "java.base", "-jar", jar)
+    verify(result.splitlines(), [str(x) for c in cases for x in c["expected"]], "java.base jar")
+
+
+def graal(root, tmp, cases):
+    # The Truffle runner uses a fresh guest context per input. Its stdout is data only.
+    deps = tmp / "deps"
+    run("mvn", "-B", "-ntp", "-Dmaven.test.skip=true", "compile", "dependency:build-classpath",
+        "-Dmdep.outputFile=" + str(deps), cwd=root, timeout=300)
+    cp = str(root / "target/classes") + ":" + deps.read_text().strip()
+    driver = tmp / "Expanded.java"
+    driver.write_text("""
+package dev.oreslang;
+import java.nio.file.*;
+import dev.oreslang.compiler.OresCompiler;
+import org.graalvm.polyglot.*;
+public class Expanded {
+    public static void main(String[] args) throws Exception {
+        int id = 0;
+        for (String src : Files.readAllLines(Path.of(args[0]))) {
+            String name = "expanded-" + id++ + ".atto";
+            var checked = OresCompiler.parseAndTypeCheckStrictAtto(src);
+            try (var lease = OresLanguage.openPrecheckedProgram(name, src, checked);
+                 var ctx = Context.newBuilder(OresLanguage.ID).allowAllAccess(false).build()) {
+                System.out.println(ctx.eval(Source.newBuilder(OresLanguage.ID, src, name).build()).asLong());
+            }
+        }
+    }
+}
+""")
+    sources = tmp / "cases"
+    sources.write_text("\n".join(c["source"].replace("pub fnc main(", "fnc probe(")
+                                 + f" pub fnc main():int{{return probe({x});}}"
+                                 for c in cases for x in INPUTS))
+    run("javac", "-proc:none", "-cp", cp, "-d", tmp, driver)
+    result = run("java", "-Dpolyglot.engine.WarnInterpreterOnly=false", "-cp", str(tmp) + ":" + cp,
+                 "dev.oreslang.Expanded", sources, cwd=root, timeout=300)
+    verify(result.splitlines(), [str(x) for c in cases for x in c["expected"]], "Truffle")
+
+
+def image(root, tmp, cases):
+    # Native Image hosts the interpreter. Test the packaged runtime with no JVM launcher.
+    exe = root / "target/ores-aot"
+    with exe.open("rb") as stream:
+        verify(stream.read(4), b"\x7fELF", "native interpreter")
+    for i, c in enumerate(cases):
+        src = c["source"].replace("pub fnc main(", "fnc probe(")
+        checks = [f"if probe({x}) eq {want} do else return {j + 1}; fi"
+                  for j, (x, want) in enumerate(zip(INPUTS, c["expected"], strict=True))]
+        guest = tmp / f"case{i}.atto"
+        guest.write_text(src + " pub fnc main():int{" + " ".join(checks) + " return 42; }")
+        code = subprocess.run([exe, "--mode=aot", "--platform=linux", guest],
+                              cwd=root, timeout=30).returncode
+        verify(code, 42, f"native interpreter guest {i}")
+
+
+def net(root, tmp, cases, native=False):
     dll = root / "compiler/Atto.Cil.Compiler/bin/Release/net8.0/Atto.Cil.Compiler.dll"
     functions, checks = [], []
     for i, case in enumerate(cases):
@@ -115,11 +206,23 @@ def net(root, tmp, cases):
 <ItemGroup><Reference Include="AttoGuest"><HintPath>AttoGuest.dll</HintPath></Reference></ItemGroup>
 </Project>""")
     (tmp / "Program.cs").write_text("using AttoGenerated;\n" + "\n".join(checks))
-    run("dotnet", "run", "-c", "Release", cwd=tmp, timeout=150)
+    if not native:
+        run("dotnet", "run", "-c", "Release", cwd=tmp, timeout=150)
+        return
+    # Require a linked executable that works in isolation, without any managed sidecars.
+    subprocess.run(["dotnet", "publish", "run.csproj", "-c", "Release", "-r", "linux-x64",
+                    "-p:PublishAot=true", "-o", tmp / "out"], cwd=tmp, check=True, timeout=360)
+    isolated = tmp / "isolated"
+    isolated.mkdir()
+    exe = isolated / "guest"
+    (tmp / "out/run").rename(exe)
+    with exe.open("rb") as stream:
+        verify(stream.read(4), b"\x7fELF", "Native AOT")
+    run(exe, cwd=isolated)
 
 
 if __name__ == "__main__":
-    runners = {"net": net, "llvm": llvm, "forge": forge, "cranelift": cranelift,
+    runners = {"java": java, "graal": graal, "graal-image": image, "net-aot": net, "net": net, "llvm": llvm, "forge": forge, "cranelift": cranelift,
                "js": node, "rs": node}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", choices=runners)
@@ -127,9 +230,18 @@ if __name__ == "__main__":
     args = parser.parse_args()
     backend = args.backend
     workspace = args.workspace.resolve()
-    root = workspace / ("atto-source." + backend)
+    root = workspace / ("atto-source." + backend.split("-")[0])
     spec = workspace / "atto-spec/conformance/pure-conditionals-scalar-v1.json"
-    verify((root / "tests/fixtures" / spec.name).read_bytes(), spec.read_bytes(), "fixture drift")
+    if backend in {"java", "graal", "graal-image"}:
+        import runpy
+        compare = runpy.run_path(str(Path(__file__).with_name("conditional-split.py")))["compare"]
+        j = workspace / "atto-source.java"
+        g = workspace / "atto-source.graal"
+        compare(json.loads(spec.read_text()), runpy.run_path(str(j / "scripts/pure-conditional-aot.py")),
+                (g / "tests/fixtures/conditional-scalar-v1.tsv").read_text(),
+                (j / "src/test/java/dev/oreslang/PureConditionalAotProbe.java").read_text())
+    else:
+        verify((root / "tests/fixtures" / spec.name).read_bytes(), spec.read_bytes(), "fixture drift")
     cases = list(generate())
     verify(len({c["source"] for c in cases}), 32, "unique guests")
     verify(len(set(INPUTS)), 32, "unique inputs")
@@ -137,5 +249,7 @@ if __name__ == "__main__":
         verify(len(case["expected"]), 32, "oracle length")
     with tempfile.TemporaryDirectory() as folder:
         extra = [backend] if runners[backend] is node else []
+        if backend == "net-aot":
+            extra = [True]
         runners[backend](root, Path(folder), cases, *extra)
     print(f"backend={backend} expanded=1024")
