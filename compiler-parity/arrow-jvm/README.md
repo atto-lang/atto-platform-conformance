@@ -1,6 +1,8 @@
-# Arrow borrowing on the JVM
+# Arrow borrowing and XOR on the JVM
 
 The [workflow](../../.github/workflows/arrow-jvm.yml) pins the two compiler repositories separately. It uses [all 43 platform sources](../../contracts/arrow-borrow-v1.json) directly. Both lanes must produce 28 full integer results and reject 15 invalid programs with the expected ownership diagnostics.
+
+These lanes also run the [same signed XOR programs](../../bin/xor-guests-v2.mjs) as the JavaScript scalar compiler, JavaScript worker and Forge scalar compiler. Six fixed and six mutable cases check the intermediate value and the restored input, including both signed endpoints. This covers these examples only.
 
 | Lane | Execution | Denials |
 | --- | --- | --- |

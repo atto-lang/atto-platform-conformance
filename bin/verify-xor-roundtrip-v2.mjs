@@ -1,4 +1,5 @@
 // Executed signed-i64 examples only. No claim about arbitrary RIR regions.
+import {xorGuests} from './xor-guests-v2.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -30,32 +31,13 @@ const guest=`
   }else assert.equal(mod.main(),42n);
   console.log('OK');
 `;
-const min=-(1n<<63n),max=~min;
-const cases=[[min,-43n],[max,-43n],[-1n,min],[0n,max],[42n,0n],[42n,-1n]];
 try{
-  for(const [i,[x,mask]] of cases.entries()){
-    // Compare the full forward value inside the guest before returning a
-    // small status. A no-op pair would otherwise pass a round-trip test.
-    const expected=BigInt.asIntN(64,x^mask);
-    const source=`pub fnc main(): int {
-      const x = ${x};
-      const mask = ${mask};
-      const middle = x ^^ mask;
-      const back = middle ^^ mask;
-      return if middle eq ${expected} then if back eq x then 42 else 1 fi else 2 fi;
-    }\n`;
-    check('fixed-'+i,source);
-    check('mutable-'+i,`pub fnc main(): int {
-      let int x = ${x};
-      val int mask = ${mask};
-      set x <- x ^^ mask;
-      const middle = x;
-      set x <- x ^^ mask;
-      return if middle eq ${expected} then if x eq ${x} then 42 else 1 fi else 2 fi;
-    }\n`);
-  }
+  const cases=xorGuests();
+  assert.equal(cases.filter(c=>c.id.startsWith('xor-fixed-')).length,6);
+  assert.equal(cases.filter(c=>c.id.startsWith('xor-mutable-')).length,6);
+  for(const {id,source} of cases)check(id,source);
   checkArrows();
-  console.log(JSON.stringify({fixed:cases.length,mutable:cases.length,lanes:['forge','js','js-worker'],status:'EXECUTED_SCALAR_ONLY'}));
+  console.log(JSON.stringify({fixed:6,mutable:6,lanes:['forge','js','js-worker'],status:'EXECUTED_SCALAR_ONLY'}));
 }finally{rmSync(dir,{recursive:true,force:true});}
 
 function check(id,source){
