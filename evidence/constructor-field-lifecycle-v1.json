@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "platform": "Linux x64 (GitHub-hosted ubuntu-24.04)",
   "method": "Every program was compiled at the named commit, which is on main, by a runner at the named run. Each accepted program was then run twice. For Rust, Node.js ran the WebAssembly and called main twice each time. Cranelift and LLVM programs were linked with the native runtime of atto-source.llvm. For Java, the evaluator ran them. result is the value main returned every time. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name. In a summary, as_expected is the number of programs that match the contract, and the other names list those that do not. refused_for_another_reason lists programs that are refused only because of a general limit, which the contract does not count as a correct refusal.",
-  "programs_changed": "In the 10 programs that used `if ... then ...; fi` as a statement, it became `do if ... then ...; fi` (chapter 16 of the spec). All results here are for the changed programs.",
+  "programs_changed": "In the 10 programs that used `if ... then ...; fi` as a statement, it became `do if ... then ...; fi` (chapter 16 of the spec). In throw-runs-caller-finally and throw-leaves-later-objects-alone, changes to local variables are now written `set x <- ...` instead of `x = ...` (chapter 27). All results here are for the changed programs.",
   "categories": {
     "incomplete-initialization": "E_INIT",
     "read-before-initialization": "E_INIT_READ",

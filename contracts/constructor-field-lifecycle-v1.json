@@ -85,13 +85,13 @@
       "id": "throw-runs-caller-finally",
       "kind": "execute",
       "expected": 42,
-      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        do if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int x = 2;\n    try {\n        try { x = make(0 - 1); } finally { x = x + 30; }\n    } catch (e) { x = x + 10; }\n    return x;\n}\n"
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        do if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int x = 2;\n    try {\n        try { set x <- make(0 - 1); } finally { set x <- x + 30; }\n    } catch (e) { set x <- x + 10; }\n    return x;\n}\n"
     },
     {
       "id": "throw-leaves-later-objects-alone",
       "kind": "execute",
       "expected": 42,
-      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        do if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int total = 0;\n    for (let i = 0 - 2; i < 3; i++) {\n        try { total = total + make(i) + 1; } catch (e) { total = total + 18; }\n    }\n    return total;\n}\n"
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        do if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int total = 0;\n    for (let i = 0 - 2; i < 3; i++) {\n        try { set total <- total + make(i) + 1; } catch (e) { set total <- total + 18; }\n    }\n    return total;\n}\n"
     },
     {
       "id": "throw-on-every-path",
