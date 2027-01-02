@@ -1,0 +1,2 @@
+fnc counter(int n): fnc() => int { return || : int -> { set n <- n + 1; return n; }; }
+pub fnc main(): int { stdio.println("ran"); return counter(1)(); }

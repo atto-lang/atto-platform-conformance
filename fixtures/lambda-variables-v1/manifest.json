@@ -1,0 +1,173 @@
+{
+  "schema": "atto.lambda-variables.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-objects-in-lambdas.md",
+  "status": "NOT_EXECUTED",
+  "backends": {},
+  "notes": "Lambdas that are kept and set a variable from outside. Whether a lambda that is only lent may do this is not in the specification, so it is not tested. Run with bin/std-async-composition-v1.mjs --suite. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "LV01": "A kept lambda that sets a variable takes it over, and every call sees what earlier calls set",
+    "LV02": "Each lambda that is made has its own variable",
+    "LV03": "A call that starts while another call of the same lambda runs sees its changes, and none is lost",
+    "LV04": "A suspending lambda keeps its variables across an await and in several calls",
+    "LV05": "An inner lambda that only reads a kept variable copies its value",
+    "LV06": "The old name can be set again, which makes another variable, and cannot be read before that",
+    "LV07": "A lambda cannot set a parameter or a val",
+    "LV08": "An inner lambda cannot set a variable that the lambda around it keeps"
+  },
+  "cases": [
+    {
+      "source": "counter.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "every-copyable-type.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "loops-and-branches.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "in-a-field.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reads-when-lent.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "made-in-a-loop.atto",
+      "plan_ids": [
+        "LV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "called-while-it-runs.atto",
+      "plan_ids": [
+        "LV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "across-an-await.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "a-task-reads-it.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "inner-lambda-copies.atto",
+      "plan_ids": [
+        "LV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "set-again-outside.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-used-afterwards.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED"
+      ]
+    },
+    {
+      "source": "reject-two-lambdas.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED"
+      ]
+    },
+    {
+      "source": "reject-made-twice-in-a-loop.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED"
+      ]
+    },
+    {
+      "source": "reject-a-parameter.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CAPTURE"
+      ]
+    },
+    {
+      "source": "reject-a-val.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CAPTURE"
+      ]
+    },
+    {
+      "source": "reject-set-by-an-inner-lambda.atto",
+      "plan_ids": [
+        "LV08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CAPTURE"
+      ]
+    }
+  ]
+}

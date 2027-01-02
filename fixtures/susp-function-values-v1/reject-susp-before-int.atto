@@ -1,0 +1,1 @@
+pub susp fnc main(): int { stdio.println("ran"); val susp int x = 1; return x; }

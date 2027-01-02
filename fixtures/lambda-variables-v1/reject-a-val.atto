@@ -1,0 +1,5 @@
+pub fnc main(): int { stdio.println("ran");
+  val int n = 1;
+  val f = || : int -> { set n <- n + 1; return n; };
+  return f();
+}

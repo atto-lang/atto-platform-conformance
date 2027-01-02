@@ -1,0 +1,284 @@
+{
+  "schema": "atto.susp-function-values.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-stored-function-values.md",
+  "status": "NOT_EXECUTED",
+  "backends": {},
+  "notes": "Functions that may wait, used as values. Objects in such lambdas are in objects-in-lambdas-v1. Run with bin/std-async-composition-v1.mjs --suite. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "SV01": "A susp fnc value can be a parameter, a local, a field, an array element, an Option and a result",
+    "SV02": "susp and suspends go before every spelling of a function type and before a lambda, and the name of a susp fnc is a value",
+    "SV03": "A call waits without blocking, also nested, recursive and in several tasks",
+    "SV04": "Such a function can return any type, throw, start tasks and take text and objects",
+    "SV05": "An ordinary function is not a susp fnc value, and a susp fnc is not an ordinary one",
+    "SV06": "Only a function that may wait can await such a call",
+    "SV07": "A call borrows the function until it ends, so it is awaited where it is written",
+    "SV08": "susp belongs before a function type, once"
+  },
+  "cases": [
+    {
+      "source": "kept.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "in-an-array.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "never-made.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "chosen.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "library-stream.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "ordinary-main.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spellings.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "named.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "lambda.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "calls-itself.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "many-waits.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nested.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "in-tasks.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "generic.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "returns-a-future.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "starts-a-task.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "text-and-objects.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "void-and-trap.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_EFFECT"
+      ]
+    },
+    {
+      "source": "reject-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_EFFECT"
+      ]
+    },
+    {
+      "source": "reject-named-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_EFFECT"
+      ]
+    },
+    {
+      "source": "reject-named-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_EFFECT"
+      ]
+    },
+    {
+      "source": "reject-local-of-the-other-kind.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "type mismatch"
+      ]
+    },
+    {
+      "source": "reject-await-in-ordinary-lambda.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "await requires suspendable"
+      ]
+    },
+    {
+      "source": "reject-called-from-ordinary.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "await requires suspendable"
+      ]
+    },
+    {
+      "source": "reject-not-awaited.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW_SUSP_CALL_REQUIRES_IMMEDIATE_AWAIT"
+      ]
+    },
+    {
+      "source": "reject-taken-while-it-runs.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED"
+      ]
+    },
+    {
+      "source": "reject-susp-before-int.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_FUNCTION_TYPE"
+      ]
+    },
+    {
+      "source": "reject-susp-twice.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_FUNCTION_TYPE"
+      ]
+    }
+  ]
+}
