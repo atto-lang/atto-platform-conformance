@@ -36,7 +36,7 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a case
 | Backend | Status |
 | --- | --- |
 | Rust/Wasm | The first 126 cases pass on `main` at `0696f4a8f`, in CI. The two added later, `struct-owned-by-folder` and `class-owned-by-folder`, pass there in a local run |
-| LLVM | The same 126 cases pass on `main` at `0e0dd1caf`, in CI. The other two fail there; all 128 pass locally on [atto-source.llvm#2973](https://github.com/atto-lang/atto-source.llvm/pull/2973), a draft |
+| LLVM | All 128 cases pass in CI at `c320364da`, the tested head of [atto-source.llvm#2973](https://github.com/atto-lang/atto-source.llvm/pull/2973), which is merged. `main` before it accepted the two later cases |
 | Java | The 70 `int`, `bool` and `string` cases pass locally on [atto-source.java#4215](https://github.com/atto-lang/atto-source.java/pull/4215), which is merged (checked at `29816cbb2c`). The 23 class cases are not executed: class receivers are unsupported there. The struct cases, and `class-owned-by-folder`, have not been run |
 | All others | NOT_EXECUTED |
 
