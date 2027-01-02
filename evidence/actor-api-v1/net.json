@@ -1,80 +1,86 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "12e9fc58646b0affad113e7ec04f0755dffc22a9",
-    "tree": "38cac0683e522575927921182c89ae4b7ae2be29",
+    "commit": "704aa7a26aa14f83010adab3c4050f49119e401a",
+    "tree": "2549f228ad8493562425fbdcd958342b990382d9",
     "dirty": false
   },
   "fixtures": {
-    "commit": "29ae813bf12b7e4e95c1ad007f678df3d0e374b7",
-    "tree": "97e4bb0b40b4c05f4db8f88888271b97e3cb32c7",
+    "commit": "92f5ab19ff2fea7856c415a37d8fdff1ac2ecde6",
+    "tree": "4bc4a336b90ed028433c51ec81bcc4287ea7c9ca",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "365725d39ef118428548f6e02435920ce92f1cd83ba272c3a5ecd583098c1555",
+      "binary": "b6aaba4c0976544dc793cb55e7754d7117899de4b139ba4222b7e1ad7322850e",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "f67ca5b28edecdbf8b9a76402afaa2cf0d3ee58313562f68b2098e7e3c0a9c2c",
+      "binary": "494d0bc007127156e0dac235dc6fffa2e0ef94a3cb86ce465feebe42d5ea0486",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "f765d3ef2dc264b678fa47558b06b08df4fb904074cb6efbd70e5146e3667d82",
+      "binary": "d998407e6cb14237af93df4c03b8acef4782316c4fa5306722adf05d8e4654cc",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "495faa400ac75c5618ec1f0abbca56ae35f814831da6d3da6fd75d90f222481e",
+      "binary": "2cab94e2085216525769a7f52f98c5cff83de93b1d4802ebf14bbdeb49ba6ab0",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "e9982b1656fb7ab51050999c4186cc20eb7d920f0cef5115d30f51b77ab1df4a",
+      "binary": "3c3aa150fea7d691fa28ba6725e8b1fe846213b02c55d408caeff08e27e4870e",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "b582259200f1fa709e47bcdf41a361dfbe6a89a958d0522971c6359e9d52dc20",
+      "binary": "b7857e1bee7ec8defffc1820da0eab16c836c50356793458ddd7a6310c539ee1",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "5de21a26f3e8a4bc2b4888620a6ba8fcfcb81262bfef79030c1a4b91239021eb",
+      "binary": "8dd8294127f1da59c1577b70cce2a3d9d4c6688b5c772cb6ac4ad52e6b19cbf0",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "cd0ad1a690a6649193563c7c3abb70a92834ef7132f3f8a9f4d8d4ee24d9b663",
+      "binary": "91e10cf5637ced53009ca0519b9b78db652e0125d7ad59302d537d1cd3c74eb5",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "ed770172277d00d115133db3a22da4ab2a6c3c0191872b14775fb49ef86ba2f2",
+      "binary": "f27908c76202a2e02be45e5f08672499812d7bf027cdbf94e3bf76049f045032",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "08e42dabde1ae5605ead058f9af44dbc66201b91b01fd2ff995c13ff1a6de947",
+      "binary": "6fdd092029d41f5f925417ca15839c1101c15c7e614a3ec2e24d3be6399f1bb1",
       "output": "42"
     },
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "binary": "f474c0bb4d8a6bf4091e3d93220c411882d724c06599c3e6ed0489ca822aa322",
+      "binary": "38cb2479e8fa651e50e87170b3ea400564e10da74b2e2c01cd8678c2deb6ad78",
+      "output": "42"
+    },
+    {
+      "name": "directory",
+      "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
+      "binary": "c640021e4db96b8bceaf5424fe1bc392eb8d1b9561a38d36b054dc8161953542",
       "output": "42"
     },
     {
@@ -146,7 +152,12 @@
       "name": "reject-watch-arity",
       "sha256": "9c5714a6f82d1b0c76700ebc032fd5dfed56ed4f20d5a1f546c51c527aa2f9d5",
       "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-watch-arity.atto: E_ACTOR_WATCH: expected no arguments at offset 172"
+    },
+    {
+      "name": "reject-directory-type",
+      "sha256": "fc78a6c33c651a7c1b21855b101e9ae9d374ea8838eef25c8e6caf7e162dd6da",
+      "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-directory-type.atto: expected String, found int at offset 322"
     }
   ],
-  "compilerBinary": "40dd1580fef4eff076dd5948fe31d8a11e72d029fb20681a67d6bc39efb95784"
+  "compilerBinary": "c5f07f0f28e7e5bf77e5c8b86d8ae002d509e70849f691383712f6574233f4e3"
 }

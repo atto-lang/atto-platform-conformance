@@ -1,80 +1,86 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "a95616c4aa9b22c726ea1a8675366bc26fa279c0",
-    "tree": "a339e0c21fa0983bda60b50e59ca3fcceabcfb67",
+    "commit": "f907b0ebba195aa17b99d9176dfd4adc23d5a036",
+    "tree": "e3c530f7c2d86c8b21798a6fe91ce91903ea5ba4",
     "dirty": false
   },
   "fixtures": {
-    "commit": "29ae813bf12b7e4e95c1ad007f678df3d0e374b7",
-    "tree": "97e4bb0b40b4c05f4db8f88888271b97e3cb32c7",
+    "commit": "92f5ab19ff2fea7856c415a37d8fdff1ac2ecde6",
+    "tree": "4bc4a336b90ed028433c51ec81bcc4287ea7c9ca",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "5359e8cdfd43abe71acd1328604998ab8f93623feb00c83749c61bb7d0445bd6",
+      "binary": "68ed400baaf6a6a33881f621348bd7864ba85d8939786584e159efca5e1d7c76",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "f2d0a2c66806b31fc4534c7679afe0345fd28875f8899aea2faeda999e609144",
+      "binary": "9590a1270491d21594f2572baf1361becca7e09f4264339398fd510218f86501",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "78d44d9d7fced6e4a743147e66ec9f106dcaff453830e20d9b122195f13fd723",
+      "binary": "560adce5a25a64c49836ed4e876dff662ee1dba2aa31ff409fe94aa0ce813275",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "2179636ed31a19d486c4f8260bde0199e7cee0232fe8d18d036be0faefbf4475",
+      "binary": "f60ed32df0349d71a2dcae20f39d454401fd31516abfd808c464a9c01f47b6e5",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "900dab76ae30e13822c488fa7b3579a44a62a5b1fbe59b6035ba41c3a143f3d1",
+      "binary": "c76f136f77b052d0fb5351c7cd0bbef95b2a0b24abf52a8b1ee2dd5cdf8f9e96",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "09f8249b38a7b750c2f0ce52953d8a1f062b31de4d821ce0e406f0d5ac191104",
+      "binary": "551b8aa3a2fd8c8da79c6e5cffef75612ca97e1d1a324105544d896daa949419",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "47b04579db727465f3ba668a0e6b214293f558b832aa73c36a6c8208eb0dc063",
+      "binary": "46652ae0754186c7dcd6ae4af9276fa0c5363f646d3ebfd44661140cb4766e9e",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "8ced6c246ee6858fa3c07264c40dad5a7212e1b074c8251ef0218129377f1b3c",
+      "binary": "602ca265789b2cd0684b461c18c20df64e01ed5de29c46156cccf5ea4ff594b9",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "a494f481889a8d241f3f0361e3f112057f8b3871503fa0da83bcd7b4fc9085e8",
+      "binary": "ce0a21be19e374e7c691d01224b70787289d281961b483b4f53ac1dc01f614b2",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "16bd52df250334713e8169f0e1deca4509091021fd1d27a56be8105e3f570281",
+      "binary": "a7f95faee2368c592a6aa3c88bf74610eb787a1c40ae7cd75d4911585779cfaf",
       "output": "42"
     },
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "binary": "b24e7b20872154208f122b29b24d0ddae9d8d5267feb5eb73632418243226a0c",
+      "binary": "64f135501d5d6d0c9e962a70cbdd3980f553bfe3cedb042022ba2d9f9ecc0ca7",
+      "output": "42"
+    },
+    {
+      "name": "directory",
+      "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
+      "binary": "7ec1af0f58a1a876ee2eacd69b30b523b437ad2dc79c6902dfebedfd0a2237d8",
       "output": "42"
     },
     {
@@ -146,7 +152,12 @@
       "name": "reject-watch-arity",
       "sha256": "9c5714a6f82d1b0c76700ebc032fd5dfed56ed4f20d5a1f546c51c527aa2f9d5",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_WATCH: expected no arguments in callable main"
+    },
+    {
+      "name": "reject-directory-type",
+      "sha256": "fc78a6c33c651a7c1b21855b101e9ae9d374ea8838eef25c8e6caf7e162dd6da",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Text, found Int in callable main"
     }
   ],
-  "compilerBinary": "d231cf0661d407ff7c22cb1b2f07dc309b466e1037dfcbdc668793d335cc84a2"
+  "compilerBinary": "554cc7a36bafdf2ad9a0edba8b4b3fff409756e6e240d810429aeb920991bba3"
 }
