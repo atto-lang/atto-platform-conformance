@@ -206,6 +206,47 @@
         "rejected": 17,
         "identicalArtifacts": 194
       }
-    ]
+    ],
+    "integrationReruns": {
+      "notes": "Same suite after upstream changes. LLVM base cases split by zero-based index modulo four. Java and Graal use incrementally compiled classes ahead of matching Maven builds.",
+      "results": [
+        {
+          "repository": "atto-lang/atto-source.llvm",
+          "revision": "d278c9e6fb97385818993eb3733c29403ad27149",
+          "summaries": [
+            "llvm passed 49 cases including 45 paired controls",
+            "llvm passed 49 cases including 45 paired controls",
+            "llvm passed 48 cases including 46 paired controls",
+            "llvm passed 48 cases including 45 paired controls",
+            "llvm passed 3 cases including 3 paired controls",
+            "llvm passed 6 cases including 4 paired controls",
+            "llvm passed 8 cases including 6 paired controls"
+          ],
+          "nativeRegression": "llvm: 10 actual native named-call guests at O0/O2, 4 ownership rejections before emission"
+        },
+        {
+          "repository": "atto-lang/atto-source.java",
+          "revision": "e2a0374467e10e073377fbbbe62316c52301cec8",
+          "summaries": [
+            "java passed 194 cases including 181 paired controls",
+            "java passed 3 cases including 3 paired controls",
+            "java passed 6 cases including 4 paired controls",
+            "java passed 8 cases including 6 paired controls"
+          ],
+          "focusedJUnitTests": 39
+        },
+        {
+          "repository": "atto-lang/atto-source.graal",
+          "revision": "c4680c9d9dbf847c0a1b469de50c69890e75d20d",
+          "summaries": [
+            "graal passed 194 cases including 181 paired controls",
+            "graal passed 3 cases including 3 paired controls",
+            "graal passed 6 cases including 4 paired controls",
+            "graal passed 8 cases including 6 paired controls"
+          ],
+          "focusedJUnitTests": 39
+        }
+      ]
+    }
   }
 }
