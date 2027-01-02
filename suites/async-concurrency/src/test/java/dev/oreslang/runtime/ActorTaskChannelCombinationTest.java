@@ -132,6 +132,15 @@ final class ActorTaskChannelCombinationTest {
             });
             actor.send("arm");
             assertTrue(pending.await(2, TimeUnit.SECONDS));
+            // The first latch fires inside the task, before await is installed.
+            // Run a peer on the sole shared carrier to prove the turn has yielded.
+            CountDownLatch yielded = new CountDownLatch(1);
+            ActorRuntime.ActorRef<String> peer = runtime.spawnShared(
+                    () -> (message, context) -> yielded.countDown());
+            peer.send("barrier");
+            assertTrue(yielded.await(2, TimeUnit.SECONDS));
+            assertFalse(task.get().isDone());
+            assertFalse(selection.get().isDone());
             assertTrue(actor.cancel());
             assertTrue(actor.awaitTermination(2, TimeUnit.SECONDS));
             assertTrue(task.get().isCancelled());
