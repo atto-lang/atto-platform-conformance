@@ -35,13 +35,12 @@ const compiler = ['-m','jdk.compiler/com.sun.tools.javac.Main','-Xlint:all','-We
 const shared = src('java','native-deps/buffer');
 const direct = ['-cp',file('build'),'atto.buffer.EmitBuffer'];
 const truffle = ['-Dtruffle.UseFallbackRuntime=true','-cp',file('truffle')+':'+cp,'atto.buffer.TruffleBuffer'];
-const drivers = ['llvm'];
+const drivers = ['llvm','forge'];
 const cDriver = process.env.ATTO_C_DRIVER;
 if (cDriver) {
   assert(isAbsolute(cDriver));
   drivers.push('c');
 }
-if (machine === 'x86_64') drivers.push('forge');
 const builtIn = new Set(drivers);
 const extensions = {llvm:'ll',c:'c',forge:'s',gcc:'c',zig:'zig',net:'cs',rs:'o',rust:'s',cranelift:'o'};
 const external = new Map();

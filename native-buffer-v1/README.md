@@ -47,8 +47,8 @@ AOT with no fallback. It runs in addition to the bytecode guest and counts
 as the same compiler repository. Omit ATTO_C_DRIVER to leave C unmeasured.
 The Truffle path deliberately uses JVM interpreter mode and checks the call
 target identity. This cannot establish optimizing JIT or hybrid execution.
-LLVM and Forge use focused native compiler drivers. Forge's assembly
-emitter is x86-64 only. The C11 path uses the opt-in attoc-c executable.
+LLVM and Forge use focused native compiler drivers. Forge emits Linux x86-64
+or AArch64 assembly. The C11 path uses the opt-in attoc-c executable.
 The Java and Truffle guests use dedicated entries, separate from the full
 language CLIs. The JS Node host runs in project mode with nativeLock set
 to the absolute path of the manager’s operator lock.
