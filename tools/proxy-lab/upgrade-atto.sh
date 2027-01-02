@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replaces the worker of a running reverse proxy while 64 clients load it, and fails if any request fails.
 #   upgrade-atto.sh llvm|cranelift|net|java|graal COMPILER_CHECKOUT GUESTS OUT
-# Run build-atto.sh with the same arguments first. Needs atto-deploy in ATTO_DEPLOY, except for llvm and cranelift.
+# Run build-atto.sh with the same arguments first. Needs atto-deploy in ATTO_DEPLOY.
 # Cranelift also needs LLVM_CHECKOUT. .NET runs on its JIT, because a NativeAOT program cannot load code.
 set -euo pipefail
 [[ $# == 4 ]] || { sed -n '2,6p' "$0" >&2; exit 2; }
@@ -50,14 +50,8 @@ case "$backend" in
     object "$next" "$work/v2"
     ATTO_ACTOR_UPGRADE=1 bash "$llvm/scripts/build-native-source-http.sh" "$work/v1.o" "$work/server"
     bash "$llvm/scripts/build-actor-image.sh" "$work/v2.o" "$work/v2.image"
-    "${CXX:-clang++}" -std=c++17 -O2 "$llvm/examples/native-http/upgrade_host.cpp" -o "$work/upgrade-host"
-    cat >"$private/swap.sh" <<S
-set -e
-"$work/upgrade-host" --send "$socket" "load $(sha "$work/v2.image") $work/v2.image" "rollout 1 2 10000 0 0 ReverseWorker"
-sleep 2
-"$work/upgrade-host" --send "$socket" "progress ReverseWorker"
-S
-    command=("$work/upgrade-host" "$socket" "$work/server/native-http-server" 0 256 4 "${grants[@]}") ;;
+    deploy_swap "$work/v2.image"
+    command=("$work/server/native-http-server" 0 256 4 "${grants[@]}" "--actor-control-socket=$socket") ;;
   java)
     java --enable-native-access=ALL-UNNAMED -cp "$out/classes:$out/lib/*" dev.oreslang.compiler.ActorImageCli "$next" ReverseWorker "$work/v2.image"
     deploy_swap "$work/v2.image"
