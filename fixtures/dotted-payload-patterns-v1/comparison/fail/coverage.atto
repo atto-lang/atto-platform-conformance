@@ -1,0 +1,8 @@
+// expect-error: E_MATCH
+fnc code(Result<int,string> reply, string expected): int {
+  match reply over
+    on Err.(expected) -> { return 42; }
+    on Ok.(-> n) -> { return n; }
+  end
+}
+pub fnc main(): int { return code(Err("busy"), "bad"); }
