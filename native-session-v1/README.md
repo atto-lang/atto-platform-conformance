@@ -162,7 +162,18 @@ Neither mode allows native execution in tenant profiles.
 
 ### Separate JVM targets
 
-The Java FFM archive guest uses the direct Java adapter. The copy inherited
-by atto-source.graal does not execute a Truffle call target. Keep Graal
-pending here until a Truffle archive guest is measured. The independent
-native-buffer-v1 suite tests direct Java and Truffle byte returns separately.
+Set ATTO_SESSION_JAVA for the direct Java FFM guest. Set ATTO_SESSION_GRAAL
+to the Graal checkout for the independent Truffle archive guest. The latter
+uses the absolute ATTO_SESSION_CHECKER from LLVM and the absolute
+ATTO_TRUFFLE_CP classpath described in ../native-buffer-v1/README.md.
+Use JDK 21 or later. The test bypasses Graal's inherited Java emitter,
+builds its ArchiveRoot and requires the Truffle interpreter identity on each
+successful run. This tests JVM interpreter mode only. There is no optimizing
+JIT or Native Image credit. The 2801-source differential remains scoped
+to JS, LLVM and Forge.
+
+Truffle checks include forged-plan denial with a positive manager marker,
+seven worker dialogues for success, append/verify/close errors, a missing
+close response, a malformed reply and trailing bytes, plus a real stalled
+worker. The timeout check takes about 15 seconds and requires the worker
+PID to have been reaped. These checks are separate from the SQLite writes.
