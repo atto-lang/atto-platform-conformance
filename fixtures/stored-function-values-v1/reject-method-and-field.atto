@@ -4,4 +4,4 @@ define pub class C as
     pub fnc run(int n): int { return n; }
 end
 pub fnc main(): int {
-    print("ran"); return new C().run(40); }
+    stdio.println("ran"); return new C().run(40); }

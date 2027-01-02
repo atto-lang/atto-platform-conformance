@@ -1,0 +1,220 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/susp-function-values-v1",
+  "backend": "llvm",
+  "status": "EXECUTED_HOSTED",
+  "environment": {
+    "os": "ubuntu-24.04 x64 and ARM"
+  },
+  "run": "https://github.com/sonus-auris/atto-xp-ci-probe/actions/runs/53260123290",
+  "run_note": "A public mirror fetched the exact commits and ran bin/std-async-composition-v1.mjs. Not an independent review. The native hosts need a main that can wait, so each `pub fnc main` was started as `pub susp fnc main`.",
+  "compiler": {
+    "repo": "atto-lang/atto-source.llvm",
+    "head": "b67523f3e598cd543228df5e04136df2197e43f4"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "llvm",
+    "total": 28,
+    "passed": 28,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "kept.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-an-array.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "never-made.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "chosen.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "library-stream.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "ordinary-main.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "spellings.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "named.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "lambda.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "calls-itself.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "many-waits.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nested.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-tasks.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "generic.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "starts-a-task.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "text-and-objects.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "void-and-trap.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-named-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-named-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-local-of-the-other-kind.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-await-in-ordinary-lambda.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-called-from-ordinary.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-not-awaited.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-used-after-take.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-before-int.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-twice.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

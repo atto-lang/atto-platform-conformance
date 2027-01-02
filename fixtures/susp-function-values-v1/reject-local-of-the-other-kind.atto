@@ -1,0 +1,2 @@
+susp fnc apply((susp fnc(int) => int) f): int { return await f(1); }
+pub susp fnc main(): int { stdio.println("ran"); val g = |int x| -> x; return await apply(g); }

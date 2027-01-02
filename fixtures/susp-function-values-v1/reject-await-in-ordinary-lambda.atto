@@ -1,0 +1,2 @@
+susp fnc slow(int x): int { return x; }
+pub susp fnc main(): int { stdio.println("ran"); val f = |int x| : int -> await slow(x); return f(1); }

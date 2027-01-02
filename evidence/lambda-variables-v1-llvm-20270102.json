@@ -1,0 +1,136 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/lambda-variables-v1",
+  "backend": "llvm",
+  "status": "EXECUTED_HOSTED",
+  "environment": {
+    "os": "ubuntu-24.04 x64 and ARM"
+  },
+  "run": "https://github.com/sonus-auris/atto-xp-ci-probe/actions/runs/53260123290",
+  "run_note": "A public mirror fetched the exact commits and ran bin/std-async-composition-v1.mjs. Not an independent review. The native hosts need a main that can wait, so each `pub fnc main` was started as `pub susp fnc main`.",
+  "compiler": {
+    "repo": "atto-lang/atto-source.llvm",
+    "head": "b67523f3e598cd543228df5e04136df2197e43f4"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "llvm",
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "counter.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "every-copyable-type.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "loops-and-branches.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-a-field.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reads-when-lent.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "made-in-a-loop.atto",
+      "plan_ids": [
+        "LV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "called-while-it-runs.atto",
+      "plan_ids": [
+        "LV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "across-an-await.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "a-task-reads-it.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "inner-lambda-copies.atto",
+      "plan_ids": [
+        "LV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-used-afterwards.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-two-lambdas.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-made-twice-in-a-loop.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-a-parameter.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-a-val.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-set-by-an-inner-lambda.atto",
+      "plan_ids": [
+        "LV08"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

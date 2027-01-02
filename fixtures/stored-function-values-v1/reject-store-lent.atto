@@ -4,4 +4,4 @@ define pub class Button as
     pub fnc press(int times): int { return self.on_press(times); }
 end
 fnc keep((fnc(int) => int) f): Button { return new Button(take! f); }
-pub fnc main(): int { print("ran"); return keep(|int n| -> n + 2).press(40); }
+pub fnc main(): int { stdio.println("ran"); return keep(|int n| -> n + 2).press(40); }
