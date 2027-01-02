@@ -11,7 +11,7 @@ const rows = {
   rust: ['native'], mini: ['native'], atto: ['bootstrap'],
   realtime: ['bounded'], hdl: ['simulation']
 }
-const features = ['Tuples','Borrow','Effects','Isolation','Drain','AOT','ABI','Index']
+const features = ['Tuples','Borrow','Effects','Isolation','Drain','AOT','ABI','Index','Structs']
 const actions = [
   'Run 13 values, 8 rejections and 2 overflows against the pinned tuple corpus.',
   'Exercise move, rollback and release on early exit (#2004).',
@@ -20,7 +20,8 @@ const actions = [
   'Cancel outstanding I/O and require exactly one final release.',
   'Run a sealed artifact without compiler or JIT fallback.',
   'Swap a compatible provider, reject a bad version and recover.',
-  'Compare typed symbols and source spans with another producer.'
+  'Compare typed symbols and source spans with another producer.',
+  'Run 67 struct programs and 48 exact denials, then 13 overload and delegation controls. Qualify each execution mode independently.'
 ]
 const harness = {'net/native-aot':1233,'rs/wasm':2269}
 const profiles = Object.entries(rows).flatMap(([repo,modes])=>modes.map(mode=>repo+'/'+mode))
@@ -58,6 +59,7 @@ const md = [
   table(['Profile',...features]),table(features.map(()=> '---').concat('---')),
   ...matrix.map(({profile,cells})=>table([profile,...cells])),'',
   '## First acceptance tests','',
+  'Use [virtual construction](../fixtures/virtual-construction-v1/README.md) for Structs. Direct JAR, Truffle, guest JIT, hybrid and Native Image evidence stay separate.','',
   ...features.map((name,i)=>'- **'+name+'** — '+actions[i]),'',
   'See [resource cleanup](https://github.com/atto-lang/atto-platform-conformance/issues/2004) and [actor contracts](https://github.com/atto-lang/atto-platform-conformance/pull/2305). Require compiler commit, profile, fixture and artifact digests, executed steps and case outcomes before promotion. Record expected rejections separately from infrastructure errors.','',
   '## Reproduce','',
@@ -109,17 +111,23 @@ switch(cmd){
   case 'gaps': sync(false); break
   case 'publish': sync(true); break
   case 'check':
-    assert.equal(drafts.length,176)
+    assert.equal(drafts.length,198)
+    assert.equal(drafts.filter(d=>d.key.startsWith('[Structs] ')).length,22)
+    for (const a of ['java/jvm','java/native-image','graal/truffle','graal/jit','graal/hybrid']) {
+      const gaps = missing([{title:'[Structs] '+a}])
+      assert.equal(gaps.filter(d=>d.key.startsWith('[Structs] ')).length,21)
+      assert.ok(!gaps.some(d=>d.key==='[Structs] '+a))
+    }
     assert.equal(drafts.filter(d=>d.status==='UNSUPPORTED').length,1)
     assert.equal(missing(drafts).length,0)
-    assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,175)
+    assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,197)
     assert.throws(()=>missing([drafts[0],drafts[0]]),/duplicate/)
     assert.equal(Object.keys(rows).length,15)
     assert.equal(new Set(profiles).size,22)
-    assert.equal(matrix.flatMap(r=>r.cells).length,176)
+    assert.equal(matrix.flatMap(r=>r.cells).length,198)
     assert.equal(matrix.flatMap(r=>r.cells).filter(c=>c.startsWith('[Harness]')).length,2)
     for (const profile of ['java/jvm','java/native-image','graal/truffle','graal/jit','graal/hybrid']) {
-      assert.deepEqual(matrix.find(r=>r.profile===profile).cells,Array(8).fill('Pending'))
+      assert.deepEqual(matrix.find(r=>r.profile===profile).cells,Array(features.length).fill('Pending'))
       const other = profile.startsWith('java/') ? 'graal/truffle' : 'java/jvm'
       const gaps=missing([{title:'[Borrow] '+other}])
       assert.ok(gaps.some(d=>d.key==='[Borrow] '+profile))
