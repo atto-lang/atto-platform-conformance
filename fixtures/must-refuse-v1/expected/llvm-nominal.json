@@ -1,0 +1,48 @@
+{
+  "actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "serial-actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "actor-method-state": {
+    "direct-write-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-write-in-receive.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-guard.atto": {
+      "other": "unbound name self"
+    },
+    "write-in-read-guard.atto": "state write requires an exclusive critical-write loan"
+  },
+  "durable-actor-state": {
+    "unsupported": "no command for this kind of program"
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
+  },
+  "explicit-return": {
+    "bare-value.atto": "missing return on a control-flow path",
+    "no-value.atto": "missing return on a control-flow path"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}

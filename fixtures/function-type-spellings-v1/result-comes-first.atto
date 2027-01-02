@@ -1,0 +1,3 @@
+fnc width(string s): int { return 42; }
+fnc apply(Fnc<int, (string)> f): int { return f("text"); }
+pub fnc main(): int { return apply(width); }

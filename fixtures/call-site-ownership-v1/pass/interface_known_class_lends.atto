@@ -1,0 +1,16 @@
+// The class is known here, and its body only reads.
+define class Item as
+  pub let int x;
+end
+define interface Sink as
+  accept(rebind Item item): int;
+end
+define class Reader implements Sink as
+  pub accept(rebind Item item): int { return item.x; }
+end
+pub fnc main(): int {
+  let mut Item a = new Item(21);
+  let Reader reader = new Reader();
+  val int read = reader.accept(a);
+  return read + a.x;
+}

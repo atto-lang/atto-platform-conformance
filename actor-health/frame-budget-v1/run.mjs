@@ -113,7 +113,7 @@ function llvmAdapter() {
     const src = join(dir,'budget.atto');
     writeFileSync(src, [c.policy, actor('Subject'), actor('Peer'),
       'pub fnc main(): int { const a = spawn Subject(); const b = spawn Peer();',
-      'a.send(1); b.send(42); stop a; stop b; return 42; }'].join('\n'));
+      'a.send(1); b.send(42); stop! a; stop! b; return 42; }'].join('\n'));
     const ir = exec(resolve(compiler), [src], c.reject ? 1 : 0);
     if (c.reject) {
       assert.equal(ir.stdout.trim(), '');

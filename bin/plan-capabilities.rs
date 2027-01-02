@@ -5,7 +5,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 use std::{env, fs, process};
 
-const CONTRACT_BLOB: &str = "b31f8a5b86a4d9529b89cd1ff2a8b379c33d3dfa";
+const CONTRACT_BLOB: &str = "1e061ced4695c5280c3889500136fa3e932549cd";
 const BACKENDS: [&str;11] = ["llvm","wasm","rs","java","net","js","forge","cranelift","atto","hdl","realtime"];
 const FEATURES: [&str;10] = ["native_aot","wasm_codegen","wasm_host","jit",
     "soft_real_time","hard_real_time","tenant_vm","actor_runtime","zero_guest_gc","ownership_borrowing"];

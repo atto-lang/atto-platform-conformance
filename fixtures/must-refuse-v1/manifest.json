@@ -1,0 +1,214 @@
+{
+  "schema": "atto.must-refuse.v1",
+  "rules": {
+    "S1": {
+      "says": "Every actor, serial and durable ones included, reaches its state only through handle_state",
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/spec/05-actors-and-state.md"
+    },
+    "O1": {
+      "says": "Ownership operators are written at call sites, never in signatures",
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-ownership-operators-call-site-only.md"
+    },
+    "O2": {
+      "says": "mut is not a call-site operator",
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-ownership-operators-call-site-only.md"
+    },
+    "R1": {
+      "says": "A braced block that produces a value ends with return or ^",
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-26-grammar-tip-sync.md"
+    },
+    "C1": {
+      "says": "A value conditional is pure in every arm, taken or not",
+      "source": "https://github.com/atto-lang/atto-spec/blob/main/spec/27-conditional-expression-modes.md"
+    }
+  },
+  "groups": [
+    {
+      "id": "actor-state",
+      "rule": "S1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "direct-write.atto",
+          "breaks": "writes self.total without a guard"
+        },
+        {
+          "source": "direct-read.atto",
+          "breaks": "reads self.total without a guard"
+        },
+        {
+          "source": "direct-read-in-guard.atto",
+          "breaks": "reads self.total inside a write guard"
+        },
+        {
+          "source": "write-in-read-guard.atto",
+          "breaks": "writes through a critical-read guard"
+        },
+        {
+          "source": "read-through-reference.atto",
+          "breaks": "reads another actor's state through its reference"
+        }
+      ]
+    },
+    {
+      "id": "serial-actor-state",
+      "rule": "S1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "direct-write.atto",
+          "breaks": "writes self.total without a guard"
+        },
+        {
+          "source": "direct-read.atto",
+          "breaks": "reads self.total without a guard"
+        },
+        {
+          "source": "direct-read-in-guard.atto",
+          "breaks": "reads self.total inside a write guard"
+        },
+        {
+          "source": "write-in-read-guard.atto",
+          "breaks": "writes through a critical-read guard"
+        },
+        {
+          "source": "read-through-reference.atto",
+          "breaks": "reads another actor's state through its reference"
+        }
+      ]
+    },
+    {
+      "id": "actor-method-state",
+      "rule": "S1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "direct-write-in-method.atto",
+          "breaks": "writes self.count in a method without a guard"
+        },
+        {
+          "source": "direct-read-in-method.atto",
+          "breaks": "reads self.count in a method without a guard"
+        },
+        {
+          "source": "direct-write-in-receive.atto",
+          "breaks": "writes self.count in receive without a guard"
+        },
+        {
+          "source": "direct-read-in-guard.atto",
+          "breaks": "reads self.count inside a write guard"
+        },
+        {
+          "source": "write-in-read-guard.atto",
+          "breaks": "writes through a critical-read guard"
+        }
+      ]
+    },
+    {
+      "id": "durable-actor-state",
+      "rule": "S1",
+      "mode": "durable",
+      "refuse": [
+        {
+          "source": "direct-write.atto",
+          "breaks": "writes self.count without a guard"
+        },
+        {
+          "source": "direct-write-after-guard.atto",
+          "breaks": "writes self.count after a guarded update"
+        },
+        {
+          "source": "direct-read-in-guard.atto",
+          "breaks": "reads self.count inside a write guard"
+        },
+        {
+          "source": "write-in-read-guard.atto",
+          "breaks": "writes through a critical-read guard"
+        }
+      ]
+    },
+    {
+      "id": "signature-ownership",
+      "rule": "O1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "borrow-parameter.atto",
+          "breaks": "puts borrow! on a parameter"
+        },
+        {
+          "source": "take-parameter.atto",
+          "breaks": "puts take! on a parameter"
+        },
+        {
+          "source": "share-parameter.atto",
+          "breaks": "puts share! on a parameter"
+        },
+        {
+          "source": "copy-parameter.atto",
+          "breaks": "puts copy! on a parameter"
+        }
+      ]
+    },
+    {
+      "id": "class-signature-ownership",
+      "rule": "O1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "borrow-parameter.atto",
+          "breaks": "puts borrow! on a class parameter"
+        },
+        {
+          "source": "take-parameter.atto",
+          "breaks": "puts take! on a class parameter"
+        },
+        {
+          "source": "share-parameter.atto",
+          "breaks": "puts share! on a class parameter"
+        },
+        {
+          "source": "copy-parameter.atto",
+          "breaks": "puts copy! on a class parameter"
+        }
+      ]
+    },
+    {
+      "id": "call-site-mut",
+      "rule": "O2",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "mut-argument.atto",
+          "breaks": "writes mut on a call argument"
+        }
+      ]
+    },
+    {
+      "id": "explicit-return",
+      "rule": "R1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "bare-value.atto",
+          "breaks": "ends a value block without return or ^"
+        },
+        {
+          "source": "no-value.atto",
+          "breaks": "never returns a value"
+        }
+      ]
+    },
+    {
+      "id": "value-conditional-purity",
+      "rule": "C1",
+      "mode": "check",
+      "refuse": [
+        {
+          "source": "prints-in-arm.atto",
+          "breaks": "does I/O in the arm that is not taken"
+        }
+      ]
+    }
+  ]
+}

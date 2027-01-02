@@ -4,6 +4,11 @@ on:
     paths: ['formal/NativeFixedPageCommitAlignment.smt2','docs/NATIVE_FIXED_PAGE_COMMIT_ALIGNMENT.md','.github/workflows/native-fixed-page-commit.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: native-fixed-page-commit-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

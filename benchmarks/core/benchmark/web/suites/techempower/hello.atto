@@ -1,0 +1,40 @@
+// JVM diagnostic guest, using the pinned SharkBench HTTP and alloc/json API.
+// JSON uses parse + stringify until direct object construction is qualified.
+// Not an official TechEmpower adapter or a score-admitted workload.
+import class Json from "alloc/json";
+import class JsonValue from "alloc/json";
+
+define actor TechEmpowerWorker as
+  receive(ActorMail<String> mail): void {
+    val exchange = http.claim(mail.value);
+    // TechEmpower requires a Server header; Date is supplied by the HTTP transport.
+    exchange.set_header("Server", "Atto");
+    if exchange.method != "GET"; then
+      await exchange.respond(405, "text/plain", "GET required");
+    else
+      if exchange.target == "/plaintext"; then
+        await exchange.respond(200, "text/plain", "Hello, World!");
+      else
+        if exchange.target == "/json"; then
+          val JsonValue message = Json.parse("{\"message\":\"Hello, World!\"}");
+          val string encoded = Json.stringify(rt borrow message);
+          await exchange.respond(200, "application/json", encoded);
+        else
+          await exchange.respond(404, "text/plain", "not found");
+        fi
+      fi
+    fi
+    self.end();
+    return;
+  }
+end
+
+pub async routine main(): void {
+  val server = http.listen("127.0.0.1", 8080, 128, 1024, 5000);
+  val handler = http.handler("TechEmpowerWorker");
+  while true {
+    val request = await server.accept();
+    handler.dispatch(rt mut borrow request);
+  }
+  return;
+}

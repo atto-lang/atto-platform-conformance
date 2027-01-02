@@ -1,8 +1,10 @@
 """Independent real-socket oracle for the compiled actor byte client fixture."""
+import argparse
 import concurrent.futures
 import contextlib
 import http.client
 import http.server
+from pathlib import Path
 import selectors
 import signal
 import subprocess
@@ -10,6 +12,13 @@ import sys
 import tempfile
 import threading
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/demo-parity"))
+import harness
+from harness import require
+
+LISTEN = "--allow-net-listen=127.0.0.1:0"
+CONNECT = "--allow-net-connect=127.0.0.1:18083"
 
 PAYLOAD = bytes((0, 255, 128, 65, 10, 13, 1, 2, 3, 254))
 lock = threading.Lock()
@@ -73,9 +82,10 @@ def request(port):
 
 
 @contextlib.contextmanager
-def guest(command):
+def guest(backend, command, env):
     with tempfile.TemporaryFile(mode="w+") as log:
-        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=log, text=True)
+        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=log, text=True, env=env,
+                                 start_new_session=True)
         try:
             with selectors.DefaultSelector() as selector:
                 selector.register(child.stdout, selectors.EVENT_READ)
@@ -85,22 +95,22 @@ def guest(command):
             if not 1 <= port <= 65535:
                 raise ValueError("invalid guest listen port")
             yield port
-        finally:
+            # Only a run whose checks passed is judged on its shutdown, so a
+            # shutdown error cannot replace the first failure.
+            require(child.poll() is None, f"guest exited before shutdown: {child.returncode}")
+            child.send_signal(signal.SIGTERM)
             try:
-                if child.poll() is None:
-                    child.terminate()
-                    try:
-                        child.wait(timeout=8)
-                    except subprocess.TimeoutExpired:
-                        child.kill()
-                        child.wait()
-                        raise TimeoutError("guest did not physically retire")
-                if child.returncode not in (0, 128 + signal.SIGTERM):
-                    raise ValueError(f"guest exit status {child.returncode}")
-            finally:
-                child.stdout.close()
-                log.seek(0)
-                print(log.read())
+                child.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                raise TimeoutError("guest did not physically retire") from None
+            harness.require_orderly_stop(backend, child.returncode)
+        finally:
+            if child.poll() is None:
+                harness.kill_tree(child.pid)
+                child.wait()
+            child.stdout.close()
+            log.seek(0)
+            print(log.read(), end="", file=sys.stderr)
 
 
 def await_idle():
@@ -113,20 +123,24 @@ def await_idle():
     raise ValueError("upstream socket remained active after guest retirement")
 
 
-def main(command):
-    listen = "--allow-net-listen=127.0.0.1:0"
-    connect = "--allow-net-connect=127.0.0.1:18083"
-    if listen not in command or connect not in command:
-        raise ValueError("explicit scoped listen and connect grants required")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--backend", required=True, choices=harness.BACKENDS)
+    parser.add_argument("--carriers", required=True, type=int, choices=(1, 4))
+    parser.add_argument("binary", type=Path, help="compiled guest executable; this script adds its options")
+    args = parser.parse_args()
+    binary = args.binary.resolve(strict=True)
+    harness.require_carrier_option(args.backend, "http", binary, [LISTEN, CONNECT])
+    command, env, carriers = harness.launch(args.backend, "http", binary, args.carriers, [LISTEN, CONNECT])
     origin = http.server.ThreadingHTTPServer(("127.0.0.1", 18083), Origin)
     thread = threading.Thread(target=origin.serve_forever, daemon=True)
     thread.start()
     try:
-        with guest(command) as port:
-            assert request(port) == (200, PAYLOAD)
-            assert request(port) == (200, PAYLOAD)
+        with guest(args.backend, command, env) as port:
+            require(request(port) == (200, PAYLOAD), "wrong status or body")
+            require(request(port) == (200, PAYLOAD), "wrong status or body")
             with lock:
-                assert len(requests) == 2 and requests[0][0] == requests[1][0]
+                require(len(requests) == 2 and requests[0][0] == requests[1][0], "sequential requests did not reuse the pooled connection")
                 first_connection = requests[-1][0]
 
             # One physical origin connection is occupied while another
@@ -134,32 +148,32 @@ def main(command):
             hold_next.set()
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as workers:
                 first = workers.submit(request, port)
-                assert held.wait(3), "first checkout never reached origin"
+                require(held.wait(3), "first checkout never reached origin")
                 second = workers.submit(request, port)
                 try:
                     time.sleep(.1)
-                    assert not second.done(), "second checkout settled before release"
+                    require(not second.done(), "second checkout settled before release")
                     with lock:
-                        assert len(requests) == 3 and len(active) == 1
+                        require(len(requests) == 3 and len(active) == 1, "pool opened a second connection")
                 finally:
                     release.set()
-                assert first.result(timeout=6) == (200, PAYLOAD)
-                assert second.result(timeout=6) == (200, PAYLOAD)
+                require(first.result(timeout=6) == (200, PAYLOAD), "first checkout: wrong status or body")
+                require(second.result(timeout=6) == (200, PAYLOAD), "second checkout: wrong status or body")
             with lock:
-                assert len(requests) == 4 and all(x[0] == first_connection for x in requests)
+                require(len(requests) == 4 and all(x[0] == first_connection for x in requests), "waiting checkout did not reuse the connection")
 
             time.sleep(2.2)
-            assert request(port) == (200, PAYLOAD)
+            require(request(port) == (200, PAYLOAD), "wrong status or body")
             with lock:
-                assert requests[-1][0] != first_connection
-            print("HTTP_BYTE_POOL_SOURCE_PASS")
+                require(requests[-1][0] != first_connection, "idle connection did not expire")
+            print(f"HTTP_BYTE_POOL_SOURCE_PASS carriers={args.carriers} passed as {carriers['passed_as']}")
         await_idle()
         with lock:
             previous = connections, len(requests)
-        with guest([arg for arg in command if arg != connect]) as port:
-            assert request(port)[0] == 502
+        with guest(args.backend, [arg for arg in command if arg != CONNECT], env) as port:
+            require(request(port)[0] == 502, "request without a connect grant was not refused")
         with lock:
-            assert (connections, len(requests)) == previous
+            require((connections, len(requests)) == previous, "guest reached the origin without a connect grant")
         await_idle()
         print("HTTP_BYTE_POOL_PERMISSION_PRECONNECT_PASS")
     finally:
@@ -169,4 +183,4 @@ def main(command):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

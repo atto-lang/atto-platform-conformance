@@ -1,4 +1,5 @@
 // for await ends when the channel is closed and drained.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
   let Future<void> producer = task {
@@ -8,7 +9,7 @@ pub susp fnc main(): void {
     ch.close();
     return;
   };
-  val it = Stream.from_ch(ch).async_iter();
+  val it = stream.from_ch(ch);
   for await const v of it {
     stdio.stdout.write(v);
     stdio.stdout.write(" ");

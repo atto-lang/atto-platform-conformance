@@ -7,7 +7,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness
 
 VARIANTS = ("select", "select-plan", "actors", "tasks", "rx", "functional",
             "flow", "actor_pipeline", "batched")
@@ -32,16 +34,38 @@ def execute(command, directory, label, timeout, env, *, output=None):
     command = [str(value) for value in command]
     stdout = output if output is not None else directory / f"{label}.stdout"
     stderr = directory / f"{label}.stderr"
-    started = time.monotonic()
-    try:
-        with stdout.open("wb") as out, stderr.open("wb") as err:
-            result = subprocess.run(command, stdout=out, stderr=err, env=env,
-                                    timeout=timeout, check=False)
-        status = result.returncode
-    except subprocess.TimeoutExpired:
-        status = 124
-    return {"command": command, "exit": status, "elapsed_seconds": time.monotonic() - started,
-            "stdout": str(stdout), "stderr": str(stderr)}
+    result = harness.run(command, timeout, env, stdout=stdout, stderr=stderr)
+    return {"command": command, "exit": 124 if result.timed_out else result.returncode,
+            "elapsed_seconds": result.seconds, "stdout": str(stdout), "stderr": str(stderr)}
+
+
+# The Cargo manifest and binary of each Rust compiler, relative to its checkout.
+CARGO_COMPILERS = {"llvm": ("nominal-compiler/Cargo.toml", "atto-llvm"),
+                   "cranelift": ("Cargo.toml", "orescranelift")}
+
+
+def prepare_compiler(args):
+    """Fix args.compiler and return how it relates to the compiler commit.
+
+    Neither Rust compiler carries its commit, and the receipts of both lanes
+    only repeat the checkout they were given. A binary is therefore verified
+    only when this runner builds it from the clean checkout. The .NET driver
+    does the same itself for every guest.
+    """
+    if args.backend == "net":
+        return {"verified": True, "origin": "built from the checkout for every guest"}
+    if args.compiler:
+        return {"verified": False, "origin": "supplied with --compiler", "sha256": digest(args.compiler)}
+    manifest, name = CARGO_COMPILERS[args.backend]
+    target = args.out / "compiler-target"
+    step = execute(["cargo", "build", "--locked", "--manifest-path", args.compiler_root / manifest,
+                    "--bin", name, "--target-dir", target], args.out, "compiler-build",
+                   args.build_timeout * 4, dict(os.environ))
+    if step["exit"]:
+        raise ValueError(f"compiler build failed, see {step['stderr']}")
+    args.compiler = target / "debug" / name
+    return {"verified": True, "origin": "built from the checkout by this run",
+            "sha256": digest(args.compiler), "build": step}
 
 
 def compile_guest(args, source, directory, env, identities, steps):
@@ -100,6 +124,8 @@ def compile_guest(args, source, directory, env, identities, steps):
             binary = Path(receipt["native_binary"])
         else:
             binary = directory / "native/native-cli"
+            if receipt["compiled_source_object_sha256"] != digest(obj):
+                raise ValueError("linked object is not the one the compiler emitted")
         expected_sha = receipt["binary_sha256"]
         if receipt["compiled_source_object_sha256"] != digest(Path(receipt["compiled_source_object"])):
             raise ValueError("native source object digest mismatch")
@@ -108,24 +134,22 @@ def compile_guest(args, source, directory, env, identities, steps):
     return binary, receipt_path, expected_sha
 
 
-def run_variant(args, variant, identities):
+def run_variant(args, variant, identities, compiler):
     directory = args.out / variant
     directory.mkdir()
     source = args.demo / "src" / f"{variant}.atto"
     result = {"backend": args.backend, "variant": variant, "source": str(source),
               "source_sha256": digest(source), "identities": identities,
-              "compiler_binary_sha256": digest(args.compiler) if args.compiler else None,
+              "compiler_binary": compiler,
               "build_steps": [], "executions": [], "status": "FAILED"}
     env = dict(os.environ)
     try:
         binary, receipt, binary_sha = compile_guest(
             args, source, directory, env, identities, result["build_steps"])
         result.update(binary=str(binary), binary_sha256=binary_sha, build_receipt=str(receipt))
+        harness.require_carrier_option(args.backend, "cli", binary)
         for count in (1, 4):
-            carrier_env = dict(env, ATTO_ROOT_CARRIERS=str(count))
-            launch = [binary]
-            if args.backend != "net":
-                launch += ["--carriers", str(count)]
+            launch, carrier_env, carriers = harness.launch(args.backend, "cli", binary, count)
             probes = [
                 ("golden", "guest_probe.py", ["--grant-fixtures", "--variant", variant], 30),
                 ("hosted", "guest_hosted_probe.py", [], 60),
@@ -138,10 +162,10 @@ def run_variant(args, variant, identities):
                            "--timeout", str(timeout), "--", *launch]
                 execution = execute(command, directory, f"{label}-{count}",
                                     timeout * 8, carrier_env)
-                result["executions"].append(dict(execution, carriers=count, probe=label))
+                result["executions"].append(dict(execution, carriers=carriers, probe=label))
         if all(step["exit"] == 0 for step in result["executions"]):
-            result["status"] = "PASSED_SUITE"
-    except (OSError, RuntimeError, ValueError, KeyError) as error:
+            result["status"] = "PASSED_SUITE" if compiler["verified"] else "PASSED_COMPILER_UNVERIFIED"
+    except (OSError, RuntimeError, ValueError, KeyError, harness.CheckFailed) as error:
         result["error"] = str(error)
     (directory / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
@@ -151,7 +175,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", choices=("net", "llvm", "cranelift"), required=True)
     parser.add_argument("--compiler-root", type=Path, required=True)
-    parser.add_argument("--compiler", type=Path, help="built trusted LLVM or Cranelift compiler")
+    parser.add_argument("--compiler", type=Path, help="use this LLVM or Cranelift binary instead of building the checkout; its commit is then "
+                             "unverified and the run exits nonzero")
     parser.add_argument("--runtime-root", type=Path, help="native C/C++ runtime repository")
     parser.add_argument("--rid", help="explicit .NET NativeAOT runtime identifier")
     parser.add_argument("--demo", type=Path, required=True)
@@ -162,8 +187,10 @@ def main():
     parser.add_argument("--build-timeout", type=float, default=300)
     args = parser.parse_args()
     if (args.backend == "net" and not args.rid) or (args.backend != "net" and
-                                                   (not args.compiler or not args.runtime_root)):
-        parser.error("net requires --rid; LLVM and Cranelift require --compiler and --runtime-root")
+                                                   not args.runtime_root):
+        parser.error("net requires --rid; LLVM and Cranelift require --runtime-root")
+    if args.backend == "net" and args.compiler:
+        parser.error("the .NET lane always builds its compiler from --compiler-root")
     if args.build_timeout <= 0:
         parser.error("positive build timeout required")
     roots = {"demo": args.demo, "compiler": args.compiler_root,
@@ -181,8 +208,13 @@ def main():
         identities = {name: identity(path.resolve(strict=True)) for name, path in roots.items()}
         args.out.mkdir(parents=True, exist_ok=False)
         variants = tuple(dict.fromkeys(args.variant or VARIANTS))
-        results = [run_variant(args, variant, identities) for variant in variants]
-        summary = {"backend": args.backend, "identities": identities,
+        compiler = prepare_compiler(args)
+        results = [run_variant(args, variant, identities, compiler) for variant in variants]
+        if any(identity(path.resolve(strict=True)) != identities[name] for name, path in roots.items()):
+            raise ValueError("a source checkout changed during the run")
+        if args.compiler and digest(args.compiler) != compiler["sha256"]:
+            raise ValueError("the compiler binary changed during the run")
+        summary = {"backend": args.backend, "identities": identities, "compiler_binary": compiler,
                    "complete_nine_variants": set(variants) == set(VARIANTS),
                    "results": results}
         (args.out / "matrix.json").write_text(json.dumps(summary, indent=2) + "\n")

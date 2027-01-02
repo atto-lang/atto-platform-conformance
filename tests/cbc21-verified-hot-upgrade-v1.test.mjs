@@ -8,11 +8,11 @@ const registry = load('../contracts/cbc21-verified-hot-upgrade-v1.json');
 const parent = load('../contracts/cbc-agent-native-v1.json');
 const fixtures = load('../fixtures/cbc21-verified-hot-upgrade-v1/migrate-totality-cases.json');
 
-test('CBC21 registry: HU01..HU16 present, unique, NOT_EXECUTED, no guest claim', () => {
+test('CBC21 registry: HU01..HU20 present, unique, NOT_EXECUTED, no guest claim', () => {
   assert.equal(registry.schema_version, 1);
   assert.equal(registry.status, 'PROPOSED');
   const ids = registry.cases.map(c => c.id);
-  assert.deepEqual(ids, Array.from({ length: 16 }, (_, i) => 'HU' + String(i + 1).padStart(2, '0')));
+  assert.deepEqual(ids, Array.from({ length: 20 }, (_, i) => 'HU' + String(i + 1).padStart(2, '0')));
   for (const c of registry.cases) {
     assert.equal(c.initiative, 'CBC21');
     assert.ok(['positive', 'negative'].includes(c.control));

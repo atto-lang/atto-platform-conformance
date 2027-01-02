@@ -1,0 +1,6 @@
+fnc next(copy! int x): int {
+    return 1;
+}
+pub fnc main(): int {
+    return 42;
+}

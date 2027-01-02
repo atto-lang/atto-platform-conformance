@@ -1,56 +1,68 @@
 #!/usr/bin/env python3
 """Run a native source guest against an independent real loopback peer."""
 import argparse
-import os
+from pathlib import Path
 import select
 import socket
 import subprocess
+import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/demo-parity"))
+import harness
+from harness import require
+
+GRANT = "--allow-net-listen=127.0.0.1:0"
+GREETING = bytes([0, 255, 13, 10])
+PAYLOAD = bytes([1, 0, 255, 13, 10, 2, 128])
 
 
 def exact(peer, size):
     result = bytearray()
     while len(result) < size:
         chunk = peer.recv(size - len(result))
-        if not chunk:
-            raise AssertionError("premature EOF")
+        require(chunk, "premature EOF")
         result.extend(chunk)
     return bytes(result)
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--carriers", required=True, type=int, choices=(1, 4))
-    p.add_argument("command", nargs=argparse.REMAINDER)
-    a = p.parse_args()
-    command = a.command[1:] if a.command[:1] == ["--"] else a.command
-    if not command:
-        p.error("provide a compiled guest command after --")
-    env = dict(os.environ, ATTO_ROOT_CARRIERS=str(a.carriers))
-    guest = subprocess.Popen(command + ["--allow-net-listen=127.0.0.1:0"], env=env,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def exchange(command, env):
+    guest = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             start_new_session=True)
     try:
-        if not select.select([guest.stdout], [], [], 15)[0]:
-            raise AssertionError("listener did not announce")
+        require(select.select([guest.stdout], [], [], 15)[0], "listener did not announce")
         port = int(guest.stdout.readline())
-        payload = bytes([1, 0, 255, 13, 10, 2, 128])
         with socket.create_connection(("127.0.0.1", port), timeout=5) as peer:
-            assert exact(peer, 4) == bytes([0, 255, 13, 10])
-            peer.sendall(payload[:2])
+            require(exact(peer, len(GREETING)) == GREETING, "wrong greeting")
+            peer.sendall(PAYLOAD[:2])
             time.sleep(.02)
-            peer.sendall(payload[2:])
+            peer.sendall(PAYLOAD[2:])
             peer.shutdown(socket.SHUT_WR)
-            assert exact(peer, len(payload)) == payload
-            assert peer.recv(1) == b""
+            require(exact(peer, len(PAYLOAD)) == PAYLOAD, "echo differs from the sent bytes")
+            require(peer.recv(1) == b"", "bytes after the echo")
         stdout, stderr = guest.communicate(timeout=10)
-        assert guest.returncode == 0, (guest.returncode, stdout, stderr)
+        require((guest.returncode, stdout, stderr) == (0, b"", b""),
+                f"guest failed: {(guest.returncode, stdout, stderr)}")
     finally:
         if guest.poll() is None:
-            guest.kill()
+            harness.kill_tree(guest.pid)
             guest.wait()
-    denied = subprocess.run(command, env=env, capture_output=True, timeout=10)
-    assert denied.returncode != 0, "missing network grant was accepted"
-    print("PASS binary split, independent half progress, EOF, and denied listener")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--backend", required=True, choices=harness.BACKENDS)
+    p.add_argument("--carriers", required=True, type=int, choices=(1, 4))
+    p.add_argument("binary", type=Path, help="compiled guest executable; this script adds its options")
+    a = p.parse_args()
+    binary = a.binary.resolve(strict=True)
+    harness.require_carrier_option(a.backend, "cli", binary, [GRANT])
+    command, env, carriers = harness.launch(a.backend, "cli", binary, a.carriers, [GRANT])
+    exchange(command, env)
+    named = harness.require_denied_listener(a.backend, harness.run([x for x in command if x != GRANT], 10, env))
+    reason = "permission named by the runtime" if named else "runtime gave no reason; only the grant differed"
+    print(f"PASS binary split, independent half progress, EOF, and denied listener ({reason}); "
+          f"carriers={a.carriers} passed as {carriers['passed_as']}")
 
 
 if __name__ == "__main__":

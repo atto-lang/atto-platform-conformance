@@ -32,7 +32,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "immediate-await.atto",
-      "sourceGitBlobSha1": "0fcfc1c001f863d5f4d4ff8dcd0d669309f8e510",
+      "sourceGitBlobSha1": "e5d42d535bcd2255a2ab11e42579f8b0f9e6c53f",
       "confirmedBackends": []
     },
     {
@@ -40,7 +40,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "future-await.atto",
-      "sourceGitBlobSha1": "63513b0aad5e5bb285a83023b0ab9d56dac89f03",
+      "sourceGitBlobSha1": "7b386a9823d417e6f9216591a9d9269075bb8b54",
       "confirmedBackends": []
     },
     {
@@ -92,7 +92,7 @@
       "expect": "exit",
       "exit": 100,
       "file": "conditional-chain.atto",
-      "sourceGitBlobSha1": "ba71100721cc223a3b7a7ed6643ff34e9cd75dec",
+      "sourceGitBlobSha1": "32fda134127584eee090a64c4d5a1f410dc0eedc",
       "confirmedBackends": []
     },
     {
@@ -114,7 +114,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "directional-right.atto",
-      "sourceGitBlobSha1": "6a95b9821e4d99455b439bc13dd44de44392689a",
+      "sourceGitBlobSha1": "be4d04d31f8e0e997fdb94c9301b6d757815773f",
       "confirmedBackends": []
     },
     {
@@ -122,7 +122,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "directional-left.atto",
-      "sourceGitBlobSha1": "5770fd7e2e4cf36b4d84b6cd2d09734035a7366c",
+      "sourceGitBlobSha1": "68ba5963bebe259ce423bd62702b3cc06f5b5128",
       "confirmedBackends": []
     },
     {
@@ -138,7 +138,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "trapped-call.atto",
-      "sourceGitBlobSha1": "dace6ae93766cedb465e23dd7f5b46e807db8b0f",
+      "sourceGitBlobSha1": "8416290e516312c0c09e5f6c6a215d831ffd85e0",
       "confirmedBackends": []
     },
     {
@@ -376,7 +376,7 @@
       "expect": "exit",
       "exit": 42,
       "file": "guard-alias-lazy.atto",
-      "sourceGitBlobSha1": "12b12350b51e14adb4986d1a8e9d6ad99def8ce3",
+      "sourceGitBlobSha1": "c69f149abf289d6b0b3e6d6155827701df5cb00e",
       "confirmedBackends": []
     },
     {
@@ -490,6 +490,13 @@
       "exit": 3,
       "file": "native-match-name-first.atto",
       "sourceGitBlobSha1": "3c8963c8c88c9f5e8d89dff82961f3440e648ea0",
+      "confirmedBackends": []
+    },
+    {
+      "id": "unmarked-await-reject",
+      "expect": "reject",
+      "file": "unmarked-await-reject.atto",
+      "sourceGitBlobSha1": "6b5f46d230d20c7861d7319e428eb22481d67035",
       "confirmedBackends": []
     }
   ]

@@ -1,0 +1,10 @@
+// `rebind` allows replacing the value, not writing through it.
+define class Item as
+  pub let int x;
+end
+fnc write(rebind Item item): void { set item.x <- 1; return; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  write(take! a);
+  return 0;
+}

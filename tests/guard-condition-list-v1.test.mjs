@@ -29,7 +29,7 @@ const pins = [
   ],
   [
     "keyword-short-circuit.atto",
-    "f3442ff5286983278cbecc01255d0184869580cf",
+    "4dc1a69c7ac1a9425c19fe4f3dc99f2dc060d3b6",
     42,
     ""
   ],

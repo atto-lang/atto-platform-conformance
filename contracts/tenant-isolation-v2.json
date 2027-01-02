@@ -9,7 +9,7 @@
     "unit": "one VM-isolate per tenant incarnation; many tenant isolates share one OS process, as GraalVM isolates do",
     "hostileTenantsShareProcess": true,
     "processSandboxRequired": false,
-    "processSandboxRole": "optional defense in depth; never a precondition for admitting an untrusted tenant, and never claimed unless implemented and tested"
+    "processSandboxRole": "optional defense in depth around the whole Atto process, never a process per tenant; never a precondition for admitting an untrusted tenant, and never claimed unless implemented and tested"
   },
   "design": {
     "unit": "a tenant incarnation owns one VM-isolate: its own heap, actors, generation and failure domain; multiple actors may live within it",
@@ -26,8 +26,9 @@
       "destroyed"
     ],
     "memory": "each isolate has a private heap with an enforced per-tenant cap; tenant-owned mutable state never crosses into another tenant; cross-tenant delivery copies or re-encodes values",
-    "actor_execution": "no actor reentrancy, including across suspension or independent lock queues",
-    "resource_accounting": "limit tenants per process, actors, heap and inflight work per tenant; account host overhead separately; the scalar reference turn is non-reentrant even if tenant inflight capacity exceeds one",
+    "actor_execution": "actors of one tenant run in parallel; an ordinary actor may also run several turns in parallel with itself, each on its own logical stack, up to its admitted limit; a serial actor runs one turn at a time, including while that turn is suspended; untrusted tenants may use both kinds",
+    "parallel_turns": "guest code is never trusted to be race free: a data race may corrupt only that actor's own memory, never the host, a sibling actor or another tenant; a trap, limit breach, deadline or kill that ends the isolate ends every live turn of it; a backend that runs one turn per actor reports receive_concurrency = 1 and does not claim parity",
+    "resource_accounting": "limit tenants per process, actors, heap and inflight work per tenant; account host overhead separately; every live turn counts toward the tenant's inflight limit, including parallel turns of one actor",
     "termination": "the host can end one tenant's running guest code without the guest's cooperation, or through checks the trusted code producer inserted, and without ending the process or any other tenant",
     "failure": "a guest trap, out-of-bounds access, stack overflow, heap-limit or deadline breach ends only that isolate; the process and every other tenant continue; restart gets fresh handles and memory",
     "fairness": "scheduling is fair per tenant, not per actor; a tenant with many ready actors cannot starve a quiet tenant",
@@ -148,7 +149,9 @@
     "many-tenants-share-one-process",
     "verified-real-compiler-artifact-required",
     "exact-pr-tree-nonzero-step-ci-evidence",
-    "same-tenant-scalar-turn-nonreentrant",
+    "ordinary-actor-runs-parallel-turns",
+    "same-tenant-serial-actor-turn-nonreentrant",
+    "isolate-end-ends-every-live-turn",
     "resource-loan-drain-before-stop",
     "foreign-vm-root-handle-rejected-even-if-generation-collides",
     "reserved-dot-tenant-id-denial",

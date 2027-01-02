@@ -2,3 +2,4 @@
 *.atto text eol=lf
 *.ores text eol=lf
 *.json text eol=lf
+fixtures/tenant-vm-shared-core-v1/** text eol=lf

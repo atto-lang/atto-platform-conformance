@@ -1,0 +1,9 @@
+define class Item as
+    pub let int x;
+end
+fnc read(share! Item item): int {
+    return 1;
+}
+pub fnc main(): int {
+    return 42;
+}

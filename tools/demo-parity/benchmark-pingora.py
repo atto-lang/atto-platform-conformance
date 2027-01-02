@@ -5,10 +5,7 @@ import concurrent.futures
 import hashlib
 import http.client
 import http.server
-import importlib.util
 import json
-import math
-import os
 from pathlib import Path
 import statistics
 import subprocess
@@ -17,10 +14,9 @@ import tempfile
 import threading
 import time
 
-
-def percentile(values, fraction):
-    ordered = sorted(values)
-    return ordered[max(0, math.ceil(len(ordered) * fraction) - 1)]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness
+from harness import percentile
 
 
 def digest(path):
@@ -29,11 +25,11 @@ def digest(path):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--backend", required=True, choices=("net", "llvm", "cranelift"))
-    p.add_argument("--compiler-commit", required=True)
-    p.add_argument("--runtime-commit")
+    p.add_argument("--backend", required=True, choices=harness.BACKENDS)
+    p.add_argument("--compiler-commit", required=True, type=harness.commit_id)
+    p.add_argument("--runtime-commit", type=harness.commit_id)
     p.add_argument("--demo-root", type=Path, required=True)
-    p.add_argument("--demo-commit", required=True)
+    p.add_argument("--demo-commit", required=True, type=harness.commit_id)
     p.add_argument("--carriers", type=int, choices=(1, 4), required=True)
     p.add_argument("--clients", type=int, default=8)
     p.add_argument("--requests-per-client", type=int, default=128)
@@ -50,15 +46,11 @@ def main():
         committed = subprocess.check_output(["git", "-C", str(root), "show", f"HEAD:{relative}"])
         if (root / relative).read_bytes() != committed:
             p.error(f"source differs from recorded revision: {relative}")
-    spec = importlib.util.spec_from_file_location("proxy_wire_fixture", root / "tests/wire.py")
-    wire = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(wire)
+    wire = harness.load(root / "tests/wire.py", "proxy_wire_fixture")
     binary = args.binary.resolve(strict=True)
-    command = [str(binary)]
-    if args.backend != "net":
-        command += ["0", "256", str(args.carriers)]
-    command += ["--allow-net-listen=127.0.0.1:18080", "--allow-net-connect=127.0.0.1:18081"]
-    env = dict(os.environ, ATTO_ROOT_CARRIERS=str(args.carriers))
+    grants = ["--allow-net-listen=127.0.0.1:18080", "--allow-net-connect=127.0.0.1:18081"]
+    harness.require_carrier_option(args.backend, "http", binary, grants)
+    command, env, carriers = harness.launch(args.backend, "http", binary, args.carriers, grants)
 
     origin = http.server.ThreadingHTTPServer(("127.0.0.1", 18081), wire.Origin)
     origin_thread = threading.Thread(target=origin.serve_forever, daemon=True)
@@ -77,7 +69,9 @@ def main():
     def measure_client():
         persistent = http.client.HTTPConnection("127.0.0.1", 18080, timeout=20) if args.mode == "persistent" else None
         elapsed = []
+        original_socket = None
         def send():
+            nonlocal original_socket
             conn = persistent or http.client.HTTPConnection("127.0.0.1", 18080, timeout=20)
             try:
                 before = time.perf_counter_ns()
@@ -90,6 +84,12 @@ def main():
                         result.getheader("Cache-Control") != "no-store" or
                         result.getheader("X-Content-Type-Options") != "nosniff"):
                     raise ValueError(f"unexpected actual proxy response {result.status}, bytes={len(payload)}")
+                if persistent is not None:
+                    # http.client reconnects silently after the peer closes.
+                    if original_socket is None:
+                        original_socket = conn.sock
+                    if conn.sock is None or conn.sock is not original_socket:
+                        raise ValueError("proxy closed or replaced the persistent connection")
                 return after - before
             finally:
                 if persistent is None:
@@ -128,7 +128,13 @@ def main():
             poller.start()
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.clients) as pool:
                 futures = [pool.submit(measure_client) for _ in range(args.clients)]
-                barrier.wait(timeout=60)
+                try:
+                    barrier.wait(timeout=60)
+                except threading.BrokenBarrierError:
+                    # A failed client broke the barrier; report its error.
+                    errors = [future.exception(timeout=60) for future in futures]
+                    raise next((e for e in errors if e and not isinstance(e, threading.BrokenBarrierError)),
+                               errors[0]) from None
                 latencies = [value for future in futures for value in future.result()]
             finish = time.perf_counter_ns()
             sampling_done.set()
@@ -157,7 +163,7 @@ def main():
     seconds = (finish - start) / 1e9
     print(json.dumps({"backend": args.backend, "compiler_commit": args.compiler_commit,
         "runtime_commit": args.runtime_commit, "demo_commit": head, "binary_sha256": digest(binary),
-        "command": command, "configured_main_carriers": args.carriers, "clients": args.clients,
+        "command": command, "carriers": carriers, "clients": args.clients,
         "mode": args.mode, "requests": len(latencies), "body_bytes": len(wire.PAYLOAD),
         "elapsed_seconds": seconds, "requests_per_second": len(latencies) / seconds,
         "body_mib_per_second": len(latencies) * len(wire.PAYLOAD) / seconds / 1048576,

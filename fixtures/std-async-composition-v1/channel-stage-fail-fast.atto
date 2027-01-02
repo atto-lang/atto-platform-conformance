@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A08 + A18: item 2 fails; the endless sibling's defer runs before the
 // stage settles, and output is closed.
 susp fnc work(int x): int {
@@ -18,8 +19,8 @@ pub susp fnc main(): void {
   writech input, 1;
   writech input, 2;
   input.close();
-  val Future<int> stage = Future.map_limit(input, 2, work, output);
-  stdio.stdout.write(await Future.all_settled([stage]));
+  val Future<int> stage = future.map_limit(input, 2, work, output);
+  stdio.stdout.write(await future.all_settled([stage]));
   stdio.stdout.write("|closed=");
   stdio.stdout.write(output.is_closed());
 }

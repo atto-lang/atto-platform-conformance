@@ -1,0 +1,17 @@
+// After an early exit the source resumes at the next item.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(16);
+  writech ch, 1;
+  writech ch, 2;
+  writech ch, 3;
+  writech ch, 4;
+  writech ch, 5;
+  val doubled = stream.map(stream.from_ch(ch), |int x| -> x * 2);
+  for await const v of doubled {
+    stdio.stdout.write(v);
+    if v == 4; do break; fi
+  }
+  val step = await doubled.next();
+  stdio.stdout.write(step.item);
+}

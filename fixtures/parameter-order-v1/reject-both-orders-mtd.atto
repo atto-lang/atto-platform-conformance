@@ -1,0 +1,10 @@
+define class X as
+end
+pub mtd (X self) hi(int a, bool b) -> void {}
+pub mtd (X self) hi(a: int, b: bool) -> void {}
+pub fnc main(): int {
+  print("ran");
+  val x = new X();
+  x.hi(1, true);
+  return 0;
+}

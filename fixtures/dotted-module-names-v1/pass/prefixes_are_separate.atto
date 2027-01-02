@@ -1,0 +1,13 @@
+// Three flat names. The longest one that is followed by a member wins.
+define module foo {
+  pub fnc one(): int { return 2; }
+}
+define module foo.bar {
+  pub fnc one(): int { return 10; }
+}
+define module foo.bar.baz as
+  pub fnc one(): int { return 30; }
+end
+pub fnc main(): int {
+  return foo.one() + foo.bar.one() + foo.bar.baz.one();
+}

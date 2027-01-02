@@ -5,7 +5,7 @@
 ## Invariants
 1. Each admitted live `receive()` invocation is allocated a distinct logical stack identity, owned by actor ID and incarnation/generation. Nested calls form LIFO frames on that stack.
 2. Every independently scheduled Task has a separate logical stack even when spawned by an actor, scheduled on the same carrier, or running alongside a suspended parent.
-3. Default `messageConcurrency=1` counts suspended receive invocations; subsequent DATA cannot overtake awaiting A. Opt-in capacity N admits N independent receive stacks, subject to sealed-state and critical section proof.
+3. Default `message_concurrency=1` counts suspended receive invocations; subsequent DATA cannot overtake awaiting A. Opt-in capacity N admits N independent receive stacks, subject to sealed-state and critical section proof.
 4. `await` retains owned frame locals, PC, stack accounting and one-shot generation-fenced wake authority even if the carrier changes. Carrier equality is not access authority.
 5. Bounded frame count, per-invocation bytes and aggregate actor stack bytes must be enforced. Suspended invocations and child tasks remain charged. Exhaustion terminally poisons the actor incarnation; catching a quota error cannot resume guest dispatch.
 6. Cancellation is not physical retirement. A stack and its parent borrow roots remain live until frames, child tasks, outstanding loans and cleanup have retired; stale tickets and old generation resumes fail closed. The model covers child completion ordering, **not** a sound borrow checker.

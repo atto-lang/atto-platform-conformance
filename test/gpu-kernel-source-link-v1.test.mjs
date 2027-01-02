@@ -57,7 +57,7 @@ test('linkage corpus preserves exact kernel names and negative intent', () => {
   assert.match(read(cases.get('saxpy-linked')), /pub gpu fnc saxpy\(/);
   for (const [id, diagnostic, regex] of [
     ['missing-argument', 'GPU-LAUNCH-002', /saxpy\(alpha, x, y, out\)/],
-    ['host-argument', 'GPU-LAUNCH-006', /hostCall\(\)/],
+    ['host-argument', 'GPU-LAUNCH-006', /host_call\(\)/],
     ['implicit-i64-f32', 'GPU-LAUNCH-002', /saxpy\(5, x, y, out, n\)/],
     ['unknown-kernel', 'GPU-LAUNCH-001', /launch unknown\(/]
   ]) {

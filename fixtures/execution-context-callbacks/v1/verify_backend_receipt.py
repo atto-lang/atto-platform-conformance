@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 FIXTURE_ID = "sync_resolve_registration"
-FIXTURE_BLOB = "83f7db76fd6437d7d4994210e78034b93a5bff26"
+FIXTURE_BLOB = "72729d99c7a314c8cce1607ddeda7ab168e42c0b"
 EXPECTED_STDOUT = [
     "before_callback",
     "callback_enter",

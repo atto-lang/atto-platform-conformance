@@ -1,6 +1,6 @@
 fnc run(int n): int {
     return n |> match first over
-        when n < 0 as x -> 1 / (x - x)
+        when n < 0 as x -> Integer.div_trunc(1, x - x)
         when true as x -> x
     end;
 }

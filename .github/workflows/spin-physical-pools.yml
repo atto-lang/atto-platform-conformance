@@ -20,14 +20,18 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Replay pool receipts and test the HTTP client
+      - name: Verify exact source head
+        shell: bash
         env:
-          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SHA"
+          python3 scripts/verify_raw_checkout.py
+      - name: Replay pool receipts and test the HTTP client
         working-directory: tools/demo-parity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test -z "$(git status --porcelain --untracked-files=all)"
           git rev-parse HEAD 'HEAD^{tree}'
           export CARGO_TARGET_DIR="$RUNNER_TEMP/spin-bench-target"
           cargo test --locked --manifest-path spin-pool-bench/Cargo.toml

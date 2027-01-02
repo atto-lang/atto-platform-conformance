@@ -60,7 +60,7 @@
     {
       "id": "math-f64-sign",
       "file": "math-f64-sign.ores",
-      "gitBlob": "7348105dec586ac55cee1106d4950d138dc871c2",
+      "gitBlob": "fd9b3afd978705794bfcdc01e16a341a49c724b2",
       "mode": "execute",
       "oracle": {
         "kind": "integer",
@@ -94,7 +94,7 @@
     {
       "id": "math-decimal-unary",
       "file": "math-decimal-unary.ores",
-      "gitBlob": "c787ba49a0d5e496aa1cd22616c1886bc67616fe",
+      "gitBlob": "a7c9ba4c44dfc70d4d63c4fd64ce3089936cd6f1",
       "mode": "execute",
       "oracle": {
         "kind": "integer",

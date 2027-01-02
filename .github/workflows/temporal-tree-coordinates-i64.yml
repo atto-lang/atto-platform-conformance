@@ -1,10 +1,15 @@
 name: Full width temporal tree coordinate proof
 on:
   pull_request:
-    paths: ['formal/temporal-tree-coordinates-i64.smt2','.github/workflows/temporal-tree-coordinates-i64.yml']
+    paths: ['formal/tree-child-tag.smt2','formal/temporal-tree-coordinates-i64.smt2','.github/workflows/temporal-tree-coordinates-i64.yml']
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: temporal-tree-coordinates-i64-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04
@@ -20,3 +25,6 @@ jobs:
           z3 formal/temporal-tree-coordinates-i64.smt2 | tee result.txt
           printf '%s\n' unsat unsat unsat unsat unsat unsat unsat unsat sat sat > expected.txt
           diff -u expected.txt result.txt
+          z3 formal/tree-child-tag.smt2 | tee child.txt
+          printf '%s\n' unsat unsat unsat sat sat > child-expected.txt
+          diff -u child-expected.txt child.txt

@@ -1,0 +1,17 @@
+// flat_map removes one layer, in order.
+import module stream from "atto.std/stream";
+fnc pair(int x): stream.Stream<int> {
+  val Channel<int> c = Channel.new<int>(2);
+  val ignored1 = try writech c, x;
+  val ignored2 = try writech c, x * 10;
+  c.close();
+  return stream.from_ch(c);
+}
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(16);
+  writech ch, 1;
+  writech ch, 2;
+  writech ch, 3;
+  ch.close();
+  stdio.stdout.write(await stream.map(stream.flat_map(stream.from_ch(ch), pair), |int x| -> x + 1).collect(10));
+}

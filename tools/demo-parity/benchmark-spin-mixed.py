@@ -12,12 +12,13 @@ import queue
 import signal
 import statistics
 import subprocess
+import sys
 import threading
 import time
 
-
-def percentile(samples, ratio):
-    return samples[min(len(samples) - 1, int(len(samples) * ratio))]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness
+from harness import percentile
 
 
 def rss_kib(pid):
@@ -30,9 +31,11 @@ def rss_kib(pid):
 
 def benchmark(args):
     payload = 'Atto mixed HTTP — café 😀\n'.encode()
-    env = dict(os.environ, ATTO_ROOT_CARRIERS=str(args.carriers))
-    process = subprocess.Popen(args.command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               text=True, env=env)
+    binary = args.binary.resolve(strict=True)
+    harness.require_carrier_option(args.backend, 'http', binary, args.grants)
+    command, env, carriers = harness.launch(args.backend, 'http', binary, args.carriers, args.grants, args.actors)
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, env=env, start_new_session=True)
     lines, errors = queue.Queue(), []
     def read_output():
         for line in process.stdout:
@@ -113,13 +116,13 @@ def benchmark(args):
         process.wait(timeout=15)
         for reader in readers:
             reader.join(timeout=2)
-        if process.returncode not in (0, -signal.SIGTERM) or errors:
-            raise RuntimeError(f'Guest failed during benchmark shutdown: {process.returncode}, {errors}')
-        binary = Path(args.command[0])
+        harness.require_orderly_stop(args.backend, process.returncode)
+        if errors:
+            raise RuntimeError(f'Guest wrote errors during the benchmark: {errors}')
         return {
             'backend': args.backend, 'compiler_commit': args.compiler_commit,
-            'demo_commit': args.demo_commit, 'configured_main_carriers': args.carriers,
-            'command': args.command, 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
+            'demo_commit': args.demo_commit, 'carriers': carriers,
+            'command': command, 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
             'platform': platform.platform(), 'host_cpu_count': os.cpu_count(),
             'requests_per_mode': args.requests, 'concurrency': args.concurrency,
             'warmup_per_mode': args.warmup,
@@ -134,30 +137,26 @@ def benchmark(args):
         raise RuntimeError(f"Spin guest benchmark failed (exit={status}, stderr={errors[-20:]})") from failure
     finally:
         if process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            harness.kill_tree(process.pid)
+            process.wait()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--backend', required=True)
-    parser.add_argument('--compiler-commit', required=True)
-    parser.add_argument('--demo-commit', required=True)
+    parser.add_argument('--backend', required=True, choices=harness.BACKENDS)
+    parser.add_argument('--compiler-commit', required=True, type=harness.commit_id)
+    parser.add_argument('--demo-commit', required=True, type=harness.commit_id)
     parser.add_argument('--carriers', type=int, default=4)
     parser.add_argument('--requests', type=int, default=200)
     parser.add_argument('--concurrency', type=int, default=8)
     parser.add_argument('--warmup', type=int, default=30)
     parser.add_argument('--reuse', action='store_true')
-    parser.add_argument('command', nargs=argparse.REMAINDER)
+    parser.add_argument('--actors', type=int, default=256, help='native HTTP actor capacity')
+    parser.add_argument('binary', type=Path, help='compiled guest; the runner adds its carrier arguments')
+    parser.add_argument('grants', nargs=argparse.REMAINDER, help='--allow-* grants for the guest')
     args = parser.parse_args()
-    if args.command and args.command[0] == '--':
-        args.command = args.command[1:]
-    if not args.command or min(args.carriers, args.requests, args.concurrency) < 1 or args.warmup < 0:
-        parser.error('positive carriers, requests and concurrency and a native guest command required')
+    if min(args.carriers, args.requests, args.concurrency, args.actors) < 1 or args.warmup < 0:
+        parser.error('positive carriers, requests, concurrency and actors required')
     print(json.dumps(benchmark(args), indent=2))
 
 

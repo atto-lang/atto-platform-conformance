@@ -2,8 +2,8 @@ fnc decimal(int number) -> String {
   val mut Array<int> digits = new Array<int>();
   let int remaining = number;
   while remaining > 0 do
-    digits.add(48 + remaining - (remaining / 10) * 10);
-    set remaining <- remaining / 10;
+    digits.add(48 + remaining - Integer.div_trunc(remaining, 10) * 10);
+    set remaining <- Integer.div_trunc(remaining, 10);
   done
   val mut Array<int> points = new Array<int>();
   let int index = digits.size;
@@ -14,7 +14,7 @@ fnc decimal(int number) -> String {
   return String.from_codepoints(borrow! points).unwrap();
 }
 
-susp fnc read_half(take! NioReader input, Channel<Bytes> echo) -> int {
+susp fnc read_half(mut NioReader input, Channel<Bytes> echo) -> int {
   let pending = Bytes.empty();
   while true do
     val next = await input.read_owned_bytes_async(3);
@@ -39,7 +39,7 @@ susp fnc read_half(take! NioReader input, Channel<Bytes> echo) -> int {
   return 0;
 }
 
-susp fnc write_half(take! NioWriter output, Channel<Bytes> echo) -> int {
+susp fnc write_half(mut NioWriter output, Channel<Bytes> echo) -> int {
   val prefix = Bytes.from_list([0, 255, 13, 10]);
   await output.write_owned_bytes_async(take! prefix);
   val response = readch echo;

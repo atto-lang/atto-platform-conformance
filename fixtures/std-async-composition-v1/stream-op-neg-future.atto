@@ -1,0 +1,12 @@
+// Rejected: Future-returning callback.
+import module stream from "atto.std/stream";
+fnc later(int x): Future<int> {
+  let Future<int> t = task { return 1; };
+  return t;
+}
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(16);
+  writech ch, 1;
+  ch.close();
+  val s = stream.map(stream.from_ch(ch), later);
+}

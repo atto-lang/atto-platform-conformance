@@ -17,6 +17,11 @@ on:
       - '.github/workflows/capability-planner-rust.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: capability-planner-rust-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   source-only-rust-planner:
     runs-on: ubuntu-24.04
@@ -33,7 +38,7 @@ jobs:
           git diff --quiet HEAD --
       - name: Pin independently recorded source Git blobs
         run: |
-          test "$(git hash-object contracts/aot-gc-tenant-evidence-v1.json)" = b31f8a5b86a4d9529b89cd1ff2a8b379c33d3dfa
+          test "$(git hash-object contracts/aot-gc-tenant-evidence-v1.json)" = 1e061ced4695c5280c3889500136fa3e932549cd
           test "$(git hash-object tests/fixtures/capability-inventory-v1.tsv)" = c2ffbd435f1360a82c47162fc97a56fee05bc282
       - name: Run dependency-free Rust planner tests
         run: |
