@@ -1,20 +1,30 @@
 # Differential named call tests
 
-Use Python 3.9+, Node 22+ and **trusted local builds**. The runner executes
+Use Rust with Cargo, Node 22+ and **trusted local builds**. The runner executes
 the compiled programs. Run these commands from the platform repository.
 Use absolute compiler paths. On macOS, use a Clang build with LLVM IR input
 support. The two native compilers share the C runtime sources.
 
 ```sh
-matrix=scripts/named-calls/matrix.py
+manifest=scripts/named-calls/Cargo.toml
+cargo build --locked --manifest-path "$manifest"
+matrix=${CARGO_TARGET_DIR:-scripts/named-calls/target}/debug/atto-named-calls
 runtime=$LLVM/src/main/cpp/oreslang/runtime
-python3 "$matrix" llvm --compiler "$LLVM/nominal-compiler/target/debug/atto-llvm" --runtime "$runtime" --cc "$CLANG"
-python3 "$matrix" cranelift --compiler "$CLIF/target/debug/orescranelift" --runtime "$runtime" --cc "$CLANG"
-python3 "$matrix" js --compiler "$JS"
-python3 "$matrix" rs --compiler "$RS/target/debug/attoc"
-python3 "$matrix" java --jdk "$JDK" --classpath "$JAVA/target/classes:$JAVA_DEPS"
-python3 "$matrix" graal --jdk "$GRAALVM" --classpath "$GRAAL/target/classes:$GRAAL_DEPS"
+"$matrix" llvm --compiler "$LLVM/nominal-compiler/target/debug/atto-llvm" --runtime "$runtime" --cc "$CLANG"
+"$matrix" cranelift --compiler "$CLIF/target/debug/orescranelift" --runtime "$runtime" --cc "$CLANG"
+"$matrix" js --compiler "$JS"
+"$matrix" rs --compiler "$RS/target/debug/attoc"
+"$matrix" java --jdk "$JDK" --classpath "$JAVA/target/classes:$JAVA_DEPS"
+"$matrix" graal --jdk "$GRAALVM" --classpath "$GRAAL/target/classes:$GRAAL_DEPS"
 ```
+
+Append `--shared` for the 1,106 common cases. The default is the original
+194-case suite. To inspect generated programs without running a compiler,
+use `"$matrix" --dump --shared`. The SHA-256 of this exact byte stream
+is recorded in [expanded-results.json](expanded-results.json). The record
+also pins the original suite revisions and the native build comparisons.
+The Rust runner reproduces the inputs and expected results of all 13
+profiles, including the default and shared suites.
 
 For each JVM build, supply its own compiled classes and Maven runtime
 dependencies. The driver prints the Truffle runtime name. Use an optimizing
@@ -86,7 +96,7 @@ on compilers that forbid discarding an integer result. The initializers
 check the host string and return the port. The equality case distinguishes
 the label separator in `ok=host == "api.com"` from the comparison operator.
 Only the diagnostics profile requires specific error codes. Run
-`python3 -B -m unittest test_matrix` from this directory to verify generation.
+`cargo test --locked --manifest-path "$manifest"` to verify generation.
 
 For parallel runs add `--shard INDEX/COUNT`. Run every integer index from
 zero through COUNT minus one on the same build. Shards select disjoint
@@ -123,13 +133,16 @@ both executables. Replace the two paths with distinct builds of the same
 compiler. Use `cranelift` in place of `llvm` for host objects.
 
 ```sh
-python3 scripts/named-calls/compare_native.py llvm "$BASELINE" "$CANDIDATE" --extras
+for profile in shared inference dispatch
+do
+  "$matrix" llvm --compiler "$BASELINE" --compare "$CANDIDATE" --"$profile"
+done
 ```
 
 This checks byte equality among all four outputs for each accepted pair.
 Both builds must reject invalid sources without leaving an artifact.
-`--extras` adds inference and dispatch. The digest for each profile hashes
+The digest for each profile hashes
 the concatenation of the binary SHA-256 digests of accepted source outputs
 in generation order. This command performs no linking or execution. For a
-separate guest check on the integration build use `matrix.py --contexts`
+separate guest check on the integration build use `"$matrix" llvm --contexts`
 with the candidate compiler and the native runtime arguments above.
