@@ -64,7 +64,7 @@ if [[ $mode == java-* ]]; then
     rm guest.jar
     run=("$tmp/guest")
   else
-    run=(java "${flags[@]}" -Xint -Xlog:class+load=info:file=classes.log -cp "$runtime" "$main")
+    run=(java "${flags[@]}" -XX:+UnlockExperimentalVMOptions -XX:-UseJVMCICompiler -Xint -Xlog:class+load=info:file=classes.log -cp "$runtime" "$main")
   fi
 else
   run=("${truffle[@]}" main.atto)
