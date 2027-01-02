@@ -1,0 +1,55 @@
+name: RIR2 six kernel paths
+on:
+  pull_request:
+    paths: ['compiler-parity/rir2/**', '.github/workflows/rir2-source-parity.yml']
+  push:
+    branches: [main]
+    paths: ['compiler-parity/rir2/**', '.github/workflows/rir2-source-parity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify revisions and execute source and wire vectors
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test -z "$(git status --porcelain)"
+          runner="$PWD/compiler-parity/rir2/source-parity.mjs"
+          cd "$RUNNER_TEMP"
+          fetch() {
+            git init -q "$1"
+            git -C "$1" -c credential.helper= fetch -q --no-tags --depth=1 "https://github.com/atto-lang/$2.git" "$3"
+            git -C "$1" switch -q -c exact FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$3"
+            test -z "$(git -C "$1" status --porcelain)"
+            git -C "$1" rev-parse 'HEAD^{tree}'
+          }
+          fetch js atto-source.js 821ca102c707543302cfbe9a9414046e64966eb4
+          fetch c atto-source.c 1d2822f6d07834db58c920adc60e7e9ee281eadd
+          fetch rs atto-source.rs 2e5f7e341ce03dc6de5241be64f17febb997531f
+          fetch rust atto-source.rust 6bb93b928d0602634361bb43799dc32570fd8c57
+          fetch cranelift atto-source.cranelift 81945e42dc0197381a762652901ef16f26576225
+          fetch gcc atto-source.gcc f13a337a98e9aa85e36e4656165d080934e460e7
+          fetch spec atto-spec 6b4dae81f8e736251bcd98c85d5127ed1c8413db
+          fetch formal atto-formal-verification 6999844ace6dccf0cfabc04092062ec8312aa3a0
+          node -v
+          rustc -V
+          cc --version
+          (cd cranelift && cargo build --locked --example rir2)
+          c++ -std=c++17 -O2 gcc/experiments/rir2/emit.cpp -o emit-gcc
+          RIR2_GCC_EMITTER="$PWD/emit-gcc" node "$runner" js c rs rust formal spec cranelift/target/debug/examples/rir2
