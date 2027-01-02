@@ -31,7 +31,7 @@ Without `--fetch`, the runner uses sibling repositories or `--root PATH` with sh
 
 | Target | Evidence and limits |
 | --- | --- |
-| [Java](https://github.com/atto-lang/atto-source.java/pull/4464) | JUnit covers named inputs, explicit supervision, queued mail, rollback, replacement, accounting and upgrades. Named checkpoints require integer state. |
+| [Java](https://github.com/atto-lang/atto-source.java/pull/4464) | JUnit covers named inputs, explicit supervision, queued mail, rollback, replacement, accounting and upgrades. Named inputs require synchronous startup. Named checkpoints require integer state. Actors without named inputs can still suspend during startup. |
 | [C](https://github.com/atto-lang/atto-source.c/pull/32) | Checked C11 with a serial FIFO. The pinned shared LLVM frontend predates state blocks, so the harness changes just the field declaration to the earlier spelling. |
 | [LLVM](https://github.com/atto-lang/atto-source.llvm/pull/3040) | Shared typed frontend, Wasm and native pthread dispatch. Checked overflow recovery is opt-in for local unticketed messages. Linux x86-64 also exercises direct executable generation. |
 | [Forge](https://github.com/atto-lang/atto-source.forge/pull/1373) | Stage-0 receiver and supervised scalar host restore committed fields after overflow. The host supplies startup slots in schema order. |

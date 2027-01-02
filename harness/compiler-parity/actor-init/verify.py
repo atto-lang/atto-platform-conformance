@@ -263,7 +263,8 @@ def verify(d):
             "-DfailIfNoTests=true",
             "-Dtest=ActorInitTest,ActorInitRestartTest,ExplicitSourceWorkersGuestTest,"
             "ProgramActorRestartTest,ActorStepMailGuestTest,SupervisorStrategyTest,"
-            "ActorStateUndoGuestTest,SourceActorUpgradeTrialGuestTest",
+            "ActorStateUndoGuestTest,SourceActorUpgradeTrialGuestTest,"
+            "ActorWaitingHooksTest,ActorFixedStateInitTest",
             "test",
             cwd=root,
             timeout=1200,
