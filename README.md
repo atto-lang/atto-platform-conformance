@@ -500,8 +500,16 @@ counts as `val`. It also covers constructors that `throw`. Of its 25 programs,
 
 This replaces two cases of v2 above, where a `let` or `val` field without an
 initializer was refused as unsupported. It is now refused only if the
-constructor leaves it without a value. Only the Rust compiler has run these
-programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
+constructor leaves it without a value.
+
+Results so far, out of 25 (`evidence/constructor-field-lifecycle-v1.json`):
+
+| Compiler | As expected | What differs |
+| --- | --- | --- |
+| Rust | 25 | |
+| Java, evaluator | 24 | Runs a program that assigns a field with no binding word twice |
+| Cranelift | 16 | Refuses field assignments inside a branch or loop, a second assignment to a `let` field, and a constructor that always throws |
+| LLVM, nominal compiler | 16 | The same as Cranelift, whose checker it shares |
 
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 
