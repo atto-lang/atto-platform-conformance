@@ -16,7 +16,7 @@ const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-ty
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
   'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family', 'reject-supervisor-child', 'reject-policy-parens'];
 const recovery = process.env.ATTO_SUPERVISOR_RECOVERY === '1';
-const extra = ['supervisor-budget', 'supervisor-expiry'];
+const extra = ['supervisor-budget', 'supervisor-expiry', 'supervisor-siblings'];
 positive.push('supervisor-temporary');
 const names = recovery && backend !== 'java'
   ? ['supervisor-temporary', ...extra] : [...positive, ...negative];
@@ -57,6 +57,8 @@ function java() {
     const traces = readFileSync(join(root, 'traces.tsv'), 'utf8').trim().split(/\r?\n/).slice(1);
     const replayXml = readFileSync(traceReport, 'utf8');
     assert.doesNotMatch(replayXml, /<(failure|error|skipped)\b/);
+    report.siblingTest = 'siblingsShareRestartBudget';
+    assert.ok(replayXml.includes('<testcase name="' + report.siblingTest + '"'));
     report.replay = digest(traceReport);
     report.boundaries = ['single\t0,9999\t1\t2\t1\t1\tescalated', 'single\t0,10000\t1\t3\t1\t2\trunning'].map(row => {
       const position = traces.indexOf(row) + 1;

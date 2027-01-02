@@ -28,13 +28,14 @@ function verify(all) {
     if (java) {
       assert.match(r.surefire, hash);
       assert.match(r.replay, hash);
+      assert.equal(r.siblingTest, 'siblingsShareRestartBudget');
       assert.deepEqual(r.boundaries, [
         { row: 'single\t0,9999\t1\t2\t1\t1\tescalated', junit: 'replay(String)[6]' },
         { row: 'single\t0,10000\t1\t3\t1\t2\trunning', junit: 'replay(String)[7]' },
       ]);
     } else assert.match(r.compilerBinary, hash);
     const expected = ['supervisor-temporary'];
-    if (!java) expected.push('supervisor-budget', 'supervisor-expiry');
+    if (!java) expected.push('supervisor-budget', 'supervisor-expiry', 'supervisor-siblings');
     assert.deepEqual(r.cases.map(c => c.name), expected);
     for (const c of r.cases) {
       const bytes = read('fixtures/actor-api-v1/' + c.name + '.atto');
