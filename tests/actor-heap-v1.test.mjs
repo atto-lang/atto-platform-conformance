@@ -80,19 +80,19 @@ test('the runner accepts the right output', () => {
 test('a wrong line, a missing line and a wrong result are failures', () => {
   for (const change of ["if (name === 'core-text-state') lines[0] += '!';", "if (name === 'core-many-actors') lines.pop();",
     "if (name === 'core-scalar-state') done.result = 0;"]) {
-    assert.deepEqual(summary(runWith(change)), [1, [25, 1, 0]], change);
+    assert.deepEqual(summary(runWith(change)), [1, [30, 1, 0]], change);
   }
 });
 
 test('order counts only where actors take turns in a fixed order', () => {
   assert.deepEqual(summary(runWith("if (c.order === 'any') lines.reverse();")), [0, [31, 0, 0]]);
-  assert.deepEqual(summary(runWith("if (name === 'text-state') lines.reverse();")), [1, [25, 1, 0]]);
+  assert.deepEqual(summary(runWith("if (name === 'text-state') lines.reverse();")), [1, [30, 1, 0]]);
 });
 
 test('a program that the compiler refuses is not executed, and not a pass', () => {
-  assert.deepEqual(summary(runWith("if (name === 'enum-mail') built = { status: 'rejected', text: 'E_UNSUPPORTED' };")), [2, [25, 0, 1]]);
+  assert.deepEqual(summary(runWith("if (name === 'enum-mail') built = { status: 'rejected', text: 'E_UNSUPPORTED' };")), [2, [30, 0, 1]]);
 });
 
 test('an adapter that throws is a failure', () => {
-  assert.deepEqual(summary(runWith("if (name === 'enum-mail') throw new Error('link failed');")), [1, [25, 1, 0]]);
+  assert.deepEqual(summary(runWith("if (name === 'enum-mail') throw new Error('link failed');")), [1, [30, 1, 0]]);
 });
