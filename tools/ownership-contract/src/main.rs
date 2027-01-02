@@ -35,25 +35,7 @@ fn diagnostic(o: &Output, root: &Path) -> String {
         .replace(&format!("{}/", root.display()), "")
 }
 fn refused(id: &str, code: Option<&str>, message: &str) -> bool {
-    let first = message.lines().next().unwrap_or("");
-    let needed = match (id, code) {
-        (_, Some(c)) => c,
-        ("interface_mut_kept_by_implementation", _) => "does not implement interface",
-        ("mut_lent_across_suspension", _)
-            if first.contains("must be concrete owned task-safe data") =>
-        {
-            "must be concrete owned task-safe data"
-        }
-        ("mut_lent_across_suspension", _) => "E_OWNERSHIP",
-        ("operator_after_rebind" | "take_in_signature", _) => "E_SIGNATURE",
-        ("loan_forwarded_as_transfer" | "transfer_while_lent", _) => "E_BORROW",
-        ("write_through_rebind", _) => "E_MUTABILITY",
-        _ => return false,
-    };
-    first
-        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-        .any(|s| s == needed)
-        || (needed.contains(' ') && first.contains(needed))
+    ownership_contract::refused(true, id, code, message)
 }
 fn main() -> ExitCode {
     let args: Vec<_> = env::args().collect();
@@ -472,8 +454,19 @@ fn release_reports_match_their_sources_and_observed_results() {
                 .is_none());
         }
         assert_eq!(cases.len(), count);
-        for backend in ["java", "graal", "net", "llvm", "cranelift", "rs"] {
-            let path = root.join(format!("evidence/ownership-{profile}/{backend}.json"));
+        let released = ["java", "graal", "net", "llvm", "cranelift", "rs"];
+        let candidates = ["java", "graal", "net", "llvm", "cranelift"];
+        let reports = released
+            .into_iter()
+            .map(|b| (b, format!("evidence/ownership-{profile}/{b}.json")))
+            .chain(candidates.into_iter().map(|b| {
+                (
+                    b,
+                    format!("evidence/ownership-candidates/{profile}/{b}.json"),
+                )
+            }));
+        for (backend, file) in reports {
+            let path = root.join(file);
             let report: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
             assert_eq!(report["backend"], backend);
             assert_eq!(report["contract_blob"], blob);
@@ -514,15 +507,15 @@ fn release_reports_match_their_sources_and_observed_results() {
                 } else {
                     assert!(r["guest_exit"].is_null() && r["printed"].is_null());
                     let message = r["diagnostic"].as_str().unwrap();
-                    assert!(!message.is_empty());
-                    if let Some(code) = case["expected_error"].as_str() {
-                        assert!(
+                    assert!(
+                        ownership_contract::refused(
+                            jvm,
+                            id,
+                            case["expected_error"].as_str(),
                             message
-                                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-                                .any(|word| word == code),
-                            "{backend} {id}"
-                        );
-                    }
+                        ),
+                        "{backend} {id}: {message}"
+                    );
                 }
             }
         }

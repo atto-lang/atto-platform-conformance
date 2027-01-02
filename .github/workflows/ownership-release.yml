@@ -7,6 +7,7 @@ on:
       - 'tools/ownership-contract/**'
       - 'evidence/ownership-v3/**'
       - 'evidence/ownership-escapes/**'
+      - 'evidence/ownership-candidates/**'
       - '.github/workflows/ownership-release.yml'
   workflow_call:
   workflow_dispatch:
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: (cd evidence/ownership-candidates && sha256sum --check SHA256SUMS)
       - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
   reference:
     needs: inventory
@@ -56,6 +58,13 @@ jobs:
           for backend in java graal llvm cranelift net rs; do
             "$runner" compare "$RUNNER_TEMP/v3.json" "evidence/ownership-v3/$backend.json"
             "$runner" compare "$RUNNER_TEMP/escapes.json" "evidence/ownership-escapes/$backend.json"
+          done
+          for suite in v3 escapes; do
+            jq -se 'map(del(.platform, .checker.binary_blob)) | .[0] == .[1]' \
+              "$RUNNER_TEMP/$suite.json" "evidence/ownership-candidates/$suite/standalone.json"
+            for backend in java graal llvm cranelift net; do
+              "$runner" compare "$RUNNER_TEMP/$suite.json" "evidence/ownership-candidates/$suite/$backend.json"
+            done
           done
           printf 'report=%s\n' "$(jq -c . "$RUNNER_TEMP/v3.json")" >> "$GITHUB_OUTPUT"
           printf 'escapes=%s\n' "$(jq -c . "$RUNNER_TEMP/escapes.json")" >> "$GITHUB_OUTPUT"
@@ -147,7 +156,7 @@ jobs:
         if: matrix.backend == 'net'
         with:
           dotnet-version: '10.0.x'
-      - name: Build and execute all 200 fixtures
+      - name: Build and run the 200 ownership and nine closure cases
         shell: bash
         run: |
           set -euo pipefail

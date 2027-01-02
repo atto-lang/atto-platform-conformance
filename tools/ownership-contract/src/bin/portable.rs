@@ -207,33 +207,8 @@ fn main() -> ExitCode {
             }
             "pass" => false,
             "fail" => {
-                let reason = error.lines().next().unwrap_or("");
-                let matches = if let Some(code) = case["expected_error"].as_str() {
-                    reason
-                        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-                        .any(|s| s == code)
-                } else {
-                    match id {
-                        "interface_mut_kept_by_implementation" => {
-                            reason.contains("interface implementation")
-                                || reason.contains("does not implement interface")
-                        }
-                        "mut_lent_across_suspension" => {
-                            reason.contains("suspension") && reason.contains("loan")
-                        }
-                        "operator_after_rebind" | "take_in_signature" => {
-                            reason.contains("E_SIGNATURE")
-                                || reason.contains("ownership operator belongs")
-                        }
-                        "loan_forwarded_as_transfer" | "transfer_while_lent" => {
-                            reason.contains("E_BORROW:")
-                        }
-                        "write_through_rebind" => {
-                            reason.contains("E_MUTABILITY:") || reason.contains("readonly loan")
-                        }
-                        _ => false,
-                    }
-                };
+                let matches =
+                    ownership_contract::refused(false, id, case["expected_error"].as_str(), &error);
                 out.status.code() == Some(1) && !output.exists() && matches
             }
             _ => panic!("invalid case"),
