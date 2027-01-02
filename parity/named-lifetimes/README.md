@@ -24,7 +24,18 @@ On the Linux CI toolchain, run `bash ci.sh java`, `bash ci.sh llvm`,
 at the commits and trees in [compilers.tsv](compilers.tsv) and
 [demos.tsv](demos.tsv). The workflow builds the selected compiler,
 runs the lifetime examples and repeats the [ownership checks](../borrow-suspension).
-Java uses the JVM. The other three drivers execute native binaries.
+The historical Java row uses the Truffle launcher at its pinned Java revision.
+It exercises the JVM profile. Direct Java, Native Image, and the separate
+Graal repository each require their own evidence under the
+[execution profile rules](https://github.com/atto-lang/atto-spec/blob/75b0328df5/spec/11-conformance.md).
+The other three drivers execute native binaries.
+
+LLVM and Cranelift both link against the source runtime from the pinned
+LLVM compiler tree. CI checks out the runtime separately and checks both
+its commit and tree before building. When changing the runtime pin, replay
+both native drivers, including the five application examples, the invalid
+selectors and the suspension cases. The compiler and reference jobs run
+separately so a failed checkout cannot produce a comparison result.
 
 With a built compiler, use `bash verify.sh BACKEND PROGRAM [FLAGS...]`.
 The driver must support `--check PATH` and `PATH`. Set `DEMO_ROOT` to a directory
