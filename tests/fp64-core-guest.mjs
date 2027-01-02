@@ -1,5 +1,5 @@
-// Execute the canonical core source as one compilation unit with a generated
-// entry. No library resolver, freestanding link, or allocator claim.
+// Run the canonical source with a generated entry on each target. On
+// Rust/Wasm also exercise the compiler's dotted built-in module resolver.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -28,7 +28,7 @@ function invoke(bin,args,want=0){
 let count=0;
 async function run(lib,items,want){
  const source=lib+'\npub fnc main(): int {\n'+items.map(([expr,value])=>
-   'if '+expr+' neq '+value+' then return 7; fi').join('\n')+'\nreturn 42; }';
+   'if '+expr+' neq '+value+' do return 7; fi').join('\n')+'\nreturn 42; }';
  const base=join(dir,'case'+count++);
  if(mode==='js'){
    const js=await import(pathToFileURL(resolve(compiler)).href);
@@ -52,6 +52,12 @@ async function run(lib,items,want){
 }
 try{
  for(let i=0;i<cases.length;i+=32)await run(core,cases.slice(i,i+32),42);
+ if(mode==='wasm'){
+   const qualified=cases.map(([call,expected])=>['fp64_storage.'+call,expected]);
+   for(let i=0;i<qualified.length;i+=32){
+     await run('import module fp64_storage from core.fp64_storage;',qualified.slice(i,i+32),42);
+   }
+ }
  for(const [from,to,expr] of [
   ['index >= length','index > length','fp64_index_fits(2, 16, 2)'],
   ['length * 8','length * 4','fp64_storage_fits(2, 8)']
@@ -59,5 +65,7 @@ try{
   const mutant=core.replace(from,to);assert.notEqual(core,mutant);
   await run(mutant,[[expr,false]],7);
  }
- console.log('FP64_CORE_PASS',mode,cases.length,'checks',count,'programs');
+ assert.equal(cases.length,576);
+ assert.equal(count,mode==='wasm'?38:20);
+ console.log('FP64_CORE_PASS',mode,cases.length,'source checks',mode==='wasm'?576:0,'import checks',count,'programs');
 }finally{rmSync(dir,{recursive:true,force:true});}
