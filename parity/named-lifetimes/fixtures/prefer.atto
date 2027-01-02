@@ -1,0 +1,10 @@
+define class Item as pub val int value; end
+fnc prefer<lt! a>(bool first, Borrow<Item, lt=a> left, Borrow<Item, lt=a> right) -> Borrow<Item, lt=a> {
+  if first do return left; fi
+  return right;
+}
+pub fnc main() -> int {
+  val x = new Item(17);
+  val y = new Item(25);
+  return prefer(true, x, y).value + prefer(false, x, y).value;
+}

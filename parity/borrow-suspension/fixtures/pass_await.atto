@@ -1,0 +1,11 @@
+define class Parcel as
+  pub val int value;
+end
+pub susp fnc main() -> int {
+  val p = new Parcel(21);
+  val pending = task<int> { return 21; };
+  const view = borrow! p;
+  val m = view.value;
+  val n = await pending;
+  return n + m;
+}

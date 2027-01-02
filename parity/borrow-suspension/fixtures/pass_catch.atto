@@ -1,0 +1,12 @@
+define class Parcel as pub val int value; end
+pub fnc main() -> int {
+  val p = new Parcel(21);
+  try {
+    val local = new Parcel(p.value);
+    val q = take! local;
+    if q.value eq 21 do throw! new Error("fail"); fi
+  } catch (e) {
+    return p.value + p.value;
+  }
+  return 0;
+}

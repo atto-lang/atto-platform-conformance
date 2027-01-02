@@ -1,0 +1,10 @@
+define class Parcel as
+  pub val int value;
+end
+fnc read(borrow! Parcel x) -> int { return x.value; }
+fnc consume(take! Parcel x) -> int { return x.value; }
+pub fnc main() -> int {
+  val p = new Parcel(21);
+  val a = read(p);
+  return a + consume(take! p);
+}

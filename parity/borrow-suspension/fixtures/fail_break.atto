@@ -1,0 +1,12 @@
+define class Parcel as pub val int value; end
+pub susp fnc main() -> int {
+  val p = new Parcel(21);
+  const view = borrow! p;
+  loop {
+    if p.value eq 21 do
+      await process.sleep_async(1);
+      break;
+    fi
+  }
+  return view.value + view.value;
+}

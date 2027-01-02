@@ -1,0 +1,12 @@
+define class Parcel as
+  pub val int value;
+end
+susp fnc read_later(take! Parcel p) -> int {
+  await process.sleep_async(10);
+  return p.value;
+}
+pub susp fnc main() -> int {
+  val p = new Parcel(21);
+  val result = await read_later(take! p);
+  return result + result;
+}

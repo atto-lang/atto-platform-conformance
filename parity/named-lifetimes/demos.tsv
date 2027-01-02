@@ -1,0 +1,5 @@
+spin	atto-lang/atto-spin	2e979f0f52f77bff1859590398e5a88c654701bd	83091684d811ca8438f4e9af34a4d72990d73347	examples/route_budget.atto	4
+cli	atto-poc/atto-stdio-cli-demo.atto	8dbcdbd5701b5a65c77231b7205e98719f43c29c	b9aaf8df1ea20ccbb2bae332067dba8754c4e791	verification/log_cursor.atto	12
+pingora	atto-poc/atto-pingora-clone.atto	72745a32536a7ad5a907598a06bbc4fab95fb3a4	5a3a8b15858730cb5d68ba752a6ff45de4ea776c	tests/scenarios/pool_expiry.atto	10
+graph	atto-poc/atto-streaming-graph.atto	81072e04f662b44ee802a4e6e3049b8704239911	9eb7e7cf428c5ef13f7d4b338827eac069eef553	src/checkpoint_view.atto	17
+nats	atto-poc/atto-nats-clone.atto	588cb4c81c76375cc782b08e395dce20ea16289d	47ffa38885e59ce750581e036e870540d3cea80c	src/core/queue_member_view.atto	38

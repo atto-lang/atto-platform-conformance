@@ -1,0 +1,11 @@
+define class Parcel as pub val int value; end
+pub fnc main() -> int {
+  val p = new Parcel(21);
+  loop {
+    if p.value eq 21 do
+      val q = take! p;
+      break;
+    fi
+  }
+  return p.value + p.value;
+}

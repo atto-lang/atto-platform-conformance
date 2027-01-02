@@ -1,0 +1,14 @@
+define class Parcel as
+  pub val int value;
+end
+susp fnc read_later(borrow! Parcel p) -> int {
+  await process.sleep_async(10);
+  return p.value;
+}
+pub susp fnc main() -> int {
+  val p = new Parcel(21);
+  val pending = read_later(p);
+  val q = take! p;
+  val result = await pending;
+  return result + q.value;
+}
