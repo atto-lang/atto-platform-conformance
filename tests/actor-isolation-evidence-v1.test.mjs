@@ -15,7 +15,7 @@ const run = () => structuredClone(manifest);
 const BAD = /INVALID_ACTOR_ISOLATION_EVIDENCE/;
 function evidence() {
   return {
-    schema: ISOLATION_SCHEMA, backend: "wasm",
+    schema: ISOLATION_SCHEMA, backend: "wasm", executionMode: "full-guest-aot",
     source:{commit:"1234567890abcdef1234567890abcdef12345678",
       tree:"fedcba9876543210fedcba9876543210fedcba98",fixtureBlob:ISOLATION_BLOB},
     compiler:{sourceCommit:"1234567890abcdef1234567890abcdef12345678",
@@ -49,13 +49,16 @@ test("fixture is the exact reviewed Git blob rather than a filename label",()=>{
     .update(Buffer.from("blob " + bytes.length + "\0")).update(bytes).digest("hex");
   assert.equal(actual,ISOLATION_BLOB);
 });
-test("six cases across exactly six pending backends cannot certify parity",()=>{
+test("six cases across all pending backends cannot certify parity",()=>{
   const m=run();
   const result=validateIsolationManifest(m);
   assert.equal(result.status,"PENDING");
   assert.equal(result.guest_runtime_pass,false);
   assert.equal(result.authenticatedGuestExecutions,0);
-  assert.deepEqual(m.backends.map(b=>b.backend),ISOLATION_BACKENDS);
+  assert.deepEqual(m.backends.map(b=>b.backend), ISOLATION_BACKENDS);
+  const catalog = JSON.parse(readFileSync(new URL(
+    "../contracts/atto-library-profiles-v1.json", import.meta.url), "utf8"));
+  assert.deepEqual([...ISOLATION_BACKENDS].sort(), Object.keys(catalog.evidence).sort());
 });
 test("even a structurally complete synthetic claim is NOT guest execution proof",()=>{
   const r=validateIsolationClaim(run(),evidence());
@@ -140,4 +143,28 @@ test("pending baseline cannot be silently promoted",()=>{
     m=>m.cases[2].evidence="host-only",
     m=>m.fixture.gitBlobSha="0".repeat(40)
   ]) {const m=run();mutate(m);assert.throws(()=>validateIsolationManifest(m),BAD);}
+});
+
+test("JVM packaging, optimization and guest execution are independent", () => {
+  for (const [backend, modes] of Object.entries({
+    java: ["direct-jvm-classes", "direct-jvm-jar", "direct-native-image"],
+    graal: ["truffle-jvm-interpreter", "truffle-jvm-optimizing",
+            "truffle-native-image-interpreter", "truffle-native-image-optimizing"],
+    net: ["clr-il", "native-aot", "dlr"],
+    llvm: ["full-guest-aot"]
+  })) {
+    for (const executionMode of modes) {
+      const e = {...evidence(), backend, executionMode};
+      assert.equal(validateIsolationClaim(run(), e).parityCertified, false);
+      for (const other of ["java", "graal", "net", "llvm"].filter(b => b !== backend)) {
+        assert.throws(() => validateIsolationClaim(run(), {...e, backend: other}), BAD);
+      }
+    }
+  }
+  const e = evidence();
+  delete e.executionMode;
+  assert.throws(() => validateIsolationClaim(run(), e), BAD);
+  for (const executionMode of ["truffle", "jvm", "native-image", "", null]) {
+    assert.throws(() => validateIsolationClaim(run(), {...e, backend:"graal", executionMode}), BAD);
+  }
 });

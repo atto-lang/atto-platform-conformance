@@ -1,8 +1,15 @@
 // Source-free SHAPE validator. Never authenticates GitHub or awards guest parity.
 export const ISOLATION_SCHEMA = "oreslang.actor-isolation.evidence.v1";
 export const ISOLATION_FIXTURE = "contracts/v1/actor-isolation/actor-isolation-v1.ores";
-export const ISOLATION_BLOB = "afc61521a12725362499ec89ad3902506cfb7899";
-export const ISOLATION_BACKENDS = Object.freeze(["java", "llvm", "net", "wasm", "forge", "cranelift"]);
+export const ISOLATION_BLOB = "a38e391a7beefb8b385513390ecf3a943411b2ed";
+export const ISOLATION_BACKENDS = Object.freeze(["atto", "cranelift", "forge", "graal", "hdl", "java", "js", "llvm", "net", "realtime", "rs", "wasm"]);
+// atto-spec decision 2026-12-31. Each claim describes a single execution path.
+const MODES = Object.freeze({
+  java: Object.freeze(["direct-jvm-classes", "direct-jvm-jar", "direct-native-image"]),
+  graal: Object.freeze(["truffle-jvm-interpreter", "truffle-jvm-optimizing",
+                       "truffle-native-image-interpreter", "truffle-native-image-optimizing"]),
+  net: Object.freeze(["clr-il", "native-aot", "dlr"])
+});
 export const ISOLATION_CASES = Object.freeze([
   ["independent_private_state", "guest-runtime"],
   ["foreign_actor_access_denied", "compiler-negative"],
@@ -10,7 +17,7 @@ export const ISOLATION_CASES = Object.freeze([
   ["destroy_A_preserves_B", "guest-and-host"],
   ["stale_handle_after_reclamation_denied", "guest-and-host"],
   ["private_state_scrub_before_physical_free", "host-before-free"]
-]);
+].map(Object.freeze));
 const SHA1 = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 function fail(s) { throw new Error("INVALID_ACTOR_ISOLATION_EVIDENCE: " + s); }
@@ -100,7 +107,7 @@ export function validateIsolationManifest(m) {
       fail("canonical case inventory/order differs");
   });
   if (!Array.isArray(m.backends) || m.backends.length !== ISOLATION_BACKENDS.length)
-    fail("six backend records required");
+    fail("complete backend inventory required");
   distinctExact(m.backends.map(x => x.backend), ISOLATION_BACKENDS, "backend inventory");
   for (const r of m.backends) {
     keys(r, ["backend", "status", "reason"], "backend baseline");
@@ -113,10 +120,13 @@ export function validateIsolationManifest(m) {
 }
 export function validateIsolationClaim(m, e) {
   validateIsolationManifest(m);
-  keys(e, ["schema", "backend", "source", "compiler", "ci", "registration",
+  keys(e, ["schema", "backend", "executionMode", "source", "compiler", "ci", "registration",
             "caseResults"], "execution claim");
   if (e.schema !== ISOLATION_SCHEMA || !ISOLATION_BACKENDS.includes(e.backend))
     fail("backend or schema mismatch");
+  const modes = MODES[e.backend] ?? ["full-guest-aot"];
+  if (!modes.includes(e.executionMode))
+    fail("execution mode incompatible with backend");
   keys(e.source, ["commit", "tree", "fixtureBlob"], "source");
   hex(e.source.commit, SHA1, "source commit");
   hex(e.source.tree, SHA1, "source tree");
