@@ -1,13 +1,13 @@
 {
   "backend": "llvm",
   "compiler": {
-    "commit": "7e13de3142493f0bf5076f19e6c6d191d36b7f59",
-    "tree": "d82e4ea1d4af02b82647cbfbd4bdf5d296d480e9",
+    "commit": "c2a9e6f175cb5c85fcf035e6d607d2f41703b40d",
+    "tree": "84333945bfa716ea152ffdf4ddffec770a262dbc",
     "dirty": false
   },
   "fixtures": {
-    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
-    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "commit": "decd6c84ed6582fc08239ed23018cb0164092704",
+    "tree": "b55163dc05cfeafcb211d35e58b86b48b2facfe3",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
       "object": "696ff6be809e7f01e7d22db52b70b9390d3ad738d65872dd660134b6da32e281",
-      "binary": "81a2188f52c24c69a1a0a851383789b298e9e6ecfc055be9a2037b4639b13e0d",
+      "binary": "107cd68cf21e15964eca781b565e008cd11c9f36de99b06012c3d2b49563d2c2",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "supervisor-budget",
       "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
       "object": "908bb392c283c3c865e12781e85f04a2905acb93e8a84d52fb00e4a16b4c41bd",
-      "binary": "e3cccfa907a834bf1677df85e2271fa44f60ba772a6e3273064045a8ac041643",
+      "binary": "14627cbe88e315746f4349bf5e3532eeffa92492033ac837c07ba08b78596fc9",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,27 @@
       "name": "supervisor-expiry",
       "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
       "object": "c7b942ee548cbd3d3cd395fbc4d72bd859ad1253da299e0108d8c9edc1c6c66f",
-      "binary": "bd4b50452b503d5302ace0bff09539dcfd53b5fb77aaab80e8deb943e24fcfbf",
+      "binary": "3216968ffd3457115c1fb52c436689535d3b7eb5ac8eaebcfec3499dfda2a664",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-siblings",
+      "sha256": "a4ff8bf8de8773992d66bf9cb70c27bc19282d8a5bd196d5143855d915e7d19d",
+      "object": "d718eb3548a1583450ba39d4f6e18985817b5de561621e0fe20fdcf1debbf4c7",
+      "binary": "3814742966441ec3d12ad6ef7a1c287388d612e9e205f577529c1625b715805f",
       "exits": [
         {
           "carriers": 1,
@@ -74,8 +94,8 @@
   ],
   "compilerBinary": "6a2b6a3a3c6d1ef3c581e28953b090ddd4894df3c1e5130ef72a4c533689e560",
   "runtime": {
-    "commit": "7e13de3142493f0bf5076f19e6c6d191d36b7f59",
-    "tree": "d82e4ea1d4af02b82647cbfbd4bdf5d296d480e9",
+    "commit": "c2a9e6f175cb5c85fcf035e6d607d2f41703b40d",
+    "tree": "84333945bfa716ea152ffdf4ddffec770a262dbc",
     "dirty": false
   }
 }
