@@ -1,13 +1,13 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "6355cdc1611043de0c13f1a05bfc58e2e47bbb1f",
-    "tree": "a808ff27cc8edc6c9761d9db34609edbbb7fd807",
+    "commit": "e494accbf1d63ae42aebfb93e0d84c4300905882",
+    "tree": "3f603624b3545564ce14f782b20bac5fb6d655c3",
     "dirty": false
   },
   "fixtures": {
-    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
-    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
+    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
     "dirty": false
   },
   "cases": [
@@ -36,6 +36,12 @@
       "output": "42"
     },
     {
+      "name": "mailbox",
+      "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
+      "binary": "284456994b7c39628559097f94a969858b437733231dd387c9a8ac05580c5b02",
+      "output": "42"
+    },
+    {
       "name": "reject-bare-handler",
       "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: actor receive signature mismatch"
@@ -59,7 +65,27 @@
       "name": "reject-timeout-positional",
       "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    },
+    {
+      "name": "reject-mailbox-zero",
+      "sha256": "3af58176df613c46861d88ac2a4a90b200af6f60f8fac4ad98e8a4478126f983",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MAILBOX: expected capacity 1..1024"
+    },
+    {
+      "name": "reject-mailbox-drop",
+      "sha256": "46f0eccbe6a1605de1855c833052a51d2704ff2b91b0a7f3b3ac493fe1cdac31",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: expected reject, found drop (token 14)"
+    },
+    {
+      "name": "reject-mailbox-duplicate",
+      "sha256": "c16fd34319e313bb082e3bf9462a4435a92976661d1176bccb82758c0603c066",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MAILBOX: duplicate or unknown mailbox option"
+    },
+    {
+      "name": "reject-mailbox-type",
+      "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
     }
   ],
-  "compilerBinary": "eed63c323b5306eefb18be0f59267d9b37f7481120d410422b7d435999d4b20c"
+  "compilerBinary": "0c7d1fc522ebfeb6b71bebd3b8c8cb5846ddb5265308b9dacf0b0e540db3243b"
 }

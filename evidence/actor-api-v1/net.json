@@ -1,38 +1,44 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "83efd6686b563c9dc106bcf5787a8834641f5e79",
-    "tree": "745acd552325f2c0a8bd2ceb8c931a184dab8948",
+    "commit": "acb7549e83190d08b787f5483ce5b151ba7e5936",
+    "tree": "c99569f044c4bb3ad537bce243d348b70987035c",
     "dirty": false
   },
   "fixtures": {
-    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
-    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
+    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "24de50ff24abb1432660eee389f8c925dc36fcdb32ccae68a3743e6987c1ea4c",
+      "binary": "7f244101523b96e40d1f87130eab6f7299cedb741ce6c336501536a45275c116",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "b740aa64dbf1a599c8754501906650cac35276b7783cb0b8ee109fbe92ad0544",
+      "binary": "8400899d0794e882fe8cf1e1ce0e1b02d8c62e4b118c73d5ec3258a6e2a16441",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "68415c9317087b8ddf67a372c970331a496235d922d7ecc081c8519a8ee41227",
+      "binary": "fc8ac568b8cad0b9a262b5b228ebdf951d23ba73484d5cfc8f52f4e9656ec2d5",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "1f2c5b2c14d02ef5f16044cfc2cc7db6a4ad2ae822b2d6fec448b82e2a518211",
+      "binary": "6856304188a80b5c9cf689883468d2f0d1027236a3d5efa21db59694cc79080f",
+      "output": "42"
+    },
+    {
+      "name": "mailbox",
+      "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
+      "binary": "cb15dc501a4c5f9c2c0ab508c4b7bf19adb934e58cb6d2cce521ef30581e10b8",
       "output": "42"
     },
     {
@@ -59,7 +65,27 @@
       "name": "reject-timeout-positional",
       "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
       "diagnostic": "oresnet: NET_NOMINAL_SYNTAX: 0/reject-timeout-positional.atto: expected 'timeout_ms', found '5000' at offset 467"
+    },
+    {
+      "name": "reject-mailbox-zero",
+      "sha256": "3af58176df613c46861d88ac2a4a90b200af6f60f8fac4ad98e8a4478126f983",
+      "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-mailbox-zero.atto: E_MAILBOX: expected capacity 1..1024 at offset 50"
+    },
+    {
+      "name": "reject-mailbox-drop",
+      "sha256": "46f0eccbe6a1605de1855c833052a51d2704ff2b91b0a7f3b3ac493fe1cdac31",
+      "diagnostic": "oresnet: NET_NOMINAL_SYNTAX: 0/reject-mailbox-drop.atto: expected 'reject', found 'drop' at offset 64"
+    },
+    {
+      "name": "reject-mailbox-duplicate",
+      "sha256": "c16fd34319e313bb082e3bf9462a4435a92976661d1176bccb82758c0603c066",
+      "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-mailbox-duplicate.atto: E_MAILBOX: duplicate or unknown mailbox option at offset 53"
+    },
+    {
+      "name": "reject-mailbox-type",
+      "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
+      "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-mailbox-type.atto: message does not match ActorMail<T> of the receiving actor at offset 238"
     }
   ],
-  "compilerBinary": "6376b18bd51d13865c05d684a246a04a12c509d62af02d49b24eccfac16cc7ec"
+  "compilerBinary": "b6c379c136128770a22fa4fc6836ae294b83130639a709603488a3bc5d23a0a8"
 }

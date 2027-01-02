@@ -23,6 +23,18 @@ Timing out does not undo effects of a turn already in progress. The local
 Wasm host executes a turn synchronously and checks elapsed time on return.
 An omitted budget preserves the original request lifetime.
 
+## Bounded local mail
+
+Use `mailbox{capacity: 2, overflow: #reject}` inside the actor.
+The declared capacity must be a literal in 1..1024. Repeating an option,
+omitting an option, or selecting a dropping strategy is an error.
+`try_send_result(message)` returns the admission result. An accepted
+sequence starts at zero. Acceptance says nothing about handler completion.
+Error codes are 1 for full, 2 for sealed, 3 for terminated and 4 for quota.
+Java retains its boolean `try_send` compatibility method. The standalone
+Wasm profile executes serial turns synchronously and does not expose a
+concurrently saturated mailbox from main.
+
 Build the compiler in each matching checkout. Use absolute paths. The LLVM
 and Cranelift runners need the native CLI runtime in the LLVM checkout.
 Set CC to a compatible clang for LLVM IR. For .NET use the SDK 10 compiler

@@ -1,13 +1,13 @@
 {
   "backend": "cranelift",
   "compiler": {
-    "commit": "d974e93ae310c1a39f893a4946457bde79057616",
-    "tree": "8b6510232e27afbef0f2a68bb64bd6c6239c2b70",
+    "commit": "e5100ec7758a98d9733dfd7cd7c27e41268ab663",
+    "tree": "fed60849748272d7c6f09e0b0e756e4785d30f45",
     "dirty": false
   },
   "fixtures": {
-    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
-    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
+    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
       "object": "ac4e8b32361825a664a7827ddbe78c29bf7d7889565a2d005ea7380755970810",
-      "binary": "d2ef4b5efc2bdb779953f3c77a523a5ae5c42795d8766eb64a0884d29ee89364",
+      "binary": "0a6908c0ddcbf6d1dc719bf3d58ce96a9174578f984c1e91c8884bbd38bca48e",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
       "object": "91e0da5f1474ee733289f6d7beaab70b6e9ab23846e1a4635815020fccf4cdfc",
-      "binary": "cc009d6a5e89ba5d1760a0f1f57c7e4b14196075f95b8daf01b51f3ebf9d7c87",
+      "binary": "c80940625edea8a5c4cec457291781d3ceb4c49d3fc8c08c7beeed61459c8069",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,7 @@
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
       "object": "d11e62169b71c8a0d92ebc3fae3651910980a9319e1e3689890342fb3c084c0c",
-      "binary": "934ef794b63b465d200d089f265d27434d93429855f7f5bec156a1b0ce471e22",
+      "binary": "7704c995df084917b1ab1f766c5682156394ee607e8c255c762297f0a94cdb8b",
       "exits": [
         {
           "carriers": 1,
@@ -75,7 +75,27 @@
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
       "object": "9729e2913424c8ca2656492f0244dcf568a199d38d7a956e9fee68bb0f07e5de",
-      "binary": "6272a26838d4f814d42cc7305d7b8f997d37baea4864fea9626ea44dc61c5b72",
+      "binary": "377d290a17c8aa4619033c5423e367e757375fd6ef22ede43d94d59972f1aad6",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "mailbox",
+      "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
+      "object": "b875ca462ed38b31ef692e7e8ab75c4f61648620f7d27ad92bfd8bec55d89850",
+      "binary": "d4815417e518bb5663e16bf9a8c51dba795b41974e6128da666a7757ff685d08",
       "exits": [
         {
           "carriers": 1,
@@ -115,12 +135,32 @@
       "name": "reject-timeout-positional",
       "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
       "diagnostic": "orescranelift: E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    },
+    {
+      "name": "reject-mailbox-zero",
+      "sha256": "3af58176df613c46861d88ac2a4a90b200af6f60f8fac4ad98e8a4478126f983",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: E_MAILBOX: expected capacity 1..1024"
+    },
+    {
+      "name": "reject-mailbox-drop",
+      "sha256": "46f0eccbe6a1605de1855c833052a51d2704ff2b91b0a7f3b3ac493fe1cdac31",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: expected reject, found drop (token 14)"
+    },
+    {
+      "name": "reject-mailbox-duplicate",
+      "sha256": "c16fd34319e313bb082e3bf9462a4435a92976661d1176bccb82758c0603c066",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: E_MAILBOX: duplicate or unknown mailbox option"
+    },
+    {
+      "name": "reject-mailbox-type",
+      "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
     }
   ],
-  "compilerBinary": "ad728601f9afb68a2f88d8573b7eb995f5c4c99db89925f118d2b7845318a6a0",
+  "compilerBinary": "f510a7189dcad65b950ffca6c6e3f4e1c0c623610b44a32363d136377ad5355b",
   "runtime": {
-    "commit": "5c7a1ae160b24e55ca92d75beee61f66d804aa04",
-    "tree": "f1763b20f9b675345a6b065174a5675632acd172",
+    "commit": "135ee6f0217f7cac79111d5e7079fcde9768786b",
+    "tree": "90b4e3e73ad24d006565bb0630ca1dafb7004ee1",
     "dirty": false
   }
 }

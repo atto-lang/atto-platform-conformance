@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 
 const [backend, checkout, executable, runtime] = process.argv.slice(2);
 const fixtures = fileURLToPath(new URL('../fixtures/actor-api-v1/', import.meta.url));
-const positive = ['typed-ask', 'correlated', 'stopped', 'deadline'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
-  'reject-timeout-type', 'reject-timeout-positional'];
+  'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
+  'reject-mailbox-duplicate', 'reject-mailbox-type'];
 const names = [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
@@ -85,6 +86,9 @@ function guest(name) {
     assert.ok(compiled.status > 0, name + ' compiled unexpectedly');
     const diagnostic = String(compiled.stderr).trim();
     assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE|PARSE|SYNTAX)/i, name);
+    if (name === 'reject-mailbox-type') assert.match(diagnostic, /bool|message does not match/i);
+    if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(name)) assert.match(diagnostic, /E_MAILBOX/);
+    if (name === 'reject-mailbox-drop') assert.match(diagnostic, /reject|overflow/i);
     if (name === 'reject-timeout-type') assert.match(diagnostic, /bool/i);
     if (name === 'reject-timeout-positional') assert.match(diagnostic, /timeout_ms/);
     item.diagnostic = diagnostic.split('\n')[0];
