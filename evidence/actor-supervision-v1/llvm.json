@@ -1,21 +1,21 @@
 {
   "backend": "llvm",
   "compiler": {
-    "commit": "c73b4cd34f768dee68488bd846130cee9aff206c",
-    "tree": "3a2ae919cae7df15513b5f7ebae3c372b8cea0ef",
+    "commit": "0184c0ac10b99b1bfd8d1338641b7c80084d4ed8",
+    "tree": "0e394e1a5f085b3fe1493d12afec4020b9007e4f",
     "dirty": false
   },
   "fixtures": {
-    "commit": "ce37f5f6139a90eb1b6b0cfdd0953dcf7daeb0b0",
-    "tree": "6be9cea7e3575ca0499e1257fd894e786c349bc3",
+    "commit": "004f237b1803b95eb809d377cac808f9290da903",
+    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
     "dirty": false
   },
   "cases": [
     {
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
-      "object": "e0a6857be8c407bb66266531dac868bfd6daad157303fd43cc84069817e7afb2",
-      "binary": "23c3285ad1255b8ae2b9e7b810aba3d22c523dc85d8c5314c9ff4200c4c85113",
+      "object": "464796d65e6eb27eb09e37c0c49446a217039b5d760a0062dd42de8870637fdb",
+      "binary": "4d259d5dd1a80d02499ee5e4b6d7ff8947cbd6641500b089d3cacc923a211a42",
       "exits": [
         {
           "carriers": 1,
@@ -34,8 +34,8 @@
     {
       "name": "supervisor-escalation",
       "sha256": "062b4604acfd020ceca664e6511a75855ecedb7fd62d73094de5c28ca09371e5",
-      "object": "ff88032438085f3f4878a2c2b45a3dcb035b254b17adf46ef973dc043920426a",
-      "binary": "dd321b365c2ab2f134cbdf4a83ec2c3e61f3e8bd6ecee28252e0e7edef1e33cd",
+      "object": "94f07c7ae91d0f6283a99934c601b3635f195a2b114b79bf51fb481867630191",
+      "binary": "9f6b1e7373afc7aa716590ec17014ed769cd6aa976de0a67548846ca35c7103b",
       "exits": [
         {
           "carriers": 1,
@@ -54,8 +54,8 @@
     {
       "name": "supervisor-independent",
       "sha256": "27da583beab647cd453fa0d0c461d6aaf18a7a09255b3c169d5d36b333656827",
-      "object": "74702ae6ae7afe542a3fdae741b0e6679073e61821e1d1c878c72848a7253f82",
-      "binary": "11b8e2296895f492ab8244c967c97aa866173b7c50f5d6ac8d0940be1212705f",
+      "object": "c7123e31fe478c8096f27c3027190017ee284500db0f957501ecfad8f9804369",
+      "binary": "1838ffbf784b7e88bda4cca313b350a7e32debcab22d5ae72aa0dd9fac0a09ed",
       "exits": [
         {
           "carriers": 1,
@@ -79,8 +79,8 @@
     {
       "name": "supervisor-budget",
       "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
-      "object": "908bb392c283c3c865e12781e85f04a2905acb93e8a84d52fb00e4a16b4c41bd",
-      "binary": "c2a0a6cd1b50f795964f4f5deaba5daa92943f78b8030e850ebccb772981bb08",
+      "object": "79b32e3a84c4fb443f0c2f56419623dc91ebc104c252aeee8237c6d6fc945097",
+      "binary": "323272e341b1f1604cbf9b5047a622aa8a0e420acde09e0479eced1f9441d6cb",
       "exits": [
         {
           "carriers": 1,
@@ -99,8 +99,8 @@
     {
       "name": "supervisor-expiry",
       "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
-      "object": "c7b942ee548cbd3d3cd395fbc4d72bd859ad1253da299e0108d8c9edc1c6c66f",
-      "binary": "aa00d87b45fe7608b9de9d73f88cff9008d11f0a93090a11a0ed000d5d39208a",
+      "object": "7b96798be47af27a81f9004bee71d88a9f1482eb5d8aae5d74d11af798df69f3",
+      "binary": "6ceb97d5caff3dda47e45e82f01bacec4475d909a262c9941c1c4e4fdd296ea0",
       "exits": [
         {
           "carriers": 1,
@@ -119,8 +119,48 @@
     {
       "name": "supervisor-siblings",
       "sha256": "bb3f9b76babce63f95136009867d7caec8261ebbddb1db432132adec02be5180",
-      "object": "26d5f3fd61c065f3873f0e9992fa2a993cdffe0a093bd7cdec4f96ab19a52660",
-      "binary": "9bfb07c8b22878c907436af22d10fd0e8b362e5bf896e7ac17aad5b0fb0d125d",
+      "object": "482a2fb0463f13c976c9cdcddc5713ff96b8b2e4edc7671c114a22030fcefd37",
+      "binary": "2910120dc7e3435bfe8f5bdc1529cd597ace78543b1553365b40203f744ef3a7",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-group",
+      "sha256": "a35ccde9b82bc7e1f64903cf9328d99a6dd1065c9a9d7f2c01b03cf4394ca256",
+      "object": "b00dff7b7cb934314cf1bb1914bf86d75602673959829a90b93837a07c1a81f1",
+      "binary": "0bb59c424d41932b5ac5b73746abb2d38565428f38c4a22ad81c17f7ec29da6d",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-suffix",
+      "sha256": "0bd7c830dd8b24f0368b95eca07514d60c813957b2ab3e147734b2d0af93c99b",
+      "object": "7e8087fa1d3d29c6e82cd6c969a6e463e4d9c3f67d74b7045adeadd61289ffec",
+      "binary": "efd81cd1073dd53a881e98ccb176df8afc8dde55a0913f832e4dc672d264568e",
       "exits": [
         {
           "carriers": 1,
@@ -137,10 +177,10 @@
       ]
     }
   ],
-  "compilerBinary": "2c2e09302dad93313a63de93d1a2f37440ea45827566825e862ec7a11762909f",
+  "compilerBinary": "c8584e7d5821aa0eff52141b9d5258e1df9744cdfeecd1e7e4b9c8e2b32945f1",
   "runtime": {
-    "commit": "c73b4cd34f768dee68488bd846130cee9aff206c",
-    "tree": "3a2ae919cae7df15513b5f7ebae3c372b8cea0ef",
+    "commit": "0184c0ac10b99b1bfd8d1338641b7c80084d4ed8",
+    "tree": "0e394e1a5f085b3fe1493d12afec4020b9007e4f",
     "dirty": false
   }
 }
