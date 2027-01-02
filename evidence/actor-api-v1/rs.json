@@ -1,13 +1,13 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "f907b0ebba195aa17b99d9176dfd4adc23d5a036",
-    "tree": "e3c530f7c2d86c8b21798a6fe91ce91903ea5ba4",
+    "commit": "8033ce63939a0508c40fb5a950fa385728108cb6",
+    "tree": "56b2d2f5577c1637c81c1056b944660a6f6beb42",
     "dirty": false
   },
   "fixtures": {
-    "commit": "92f5ab19ff2fea7856c415a37d8fdff1ac2ecde6",
-    "tree": "4bc4a336b90ed028433c51ec81bcc4287ea7c9ca",
+    "commit": "3495540ac6d9a6e5011d3f7f6b974c00c9a81858",
+    "tree": "99b05b9b5a60594b58e66a1b0bd70a3b985a6e83",
     "dirty": false
   },
   "cases": [
@@ -38,49 +38,55 @@
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "c76f136f77b052d0fb5351c7cd0bbef95b2a0b24abf52a8b1ee2dd5cdf8f9e96",
+      "binary": "fbfffb205f0f510407d626eae3c70b530a51af073f567b277db2b0df91dd18fc",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "551b8aa3a2fd8c8da79c6e5cffef75612ca97e1d1a324105544d896daa949419",
+      "binary": "d816e06317510efc3b3cf22ac61187e549a9c3be5cfead518d6ffc394538458a",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "46652ae0754186c7dcd6ae4af9276fa0c5363f646d3ebfd44661140cb4766e9e",
+      "binary": "8847acc91bae34d2918b52556b3a90240b9e4f5fd67aa32dbdfbddb1fde51d72",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "602ca265789b2cd0684b461c18c20df64e01ed5de29c46156cccf5ea4ff594b9",
+      "binary": "229937f8a35289877df6d481d793bec3dfc9073f74fb4f7fc1e702ef281768a5",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "ce0a21be19e374e7c691d01224b70787289d281961b483b4f53ac1dc01f614b2",
+      "binary": "4d625d5a798ebb575e73f134d35b0baefdace5679938ca38b053b39541e0b438",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "a7f95faee2368c592a6aa3c88bf74610eb787a1c40ae7cd75d4911585779cfaf",
+      "binary": "808bece1e35e997bb7127da7504d32c018166041e6c7c6242fbc58d1d06c4277",
       "output": "42"
     },
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "binary": "64f135501d5d6d0c9e962a70cbdd3980f553bfe3cedb042022ba2d9f9ecc0ca7",
+      "binary": "216301fef02a4086f02a598d7df0709c7ba0e2b962539280e4f54908d6738d06",
       "output": "42"
     },
     {
       "name": "directory",
       "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
-      "binary": "7ec1af0f58a1a876ee2eacd69b30b523b437ad2dc79c6902dfebedfd0a2237d8",
+      "binary": "4de394dc305c99f86b9ab0d294509dd4cba89d588df9e505bba8938445bcc63f",
+      "output": "42"
+    },
+    {
+      "name": "behavior",
+      "sha256": "3279771789acda9ec9dbb56d79835c69e2a0abd61cefb798816b9c46d0e3a0ec",
+      "binary": "6cb1743cb96a91d863dfcbe8c942a1c9f3476f964eda73b02cf3777814151ce6",
       "output": "42"
     },
     {
@@ -157,7 +163,17 @@
       "name": "reject-directory-type",
       "sha256": "fc78a6c33c651a7c1b21855b101e9ae9d374ea8838eef25c8e6caf7e162dd6da",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Text, found Int in callable main"
+    },
+    {
+      "name": "reject-behavior-type",
+      "sha256": "69d7122fef0fd379dd81c7c488b72fc6e088d2f2da108b60bda041a5112b3c49",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_BEHAVIOR: expected a fieldless enum in callable $actor_0"
+    },
+    {
+      "name": "reject-behavior-family",
+      "sha256": "b497f92c4d99e50e5775147717d46297e8b4e3d2918ec29c04892baf0961791c",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_BEHAVIOR: use one fieldless enum per actor in callable $actor_0"
     }
   ],
-  "compilerBinary": "554cc7a36bafdf2ad9a0edba8b4b3fff409756e6e240d810429aeb920991bba3"
+  "compilerBinary": "ad48820b24f883eddf7faa30fbe9da52ac68c63eacf8c58d8cfb325a394a80bf"
 }
