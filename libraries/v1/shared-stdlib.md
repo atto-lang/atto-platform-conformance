@@ -322,6 +322,82 @@ Executed commands covered 42 canonical tests, the alignment oracle, 16 backend
 profile tests, immutable locks, SMT and the shared allocator host test.
 Origin required checks and independent reviews remain outstanding.
 
+## January 2 source ownership and rollout
+
+The source audit inspected 23 public `atto-source.*` repositories and the
+renamed `atto-runtime.wasm` repository using locally fetched main Git refs.
+Refs advanced during the audit, so each row identifies its exact commit and
+root tree. The tool verifies pinned bytes against trusted common-source main.
+The percentages measure `.atto` library bytes, excluding fixtures and
+experimental sources under the tool's normal inventory. The total includes
+actor-tier bytes where applicable. `n/a` means there are no in-scope source
+bytes for that layer; it provides no compiler or library maturity evidence.
+
+| Repository / exact audited commit | Git tree | Core | Alloc | Std | Total | Shared files / files |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [atto-source.atto](https://github.com/atto-lang/atto-source.atto/tree/32d17411d139c00f933bc6ba97ef683342d21fde) | `d8ccb4f83ad54260871fddb538b8cfd4fe054f07` | 34.73% | 37.04% | 30.74% | 33.83% | 6/15 |
+| [atto-source.c](https://github.com/atto-lang/atto-source.c/tree/851ac1ea55ff9f86a74e97227e65453d487b5124) | `acb35d7a44ec29697c37d10fa41439f4ee1ca759` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.compcert](https://github.com/atto-lang/atto-source.compcert/tree/54ec46d988c35ae4d177633400f222c4b3e228a2) | `f4f0494974aac67daab1cc57c9872e2c77201953` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.cranelift](https://github.com/atto-lang/atto-source.cranelift/tree/1264e5358293ef9dbff6f3ebd8f4b11aec48162b) | `16d73b677faf737bba0a5f0897c2bc6aa1810a91` | 97.76% | 100.00% | 97.97% | 98.48% | 168/172 |
+| [atto-source.forge](https://github.com/atto-lang/atto-source.forge/tree/82af7780d9d0f07192791f6766206680f3bcb7e7) | `ecdaf6e8cbf106b853671cfa16a38e4278efd844` | 90.28% | 87.07% | 97.81% | 94.43% | 51/56 |
+| [atto-source.gcc](https://github.com/atto-lang/atto-source.gcc/tree/f13a337a98e9aa85e36e4656165d080934e460e7) | `4a7b34d1ea4a37563738c61080d14f6b9b37c74c` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.graal](https://github.com/atto-lang/atto-source.graal/tree/94e9f9732cb5ae632aec5d84da0b51c22d66d1bd) | `92d90e633851af7b99fc942be0e5f816d81b2521` | 91.33% | 96.72% | 74.84% | 84.08% | 171/207 |
+| [atto-source.haskell](https://github.com/atto-lang/atto-source.haskell/tree/51cd156c0ef25b1e70d8ecc8ba0de8646c955a2e) | `cda0f27f1cedf23fe8b2ba528815cadea6e9012a` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.hdl](https://github.com/atto-lang/atto-source.hdl/tree/afa68027e218904c98b43916df737c66088c7bcd) | `635dfb36bc2fc0989efc1e97afa687dbe6068028` | 95.51% | 82.41% | 91.93% | 91.37% | 36/44 |
+| [atto-source.java](https://github.com/atto-lang/atto-source.java/tree/ed57db2876a438667d77ee6ae9577c836e90d4b4) | `82aca96b86772906753e67a543972659096eb5a7` | 91.33% | 96.72% | 74.84% | 84.08% | 171/207 |
+| [atto-source.js](https://github.com/atto-lang/atto-source.js/tree/40d20d7bbf3a8489a1baacf8d4a4edfdd133500c) | `84855652f6c7e4a8738773e3b852a61f68d1e34c` | 86.35% | 84.88% | 98.89% | 93.58% | 42/51 |
+| [atto-source.lean](https://github.com/atto-lang/atto-source.lean/tree/980b4fe5c1af55d9200e80bb1762776557ff6c27) | `2bda150a019837ab3f9c962b86ec4d7efbab7b80` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.llvm](https://github.com/atto-lang/atto-source.llvm/tree/67815df856684c231b1b5786e81ac848c24bfb9d) | `50cdc910118374df03ad8bae8538e522716e8133` | 87.83% | 94.99% | 91.86% | 91.85% | 164/184 |
+| [atto-source.mini](https://github.com/atto-lang/atto-source.mini/tree/c630c9a7be066fefe75e6249f639945abdcaa650) | `47585c83c08f685eda064bc12fafd4c912079067` | 100.00% | n/a | n/a | 100.00% | 1/1 |
+| [atto-source.mlir](https://github.com/atto-lang/atto-source.mlir/tree/21a30c00a10f92e5d45b7c95e3c73c58d1d37194) | `c61ce38f966df67c48bb0c93dd4b8440d440efb2` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.net](https://github.com/atto-lang/atto-source.net/tree/f545b8f5ea55c56fd1ca6beb86aa36cc9851e6a3) | `d35339bca20a63e9ce6b4278411f0b96b7963c00` | 95.72% | 98.36% | 91.54% | 94.85% | 174/190 |
+| [atto-source.ocaml](https://github.com/atto-lang/atto-source.ocaml/tree/b4b367d27d4089baf53b5afeaa216bf7ce6d113d) | `4b9c7c52275fe0b88c800d8df702d52bf09b19e0` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.qbe](https://github.com/atto-lang/atto-source.qbe/tree/9c2bf970b32148bdd589ca9a8752e71d76f6dfca) | `79c161c515b543245be51a6f319135026340913a` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.realtime](https://github.com/atto-lang/atto-source.realtime/tree/74732291bcbc1f95fc9dfd66d72684f18396bedc) | `803de1b2e483ef5eaed4202ed1bd3cc34e3d9740` | 11.80% | 0.00% | 0.00% | 6.49% | 2/13 |
+| [atto-source.rs](https://github.com/atto-lang/atto-source.rs/tree/1f501f7fae55674a876f9c17f2cf7206a977dfc1) | `e73b519dbc13bb6a96834fd550e3cd62d4cacaac` | 96.95% | 97.89% | 92.28% | 95.47% | 174/183 |
+| [atto-source.rust](https://github.com/atto-lang/atto-source.rust/tree/7fcef9653e1cd6d27e6ea91b0a9c1c9d884e2a5f) | `fd86ce1fbc07f9e5fe2bd7ed9b2facd5d52ea7d2` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-runtime.wasm](https://github.com/atto-lang/atto-runtime.wasm/tree/a897fa76c477d9a0c8ea0f52096ff14cc0a624e3) | `964f2cad4a50910b0c8a170c99bbea41fa9bd416` | 88.59% | 100.00% | 98.27% | 96.36% | 57/61 |
+| [atto-source.wasmtime](https://github.com/atto-lang/atto-source.wasmtime/tree/43d92945405f8462fc973fd3b42e5f1a44bfda10) | `53c0f7106e24581452afb0c1734c88f6162b9850` | n/a | n/a | n/a | n/a | 0/0 |
+| [atto-source.zig](https://github.com/atto-lang/atto-source.zig/tree/d57aa75bac6584e661b68c3dde1c412a2bfff687) | `43cb6f4f91f721e7e0318eda8e57a3f0cb1aeaf3` | n/a | n/a | n/a | n/a | 0/0 |
+
+The older common arena candidate [#572](https://github.com/atto-lang/atto-common-source/pull/572)
+is merged, as are the earlier LLVM, Rust, .NET and conformance receipts.
+The newer shared registry work makes several previous draft percentages
+historical. The following current drafts were qualified against their actual
+new base and retain its production source pins.
+
+| Draft | Head / tree | Core | Alloc | Std | Verification |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `8dcc75db4db108ac206666610cff811a931caf6e` / `2f4a6289a392eb80e5f531962c5548c7e1a98584` | 60.83% | 100% | 76.18% | 16 source tests, 1,540 externally compiled Stage-0 scalar cases. Full native bootstrap build requires a newer LLVM compiler. |
+| [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `a66b4ce5ac926765f8f88e36e6f9716b9756d485` / `1159cfdfd61e6ba3bdbfb510bb73db05176610ee` | 91.33% | 96.72% | 74.84% | 35 library harness cases, 42 executed targeted JUnit tests; all ten new guests returned 42; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
+| [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
+| [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
+
+All four draft committed-tree audits and baseline comparisons passed. The Atto
+bootstrap retains the legacy actor probe IDs as a local extension. Realtime
+has three full variants for explicit-clock performance, guarded single-division sizing and
+its existing sampling/module contract. Realtime's common library candidates
+were separately exercised by other compilers: Java passed the five portable
+core units and std/test_assert, but rejected standalone std/assert with an
+Error-subtype throw admission diagnostic. The older Rust compiler rejected
+three combined-condition fixtures; the newly built Rust draft passed all five
+core units. Its hosted assertion and test-result guests were rejected by
+generic-constraint and constructor-arity admission respectively. These runs
+establish cross-backend source evidence only.
+
+The realtime alloc gap is its preallocated trace-ring admission policy. The
+candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
+hoists that API to pure core source. Head
+`a024a957e507ee18b2fc502ee9567cac0dc327ad`, tree
+`ac0e24cd21b514ce1f818740dd0f860a1b0282b0`. Source SHA-256
+`1ec34bb87573a635fd8f111912eaf76313d564c92691634c4b3701c2b7fe8565`,
+fixture SHA-256 `ebc7ecfeb8faf3c335b997232f6e8f7c05f3c33bcb99c76c7ec7ff6a872ab002`.
+Rust Wasm, LLVM native and Java staged guests returned 42 for the exact 18-case
+fixture. The common host/profile suite passed 47 source tests and 26 profile
+tests, and 183 of 184 units have shared guest fixtures. Realtime production
+adoption awaits the trusted main landing. Origin qualification and independent
+review remain outstanding for the new drafts.
+
 ## Default-branch inventory
 
 The 2026-12-12 snapshot inspected 14 default-branch Git trees and found no
