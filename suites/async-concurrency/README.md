@@ -8,6 +8,11 @@ The tests use the pinned [AttoLang Java compiler and runtime](https://github.com
 as a Maven dependency. The native carrier is built from that same source tree.
 The [language specification](https://github.com/atto-lang/atto-spec) defines the language contract.
 
+The embedded select-arm, actor-wait and untrusted-actor programs use the
+assignment spelling accepted by compiler revision `3f709fbf`. They are
+compatibility inputs for that revision. When changing the pin, rerun all
+three cases with the updated grammar.
+
 ## Run
 
 Install JDK 21 or 25, Maven, Git, and a C compiler on Linux or macOS, then run:
