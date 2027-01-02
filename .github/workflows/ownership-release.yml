@@ -22,8 +22,48 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
-  replay:
+  reference:
     needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: atto-lang/atto-borrow-checker.rs
+          ref: e31de78d2a3ac942731b43d3943d19e3b42c62ab
+          path: checker
+          persist-credentials: false
+      - name: Run the independent Rust checker and compare the recorded guest results
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C checker rev-parse 'HEAD^{tree}')" = 31d999c03e6c6212efbf20d16c0cd090076fe8b0
+          cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml --bin standalone
+          cargo build --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" --no-default-features --bin atto-borrow-check
+          runner=tools/ownership-contract/target/debug/standalone
+          for version in v2 v3; do
+            "$runner" checker "$RUNNER_TEMP/build/debug/atto-borrow-check" "$version" > "$RUNNER_TEMP/$version.json"
+          done
+          for backend in java graal llvm cranelift net rs; do
+            "$runner" compare "$RUNNER_TEMP/v3.json" "evidence/ownership-v3/$backend.json"
+          done
+          printf 'report=%s\n' "$(jq -c . "$RUNNER_TEMP/v3.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standalone-ownership
+          path: |
+            ${{ runner.temp }}/v2.json
+            ${{ runner.temp }}/v3.json
+          if-no-files-found: error
+  replay:
+    needs: [inventory, reference]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -142,3 +182,10 @@ jobs:
             .contract_blob == $blob and (.results | length == 200) and
             .failures == 0 and all(.results[]; .matched == true)' report.json
           exit "$status"
+      - name: Compare independent verdicts and fixture identities
+        env:
+          REFERENCE_REPORT: ${{ needs.reference.outputs.report }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$REFERENCE_REPORT" > "$RUNNER_TEMP/reference.json"
+          tools/ownership-contract/target/debug/standalone compare "$RUNNER_TEMP/reference.json" report.json

@@ -1,4 +1,45 @@
-# JVM ownership replay
+# Ownership replay
+
+## Standalone reference checker
+
+Run this comparison separately from each compiler. Each compiler must keep
+its own ownership analysis in the normal compilation pipeline. The standalone
+result covers source diagnostics only. It supplies no guest execution result.
+
+From a clean platform checkout with a clean sibling checkout of the checker,
+run the following commands with Rust and GNU timeout available.
+
+```sh
+checker=../atto-borrow-checker.rs
+cargo build --locked --manifest-path "$checker/Cargo.toml" --bin atto-borrow-check
+cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml --bin standalone
+for version in v2 v3; do
+  tools/ownership-contract/target/debug/standalone "$checker" \
+    "$checker/target/debug/atto-borrow-check" "$version" > "../standalone-$version.json" || exit 1
+done
+```
+
+The report includes the checker revision, tree, binary blob, contract blob
+and raw error codes. The CLI's specific `E_OWNERSHIP_OPERATOR_IN_SIGNATURE`
+maps to the platform's `E_SIGNATURE`. A different ownership error cannot
+satisfy a case with a required diagnostic. Cases without a prescribed code
+still require an ownership rejection. Warnings, missing paths, repeated files
+and checker process failures cannot supply a pass.
+
+Compare the independently produced reports with the same contract version.
+
+```sh
+tools/ownership-contract/target/debug/standalone compare ../standalone-v3.json java-v3.json
+```
+
+The release workflow builds [the reference checker](https://github.com/atto-lang/atto-borrow-checker.rs/pull/188)
+in a separate job. It verifies all input file blobs, the contract blob,
+admission or rejection, and the expected execution status for each backend.
+Every compiler runs without the checker binary in its job. The reports are
+compared only after the compiler has finished. The v3 snapshot comparison
+is separate from the live replay of each pinned compiler.
+
+## JVM ownership replay
 
 Run from the root of atto-platform-conformance. Use fresh, clean compiler checkouts and a matching GraalVM JDK 25 on PATH. Both builds require Maven and a C compiler. The launcher uses GNU timeout.
 
