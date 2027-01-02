@@ -4,7 +4,7 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {inventory, javaLane, passed, receipts, run} from './spin-matrix.mjs';
+import {javaLane, passed, receiptManifest, receipts, run} from './spin-matrix.mjs';
 
 test('the hosted runtime cannot supply the direct compiler result',()=>{
   const aot = {status:'PASSED_SUITE'}, graal = {status:'PASSED_HOSTED_SUITE'};
@@ -43,51 +43,22 @@ test('reject swapped checkouts, probes and adapters before launching a compiler'
   }
 });
 
-// Reduced receipt schema. The new actor-profile lines represent required
-// future execution evidence, not an already-passing full guest run.
-const lines = [
-  "BOUNDED_HTML_TEXT_GUEST_PASS",
-  "HTML_TEXT_GUEST_PASS=42",
-  "{\"checks\": 151, \"functional_checks\": 126, \"raw_wire_checks\": 25, \"result\": \"PASS\"}",
-  "{\"fixture\": \"profiled-concurrent-server.atto\", \"shared\": 16, \"isolated\": 16, \"accepted\": 33, \"completed\": 33, \"active\": 0, \"peak_active\": 12, \"routing_samples\": 32, \"result\": \"PASS\"}",
-  "SPIN_DUAL_RENDER_GUEST_PASS shared=16 isolated=16 exact_pages=32",
-  "SPIN_MIXED_GUEST_PASS shared=8 isolated=8",
-  "serial responses=8 receive_peak=1",
-  "concurrent responses=8 receive_peak=4",
-  "pooled workers=4 responses=16",
-  "SPIN_ACTOR_PROFILES_GUEST_PASS unary=8 serial=8 concurrent=8 pooled=16",
-  "SPIN_LOCAL_CANDIDATE_TESTS_PASS programs=18 modules=6 linked_executed=4 linked_blocked_not_executed=0"
-];
-const expected = {programs:18, modules:6, linked:4};
-test('requires every independent receipt',()=>{
-  assert.equal(receipts(lines.join('\n'),expected),true);
-  for (const i of lines.keys()) {
-    assert.equal(receipts(lines.filter((_,j)=>i!==j).join('\n'),expected),false);
-  }
+test('the Rust checker accepts the complete portable replay and rejects contradictory rows',()=>{
+  const tests = spawnSync('cargo',['test','--locked','--manifest-path',receiptManifest],{encoding:'utf8'});
+  assert.equal(tests.status,0,tests.stdout+tests.stderr);
+  const execution = readFileSync(new URL('./spin-receipts/src/valid.txt',import.meta.url),'utf8');
+  const sources = execution.split('\n').filter(line=>/^(CHECK|MODULE|LINKED CANDIDATE)/.test(line))
+    .map(line=>line.split(': ')[1]);
+  const probes = sources.filter(p=>!p.startsWith('src/') && p!=='examples/render_support/page.atto');
+  const probe = ['CONTROL java',...probes.map(p=>'PROBE java '+p),
+    'COMPILE_ONLY backend=java passed=6 failed=0 guest_execution=NOT_EXECUTED'].join('\n');
+  const row = {backend:'java',spin:'spin-commit',compiler:'compiler-commit',adapter:'adapter-blob',
+    sources,probe,execution};
+  assert.deepEqual(receipts(row),{programs:2,modules:2,linked:4});
+  assert.throws(()=>receipts({...row,backend:'graal'}),/CONTROL/);
+  assert.throws(()=>receipts({...row,execution:execution+'serial responses=8 receive_peak=2'}),/serial/);
 });
-test('rejects partial work, missing overlap, leaks and skipped guests',()=>{
-  for (const [from,to] of [['"checks": 151','"checks": 144'],
-    ['"functional_checks": 126','"functional_checks": 119'],['"raw_wire_checks": 25','"raw_wire_checks": 24'],
-    ['"active": 0','"active": 1'],
-    ['"peak_active": 12','"peak_active": 1'],['exact_pages=32','exact_pages=31'],
-    ['linked_blocked_not_executed=0','linked_blocked_not_executed=1'],
-    ['serial responses=8 receive_peak=1','serial responses=8 receive_peak=2'],
-    ['concurrent responses=8 receive_peak=4','concurrent responses=8 receive_peak=1'],
-    ['pooled workers=4 responses=16','pooled workers=5 responses=16']]) {
-    assert.equal(receipts(lines.join('\n').replace(from,to),expected),false);
-  }
-});
-test('requires the exact program and module counts of the checkout',()=>{
-  const log = lines.join('\n');
-  for (const [from,to] of [['programs=18','programs=1'],['programs=18','programs=17'],['modules=6','modules=1'],
-    ['modules=6','modules=7']]) assert.equal(receipts(log.replace(from,to),expected),false);
-  assert.equal(receipts(log,{...expected, programs:22}),false);
-  assert.equal(receipts(log,{...expected, linked:3}),false);
-});
-test('counts sources in the classes the Spin script uses',()=>{
-  assert.deepEqual(inventory(['src/http.atto','examples/render_support/page.atto','examples/mixed.atto',
-    'tests/server.atto','tests/fixtures/html-text-width-v1.atto']),{programs:2, modules:2, linked:1});
-});
+
 test('a timeout keeps partial output and kills grandchildren in other process groups',async()=>{
   const dir = mkdtempSync(join(tmpdir(),'spin-matrix-'));
   try {

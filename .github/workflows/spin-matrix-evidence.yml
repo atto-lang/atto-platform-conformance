@@ -1,0 +1,31 @@
+name: Spin matrix evidence tests
+on:
+  pull_request:
+    paths:
+      - 'tools/demo-parity/spin-matrix*.mjs'
+      - 'tools/demo-parity/spin-receipts/**'
+      - '.github/workflows/spin-matrix-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipt-validator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Test the receipt validator and launcher
+        working-directory: tools/demo-parity
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CARGO_TARGET_DIR: ${{ runner.temp }}/spin-receipts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git rev-parse HEAD 'HEAD^{tree}'
+          cargo fmt --check --manifest-path spin-receipts/Cargo.toml
+          cargo clippy --locked --manifest-path spin-receipts/Cargo.toml --all-targets -- -D warnings
+          node --test spin-matrix.test.mjs

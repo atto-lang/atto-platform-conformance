@@ -1,6 +1,6 @@
 # Spin server matrix
 
-Run on a POSIX host with Git, Node 22+, Python 3, Bash, GNU timeout and curl and loopback networking with port 8080 free. Use a clean Spin checkout with its committed router and telemetry submodules initialized. The runner records the actual checkout revision. The runner records the exact candidate revision and tree. Run only trusted, reviewed launchers. Keep config and output outside all checkouts.
+Run on a POSIX host with Git, Node 22+, Rust and Cargo, Python 3, Bash, GNU timeout, curl and loopback networking with port 8080 free. Use a clean Spin checkout with its committed router and telemetry submodules initialized. The runner records the exact candidate revision and tree. Run only trusted, reviewed launchers. Keep config and output outside all checkouts.
 
 ```sh
 node --test tools/demo-parity/spin-matrix.test.mjs
@@ -31,6 +31,8 @@ Both checkouts need their canonical GitHub origin. The runner checks that each p
 ```
 
 This partial example includes a diagnostic LLVM C++ build. Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+
+The [Rust receipt checker](spin-receipts/src/main.rs) binds each result to the expected backend, Spin commit, compiler commit and adapter Git blob. It compares the probe, module, program and linked guest paths with the tracked Atto sources. Each required receipt must occur once. Missing, repeated and conflicting observations fail the row. The runner preserves the child output for diagnosis. Its tests use a reduced synthetic log and exercise the checker only.
 
 The current HTTP receipt requires 126 functional checks and 25 wire checks. The Graal run must pass as `PASSED_HOSTED_SUITE`. It never satisfies the Java row. The Java native adapter currently targets HTTP programs. The portable matrix also requires scalar programs, so a successful native HTTP run alone leaves the full qualification open.
 

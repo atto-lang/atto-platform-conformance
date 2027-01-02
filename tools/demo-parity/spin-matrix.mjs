@@ -7,7 +7,7 @@ import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift', graal:'graal'};
 const javaLanes = {
@@ -28,8 +28,6 @@ export function javaLane(name, origin, spin, probe, adapter) {
     throw Error(name+' requires Spin’s '+lane.adapter+' for the probe and execution');
   return lane;
 }
-const LINKED = new Set(['alloc-budget-growth-v2','alloc-budget-growth-monotonic-v6',
-  'escape-reserve-composition-v7','html-text-width-v1'].map(n=>'tests/fixtures/'+n+'.atto'));
 const signalPid = (pid, name) => { try { process.kill(pid, name); } catch (e) {
   if (e.code!=='ESRCH' && e.code!=='EPERM') throw e; } };
 // Kill the child, its descendants and their process groups. GNU timeout, which
@@ -91,35 +89,14 @@ function revision(root) {
 function digest(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
-// The classes scripts/check-portable-server.sh counts, from the tracked sources.
-export function inventory(paths) {
-  const counts = {programs:0, modules:0, linked:0};
-  for (const path of paths) {
-    if (path.startsWith('src/') || path==='examples/render_support/page.atto') counts.modules++;
-    else if (LINKED.has(path)) counts.linked++;
-    else counts.programs++;
-  }
-  return counts;
-}
-export function receipts(log, {programs, modules, linked}) {
-  const lines = log.split(/\r?\n/);
-  const records = lines.filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
-  return records.some(r=>r.result==='PASS' && r.checks===151 &&
-      r.functional_checks===126 && r.raw_wire_checks===25) &&
-    records.some(r=>r.result==='PASS' && r.fixture==='profiled-concurrent-server.atto' &&
-      r.shared===16 && r.isolated===16 && r.accepted===33 && r.completed===33 &&
-      r.active===0 && Number.isInteger(r.peak_active) && r.peak_active>=2 &&
-      r.peak_active<=33 && r.routing_samples===32) &&
-    lines.includes('SPIN_DUAL_RENDER_GUEST_PASS shared=16 isolated=16 exact_pages=32') &&
-    lines.includes('SPIN_MIXED_GUEST_PASS shared=8 isolated=8') &&
-    lines.includes('serial responses=8 receive_peak=1') &&
-    lines.some(l=>/^concurrent responses=8 receive_peak=[2-8]$/.test(l)) &&
-    lines.includes('pooled workers=4 responses=16') &&
-    lines.includes('SPIN_ACTOR_PROFILES_GUEST_PASS unary=8 serial=8 concurrent=8 pooled=16') &&
-    lines.includes('BOUNDED_HTML_TEXT_GUEST_PASS') &&
-    lines.includes('HTML_TEXT_GUEST_PASS=42') &&
-    programs>0 && modules>0 && linked===LINKED.size &&
-    lines.includes(`SPIN_LOCAL_CANDIDATE_TESTS_PASS programs=${programs} modules=${modules} linked_executed=${linked} linked_blocked_not_executed=0`);
+// Keep evidence validation in the Rust checker shared by all five rows.
+export const receiptManifest = fileURLToPath(new URL('./spin-receipts/Cargo.toml',import.meta.url));
+export function receipts(input) {
+  const result = spawnSync('cargo',['run','--quiet','--locked','--manifest-path',receiptManifest],
+    {encoding:'utf8',input:JSON.stringify(input),timeout:180000});
+  if (result.error) throw result.error;
+  if (result.status!==0) throw Error(result.stderr.trim() || 'Spin receipt validation failed');
+  return JSON.parse(result.stdout);
 }
 async function check(spin, sha, name, cfg, row) {
   if (!cfg) return;
@@ -147,15 +124,17 @@ async function check(spin, sha, name, cfg, row) {
     throw Error('Incomplete compiler probe inventory');
   if (!adapter) { row.status='PARTIAL'; return; }
   row.adapterHash = digest(adapter);
-  row.expected = inventory(git(spin,'ls-files','--','*.atto').split('\n'));
+  const sources = git(spin,'ls-files','-z','--','*.atto').split('\0').filter(Boolean);
+  row.adapterBlob = git(spin,'hash-object','--',adapter);
   const cli = name;
   row.execution = await run(spin,'bash',['scripts/check-portable-server.sh',cli,sha,root,row.compiler,adapter],env);
   if (revision(spin)!==sha || revision(root)!==row.compiler ||
       digest(adapter)!==row.adapterHash || digest(probe)!==row.probeHash)
     throw Error('Source or launcher changed during execution');
-  const identity = 'BACKEND='+cli+'\nSPIN_HEAD='+sha+'\nCOMPILER_HEAD='+row.compiler+'\n';
-  const success = row.execution.exit===0 && row.execution.stdout.includes(identity) && receipts(row.execution.stdout, row.expected);
-  row.status = success ? (name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE') : 'FAILED';
+  if (row.execution.exit!==0) { row.status='FAILED'; return; }
+  row.expected = receipts({backend:cli,spin:sha,compiler:row.compiler,adapter:row.adapterBlob,
+    sources,probe:row.check.stdout,execution:row.execution.stdout});
+  row.status = name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE';
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const spin=realpathSync(process.argv[2]), config=JSON.parse(readFileSync(process.argv[3],'utf8'));
