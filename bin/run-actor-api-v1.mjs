@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 
 const [backend, checkout, executable, runtime] = process.argv.slice(2);
 const fixtures = fileURLToPath(new URL('../fixtures/actor-api-v1/', import.meta.url));
-const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle', 'pipe-self', 'watch', 'directory'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle', 'pipe-self', 'watch', 'directory', 'behavior'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
-  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type'];
+  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family'];
 const names = [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
@@ -86,6 +86,7 @@ function guest(name) {
     assert.ok(compiled.status > 0, name + ' compiled unexpectedly');
     const diagnostic = String(compiled.stderr).trim();
     assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE|PARSE|SYNTAX)/i, name);
+    if (name.startsWith('reject-behavior-')) assert.match(diagnostic, /E_ACTOR_BEHAVIOR/);
     if (name === 'reject-directory-type') assert.match(diagnostic, /string|text/i);
     if (name === 'reject-watch-arity') assert.match(diagnostic, /E_ACTOR_WATCH/);
     if (name === 'reject-pipe-source') assert.match(diagnostic, /future/i);

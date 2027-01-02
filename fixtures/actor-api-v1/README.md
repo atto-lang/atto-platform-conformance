@@ -112,3 +112,11 @@ witness. A successful result carries another reference of the same actor
 type. Missing, terminated and differently typed entries return an error.
 The shared fixture checks that even two declarations with identical
 mail types cannot be confused.
+
+## Typed behavior
+
+A serial int mail receiver can select a fieldless enum value using
+`self.become(Mode.Open)` and check it on subsequent turns with
+`self.is_behavior(Mode.Open)`. These operations require one enum family.
+A fresh actor has no selected value. The mode belongs to the current
+incarnation and the handler still receives explicit ActorMail.
