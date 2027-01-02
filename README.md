@@ -108,6 +108,8 @@ Execute portable language fixtures and record target-specific results.
 
 The [event-sourced actor registry](contracts/event-sourced-actors-v1.json) defines ES01–ES24 positive/negative targets and starts all ten backend profiles as `NOT_EXECUTED`. The [registry integrity test](tests/event-sourced-actors-v1-registry.test.mjs) checks IDs, controls, status vocabulary and the distinction between durable snapshots, state changefeeds and append-only domain-event journals. Run `node --test tests/event-sourced-actors-v1-registry.test.mjs`. This validates registry structure only; it does not execute an AttoLang compiler, guest, event journal or storage provider. Do not count this test as event-sourcing support.
 
+The [inverted objects contract](contracts/inverted-objects-v1.json) has 5 programs that must run and 6 that must be refused. They use classes, structs, `impl` blocks and actor state whose objects are stored in columns. The [evidence file](contracts/inverted-objects-v1-evidence.json) says what Cranelift, LLVM, .NET, Java and Graal do with each, and where they differ. [Its test](tests/inverted-objects-v1.test.mjs) checks that the files fit together. It runs no compiler.
+
 The [durable keyed actor contract](contracts/durable-keyed-actors-v1.json) has 21 cases (DK01-DK21) for actors whose state the host saves per key: storage, admission of messages, upgrades, processes that share the keys, and operation. The [evidence file](contracts/durable-keyed-actors-v1-evidence.json) names for each case the test of Java, .NET and LLVM that ran it, and the run. [Its test](tests/durable-keyed-actors-v1.test.mjs) checks that both files fit together. It runs no compiler. Run `node --test tests/durable-keyed-actors-v1.test.mjs`.
 
 ## Repository responsibilities

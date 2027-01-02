@@ -1,0 +1,14 @@
+// The loop lends each row for writing, so its body cannot read the array by another way.
+define inverted class Row as
+  pub let String title;
+  pub let int n;
+  constructor(String title, int n) { self.title = title; self.n = n; }
+  pub rename(String title): void { self.title = title; return; }
+  pub add(int by): void { self.n = self.n + by; return; }
+end
+pub fnc main(): int {
+  const mut rows = new InvertedArray<Row>();
+  rows.add(new Row("a", 1));
+  for (borrow! mut row of rows) { row.add(rows[0].n); }
+  return 0;
+}

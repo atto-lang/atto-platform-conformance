@@ -1,0 +1,20 @@
+// `erase_swap` moves the last row into the gap, with every column of it.
+define inverted class Item as
+  pub let String title;
+  pub let int count;
+  pub let double price;
+  constructor(String title, int count, double price) { self.title = title; self.count = count; self.price = price; }
+end
+fnc report(): String {
+  const mut items = new InvertedArray<Item>();
+  items.add(new Item("a", 1, 0.5)); items.add(new Item("b", 2, 1.5)); items.add(new Item("c", 3, 2.5));
+  items.erase_swap(0);
+  let String out = to_string(items.size);
+  for (const item of items) { set out <- out + " " + item.title + to_string(item.count) + "x" + to_string(item.price); }
+  items.erase_swap(1); items.erase_swap(0);
+  return out + " " + to_string(items.size);
+}
+pub susp fnc main(): int {
+  stdio.println(report());
+  return 0;
+}
