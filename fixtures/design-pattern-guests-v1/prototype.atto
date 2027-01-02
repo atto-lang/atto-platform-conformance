@@ -7,7 +7,7 @@ define class Prototype as
 end
 pub fnc main(): int {
   let original = new Prototype();
-  let clone = copy!! original;
+  val clone = copy!! original;
   block {
     val writer = borrow! mut clone;
     writer.value = 42;

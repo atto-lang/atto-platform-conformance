@@ -8,7 +8,7 @@ define class Builder as
   pub build(): int { return self.width * self.height; }
 end
 pub fnc main(): int {
-  let b = new Builder();
+  val b = new Builder();
   // Explicit exclusive loan: no implicit mutable self authority.
   block {
     val writer = borrow! mut b;

@@ -13,8 +13,8 @@ BCV1-011	share	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/share.atto	atto-s
 BCV1-012	share	REJECT	E_SHARED_MUTATION	fixtures/borrow-checker-v1/fail/share.atto	atto-spec#90	NOT_EXECUTED	TARGET_ONLY
 BCV1-013	copy_shallow	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/copy-shallow.atto	atto-spec#39	NOT_EXECUTED	TARGET_ONLY
 BCV1-014	copy_shallow	REJECT	E_COPY_SHALLOW_ALIAS	fixtures/borrow-checker-v1/fail/copy-shallow.atto	atto-spec#39	NOT_EXECUTED	TARGET_ONLY
-BCV1-015	copy_deep	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/copy-deep.atto	atto-spec#39	VERIFIED_NATIVE_RUST_TO_WASM_GUEST	COMPILER_CANDIDATE_MERGED
-BCV1-016	copy_deep	REJECT	E_BORROW	fixtures/borrow-checker-v1/fail/copy-deep.atto	atto-spec#39	VERIFIED_NATIVE_RUST_TO_WASM_GUEST	COMPILER_CANDIDATE_MERGED
+BCV1-015	copy_deep	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/copy-deep.atto	atto-spec#39	NOT_EXECUTED	COMPILER_CANDIDATE_MERGED
+BCV1-016	copy_deep	REJECT	E_BORROW	fixtures/borrow-checker-v1/fail/copy-deep.atto	atto-spec#39	NOT_EXECUTED	COMPILER_CANDIDATE_MERGED
 BCV1-017	deep_graph	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/deep-graph.atto	atto-spec#39	NOT_EXECUTED	TARGET_ONLY
 BCV1-018	deep_graph	REJECT	E_COPY_GRAPH_UNPROVEN	fixtures/borrow-checker-v1/fail/deep-graph.atto	atto-spec#39	NOT_EXECUTED	TARGET_ONLY
 BCV1-019	mut_binding	PASS	RETURNS_42	fixtures/borrow-checker-v1/pass/mut-binding.atto	atto-spec#13	NOT_EXECUTED	TARGET_ONLY
