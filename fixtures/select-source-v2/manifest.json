@@ -107,7 +107,7 @@
     {
       "id": "default-continuation",
       "path": "default-continuation.atto",
-      "gitBlobSha1": "c85b9fa8cd8c5f28954aa0afc4f4de870ca893c2",
+      "gitBlobSha1": "d99aa4caa70f91cd1adaaf602f2abfbbecc34241",
       "evidenceStatus": "not-executed",
       "expected": {
         "java-graalvm": {

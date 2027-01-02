@@ -639,20 +639,22 @@
       "id": "HU20",
       "profile": "dotnet",
       "status": "TESTED",
-      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53185845109",
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53214248814",
       "runner": "ubuntu-24.04 and ubuntu-24.04-arm (public mirror; atto-lang runners had a full queue)",
       "executed_material_steps": 1,
       "source_repo": "atto-lang/atto-source.net",
-      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1473",
-      "source_sha": "df7a64bb7ebb4d46f47ab2ba18d0039e838b1cc8",
-      "source_merge": "9665412916 (net #1473 merged; the gate ran on the PR head source_sha)",
+      "source_pr": "https://github.com/atto-lang/atto-source.net/pull/1489",
+      "source_sha": "c11266aaadb2bb11a948ae62b8e6f26f65ed4b83",
+      "source_merge": "55c96feb37 (net #1489 merged; the gate ran on the PR head source_sha)",
       "markers": [
         "PASS queued variants keep their meaning",
         "PASS old mail that takes too long keeps the old code",
         "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages",
-        "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages, too late"
+        "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages, too late",
+        "PASS late old mail is given up",
+        "PASS shared rules: desk to desk-variants, 1 receives, 2 old messages, too late, gives way"
       ],
-      "notes": "The new enum loses one variant, gains one and moves the others. Queued messages of the lost variant run on the old code, those of kept variants behind them on the new code. With an expired deadline the actor stays on the old code and loses nothing. The cancel policy does not exist on this backend."
+      "notes": "The new enum loses one variant, gains one and moves the others. Queued messages of the lost variant run on the old code, those of kept variants behind them on the new code. With an expired deadline the actor stays on the old code and loses nothing under roll-back. Under cancel, the receives are cancelled with their cleanup, the old messages that are left are lost and counted, and the actor switches."
     },
     {
       "id": "HU09",

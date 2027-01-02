@@ -1,0 +1,128 @@
+{
+  "schema": "atto.constructor-field-lifecycle-evidence.v1",
+  "contract": "contracts/constructor-field-lifecycle-v1.json",
+  "date": "2027-01-01",
+  "platform": "macOS arm64",
+  "method": "Every program was compiled to WebAssembly by the named compiler, built from a commit on main. Accepted programs were run in Node.js; result is the value main returned. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name.",
+  "categories": {
+    "incomplete-initialization": "E_INIT",
+    "read-before-initialization": "E_INIT_READ",
+    "second-assignment": "E_INIT_ONCE",
+    "assignment-not-provably-once": "E_INIT_FLOW"
+  },
+  "not_executed": [
+    "java",
+    "llvm",
+    "net",
+    "wasm",
+    "forge",
+    "cranelift",
+    "js"
+  ],
+  "backends": {
+    "rs": {
+      "repository": "atto-lang/atto-source.rs",
+      "compiler_commit": "96ef0a0c2d679939e3a2967f25f42e5d870330fd",
+      "pull_requests": [
+        2568,
+        2572
+      ],
+      "javascript_output": "Not run here.",
+      "linux_test": {
+        "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53188366929",
+        "commit": "838dbc68ce5c02d6060085eb8c69c39ef16a17d0",
+        "note": "The compiler's own tests, not these programs. The commit contains both pull requests and is an earlier one than the compiler commit above."
+      },
+      "results": {
+        "let-assigned-and-rewritten": {
+          "result": 42
+        },
+        "let-changed-in-loop-after-value": {
+          "result": 42
+        },
+        "val-assigned-out-of-order": {
+          "result": 42
+        },
+        "val-assigned-on-both-branches": {
+          "result": 42
+        },
+        "bare-field-counts-as-val": {
+          "result": 42
+        },
+        "let-val-and-final-together": {
+          "result": 42
+        },
+        "throw-not-taken": {
+          "result": 42
+        },
+        "throw-caught-by-caller": {
+          "result": 42
+        },
+        "throw-through-a-function": {
+          "result": 42
+        },
+        "throw-runs-caller-finally": {
+          "result": 42
+        },
+        "throw-leaves-later-objects-alone": {
+          "result": 42
+        },
+        "throw-on-every-path": {
+          "result": 42
+        },
+        "let-never-assigned": {
+          "accepted": false,
+          "diagnostic": "4:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "val-never-assigned": {
+          "accepted": false,
+          "diagnostic": "4:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "bare-never-assigned": {
+          "accepted": false,
+          "diagnostic": "4:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "let-assigned-on-one-branch": {
+          "accepted": false,
+          "diagnostic": "3:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "let-assigned-only-in-loop": {
+          "accepted": false,
+          "diagnostic": "3:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "let-missing-on-early-return": {
+          "accepted": false,
+          "diagnostic": "4:25: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "throw-on-one-path-leaves-other-unset": {
+          "accepted": false,
+          "diagnostic": "3:5: E_INIT: constructor may complete without initializing field 'a'"
+        },
+        "let-read-before-value": {
+          "accepted": false,
+          "diagnostic": "4:22: E_INIT_READ: read of field 'a' before definite initialization"
+        },
+        "throw-reads-unset-field": {
+          "accepted": false,
+          "diagnostic": "4:30: E_INIT_READ: read of field 'a' before definite initialization"
+        },
+        "val-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "5:9: E_INIT_ONCE: field 'a' might be initialized more than once"
+        },
+        "bare-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "5:9: E_INIT_ONCE: field 'a' might be initialized more than once"
+        },
+        "val-maybe-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "5:9: E_INIT_ONCE: field 'a' might be initialized more than once"
+        },
+        "val-assigned-in-loop": {
+          "accepted": false,
+          "diagnostic": "4:26: E_INIT_FLOW: first write to a field that is not 'let' inside a loop, deferred callback, match or exceptional region is not yet proven exactly once"
+        }
+      }
+    }
+  }
+}

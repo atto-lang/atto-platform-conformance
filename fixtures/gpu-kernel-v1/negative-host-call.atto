@@ -6,7 +6,7 @@ pub gpu fnc saxpy(
     GpuWriteBuffer<f32> out,
     int n
 ): void {
-    const int i = hostCall();
+    const int i = host_call();
     if i < n {
         out[i] = alpha * x[i] + y[i];
     } fi

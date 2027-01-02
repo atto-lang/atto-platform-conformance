@@ -15,7 +15,7 @@
     },
     {
       "path": "catch-guest-error.atto",
-      "git_blob_sha1": "941e118fe913a71d6893e27a4e41eb2b8432bbd2",
+      "git_blob_sha1": "5166fe72767e75fc290e4add936e5eb0d1718059",
       "expected": {
         "result": 7
       }

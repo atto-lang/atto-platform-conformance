@@ -18,7 +18,7 @@ pub susp fnc main(): void {
     let mut int spins = 0;
     while spins < x * 3 {
       rt cooperate;
-      spins = spins + 1;
+      set spins <- spins + 1;
     }
     block {
       val g = stats.lock();

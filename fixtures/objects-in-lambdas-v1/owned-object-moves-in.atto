@@ -1,0 +1,10 @@
+define pub class Shelf as
+    let int size;
+    pub constructor(int size) { self.size = size; }
+    pub fnc count(int n): int { return self.size + n; }
+end
+fnc counter(rebind Shelf shelf): (fnc(int) => int) { return |int n| -> shelf.count(n); }
+pub fnc main(): int {
+    val f = counter(new Shelf(10));
+    return f(5) + f(17);
+}

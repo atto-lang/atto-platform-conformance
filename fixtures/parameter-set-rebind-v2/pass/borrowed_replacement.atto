@@ -2,7 +2,7 @@ define class Person as
     pub let int value = 0;
 end
 fnc choose(rebind Person p, Person bob, bool change): int {
-    if change { set p = bob; }
+    if change { set p <- bob; }
     return p.value;
 }
 pub fnc main(): int {

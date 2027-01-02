@@ -6,7 +6,7 @@ pub susp fnc main(): void {
     let mut int i = 0;
     while i < 5000 {
       writech ch, i;
-      i = i + 1;
+      set i <- i + 1;
     }
     ch.close();
     return;

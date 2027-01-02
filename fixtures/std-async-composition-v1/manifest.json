@@ -768,7 +768,7 @@
         "A14"
       ],
       "expect": "stdout",
-      "text": "Some(1)|two|"
+      "text": "Some(1)|two|two|two|3"
     },
     {
       "source": "stream-op-recursive.atto",
@@ -981,6 +981,14 @@
       "text": "two11"
     },
     {
+      "source": "stream-merge-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "http|gone|gone"
+    },
+    {
       "source": "stream-merge-cancel.atto",
       "plan_ids": [
         "A14",
@@ -1070,6 +1078,22 @@
       ],
       "expect": "stdout",
       "text": "#cancelled23"
+    },
+    {
+      "source": "stream-zip-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "http|gone|gone"
+    },
+    {
+      "source": "stream-zip-all-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "http|gone|gone"
     },
     {
       "source": "stream-neg-merge-empty.atto",
@@ -1267,6 +1291,38 @@
       "source": "capture-shared-mutable.atto",
       "plan_ids": [
         "C04"
+      ],
+      "expect": "fail",
+      "text": "E_MOVED"
+    },
+    {
+      "source": "rethrow-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "http|gone|div"
+    },
+    {
+      "source": "rethrow-closed-channel.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "stdout",
+      "text": "channel is closed|channel is closed"
+    },
+    {
+      "source": "rethrow-neg-message.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "expect": "fail",
+      "text": "throw requires an Error value"
+    },
+    {
+      "source": "rethrow-neg-moved.atto",
+      "plan_ids": [
+        "A14"
       ],
       "expect": "fail",
       "text": "E_MOVED"

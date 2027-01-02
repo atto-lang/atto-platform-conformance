@@ -1,0 +1,19 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+define pub class Step as
+    pub let Option<Item> item;
+    pub constructor(int n) { self.item = Some(new Item(n)); }
+end
+fnc item_of(Step step): Item {
+    match step.item over
+        on Some(v) -> { return take! v; }
+        on None -> { return new Item(0); }
+    end
+}
+pub fnc main(): int {
+    stdio.println("ran");
+    val step = new Step(21);
+    return item_of(step).n + item_of(step).n;
+}

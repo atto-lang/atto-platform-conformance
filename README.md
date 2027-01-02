@@ -57,6 +57,10 @@ Each pair is one declaration written two ways, so declaring both in one program 
 node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v1 -- <command...>
 ```
 
+## Methods that write a field from outside their class
+
+`mtd (mut self: Counter) add(int by) -> int` may write the fields of `Counter`; `(self: Counter)` may not, and `(Counter)` leaves it to the body ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md)). The [fourteen fixtures](fixtures/field-receivers-v1/manifest.json) cover each receiver spelling, both parameter orders, and the programs that must be refused. Run them with `--suite field-receivers-v1`, as above.
+
 ## Programs every compiler must refuse
 
 [`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
@@ -481,6 +485,19 @@ checker test bypassing the parser.
 These results verify the **native-hosted Rust compiler emitting Wasm**. They
 do not prove a wasm32-hosted compiler, independent Java/LLVM/.NET/Forge/Wasm
 backends, or general exception-cleanup and struct-construction safety.
+
+## Constructor field lifecycle
+
+`contracts/constructor-field-lifecycle-v1.json` covers class fields that get
+their first value in the constructor: `let` fields, which may change later,
+and `val` fields, which are assigned exactly once. A field with no binding word
+counts as `val`. It also covers constructors that `throw`. Of its 25 programs,
+12 must run and 13 must be refused. They follow chapter 28 of the language spec.
+
+This replaces two cases of v2 above, where a `let` or `val` field without an
+initializer was refused as unsupported. It is now refused only if the
+constructor leaves it without a value. Only the Rust compiler has run these
+programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
 
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 

@@ -88,7 +88,7 @@ test('negative fixtures independently exercise strict launch admission', () => {
     'host-buffer': ['GPU-LAUNCH-002', /HostBuffer<f32>/],
     'zero-block': ['GPU-LAUNCH-003', /block: \[0, 1, 1\]/],
     'zero-physical-grid': ['GPU-LAUNCH-003', /grid: \[0, 1, 1\]/],
-    'host-geometry-call': ['GPU-LAUNCH-003', /grid: \[hostCall\(\), 1, 1\]/],
+    'host-geometry-call': ['GPU-LAUNCH-003', /grid: \[host_call\(\), 1, 1\]/],
     'bool-geometry': ['GPU-LAUNCH-003', /grid: \[flag, 1, 1\]/],
     'await-in-kernel': ['GPU-LAUNCH-006', /await sleep\(1\)/],
     'aliased-write': ['GPU-LAUNCH-005', /write_twice\(data, data\)/],
