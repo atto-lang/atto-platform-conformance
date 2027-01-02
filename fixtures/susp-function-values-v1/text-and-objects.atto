@@ -1,4 +1,4 @@
-define class Box as pub val int n; pub val String name; end
+define pub class Box as pub val int n; pub val String name; end
 susp fnc apply((susp fnc(Box, String) => String) f, Box box): String { return await f(box, "b"); }
 pub susp fnc main(): int {
   val Box box = new Box(40, "a");

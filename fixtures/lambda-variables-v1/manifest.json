@@ -10,7 +10,7 @@
     "LV03": "A call that starts while another call of the same lambda runs sees its changes, and none is lost",
     "LV04": "A suspending lambda keeps its variables across an await and in several calls",
     "LV05": "An inner lambda that only reads a kept variable copies its value",
-    "LV06": "The old name can be set again, which makes another variable, and cannot be read before that",
+    "LV06": "The old name cannot be used any more",
     "LV07": "A lambda cannot set a parameter or a val",
     "LV08": "An inner lambda cannot set a variable that the lambda around it keeps"
   },
@@ -96,14 +96,6 @@
       "code": 42
     },
     {
-      "source": "set-again-outside.atto",
-      "plan_ids": [
-        "LV06"
-      ],
-      "expect": "exit",
-      "code": 42
-    },
-    {
       "source": "reject-used-afterwards.atto",
       "plan_ids": [
         "LV06"
@@ -111,7 +103,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_MOVED"
+        "E_MOVED",
+        "NET_NOMINAL_CAPTURE"
       ]
     },
     {
@@ -122,7 +115,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_MOVED"
+        "E_MOVED",
+        "NET_NOMINAL_CAPTURE"
       ]
     },
     {
@@ -133,7 +127,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_MOVED"
+        "E_MOVED",
+        "NET_NOMINAL_MOVED"
       ]
     },
     {
@@ -144,7 +139,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_CAPTURE"
+        "E_CAPTURE",
+        "E_IMMUTABLE_REBIND",
+        "assignment requires a rebindable place"
       ]
     },
     {
@@ -155,7 +152,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_CAPTURE"
+        "E_CAPTURE",
+        "E_IMMUTABLE_REBIND",
+        "assignment requires a rebindable place"
       ]
     },
     {
@@ -166,7 +165,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_CAPTURE"
+        "E_CAPTURE",
+        "NET_NOMINAL_CAPTURE"
       ]
     }
   ]

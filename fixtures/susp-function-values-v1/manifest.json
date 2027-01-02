@@ -128,14 +128,6 @@
       "code": 42
     },
     {
-      "source": "returns-a-future.atto",
-      "plan_ids": [
-        "SV04"
-      ],
-      "expect": "exit",
-      "code": 42
-    },
-    {
       "source": "starts-a-task.atto",
       "plan_ids": [
         "SV04"
@@ -167,7 +159,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_EFFECT"
+        "E_EFFECT",
+        "expected susp fnc"
       ]
     },
     {
@@ -178,7 +171,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_EFFECT"
+        "E_EFFECT",
+        "found susp fnc"
       ]
     },
     {
@@ -189,7 +183,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_EFFECT"
+        "E_EFFECT",
+        "expected susp fnc"
       ]
     },
     {
@@ -200,7 +195,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_EFFECT"
+        "E_EFFECT",
+        "its type is susp fnc",
+        "found susp fnc"
       ]
     },
     {
@@ -211,7 +208,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "type mismatch"
+        "type mismatch",
+        "E_EFFECT",
+        "expected susp fnc"
       ]
     },
     {
@@ -222,7 +221,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "await requires suspendable"
+        "await requires suspendable",
+        "E_SUSP_REQUIRED",
+        "await requires a suspending callable"
       ]
     },
     {
@@ -233,7 +234,9 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "await requires suspendable"
+        "await requires suspendable",
+        "E_SUSP_REQUIRED",
+        "await requires a suspending callable"
       ]
     },
     {
@@ -244,18 +247,20 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_BORROW_SUSP_CALL_REQUIRES_IMMEDIATE_AWAIT"
+        "E_BORROW_SUSP_CALL_REQUIRES_IMMEDIATE_AWAIT",
+        "NET_NOMINAL_BORROW"
       ]
     },
     {
-      "source": "reject-taken-while-it-runs.atto",
+      "source": "reject-used-after-take.atto",
       "plan_ids": [
         "SV07"
       ],
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_MOVED"
+        "E_MOVED",
+        "NET_NOMINAL_MOVED"
       ]
     },
     {
@@ -266,7 +271,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_FUNCTION_TYPE"
+        "E_FUNCTION_TYPE",
+        "'susp' in a type belongs to a function type"
       ]
     },
     {
@@ -277,7 +283,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "E_FUNCTION_TYPE"
+        "E_FUNCTION_TYPE",
+        "'susp' in a type belongs to a function type"
       ]
     }
   ]

@@ -1,4 +1,4 @@
-define class Source as
+define pub class Source as
   let (susp fnc() => int) next;
   pub constructor(rebind (susp fnc() => int) next) { self.next = take! next; }
   pub susp fnc pull(): int { return await self.next(); }

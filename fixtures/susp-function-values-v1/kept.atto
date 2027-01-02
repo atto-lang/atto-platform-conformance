@@ -1,4 +1,4 @@
-define class Source as
+define pub class Source as
   let (susp fnc(int) => Option<int>) pull;
   pub constructor(rebind (susp fnc(int) => Option<int>) pull) { self.pull = take! pull; }
   pub susp fnc at(int n): Option<int> { return await self.pull(n); }

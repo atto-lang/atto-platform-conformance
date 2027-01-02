@@ -2,7 +2,8 @@ pub susp fnc main(): int {
   let int n = 10;
   val f = susp || : int -> {
     set n <- n + 1;
-    val t = task<int> { return n * 2; };
+    val int now = n;
+    val t = task<int> { return now * 2; };
     val got = await t;
     return got - n;
   };

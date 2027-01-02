@@ -1,5 +1,5 @@
 susp fnc slow(int x): int { await process.sleep_async(1); return x; }
-define class Job as
+define pub class Job as
   pub val int id;
   let (susp fnc(int) => int) work;
   pub constructor(int id, rebind (susp fnc(int) => int) work) { self.id = id; self.work = take! work; }

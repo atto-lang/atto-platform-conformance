@@ -5,7 +5,7 @@ define pub class C as
     pub fnc run(int n): int { return self.f(n); }
 end
 pub fnc main(): int {
-    print("ran");
+    stdio.println("ran");
     let mut C c = new C();
     c.set_f(|int n| -> { c.set_f(|int m| -> m); return n; });
     return c.run(42);

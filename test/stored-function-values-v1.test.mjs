@@ -16,7 +16,7 @@ test("every fixture is listed once and covers a stated requirement", () => {
 
 test("a program that runs, or is refused for another reason, does not count as a rejection", () => {
   for (const c of manifest.cases.filter(c => c.expect === "fail")) {
-    assert.ok(c.before_guest_code && readFileSync(join(dir, c.source), "utf8").includes('print("ran")'), c.source);
+    assert.ok(c.before_guest_code && readFileSync(join(dir, c.source), "utf8").includes('println("ran")'), c.source);
     assert.ok(judge(c, { status: 1, stderr: c.text[0] }), c.source);
     assert.equal(judge(c, { status: 42, stdout: "ran" }), false, c.source);
     assert.equal(judge(c, { status: 1, stderr: "E_PARSE: unexpected token" }), false, c.source);
