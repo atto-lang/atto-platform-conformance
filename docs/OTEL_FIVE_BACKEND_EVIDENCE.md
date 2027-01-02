@@ -1,7 +1,7 @@
 # OTel guest parity v1 — five compiler repositories, six execution profiles
 
 This proposal promotes **existing Oreslang-native telemetry**, not a second
-telemetry format. The library source is [oreslang-otel](https://github.com/ores-truffle-oreslang/oreslang-otel)
+telemetry format. The library source is [atto-otel](https://github.com/atto-lang/atto-otel)
 `src/otel.ores` with its source-owned `tests/smoke.ores`.
 The fixture is an independently pinned **legacy .ores** guest; do not call it
 validated `.atto` compilation or claim that a backend supports imports and
@@ -35,11 +35,11 @@ tests. Do not reinterpret opaque IDs as native OTLP IDs.
 
 | Source repo | Required profile | Evidence and implementation gap |
 | --- | --- | --- |
-| `oreslang-source.java` | GraalVM JIT and full native-image AOT | Native library targets the Java stdlib; execute imported guest through real compiler and test actor carrier nonblocking log behavior |
-| `oreslang-source.llvm` | LLVM-generated native executable | Existing native strings/console are a prerequisite, **not** proof the complete classes/imports/span library compiles and executes |
-| `oreslang-source.wasm` | Real LLVM → core-Wasm artifact on Node worker | Current zero-import `() -> i64` ABI cannot emit guest stdout; add a capability-gated bounded telemetry transport rather than bypassing host import policy |
-| `oreslang-source.forge` | Real native generated executable | Independent scalar/bootstrap compiler lacks required string/module/stdio/Span semantics |
-| `oreslang-source.net` | **Full .NET Native AOT** host artifact | Scalar-only CIL compiler lacks imports, strings, Span class and stdio; managed host tests cannot substitute for Native AOT guest execution |
+| `atto-source.java` | GraalVM JIT and full native-image AOT | Native library targets the Java stdlib; execute imported guest through real compiler and test actor carrier nonblocking log behavior |
+| `atto-source.llvm` | LLVM-generated native executable | Existing native strings/console are a prerequisite, **not** proof the complete classes/imports/span library compiles and executes |
+| `atto-runtime.wasm` | Real LLVM → core-Wasm artifact on Node worker | Current zero-import `() -> i64` ABI cannot emit guest stdout; add a capability-gated bounded telemetry transport rather than bypassing host import policy |
+| `atto-source.forge` | Real native generated executable | Independent scalar/bootstrap compiler lacks required string/module/stdio/Span semantics |
+| `atto-source.net` | **Full .NET Native AOT** host artifact | Scalar-only CIL compiler lacks imports, strings, Span class and stdio; managed host tests cannot substitute for Native AOT guest execution |
 
 For Wasm, preserve the LLVM source/binary SHA, Clang/LLD identity, emitted
 Wasm SHA, Node worker admission and a real guest-output channel. For .NET
@@ -97,9 +97,9 @@ do not commit the resulting machine-specific file or any credentials):
 {
   "schema": "oreslang-otel-real-guest-execution/v1",
   "profile": "java-graalvm-jit",
-  "backend_source_root": "/secure/source/oreslang-source.java",
+  "backend_source_root": "/secure/source/atto-source.java",
   "backend_source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "otel_source_root": "/secure/source/oreslang-otel",
+  "otel_source_root": "/secure/source/atto-otel",
   "otel_source_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "compiler_executable": "/trusted/jdk/bin/java",
   "compiler_binary_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "scope": "Durable actors with one saved state per key: storage, crashes, changes of the code, and processes that share the keys. Language syntax is not covered here.",
+  "normative": [
+    "atto-spec/spec/22-persistent-actors-and-storage.md",
+    "atto-spec/spec/27-actor-heaps-stacks-and-hot-upgrade.md"
+  ],
+  "evidence": "contracts/durable-keyed-actors-v1-evidence.json",
+  "terms": {
+    "key": "One actor of a type, found by its name. It runs one message at a time.",
+    "save": "One storage transaction that marks a message consumed and stores the new state and the outputs.",
+    "shard": "A fixed part of the keys: the shard index of atto-theatre-shard-index-v1. It has one owner at a time.",
+    "stopped": "The key runs nothing until the host resumes it. Its messages and its saved state stay, and it accepts more messages."
+  },
+  "cases": [
+    {
+      "id": "DK01",
+      "group": "storage",
+      "given": "A process ends after some messages ran and others were only accepted. Another one opens the same store.",
+      "expected": "The state is the last saved one. The messages that waited run once, in order. on_start does not run again."
+    },
+    {
+      "id": "DK02",
+      "group": "storage",
+      "given": "A message is told again with the same ID and contents, before or after it ran.",
+      "expected": "It is reported as a duplicate and does not run again."
+    },
+    {
+      "id": "DK03",
+      "group": "storage",
+      "given": "A message is told with the ID of another message and other contents.",
+      "expected": "It is refused, and nothing changes."
+    },
+    {
+      "id": "DK04",
+      "group": "storage",
+      "given": "An owner is killed at random moments while it accepts and runs messages.",
+      "expected": "Every accepted message ran exactly once and in order, and nothing else ran."
+    },
+    {
+      "id": "DK05",
+      "group": "storage",
+      "given": "An output was saved, and its delivery failed or was not recorded.",
+      "expected": "The output is delivered again with the same ID. Its message does not run again."
+    },
+    {
+      "id": "DK06",
+      "group": "storage",
+      "given": "A receive panics after it changed its state and sent an output.",
+      "expected": "Neither the change nor the output is saved or delivered. Only this key stops, with a reason. Resume runs the message again or drops it."
+    },
+    {
+      "id": "DK07",
+      "group": "storage",
+      "given": "A receive waits while it runs.",
+      "expected": "It holds no thread. It is saved once, at its end, and its outputs leave only then."
+    },
+    {
+      "id": "DK08",
+      "group": "storage",
+      "given": "Several saves wait for the drive at once. One of them is refused, or the transaction itself fails.",
+      "expected": "They may share a transaction. A refused one is undone alone. If the transaction fails, all report it and none is stored."
+    },
+    {
+      "id": "DK09",
+      "group": "storage",
+      "given": "The power fails while messages are accepted and run. What the drive had not confirmed is lost.",
+      "expected": "Every message that was reported as accepted is there and runs exactly once."
+    },
+    {
+      "id": "DK10",
+      "group": "storage",
+      "given": "The same state and messages are saved by several backends.",
+      "expected": "The stored bytes are the same, and each backend continues what another one saved."
+    },
+    {
+      "id": "DK11",
+      "group": "storage",
+      "given": "A message ID is older than the time for which IDs are remembered.",
+      "expected": "The ID is new again. It stays as long as its message has not run or an output of it was not delivered."
+    },
+    {
+      "id": "DK12",
+      "group": "storage",
+      "given": "Many keys have been used and now have no messages.",
+      "expected": "Keys without messages do not stay in memory without limit. Such a key continues from its saved state."
+    },
+    {
+      "id": "DK13",
+      "group": "admission",
+      "given": "A program starts a durable actor without storage.",
+      "expected": "It is refused with E_PERSISTENCE_IO. It never runs in memory only."
+    },
+    {
+      "id": "DK14",
+      "group": "upgrade",
+      "given": "A version with an `upgrade from` block takes over saved keys, and the version before it takes them back.",
+      "expected": "The block converts the state with the next message, in the same save. Going back uses the `downgrade to` block."
+    },
+    {
+      "id": "DK15",
+      "group": "upgrade",
+      "given": "The block fails for the saved state of a key.",
+      "expected": "Only this key stops. The saved state is unchanged, and the version before can continue it."
+    },
+    {
+      "id": "DK16",
+      "group": "upgrade",
+      "given": "The saved state has a type that no loaded version can read.",
+      "expected": "The key stops, or the version is refused before it runs, with the reason. The saved state is unchanged."
+    },
+    {
+      "id": "DK17",
+      "group": "upgrade",
+      "given": "A process ends while a candidate has saved some keys. The next one starts with the stable version only.",
+      "expected": "Only the keys that the candidate saved stop, and their messages wait. The others go on. With the candidate loaded, the stopped keys continue through its `downgrade to` block."
+    },
+    {
+      "id": "DK18",
+      "group": "sharing",
+      "given": "Another owner has activated a key, and the one before it tries to save.",
+      "expected": "It saves nothing and delivers nothing. The new owner runs the message."
+    },
+    {
+      "id": "DK19",
+      "group": "sharing",
+      "given": "Several processes share the shards. One joins, one leaves, and one uses another number of shards.",
+      "expected": "Each shard has one owner, and each process gets an equal part. Any process accepts messages for any key. The one with another number of shards is refused."
+    },
+    {
+      "id": "DK20",
+      "group": "sharing",
+      "given": "Processes that share the shards are killed, or stand still until others have taken their shards and then go on.",
+      "expected": "The others run what waited. Every accepted message ran exactly once and in order."
+    },
+    {
+      "id": "DK21",
+      "group": "operations",
+      "given": "An operator asks how the keys are doing while some have stopped.",
+      "expected": "The report names the stopped keys with their reasons, and counts the messages and outputs that wait. Metrics contain no key names."
+    }
+  ]
+}
