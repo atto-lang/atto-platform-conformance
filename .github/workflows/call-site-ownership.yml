@@ -5,6 +5,7 @@ on:
       - 'contracts/call-site-ownership-*.json'
       - 'fixtures/call-site-ownership-*/**'
       - 'tools/ownership-contract/**'
+      - 'evidence/ownership-v2/**'
       - '.github/workflows/call-site-ownership.yml'
   workflow_dispatch:
 permissions:
@@ -101,7 +102,7 @@ jobs:
             llvm|cranelift)
               sudo apt-get update
               sudo apt-get install -y clang-22 libsqlite3-dev zlib1g-dev
-              export CC=clang-22
+              export CC=clang-22 CLANG=clang-22 CXX=clang++-22
               if [[ $BACKEND == llvm ]]; then
                 (cd compiler && cargo build --locked --manifest-path nominal-compiler/Cargo.toml --bin atto-llvm)
               else

@@ -31,7 +31,7 @@ Both conditional fixtures match on Graal. The historical task_outlives_its_calle
 
 Version 2 exercises 116 cases. It reuses 29 v1 files and replaces the historical task case with an explicit task. It checks the returned value of each positive guest and requires the expected diagnostic for each rejection. A different parser error, missing binary or timeout fails the case. The suite covers the four permissions independently and includes both positive and negative paths for retention, control flow and interface calls.
 
-Build the two binaries using the instructions above. Build each backend in a clean checkout first. The portable runner expects debug Rust binaries, GNU timeout, Node for Wasm, and absolute paths to the published .NET compiler and runtime directories. Cranelift also needs the LLVM runtime sources. From the conformance repository root run each backend independently.
+Build the two binaries using the instructions above. Build each backend in a clean checkout first. The portable runner expects debug Rust binaries, GNU timeout, Node for Wasm, and absolute paths to the published .NET compiler and runtime directories. Cranelift also needs the LLVM runtime sources. For LLVM and Cranelift set CC and CLANG to clang-22 and CXX to clang++-22. A suspending main uses the runtime's build-native-source-cli.sh and returns its result through process exit. Synchronous native guests print their result and exit zero. From the conformance repository root run each backend independently.
 
 ```sh
 bin=tools/ownership-contract/target/debug

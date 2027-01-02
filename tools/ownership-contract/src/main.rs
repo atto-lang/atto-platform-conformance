@@ -314,21 +314,28 @@ fn replay_baselines_match_evidence_and_fixture_blobs() {
             )
         })
         .collect();
-    for backend in [
-        "graal",
-        "java",
-        "llvm",
-        "cranelift",
-        "net",
-        "rs",
-        "rs-browser",
+    for (backend, file, baseline) in [
+        ("graal", "graal-main-v2", true),
+        ("java", "java-main-v2", true),
+        ("llvm", "llvm", true),
+        ("cranelift", "cranelift", true),
+        ("net", "net", true),
+        ("rs", "rs", true),
+        ("rs-browser", "rs-browser", true),
+        ("graal", "graal-trial", false),
+        ("graal", "graal-snapshot-v2", false),
+        ("java", "java-snapshot-v2", false),
+        ("graal", "graal-integrated-v2", false),
+        ("java", "java-current-merged-v2", false),
+        ("java", "java-trial", false),
+        ("java", "java-retention", false),
+        ("net", "net-trial", false),
+        ("rs", "rs-checked", false),
+        ("rs-browser", "rs-browser-checked", false),
+        ("llvm", "llvm-checked", false),
+        ("cranelift", "cranelift-checked", false),
     ] {
-        let suffix = if matches!(backend, "graal" | "java") {
-            "-main-v2"
-        } else {
-            ""
-        };
-        let data = root.join(format!("evidence/ownership-v2/{backend}{suffix}.json"));
+        let data = root.join(format!("evidence/ownership-v2/{file}.json"));
         let report: Value = serde_json::from_slice(&fs::read(data).unwrap()).unwrap();
         assert_eq!(report["backend"], backend);
         assert_eq!(report["contract_blob"], contract_id);
@@ -343,6 +350,40 @@ fn replay_baselines_match_evidence_and_fixture_blobs() {
             }
         }
         assert_eq!(report["failures"], failures.len());
+        for case in spec["required_cases"].as_array().unwrap() {
+            let id = case["id"].as_str().unwrap();
+            let result = &results[id];
+            if !result["matched"].as_bool().unwrap() {
+                continue;
+            }
+            if case["kind"] == "pass" {
+                let expected = &case["expected_exit"];
+                if matches!(backend, "java" | "graal") || result["native_cli"] == true {
+                    assert_eq!(result["guest_exit"], *expected, "{file}/{id}");
+                } else {
+                    assert_eq!(result["printed"], *expected, "{file}/{id}");
+                    let status = if backend == "net" {
+                        expected.as_i64().unwrap()
+                    } else {
+                        0
+                    };
+                    assert_eq!(result["guest_exit"], status, "{file}/{id}");
+                }
+            } else {
+                let key = if matches!(backend, "java" | "graal") {
+                    "launcher_exit"
+                } else {
+                    "compile_exit"
+                };
+                assert_eq!(result[key], 1, "{file}/{id}");
+                assert!(result["guest_exit"].is_null());
+                assert_ne!(result["artifact"], true);
+                assert!(!result["diagnostic"].as_str().unwrap().is_empty());
+            }
+        }
+        if !baseline {
+            continue;
+        }
         let baseline = root.join(format!("tools/ownership-contract/baseline/{backend}.txt"));
         let allowed = fs::read_to_string(baseline).unwrap();
         assert_eq!(allowed.lines().collect::<Vec<_>>(), failures, "{backend}");

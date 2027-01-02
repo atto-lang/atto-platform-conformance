@@ -13,18 +13,36 @@
 | [.NET CoreCLR](net.json) | [fffab8898d5b](https://github.com/atto-lang/atto-source.net/commit/fffab8898d5b03faeeba8c4994daa786e5c041a7) | 38 | 4 | 42 |
 | [Rust nominal Wasm](rs.json) | [96c5329777fa](https://github.com/atto-lang/atto-source.rs/commit/96c5329777fa79e8707779f1444fd6883f0e9d1c) | 36 | 61 | 97 |
 | [Rust browser Wasm](rs-browser.json) | [2cd754a32ec8](https://github.com/atto-lang/atto-source.rs/commit/2cd754a32ec84a2fd5b3c0acd662a95bcd907868) | 0 | 19 | 19 |
+| [Java main recheck](java-snapshot-v2.json) | [2d843408e2cf](https://github.com/atto-lang/atto-source.java/commit/2d843408e2cfa73683f4808ce53c7ea9d24ab551) | 26 | 63 | 89 |
+| [Graal main recheck](graal-snapshot-v2.json) | [5ffb1c0c8c24](https://github.com/atto-lang/atto-source.graal/commit/5ffb1c0c8c24a0d0759f27b9507c0632c78c1526) | 37 | 68 | 105 |
+| [Java local integration](java-current-merged-v2.json) | 5e8ff621346e | 40 | 76 | 116 |
+| [Graal local recheck](graal-integrated-v2.json) | 45257b8d964a | 40 | 76 | 116 |
+| [Java #4382](java-retention.json) | [7e912a596e50](https://github.com/atto-lang/atto-source.java/commit/7e912a596e505aec109e2fa50f375fcfe185b376) | 40 | 76 | 116 |
+| [.NET #1525](net-trial.json) | [0b314290b0c2](https://github.com/atto-lang/atto-source.net/commit/0b314290b0c2227c27bff3e2d6328e8532eca6cc) | 40 | 76 | 116 |
+| [Rust nominal #2628](rs-checked.json) | [e9377b5cc553](https://github.com/atto-lang/atto-source.rs/commit/e9377b5cc553ce9ab913e1f370a37ec8e5101f34) | 37 | 74 | 111 |
+| [Rust browser #2617](rs-browser-checked.json) | [892e70c1a041](https://github.com/atto-lang/atto-source.rs/commit/892e70c1a0410e37f93b0f6ae81ff74aab2e50a5) | 0 | 31 | 31 |
+| [LLVM #2985](llvm-checked.json) | [1c69486402be](https://github.com/atto-lang/atto-source.llvm/commit/1c69486402be14c45f8bfadf496c4b582dae8e13) | 38 | 74 | 112 |
+| [Cranelift #1405](cranelift-checked.json) | [ff57b33e4c49](https://github.com/atto-lang/atto-source.cranelift/commit/ff57b33e4c49e83af47450e7737209089732dc58) | 39 | 75 | 114 |
 
 ## JVM split
 
 Clean builds on macOS arm64 used Oracle GraalVM 25.3.4.1, Java 25.0.4.1 and Maven. [Graal](graal-main-v1.json) matched 28/30 and [direct Java](java-main-v1.json) matched 20/30 on the original contract. Both conditional cases passed on Graal. The original task case assumes an ordinary function can start a suspending call implicitly. V2 creates a task explicitly and tests caller reuse separately.
 
-Java uses StaticNominalAotCli and executes generated classes in a second JVM. Graal runs OresMain. No evidence of JIT compilation for a specific method is implied. The trial rows use incrementally rebuilt classes, including a local Graal integration based on 36ba98be59b89f895e4f49710581f3e4074685b7. Its commit is local only. It applies the Parser changes from Java e34ab6c00d and 172ec1668c, and the shared AST, evaluator and checker changes from Java 1b38c7bb0a. The shared implementation must flow through the Java repository before integration in Graal.
+Java uses StaticNominalAotCli and executes generated classes in a second JVM. Graal runs OresMain. No evidence of JIT compilation for a specific method is implied. Java #4376 used an incremental build. Java #4382 passed a clean build. The clean Graal integration reproduced the incremental report byte for byte. The integration is based on 36ba98be59b89f895e4f49710581f3e4074685b7. Its commit is local only. It applies the Parser changes from Java e34ab6c00d and 172ec1668c, and the shared AST, evaluator and checker changes from Java 1b38c7bb0a. The shared implementation must flow through the Java repository before integration in Graal.
 
-Both trials pass the task transfer, suspension and parent reuse cases. The Java trial still stops at strict width checking for collections and closures and at typed throw admission for catch. Each affects a positive and a negative case. Its task lowering is limited to CPU tasks returning a direct call with a scalar result.
+The Java and Graal integrations pass the task transfer, suspension and parent reuse cases. The earlier Java #4376 build stopped at strict width checking for collections and closures and at typed throw admission for catch. [Java #4382](https://github.com/atto-lang/atto-source.java/pull/4382) covers all six additional cases including pop/unwrap, caught prelude errors and returned integer callbacks capturing an owned object. This does not establish arbitrary closure support. Task lowering is limited to CPU tasks returning a direct call with a scalar result.
+
+### Recheck after the default branches advanced
+
+The original 30 cases still scored [20/30 on Java](java-snapshot-v1.json) and [28/30 on Graal](graal-snapshot-v1.json). Both Graal conditional cases still passed. The main recheck rows use the same revisions as these 30-case runs.
+
+The second local Graal build preserves the new default-value field on Param while integrating the shared binding changes. The local Java build combines #4382 with the newer actor compiler. The first merge sent a direct call to a suspending function through the actor-only frame generator. The corrected integration keeps direct suspending entry points on the direct path. Local commit IDs identify unpublished trees and do not imply upstream adoption.
 
 ## Other backends
 
-Rust 1.100.1, Node 24.21.0, Clang 22.1.8 and .NET SDK 10.0.405 were used on macOS arm64. Cranelift uses the LLVM runtime revision recorded in its report. The .NET row measures managed execution. A number of .NET rejections have native diagnostic names that differ from the portable categories. Rust's browser frontend has limited nominal support. The separate nominal Wasm compiler gets through constructors and interfaces but lacks several suspension and closure forms. LLVM and Cranelift also reject the brace-form loop before ownership checking. The reports describe the listed revisions, including failures prior to pending fixes.
+Rust 1.100.1, Node 24.21.0, Clang 22.1.8 and .NET SDK 10.0.405 were used on macOS arm64. Cranelift uses the LLVM runtime revision recorded in its report. The .NET row measures managed execution. At the baseline, a number of .NET rejections have native diagnostic names that differ from the portable categories. Rust's browser frontend has limited nominal support. The separate nominal Wasm compiler gets through constructors and interfaces but lacks several suspension and closure forms. The LLVM and Cranelift baselines also reject the brace-form loop before ownership checking. The reports describe the listed revisions, including failures prior to pending fixes.
+
+The numbered rows measure pending changes independently. The Rust browser and nominal rows use different branches. The browser path cannot execute the nominal positive cases. Rust nominal still rejects suspending functions, task creation in ordinary functions and captures of objects. For native LLVM and Cranelift the original synchronous host could not link suspending entry points. The updated runner builds those programs with the native CLI runtime and checks process exit, while the synchronous host prints the result. Both numbered native rows execute transfer_across_suspension with exit 42. Both reject the task inside an ordinary function before checking parent reuse. LLVM also rejects the two object-capturing callbacks. Compare source and runner changes together when reading the native rows. The .NET trial retains the native diagnostic prefixes and adds the portable categories. All 181 managed suites and all 116 shared cases passed.
 
 ## Spin native execution
 
