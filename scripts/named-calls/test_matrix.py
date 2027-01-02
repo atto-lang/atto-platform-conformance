@@ -1,11 +1,31 @@
 import unittest
 from itertools import combinations
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from compare_native import compare
 from matrix import (binding_cases, cases, constructor_cases, context_cases, default_cases,
                     diagnostic_cases, dispatch_cases, expanded_cases, expression_cases,
                     inference_cases, method_cases, shared_cases)
 
 
 class MatrixTest(unittest.TestCase):
+    def test_native_comparison_checks_both_forms_and_both_compilers(self):
+        cases = [next(context_cases())]
+        compilers = ['baseline', 'candidate']
+        with TemporaryDirectory() as work:
+            source = Path(work) / 'guest.atto'
+            with patch('compare_native.compile_case', return_value=b'example'):
+                report = compare(cases, compilers, source, True)
+                self.assertEqual(1, report['identicalPairs'])
+            for i in (1, 2, 3):
+                outputs = [b'example'] * 4
+                outputs[i] = b'changed'
+                with self.subTest(i=i), patch('compare_native.compile_case', side_effect=outputs):
+                    with self.assertRaises(RuntimeError):
+                        compare(cases, compilers, source, True)
+
     def test_additional_profiles(self):
         for generate, total, controls in [
             (diagnostic_cases, 4, 0), (default_cases, 6, 6), (expression_cases, 12, 12),

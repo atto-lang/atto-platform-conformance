@@ -115,3 +115,21 @@ The script checks identical output and executes the result. It alternates two
 for each input. Peak memory covers the whole process. Shared machine load
 and garbage collection affect timings, so use the samples for investigation
 without inferring a speedup or setting a release threshold.
+
+## Comparing a native integration build
+
+After running the guest tests on a baseline, compile the same cases with
+both executables. Replace the two paths with distinct builds of the same
+compiler. Use `cranelift` in place of `llvm` for host objects.
+
+```sh
+python3 scripts/named-calls/compare_native.py llvm "$BASELINE" "$CANDIDATE" --extras
+```
+
+This checks byte equality among all four outputs for each accepted pair.
+Both builds must reject invalid sources without leaving an artifact.
+`--extras` adds inference and dispatch. The digest for each profile hashes
+the concatenation of the binary SHA-256 digests of accepted source outputs
+in generation order. This command performs no linking or execution. For a
+separate guest check on the integration build use `matrix.py --contexts`
+with the candidate compiler and the native runtime arguments above.
