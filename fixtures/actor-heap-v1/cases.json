@@ -1223,5 +1223,158 @@
   "  return 0;",
   "}"
  ]
+},
+{
+ "name": "commit-await-finished",
+ "rule": "18 S-67",
+ "result": 0,
+ "stdout": [
+  "120"
+ ],
+ "source": [
+  "susp fnc ready(int n): int { return n; }",
+  "// An await commits, also when there is nothing to wait for.",
+  "// The first receive fails after that point, which undoes only what came later.",
+  "define serial actor Steps as",
+  "  state { let int n = 0; }",
+  "  susp receive(ActorMail<int> mail): void using state.read, state.write {",
+  "    val int k = mail.value;",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 10; });",
+  "    val int got = await ready(k);",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 100; });",
+  "    if got == 1 do throw! new Error(\"after the wait\"); fi",
+  "    stdio.println(to_string(self.handle_state(critical-read |s| -> s.n)));",
+  "  }",
+  "end",
+  "pub susp fnc main(): int {",
+  "  val s = spawn Steps();",
+  "  s.send(1); s.send(2);",
+  "  return 0;",
+  "}"
+ ]
+},
+{
+ "name": "commit-await-kept",
+ "rule": "18 S-67",
+ "result": 0,
+ "stdout": [
+  "120"
+ ],
+ "source": [
+  "// The same for work that was started earlier and has ended since.",
+  "// The first receive fails after that point, which undoes only what came later.",
+  "define serial actor Steps as",
+  "  state { let int n = 0; }",
+  "  susp receive(ActorMail<int> mail): void using state.read, state.write {",
+  "    val int k = mail.value;",
+  "    val early = process.sleep_async(1);",
+  "    await process.sleep_async(50);",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 10; });",
+  "    await early;",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 100; });",
+  "    if k == 1 do throw! new Error(\"after the wait\"); fi",
+  "    stdio.println(to_string(self.handle_state(critical-read |s| -> s.n)));",
+  "  }",
+  "end",
+  "pub susp fnc main(): int {",
+  "  val s = spawn Steps();",
+  "  s.send(1); s.send(2);",
+  "  return 0;",
+  "}"
+ ]
+},
+{
+ "name": "commit-select-value",
+ "rule": "18 S-67",
+ "result": 0,
+ "stdout": [
+  "120"
+ ],
+ "source": [
+  "// An awaited select commits, also when a case is ready.",
+  "// The first receive fails after that point, which undoes only what came later.",
+  "define serial actor Steps as",
+  "  state { let int n = 0; }",
+  "  susp receive(ActorMail<int> mail): void using state.read, state.write {",
+  "    val int k = mail.value;",
+  "    val Channel<int> ch = Channel.new<int>(4);",
+  "    writech ch, 5;",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 10; });",
+  "    val int got = await select { case readch ch: val got -> got };",
+  "    self.handle_state(critical-write |s| -> { s.n = s.n + 100; });",
+  "    if k == 1 do throw! new Error(\"after the wait\"); fi",
+  "    stdio.println(to_string(self.handle_state(critical-read |s| -> s.n)));",
+  "  }",
+  "end",
+  "pub susp fnc main(): int {",
+  "  val s = spawn Steps();",
+  "  s.send(1); s.send(2);",
+  "  return 0;",
+  "}"
+ ]
+},
+{
+ "name": "failed-step-sends-nothing",
+ "rule": "18 S-67",
+ "result": 0,
+ "stdout": [
+  "got 2"
+ ],
+ "source": [
+  "// Mail of a receive that fails is not sent.",
+  "define actor Sink as",
+  "  receive(ActorMail<int> mail): void { stdio.println(\"got \" + to_string(mail.value)); }",
+  "end",
+  "define actor Sender as",
+  "  state { let ActorRef<Sink> sink; }",
+  "  init(ActorRef<Sink> to): void using state.write { self.handle_state(critical-write |s| -> { set s.sink <- to; }); }",
+  "  receive(ActorMail<int> mail): void using state.read {",
+  "    val int k = mail.value;",
+  "    val sink = self.handle_state(critical-read |s| -> s.sink);",
+  "    sink.send(k);",
+  "    if k == 1 do throw! new Error(\"after the send\"); fi",
+  "  }",
+  "end",
+  "pub fnc main(): int {",
+  "  val to = spawn Sink();",
+  "  val s = spawn Sender(to);",
+  "  s.send(1); s.send(2);",
+  "  return 0;",
+  "}"
+ ]
+},
+{
+ "name": "committed-step-sends",
+ "rule": "18 S-67",
+ "result": 0,
+ "stdout": [
+  "got 1",
+  "got 2",
+  "got 20"
+ ],
+ "source": [
+  "// An await sends the mail from before it. Only the mail after it is undone.",
+  "define actor Sink as",
+  "  receive(ActorMail<int> mail): void { stdio.println(\"got \" + to_string(mail.value)); }",
+  "end",
+  "define serial actor Sender as",
+  "  state { let ActorRef<Sink> sink; }",
+  "  init(ActorRef<Sink> to): void using state.write { self.handle_state(critical-write |s| -> { set s.sink <- to; }); }",
+  "  susp receive(ActorMail<int> mail): void using state.read {",
+  "    val int k = mail.value;",
+  "    val sink = self.handle_state(critical-read |s| -> s.sink);",
+  "    sink.send(k);",
+  "    await process.sleep_async(1);",
+  "    sink.send(k * 10);",
+  "    if k == 1 do throw! new Error(\"after the second send\"); fi",
+  "  }",
+  "end",
+  "pub susp fnc main(): int {",
+  "  val to = spawn Sink();",
+  "  val s = spawn Sender(to);",
+  "  s.send(1); s.send(2);",
+  "  return 0;",
+  "}"
+ ]
 }
 ]}

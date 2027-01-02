@@ -1,6 +1,6 @@
 # Actor heaps v1
 
-26 whole programs that show whether an actor keeps its own memory, as [chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-actor-heaps-stacks-and-hot-upgrade.md) of the specification requires. Every compiler runs the same programs and has to print the same lines.
+31 whole programs that show whether an actor keeps its own memory, as [chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-actor-heaps-stacks-and-hot-upgrade.md) of the specification requires, and whether a failure undoes exactly the unfinished step, as rule S-67 of [chapter 18](https://github.com/atto-lang/atto-spec/blob/main/spec/18-runtime-guarantees.md) requires. Every compiler runs the same programs and has to print the same lines.
 
 They check what a program can see: that values stay right while receives wait, overlap, fail and reuse memory. They do not check where a backend stores a value. Each backend has its own tests for that.
 
@@ -8,10 +8,12 @@ They check what a program can see: that values stay right while receives wait, o
 
 | Field | Meaning |
 | --- | --- |
-| `rule` | Section and rule of chapter 27 |
+| `rule` | Section and rule of chapter 27, or the rule of chapter 18 |
 | `result` | What `main` returns |
 | `stdout` | The lines it prints. `repeat` is the short form for one line many times |
 | `order` | `any` when actors may print in any order |
+
+The five cases for S-67 were added on 2027-01-02. In four of them an `await` or a send comes before a failure: what is committed stays, also when the `await` had nothing to wait for. The chapter does not say whether `readch` and `writech` commit when they need not wait, so no case asks for it.
 
 Six cases start with `core-`. They use only `int` mail, scalar and `String` state, text and `int` arrays, in the syntax that all compilers share. The others also use classes, enums, interfaces, `Option`, `Result`, arrays in the state, and restarts.
 
@@ -45,6 +47,17 @@ Options come first: `--jobs N`, `--rounds N` to repeat each program, `--only NAM
 The runner exits 0 when every case passes, 1 when a case fails and 2 when a compiler does not accept a program. Those cases are `not-executed`, never a pass.
 
 `node --test tests/actor-heap-v1.test.mjs` checks the case file and the runner. It does not compile Atto.
+
+## Results of the five S-67 programs, 2027-01-02
+
+| Backend | Commit | Pass | Fail | Not executed |
+| --- | --- | --- | --- | --- |
+| .NET, Linux arm64 | `931fb49a` | 4 | 0 | `commit-select-value` |
+| LLVM, Linux arm64 | `dd58f71b` | 3 | 0 | `commit-await-kept`, `commit-select-value` |
+| Cranelift, macOS arm64 | `2ebe58e3` | 3 | 0 | `commit-await-kept`, `commit-select-value` |
+| Java, direct compiler, Linux arm64 | `cf6cb7f0` | 1 | 0 | all but `commit-await-finished` |
+
+Linux ran each program 3 times, macOS once.
 
 ## Historical results, 2027-01-01
 
