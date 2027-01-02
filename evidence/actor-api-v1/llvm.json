@@ -1,13 +1,13 @@
 {
   "backend": "llvm",
   "compiler": {
-    "commit": "dd1078c9e36a12288d0db6548b1802575a7d23fb",
-    "tree": "4a785db39f4adc86b926a01ebe25816ad03cefbf",
+    "commit": "feb97531a09da6ea9b3c15b9496ad514e3fdd12c",
+    "tree": "0d831bf05bfd8388cf20bb16a740960f64a8836b",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3c624df81aa452fa692d76e95e8c2c8d84d21510",
-    "tree": "d11bba7925344af94da649c1495b9d0ebdf28633",
+    "commit": "29ae813bf12b7e4e95c1ad007f678df3d0e374b7",
+    "tree": "97e4bb0b40b4c05f4db8f88888271b97e3cb32c7",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
       "object": "193f4c336b28578ca72430b117d585c18c5580084b9f9c6715ecd6d1a37b8c1f",
-      "binary": "a741c25ee522f00ea16e9d8f3add8c29cef223311a52429c269c86ae7eb2f928",
+      "binary": "f90beb988c1090345d6c7cec91a32e18e76175e9d892cb9bee9e4fbd87975e79",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
       "object": "32e42b40973de8243ac13f64167999fcb3aa76a51f9495631e4e4f9e06a0bf08",
-      "binary": "f6d91768ec8f29c70ad2a637bdf8cf906c5d587bfa72710ac08911599834347a",
+      "binary": "9bbdca08f2acfacd2b77643add78863103d4b95bec8545fb0a56b71facc6b30d",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,7 @@
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
       "object": "ccb1631df379b6e60b391f0505f6e8acdb30e1d54d95a201f61ba4d7e59f14f9",
-      "binary": "f2bf37bbd5080d396c6be697dd7a54acdf43ab8244697647f901d16dd12b88be",
+      "binary": "11f9cc5fa90149a943923c1a5e04b594fe943b140d6c5b269202f6abe7a3005a",
       "exits": [
         {
           "carriers": 1,
@@ -75,7 +75,7 @@
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
       "object": "5d796a33d673d1e4a885bb9bfecffc5ed27515d7bb695cfaab70c7cfae0f0491",
-      "binary": "7b7bb5a8c1be88160202c027a3d1d561a4968b5942280233dbdb04183ad520d4",
+      "binary": "23942f147457a84590058329be4f1d669c174ceaa4409106d62f99fb0ad3acd1",
       "exits": [
         {
           "carriers": 1,
@@ -95,7 +95,7 @@
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
       "object": "731a5de3f72bcb93bb3e3bbb0af8ad17537a7572b3f18c91eafa585aad0ec30c",
-      "binary": "22dffc76c34beb401dadfc3c1a4fcdfd02b7020f029b5f990e0898e2d58bb557",
+      "binary": "065e694ad1a9754a57841fc6a3acb73d52bb1a94160e9495b94eeb7df674642c",
       "exits": [
         {
           "carriers": 1,
@@ -115,7 +115,7 @@
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
       "object": "e57d751dfafcdd8bf77147d770a7b04fb2e09f3caca08abf5ad9a684db1049ae",
-      "binary": "4fe790390d2f084326a0508f0110a11faf1ce74ea039ecada312630d77c2e5f4",
+      "binary": "cf9664f5a4420792a18895d5c89791297d994575cadf90c321280731e3e89584",
       "exits": [
         {
           "carriers": 1,
@@ -135,7 +135,7 @@
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
       "object": "9c41aa0a82fa5231a03b206f720b533073f942d0b77d3412a0e0cd7615fdeffd",
-      "binary": "5251922e201697bbe14fcd5149cad09c1faadf14d04acba91ff689cb64a6519b",
+      "binary": "61b3c40003b969cec624d1c6448a8da9a91790b3f939e489f96ab531b9cb2255",
       "exits": [
         {
           "carriers": 1,
@@ -155,7 +155,7 @@
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
       "object": "36c74f91bf4a49e27780cd5380de56cd6c89075c215588c71c1b39d847043eaa",
-      "binary": "ed3370b0dd03dfd611338981d320b8cfa4e1a113b5c25d723a468bb7b9309b9c",
+      "binary": "2748513a1e2bf9e5b832d2c514377eefbbfe1ad88f16ad9453dd1e5363e6223d",
       "exits": [
         {
           "carriers": 1,
@@ -175,7 +175,7 @@
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
       "object": "368b64e37d1121cdf7ff0c8e3c9f72299ac13a26348ae4de620d61a13a481b95",
-      "binary": "decddf9711c782a5c727e8a44bc7c2baddc2cada2e79f4acaef5604ba8ae418e",
+      "binary": "4111ea99f3441f54c2a91dd36b9b31df66c001e1140728f0eebae719d57d1f13",
       "exits": [
         {
           "carriers": 1,
@@ -195,7 +195,27 @@
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
       "object": "06a316a971c6567ac0adcf18904d73830045e5765dcab5adeec253d9cd07accf",
-      "binary": "29d87404dd5241b877ee59882b22c46aaa8d9dffc63098a263a94beeb8c419dd",
+      "binary": "b4d8aa203f7a3b8ecb302bbe3bccb7e5a201b3f181d53601e9110bea4f422f91",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "watch",
+      "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
+      "object": "60ef4e8df22421763171e5213732eba04c98f9f71d23c02cf236664b1c2e4227",
+      "binary": "bcfffda6074775a19c6efb6c767764587070e222be4b61a8e466652ae08c846d",
       "exits": [
         {
           "carriers": 1,
@@ -275,12 +295,17 @@
       "name": "reject-pipe-mail",
       "sha256": "1d10da7203db68e617746af8d09e9ca9b001895c8f3b3510c00eaefdb5f14990",
       "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-watch-arity",
+      "sha256": "9c5714a6f82d1b0c76700ebc032fd5dfed56ed4f20d5a1f546c51c527aa2f9d5",
+      "diagnostic": "E_NOMINAL_SOURCE: E_ACTOR_WATCH: expected no arguments in callable main"
     }
   ],
-  "compilerBinary": "7a985d95ea1d90947ef55ef778e324f640fb7611d2b45a575b442dbcadd8a54e",
+  "compilerBinary": "b8bdbb76783bc4441da0383a30cf7246f0c1d652dd82016a24d868c45c37b4dd",
   "runtime": {
-    "commit": "dd1078c9e36a12288d0db6548b1802575a7d23fb",
-    "tree": "4a785db39f4adc86b926a01ebe25816ad03cefbf",
+    "commit": "feb97531a09da6ea9b3c15b9496ad514e3fdd12c",
+    "tree": "0d831bf05bfd8388cf20bb16a740960f64a8836b",
     "dirty": false
   }
 }

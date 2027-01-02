@@ -1,74 +1,80 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "3b9e6133e110270bd3c68fcba90c938ad96abfe0",
-    "tree": "0a240e4694c96d3e681824e8c108158c38926bd5",
+    "commit": "12e9fc58646b0affad113e7ec04f0755dffc22a9",
+    "tree": "38cac0683e522575927921182c89ae4b7ae2be29",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3c624df81aa452fa692d76e95e8c2c8d84d21510",
-    "tree": "d11bba7925344af94da649c1495b9d0ebdf28633",
+    "commit": "29ae813bf12b7e4e95c1ad007f678df3d0e374b7",
+    "tree": "97e4bb0b40b4c05f4db8f88888271b97e3cb32c7",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "c93c9040ccf475459a45f786f33133177c2a3b6b086d71f5299a28e54145bf6e",
+      "binary": "365725d39ef118428548f6e02435920ce92f1cd83ba272c3a5ecd583098c1555",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "0c062bc5c51712da8bbbd4f3fc39b80387c701c38277f4b097366a03d169d5c8",
+      "binary": "f67ca5b28edecdbf8b9a76402afaa2cf0d3ee58313562f68b2098e7e3c0a9c2c",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "7fdab430d3e57cb2f5fa1dd71b6b06946fd195a396aafd81fcb86d28e092f34c",
+      "binary": "f765d3ef2dc264b678fa47558b06b08df4fb904074cb6efbd70e5146e3667d82",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "912707e69592abfd1a9a538b63f9cc753822e0bab23972be42f40e0606c22a3b",
+      "binary": "495faa400ac75c5618ec1f0abbca56ae35f814831da6d3da6fd75d90f222481e",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "8a08e9e0fc7e5e349c114670982dc64e00f11faf375706f21c8c0ccadcc4abc8",
+      "binary": "e9982b1656fb7ab51050999c4186cc20eb7d920f0cef5115d30f51b77ab1df4a",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "bddc843e9f190831634fc37bf33fdaeb7dcef0f1e52ff4b3dde1601083955f5d",
+      "binary": "b582259200f1fa709e47bcdf41a361dfbe6a89a958d0522971c6359e9d52dc20",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "50908dc3cf835f508f0e2c55b305ae4b9e952b32a62a9df7512d7ae6b9f301a3",
+      "binary": "5de21a26f3e8a4bc2b4888620a6ba8fcfcb81262bfef79030c1a4b91239021eb",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "fb9ac6263795a9c20b7d03615fef3e26c8838e383306a0283f76b623f207a8c2",
+      "binary": "cd0ad1a690a6649193563c7c3abb70a92834ef7132f3f8a9f4d8d4ee24d9b663",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "dc1abfebc39204ced1ab48a13d41cb7836f5d9d588ea8afdce011e4fa2af16fd",
+      "binary": "ed770172277d00d115133db3a22da4ab2a6c3c0191872b14775fb49ef86ba2f2",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "61f12a3ed07ca83f7c06e0a243f14c6c62e7f3d86c797ef4906207fdfdc8d56b",
+      "binary": "08e42dabde1ae5605ead058f9af44dbc66201b91b01fd2ff995c13ff1a6de947",
+      "output": "42"
+    },
+    {
+      "name": "watch",
+      "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
+      "binary": "f474c0bb4d8a6bf4091e3d93220c411882d724c06599c3e6ed0489ca822aa322",
       "output": "42"
     },
     {
@@ -135,7 +141,12 @@
       "name": "reject-pipe-mail",
       "sha256": "1d10da7203db68e617746af8d09e9ca9b001895c8f3b3510c00eaefdb5f14990",
       "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-pipe-mail.atto: expected int, found bool at offset 294"
+    },
+    {
+      "name": "reject-watch-arity",
+      "sha256": "9c5714a6f82d1b0c76700ebc032fd5dfed56ed4f20d5a1f546c51c527aa2f9d5",
+      "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-watch-arity.atto: E_ACTOR_WATCH: expected no arguments at offset 172"
     }
   ],
-  "compilerBinary": "1a0edd42373e0c179fcf1d1b742386183c6c7bd9836f032c7e56b434f21a7282"
+  "compilerBinary": "40dd1580fef4eff076dd5948fe31d8a11e72d029fb20681a67d6bc39efb95784"
 }

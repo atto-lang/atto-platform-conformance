@@ -1,12 +1,12 @@
 # Local actor API verification
 
 The five JSON files record local tests of the commits named inside them.
-The inputs and runner are pinned to 3c624df81aa452fa692d76e95e8c2c8d84d21510.
+The inputs and runner are pinned to 29ae813bf12b7e4e95c1ad007f678df3d0e374b7.
 Run `node --test test/actor-api-v1.test.mjs` to check the saved evidence.
 To reproduce execution, follow the instructions in
 [the fixture directory](../../fixtures/actor-api-v1/README.md).
 
-Each target executed 10 positive programs and rejected 13 invalid programs.
+Each target executed 11 positive programs and rejected 14 invalid programs.
 LLVM and Cranelift used the same native runtime from the recorded LLVM tree.
 Each native binary returned 42 at one, two and four carriers. Rust emitted
 standalone WebAssembly executed by the Node host. The .NET build used SDK 10.
@@ -27,3 +27,5 @@ and pending producers in ActorMailboxModelPropertyTest. These cases make no clai
 Wasm drives local timers from get_done. The Node host parks between deadlines. The timer guests exercise delivery, replacement and cancellation.
 
 The shared pipe_to_self guest delivers successful sleep completion. Java also tests failed futures, withdrawn delivery and retirement.
+
+The watch guest exercises identity, independent cancellation and late observation on normal termination. Restart and fault reasons need additional proof.
