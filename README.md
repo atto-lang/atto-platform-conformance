@@ -511,6 +511,18 @@ Results so far, out of 25 (`evidence/constructor-field-lifecycle-v1.json`):
 | Cranelift | 16 | Refuses field assignments inside a branch or loop, a second assignment to a `let` field, and a constructor that always throws |
 | LLVM, nominal compiler | 16 | The same as Cranelift, whose checker it shares |
 
+## Throw in class methods
+
+`contracts/class-method-throw-v1.json` covers class methods that `throw` or call
+`unwrap()`: catching the error in the caller, passing it through another method,
+`finally`, `trap`, static methods, and using the object afterwards. Of its
+15 programs, 13 must run and 2 must be refused. They follow chapter 7 of the
+language spec.
+
+All 15 give the expected result with the Rust compiler, Java's evaluator,
+Cranelift and LLVM's nominal compiler, on Linux. The commits and results are in
+`evidence/class-method-throw-v1.json`.
+
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 
 The standalone `bin/plan-capabilities.rs` replaces the unmerged Node-based AOT planning prototype on this PR, while preserving its seven-profile/six-case source-only inventory. `--aot-contract contracts/aot-gc-tenant-evidence-v1.json` emits 42 NOT_EXECUTED entries, verifying the exact canonical contract Git blob. `--inventory tests/fixtures/capability-inventory-v1.tsv` emits the complete 11-backend/10-feature inventory (110 NOT_EXECUTED entries); `--backend llvm` narrows either output without changing evidence status.
