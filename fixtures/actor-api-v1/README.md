@@ -69,3 +69,12 @@ Rust entry compiles and executes standalone Wasm with Node. It makes no claim
 about a browser or tenant VM. The native guests run with 1, 2 and 4 carriers.
 These cases do not establish cancellation, deadlines, scheduler fairness or
 general supervision parity.
+
+## Completion mail
+
+In a serial int receiver, `self.pipe_to_self(process.sleep_async(ms), 42, 99)`
+queues 42 on success and 99 on asynchronous failure. The returned handle
+can be passed to `self.cancel_timer` to withdraw delivery. Cancellation does
+not promise to interrupt the underlying operation. Completion subscriptions
+share the 64-entry timer limit. Native and Wasm fuse the direct sleep into
+the mailbox wake. The shared guest exercises successful completion.

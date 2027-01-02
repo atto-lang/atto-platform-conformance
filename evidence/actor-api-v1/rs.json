@@ -1,13 +1,13 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "361afe8d0484d514e23a2fa2c6cc8ca299bc96bb",
-    "tree": "de3215554120c196d1fceb8c611ad8dd365c6a61",
+    "commit": "f0b67047a7097b5454374e8d377fb6ce7366e381",
+    "tree": "651e8a0e13cf8d33d4defde01a768e4ae6accf95",
     "dirty": false
   },
   "fixtures": {
-    "commit": "e12ebbc1b040a8e77f1320496d980ff36fdf6638",
-    "tree": "05d47c0338c875dd1703ed314cc1ca9c30c88ceb",
+    "commit": "3c624df81aa452fa692d76e95e8c2c8d84d21510",
+    "tree": "d11bba7925344af94da649c1495b9d0ebdf28633",
     "dirty": false
   },
   "cases": [
@@ -44,25 +44,31 @@
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "0614c3b0c39b3def32f508657c46cc15d757c59e4d44e46b0beb809b95816a80",
+      "binary": "09f8249b38a7b750c2f0ce52953d8a1f062b31de4d821ce0e406f0d5ac191104",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "7217f3a86dd0f1b313528721eb49958c359a0bfbadfd78bcdf2a3cd143d1b1fe",
+      "binary": "47b04579db727465f3ba668a0e6b214293f558b832aa73c36a6c8208eb0dc063",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "8d37c87574eda802dec3b7a3f71e398a6722fb4abc133f3ff031e7a504aa3a5e",
+      "binary": "8ced6c246ee6858fa3c07264c40dad5a7212e1b074c8251ef0218129377f1b3c",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "214bbf5da59b72be06f51edfa821bcc8c48ea25242cb650c29fe43688de0c39f",
+      "binary": "a494f481889a8d241f3f0361e3f112057f8b3871503fa0da83bcd7b4fc9085e8",
+      "output": "42"
+    },
+    {
+      "name": "pipe-self",
+      "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
+      "binary": "16bd52df250334713e8169f0e1deca4509091021fd1d27a56be8105e3f570281",
       "output": "42"
     },
     {
@@ -119,7 +125,17 @@
       "name": "reject-timer-name",
       "sha256": "ca692b6857ecf65018d1c4a369a522498969cbecc10cde020ec6af4052becbf7",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Text, found Int in callable $actor_0"
+    },
+    {
+      "name": "reject-pipe-source",
+      "sha256": "956ad86f072b4d37de1b5d043ce18fc3059193744b3347448a7154fcbf295bd6",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_PIPE: expected process.sleep_async future in callable $actor_0"
+    },
+    {
+      "name": "reject-pipe-mail",
+      "sha256": "1d10da7203db68e617746af8d09e9ca9b001895c8f3b3510c00eaefdb5f14990",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
     }
   ],
-  "compilerBinary": "e050ee656cb5a8aa0042f0199ee649135eb8b3d91ac4112795f4d2fb71d41ad1"
+  "compilerBinary": "d1aa380bba21fcda0b05f5a8d38271e723a3385073b30c881fb36265f2f39d48"
 }
