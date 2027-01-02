@@ -42,6 +42,8 @@ function verify(results) {
         if (c.name === 'reject-mailbox-drop') assert.match(c.diagnostic, /reject|overflow/i);
         if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(c.name)) assert.match(c.diagnostic, /E_MAILBOX/);
         if (c.name.startsWith('reject-behavior-')) assert.match(c.diagnostic, /E_ACTOR_BEHAVIOR/);
+        if (c.name === 'reject-supervisor-child') assert.match(c.diagnostic, /E_SUPERVISOR_CHILD/);
+        if (c.name === 'reject-policy-parens') assert.match(c.diagnostic, /E_SUPERVISOR/);
         if (c.name === 'reject-directory-type') assert.match(c.diagnostic, /string|text/i);
         if (c.name === 'reject-watch-arity') assert.match(c.diagnostic, /E_ACTOR_WATCH/);
         if (c.name === 'reject-pipe-source') assert.match(c.diagnostic, /future/i);

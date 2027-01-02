@@ -120,3 +120,10 @@ A serial int mail receiver can select a fieldless enum value using
 `self.is_behavior(Mode.Open)`. These operations require one enum family.
 A fresh actor has no selected value. The mode belongs to the current
 incarnation and the handler still receives explicit ActorMail.
+
+## Direct supervisor children
+
+A suspending main can look up a declared direct child by literal name after
+startup. This case exercises a single shared serial actor under a one_for_one
+policy with braces, typed delivery and a normal watch result. It does not
+exercise restart budgets, nested supervisors or grouped recovery.
