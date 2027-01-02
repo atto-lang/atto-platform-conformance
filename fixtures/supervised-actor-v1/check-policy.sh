@@ -5,7 +5,7 @@ test "$#" = 1
 root=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-counter="$root/../supervised-counter-v1/counter.atto"
+counter="$(dirname "$root")/supervised-counter-v1/counter.atto"
 for invalid in '' 0 9 01 '+1' '-1' ' 1' '1 ' 1.0 '1x'; do
     for program in "$root/siblings.atto" "$counter"; do
         rc=0
