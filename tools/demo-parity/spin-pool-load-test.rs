@@ -135,11 +135,34 @@ mod tests {
     }
 
     #[test]
+    fn timeline_excludes_warmup_and_drain_and_preserves_zeroes() {
+        let start = Instant::now() + Duration::from_secs(1);
+        let ms = Duration::from_millis;
+        let mut row = ResultRow::default();
+        let deadline = start + ms(3000);
+        row.record(start - ms(2), start + ms(1), start, deadline);
+        row.record(start + ms(990), start + ms(1000), start, deadline);
+        row.record(start + ms(2998), deadline, start, deadline);
+        row.record(start + ms(2999), deadline + ms(1), start, deadline);
+        assert_eq!((row.warmup, row.completed, row.drained), (1, 2, 1));
+        assert_eq!(row.completed_by_second, vec![0, 1, 1]);
+        let mut other = ResultRow::default();
+        other.record(start, start + ms(50), start, deadline);
+        assert!(summarize(vec![row, other], 3000).unwrap()
+            .contains("\"completed_by_second\":[1, 1, 1]"));
+        let mut partial = ResultRow::default();
+        partial.record(start, start + ms(1001), start, start + ms(1001));
+        assert_eq!(partial.completed_by_second, vec![0, 1]);
+        assert!(summarize(vec![partial], 1000).is_err());
+    }
+
+    #[test]
     fn summary_preserves_completed_and_drain_boundary_counts() {
         let row = ResultRow {
             warmup: 2,
             completed: 3,
             drained: 1,
+            completed_by_second: vec![3],
             latencies_ns: vec![4_000_000, 1_000_000, 3_000_000, 2_000_000],
         };
         let report = summarize(vec![row], 1000).unwrap();

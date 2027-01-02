@@ -4,7 +4,7 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::{Barrier, OnceLock};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const ROUTES: [&str; 2] = ["shared", "isolated"];
 
@@ -77,6 +77,34 @@ struct ResultRow {
     completed: u64,
     drained: u64,
     latencies_ns: Vec<u64>,
+    completed_by_second: Vec<u64>,
+}
+
+impl ResultRow {
+    // Score the same completion timestamp for the deadline, latency and timeline.
+    fn record(&mut self, before: Instant, after: Instant, start: Instant, deadline: Instant) {
+        if before < start {
+            self.warmup += 1;
+            return;
+        }
+        self.latencies_ns.push((after - before).as_nanos() as u64);
+        if after > deadline {
+            self.drained += 1;
+            return;
+        }
+        // Bins are [n, n+1), with an inclusive deadline on the last bin.
+        let offset = after - start;
+        let bin = if after == deadline {
+            (offset - Duration::from_nanos(1)).as_secs()
+        } else {
+            offset.as_secs()
+        } as usize;
+        if bin >= self.completed_by_second.len() {
+            self.completed_by_second.resize(bin + 1, 0);
+        }
+        self.completed_by_second[bin] += 1;
+        self.completed += 1;
+    }
 }
 
 fn client(
@@ -108,17 +136,7 @@ fn client(
         verify_response(&mut stream, request.as_bytes(), mode).map_err(|e|
             invalid(&format!("route={mode} ordinal={} elapsed={:?} {e}",
                 result.warmup + result.completed + result.drained + 1, epoch.get().unwrap().elapsed())))?;
-        let after = Instant::now();
-        if before < measured_start {
-            result.warmup += 1;
-        } else {
-            result.latencies_ns.push((after - before).as_nanos() as u64);
-            if after <= deadline {
-                result.completed += 1;
-            } else {
-                result.drained += 1;
-            }
-        }
+        result.record(before, Instant::now(), measured_start, deadline);
     }
     Ok(result)
 }
@@ -132,13 +150,24 @@ fn summarize(results: Vec<ResultRow>, measured_ms: u64) -> io::Result<String> {
     let warmup: u64 = results.iter().map(|r| r.warmup).sum();
     let completed: u64 = results.iter().map(|r| r.completed).sum();
     let drained: u64 = results.iter().map(|r| r.drained).sum();
+    let mut bins = vec![0u64; measured_ms.div_ceil(1000) as usize];
+    for row in &results {
+        if row.completed_by_second.len() > bins.len()
+            || row.completed_by_second.iter().sum::<u64>() != row.completed
+        {
+            return Err(invalid("inconsistent completion timeline"));
+        }
+        for (sum, count) in bins.iter_mut().zip(&row.completed_by_second) {
+            *sum += count;
+        }
+    }
     let mut latency: Vec<_> = results.into_iter().flat_map(|r| r.latencies_ns).collect();
     if completed == 0 || latency.len() as u64 != completed + drained {
         return Err(invalid("missing measured responses or inconsistent counts"));
     }
     latency.sort_unstable();
     Ok(format!(
-        "{{\"warmup_requests\":{warmup},\"measured_completed\":{completed},\"drained_after_deadline\":{drained},\"verified_total\":{},\"latency_samples\":{},\"requests_per_second\":{:.3},\"p50_ms\":{:.6},\"p95_ms\":{:.6},\"p99_ms\":{:.6},\"p999_ms\":{:.6}}}",
+        "{{\"warmup_requests\":{warmup},\"measured_completed\":{completed},\"drained_after_deadline\":{drained},\"verified_total\":{},\"latency_samples\":{},\"requests_per_second\":{:.3},\"p50_ms\":{:.6},\"p95_ms\":{:.6},\"p99_ms\":{:.6},\"p999_ms\":{:.6},\"completed_by_second\":{bins:?}}}",
         warmup + completed + drained, latency.len(), completed as f64 * 1000.0 / measured_ms as f64,
         percentile_ms(&latency, 50, 100), percentile_ms(&latency, 95, 100),
         percentile_ms(&latency, 99, 100), percentile_ms(&latency, 999, 1000)
@@ -164,7 +193,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let connected = Barrier::new(total + 1);
     let start = Barrier::new(total + 1);
     let epoch = OnceLock::new();
-    let results = thread::scope(|scope| {
+    let (results, anchor) = thread::scope(|scope| {
         let mut workers = Vec::with_capacity(total);
         for mode in ROUTES {
             for _ in 0..per_route {
@@ -172,13 +201,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         connected.wait();
+        // Wall time only aligns process samples. All scoring uses monotonic time.
+        let anchor = SystemTime::now();
         epoch.set(Instant::now()).expect("initialize epoch");
         start.wait();
-        workers.into_iter().map(|w| w.join().expect("worker panicked")).collect::<io::Result<Vec<_>>>()
-    })?;
-    let mut results = results;
+        (workers.into_iter().map(|w| w.join().expect("worker panicked"))
+            .collect::<io::Result<Vec<_>>>(), anchor)
+    });
+    let measurement_start_unix_ns = (anchor.duration_since(UNIX_EPOCH)? + warmup).as_nanos();
+    let mut results = results?;
     let isolated = results.split_off(per_route);
-    println!("{{\"clients_per_route\":{per_route},\"warmup_ms\":{warmup_ms},\"measurement_ms\":{measured_ms},\"shared\":{},\"isolated\":{},\"failures\":0,\"retries\":0}}",
+    println!("{{\"clients_per_route\":{per_route},\"warmup_ms\":{warmup_ms},\"measurement_ms\":{measured_ms},\"measurement_start_unix_ns\":{measurement_start_unix_ns},\"shared\":{},\"isolated\":{},\"failures\":0,\"retries\":0}}",
         summarize(results, measured_ms)?, summarize(isolated, measured_ms)?);
     Ok(())
 }
