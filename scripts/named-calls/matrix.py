@@ -41,6 +41,22 @@ def cases():
                        expected=dict(kind='return-i64', decimal='123'))
 
 
+def method_cases():
+    """Extra qualification for compilers with nominal call support."""
+    for name, prefix, call, control in [
+        ('method', 'define class Counter as pub add(int n): int { return n+1; } end '
+         'pub fnc main(): int { val c=new Counter(); return c.add',
+         ' n: 41', '(n: 41)'),
+        ('grouped', 'fnc f(int a,int b):int{return a*10+b;} pub fnc main():int{return (f',
+         ' b=1 a: 4) + 1', '(b=1,a:4)) + 1'),
+        ('bool', 'fnc f(bool ok, int n):int{ if (ok) {return n;} return 0;} '
+         'pub fnc main():int{val bool ok=true;return f',
+         ' :ok n=42', '(:ok,n=42)'),
+    ]:
+        yield dict(id=name, source=prefix + call + ';}', control=prefix + control + ';}',
+                   expected=dict(kind='return-i64', decimal='42'))
+
+
 def run(command, **kwargs):
     return subprocess.run(command, timeout=180, check=True, **kwargs)
 
@@ -104,8 +120,9 @@ def main():
     parser.add_argument('--cc', default='clang')
     parser.add_argument('--classpath', help='compiler classes and dependencies')
     parser.add_argument('--jdk', type=Path, default=os.getenv('JAVA_HOME'))
+    parser.add_argument('--methods', action='store_true', help='run the three extra nominal profile cases')
     options = parser.parse_args()
-    suite = list(cases())
+    suite = list(method_cases() if options.methods else cases())
     with TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         if options.backend in ('java', 'graal'):

@@ -69,5 +69,57 @@
       "identicalArtifacts": 181,
       "summary": "js passed 194 cases including 181 paired controls"
     }
+  ],
+  "additionalProfile": {
+    "flag": "--methods",
+    "accepted": 3,
+    "controls": 3,
+    "expectedReturn": 42,
+    "runs": [
+      {
+        "repository": "atto-lang/atto-source.llvm",
+        "revision": "ad1a646a7ec5c1584662a7ec021a02ce3a04b2f8",
+        "exit": 0,
+        "summary": "llvm passed 3 cases including 3 paired controls"
+      },
+      {
+        "repository": "atto-lang/atto-source.cranelift",
+        "revision": "04c3da63b5b48af872aa06dc580c081dfe349395",
+        "exit": 0,
+        "summary": "cranelift passed 3 cases including 3 paired controls"
+      },
+      {
+        "repository": "atto-lang/atto-source.java",
+        "revision": "a2c3d0377a72736b363c0062f0ab3e1d6a71384f",
+        "exit": 0,
+        "summary": "java passed 3 cases including 3 paired controls"
+      },
+      {
+        "repository": "atto-lang/atto-source.graal",
+        "revision": "65f0367f962d41bad69ae5b10e45d8fb4fd5b798",
+        "exit": 0,
+        "summary": "graal passed 3 cases including 3 paired controls"
+      },
+      {
+        "repository": "atto-lang/atto-source.js",
+        "revision": "ace2c9f19fa964bb6571b4925970651c77f1f466",
+        "exit": 0,
+        "summary": "js passed 3 cases including 3 paired controls"
+      }
+    ]
+  },
+  "reruns": [
+    {
+      "repository": "atto-lang/atto-source.java",
+      "revision": "a2c3d0377a72736b363c0062f0ab3e1d6a71384f",
+      "exit": 0,
+      "summary": "java passed 194 cases including 181 paired controls"
+    },
+    {
+      "repository": "atto-lang/atto-source.graal",
+      "revision": "65f0367f962d41bad69ae5b10e45d8fb4fd5b798",
+      "exit": 0,
+      "summary": "graal passed 194 cases including 181 paired controls"
+    }
   ]
 }

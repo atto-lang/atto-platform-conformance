@@ -34,3 +34,11 @@ of each pair. The native runs link and execute the shared artifact once per
 pair. Each JVM run executes both forms. The return values must also match
 the independently declared integer. A successful run gives no performance
 guarantee, diagnostic-category proof or support claim for other profiles.
+
+For backends with nominal methods, add `--methods` to run three additional
+pairs independently. They check a method on a local instance, a grouped
+call inside arithmetic, and a Boolean shorthand argument. These are outside
+the 194-case count in [local-results.json](local-results.json). The JVM
+records there used incrementally compiled parser, checker and emitter
+classes ahead of the matching Maven classes on the classpath. The Java
+run used Temurin 25 and the Graal run used Oracle GraalVM 25.
