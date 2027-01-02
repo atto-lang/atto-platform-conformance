@@ -18,7 +18,7 @@ pub susp fnc main(): void {
         val g = produced.lock();
         g.count = g.count + 1;
       }
-      i = i + 1;
+      set i <- i + 1;
     }
     return;
   };
@@ -28,13 +28,13 @@ pub susp fnc main(): void {
     rt cooperate;
     block {
       val g = produced.lock();
-      seen = g.count;
+      set seen <- g.count;
     }
   }
   let mut int spins = 0;
   while spins < 500 {
     rt cooperate;
-    spins = spins + 1;
+    set spins <- spins + 1;
   }
   block {
     val g = produced.lock();

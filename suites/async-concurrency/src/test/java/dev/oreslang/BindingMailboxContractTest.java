@@ -109,7 +109,7 @@ final class BindingMailboxContractTest {
         String setup = "val Channel<Box> channel = Channel.new<Box>(1); ";
         rejects(body(setup + "select { when readch channel: const value { value.bump(); } }"));
         accepts(body(setup + "select { when readch channel: val value { value.bump(); } }"));
-        accepts(body(setup + "select { when readch channel: let mut value { value.bump(); value = new Box(); } }"));
+        accepts(body(setup + "select { when readch channel: let mut value { value.bump(); set value <- new Box(); } }"));
     }
 
     @Test

@@ -15,11 +15,11 @@ end
 define actor ConnectionActor implements Connection as
     state { Elapsed elapsed = 2<Millis>; }
     connect(Timeout timeout) -> void {
-        elapsed = elapsed + timeout;
+        set elapsed <- elapsed + timeout;
         transition Connecting;
     }
     complete(Timeout timeout) -> void {
-        elapsed = elapsed + timeout;
+        set elapsed <- elapsed + timeout;
         transition Connected;
     }
 end

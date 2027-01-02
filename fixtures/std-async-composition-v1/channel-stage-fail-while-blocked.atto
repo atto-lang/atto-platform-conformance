@@ -6,7 +6,7 @@ susp fnc work(int x): int {
   let mut int i = 0;
   while i < 50 {
     rt cooperate;
-    i = i + 1;
+    set i <- i + 1;
   }
   throw! Error("late");
 }

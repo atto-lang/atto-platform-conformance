@@ -23,7 +23,7 @@
   "reference_fixture_source": {
     "repo": "atto-lang/atto-source.rs",
     "path": "tests/fixtures/pass/130-val-let-mut-four-modes.atto",
-    "blob_sha": "7cdafba0ca6c12febaf82c32e2740469783b19fd"
+    "blob_sha": "ff305f85a4741ca5dd3dc04b36508c7e0209917c"
   },
   "required_cases": [
     {

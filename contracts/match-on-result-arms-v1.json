@@ -32,7 +32,7 @@
     {
       "id": "wildcard-on",
       "path": "fixtures/match-on-result/v1/wildcard-on.atto",
-      "blob_sha": "d5b93d86729f560d0c1854d942f6447be72cf094",
+      "blob_sha": "9e41a39c07c528f99279ca6c63b0979866a8aaed",
       "expect": "accept",
       "exit": 42
     },

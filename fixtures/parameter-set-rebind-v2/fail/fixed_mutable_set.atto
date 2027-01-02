@@ -1,1 +1,1 @@
-pub fnc replace(mut int n): int { set n = 42; return n; }
+pub fnc replace(mut int n): int { set n <- 42; return n; }
