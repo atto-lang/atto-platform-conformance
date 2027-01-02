@@ -202,7 +202,7 @@ test("corpus rejects symbolic source substitution",async()=>{
     await rm(join(dir,"fixtures/platform-portability-v1","scalar-42.ores"));
     await symlink(join(root,"fixtures/platform-portability-v1","scalar-42.ores"),
       join(dir,"fixtures/platform-portability-v1","scalar-42.ores"));
-    await assert.rejects(loadAndCheckCorpus(dir),/symlinked fixture/);
+    await assert.rejects(loadAndCheckCorpus(dir),/nonregular source fixture entry/);
   }finally{await rm(dir,{recursive:true,force:true})}
 });
 test("missing toolchain and changed source hashes are not silently accepted",()=>{

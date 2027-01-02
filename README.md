@@ -4,11 +4,16 @@
 
 ## Guest execution requirements
 
-Every supported Atto deployment requires **full guest AOT**, including development, tests and debugging. OresVM hosts compiled code and owns scheduling, isolation and lifecycle. It must never interpret Atto source, AST, IR or bytecode. Every reachable path must work with JIT disabled. Reject unsupported programs before executable output.
+Execution modes differ by backend ([decision](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-backend-execution-modes.md)):
 
-Only optional optimization of existing AOT code and authorized instrumentation of side effects (such as logging and tracing) may use JIT. Never use it for initial compilation, missing targets or recovery. Sealed builds disable JIT entirely. Preserve application effects and cleanup when probes are disabled, refused or removed. Qualify zero guest tracing GC and process zero GC independently.
+- **atto-source.graal:** Truffle on GraalVM, on the JVM or in a Native Image, counts as guest execution. Guest code may be interpreted and then optimized while it runs.
+- **atto-source.java:** the direct compiler follows the full guest AOT rule below. Its remaining Truffle evaluator is reported as Truffle.
+- **.NET:** build-time IL is the current path. The Dynamic Language Runtime is allowed.
+- **Every other backend:** full guest AOT, including development, tests and debugging. No interpretation of Atto source, AST, IR or bytecode, and no first-use compilation or fallback.
 
-Test the same image, inputs and scheduler mode with JIT disabled first. Compare application output, errors, required effects, cancellation and cleanup separately from authorized telemetry. Preserve unsupported or unexecuted status when evidence is missing.
+Receipts name the mode that ran. A Truffle run never counts as full guest AOT. Builds that claim full guest AOT must work with JIT disabled, and sealed builds forbid interpreters and JIT on every backend. In every mode, reject unsupported programs before running them and preserve application effects and cleanup. Qualify zero guest tracing GC and process zero GC independently.
+
+Where full guest AOT is claimed, test the same image, inputs and scheduler mode with JIT disabled first. Compare application output, errors, required effects, cancellation and cleanup separately from authorized telemetry. Preserve unsupported or unexecuted status when evidence is missing.
 
 
 Cross-platform conformance tests for AttoLang compiler and runtime implementations.
@@ -30,6 +35,48 @@ This repository is maintained at [atto-lang/atto-platform-conformance](https://g
 ## Java current-main checked-i64 candidate
 
 [Java PR #1736](https://github.com/atto-lang/atto-source.java/pull/1736) is the narrow **current-main** forward-port corresponding to this numerical fixture set. It preserves newer `Result` trap handling rather than overwriting it from stale [Java #1329](https://github.com/atto-lang/atto-source.java/pull/1329). Its source CI [run 44968407111](https://github.com/atto-lang/atto-source.java/actions/runs/44968407111) has zero steps; all target compiler lanes remain `not_executed`, including Java native AOT.
+
+## Parameter order: `int a` and `a: int`
+
+Every compiler must accept both orders in `fnc`, `routine` and `mtd` ([rule](https://github.com/atto-lang/atto-spec/blob/main/spec/01-source-and-syntax.md)):
+
+```atto
+fnc hi(int a, bool b) -> void {}
+fnc hi(a: int, b: bool) -> void {}
+
+routine hi(int a, bool b) -> void {}
+routine hi(a: int, b: bool) -> void {}
+
+mtd (X self) hi(int a, bool b) -> void {}
+mtd (X self) hi(a: int, b: bool) -> void {}
+```
+
+Each pair is one declaration written two ways, so declaring both in one program is a duplicate. The [twelve fixtures](fixtures/parameter-order-v1/manifest.json) cover each order, mixed lists and the duplicates. Run them against a compiler with:
+
+```sh
+node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v1 -- <command...>
+```
+
+## Methods that write a field from outside their class
+
+`mtd (mut self: Counter) add(int by) -> int` may write the fields of `Counter`; `(self: Counter)` may not, and `(Counter)` leaves it to the body ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-method-receivers-and-field-writes.md)). The [fourteen fixtures](fixtures/field-receivers-v1/manifest.json) cover each receiver spelling, both parameter orders, and the programs that must be refused. Run them with `--suite field-receivers-v1`, as above.
+
+## Programs every compiler must refuse
+
+[`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:
+
+```sh
+node bin/must-refuse-v1.mjs <backend> <compiler>
+```
+
+`expected/<backend>.json` records what each compiler does with every program, and any difference fails:
+
+- **text**: refused because of the rule, with this text in the message.
+- **`other`**: refused, but the message is about something else. This is not evidence that the rule is enforced.
+- **`accepted`**: a known gap, with the reason. Closing the gap also fails until the entry is updated.
+- **`unsupported`**: the control is refused too, so the compiler cannot be tested on this rule.
+
+To add a rule, add a folder with `control.atto` and the programs that break it, list them in the manifest, run each compiler with `--observe`, and review the output before recording it.
 
 ## Numeric guest source candidates — no execution proof
 
@@ -208,7 +255,7 @@ When no backend command is supplied, the run exits non-success with explicit UNC
 1. Pin compilation frontend/host revisions, profile registry contract and all fixture hashes.
 2. Feed actual Java and LLVM non-executing check entrypoints into this harness; verify positive and negative cases.
 3. Add runtime-output cases only after explicit backend support; compare typed values, actor messages, ownership, async and resource limits.
-4. Add Wasm compile+instantiate and browser tests once the compiler emits actual Oreslang guest modules.
+4. Add Wasm compile+instantiate and browser tests once the compiler emits actual AttoLang guest modules.
 5. Extend environment-header fixtures when Java PR #586 is merged and LLVM implements equivalent checks.
 6. Publish provenance (platform, toolchain, source/tree commit, raw logs, status) for each real evidence run.
 
@@ -439,6 +486,19 @@ These results verify the **native-hosted Rust compiler emitting Wasm**. They
 do not prove a wasm32-hosted compiler, independent Java/LLVM/.NET/Forge/Wasm
 backends, or general exception-cleanup and struct-construction safety.
 
+## Constructor field lifecycle
+
+`contracts/constructor-field-lifecycle-v1.json` covers class fields that get
+their first value in the constructor: `let` fields, which may change later,
+and `val` fields, which are assigned exactly once. A field with no binding word
+counts as `val`. It also covers constructors that `throw`. Of its 25 programs,
+12 must run and 13 must be refused. They follow chapter 28 of the language spec.
+
+This replaces two cases of v2 above, where a `let` or `val` field without an
+initializer was refused as unsupported. It is now refused only if the
+constructor leaves it without a value. Only the Rust compiler has run these
+programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
+
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 
 The standalone `bin/plan-capabilities.rs` replaces the unmerged Node-based AOT planning prototype on this PR, while preserving its seven-profile/six-case source-only inventory. `--aot-contract contracts/aot-gc-tenant-evidence-v1.json` emits 42 NOT_EXECUTED entries, verifying the exact canonical contract Git blob. `--inventory tests/fixtures/capability-inventory-v1.tsv` emits the complete 11-backend/10-feature inventory (110 NOT_EXECUTED entries); `--backend llvm` narrows either output without changing evidence status.
@@ -631,7 +691,7 @@ This is **not** native AttoLang codec execution or five-backend runtime parity e
 
 ### Optional real H.264 host-codec integration
 
-`tests/media-replay-ffmpeg-v1.test.mjs` generates 30 Annex-B H.264 frames using FFmpeg `libx264` with repeated SPS/PPS and IDR every 10 frames. It checks byte-identical replay after network interruption, decodes all 30 frames via `ffprobe`, and independently decodes 10 frames after a verified IDR restart. On hosts without FFmpeg/libx264/ffprobe it **reports an explicit skipped/unsupported case**, never a codec success. The local Node 22 test was actually executed against FFmpeg 7.1.5; this does not establish an Oreslang guest codec implementation.
+`tests/media-replay-ffmpeg-v1.test.mjs` generates 30 Annex-B H.264 frames using FFmpeg `libx264` with repeated SPS/PPS and IDR every 10 frames. It checks byte-identical replay after network interruption, decodes all 30 frames via `ffprobe`, and independently decodes 10 frames after a verified IDR restart. On hosts without FFmpeg/libx264/ffprobe it **reports an explicit skipped/unsupported case**, never a codec success. The local Node 22 test was actually executed against FFmpeg 7.1.5; this does not establish an AttoLang guest codec implementation.
 
 ## New proposed contracts
 
@@ -647,7 +707,7 @@ Normative proposal: [atto-spec #574](https://github.com/atto-lang/atto-spec/pull
 exhaustiveness, payload, zero-GC and actor-wire boundaries. Its
 [14 Git-blob-pinned positive/negative fixtures](contracts/enum-semantics-v1.json)
 cover Java, LLVM, Wasm, .NET and Forge as a **target** inventory.
-The Node fixture-integrity tests do not compile Oreslang, and no backend is
+The Node fixture-integrity tests do not compile AttoLang, and no backend is
 marked confirmed until real exact-source compiler checks and guest execution
 produce independently reviewable evidence. Enum methods and full portable
 wire codecs remain separate implementation/verification gates.
@@ -655,3 +715,21 @@ wire codecs remain separate implementation/verification gates.
 ## AOT / zero-GC controlled-dynamism contract
 
 See [Executable backend conformance review gate](docs/AOT_ZERO_GC_CONTROLLED_DYNAMISM_V1.md) for proposed closed-world AOT admission, statically generated proxies, ownership/reclamation, compile-before-IR rejection and immutable per-backend execution evidence. This is a target; it is not proof of compiler support.
+
+## Runtime deadlock obligations contract
+
+[runtime-deadlock-obligations-v1.json](contracts/runtime-deadlock-obligations-v1.json) records 29 runtime obligations (R1–R29) from [atto-spec runtime deadlock obligations v1](https://github.com/atto-lang/atto-spec/blob/main/language/runtime-deadlock-obligations-v1.md): epoch-fenced wait tickets, cycle rejection with a witness, one lease-suspension diagnostic, non-suspending send with effect-system proof, generation-fenced replies, affine protocol handles, turn and reentrancy rules, structured scope parent edges, mandatory supervision intensity and ordered shutdown, typed deadlines, cancellation, fairness and wait-queue admission, telemetry, blocked-dump, deterministic single-thread explorer, remote wait boundary, STM, protocol duality and progress checking, model-checked standard-library protocols, a Ravenscar-style verified profile, blocking-call admission and carrier-exhaustion detection, lifecycle waits as wait-graph nodes (readiness, activation, drain, upgrade, migration), wakeup integrity and lane separation, resource and quota waits with fail-closed graph budgets, livelock classification and bounded teardown without self-join. It extends [cooperative-deadlock-v1.json](contracts/cooperative-deadlock-v1.json). Every backend row (java, llvm, forge, cranelift, net, wasm, rs, js) starts `NOT_EXECUTED`; the [registry integrity test](tests/runtime-deadlock-obligations-v1.test.mjs) checks structure only and does not execute a compiler or guest.
+
+## Consolidated conformance harnesses, suites, and benchmarks
+
+The following formerly standalone differential-parity, subsystem-conformance, and benchmark repositories are consolidated into `atto-platform-conformance` with full Git history and preserved `<repo>/heads/*`, `<repo>/tags/*`, and `<repo>/pull/*` tags:
+
+- [Cross-backend differential parity harness (`harness/compiler-parity/`)](harness/compiler-parity/README.md) — consolidated from `atto-compilers-parity-testing`.
+- [Parity verdict library and CLI contracts (`harness/atto-parity/`)](harness/atto-parity/README.md) — consolidated from `atto-parity.rs`.
+- [Hot-loading and generation-fencing conformance (`suites/hot-loading/`)](suites/hot-loading/README.md) — consolidated from `atto-hot-loading-tests`.
+- [Async, channel, mailbox, and scheduler proof harness (`suites/async-concurrency/`)](suites/async-concurrency/README.md) — consolidated from `async-testing`.
+- [Machine-learning and deterministic numeric conformance (`suites/ml-numeric/`)](suites/ml-numeric/README.md) — consolidated from `atto-ml-conformance`.
+- [CLI check-verdict and launcher conformance (`suites/cli/`)](suites/cli/README.md) — consolidated from `atto-cli-conformance`.
+- [Tooling schema, diagnostic, and runtime trace conformance (`suites/tooling/`)](suites/tooling/README.md) — consolidated from `atto-tooling-conformance`.
+- [Core runtime and actor messaging benchmarks (`benchmarks/core/`)](benchmarks/core/README.md) — consolidated from `atto-benchmarks`.
+- [HTTP / REST server performance benchmarks (`benchmarks/restful-server/`)](benchmarks/restful-server/README.md) — consolidated from `atto-restful-server-perf-benchmarks`.

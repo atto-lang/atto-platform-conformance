@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "contracts/m4-shared-actor-counter-v1.json"
+CONTRACTS = {version: ROOT / f"contracts/m4-shared-actor-counter-{version}.json" for version in ("v1", "v2")}
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 SHA64 = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -140,11 +140,13 @@ def main():
     ap.add_argument("--llvm-log", required=True)
     ap.add_argument("--graal-log", required=True)
     ap.add_argument("--receipt-json", required=True)
+    ap.add_argument("--contract", choices=sorted(CONTRACTS), default="v2",
+                    help="v1 only for logs recorded before `stop!`")
     args = ap.parse_args()
     try:
         result = validate_log_pairs(
             read_small(args.llvm_log), read_small(args.graal_log),
-            json.loads(read_small(args.receipt_json)), json.loads(MANIFEST.read_text()))
+            json.loads(read_small(args.receipt_json)), json.loads(CONTRACTS[args.contract].read_text()))
         print(json.dumps(result, indent=2, sort_keys=True))
     except (EvidenceError, OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
         print("M4_DUAL_NATIVE_OUTPUT_REJECTED: " + str(error), file=sys.stderr)

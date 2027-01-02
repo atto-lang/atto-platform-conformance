@@ -10,6 +10,9 @@ test('NIO actor execution contract is normative and backend-neutral', async () =
 
   for (const required of [
     'normative backend-neutral contract',
+    'Every compiler and runtime MUST use nonblocking I/O',
+    'nio_nonblocking_syscalls',
+    'nio_stalled_peer_progress',
     'MUST NOT execute guest code',
     'VM-wide physical execution-carrier budget',
     'CONTROL/failure progress',

@@ -1,0 +1,50 @@
+{
+  "actor-state": {
+    "unsupported": "Source actor lowering requires sealed state/handle_state"
+  },
+  "serial-actor-state": {
+    "unsupported": "E_COUNTER_MAIN"
+  },
+  "actor-method-state": {
+    "unsupported": "NAMESPACE_RUNTIME_NATIVEAOT_UNSUPPORTED"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "other": "Expected 'main'"
+    },
+    "take-parameter.atto": {
+      "other": "Expected 'main'"
+    },
+    "share-parameter.atto": {
+      "other": "Expected 'main'"
+    },
+    "copy-parameter.atto": {
+      "other": "Expected int, bool or closed Option<int> type"
+    }
+  },
+  "class-signature-ownership": {
+    "unsupported": "NET_NOMINAL_METHODS_UNSUPPORTED"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": {
+      "other": "Undefined local 'mut'"
+    }
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "E_IMMUTABLE_REBIND"
+    },
+    "no-value.atto": "RETURN_EXPLICIT_REQUIRED"
+  },
+  "value-conditional-purity": {
+    "unsupported": "Undefined local 'stdio'"
+  }
+}

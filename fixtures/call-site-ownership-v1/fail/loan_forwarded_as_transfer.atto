@@ -1,0 +1,16 @@
+// A borrowed parameter cannot be given away.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc wrap(rebind Item item): Box { return new Box(take! item); }
+fnc leak(Item item): Box { return wrap(take! item); }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  let Box b = leak(a);
+  return b.get();
+}

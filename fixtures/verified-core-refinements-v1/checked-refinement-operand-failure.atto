@@ -1,6 +1,10 @@
+define dimension Time;
+define unit Millis: Time;
+
+type Input = i32 where units in Millis;
 type Positive = i32 where self > 0;
 
 pub fnc main() -> int {
-    val i32 input = 0;
-    return input / 0 as Positive;
+    val Input input = 0<Millis>;
+    return input / 0<Millis> as Positive;
 }

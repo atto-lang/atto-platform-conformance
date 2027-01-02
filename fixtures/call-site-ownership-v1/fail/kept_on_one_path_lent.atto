@@ -1,0 +1,21 @@
+// expect-error: E_OWNERSHIP
+// The value is kept on one path, although not on the path this call takes.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc maybe(rebind Item item, bool keep): int {
+  if (keep) {
+    let Box b = new Box(take! item);
+    return b.get();
+  }
+  return item.x + 1;
+}
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return maybe(a, false);
+}

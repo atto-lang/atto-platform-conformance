@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
-  stdio.stdout.write(await Future.map_limit([9, 0, 9, 2, 6], 1, |int x| -> x + 10));
+  stdio.stdout.write(await future.map_limit([9, 0, 9, 2, 6], 1, |int x| -> x + 10));
 }

@@ -17,7 +17,7 @@ function oracle(c){
  throw Error(c.name);
 }
 test('host fixture identity and independent partition oracle',()=>{
- assert.equal(v.scope,'TARGET_ONLY');assert.equal(v.kernelBlob,'415451eaf15409a43d06e7150385ae6737ce6477');assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),v.kernelBlob);
+ assert.equal(v.scope,'TARGET_ONLY');assert.equal(v.kernelBlob,'712f895bf56d3c72fc7d46c0245ee2f707820c9f');assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),v.kernelBlob);
  assert.equal(v.expectedResult,100);assert.equal(v.cases.length,45);assert.equal(new Set(v.cases.map(c=>c.name+':'+c.args.join(','))).size,45);
  for(const [i,c] of v.cases.entries()){
   assert.ok(c.args.every(x=>typeof x==='boolean'||(/^-?(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)>=MIN&&BigInt(x)<=MAX)));

@@ -1,0 +1,162 @@
+{
+  "schema": "atto.function-type-spellings.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-function-types-and-async.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Every spelling names the same function type. Run with bin/std-async-composition-v1.mjs --suite function-type-spellings-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "F01": "Each spelling works as a parameter type",
+    "F02": "Spellings are interchangeable in aliases, locals and results, and with no parameters",
+    "F03": "Fnc<R, (A)> is result first",
+    "F04": "After a lambda result, (A, B) -> is a tuple result and the body",
+    "F05": "A function of the wrong type is rejected before guest code runs"
+  },
+  "cases": [
+    {
+      "source": "spelling-fnc-fat.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-fnc-slim.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-paren-fat.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-paren-slim.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-paren-dot-fat.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-paren-dot-slim.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-pipe-dot-fat.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-pipe-dot-slim.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-generic.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-generic-dot.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "spelling-generic-pipe.atto",
+      "plan_ids": [
+        "F01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "positions.atto",
+      "plan_ids": [
+        "F02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "no-parameters.atto",
+      "plan_ids": [
+        "F02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "result-comes-first.atto",
+      "plan_ids": [
+        "F03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "slim-arrow-after-lambda-result.atto",
+      "plan_ids": [
+        "F04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-swapped-generic.atto",
+      "plan_ids": [
+        "F05"
+      ],
+      "expect": "fail",
+      "text": "argument",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-swapped-slim.atto",
+      "plan_ids": [
+        "F05"
+      ],
+      "expect": "fail",
+      "text": "argument",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-swapped-pipe.atto",
+      "plan_ids": [
+        "F05"
+      ],
+      "expect": "fail",
+      "text": "argument",
+      "before_guest_code": true
+    }
+  ]
+}

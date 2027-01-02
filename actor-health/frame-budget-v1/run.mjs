@@ -107,13 +107,13 @@ function llvmAdapter() {
     fileURLToPath(new URL('driver.c', import.meta.url))]);
   const actor = name => `define actor ${name} as {
     let total: int = 0;
-    pub fnc on_message(int n): int { total = total + n; return total; }
+    pub fnc on_message(int n): int { set total <- total + n; return total; }
   }`;
   return c => {
     const src = join(dir,'budget.atto');
     writeFileSync(src, [c.policy, actor('Subject'), actor('Peer'),
       'pub fnc main(): int { const a = spawn Subject(); const b = spawn Peer();',
-      'a.send(1); b.send(42); stop a; stop b; return 42; }'].join('\n'));
+      'a.send(1); b.send(42); stop! a; stop! b; return 42; }'].join('\n'));
     const ir = exec(resolve(compiler), [src], c.reject ? 1 : 0);
     if (c.reject) {
       assert.equal(ir.stdout.trim(), '');

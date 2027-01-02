@@ -53,7 +53,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "fd6fa8913cefe3a1919bc698b35b5c69dd7c911f"
+      "git_blob_sha1": "2a2ce327cdea325e18c286544e1a8d43987099fa"
     },
     {
       "id": "throw-before-await",
@@ -81,7 +81,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "6a0c5e5c9f309ae78c111cb0b53586c2669903f5"
+      "git_blob_sha1": "8590dcaabb771e93d95b37e3c2fdc5a921098dc9"
     },
     {
       "id": "throw-after-await",
@@ -112,7 +112,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "32d46aac782c9f4d3940c07a61ad7d28c2d66dfe"
+      "git_blob_sha1": "0cce594b1453114d838a370c2f8039e3aeeeddc7"
     },
     {
       "id": "option-some-after-await",
@@ -142,7 +142,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "09d1fb177b092d8f425d4d0fb164a5a4ef5eb385"
+      "git_blob_sha1": "36543641ba96448dfc7912216bf8f8a1357c29fe"
     },
     {
       "id": "option-none-after-await",
@@ -172,7 +172,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "91d0c52fed778f2715fa1d1fe2ee433b248c9657"
+      "git_blob_sha1": "47a60f8cf97fd4aed5ddd39430528025c3165cd9"
     },
     {
       "id": "preserve-result-err",
@@ -204,7 +204,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "9631331e8a3f4bbc0b8ca483ff601a49794c4b2b"
+      "git_blob_sha1": "7d4831664eefe7e860666027bd6af6a13b17a31b"
     },
     {
       "id": "raise-after-await",
@@ -236,7 +236,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "1dacd99c4422a4be5a1079a629cde3fa3ed1c784"
+      "git_blob_sha1": "1705af4416644aa538605079c8ab0cb621ef83b6"
     },
     {
       "id": "panic-after-await",
@@ -269,7 +269,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "e9826e97ffc49bd1be7e8124b9ae607d1ca1a565"
+      "git_blob_sha1": "0eb365755898168d06511ef59d619f88bdd10811"
     },
     {
       "id": "throw-cleanup-after-await",
@@ -303,7 +303,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "8a53bd68804034186995914e183b9076d1e0c812"
+      "git_blob_sha1": "9854a536127b112d7a0c9415ca03b107428b0a2c"
     },
     {
       "id": "cancel-suspended-trap",
@@ -386,7 +386,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "a2cd8cf04580343378cd698340511d810e9e37b4"
+      "git_blob_sha1": "2cf192bada3009877d1acf4e220e0f2a5a4fb174"
     }
   ],
   "syntax_status": "DESIGN_INTENT_ASYNC_TRAP_DECLARATION_ALIAS_PENDING_CANONICAL_DECISION",

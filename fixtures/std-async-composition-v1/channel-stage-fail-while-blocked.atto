@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A08 + A15: nobody reads output, so item 1's write blocks. Item 2's later
 // failure must still fail the stage.
 susp fnc work(int x): int {
@@ -5,7 +6,7 @@ susp fnc work(int x): int {
   let mut int i = 0;
   while i < 50 {
     rt cooperate;
-    i = i + 1;
+    set i <- i + 1;
   }
   throw! Error("late");
 }
@@ -15,8 +16,8 @@ pub susp fnc main(): void {
   writech input, 1;
   writech input, 2;
   input.close();
-  val Future<int> stage = Future.map_limit(input, 2, work, output);
-  stdio.stdout.write(await Future.all_settled([stage]));
+  val Future<int> stage = future.map_limit(input, 2, work, output);
+  stdio.stdout.write(await future.all_settled([stage]));
   stdio.stdout.write("|closed=");
   stdio.stdout.write(output.is_closed());
 }

@@ -18,7 +18,7 @@
     {
       "id": "tree-sum-par",
       "path": "tree-sum-par.atto",
-      "blob": "33ebdf072c31d9b802c1a34be2f979a1cf7cc4f4",
+      "blob": "671e9955ef07f051ccc00130764aa3cb580a6a49",
       "kind": "accept",
       "markers": ["par do", "branch left", "branch right", "yield left + right"],
       "status": "not_executed"

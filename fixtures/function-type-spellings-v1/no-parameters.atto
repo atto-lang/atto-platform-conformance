@@ -1,0 +1,5 @@
+fnc answer(): int { return 7; }
+fnc sum(fnc() -> int a, () => int b, () -> int c, ||. => int d, ||. -> int e, Fnc<int, ()> f): int {
+  return a() + b() + c() + d() + e() + f();
+}
+pub fnc main(): int { return sum(answer, answer, answer, answer, answer, answer); }

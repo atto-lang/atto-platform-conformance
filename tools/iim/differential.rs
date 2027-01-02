@@ -28,7 +28,8 @@ fn fresh_equivalence() {
     };
     let mut rows = BTreeMap::new();
     let mut accepted = 0;
-    for t in 1..=10000u64 {
+    let mut published_time = 0;
+    for t in 1..=1000000u64 {
         let mut candidate = rows.clone();
         let mut batch = vec![];
         for _ in 0..1 + next() % 4 {
@@ -54,13 +55,38 @@ fn fresh_equivalence() {
         assert_eq!(b.apply(|| t, &batch).is_ok(), ok, "step {t} {batch:?}");
         if ok {
             rows = candidate;
+            published_time = t;
             accepted += 1;
         } else {
             assert_eq!(before, b.snapshot())
         }
         let s = b.snapshot();
         assert_eq!(s.rows, rows);
+        assert_eq!(s.time, published_time);
         assert_eq!(s.version, accepted);
+        let mut groups = BTreeMap::<u32, Vec<i64>>::new();
+        for r in rows
+            .values()
+            .filter(|r| r.until.map_or(true, |d| s.time < d))
+        {
+            groups
+                .entry(r.car)
+                .or_default()
+                .push(i64::from(r.end) - i64::from(r.start));
+        }
+        assert_eq!(s.durations.len(), groups.len());
+        for (car, v) in groups {
+            let a = &s.durations[&car];
+            assert_eq!(
+                (a.count, a.sum, a.min(), a.max()),
+                (
+                    v.len() as u64,
+                    v.iter().map(|x| i128::from(*x)).sum(),
+                    v.iter().min().copied(),
+                    v.iter().max().copied()
+                )
+            );
+        }
     }
-    assert!(accepted > 0 && accepted < 10000);
+    assert!(accepted > 0 && accepted < 1000000);
 }

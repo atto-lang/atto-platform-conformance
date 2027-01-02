@@ -1,0 +1,6 @@
+routine hi(int a, bool b) -> void {}
+routine pick(int a, int b) -> int { return a - b; }
+pub fnc main(): int {
+  hi(1, true);
+  return pick(50, 8);
+}

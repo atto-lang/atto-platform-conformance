@@ -6,7 +6,7 @@ end
 define class Handler as
     pub handle(rebind mut Foo f): int {
         f.foo = 6;
-        set f = new Foo();
+        set f <- new Foo();
         f.foo = 9;
         return f.foo;
     }

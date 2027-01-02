@@ -1,0 +1,7 @@
+fnc next(int x): int {
+    return x + 1;
+}
+pub fnc main(): int {
+    let int x = 41;
+    return next(x);
+}

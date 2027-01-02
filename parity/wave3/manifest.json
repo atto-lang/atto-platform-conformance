@@ -135,7 +135,7 @@
       "gitBlobSha1": "bab4475568d4bd8302682a908fc76fba4526a9ed",
       "sha256": "c6186e0b76f8736d266dab7feb087bebf1983875f5dd39c75950004fe7aff284",
       "mode": "candidate-check",
-      "rule": "serial actor shorthand must normalize to requestConcurrency=1 messageConcurrency=1",
+      "rule": "serial actor shorthand must normalize to request_concurrency=1 message_concurrency=1",
       "backendReadiness": {
         "java": "pending",
         "llvm": "pending",

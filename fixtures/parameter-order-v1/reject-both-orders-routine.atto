@@ -1,0 +1,3 @@
+routine hi(int a, bool b) -> void {}
+routine hi(a: int, b: bool) -> void {}
+pub fnc main(): int { print("ran"); hi(1, true); return 0; }

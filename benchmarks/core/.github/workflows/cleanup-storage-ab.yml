@@ -1,0 +1,39 @@
+name: Cleanup storage A-B native reference
+on:
+  pull_request:
+    paths:
+      - 'native/cleanup_storage_ab.cpp'
+      - '.github/workflows/cleanup-storage-ab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Compile and run exact reference
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse 'HEAD^{tree}'
+          test "$(git hash-object native/cleanup_storage_ab.cpp)" = b8155f2330b0db2d346d9e6f0f7196f932988e24
+          lscpu
+          for c in g++ clang++; do
+            "$c" --version
+            "$c" -std=c++20 -O3 -Wall -Wextra -Werror native/cleanup_storage_ab.cpp -o "$RUNNER_TEMP/cleanup-ab"
+            "$RUNNER_TEMP/cleanup-ab" > "$RUNNER_TEMP/${c}.csv"
+            test "$(wc -l < "$RUNNER_TEMP/${c}.csv")" = 487
+            cat "$RUNNER_TEMP/${c}.csv"
+          done
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined native/cleanup_storage_ab.cpp -o "$RUNNER_TEMP/cleanup-ab-san"
+          "$RUNNER_TEMP/cleanup-ab-san" quick > "$RUNNER_TEMP/sanitizer.csv"
+          test "$(wc -l < "$RUNNER_TEMP/sanitizer.csv")" = 55
+          git diff --exit-code HEAD --
+          echo HOST_MICROBENCH_ONLY

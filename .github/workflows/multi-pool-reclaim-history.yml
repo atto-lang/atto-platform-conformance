@@ -7,6 +7,11 @@ on:
     paths: ['verification/multi-pool-actual-refinement-v1/loom_reclaim_history.rs', '.github/workflows/multi-pool-reclaim-history.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: multi-pool-reclaim-history-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   reclaim:
     runs-on: ubuntu-24.04

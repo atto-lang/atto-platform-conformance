@@ -317,7 +317,7 @@
       },
       "profile": "core",
       "path": "numeric-catch.atto",
-      "git_blob_sha1": "889894473de2fac868ce1c33e866f8dfc0934dd3",
+      "git_blob_sha1": "a76b1cd10d82b93c9ae537fc96ff26ee464bf328",
       "backend_statuses": {
         "atto": "NOT_EXECUTED",
         "cranelift": "NOT_EXECUTED",

@@ -1,0 +1,7 @@
+// Eight components is the limit.
+define module a.b.c.d.e.f.g.h {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return a.b.c.d.e.f.g.h.one();
+}

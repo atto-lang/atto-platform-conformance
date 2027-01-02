@@ -9,6 +9,8 @@ AOT qualification work, and what exactly remains?*
 
 ## Qualification levels
 
+This document covers full guest AOT claims only. Truffle in `atto-source.graal` is a supported mode that counts as guest execution without being full guest AOT ([decision](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-backend-execution-modes.md)). An L0 Java row is therefore not a conformance failure.
+
 1. **L0 — host AOT only.** A compiler emits host artifacts, but a mandatory
    JIT, interpreter fallback, or tracing GC remains reachable at runtime.
 2. **L1 — sealed guest AOT (single target).** All reachable guest functions,

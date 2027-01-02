@@ -556,8 +556,8 @@
     },
     {
       "path": "batch-smoke.atto",
-      "git_blob": "d17a7dc721d5fbdb041ed988ea75c3f75c4124e6",
-      "sha256": "d171736fed6a873ff8b81b94da4d0ea9eff43a2b8b76fc7e43fb43edb98d0da4",
+      "git_blob": "2c018fc540fd561bc9f6adbb7ec656069a72f4b8",
+      "sha256": "de02fbaa5abae093e95b01ec585943898b1bcf1388a6c87401915571d72d0044",
       "bytes": 23199,
       "expectedGuestReturn": 42,
       "caseCount": 29,

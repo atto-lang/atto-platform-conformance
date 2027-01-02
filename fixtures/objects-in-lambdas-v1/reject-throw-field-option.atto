@@ -1,0 +1,15 @@
+define pub class Job as
+    let Option<Error> failed;
+    pub constructor() { self.failed = Some(new Error("stop")); }
+    pub fnc check(): int {
+        match self.failed over
+            on Some(e) -> { throw! e; }
+            on None -> { return 0; }
+        end
+    }
+end
+pub fnc main(): int {
+    stdio.println("ran");
+    val Job job = new Job();
+    try { return job.check(); } catch (e) { return 42; }
+}

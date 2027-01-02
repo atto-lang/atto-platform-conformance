@@ -1,0 +1,13 @@
+fnc fail_with(rebind Option<Error> reason): (fnc() => int) {
+    return || : int -> {
+        match reason over
+            on Some(e) -> { throw! e; }
+            on None -> { return 0; }
+        end
+    };
+}
+pub fnc main(): int {
+    stdio.println("ran");
+    val f = fail_with(Some(new Error("stop")));
+    try { return f(); } catch (e) { return 42; }
+}

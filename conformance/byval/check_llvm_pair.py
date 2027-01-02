@@ -86,6 +86,7 @@ def check_native(compiler, folder, cases, passed):
     source = folder / "opt.atto"
     source.write_text("""define struct Point as u64 x; u64 y; end
 fnc fixed(byval Point p): u64 { return p.x; }
+fnc copy_read(byval Point p): u64 { return fixed(copy! p); }
 fnc unused_rebind(rebind byval Point p): u64 { return p.x; }
 fnc choose(u64 flag, rebind byval Point p, byval Point q): u64 {
     if flag eq 1 do set p <- q; fi
@@ -96,6 +97,10 @@ fnc choose(u64 flag, rebind byval Point p, byval Point q): u64 {
     with ir.open("wb") as out:
         subprocess.run([compiler, "--target=x86_64-unknown-linux-gnu", str(source)],
                        stdout=out, check=True, timeout=15)
+    # Count the internal forwarding edge as well as the C source evaluation.
+    body = ir.read_text().partition("define i64 @atto_pair_copy_read(")[2].partition("}")[0]
+    if body.count("call ") != 1 or "call i64 @atto_pair_fixed(i64 %x, i64 %y)" not in body:
+        raise SystemExit("copy_read must forward one scalarized read without runtime services")
     peer = folder / "peer.c"
     peer.write_text("""#include <stdint.h>
 #include <inttypes.h>
@@ -103,17 +108,19 @@ fnc choose(u64 flag, rebind byval Point p, byval Point q): u64 {
 typedef uint64_t U;
 typedef struct { U x, y; } Point;
 extern U atto_pair_fixed(Point);
+extern U atto_pair_copy_read(Point);
 extern U atto_pair_unused_rebind(Point);
 extern U atto_pair_choose(U, Point, Point);
 static volatile unsigned evaluations;
 static Point evaluate(Point p) { ++evaluations; return p; }
 int main(void) {
     Point p = {4, 9}, q = {17, 23};
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         evaluations = 0;
         U result;
         if (i == 0) result = atto_pair_fixed(evaluate(p));
         else if (i == 1) result = atto_pair_unused_rebind(evaluate(p));
+        else if (i == 4) result = atto_pair_copy_read(evaluate(p));
         else result = atto_pair_choose(i == 2 ? UINT64_C(4294967297) : 1, evaluate(p), q);
         if (p.y != 9 || q.x != 17 || q.y != 23) return 1;
         printf("%" PRIu64 " %" PRIu64 " %u\\n", result, p.x, evaluations);
@@ -127,9 +134,9 @@ int main(void) {
                        check=True, timeout=45)
         result = subprocess.run([str(binary)], check=True, capture_output=True, text=True, timeout=15)
         lines = result.stdout.splitlines()
-        if len(lines) != 4 or result.stderr:
+        if len(lines) != 5 or result.stderr:
             raise SystemExit(f"O{level}: unexpected C peer output")
-        for index, op in enumerate(("fixed", "unused_rebind", "conditional_false", "conditional_true")):
+        for index, op in enumerate(("fixed", "unused_rebind", "conditional_false", "conditional_true", "copy_read")):
             row = cases[f"BV-{181 + level * 5 + index:03}"]
             expected = row["expect"]
             if (row["group"] != "optimization" or row["input"] != {"opt": level, "op": op}
@@ -302,11 +309,11 @@ def main(compiler):
     for start in (76, 82, 88, 94, 100):
         required.update(start + offset for offset in (0, 1, 2, 5))
     for start in (181, 186, 191, 196):
-        required.update(range(start, start + 4))
+        required.update(range(start, start + 5))
     expected_ids = {f"BV-{number:03}" for number in required}
-    if completed != expected_ids or len(completed) != 128:
+    if completed != expected_ids or len(completed) != 132:
         raise SystemExit(f"unexpected execution set: {sorted(completed ^ expected_ids)}")
-    print(f"{len(completed)} LLVM Pair probes including 10 native loan and 16 optimization cases. "
+    print(f"{len(completed)} LLVM Pair probes including 10 native loan and 20 optimization cases. "
           "Resource semantics, unsupported ABI classification and formatter remain unverified.")
 
 

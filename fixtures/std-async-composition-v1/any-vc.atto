@@ -1,6 +1,7 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
   let Future<int> a = task { rt cooperate; return 5; };
   let Future<int> b = task { loop { rt cooperate; } return 0; };
   b.cancel();
-  stdio.stdout.write(await Future.any([a, b]));
+  stdio.stdout.write(await future.any([a, b]));
 }

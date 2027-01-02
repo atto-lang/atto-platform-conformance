@@ -251,9 +251,45 @@ test("resource leases are host-owned and foreign or replayed releases are refuse
   vm.stop(a); vm.destroy(a);
 });
 
-test("scalar actor turns are non-reentrant even with extra tenant capacity", async () => {
+test("an ordinary untrusted actor runs turns in parallel with itself, up to its limit", async () => {
+  const vm = new TenantIsolateReference({maxInflight: 2});
+  const h = vm.create("tenant", isolate({limits: {heapBytes: 1024, turnDeadlineMs: 5000}})); vm.start(h);
+  let meet;
+  const both = new Promise(r => { meet = r; });
+  let live = 0;
+  // Neither turn can finish unless the other has started.
+  const turn = delta => async () => { if (++live === 2) meet(); await both; return delta; };
+  const turns = [vm.invoke(h, turn(4)), vm.invoke(h, turn(10))];
+  await assert.rejects(vm.invoke(h, () => 1), /ADMISSION_CLOSED/);
+  await Promise.all(turns);
+  assert.equal(vm.snapshot(h).state, 14, "no update is lost");
+  assert.equal(vm.snapshot(h).active, 0);
+});
+
+test("the end of an isolate ends every live turn of it and no other tenant", async () => {
+  for (const [end, why] of [[(vm, h) => vm.kill(h), /TENANT_KILLED/],
+    [(vm, h) => assert.rejects(vm.invoke(h, () => { throw new Error("TRAP"); }), /TRAP/), /TRAP/]]) {
+    const vm = new TenantIsolateReference({maxInflight: 3});
+    const limits = {heapBytes: 1024, turnDeadlineMs: 5000};
+    const h = vm.create("tenant", isolate({limits})), other = vm.create("other", isolate({limits}));
+    vm.start(h); vm.start(other);
+    let late;
+    const stuck = [vm.invoke(h, (_, alloc) => { late = alloc; return never(); }), vm.invoke(h, never)]
+      .map(p => assert.rejects(p, why));
+    await Promise.resolve();
+    await end(vm, h);
+    await Promise.all(stuck);
+    assert.equal(vm.snapshot(h).active, 0);
+    fails(() => late(8), "TENANT_KILLED");
+    assert.equal(vm.snapshot(h).heapUsed, 0);
+    assert.equal(await vm.invoke(other, () => 5), 5);
+  }
+});
+
+test("serial actor turns are non-reentrant even with extra tenant capacity", async () => {
   const vm = new TenantIsolateReference({maxInflight: 3});
-  const h = vm.create("tenant"); vm.start(h);
+  fails(() => vm.create("bad", {serial: 1}), "INVALID_SERIAL_FLAG");
+  const h = vm.create("tenant", {serial: true}); vm.start(h);
   let signal, release;
   const started = new Promise(r => { signal = r; });
   const blocked = new Promise(r => { release = r; });
@@ -266,12 +302,13 @@ test("scalar actor turns are non-reentrant even with extra tenant capacity", asy
 });
 
 test("contract carries the audit-derived requirements", () => {
-  for (const k of ["cpu_accounting", "mail_quotas", "host_calls", "queued_work", "instrumentation"])
+  for (const k of ["actor_execution", "parallel_turns", "cpu_accounting", "mail_quotas", "host_calls", "queued_work", "instrumentation"])
     assert.equal(typeof contract.design[k], "string", k);
   assert.match(contract.design.cpu_accounting, /CPU time, not wall-clock/);
   for (const s of ["deadline-and-fairness-count-tenant-cpu", "tenant-and-host-mail-byte-quotas",
     "guest-controlled-host-call-arguments-cannot-fault-host", "queued-callers-rejected-promptly-on-quiescence",
-    "instrumentation-is-governed-and-tenant-scoped"])
+    "instrumentation-is-governed-and-tenant-scoped", "ordinary-actor-runs-parallel-turns",
+    "same-tenant-serial-actor-turn-nonreentrant", "isolate-end-ends-every-live-turn"])
     assert.ok(contract.requiredScenarios.includes(s), s);
 });
 

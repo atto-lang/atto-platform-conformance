@@ -1,0 +1,8 @@
+fnc counter(): (fnc() => int) {
+    let mut int count = 0;
+    return || : int -> { set count <- count + 1; return count; };
+}
+pub fnc main(): int {
+    val f = counter();
+    return f() + f() + f() + 36;
+}

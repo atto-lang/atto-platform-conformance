@@ -93,7 +93,7 @@ test('real Node process cannot inherit malicious ambient NODE_OPTIONS or JAVA_TO
  await writeFile(program,`import {readFileSync} from 'node:fs';
 if (process.env.NODE_OPTIONS || process.env.JAVA_TOOL_OPTIONS || process.env.LD_PRELOAD || process.env.CLASSPATH) process.exit(9);
 const src=readFileSync(process.argv.at(-1),'utf8');
-if (src.includes('stop worker;\\n  worker.send(1);')) {
+if (src.includes('stop! worker;\\n  worker.send(1);')) {
  console.error('error: actor message sent after stop'); process.exit(1);
 }
 process.exit(0);

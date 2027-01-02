@@ -16,9 +16,9 @@ test("target is exactly five source backends plus the REST demo", () => {
 });
 test("serial alias and explicit metadata retain the one-by-one contract", () => {
   assert.match(contract.sourceContract.serialAlias, /define serial http actor/);
-  assert.match(contract.sourceContract.explicitOneOne, /requestConcurrency = 1/);
-  assert.match(contract.sourceContract.explicitOneOne, /messageConcurrency = 1/);
-  assert.deepEqual(contract.sourceContract.normalizedMetadata, {transport:"HTTP",requestConcurrency:1,messageConcurrency:1});
+  assert.match(contract.sourceContract.explicitOneOne, /request_concurrency = 1/);
+  assert.match(contract.sourceContract.explicitOneOne, /message_concurrency = 1/);
+  assert.deepEqual(contract.sourceContract.normalizedMetadata, {transport:"HTTP",request_concurrency:1,message_concurrency:1});
   assert.match(contract.sourceContract.semantics.actorExecution, /at most one physical guest turn/);
   assert.match(contract.sourceContract.semantics.gracefulDrain, /Seal new HTTP request admissions/);
   assert.match(contract.sourceContract.semantics.forcedStop, /Seal both request and message admission/);
@@ -111,11 +111,11 @@ test("canonical .atto fixture SHA-1 Git blobs and Java resources are pinned", ()
     assert.ok(!source.includes(".ores"),"new guest fixtures must use AttoLang");
     texts[name]=source;
   }
-  assert.ok(!texts.serialOneOne.includes("requestConcurrency"));
-  assert.match(texts.explicitOneOne,/requestConcurrency = 1;/);
-  assert.match(texts.explicitOneOne,/messageConcurrency = 1;/);
-  assert.match(texts.unsupportedThreeFour,/requestConcurrency = 3;/);
-  assert.match(texts.unsupportedThreeFour,/messageConcurrency = 4;/);
+  assert.ok(!texts.serialOneOne.includes("request_concurrency"));
+  assert.match(texts.explicitOneOne,/request_concurrency = 1;/);
+  assert.match(texts.explicitOneOne,/message_concurrency = 1;/);
+  assert.match(texts.unsupportedThreeFour,/request_concurrency = 3;/);
+  assert.match(texts.unsupportedThreeFour,/message_concurrency = 4;/);
   // This is a *file integrity* gate, not a compiler/runtime receipt.
   assert.equal(contract.backendEvidence.java.compilerProducedHttpActorGuest,"NOT_VERIFIED");
 });

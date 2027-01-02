@@ -1,0 +1,16 @@
+// Many rejected items, constant state.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(8);
+  let Future<void> p = task {
+    let mut int i = 0;
+    while i < 5000 {
+      writech ch, i;
+      set i <- i + 1;
+    }
+    ch.close();
+    return;
+  };
+  stdio.stdout.write(await stream.filter(stream.from_ch(ch), |int x| -> Integer.rem(x, 1000) == 0).fold(0, |int a, int x| -> a + x));
+  await p;
+}
