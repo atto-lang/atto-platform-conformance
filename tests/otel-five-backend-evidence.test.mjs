@@ -40,8 +40,8 @@ function sampleReceipt(capture, profile = 'java-graalvm-jit') {
     backend, profile, compiler_repository: repo,
     compiler_source_sha: 'a'.repeat(40), compiler_tree_sha: 'b'.repeat(40),
     compiler_executable_sha256: 'c'.repeat(64),
-    fixture_git_blob: 'c22a8841b868cd89dd4cb720435d9585fbbb05cc',
-    library_git_blob: '6a1b9b940f10e4b273ae2b02be5cfff5e0572afc',
+    fixture_git_blob: 'bb9060177d40cf8908e616295d87cb1c44f4825c',
+    library_git_blob: '5167b229d071da24a278a35539bfcfcf1301f96b',
     guest_artifact_sha256: 'd'.repeat(64),
     stdout_sha256: createHash('sha256').update(capture).digest('hex'),
     compile_exit_code: 0, guest_exit_code: 0,
@@ -82,9 +82,9 @@ test('mixed backend identities or invented profile always reject', () => {
   wrong.backend = 'llvm';
   expectDenied(() => verifyReceipt(wrong, capture));
   wrong.backend = 'java';
-  wrong.compiler_repository = 'attack-owner/oreslang-source.java';
+  wrong.compiler_repository = 'attack-owner/atto-source.java';
   expectDenied(() => verifyReceipt(wrong, capture));
-  wrong.compiler_repository = 'ores-truffle-oreslang/oreslang-source.java';
+  wrong.compiler_repository = 'atto-lang/atto-source.java';
   wrong.profile = 'unknown-execution';
   expectDenied(() => verifyReceipt(wrong, capture));
 });
@@ -94,7 +94,7 @@ test('missing/stale compiler and fixture identities deny promotion', () => {
   const invalid = sampleReceipt(capture);
   invalid.fixture_git_blob = 'a'.repeat(40);
   expectDenied(() => verifyReceipt(invalid, capture));
-  invalid.fixture_git_blob = 'c22a8841b868cd89dd4cb720435d9585fbbb05cc';
+  invalid.fixture_git_blob = 'bb9060177d40cf8908e616295d87cb1c44f4825c';
   invalid.compiler_executable_sha256 = '0'.repeat(64);
   expectDenied(() => verifyReceipt(invalid, capture));
   invalid.compiler_executable_sha256 = 'c'.repeat(64);

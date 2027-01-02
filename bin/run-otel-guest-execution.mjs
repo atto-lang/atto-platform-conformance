@@ -14,8 +14,8 @@ const HEX64 = /^[a-f0-9]{64}$/;
 const MAX_EXECUTABLE = 512 * 1024 * 1024;
 const MAX_OUTPUT = 1024 * 1024;
 const EXE_DENY = /(?:^|[\\/])(sh|bash|zsh|dash|python|python3|env)(?:\.exe)?$/i;
-const EXPECTED_FIXTURE = 'c22a8841b868cd89dd4cb720435d9585fbbb05cc';
-const EXPECTED_LIBRARY = '6a1b9b940f10e4b273ae2b02be5cfff5e0572afc';
+const EXPECTED_FIXTURE = 'bb9060177d40cf8908e616295d87cb1c44f4825c';
+const EXPECTED_LIBRARY = '5167b229d071da24a278a35539bfcfcf1301f96b';
 
 function deny(reason) { throw new Error('OTEL_REAL_GUEST_DENIED: ' + reason); }
 function need(test, reason) { if (!test) deny(reason); }
@@ -224,7 +224,7 @@ export function captureReal(config) {
   const gitBinary = checkedExe(config.git_executable, config.git_binary_sha256, 'Git');
   const checkout = sourceRoot(gitBinary, config.backend_source_root, config.backend_source_sha, repo);
   const source = sourceRoot(gitBinary, config.otel_source_root, config.otel_source_sha,
-    'ores-truffle-oreslang/oreslang-otel');
+    'atto-lang/atto-otel');
   const fixture = join(source.path, 'tests', 'smoke.ores');
   const library = join(source.path, 'src', 'otel.ores');
   const fixtureBytes = pinSourceBlob(fixture, EXPECTED_FIXTURE);

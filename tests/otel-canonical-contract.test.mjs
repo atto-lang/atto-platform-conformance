@@ -26,7 +26,7 @@ test('inherited property names, duplicate backends and fake profiles reject',()=
   mut(c=>{c.currentEvidence[0].backend='llvm';});
   mut(c=>{c.requiredProfiles[0].profile='graalvm-jit';});
   mut(c=>{c.requiredProfiles[0]=structuredClone(c.requiredProfiles[1]);});
-  mut(c=>{c.requiredProfiles[0].compiler='foreign-org/oreslang-source.java';});
+  mut(c=>{c.requiredProfiles[0].compiler='foreign-org/atto-source.java';});
   mut(c=>{c.requiredProfiles.push(structuredClone(c.requiredProfiles[0]));});
 });
 test('source code identities, signal cardinality and security gates cannot be silently rewritten',()=>{
