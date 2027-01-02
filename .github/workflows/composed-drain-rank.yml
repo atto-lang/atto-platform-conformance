@@ -7,6 +7,11 @@ on:
     paths: [verification/composed-drain-rank.smt2, .github/workflows/composed-drain-rank.yml]
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: composed-drain-rank-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

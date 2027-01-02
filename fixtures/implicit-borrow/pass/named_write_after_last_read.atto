@@ -6,6 +6,6 @@ pub fnc main(): int {
   let mut x = new Item();
   val v = view(x);
   val old = v.value;
-  x.value = 22;
+  set x.value <- 22;
   return old + x.value - 1;
 }

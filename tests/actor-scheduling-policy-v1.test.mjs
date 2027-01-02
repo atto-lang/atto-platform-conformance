@@ -585,3 +585,467 @@ test("private carrier witness fences retirement even with zero state loans", () 
 test("carrier oracle detects premature retirement without a lease", () => {
   assert.throws(() => verifyPrivateCarrierRetirement(true));
 });
+
+
+// Model only: one logical identity, distinct physical leases and one-shot
+// suspension tickets. The old callback must never reclaim a retired lease.
+function verifyMigratingSegments(allowReplay = false) {
+  const logical = {};
+  let lease = {};
+  let pending = null;
+  let cancelled = false;
+  let active = true;
+  const scheduler = {};
+  const suspend = witness => {
+    if (!active || lease !== witness || cancelled) return null;
+    lease = null;
+    pending = {logical, scheduler};
+    return pending;
+  };
+  const resume = (owner, ticket) => {
+    if (!active || cancelled || owner !== scheduler ||
+        (!allowReplay && ticket !== pending) || lease !== null) return null;
+    pending = null;
+    lease = {};
+    return lease;
+  };
+  const discard = ticket => {
+    if (!active || !cancelled || lease !== null || ticket !== pending) return false;
+    pending = null;
+    active = false;
+    return true;
+  };
+  const oldLease = lease;
+  const first = suspend(oldLease);
+  assert.ok(first);
+  assert.equal(suspend(oldLease), null);
+  assert.equal(resume({}, first), null);
+  assert.equal(resume(scheduler, {...first}), null);
+  const fresh = resume(scheduler, first);
+  assert.ok(fresh);
+  assert.notEqual(fresh, oldLease);
+  assert.equal(resume(scheduler, first), null);
+  assert.equal(suspend(oldLease), null);
+  const next = suspend(fresh);
+  assert.ok(next);
+  assert.notEqual(next, first);
+  assert.equal(resume(scheduler, first), null);
+  assert.equal(discard(next), false);
+  cancelled = true;
+  assert.equal(resume(scheduler, next), null);
+  assert.equal(discard(first), false);
+  assert.equal(discard(next), true);
+  assert.equal(discard(next), false);
+}
+
+test("migrating segments preserve logical identity with fresh one-shot authority", () => {
+  verifyMigratingSegments();
+});
+test("migrating segment oracle detects stale continuation replay", () => {
+  assert.throws(() => verifyMigratingSegments(true));
+});
+
+
+// Source-free model: independently bounded logical receives and running state.
+function verifyReentrantStateGate(clearSibling = false) {
+  const live = new Set();
+  let running = null;
+  let state = 0;
+  const start = () => {
+    if (running || live.size >= 2) return null;
+    const t = {};
+    live.add(t);
+    return running = t;
+  };
+  const suspend = t => {
+    if (running !== t) return false;
+    running = null;
+    return true;
+  };
+  const resume = t => {
+    if (!live.has(t) || running) return false;
+    running = t;
+    return true;
+  };
+  const write = (t, delta) => {
+    if (running !== t) throw Error('E_STATE_GATE');
+    return state += delta;
+  };
+  const retire = t => {
+    if (!live.delete(t)) return false;
+    if (clearSibling || running === t) running = null;
+    return true;
+  };
+  const a = start();
+  assert.equal(write(a, 10), 10);
+  assert.equal(suspend(a), true);
+  const b = start();
+  assert.equal(write(b, 20), 30);
+  assert.equal(resume(a), false);
+  assert.equal(suspend(b), true);
+  assert.equal(live.size, 2);
+  assert.equal(start(), null);
+  assert.equal(resume(b), true);
+  assert.equal(retire(a), true);
+  assert.equal(running, b);
+  assert.equal(write(b, 12), 42);
+  assert.equal(resume(a), false);
+  assert.equal(retire(b), true);
+  assert.equal(live.size, 0);
+  assert.ok(start());
+}
+test("bounded reentrant receives retain a distinct running state owner", () => {
+  verifyReentrantStateGate();
+});
+test("reentrant oracle detects sibling retirement clearing running authority", () => {
+  assert.throws(() => verifyReentrantStateGate(true));
+});
+
+
+// Source-free wakeup/selection model; not a runtime or carrier execution.
+async function verifyPumpWakeups(dropPublishSignal = false) {
+  const queued = [];
+  const pending = new Map();
+  let wake = null;
+  let closed = false;
+  const signal = () => {
+    const previous = wake;
+    wake = null;
+    previous?.resolve();
+  };
+  const wait = () => {
+    if (closed || queued.length) return Promise.resolve();
+    if (!wake) {
+      let resolve;
+      const task = new Promise(r => { resolve = r; });
+      wake = {task, resolve};
+    }
+    return wake.task;
+  };
+  const publish = item => {
+    queued.push(item);
+    if (!dropPublishSignal) signal();
+  };
+  const idle = wait();
+  assert.equal(wait(), idle);
+  let notified = false;
+  idle.then(() => { notified = true; });
+  publish('A');
+  await Promise.resolve();
+  assert.equal(notified, true);
+  assert.equal(queued.shift(), 'A');
+  const rearmed = wait();
+  assert.notEqual(rearmed, idle);
+  publish('B');
+  await rearmed;
+  assert.equal(queued.shift(), 'B');
+  pending.set('A', false);
+  pending.set('B', true);
+  assert.equal(pending.size, 2);
+  // Full logical quota still permits an existing ready receive.
+  const ready = [...pending].find(([, isReady]) => isReady);
+  assert.equal(ready[0], 'B');
+  pending.delete(ready[0]);
+  assert.equal(pending.size, 1);
+  const shutdown = wait();
+  closed = true;
+  pending.clear();
+  signal();
+  await shutdown;
+  assert.equal(pending.size, 0);
+}
+test("automatic pump coalesces wakeups and resumes ready receives at quota", async () => {
+  await verifyPumpWakeups();
+});
+test("automatic pump oracle detects dropped publication wakeup", async () => {
+  await assert.rejects(() => verifyPumpWakeups(true));
+});
+
+
+// Reference model only: capacity belongs to physical segments, not parked
+// logical receives. Cancellation must not refund a still-running carrier.
+function verifyPumpCarrierBound(refundOnCancel = false) {
+  const live = new Map();
+  let carrier = null;
+  const admit = actor => {
+    if (carrier !== null) return null;
+    const ticket = {actor};
+    live.set(ticket, 'running');
+    carrier = ticket;
+    return ticket;
+  };
+  const suspend = ticket => {
+    if (carrier !== ticket) return false;
+    live.set(ticket, 'parked');
+    carrier = null;
+    return true;
+  };
+  const resume = ticket => {
+    if (carrier !== null || live.get(ticket) !== 'parked') return false;
+    carrier = ticket;
+    live.set(ticket, 'running');
+    return true;
+  };
+  const cancel = ticket => {
+    if (carrier !== ticket) return false;
+    live.set(ticket, 'cancelling');
+    if (refundOnCancel) carrier = null;
+    return true;
+  };
+  const retire = ticket => {
+    if (carrier !== ticket) return false;
+    live.delete(ticket);
+    carrier = null;
+    return true;
+  };
+  const a = admit('a');
+  assert.ok(a);
+  assert.equal(admit('b'), null);
+  assert.equal(suspend(a), true);
+  const b = admit('b');
+  assert.ok(b);
+  assert.equal(resume(a), false);
+  assert.equal(cancel(b), true);
+  assert.equal(admit('c'), null);
+  assert.equal(resume(a), false);
+  assert.equal(retire(b), true);
+  assert.equal(resume(a), true);
+  assert.equal(retire(b), false);
+  assert.equal(retire(a), true);
+  assert.equal(live.size, 0);
+}
+test("tenant carrier quota is independent of suspended actor receives", () => {
+  verifyPumpCarrierBound();
+});
+test("carrier quota oracle detects premature cancellation refund", () => {
+  assert.throws(() => verifyPumpCarrierBound(true));
+});
+
+
+// Reference model only; source producers share the bounded actor carrier.
+function verifyOwnedProducer(allowReplay = false) {
+  let carrier = 'receive';
+  let state = 0;
+  let claimed = false;
+  let cancelled = false;
+  let ready = false;
+  let produced = 0;
+  const run = () => {
+    if (carrier !== null || cancelled || (claimed && !allowReplay)) return false;
+    carrier = 'producer';
+    claimed = true;
+    produced++;
+    ready = true;
+    carrier = null;
+    return true;
+  };
+  assert.equal(run(), false);
+  carrier = null; // receive suspended and physical ownership retired
+  assert.equal(run(), true);
+  assert.equal(run(), false);
+  assert.equal(produced, 1);
+  assert.equal(ready, true);
+  carrier = 'resume';
+  state += 30 + 5 + 7;
+  assert.equal(state, 42);
+  carrier = null;
+  claimed = false;
+  cancelled = true;
+  assert.equal(run(), false);
+  assert.equal(produced, 1);
+}
+test("owned actor producer runs once after carrier release", () => {
+  verifyOwnedProducer();
+});
+test("owned producer oracle detects repeated execution", () => {
+  assert.throws(() => verifyOwnedProducer(true));
+});
+
+
+// Source-free model: two suspension edges, no state mutation before both
+// outcomes are available, and exclusive producer admission/cancellation.
+function verifyTwoAwaitFrame(reuseLease = false, cancelMintsClaim = false) {
+  const logical = {};
+  let pc = 0;
+  let lease = {};
+  const initial = lease;
+  let first;
+  let state = 0;
+  let claim = 0;
+  const admit = () => { if (claim !== 0) return false; claim = 1; return true; };
+  const cancel = () => { if (claim === 0) claim = cancelMintsClaim ? 1 : 3; };
+  const run = () => { if (claim !== 1) return false; claim = 2; return true; };
+  const suspend = () => { lease = null; ++pc; return {logical, pc}; };
+  const resume = ticket => {
+    if (lease !== null || ticket.logical !== logical || ticket.pc !== pc) return false;
+    lease = reuseLease ? initial : {};
+    return true;
+  };
+  const a = suspend();
+  cancel();
+  assert.equal(run(), false);
+  claim = 0;
+  assert.equal(admit(), true);
+  cancel();
+  assert.equal(run(), true);
+  assert.equal(run(), false);
+  assert.equal(resume(a), true);
+  assert.notEqual(lease, initial);
+  const secondLease = lease;
+  first = 12;
+  const b = suspend();
+  assert.equal(resume(a), false);
+  assert.equal(state, 0);
+  assert.equal(resume(b), true);
+  assert.notEqual(lease, secondLease);
+  assert.equal(state, 0);
+  state += 23 + first + 7;
+  assert.equal(state, 42);
+}
+test("two await edges preserve owned scalar and fresh leases", () => {
+  verifyTwoAwaitFrame();
+});
+test("two await oracle detects reused physical lease", () => {
+  assert.throws(() => verifyTwoAwaitFrame(true));
+});
+test("producer oracle detects cancellation minting admission", () => {
+  assert.throws(() => verifyTwoAwaitFrame(false, true));
+});
+
+
+// Source-free contract model: trap applies to the awaited outcome, not
+// the scheduler's admission/retirement machinery or nonordinary effects.
+function verifyTrappedAwait(catchAll = false, replaceError = false) {
+  const original = {name: 'Error', payload: 'original'};
+  const trap = outcome => {
+    if (outcome.kind === 'ok') return {ok: true, value: outcome.value};
+    if (outcome.kind === 'throw')
+      return {ok: false, error: replaceError ? {...outcome.error} : outcome.error};
+    if (outcome.kind === 'overflow')
+      return {ok: false, error: {name: 'ArithmeticOverflowError'}};
+    if (outcome.kind === 'zero')
+      return {ok: false, error: {name: 'DivisionByZeroError'}};
+    if (catchAll) return {ok: false, error: outcome};
+    throw outcome;
+  };
+  assert.deepEqual(trap({kind: 'ok', value: 42}), {ok: true, value: 42});
+  assert.equal(trap({kind: 'throw', error: original}).error, original);
+  assert.equal(trap({kind: 'overflow'}).error.name, 'ArithmeticOverflowError');
+  assert.equal(trap({kind: 'zero'}).error.name, 'DivisionByZeroError');
+  for (const kind of ['panic', 'raise', 'cancel', 'host-fault']) {
+    const signal = {kind};
+    let escaped = null;
+    try { trap(signal); } catch (error) { escaped = error; }
+    assert.equal(escaped, signal);
+  }
+}
+test("trapped await preserves nominal ordinary errors and distinct escape effects", () => {
+  verifyTrappedAwait();
+});
+test("trapped await oracle detects overbroad catch", () => {
+  assert.throws(() => verifyTrappedAwait(true));
+});
+test("trapped await oracle detects replacement of original Error identity", () => {
+  assert.throws(() => verifyTrappedAwait(false, true));
+});
+
+
+// Source-free model: value capture, cancellation of an unpublished child,
+// and independence of a different suspended receive.
+function verifyOwnedCaptureAndCancellation(byReference = false, leak = false, drainSibling = false) {
+  let input = 7;
+  const captured = input;
+  const produce = () => (byReference ? input : captured) + 5;
+  input = 99;
+  const first = produce();
+  assert.equal(first, 12);
+  assert.equal(captured + first + (first + 11), 42);
+  const sibling = {status: 'suspended'};
+  const child = {status: 'unpublished', runs: 0};
+  const parent = {status: 'running'};
+  parent.status = 'cancelled-and-retired';
+  if (!leak) child.status = 'cancelled';
+  if (drainSibling) sibling.status = 'cancelled';
+  assert.equal(child.status, 'cancelled');
+  assert.equal(child.runs, 0);
+  assert.equal(sibling.status, 'suspended');
+  sibling.status = 'retired';
+  assert.equal(sibling.status, 'retired');
+}
+test("owned task capture is by value and cancelled unpublished child cannot drain sibling", () => {
+  verifyOwnedCaptureAndCancellation();
+});
+test("capture oracle detects reference capture mutation", () => {
+  assert.throws(() => verifyOwnedCaptureAndCancellation(true));
+});
+test("capture oracle detects unpublished child leak", () => {
+  assert.throws(() => verifyOwnedCaptureAndCancellation(false, true));
+});
+test("capture oracle detects unrelated sibling cancellation", () => {
+  assert.throws(() => verifyOwnedCaptureAndCancellation(false, false, true));
+});
+
+
+// Reference-only independent CONTROL reservation oracle. The mutation routes
+// terminal notification through DATA and must be detected under saturation.
+function verifyReservedTerminalControl(routeThroughData = false) {
+  const parent = { data: [1, 2], slots: [], capacity: 2 };
+  const other = { data: [], slots: [], capacity: 2 };
+  let epoch = 0;
+  const register = (p, id) => {
+    if (p.slots.length >= p.capacity) return null;
+    const slot = { parent: p, id, epoch: ++epoch, notice: null };
+    p.slots.push(slot);
+    return slot;
+  };
+  const retire = (slot, kind) => {
+    const p = slot.parent;
+    const index = p.slots.indexOf(slot);
+    if (index < 0 || slot.notice !== null) return false;
+    if (routeThroughData && p.data.length === 2) return false;
+    slot.notice = { id: slot.id, epoch: slot.epoch, kind };
+    p.slots.splice(index, 1);
+    p.slots.push(slot);
+    return true;
+  };
+  const take = p => {
+    const i = p.slots.findIndex(s => s.notice !== null);
+    if (i < 0) return null;
+    return p.slots.splice(i, 1)[0].notice;
+  };
+  const a = register(parent, 7);
+  const b = register(parent, 8);
+  assert.ok(a && b);
+  assert.equal(register(parent, 9), null);
+  assert.equal(take(parent), null);
+  assert.equal(retire(b, "Failed"), true);
+  assert.equal(retire(a, "Cancelled"), true);
+  assert.equal(retire(b, "Failed"), false);
+  assert.equal(parent.data.length, 2);
+  assert.equal(register(parent, 9), null);
+  assert.equal(take(other), null);
+  const first = take(parent);
+  assert.equal(first.id, 8);
+  assert.equal(first.epoch, b.epoch);
+  assert.equal(first.kind, "Failed");
+  const replacement = register(parent, 8);
+  assert.ok(replacement);
+  assert.notEqual(replacement.epoch, b.epoch);
+  const second = take(parent);
+  assert.equal(second.id, 7);
+  assert.equal(second.kind, "Cancelled");
+  assert.equal(take(parent), null);
+  assert.equal(retire(b, "Failed"), false);
+  assert.equal(retire(replacement, "Stopped"), true);
+  assert.equal(take(parent).epoch, replacement.epoch);
+  assert.equal(take(parent), null);
+  assert.equal(parent.slots.length, 0);
+}
+
+test("terminal CONTROL reserves direct-parent capacity independently of saturated DATA", () => {
+  verifyReservedTerminalControl();
+});
+
+test("terminal CONTROL oracle detects routing through saturated DATA mutation", () => {
+  assert.throws(() => verifyReservedTerminalControl(true));
+});

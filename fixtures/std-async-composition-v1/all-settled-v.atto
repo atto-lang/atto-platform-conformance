@@ -1,4 +1,5 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
   let Future<int> a = task { rt cooperate; return 5; };
-  stdio.stdout.write(await Future.all_settled([a]));
+  stdio.stdout.write(await future.all_settled([a]));
 }

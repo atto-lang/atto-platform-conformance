@@ -15,10 +15,10 @@ Supersedes [v1](TENANT_ISOLATION_BACKEND_PARITY_V1.md).
 
 Many tenants share one OS process, including external tenants and untrusted
 guest code. Each tenant incarnation gets its own **VM-isolate** inside that
-process, the way GraalVM isolates work. A per-tenant OS process or OS sandbox
-is **not required**. A backend may add one as defense in depth, but it is
-never a precondition for admitting a tenant, and it is never claimed unless
-it is implemented and tested.
+process, the way GraalVM isolates work. A tenant is **not** given its own OS
+process. An operator may sandbox the whole Atto process as defense in depth.
+That is never a precondition for admitting a tenant, and it is never claimed
+unless it is implemented and tested.
 
 ```
 OS process
@@ -46,6 +46,24 @@ All of these, per tenant:
 
 A shared language context, a logical arena, a CLR `AssemblyLoadContext`, or a
 Wasm Store without per-tenant kill and memory limits is **not** an isolate.
+
+## Parallel turns (2026-12-31)
+
+Untrusted actors follow the same rules as other actors:
+
+- Actors of one tenant run in parallel with each other.
+- An ordinary actor may also run several turns in parallel with itself, up to
+  its admitted limit. Each turn has its own logical stack.
+- A `serial` actor runs one turn at a time, even while that turn is suspended.
+
+Guest code is not trusted to be race free. A race may corrupt that actor's own
+memory and nothing else. Whatever ends the isolate ends all of its live turns.
+
+A backend that runs one turn per actor reports `receive_concurrency = 1` and
+does not claim parity. The LLVM TenantVm is in that position today.
+
+This replaces the earlier rule "no actor reentrancy", which conflicted with
+atto-spec chapter 5 and with [NIO actor execution v1](../contracts/v1/NIO_ACTOR_EXECUTION_V1.md).
 
 ## The security boundary
 
@@ -89,8 +107,9 @@ a process sandbox the model does not have. Runtime cases: 1000 tenants in one
 root with private state; a host kill ends a spinning tenant while its neighbor
 keeps working; a turn deadline and a heap limit each end only the offending
 tenant, whose heap is discarded; a kill still waits for host-owned resource
-loans before stop. The v1 lifecycle, stale-handle, foreign-root, lease and
-non-reentrancy cases are kept.
+loans before stop; an ordinary actor runs parallel turns without losing an
+update, a serial actor refuses a second one, and a kill or trap ends every live
+turn. The v1 lifecycle, stale-handle, foreign-root and lease cases are kept.
 
 ## Promotion gates for a real backend
 

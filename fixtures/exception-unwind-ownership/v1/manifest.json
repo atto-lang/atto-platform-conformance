@@ -74,7 +74,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "0fd31da247744136464a396fb8383919a29d788c"
+      "git_blob_sha1": "50164beff2e72090126440091b3af8abd0d0d9c6"
     },
     {
       "id": "return-no-recover",

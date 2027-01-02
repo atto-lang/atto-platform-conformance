@@ -1,10 +1,10 @@
 // expect-error: E_BORROW
 // The existing shared loan forbids an overlapping exclusive loan.
 define class ValueCell as pub let int value = 1; end
-fnc bump(mut ValueCell b): void { b.value += 1; }
+fnc bump(mut ValueCell b): void { set b.value <- b.value + 1; return; }
 pub fnc main(): int {
-  val mut ValueCell b = new ValueCell();
+  val ValueCell b = new ValueCell();
   val view = borrow! b;
-  bump(mut b);
+  bump(borrow! b);
   return view.value;
 }

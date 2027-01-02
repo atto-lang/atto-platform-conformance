@@ -1,0 +1,6 @@
+// EFFECT-009: an ordinary map excludes suspension.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> c = Channel.new<int>(1); writech c, 1; c.close();
+  stdio.stdout.write(await stream.map(stream.from_ch(c), susp |int x| : int -> x + 1).collect(1));
+}

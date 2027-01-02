@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "source_repo": "atto-lang/atto-source.llvm",
+  "source_sha": "2ba3a51dac4bd9c40a26eea60af686e0a54cd05c",
+  "files": {
+    "scalar-cases.tsv": {
+      "source": "tests/tenant-vm/atto-suite/cases.tsv",
+      "sha256": "86ca9b0a6da560ab1712d65d775805760632ff09cf76b187c46473d897f85ca3"
+    },
+    "typed-cases.tsv": {
+      "source": "tests/tenant-vm/atto-suite/typed-cases.tsv",
+      "sha256": "fe91d7b32a419fe6df81cba2fe8b94ec7be6c49ecc6d758a14ba105ab0e8946c"
+    },
+    "typed-frames.tsv": {
+      "source": "tests/tenant-vm/typed-frames.tsv",
+      "sha256": "0454ab15e55a6f59a5f982007aaa9c1a03cbe2b681ca739e9c25847beadfeb6d"
+    },
+    "attack-cases.tsv": {
+      "source": "tests/tenant-vm/hostile-suite/cases.tsv",
+      "sha256": "77cc667cc84147660612492a245ee438d9c86087ee0395d7ebe57eff6658e184"
+    },
+    "guests/scalar/counter.atto": {
+      "source": "tests/tenant-vm/lowered/atto/counter.atto",
+      "sha256": "a9d79f287ffb078e802be84549260670ddae0657406078b3fd149f227f7e8187"
+    },
+    "guests/scalar/doubler.atto": {
+      "source": "tests/tenant-vm/lowered/atto/doubler.atto",
+      "sha256": "a0db182414c6241b8b0613970994ef57b9984a880206e7f9c3c91d0e62773a27"
+    },
+    "guests/scalar/fleet.atto": {
+      "source": "tests/tenant-vm/lowered/atto/fleet.atto",
+      "sha256": "be1f05aba0ebd43bd3ce908f21c9d3c19c478ae1ed468e4f57615d82c5cc32a8"
+    },
+    "guests/scalar/misordered.atto": {
+      "source": "tests/tenant-vm/lowered/atto/misordered.atto",
+      "sha256": "1d1535688c9e2972d0538d61a99d6feb204a81dcc611ef8bf24e5772183dbed9"
+    },
+    "guests/scalar/pair.atto": {
+      "source": "tests/tenant-vm/lowered/atto/pair.atto",
+      "sha256": "de7d520bcf6dae7073c0ad0e10e9f2fbe7960c413a5e91abe91099db0f39a175"
+    },
+    "guests/scalar/recurse.atto": {
+      "source": "tests/tenant-vm/lowered/atto/recurse.atto",
+      "sha256": "b96506cd76b9f0b78c2e351bd445ed037b0b9d591ba30b9c85ede57ae7601cbd"
+    },
+    "guests/scalar/spin.atto": {
+      "source": "tests/tenant-vm/lowered/atto/spin.atto",
+      "sha256": "efc0d8fcafefa0b68369aa987d6b12a75e9dec8b569a9c2a2bc30e07e1324cd6"
+    },
+    "guests/scalar/work.atto": {
+      "source": "tests/tenant-vm/lowered/atto/work.atto",
+      "sha256": "15ee669bca9370ea51d7996bd3b041c304d8ce33c4298a6c8eeb5e7ff4c19be4"
+    },
+    "guests/typed/echo.atto": {
+      "source": "tests/tenant-vm/lowered/typed/echo.atto",
+      "sha256": "9f8f90a8d6899e5b7574abcd61f52f446772c3dc95ef2559e828b891efe56f82"
+    },
+    "guests/typed/office.atto": {
+      "source": "tests/tenant-vm/lowered/typed/office.atto",
+      "sha256": "8ad1c4253587bc957e62bc83d8585b0adab5b3558271dae6107d682e7a3a43fb"
+    },
+    "guests/typed/shop.atto": {
+      "source": "tests/tenant-vm/lowered/typed/shop.atto",
+      "sha256": "5acbd9b2157bb0ada8ec8b4944f37ca5226351a2a46dbcfebbcc24ff369f2982"
+    },
+    "guests/attack/hostile.wat": {
+      "source": "tests/tenant-vm/lowered/hostile.wat",
+      "sha256": "8275bbda96a06ede8fee7574bdce64a3491c61d8f59cf417c180b2ea946112e5"
+    }
+  }
+}

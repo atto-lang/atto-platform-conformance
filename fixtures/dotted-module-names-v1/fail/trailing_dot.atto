@@ -1,0 +1,7 @@
+// A dot needs a name after it.
+define module foo. {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return 42;
+}

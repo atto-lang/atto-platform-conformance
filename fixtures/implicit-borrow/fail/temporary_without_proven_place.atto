@@ -1,6 +1,7 @@
 // expect-error: E_BORROW_AMBIGUOUS
-// A computed temporary must be rejected unless its storage/lifetime is proven.
+// The child has no independently established root or interval for this call.
 define class ValueCell as pub let int value = 1; end
-fnc make(): ValueCell { return new ValueCell(); }
+define class Parent as pub val ValueCell child; end
+fnc make(): Parent { return new Parent(new ValueCell()); }
 fnc read(ValueCell b): int { return b.value; }
-pub fnc main(): int { return read(make()); }
+pub fnc main(): int { return read(make().child); }

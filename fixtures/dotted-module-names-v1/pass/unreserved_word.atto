@@ -1,0 +1,7 @@
+// `sync` is not in the keyword table, and the shared library has such a module.
+define module foo.sync {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return foo.sync.one();
+}

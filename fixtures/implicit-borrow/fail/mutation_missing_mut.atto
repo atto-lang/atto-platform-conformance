@@ -1,9 +1,9 @@
 // expect-error: E_BORROW_MUT_REQUIRED
-// An exclusive formal requires explicit mut at the call site.
+// An owned argument to a writable parameter requires an explicit borrow!.
 define class ValueCell as pub let int value = 1; end
-fnc bump(mut ValueCell b): void { b.value += 1; }
+fnc bump(mut ValueCell b): void { set b.value <- b.value + 1; return; }
 pub fnc main(): int {
-  val mut ValueCell b = new ValueCell();
+  val ValueCell b = new ValueCell();
   bump(b);
   return b.value;
 }

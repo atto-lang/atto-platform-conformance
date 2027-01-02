@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A18: the awaiting task owns the stage. Admitted workers unwind and output
 // closes before get_done reports.
 susp fnc spin(int x): int {
@@ -12,14 +13,14 @@ pub susp fnc main(): void {
   writech input, 2;
   writech input, 3;
   let Future<void> parent = task {
-    val n = await Future.map_limit(input, 2, spin, output);
+    val n = await future.map_limit(input, 2, spin, output);
     stdio.stdout.write("never");
     return;
   };
   let mut int i = 0;
   while i < 2000 {
     rt cooperate;
-    i = i + 1;
+    set i <- i + 1;
   }
   parent.cancel();
   stdio.stdout.write(await parent.get_done());

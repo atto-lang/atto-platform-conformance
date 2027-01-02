@@ -1,0 +1,53 @@
+{
+  "actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "ACTOR_STATE_GUARD: use 's', not 'self'",
+    "write-in-read-guard.atto": "ACTOR_STATE_GUARD: critical-read cannot assign",
+    "read-through-reference.atto": "unknown ActorRef member 'total'"
+  },
+  "serial-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "ACTOR_STATE_GUARD: use 's', not 'self'",
+    "write-in-read-guard.atto": "ACTOR_STATE_GUARD: critical-read cannot assign",
+    "read-through-reference.atto": "unknown ActorRef member 'total'"
+  },
+  "actor-method-state": {
+    "direct-write-in-method.atto": "E_SEALED",
+    "direct-read-in-method.atto": "E_SEALED",
+    "direct-write-in-receive.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "ACTOR_STATE_GUARD: use 's', not 'self'",
+    "write-in-read-guard.atto": "ACTOR_STATE_GUARD: critical-read cannot assign"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
+  },
+  "explicit-return": {
+    "bare-value.atto": "must explicitly return on every path",
+    "no-value.atto": "must explicitly return on every path"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}

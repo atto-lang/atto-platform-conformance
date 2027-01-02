@@ -1,0 +1,27 @@
+// No item is lost or repeated with two live producers.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> a = Channel.new<int>(0);
+  val Channel<int> b = Channel.new<int>(1);
+  let Future<void> pa = task {
+    let mut int i = 0;
+    while i < 500 {
+      writech a, i;
+      set i <- i + 1;
+    }
+    a.close();
+    return;
+  };
+  let Future<void> pb = task {
+    let mut int i = 0;
+    while i < 500 {
+      writech b, i;
+      set i <- i + 1;
+    }
+    b.close();
+    return;
+  };
+  stdio.stdout.write(await stream.merge([stream.from_ch(a), stream.from_ch(b)]).fold(0, |int s, int x| -> s + x));
+  await pa;
+  await pb;
+}

@@ -1,7 +1,7 @@
 // Shared semantic goal: actor-owned synchronous temporary cleanup.
 // LLVM support is experimental and gated; other backends remain pending.
 define actor Worker as {
-  let total: int = 0;
+  state { let int total = 0; }
   pub fnc on_message(int n): int {
     const previous: owned int = total + n;
     const doubled: owned int = previous + previous;
@@ -19,6 +19,6 @@ pub fnc main(): int {
   worker.send(6);
   worker.send(7);
   worker.send(8);
-  stop worker;
+  stop! worker;
   return 43;
 }

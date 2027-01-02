@@ -21,7 +21,15 @@ The positive sources differ only in delimiters. Reject missing, extra and mistyp
 
 This suite uses grouped `with` declarations. The positional manifest does not measure out-of-line declaration support.
 
+## Empty shapes
+
+Run [empty-shapes-v1.json](empty-shapes-v1.json) as a separate suite. Eight programs return 42 and nine require compile-time rejection. Each case supplies a complete source and an expected result or diagnostic category. Require rejection before code generation.
+
+`A::make{}` builds a fieldless A without selecting a constructor. `A::make()` invokes an applicable constructor. The paired cases check required and ambiguous constructors, a nonempty shape with a zero-argument constructor, and nominal values that occupy no scalar slots. An enclosing shape must still receive the correct fieldless value in its declared position.
+
 ## Declaration equivalence
+
+Run [owner-attachments-v1.json](owner-attachments-v1.json) independently. Nine programs return 42 and six require compile-time rejection. Check both constructor headers, an out-of-line method, declarations before the owner, mixed inline and external overloads, and both construction delimiters. Reject unknown owners, incomplete initialization and duplicate signatures even across different declaration forms.
 
 Use this additional program as a separate execution check. Expect 42.
 
@@ -91,3 +99,18 @@ node frontend/tests/initialized_reads.mjs "$FIXTURES/initialized-reads-v1.json" 
 ```
 
 Six programs must return their declared values on Wasm and at both native optimization levels. Ten must fail compilation with a field initialization, native admission or borrow diagnostic and leave no output artifact. This suite covers integer fields only. It does not exercise resource destructors.
+
+## Independent JVM execution profiles
+
+The pinned runner checks the five JSON suites (67 returns and 48 denials) plus the separate 13-program overload manifest (8 returns and 5 denials). It fails on drift, wrong primary diagnostics, an artifact from a rejected input or a mismatched full-width result. Use sibling checkouts and run from the conformance repository root.
+
+```sh
+(cd ../atto-source.java && bash scripts/build-struct-aot.sh)
+python3 fixtures/virtual-construction-v1/qualify_structs.py java/jvm ../atto-source.java/target/struct-compiler
+
+(cd ../atto-source.graal && mvn -B -ntp test-compile dependency:build-classpath -Dmdep.outputFile=target/struct-cp)
+GRAAL=../atto-source.graal/target
+python3 fixtures/virtual-construction-v1/qualify_structs.py graal/truffle "$GRAAL/test-classes:$GRAAL/classes:$(cat "$GRAAL/struct-cp")"
+```
+
+For direct Java the runner deletes the input source and runs the resulting standalone JAR under `java.base` with JVM JIT disabled. For Graal it invokes the production checker before running positive cases in a Truffle Context. Negative cases must fail before guest execution. Keep the output and exact backend revision for each run. Neither profile qualifies optimized guest JIT, hybrid or Native Image. An unavailable JDK, Maven dependency, or runner is not a language rejection.

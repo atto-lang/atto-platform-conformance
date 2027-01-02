@@ -7,7 +7,7 @@
 - **LLVM:** custom native OresVM/IsolateVM, actor-owned nontracing arenas, deterministic drops, strict closed AOT, formally bounded hot paths on named hardware for *qualifiable* hard RT. Native arenas are not by themselves OS security boundaries.
 - **WASM:** native Wasmtime `Engine` may share precompiled immutable modules; each tenant owns a distinct `Store` and `Instance`, with explicit host capability broker, quotas, and generation fence. Wasmtime in-process Store is not an OS process boundary. Browser/Node use separate host adapters. WASM guest doesn't require a tracing GC; do not conflate host/runtime allocations with a guest GC promise.
 - **.NET:** full Windows/Linux Native AOT, statically generated CIL, OresVM tenant hosts, actor-owned unmanaged guest arenas and distinct tenant mutable globals; host CLR allocations/GC are separate and observable. Neither `AssemblyLoadContext` nor NativeMemory alone is a security boundary. No runtime `Assembly.Load`, `Reflection.Emit`, or JIT fallback.
-- **Untrusted tenants:** enforce OS-level sandboxed-process boundary, authenticated permissions and bounded host resource budgets. In-process isolates remain useful for trusted execution.
+- **Untrusted tenants:** each tenant runs in its own TenantVM, a security sandbox inside the single Atto OS process ([tenant isolation v2](TENANT_ISOLATION_V2_SHARED_PROCESS.md)). Enforce its memory bounds, authenticated permissions and resource budgets, and refuse admission until the backend's TenantVM is verified. (Revised 2026-12-31; this list first asked for a sandboxed process per tenant.)
 - **Virtual actors:** remain opt-in and coexist with explicit `spawn`; one tenant-scoped stable logical ActorRef admits zero or one fenced activation at a time. Preserve per-actor message turn, generation and supervisor semantics.
 - **Status vocabulary:** host-only/reference, source-rejected, compiled-not-executed, executed-partial, verified by independently authenticated evidence, and not-executed. This receipt validator **cannot** authenticate a run or certify any status on its own.
 
@@ -47,7 +47,7 @@
 29. Enforce **aggregate host** plus guest memory/stack/table/handle/instance limits, fuel/epoch and hostcall elapsed-work budgets; test denial/fairness.
 30. Reject cross-store/engine typed reference substitution and borrowed resource memory escape; bound component-model and cancellation lifetimes.
 31. Authenticate precompiled Wasmtime AOT artifacts and exact compiler/runtime pins; no unauthenticated deserialization or production debug caller bypass.
-32. Run malicious/untrusted guests in OS-sandboxed child processes, not merely Wasmtime Stores or Node Workers; prove kill/restart budget handling.
+32. Run malicious/untrusted guests in in-process TenantVMs with enforced memory limits and per-tenant kill; prove kill/restart budget handling without affecting other tenants.
 33. Compile >=40 stateful Oreslang source actors sharing <=2 bounded carrier Workers with separate actor-private state, fair FIFO and exclusive turns (issue #152).
 34. Lower async actors, pinned continuations, cooperative checkpoints and cancellation without losing borrow/ownership invariants.
 35. Implement canonical typed MessagePack DATA, supervisor CONTROL admission, atomic ownership on failed send and bounded backpressure.
@@ -65,7 +65,7 @@
 45. Compile DATA FIFO and authenticated CONTROL failure paths, supervisor panic notices, closure and exactly-once resource retirement.
 46. Enforce source ownership and sealed critical state diagnostics, generational borrows and use-after-move rejection before CIL generation.
 47. Wire Task/Future/channels, async-only nonparking core I/O, permissions broker/flags-2-env and canonical `+` package import semantics.
-48. Introduce signed/authenticated sandboxed **process-per-hostile-tenant** worker mode with IPC capability broker and OS resource quotas; do not claim ALC security.
+48. Run hostile tenants in in-process TenantVMs (validated Wasm linear memory) with a capability broker and per-tenant quotas; do not claim ALC security.
 49. Support hot replacement using precompiled Native AOT versions and generation-fenced process/tenant reactivation; classify in-process binary swap as unsupported until proved.
 50. Execute exact-head Windows/Linux real `.ores` guest plus negative fixture matrix, independent Java/LLVM/WASM differential traces, heap/GC/RSS measurements and lifecycle fault injection.
 

@@ -136,7 +136,9 @@ complete provenance have not been independently met.
 is stacked on #1819/#1814/#1807/#1801. Its
 `tests/fixtures/actor-a-frame-quota-b-42.atto` has been copied byte-for-byte
 to `fixtures/llvm_native_actor_aot/actor_a_frame_quota_b_42.atto`,
-Git blob **567c7cdb606d95bd617ce467c9afc1845ad262a1**.
+Git blob **567c7cdb606d95bd617ce467c9afc1845ad262a1**. Its stop statements have
+since become `stop!` (atto-spec #1223); the current blob is
+**e5737ee9a1b275c83b15d503aed9bb761e643fe2**.
 
 The LLVM-only experimental annotation `@ActorFrameBudget(0)` sets an
 actor-local zero receiver-frame budget; LLVM emits a statically linked
@@ -177,8 +179,9 @@ LLVM-only fixture is attached as concrete partial evidence.
 [LLVM draft #1829](https://github.com/ores-truffle-oreslang/oreslang-source.llvm/pull/1829)
 is stacked on #1824/#1819/#1814/#1807/#1801.
 `fixtures/llvm_native_actor_aot/actor_one_for_one_restart_a_b_42.atto`
-is the exact source fixture from that PR (Git blob
-**8030445fd3ffa664ebf6d82107f557da49e02661**).
+is the source fixture from that PR (Git blob
+**8030445fd3ffa664ebf6d82107f557da49e02661**) with its stop statements changed
+to `stop!`; the current blob is **5c076834121a42e6dbc6ce5436128d0a768b38df**.
 
 In the synchronous scalar AOT profile, `@ActorLifetimeFrameBudget(1)`
 enforces **one successful logical-frame admission per actor incarnation**,

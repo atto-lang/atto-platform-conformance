@@ -1,7 +1,7 @@
 async fnc ready(): int { return 42; }
-async trap fnc work(): int { return await ready(); }
+async trap fnc work(): int { return ready(); }
 pub async fnc main(): int {
-    val Future<Option<int>> f = work();
+    val Future<Option<int>> f = task { return work(); };
     val Option<int> r = await f;
     return r.unwrap();
 }

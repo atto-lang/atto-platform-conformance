@@ -5,6 +5,6 @@ fnc value_of<lt! a>(Borrow<Item, lt=a> item): Borrow<int, lt=a> { return item.va
 pub fnc main(): int {
   let mut x = new Item();
   val n = value_of(x);
-  x.value = 1;
+  set x.value <- 1;
   return n;
 }

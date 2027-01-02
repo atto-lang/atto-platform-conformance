@@ -1,0 +1,66 @@
+{
+  "actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_UNSUPPORTED_ACTOR_SYNTAX"
+    },
+    "read-through-reference.atto": {
+      "other": "E_UNSUPPORTED_ACTOR_LITERAL"
+    }
+  },
+  "serial-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-read.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_UNSUPPORTED_ACTOR_SYNTAX"
+    },
+    "read-through-reference.atto": {
+      "other": "E_UNSUPPORTED_ACTOR_LITERAL"
+    }
+  },
+  "actor-method-state": {
+    "unsupported": "E_ACTOR_MEMORY_GUEST_UNSUPPORTED"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "take-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "share-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "copy-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    }
+  },
+  "class-signature-ownership": {
+    "unsupported": "E_ACTOR_MEMORY_GUEST_UNSUPPORTED"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": {
+      "other": "expected ), found x"
+    }
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "VOID_STATEMENT_DIRECT_CALL_REQUIRED"
+    },
+    "no-value.atto": "RETURN_EXPLICIT_REQUIRED"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "unverified effect in value conditional"
+  }
+}

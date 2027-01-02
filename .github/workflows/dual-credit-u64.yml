@@ -7,6 +7,11 @@ on:
     paths: ['verification/formal/atto_dual_credit_u64.smt2', 'verification/formal/replay_atto_dual_credit_u64.py', '.github/workflows/dual-credit-u64.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: dual-credit-u64-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

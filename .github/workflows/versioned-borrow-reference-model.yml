@@ -6,6 +6,11 @@ on:
       - '.github/workflows/versioned-borrow-reference-model.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: versioned-borrow-reference-model-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   model:
     runs-on: ubuntu-24.04
@@ -23,4 +28,26 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           python3 research/versioned-borrow/atto_versioned_borrow_model.py
           node research/versioned-borrow/split_registration.mjs
-          echo "REFERENCE_MODEL_ONLY: no guest or weak-memory qualification"
+          node research/versioned-borrow/retirement_generation.mjs
+          node research/versioned-borrow/sc_order.mjs
+          g++ -std=c++17 -O2 -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all research/versioned-borrow/native_snapshot.cpp -o /tmp/native_snapshot -latomic
+          timeout 60 /tmp/native_snapshot
+          node research/versioned-borrow/epoch_scan.mjs
+          for compiler in g++ clang++; do
+            for opt in 1 2; do
+              "$compiler" -std=c++17 -O"$opt" -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie research/versioned-borrow/epoch_snapshot.cpp -o /tmp/epoch_snapshot
+              timeout 60 /tmp/epoch_snapshot
+            done
+          done
+          g++ -std=c++17 -O1 -g -pthread -fsanitize=thread -no-pie research/versioned-borrow/epoch_snapshot.cpp -o /tmp/epoch_tsan
+          timeout 60 /tmp/epoch_tsan
+          node research/versioned-borrow/replay_oracle.mjs
+          for compiler in g++ clang++; do
+            for opt in 1 2; do
+              "$compiler" -std=c++17 -O"$opt" -g -pthread -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie research/versioned-borrow/replay_snapshot.cpp -o /tmp/replay_snapshot
+              timeout 60 /tmp/replay_snapshot
+            done
+          done
+          g++ -std=c++17 -O1 -g -pthread -fsanitize=thread -no-pie research/versioned-borrow/replay_snapshot.cpp -o /tmp/replay_tsan
+          timeout 60 /tmp/replay_tsan
+          echo "REFERENCE_MODEL_AND_NATIVE_HOST_ONLY: no guest or weak-memory qualification"

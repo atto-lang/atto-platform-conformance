@@ -1,9 +1,10 @@
 // expect-error: E_BORROW
 // Ordinary borrow never turns into persistent shared mutation authority.
 define class ValueCell as pub let int value = 1; end
-fnc write(mut ValueCell b): void { b.value += 1; }
+fnc write(mut ValueCell b): void { set b.value <- b.value + 1; return; }
 pub fnc main(): int {
   val b = new ValueCell();
-  write(mut b);
+  val view = borrow! b;
+  write(borrow! view);
   return b.value;
 }

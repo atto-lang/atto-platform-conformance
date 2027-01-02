@@ -706,7 +706,9 @@ test("compiler-side mutation or same-byte replacement revokes source admission f
       assert.equal(receipt.failed,26,caseName);
       assert.equal(receipt.results.length,26,caseName);
       for(const entry of receipt.results){
-        assert.equal(entry.status,"MISMATCH",caseName);
+        // The final artifact recheck revokes the whole batch, see
+        // docs/NATIVE_NUMERIC_EVIDENCE.md; the case keeps its own reason.
+        assert.equal(entry.status,"EVIDENCE_ARTIFACT_CHANGED",caseName);
         assert.equal(entry.sourceUnchanged,false,caseName);
         assert.equal(entry.failure,"GUEST_SOURCE_CHANGED",caseName);
         assert.equal(entry.guestExit,undefined,caseName);

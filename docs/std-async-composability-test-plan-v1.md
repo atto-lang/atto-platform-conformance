@@ -71,16 +71,19 @@ REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A06, A07, A
 
 ### Expanded qualification matrix
 
-The runner now covers 81 cases. Nine cover the channel stage
-`Future.map_limit(input, limit, worker, output)` (A14, A15) and twelve cover
-`Stream.from_ch` (A14, A18). A01-TASK covers ordered task inputs only.
+The runner now covers 164 cases. Nine cover the channel stage
+`future.map_limit(input, limit, worker, output)` (A14, A15) twelve cover
+`stream.from_ch`, thirty-one cover stream operators, and thirty cover
+`stream.merge`, `stream.zip` and `stream.zip_all` (A14, A18). They import the shared
+`atto.std/stream` module, so they test the library and the compiler together.
+Four check that a caught error can be thrown again with its class and message. A01-TASK covers ordered task inputs only.
 Actor replies still require a separate guest. The first 14 cases retain
 their historical local receipts. Unsupported rejection may happen before
 resolution of Future members and cannot demonstrate operation coverage.
 
-| Backend | Historical 14 | 81 single | 81 multi |
+| Backend | Historical 14 | 164 single | 164 multi |
 | --- | --- | --- | --- |
-| Java | local 14/14 | local 81/81, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20261226.json)) | NOT_EXECUTED |
+| Java | local 14/14 | local 164/164, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20270101.json)) | NOT_EXECUTED |
 | rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |
@@ -90,3 +93,26 @@ Record observed mode and exact compiler revision separately. Preserve full
 diagnostics for failures. Promote only after independent evidence review.
 Use a separate lifecycle lane for same-task TaskId, bounded waiters, cleanup,
 retained bytes and no-collection checks. These stdout cases cannot prove them.
+
+### Composition without virtual function members (C01-C04)
+
+Eighteen cases check that ordinary callables are enough. None of them uses
+`::partial`, `::curry` or `::ref`.
+
+| ID | Requirement |
+| --- | --- |
+| C01 | Functions, module functions, capturing lambdas and method lambdas fill worker slots, and Future, Channel and Stream operators chain |
+| C02 | Worker input, worker result, list result and channel element types are checked before guest code runs |
+| C03 | A suspending lambda is rejected with `E_EFFECT` in a slot that excludes suspension |
+| C04 | Concurrent workers cannot share a mutable local |
+
+On 2026-12-31 the other compilers were run on all 156 sources, each mode with a
+passing control program. Every source was rejected with no artifact. That is
+fail-closed behaviour, not a pass, and no receipt is filed for it.
+
+| Compiler | Commit | Modes |
+| --- | --- | --- |
+| rs | 3eebd737e | wasm output |
+| LLVM | 26115c55c | `--emit-llvm` |
+| Cranelift | 64d6f4ccc | `check`, `run`, `emit-object`, `emit-hosted-nominal-object-v1` |
+| .NET | 09ff4d374 | default, `--typed-scalar-v1` |

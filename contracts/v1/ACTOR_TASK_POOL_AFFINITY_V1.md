@@ -65,8 +65,19 @@ unwind continuations may execute after STOP. `Future.isDone` is not proof
 of quiescence. Panic goes to supervisor CONTROL as a *notice*, never as
 execution of the failed child.
 
-`task scope` inside an actor remains a separate feature; reject until its
-physical lifecycle, quotas, and hot-reload generation integration is proven.
+`task scope` is allowed inside an actor (decided by the language owner on
+2027-01-01; this contract used to require a rejection). The scope's tasks are
+children of the turn and follow every rule above: the same incarnation, the
+same carrier pool and the same census. In addition:
+- the turn goes on only when every task of the scope has ended, also when one
+  fails or the scope is cancelled, so no task of the scope outlives the turn;
+- STOP cancels the open scope, and `get_done()` waits for its tasks;
+- a hot upgrade replaces the actor only after the scope has closed, and the
+  tasks of the scope finish on the code that started them;
+- in an UNTRUSTED actor the tasks use the actor's own budget. A backend that
+  cannot count them must reject the scope there.
+
+A backend that does not support it yet must reject it by name.
 
 ## Acceptance fixtures
 
@@ -103,5 +114,24 @@ Evidence receipts must identify exact source/head/tree SHA, compiler digest,
 test runner and nonzero executed steps, guest exit/status, assertion counts
 and sanitizer results where relevant. A zero-step failed GitHub Actions run
 is `NOT_EXECUTED`. Static Node manifest tests are not guest-execution proof.
+
+### Programs that run today (2027-01-01)
+
+These are guest programs in the compilers' own tests. They find regressions, and
+they satisfy none of the gate items above. They observe thread names or progress,
+not the authenticated runtime, kind and incarnation of an actor (item 1), and they
+do not check the carrier against the kind's pool or against CONTROL (item 2). They
+do not run on AOT images of Java and Graal, on Wasm or on Forge. The manifest stays
+`TARGET_NOT_VERIFIED`.
+
+| Compiler | Programs | What is observed |
+| --- | --- | --- |
+| Java, Graal | `src/test/resources/fixtures/task-affinity-v1`: seven programs that do the same steps in main, a shared actor and two isolated actor kinds at once | the name of the thread that prints each step, which starts with the name of the expected pool |
+| LLVM, Cranelift, .NET | `actor-pools-v1/task-own-carrier`, `task-shared-carrier` | with one shared carrier, a computing task of an isolated actor stops nobody else. This shows that they do not block each other, not which pool ran the task |
+
+The steps are nested and detached tasks, `Future.all`, `map`, `flat_map`,
+`select`, channel wake-ups, streams, cancellation cleanup, `cpu task`, the
+`std.future` workers, and 200 waiting tasks per place. A task that captures
+`self`, actor state or `mail` is refused by all five compilers.
 
 Java candidate: https://github.com/ores-truffle-oreslang/oreslang-source.java/pull/2999

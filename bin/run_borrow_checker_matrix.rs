@@ -7,7 +7,7 @@ const MANIFEST: &str = include_str!("../contracts/borrow-checker-v1.tsv");
 const VERIFIED_STATUS: &str = "VERIFIED_NATIVE_RUST_TO_WASM_GUEST";
 fn expected_execution_status(id: &str) -> &'static str {
     match id {
-        "BCV1-003" | "BCV1-004" | "BCV1-007" | "BCV1-008" | "BCV1-015" | "BCV1-016" => VERIFIED_STATUS,
+        "BCV1-003" | "BCV1-015" | "BCV1-016" => VERIFIED_STATUS,
         _ => "NOT_EXECUTED",
     }
 }

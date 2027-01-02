@@ -6,6 +6,11 @@ on:
     paths: ['contracts/software-factory-admission-v1.json', 'tests/software-factory-admission-v1.mjs', '.github/workflows/software-factory-admission-v1.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: software-factory-admission-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   registry:
     runs-on: ubuntu-latest

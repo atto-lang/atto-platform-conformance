@@ -40,30 +40,30 @@ pub mtd (mut self: FixedText4) append_scalar(int width, int a, int b, int c, int
   let mut int state = utf8_step(0, a);
   if width >= 2 then
     if state <= 0 then return 1; fi
-    state = utf8_step(state, b);
+    set state <- utf8_step(state, b);
   fi
   if width >= 3 then
     if state <= 0 then return 1; fi
-    state = utf8_step(state, c);
+    set state <- utf8_step(state, c);
   fi
   if width >= 4 then
     if state <= 0 then return 1; fi
-    state = utf8_step(state, d);
+    set state <- utf8_step(state, d);
   fi
   if state != 0 then return 1; fi
   if width > 4 - self.used then return 2; fi
   let mut int i = 0;
   while i < width do
     let mut int value = a;
-    if i == 1 then value = b; fi
-    if i == 2 then value = c; fi
-    if i == 3 then value = d; fi
+    if i == 1 then set value <- b; fi
+    if i == 2 then set value <- c; fi
+    if i == 3 then set value <- d; fi
     const index = self.used + i;
     if index == 0 then self.b0 = value; fi
     if index == 1 then self.b1 = value; fi
     if index == 2 then self.b2 = value; fi
     if index == 3 then self.b3 = value; fi
-    i = i + 1;
+    set i <- i + 1;
   done
   self.used = self.used + width;
   self.scalars = self.scalars + 1;

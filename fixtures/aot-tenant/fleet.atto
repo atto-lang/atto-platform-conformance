@@ -6,14 +6,14 @@ fnc next_in_order(int seen, int n): int {
   return 9223372036854775807 + n;
 }
 define actor Ordered as {
-  let seen: int = 0;
+  state { let int seen = 0; }
   pub fnc on_message(int n): int {
     seen = next_in_order(seen, n);
     return seen;
   }
 }
 define actor Summer as {
-  let total: int = 0;
+  state { let int total = 0; }
   pub fnc on_message(int n): int {
     total = total + n;
     return total;
@@ -46,8 +46,8 @@ pub fnc main(): int {
   c.send(100);
   c.send(200);
   c.send(300);
-  stop a;
-  stop b;
-  stop c;
+  stop! a;
+  stop! b;
+  stop! c;
   return 43;
 }

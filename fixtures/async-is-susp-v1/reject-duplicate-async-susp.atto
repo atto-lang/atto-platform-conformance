@@ -1,0 +1,2 @@
+async susp fnc ready(): int { return 42; }
+pub susp fnc main(): int { print("ran"); return ready(); }

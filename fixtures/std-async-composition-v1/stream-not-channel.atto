@@ -1,4 +1,5 @@
 // Only a Channel can back from_ch.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
-  val s = Stream.from_ch([1, 2]);
+  val s = stream.from_ch<int>([1, 2]);
 }

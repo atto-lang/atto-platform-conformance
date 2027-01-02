@@ -1,0 +1,6 @@
+pub fnc main(): int {
+    stdio.println("ran");
+    let mut int count = 0;
+    val (fnc() => int) f = || : int -> { set count <- count + 1; return count; };
+    return f() + count;
+}

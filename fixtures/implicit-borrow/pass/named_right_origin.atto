@@ -5,6 +5,6 @@ fnc second<lt! a, lt! b>(Borrow<Item, lt=a> first, Borrow<Item, lt=b> other): Bo
 pub fnc main(): int {
   val x = new Item();
   let mut y = new Item();
-  y.value = 42;
+  set y.value <- 42;
   return second(x, y).value;
 }

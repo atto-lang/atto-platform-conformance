@@ -130,7 +130,7 @@
       "area": "ownership",
       "mode": "execute",
       "file": "ownership-ended-loan.ores",
-      "gitBlob": "b98aa02b6c4c9f4daa2cf07d85279e4311a64d49",
+      "gitBlob": "0e28236b7cd7f083fbb4ee30cbb1c6bf2bcaaa2b",
       "oracle": {
         "kind": "stdout",
         "value": "71"

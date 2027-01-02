@@ -1,0 +1,11 @@
+// expect-error: E_BORROW
+// The forwarded view keeps the original owner borrowed until its final read.
+define class ValueCell as pub let int value = 21; end
+fnc view(ValueCell item): Borrow<ValueCell> { return item; }
+fnc forward<lt! a>(Borrow<ValueCell, lt=a> item): Borrow<ValueCell, lt=a> { return view(item); }
+pub fnc main(): int {
+  let mut owner = new ValueCell();
+  val v = forward(owner);
+  set owner.value <- 22;
+  return v.value;
+}

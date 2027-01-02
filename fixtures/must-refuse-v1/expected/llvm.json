@@ -1,0 +1,43 @@
+{
+  "actor-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "serial-actor-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "actor-method-state": {
+    "unsupported": "NATIVE_ACTOR_INGRESS_UNSUPPORTED"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": "E_CALLSITE_MUT_REQUIRES_BORROW"
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "expected class field assignment or function call statement"
+    },
+    "no-value.atto": "RETURN_EXPLICIT_REQUIRED"
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}

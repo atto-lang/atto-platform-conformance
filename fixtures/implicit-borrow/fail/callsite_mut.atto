@@ -1,0 +1,9 @@
+// expect-error: E_CALLSITE_MUT_REQUIRES_BORROW
+// A declaration qualifier is not an argument operator.
+define class ValueCell as pub let int value = 1; end
+fnc bump(mut ValueCell b): void { set b.value <- b.value + 41; return; }
+pub fnc main(): int {
+  val ValueCell b = new ValueCell();
+  bump(mut b);
+  return b.value;
+}

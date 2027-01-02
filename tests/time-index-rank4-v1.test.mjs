@@ -7,7 +7,7 @@ const raw=read('kernels.atto'),suffix=read('main-suffix.atto').toString(),v=JSON
 const MIN=-(1n<<63n),MAX=(1n<<63n)-1n;
 const lit=x=>x===String(MIN)?'(0 - 9223372036854775807 - 1)':String(x);
 test('rank4 target identity and independent linear oracle',()=>{
- assert.equal(v.scope,'TARGET_ONLY');assert.equal(v.kernelBlob,'ac647b29a84f60d2214ee0a51124b74013bb5f96');assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),v.kernelBlob);assert.equal(v.expectedResult,100);assert.equal(v.cases.length,66);
+ assert.equal(v.scope,'TARGET_ONLY');assert.equal(v.kernelBlob,'7768d5abc080dbe0ba563c7ef5deac3e249b8113');assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),v.kernelBlob);assert.equal(v.expectedResult,100);assert.equal(v.cases.length,66);
  assert.equal(new Set(v.cases.map(c=>c.args.join(','))).size,66);
  for(const [i,c] of v.cases.entries()){
   assert.equal(c.args.length,7);assert.equal(typeof c.args[6],'boolean');assert.ok(c.args.slice(0,6).every(x=>/^-?(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)>=MIN&&BigInt(x)<=MAX));

@@ -1,0 +1,8 @@
+// expect-error: E_MOVED
+// The earlier take! moves the owner before the later implicit read. Diagnose use after move in source order and emit no artifact.
+define class ValueCell as pub let int value = 21; end
+fnc inspect(ValueCell first, rebind ValueCell second): int { return first.value + second.value; }
+pub fnc main(): int {
+    val x = new ValueCell();
+    return inspect(second: take! x, first: x);
+}

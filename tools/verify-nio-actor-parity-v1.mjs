@@ -10,7 +10,8 @@ const REQUIRED = [
   'nio_close_pending', 'nio_stale_generation', 'nio_descriptor_reuse_aba',
   'nio_deadline_completion_race', 'nio_partial_read', 'nio_partial_write',
   'nio_backpressure_bounded', 'nio_permission_denied_before_open',
-  'nio_no_guest_on_reactor', 'actor_same_actor_single_flight',
+  'nio_no_guest_on_reactor', 'nio_nonblocking_syscalls',
+  'nio_stalled_peer_progress', 'actor_same_actor_single_flight',
   'actor_two_actor_physical_overlap', 'actor_mailbox_retirement',
   'actor_control_progress_under_saturation'
 ];

@@ -15,8 +15,10 @@ const knownIds = new Set([
   "option-brace", "option-keyword", "keyword-nested-outer-else",
   "option-result-brace", "option-result-keyword", "reject-option-result",
   "reject-keyword-fallthrough", "reject-mixed-delimiters", "reject-missing-end",
-  "reject-brace-break", "reject-keyword-break",
-  "reject-brace-continue", "reject-keyword-continue",
+  "brace-loop-break", "keyword-loop-break",
+  "brace-loop-continue", "keyword-loop-continue",
+  "reject-brace-break-outside-loop", "reject-keyword-continue-outside-loop",
+  "reject-brace-inner-loop-break", "reject-keyword-inner-loop-break",
   "reject-brace-throw", "reject-keyword-throw",
   "guard-void-keyword-false", "guard-void-brace-false",
   "guard-void-keyword-true", "guard-void-brace-true",
@@ -33,9 +35,10 @@ function assertManifest(m) {
   for (const s of Object.values(m.backends)) assert.equal(s, "NOT_EXECUTED");
   assert.equal(m.return_contract.true_path, "continue after guard");
   assert.equal(m.return_contract.false_path,
-    "execute failure block; every path must explicitly return from enclosing function");
+    "execute failure block; every path must return from the enclosing function, or break/continue a loop that encloses the guard");
+  assert.match(m.return_contract.loop_exit_rule, /target loop encloses the guard/);
   assert.deepEqual(m.return_contract.disallowed_substitutes,
-    ["throw","raise","panic","break","continue"]);
+    ["throw","raise","panic"]);
   assert.equal(m.fixtures.length, knownIds.size);
   const ids = new Set();
   for (const f of m.fixtures) {
@@ -110,20 +113,37 @@ test("both guard forms pin Option results across calls and reject an untagged re
   assert.equal(rejected.expected_diagnostic, "return_value_must_match_option_result");
 });
 
-test("both guard spellings reject escape-only failure blocks", () => {
+test("break and continue exit a guard inside a loop, in both spellings", () => {
   const byId=Object.fromEntries(manifest.fixtures.map(f=>[f.id,f]));
-  for (const exit of ["break","continue","throw"]) {
+  for (const exit of ["break","continue"]) {
     for (const style of ["brace","keyword"]) {
-      const id=`reject-${style}-${exit}`;
-      const fixture=byId[id];
-      assert.equal(fixture.kind,"COMPILE_REJECT_NO_IR");
+      const fixture=byId[`${style}-loop-${exit}`];
+      assert.equal(fixture.kind,"NATIVE_GUEST_RETURN");
+      assert.equal(fixture.expected_integer,42);
       assert.equal(fixture.style,style);
       const source=readFileSync(join(root,fixture.path),"utf8");
-      assert.match(source,/guard false/);
-      assert.match(source,new RegExp("\\b"+exit+"\\b"));
-      if(style==="keyword") assert.match(source,/else[\s\S]*?end/);
-      else assert.match(source,/guard false \{/);
+      const block=style==="brace" ? `\\{ ${exit}; \\}` : `else\\s+${exit};\\s+end`;
+      assert.match(source,new RegExp(`loop \\{[\\s\\S]*guard n [<>] \\d+ ${block}`));
     }
+  }
+});
+
+test("a guard is rejected when throw, a missing loop or an inner loop is its only exit", () => {
+  const byId=Object.fromEntries(manifest.fixtures.map(f=>[f.id,f]));
+  for (const [id,style,failure] of [
+    ["reject-brace-throw","brace",/guard false \{ throw /],
+    ["reject-keyword-throw","keyword",/guard false else\s+throw /],
+    ["reject-brace-break-outside-loop","brace",/guard false \{ break; \}/],
+    ["reject-keyword-continue-outside-loop","keyword",/guard false else\s+continue;\s+end/],
+    ["reject-brace-inner-loop-break","brace",/guard false \{ loop \{ break; \} \}/],
+    ["reject-keyword-inner-loop-break","keyword",/guard false else\s+loop \{ break; \}\s+end/],
+  ]) {
+    const fixture=byId[id];
+    assert.equal(fixture.kind,"COMPILE_REJECT_NO_IR",id);
+    assert.equal(fixture.style,style,id);
+    const source=readFileSync(join(root,fixture.path),"utf8");
+    assert.match(source,failure,id);
+    if (id.endsWith("outside-loop")) assert.doesNotMatch(source,/loop \{/,id);
   }
 });
 

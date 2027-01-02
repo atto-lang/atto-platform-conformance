@@ -1,7 +1,8 @@
-// One active iterator per Stream.
+// A stream has one owner. Taking it twice is refused.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
-  val s = Stream.from_ch(ch);
-  val a = s.async_iter();
-  val b = s.async_iter();
+  val s = stream.from_ch(ch);
+  val a = stream.take<int>(take! s, 1);
+  val b = stream.take<int>(take! s, 1);
 }

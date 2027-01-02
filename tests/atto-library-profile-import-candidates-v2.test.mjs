@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=p=>readFileSync(root+p);
 const m=JSON.parse(read('contracts/atto-library-profile-import-candidates-v2.json'));
-const ids=['atto','cranelift','forge','hdl','java','js','llvm','mini','net','realtime','rs','rust','wasm','wasmtime'];
+const ids=['atto','cranelift','forge','graal','hdl','java','js','llvm','mini','net','realtime','rs','rust','wasm','wasmtime'];
 const caseIds=['identity-typed','identity-unused','identity-unimported','identity-wrong-arity','identity-duplicate','identity-collision','mini-deploy-excluded','mini-timeseries-excluded','mini-actor-excluded'];
 function validate(c) {
   assert.equal(c.schema,'atto.library-profile-import-candidates.v2');
@@ -30,7 +30,7 @@ function validate(c) {
   assert.ok(c.requiredEvidence.includes('real_negative_no_artifact'));
   assert.ok(c.requiredEvidence.includes('independent_symbol_or_link_map_for_pruning_claim'));
 }
-test('versioned matrix preserves all 14 backend identities and fail-closed evidence',()=>validate(m));
+test('versioned matrix preserves all 15 backend identities and fail-closed evidence',()=>validate(m));
 test('reject evidence upgrades, missing targets, relaxed Mini exclusions and missing negative evidence',()=>{
   for(const mutate of [
     x=>x.backends[7].execution='PASSED',
@@ -42,9 +42,12 @@ test('reject evidence upgrades, missing targets, relaxed Mini exclusions and mis
     x=>x.cases[0].gitBlob='0'.repeat(40),
   ]){const copy=structuredClone(m);mutate(copy);assert.throws(()=>validate(copy));}
 });
-test('canonical identity source and backend profile pin match actual immutable Git objects',()=>{
-  const up=process.env.ATTO_COMMON_SOURCE;
-  assert.ok(up,'ATTO_COMMON_SOURCE required; cannot skip source verification');
+// Needs a checkout of the pinned atto-common-source commit. The workflow for this
+// contract provides one; a plain `npm test` reports the check as skipped.
+const up=process.env.ATTO_COMMON_SOURCE;
+test('canonical identity source and backend profile pin match actual immutable Git objects',
+  {skip:up===undefined&&'set ATTO_COMMON_SOURCE to a checkout of the pinned commit'},()=>{
+  assert.ok(up,'ATTO_COMMON_SOURCE is empty');
   const git=(...args)=>execFileSync('git',['-C',up,...args],{env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1'}});
   const p=m.canonicalSource;
   assert.equal(git('rev-parse','HEAD').toString().trim(),p.revision);
@@ -59,5 +62,5 @@ test('canonical identity source and backend profile pin match actual immutable G
   assert.equal(catalog.get(p.path),'general');
   assert.equal(catalog.get('stdlib/core/deploy_route.atto'),'hot_deployment');
   assert.equal(catalog.get('stdlib/core/timeseries_bounds.atto'),'time_series');
-  assert.equal(catalog.get('stdlib/std/deployment.atto'),'actors,hot_deployment');
+  assert.equal(catalog.get('stdlib/actor/deployment.atto'),'actors,hot_deployment');
 });

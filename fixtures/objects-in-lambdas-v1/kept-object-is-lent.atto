@@ -1,0 +1,10 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc half(Item i): int { return i.n; }
+fnc reader(rebind Item item): (fnc() => int) { return || -> half(item); }
+pub fnc main(): int {
+    val f = reader(new Item(21));
+    return f() + f();
+}
