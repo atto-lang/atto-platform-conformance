@@ -1,0 +1,9 @@
+// expect-error: E_UNBOUND
+fnc reply(): Result<int,string> { return Err("bad"); }
+pub fnc main(): int {
+  match reply() over
+    on Err.(_) when message == "bad" -> { return 42; }
+    on Err.(_) -> { return 1; }
+    on Ok.(-> n) -> { return n; }
+  end
+}

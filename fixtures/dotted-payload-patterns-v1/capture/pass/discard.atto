@@ -1,0 +1,16 @@
+// expect-exit: 17
+// expect-stdout: 42
+// expect-stdout: 1
+fnc code(Result<int,string> reply, string expected): int {
+  match reply over
+    on Err.(-> message) when message == expected -> { return 42; }
+    on Err.(_) -> { return 1; }
+    on Ok.(-> n) -> { return n; }
+  end
+}
+
+pub fnc main(): int {
+  stdio.println(code(Err("bad"), "bad"));
+  stdio.println(code(Err("bad"), "busy"));
+  return code(Ok(17), "bad");
+}
