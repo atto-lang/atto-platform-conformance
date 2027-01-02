@@ -1,6 +1,6 @@
 # Actor heaps v1
 
-26 whole programs that show whether an actor keeps its own memory, as [chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-actor-heaps-stacks-and-hot-upgrade.md) of the specification requires. Every compiler runs the same programs and has to print the same lines.
+31 whole programs that show whether an actor keeps its own memory, as [chapter 27](https://github.com/atto-lang/atto-spec/blob/main/spec/27-actor-heaps-stacks-and-hot-upgrade.md) of the specification requires, and whether a failure undoes exactly the unfinished step, as rule S-67 of [chapter 18](https://github.com/atto-lang/atto-spec/blob/main/spec/18-runtime-guarantees.md) requires. Every compiler runs the same programs and has to print the same lines.
 
 They check what a program can see: that values stay right while receives wait, overlap, fail and reuse memory. They do not check where a backend stores a value. Each backend has its own tests for that.
 
@@ -8,10 +8,12 @@ They check what a program can see: that values stay right while receives wait, o
 
 | Field | Meaning |
 | --- | --- |
-| `rule` | Section and rule of chapter 27 |
+| `rule` | Section and rule of chapter 27, or the rule of chapter 18 |
 | `result` | What `main` returns |
 | `stdout` | The lines it prints. `repeat` is the short form for one line many times |
 | `order` | `any` when actors may print in any order |
+
+The five cases for S-67 were added on 2027-01-02. In four of them an `await` or a send comes before a failure: what is committed stays, also when the `await` had nothing to wait for. The chapter does not say whether `readch` and `writech` commit when they need not wait, so no case asks for it.
 
 Six cases start with `core-`. They use only `int` mail, scalar and `String` state, text and `int` arrays, in the syntax that all compilers share. The others also use classes, enums, interfaces, `Option`, `Result`, arrays in the state, and restarts.
 

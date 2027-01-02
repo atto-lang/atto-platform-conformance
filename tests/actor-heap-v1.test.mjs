@@ -13,11 +13,11 @@ const { schema, cases } = JSON.parse(readFileSync(join(root, 'cases.json'), 'utf
 
 test('every case is complete and has its own name', () => {
   assert.equal(schema, 'atto-actor-heap-v1');
-  assert.deepEqual([cases.length, new Set(cases.map((c) => c.name)).size], [26, 26]);
+  assert.deepEqual([cases.length, new Set(cases.map((c) => c.name)).size], [31, 31]);
   assert.equal(cases.filter((c) => c.name.startsWith('core-')).length, 6);
   for (const c of cases) {
     assert.match(c.name, /^[a-z0-9-]+$/);
-    assert.match(c.rule, /^1\.[1-7]$/, c.name);
+    assert.match(c.rule, /^(1\.[1-7]|18 S-67)$/, c.name);
     assert.ok(Number.isInteger(c.result), c.name);
     assert.ok((c.stdout === undefined) !== (c.repeat === undefined), c.name);
     assert.ok(c.stdout ? c.stdout.length > 0 : c.repeat.times > 0, c.name);
@@ -74,7 +74,7 @@ function runWith(change) {
 const summary = (done) => [done.status, /(\d+) passed, (\d+) failed, (\d+) not executed/.exec(done.stdout).slice(1).map(Number)];
 
 test('the runner accepts the right output', () => {
-  assert.deepEqual(summary(runWith('')), [0, [26, 0, 0]]);
+  assert.deepEqual(summary(runWith('')), [0, [31, 0, 0]]);
 });
 
 test('a wrong line, a missing line and a wrong result are failures', () => {
@@ -85,7 +85,7 @@ test('a wrong line, a missing line and a wrong result are failures', () => {
 });
 
 test('order counts only where actors take turns in a fixed order', () => {
-  assert.deepEqual(summary(runWith("if (c.order === 'any') lines.reverse();")), [0, [26, 0, 0]]);
+  assert.deepEqual(summary(runWith("if (c.order === 'any') lines.reverse();")), [0, [31, 0, 0]]);
   assert.deepEqual(summary(runWith("if (name === 'text-state') lines.reverse();")), [1, [25, 1, 0]]);
 });
 
