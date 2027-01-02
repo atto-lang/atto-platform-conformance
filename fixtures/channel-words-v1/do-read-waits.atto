@@ -1,0 +1,15 @@
+// do readch waits until a message is there.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Channel<int> first = Channel<int>.bounded(1);
+  val t = task<int> {
+    await process.sleep_async(20);
+    writech first, 42;
+    writech ch, 1;
+    return 0;
+  };
+  do readch ch;
+  val Option<int> seen = try readch first;
+  val int z = await t;
+  return z + match seen over on Some(n) -> n, on None -> 1 end;
+}

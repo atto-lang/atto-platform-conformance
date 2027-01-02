@@ -1,0 +1,271 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/channel-words-v1",
+  "backend": "graal",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "environment": {
+    "os": "macOS arm64",
+    "jdk": "OpenJDK 27.0.1"
+  },
+  "compiler": {
+    "repo": "atto-lang/atto-source.graal",
+    "head": "1792ff65242aad611065f10c78bb89343fc77b79"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "graal",
+    "total": 35,
+    "passed": 35,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "do-drops-one.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "do-read-waits.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "do-write-waits.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-read-goes-on.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-write-goes-on.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-reads-in-order.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-writes-in-order.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-read-before-a-plain-read.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-nobody-awaits.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nb-bang-is-nb.atto",
+      "plan_ids": [
+        "CW04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "try-read-empty.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "try-read-there.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "try-write-full.atto",
+      "plan_ids": [
+        "CW03",
+        "CW06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "try-write-room.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "value-once.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "objects-move.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "object-comes-back.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "closed-plain-and-do.atto",
+      "plan_ids": [
+        "CW07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "closed-nb.atto",
+      "plan_ids": [
+        "CW07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "closed-attempts.atto",
+      "plan_ids": [
+        "CW07",
+        "CW03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-a-loop.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-nb-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-nb-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-try-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-try-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-nb-try-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-nb-try-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-try-nb-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-try-nb-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-try-nb-read-body.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-try-nb-write-body.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-nb-is-a-future.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-try-is-an-option.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-gives-nothing.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-used-after-nb.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

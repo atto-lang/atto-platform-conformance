@@ -1,0 +1,9 @@
+// try directly before readch is the attempt, never a block.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Option<int> none = try readch ch;
+  writech ch, 42;
+  val Option<int> some = try
+    readch ch;
+  return match none over on Some(n) -> 1, on None -> 0 end + match some over on Some(n) -> n, on None -> 2 end;
+}

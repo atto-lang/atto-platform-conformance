@@ -1,0 +1,8 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+fnc first(Array<int> items, int n): int { return items[0] + n; }
+pub susp fnc main(): int {
+  stdio.println("ran");
+  let int n = 1;
+  let Array<int> xs = [1, 1];
+  return first(xs, try set xs <- [7, 7]; risky(n) catch (e) 2 end);
+}

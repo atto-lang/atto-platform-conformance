@@ -1,0 +1,12 @@
+// A started write takes the object at once.
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+pub susp fnc main(): int {
+  stdio.println("ran");
+  val Channel<Box> ch = Channel<Box>.bounded(1);
+  val Box box = new Box(42);
+  val Future<void> sent = nb writech ch, take! box;
+  return box.n;
+}

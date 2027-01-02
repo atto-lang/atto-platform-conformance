@@ -1,0 +1,375 @@
+{
+  "schema": "atto.try-values.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/language/try-value-form-v1.md",
+  "status": "EXECUTED",
+  "backends": {
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/try-values-v1-java-20270102.json"
+    },
+    "graal": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/try-values-v1-graal-20270102.json"
+    },
+    "net": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/try-values-v1-net-20270102.json"
+    },
+    "cranelift": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/try-values-v1-cranelift-20270102.json"
+    }
+  },
+  "notes": "try … end as a value and do try … end as the statement. Not tested: a try … end statement without do, which is still accepted for now, and a panic in a value form. Run with bin/std-async-composition-v1.mjs --suite try-values-v1. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "TV01": "The last expression of the body, or of catch after an error, is the value, and both have one type",
+    "TV02": "finally runs once, after the value, and cannot change it",
+    "TV03": "An error that no catch takes goes on, and there is no value",
+    "TV04": "return at the end of a body gives the value. An earlier return, break and continue are refused",
+    "TV05": "Each body hands over an object it owns, and sees only its own names",
+    "TV06": "do try is a statement, and return, break and continue in it leave it",
+    "TV07": "Braces give no value, and do try takes none",
+    "TV08": "try directly before a channel word is always the attempt"
+  },
+  "cases": [
+    {
+      "source": "value-from-body.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "value-from-catch.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "several-statements.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "as-argument-and-result.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "text.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nested.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "body-always-throws.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "catch-always-throws.atto",
+      "plan_ids": [
+        "TV01",
+        "TV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "finally-after-the-value.atto",
+      "plan_ids": [
+        "TV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "finally-after-catch.atto",
+      "plan_ids": [
+        "TV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "finally-without-catch.atto",
+      "plan_ids": [
+        "TV02",
+        "TV03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "return-gives-the-value.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "object-from-each-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "owner-moves-out.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "set-an-object.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "loan-from-a-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "do-try-return.atto",
+      "plan_ids": [
+        "TV06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "do-try-break-and-continue.atto",
+      "plan_ids": [
+        "TV06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "do-try-finally.atto",
+      "plan_ids": [
+        "TV06",
+        "TV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "braces-are-a-statement.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "bodies-may-wait.atto",
+      "plan_ids": [
+        "TV01",
+        "TV02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "channel-words-first.atto",
+      "plan_ids": [
+        "TV08"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "attempt-stays-an-attempt.atto",
+      "plan_ids": [
+        "TV08"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-different-types.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "but expected INT",
+        "type mismatch",
+        "NET_NOMINAL_TYPE",
+        "E_TYPE"
+      ]
+    },
+    {
+      "source": "reject-catch-without-value.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-braces-give-nothing.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-do-try-braces.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-early-return.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-break.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-continue.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE"
+      ]
+    },
+    {
+      "source": "reject-moved-in-one-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "NET_NOMINAL_MOVED"
+      ]
+    },
+    {
+      "source": "reject-lender-moves.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "NET_NOMINAL_BORROW"
+      ]
+    },
+    {
+      "source": "reject-replaces-an-argument.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_LIFETIME",
+        "bind the value of this try to a local first"
+      ]
+    },
+    {
+      "source": "reject-name-of-the-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "unknown name 'k'",
+        "unbound name k",
+        "unknown binding k",
+        "E_NAME"
+      ]
+    },
+    {
+      "source": "lent-argument-before.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-moves-an-argument.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "NET_NOMINAL_BORROW"
+      ]
+    }
+  ]
+}

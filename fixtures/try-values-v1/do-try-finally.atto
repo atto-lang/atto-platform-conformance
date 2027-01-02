@@ -1,0 +1,17 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Log as
+  pub let int n = 0;
+  pub add(int k): void { set self.n <- self.n + k; }
+end
+fnc leaves(mut Log log): int {
+  do try
+    return risky(1);
+  finally
+    log.add(32);
+  end
+}
+pub susp fnc main(): int {
+  val log = new Log();
+  let int v = leaves(borrow! mut log);
+  return v + log.n;
+}

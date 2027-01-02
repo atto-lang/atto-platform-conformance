@@ -1,0 +1,14 @@
+// An attempt on a full channel gives the value back, and it never arrives later.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  writech ch, 30;
+  let int back = 0;
+  do match try writech ch, 12 over
+    on Accepted -> { set back <- 1; }
+    on Full(v) -> { set back <- v; }
+    on Closed(v) -> { set back <- 2; }
+  end
+  val int first = readch ch;
+  val int left = match try readch ch over on Some(n) -> 1, on None -> 0 end;
+  return back + first + left;
+}

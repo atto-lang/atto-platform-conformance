@@ -1,0 +1,16 @@
+// do writech on a full channel waits until a reader makes room.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Channel<int> read = Channel<int>.bounded(1);
+  writech ch, 40;
+  val t = task<int> {
+    await process.sleep_async(20);
+    writech read, 1;
+    return readch ch;
+  };
+  do writech ch, 1;
+  val Option<int> seen = try readch read;
+  val int first = await t;
+  val int second = readch ch;
+  return first + second + match seen over on Some(n) -> n, on None -> 50 end;
+}

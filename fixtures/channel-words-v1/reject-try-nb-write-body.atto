@@ -1,0 +1,6 @@
+pub susp fnc main(): int {
+  stdio.println("ran");
+  val Channel<int> ch = Channel<int>.bounded(1);
+  do try nb writech ch, 1; catch (e) 2; end
+  return 42;
+}
