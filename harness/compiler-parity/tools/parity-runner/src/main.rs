@@ -210,27 +210,60 @@ fn sha256_bytes(bytes: &[u8]) -> Result<String, String> {
     Ok(format!("{digest:x}"))
 }
 
-fn safe_file(root: &Path, path_text: &str) -> Result<PathBuf, String> {
+fn safe_file(root: &Path, name: impl AsRef<Path>) -> Result<PathBuf, String> {
+    let name = name.as_ref();
     let path = root
-        .join(path_text)
+        .join(name)
         .canonicalize()
-        .map_err(|e| format!("{path_text}: {e}"))?;
+        .map_err(|e| format!("{}: {e}", name.display()))?;
     if !path.starts_with(root) || !path.is_file() {
-        return Err(format!("invalid source path: {path_text}"));
+        return Err(format!("invalid source path: {}", name.display()));
     }
     Ok(path)
 }
 
+fn graph_source(root: &Path, name: &Path) -> Result<PathBuf, String> {
+    let physical = safe_file(root, name)?;
+    if name
+        .extension()
+        .is_some_and(|ext| ext == "atto" || ext == "ores")
+        && physical.extension() != name.extension()
+    {
+        return Err(format!(
+            "import changes source extension: {}",
+            name.display()
+        ));
+    }
+    // canonicalize collapses symlinks, but two hard links have no preferred
+    // path. A second name could even select a different importer dialect.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let metadata = fs::metadata(&physical).map_err(|e| e.to_string())?;
+        if metadata.nlink() != 1 {
+            return Err(format!("ambiguous hard-linked source: {}", name.display()));
+        }
+    }
+    Ok(physical)
+}
+
 fn import_target(line: &str) -> Option<String> {
-    let line = line.trim();
-    if !line.starts_with("import ") {
+    // Both quote styles occur in real fixtures. Read the first quoted target
+    // after the import's from token, never a quoted path inside a comment.
+    let declaration = line.trim_start().strip_prefix("import")?;
+    if !declaration.starts_with(char::is_whitespace) {
         return None;
     }
-    let marker = " from \"";
-    let start = line.find(marker)? + marker.len();
-    let rest = &line[start..];
-    let end = rest.find('"')?;
-    Some(rest[..end].to_string())
+    let start = declaration.find(['\'', '"'])?;
+    let prefix = &declaration[..start];
+    if prefix.contains("//") || prefix.contains("/*") || prefix.split_whitespace().last()? != "from"
+    {
+        return None;
+    }
+    let quoted = &declaration[start..];
+    let delimiter = quoted.chars().next()?;
+    let (path, _) = quoted[1..].split_once(delimiter)?;
+    Some(path.to_owned())
 }
 
 fn local_imports(path: &Path, root: &Path) -> Result<Vec<PathBuf>, String> {
@@ -245,24 +278,19 @@ fn local_imports(path: &Path, root: &Path) -> Result<Vec<PathBuf>, String> {
             .ok_or_else(|| format!("source has no parent: {}", path.display()))?
             .join(&target);
         if candidate.extension().is_none() {
-            candidate.set_extension("ores");
+            // An extensionless Atto import must never fall back to a legacy sibling.
+            let canonical = path.extension().is_some_and(|ext| ext == "atto");
+            candidate.set_extension(if canonical { "atto" } else { "ores" });
         }
-        let candidate = candidate
-            .canonicalize()
+        let physical = graph_source(root, &candidate)
             .map_err(|e| format!("{} imports {target}: {e}", path.display()))?;
-        if !candidate.starts_with(root) || !candidate.is_file() {
-            return Err(format!(
-                "invalid local import from {}: {target}",
-                path.display()
-            ));
-        }
-        result.push(candidate);
+        result.push(physical);
     }
     Ok(result)
 }
 
 fn reachable_graph(entry: &Path, root: &Path) -> Result<Vec<PathBuf>, String> {
-    let mut pending = vec![entry.to_path_buf()];
+    let mut pending = vec![graph_source(root, entry)?];
     let mut seen = BTreeSet::new();
     while let Some(current) = pending.pop() {
         if !seen.insert(current.clone()) {
@@ -282,6 +310,11 @@ fn relative_path(path: &Path, root: &Path) -> Result<String, String> {
 fn fingerprint_graph(paths: &[PathBuf], root: &Path) -> Result<String, String> {
     let mut payload = Vec::new();
     for path in paths {
+        // Recheck the resolved graph before hashing. Do not silently replace
+        // a recorded path or sign a newly hard-linked file under two names.
+        if graph_source(root, path)? != *path {
+            return Err(format!("source identity changed: {}", path.display()));
+        }
         let rel = relative_path(path, root)?;
         payload.extend_from_slice(rel.as_bytes());
         payload.push(0);
@@ -359,7 +392,7 @@ fn load_cases(root: &Path) -> Result<(Vec<TestCase>, Corpus), String> {
             .join(&item.name)
             .canonicalize()
             .map_err(|e| e.to_string())?;
-        let entry = safe_file(root, &expectation.entry)?;
+        let entry = graph_source(root, Path::new(&expectation.entry))?;
         if entry.parent() != Some(check_dir.as_path()) {
             return Err(format!(
                 "entry is outside its check directory: {}",
@@ -1256,11 +1289,174 @@ mod tests {
     }
 
     #[test]
+    fn local_imports_use_the_importer_extension_without_fallback() {
+        use super::{local_imports, temp_dir};
+        use std::fs;
+        let dir = temp_dir("import-suffix", "host").unwrap();
+        let root = dir.canonicalize().unwrap();
+        let current = root.join("main.atto");
+        let legacy = root.join("main.ores");
+        for path in [&current, &legacy] {
+            fs::write(path, r#"import fnc value from "./dep";"#).unwrap();
+        }
+        fs::write(root.join("dep.ores"), "").unwrap();
+        assert!(local_imports(&current, &root).is_err());
+        fs::write(root.join("dep.atto"), "").unwrap();
+        assert_eq!(
+            local_imports(&current, &root).unwrap(),
+            [root.join("dep.atto")]
+        );
+        assert_eq!(
+            local_imports(&legacy, &root).unwrap(),
+            [root.join("dep.ores")]
+        );
+        fs::write(&current, r#"import fnc value from "./dep.ores";"#).unwrap();
+        assert_eq!(
+            local_imports(&current, &root).unwrap(),
+            [root.join("dep.ores")]
+        );
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("dep.ores", root.join("alias.atto")).unwrap();
+            fs::write(&current, r#"import fnc value from "./alias";"#).unwrap();
+            assert!(local_imports(&current, &root).is_err());
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn both_quote_styles_contribute_to_the_graph_fingerprint() {
+        use super::{fingerprint_graph, reachable_graph, temp_dir};
+        use std::fs;
+        let root = temp_dir("quote-styles", "host")
+            .unwrap()
+            .canonicalize()
+            .unwrap();
+        let entry = root.join("entry.atto");
+        let child = root.join("child.atto");
+        let leaf = root.join("leaf.atto");
+        fs::write(
+            &entry,
+            "import fnc read from './child';\nimport class Foo from './child.atto';",
+        )
+        .unwrap();
+        fs::write(&child, r#"import fnc sample from "./leaf";"#).unwrap();
+        fs::write(&leaf, "original").unwrap();
+        let graph = reachable_graph(&entry, &root).unwrap();
+        assert_eq!(graph, [child, entry.clone(), leaf.clone()]);
+        let original = fingerprint_graph(&graph, &root).unwrap();
+        fs::write(&leaf, "changed").unwrap();
+        assert_ne!(original, fingerprint_graph(&graph, &root).unwrap());
+        fs::remove_file(&leaf).unwrap();
+        assert!(reachable_graph(&entry, &root).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn local_symlinks_contribute_one_physical_path_to_the_graph() {
+        use super::{fingerprint_graph, reachable_graph, temp_dir};
+        use std::fs;
+        use std::os::unix::fs::symlink;
+        let root = temp_dir("local-graph-alias", "host")
+            .unwrap()
+            .canonicalize()
+            .unwrap();
+        let entry = root.join("entry.atto");
+        let dep = root.join("dep.atto");
+        fs::write(
+            &entry,
+            "import fnc a from './alias';\nimport fnc b from './dep.atto';",
+        )
+        .unwrap();
+        fs::write(&dep, "original").unwrap();
+        symlink("dep.atto", root.join("alias.atto")).unwrap();
+        symlink("entry.atto", root.join("start.atto")).unwrap();
+        let graph = reachable_graph(&root.join("start.atto"), &root).unwrap();
+        assert_eq!(graph, [dep.clone(), entry.clone()]);
+        let hash = fingerprint_graph(&graph, &root).unwrap();
+        assert_eq!(
+            hash,
+            fingerprint_graph(&reachable_graph(&entry, &root).unwrap(), &root).unwrap()
+        );
+        fs::write(root.join("alias.atto"), "changed").unwrap();
+        assert_ne!(hash, fingerprint_graph(&graph, &root).unwrap());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn escaped_symlinks_fail_graph_discovery_and_fingerprinting() {
+        use super::{fingerprint_graph, reachable_graph, temp_dir};
+        use std::fs;
+        use std::os::unix::fs::symlink;
+        let dir = temp_dir("escaped-graph-alias", "host")
+            .unwrap()
+            .canonicalize()
+            .unwrap();
+        let root = dir.join("package");
+        fs::create_dir(&root).unwrap();
+        let entry = root.join("entry.atto");
+        let dep = root.join("dep.atto");
+        fs::write(&entry, "import fnc a from './dep';").unwrap();
+        fs::write(&dep, "original").unwrap();
+        let graph = reachable_graph(&entry, &root).unwrap();
+        fs::rename(&dep, dir.join("outside.atto")).unwrap();
+        symlink("../outside.atto", &dep).unwrap();
+        assert!(reachable_graph(&entry, &root).is_err());
+        assert!(fingerprint_graph(&graph, &root).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn hard_links_cannot_give_one_source_two_dialects() {
+        use super::{fingerprint_graph, reachable_graph, temp_dir};
+        use std::fs;
+        let root = temp_dir("hard-linked-graph", "host")
+            .unwrap()
+            .canonicalize()
+            .unwrap();
+        let entry = root.join("entry.atto");
+        let dep = root.join("dep.atto");
+        let legacy = root.join("dep.ores");
+        fs::write(
+            &entry,
+            "import fnc a from './dep';\nimport fnc b from './dep.ores';",
+        )
+        .unwrap();
+        // Identical contents in independent files retain their two source IDs.
+        fs::write(&dep, "same").unwrap();
+        fs::write(&legacy, "same").unwrap();
+        let graph = reachable_graph(&entry, &root).unwrap();
+        assert_eq!(graph, [dep.clone(), legacy.clone(), entry.clone()]);
+        let hash = fingerprint_graph(&graph, &root).unwrap();
+        fs::remove_file(&legacy).unwrap();
+        fs::hard_link(&dep, &legacy).unwrap();
+        assert!(reachable_graph(&entry, &root)
+            .unwrap_err()
+            .contains("hard-linked"));
+        assert!(fingerprint_graph(&graph, &root)
+            .unwrap_err()
+            .contains("hard-linked"));
+        fs::remove_file(&legacy).unwrap();
+        fs::write(&legacy, "same").unwrap();
+        assert_eq!(hash, fingerprint_graph(&graph, &root).unwrap());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn parses_relative_import_target() {
         assert_eq!(
             import_target(r#"import fnc value from "./dep.ores";"#),
             Some("./dep.ores".into())
         );
+        assert_eq!(
+            import_target("import class ReplayWindow from './replay_stream.atto';"),
+            Some("./replay_stream.atto".into())
+        );
+        assert_eq!(import_target("import fnc value from './missing\";"), None);
+        assert_eq!(import_target("import x; // from './ignored'"), None);
         assert_eq!(import_target("pub fnc main(): void { return; }"), None);
     }
 
