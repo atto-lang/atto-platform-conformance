@@ -368,7 +368,7 @@ new base and retain its production source pins.
 
 | Draft | Head / tree | Core | Alloc | Std | Verification |
 | --- | --- | ---: | ---: | ---: | --- |
-| [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `a4ee1afa22c7b7789610dc576b0329d2066be038` / `3192c9449256f12d18d9918dbed02fc5eeffc51b` | 60.83% | 100% | 76.18% | 16 source tests on the initial pin, 1,540 externally compiled Stage-0 scalar cases again on the latest head; bounded console ABI host check. Latest origin native and source-ownership jobs passed. |
+| [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `4574af30c47af6e2578ed33ab6b5b35331eb675f` / `3bbd65506ea1ce65505a9d9712b3f16415245f5b` | 84.99% | 100% | 76.18% | 1,540 external Stage-0 scalar cases and a 31-check math/hash/cell guest returned 42. The host-projected source driver passed 187 programs, 346 denials and the imported guest linked with Clang returned 42. Latest origin jobs pending. |
 | [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `a66b4ce5ac926765f8f88e36e6f9716b9756d485` / `1159cfdfd61e6ba3bdbfb510bb73db05176610ee` | 91.33% | 96.72% | 74.84% | 35 library harness cases, 42 executed targeted JUnit tests; all ten new guests returned 42; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
@@ -380,7 +380,7 @@ passed on prior head `8dcc75db4db108ac206666610cff811a931caf6e`. Its
 [native driver job](https://github.com/atto-lang/atto-source.atto/actions/runs/53224195274/job/164821772029)
 failed linking current LLVM console ABI symbols; the newer head adds those
 symbols through the existing bounded output adapter. Local source and Stage-0
-rechecks passed and the C ABI harness passed under UBSan. The exact latest [native job 164830357261](https://github.com/atto-lang/atto-source.atto/actions/runs/53226841183/job/164830357261) and [source-ownership job 164830357760](https://github.com/atto-lang/atto-source.atto/actions/runs/53226841408/job/164830357760) passed. Realtime [source-ownership job 164827519511](https://github.com/atto-lang/atto-source.realtime/actions/runs/53225960909/job/164827519511)
+rechecks passed and the C ABI harness passed under UBSan. The exact prior head `a4ee1afa22c7b7789610dc576b0329d2066be038` passed [native job 164830357261](https://github.com/atto-lang/atto-source.atto/actions/runs/53226841183/job/164830357261) and [source-ownership job 164830357760](https://github.com/atto-lang/atto-source.atto/actions/runs/53226841408/job/164830357760). The latest head pins math and hash, admits math/hash/cell through the embedded bootstrap registry, supports the canonical `; do` statement delimiter, and records the legacy perf-policy and hosted assert source variants. The exact-head audit establishes 85.63% total shared Atto bytes. The Stage-0 Rust compiler SHA-256 `efb0fe3329ca1fdbf9eea6ef91825675cb2c6bba830360f1011f71c844f92eab` executed the staged cases. The host projection's emitted imported guest linked with Clang. The available older local LLVM compiler rejected an existing emitter syntax; current-source native driver origin testing remains pending. Realtime [source-ownership job 164827519511](https://github.com/atto-lang/atto-source.realtime/actions/runs/53225960909/job/164827519511)
 passed all seven steps at the listed exact head, independently reproducing
 the byte ratios. The Atto bootstrap retains the legacy actor probe IDs as a local extension. Realtime
 has three full variants for explicit-clock performance, guarded single-division sizing and
@@ -415,20 +415,25 @@ baseline comparisons passed against trusted common main.
 
 | Draft | Head / tree | Core | Alloc | Std | Qualification |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `9f787de7ff1cb71ac8b028acdaff8dc6411e5c13` / `2239bf72f20515f8d37ffc5cf76d8d48f6426105` | 100% (5 files) | 100% (4) | 100% (4) | 13 staged upstream guests executed through strict native C11, one linked client against all five canonical core header ABIs, 31 host tests total. |
+| [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `1893106e62dd8228536e75332bbd7125dc70ec91` / `4a002736cc90daf1252851c0ab0249ff178959d4` | 100% (5 files) | 100% (4) | 100% (4) | 35 local tests including 13 staged guests, five C header ABIs, namespace imports and C ABI imported dependency linkage. All 26 C/reference-Wasm imported guest comparisons passed at -O0 and -O2. |
 | [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `04a664e25691b2715d9793a58ee01f524c3b22b7` / `bcdfb392ec03e6dadf3261bebfb9e4222a568b52` | 100% (2 files) | n/a | n/a | 59 compiler tests, 9 library-check tests, 12 profile audit tests; 552 emitted ELF ABI cases on AArch64 and 552 on RV64, including the new imported probe IDs. |
 | [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` / `424d6c9172ac2f51134a3589e6cc458f248eff91` | 100% (2 files) | n/a | n/a | 122 applicable local tests, 20 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
 
 C source bytes grew from zero to 28,062 overall. The thirteen shared
-portable units are pure policy implementations. Its real guest tests execute
-the upstream source with the matching fixture, and the C client links five
-compiled library units with the canonical headers. Cross-file Atto module
-imports and hosted resource providers await separate implementation and
-qualification. Mini's shared core grew from 55 to 698 bytes, with a validated
+portable units are pure policy implementations. Each canonical upstream guest
+was executed again through a registered namespace import in the normal
+compiler entry point. Native generated C and the reference Wasm both returned
+42, at both C optimization settings. Five header ABIs and an additional C ABI
+unit calling an imported pure helper linked successfully. Hosted resource
+providers require further qualification. Mini's shared core grew from 55 to 698 bytes, with a validated
 named import of `PerfIds`. Its actual emitted target ELF images were executed
 using Unicorn 2.1.4 and LLD on macOS with local pyelftools 0.32. The two probe
-cases returned 42 and 110 on both targets. Linux stage-0 native process and
-origin checks remain pending. The Mini allocator and hosted profiles have
+cases returned 42 and 110 on both targets. All three exact-head origin jobs passed.
+The [native-stage0 job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633501/job/164839419526)
+verified the trusted pin and logged both import-reachability and probe-ID native
+guest pass markers. The [cross-linux job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633501/job/164839419712)
+repeated the 1,104 AArch64/RV64 ABI cases. The [rust-quality job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633481/job/164839419116)
+passed the dependency, quality and profile checks. The Mini allocator and hosted profiles have
 no registered providers. The independent native Rust compiler grew from zero
 in-scope source bytes to 698, linking the same canonical identity function and
 probe-ID module. It ran five signed-integer boundary inputs and five probe
