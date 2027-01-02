@@ -1,0 +1,13 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc giver(rebind Option<Item> held): (fnc() => Item) {
+    return || : Item -> {
+        match held over
+            on Some(item) -> { return take! item; }
+            on None -> { return new Item(0); }
+        end
+    };
+}
+pub fnc main(): int { stdio.println("ran"); val f = giver(Some(new Item(21))); return f().n + f().n; }
