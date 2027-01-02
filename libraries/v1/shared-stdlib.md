@@ -406,7 +406,7 @@ tests, and 183 of 184 units have shared guest fixtures. Realtime production
 adoption awaits the trusted main landing. Origin qualification and independent
 review remain outstanding for the new drafts.
 
-### C and Mini source adoption
+### C, Mini and native Rust source adoption
 
 The additional compiler drafts independently pin the canonical commit
 `879c6b45309a144a115f7e81b001749b5c51248e`, tree
@@ -417,6 +417,7 @@ baseline comparisons passed against trusted common main.
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `9f787de7ff1cb71ac8b028acdaff8dc6411e5c13` / `2239bf72f20515f8d37ffc5cf76d8d48f6426105` | 100% (5 files) | 100% (4) | 100% (4) | 13 staged upstream guests executed through strict native C11, one linked client against all five canonical core header ABIs, 31 host tests total. |
 | [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `04a664e25691b2715d9793a58ee01f524c3b22b7` / `bcdfb392ec03e6dadf3261bebfb9e4222a568b52` | 100% (2 files) | n/a | n/a | 59 compiler tests, 9 library-check tests, 12 profile audit tests; 552 emitted ELF ABI cases on AArch64 and 552 on RV64, including the new imported probe IDs. |
+| [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `ebd821e1bc1fc8bfc8fc27090d1f655fb6dfc176` / `f9ded9664a532dd36991d75f313663d233f1bc26` | 100% (1 file) | n/a | n/a | 121 applicable local tests, 10 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
 
 C source bytes grew from zero to 28,062 overall. The thirteen shared
 portable units are pure policy implementations. Its real guest tests execute
@@ -428,7 +429,12 @@ named import of `PerfIds`. Its actual emitted target ELF images were executed
 using Unicorn 2.1.4 and LLD on macOS with local pyelftools 0.32. The two probe
 cases returned 42 and 110 on both targets. Linux stage-0 native process and
 origin checks remain pending. The Mini allocator and hosted profiles have
-no registered providers.
+no registered providers. The independent native Rust compiler grew from zero
+in-scope source bytes to 55, linking the same canonical scalar identity function.
+It ran the five signed-integer boundary inputs in both code-generation tiers
+with the correct eight-byte output and exit status. The emulator supplied only
+the write and exit system calls for those fixtures; Linux native process tests
+await origin CI. The Wasm compiler `atto-source.rs` has its own source pins.
 
 The upstream [C profile draft #704](https://github.com/atto-lang/atto-common-source/pull/704)
 head `0fe8cb4040bd2e1f52e33a774771454c67e2f765`, tree
@@ -438,6 +444,20 @@ strict Clippy. The prospective profile selects 82 source candidates and
 marks execution `NOT_EXECUTED`. Consumer profile enforcement awaits the
 trusted common-source landing. The selected 13 C units have separate
 actual guest evidence as recorded above.
+
+### Remaining repositories without a library inventory
+
+At the exact default-branch commits in the January 2 table, the README status
+of CompCert, Haskell, Lean and OCaml identifies a fail-closed scaffold. GCC,
+MLIR, QBE and Zig likewise have a fail-closed default compiler with an explicit
+hosted archive-session preview driven by the trusted LLVM checker. Their first
+shared source admission requires a qualified scalar compiler path; a preview
+archive-session guest alone provides no general library compiler evidence.
+Wasmtime identifies itself as an execution host using the `atto-source.rs`
+source compiler. It consumes that producer's canonical library selection via
+compatible compiled Wasm artifacts. Host ABI and runtime permission evidence
+remain host-specific. The C and native Rust initial adoption drafts above
+remove two of the previously zero-source compiler cases once admitted.
 
 ## Default-branch inventory
 
