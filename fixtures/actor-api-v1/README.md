@@ -39,14 +39,17 @@ Build the compiler in each matching checkout. Use absolute paths. The LLVM
 and Cranelift runners need the native CLI runtime in the LLVM checkout.
 Set CC to a compatible clang for LLVM IR. For .NET use the SDK 10 compiler
 and runtime directories described in scripts/compile-shared-program.sh.
-The Java runner uses Maven and compares the checked-in guest input copies.
+The Graal runner uses Maven and compares the checked-in guest input copies.
 
 ```sh
-node bin/run-actor-api-v1.mjs java "$JAVA_CHECKOUT"
+node bin/run-actor-api-v1.mjs graal "$GRAAL_CHECKOUT"
 node bin/run-actor-api-v1.mjs llvm "$LLVM_CHECKOUT" "$LLVM_BIN" "$LLVM_CHECKOUT"
 node bin/run-actor-api-v1.mjs cranelift "$CLIF_CHECKOUT" "$CLIF_BIN" "$LLVM_CHECKOUT"
 node bin/run-actor-api-v1.mjs net "$NET_CHECKOUT" "$COMPILER_DIR" "$RUNTIME_DIR"
 node bin/run-actor-api-v1.mjs rs "$RS_CHECKOUT" "$NOMINAL_WASM_BIN"
+sh "$FORGE_CHECKOUT/verification/build_actor_api_v1.sh" "$OUT"
+node bin/run-actor-api-v1.mjs forge "$FORGE_CHECKOUT" "$OUT/forge-actor-api"
+node bin/run-actor-api-v1.mjs wasm "$RS_CHECKOUT" "$NOMINAL_WASM_BIN" "$WASM_RUNTIME"
 ```
 
 The runner reports local observations. Keep build provenance with the receipts.
@@ -55,3 +58,16 @@ Rust entry compiles and executes standalone Wasm with Node. It makes no claim
 about a browser or tenant VM. The native guests run with 1, 2 and 4 carriers.
 These cases do not establish cancellation, deadlines, scheduler fairness or
 general supervision parity.
+
+Save each JSON result outside the checkouts and compare them in the order above.
+
+```sh
+node bin/verify-actor-api-v1.mjs graal.json llvm.json cranelift.json net.json rs.json forge.json wasm.json
+```
+
+The historical java argument still invokes the Truffle suite and now emits graal.
+Direct Java requires separate evidence. Forge runs a single native carrier.
+The Worker profile and standalone Node profile share the Rust compiler.
+Every positive pair must have identical Wasm bytes. Only the deadline guest
+imports a clock. The Worker receipt includes its runtime tree and admission
+limits. These seven profiles represent six independent compiler checkouts.
