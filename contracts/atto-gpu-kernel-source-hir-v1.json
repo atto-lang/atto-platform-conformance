@@ -87,7 +87,7 @@
       "id": "host-call",
       "expectation": "negative",
       "path": "fixtures/gpu-kernel-v1/negative-host-call.atto",
-      "gitBlobSha": "04770c930096b1041c1812641a6ef0c662fbdb41",
+      "gitBlobSha": "ca9b97ae2e64936f2ef74902dbabb77c52b43fa9",
       "expectedDiagnostic": "GPU-KERNEL-006",
       "observedResult": "NOT_EXECUTED"
     },

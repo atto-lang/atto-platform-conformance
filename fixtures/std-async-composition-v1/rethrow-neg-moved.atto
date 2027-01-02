@@ -1,0 +1,3 @@
+// A caught error has one owner.
+fnc sink(rebind Error e): void { return; }
+pub fnc main(): int { try { return 1; } catch (e) { sink(take! e); throw! e; } }

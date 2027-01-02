@@ -1,7 +1,7 @@
 {
   "schema": "atto.arrow-borrow.target.v1",
   "spec": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-arrow-borrows.md",
-  "status": "THREE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "FIVE_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
   "evidence": "evidence/arrow-borrow-v1.json",
   "note": "For let and set on a local, a <- b gives a its own value when b is a string or scalar, and otherwise takes a read-only loan of b; a <- take! b moves. A field write of anything that is not a string or scalar must say take! or copy!. Expected reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count. Drop counts, failing right-hand sides, branch joins and loops are not covered yet.",
   "replaces": [
@@ -32,10 +32,10 @@
     }
   ],
   "backends": {
-    "rs": "NOT_EXECUTED",
-    "java": "EXECUTED_EVALUATOR_ONLY",
+    "rs": "EXECUTED_NOMINAL_COMPILER_AND_35_OF_43_ON_BROWSER_COMPILER",
+    "java": "EXECUTED",
     "llvm": "EXECUTED_NOMINAL_COMPILER_ONLY",
-    "net": "NOT_EXECUTED",
+    "net": "EXECUTED_NOMINAL_COMPILER_ONLY",
     "wasm": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
     "cranelift": "EXECUTED",

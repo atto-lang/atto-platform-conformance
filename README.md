@@ -486,6 +486,19 @@ These results verify the **native-hosted Rust compiler emitting Wasm**. They
 do not prove a wasm32-hosted compiler, independent Java/LLVM/.NET/Forge/Wasm
 backends, or general exception-cleanup and struct-construction safety.
 
+## Constructor field lifecycle
+
+`contracts/constructor-field-lifecycle-v1.json` covers class fields that get
+their first value in the constructor: `let` fields, which may change later,
+and `val` fields, which are assigned exactly once. A field with no binding word
+counts as `val`. It also covers constructors that `throw`. Of its 25 programs,
+12 must run and 13 must be refused. They follow chapter 28 of the language spec.
+
+This replaces two cases of v2 above, where a `let` or `val` field without an
+initializer was refused as unsupported. It is now refused only if the
+constructor leaves it without a value. Only the Rust compiler has run these
+programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
+
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 
 The standalone `bin/plan-capabilities.rs` replaces the unmerged Node-based AOT planning prototype on this PR, while preserving its seven-profile/six-case source-only inventory. `--aot-contract contracts/aot-gc-tenant-evidence-v1.json` emits 42 NOT_EXECUTED entries, verifying the exact canonical contract Git blob. `--inventory tests/fixtures/capability-inventory-v1.tsv` emits the complete 11-backend/10-feature inventory (110 NOT_EXECUTED entries); `--backend llvm` narrows either output without changing evidence status.

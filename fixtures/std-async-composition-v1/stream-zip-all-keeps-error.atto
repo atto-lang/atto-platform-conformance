@@ -1,0 +1,26 @@
+// zip_all passes on the original error of a source, and stays failed.
+import module stream from "atto.std/stream";
+define class HttpError extends Error as
+end
+fnc bad(int x): int {
+  if x == 2; do throw! new HttpError("gone"); fi
+  return x;
+}
+fnc numbers(): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(3);
+  val a = try writech ch, 1;
+  val b = try writech ch, 2;
+  val c = try writech ch, 3;
+  ch.close();
+  return ch;
+}
+pub susp fnc main(): void {
+  val s = stream.zip_all([stream.from_ch(numbers()), stream.map(stream.from_ch(numbers()), bad)]);
+  try {
+    for (let int i = 0; i < 9; set i <- i + 1) { val step = await s.next(); if step.ended; do stdio.stdout.write("ended"); fi }
+  } catch (e) {
+    if e is type HttpError; do stdio.stdout.write("http|"); fi
+    stdio.stdout.write(e.message);
+  }
+  try { val again = await s.next(); } catch (e) { stdio.stdout.write("|" + e.message); }
+}

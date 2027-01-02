@@ -22,13 +22,13 @@ pub async routine main(): void {
   await right.get_ready();
   left.send("tick");
   right.send("tick");
-  val leftOutput = (await left.outputs.next()).value.unwrap();
-  val rightOutput = (await right.outputs.next()).value.unwrap();
-  if leftOutput.value != 1; do
+  val left_output = (await left.outputs.next()).value.unwrap();
+  val right_output = (await right.outputs.next()).value.unwrap();
+  if left_output.value != 1; do
     val numbers = arr[1];
     val invalid = numbers[99];
   fi
-  if rightOutput.value != 1; do
+  if right_output.value != 1; do
     val numbers = arr[1];
     val invalid = numbers[99];
   fi

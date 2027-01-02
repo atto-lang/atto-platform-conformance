@@ -70,7 +70,7 @@
       "id": "host-argument",
       "expectation": "negative",
       "path": "fixtures/gpu-kernel-link-v1/negative-host-argument.atto",
-      "gitBlobSha": "cdf6dc6b639ba0c9eb082c523d34dc9cbb8a3d4d",
+      "gitBlobSha": "807e95fd0d1e21ef8b5a23344382f160935fc3f7",
       "expectedDiagnostic": "GPU-LAUNCH-006",
       "observedResult": "NOT_EXECUTED"
     },
