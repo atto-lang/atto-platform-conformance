@@ -1,6 +1,6 @@
 # Local supervised failure evidence
 
-The five JSON files use fixture commit decd6c84ed6582fc08239ed23018cb0164092704.
+The five JSON files use fixture commit ce37f5f6139a90eb1b6b0cfdd0953dcf7daeb0b0.
 Run the actor API runner with ATTO_SUPERVISOR_RECOVERY=1. See the
 [fixture notes](../../fixtures/actor-api-v1/README.md#supervised-failure) for
 per-target coverage. Verify the saved results with
@@ -8,11 +8,7 @@ per-target coverage. Verify the saved results with
 
 Each receipt records Git trees and local test artifacts. The two native
 compilers share the LLVM runtime and each uses one, two and four carriers.
-Java uses precompiled classes and Maven Surefire. The native compiler executables reuse the preceding startup builds with
-a rebuilt shared runtime. Git trees identify the local checkouts. They do not
+Java uses precompiled classes and Maven Surefire. All native frontends and the shared runtime were rebuilt locally. Git trees identify the local checkouts. They do not
 attest to build provenance or hosted CI.
 
-Two direct children share one restart under one_for_one. Java checks that
-the second failure escalates to the root. The in-place profiles check the
-second child's terminal failure. These tests do not establish parity for
-group recovery, nested supervisors or shutdown ordering.
+All five targets run the same transient exhaustion, temporary failure, sibling independence and status arity fixtures. The native, Wasm and .NET cases also cover a sibling consuming the final restart before another child fails. Java uses a controlled clock for restart boundaries and a host assertion for sibling exhaustion. These tests do not prove nested or group recovery.
