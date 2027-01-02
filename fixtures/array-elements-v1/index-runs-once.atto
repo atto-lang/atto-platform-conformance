@@ -5,8 +5,8 @@ define class Counter as
   pub get_count(self): int { return self.count; }
 end
 pub fnc main(): int {
-  let counter = new Counter();
-  let Array<int> items = [0, 0, 0];
+  val counter = new Counter();
+  val Array<int> items = [0, 0, 0];
   items[counter.next()] = 41;
   return items[1] + counter.get_count();
 }

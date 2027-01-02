@@ -5,18 +5,21 @@
   "owner": "atto-lang/atto-spec",
   "semantics": {
     "rebinding": {
+      "const": false,
       "val": false,
       "val mut": false,
       "let": true,
       "let mut": true
     },
     "referent_write": {
-      "val": false,
+      "const": false,
+      "val": true,
       "val mut": true,
       "let": false,
       "let mut": true
     },
-    "const_rule": "Initializer compile-time evaluable; name never rebindable. const mut is distinct from changing a compile-time constant.",
+    "rule_source": "atto-spec spec/27-implicit-const-and-const-mut.md, local binding capability table (v2)",
+    "const_rule": "The name is never rebindable and its object is read-only. The initializer may run at run time, once. const mut is the same as val.",
     "shorthand": "T x = literal is const T x = literal",
     "actor_protection": "mut cannot bypass actor-owned arenas, sealed state, private/final fields, active immutable borrows or use-after-move."
   },
@@ -58,8 +61,14 @@
     },
     {
       "id": "val_referent_write",
+      "kind": "pass",
+      "path": "fixtures/bindings/pass/val_referent_write.atto",
+      "expected_exit": 2
+    },
+    {
+      "id": "const_referent_write",
       "kind": "fail",
-      "path": "fixtures/bindings/fail/val_referent_write.atto",
+      "path": "fixtures/bindings/fail/const_referent_write.atto",
       "expected_error": "E_IMMUTABLE"
     },
     {

@@ -17,7 +17,7 @@ The [receiver workflow](../../.github/workflows/implicit-receiver-v1.yml) runs t
 
 * Direct Java uses a JAR and a Native Image of the generated suite. Graal runs separately through a hosted polyglot context. No optimizing JIT claim is made.
 * LLVM runs at O0 and O2. Forge links x86-64 assembly. .NET runs emitted CIL.
-* Rust/Wasm uses `--features local-owner-permissions` to enforce the current referent rules. The compatibility default still allows writes through plain `let`. Wasm execution requires an import-free module.
+* Rust/Wasm uses the default build, which refuses writes through plain `let`. Wasm execution requires an import-free module.
 * JavaScript uses the checked scalar class lowering and round-trips Program V2 IR before execution. JavaScript and Rust/Wasm also test overflow, sixteen and seventeen updates, renaming, subtraction, and malformed calls.
 
 The library job checks each compiler's own locked units and upstream Git tree against atto-common-source. It does not require identical subsets or qualify every hosted library operation.

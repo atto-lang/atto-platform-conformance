@@ -52,7 +52,7 @@
     {
       "id": "borrow-nll-copy-guest",
       "source": "borrow-nll-copy-guest.atto",
-      "source_blob": "b1bfff7a336bc7a64b650334ada5f7d40499641c",
+      "source_blob": "538396b7935b970d3117cea3de5c9940f04dcff1",
       "expected": {
         "return": "42",
         "stdout": ""

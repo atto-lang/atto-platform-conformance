@@ -74,3 +74,13 @@ test('exclusive loan pattern sources have an independent historical receipt', ()
   assert.equal(manifest.ownershipSource.workflowRun,46543762173);
   assert.equal(manifest.ownershipSource.compilerSha256,manifest.source.compilerSha256);
 });
+
+test('only the three programs revised for the plain let rule differ from their receipts', () => {
+  const revised = manifest.cases.filter(c=>c.executedBlob!==undefined);
+  assert.deepEqual(revised.map(c=>c.id),["prototype","builder","memento"]);
+  for (const c of revised) {
+    const name = {prototype:'clone',builder:'b',memento:'editor'}[c.id];
+    const source = readFileSync(new URL(c.path,root),'utf8');
+    assert.equal(blob(Buffer.from(source.replace(`val ${name} = `,`let ${name} = `))),c.executedBlob,c.id);
+  }
+});

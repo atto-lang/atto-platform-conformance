@@ -19,7 +19,7 @@ if (!['local-binding-mutability-v1.json', 'local-const-evaluation-v1.json'].incl
 const contract = JSON.parse(fs.readFileSync(path.join(root, 'contracts', contractFile), 'utf8'));
 const isConst = contractFile === 'local-const-evaluation-v1.json';
 assert.equal(contract.schema, isConst ? 'atto.local-const-evaluation.v1' : 'atto.local-binding-mutability.v1');
-validateCases(contract.required_cases, isConst ? 'const' : 'bindings', isConst ? 9 : 11);
+validateCases(contract.required_cases, isConst ? 'const' : 'bindings', isConst ? 9 : 12);
 validateSharedCases(contract.required_cases);
 const compiler = process.env.ATTOC;
 if (!compiler) throw new Error('ATTOC must point to the native Atto compiler binary');

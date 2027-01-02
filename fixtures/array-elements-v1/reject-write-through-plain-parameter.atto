@@ -2,7 +2,7 @@ fnc fill(Array<int> items, int value): void {
   for (let i = 0; i < items.size; i++) { items[i] = value; }
 }
 pub fnc main(): int {
-  let Array<int> items = [1, 2, 3];
+  val Array<int> items = [1, 2, 3];
   fill(items, 14);
   return items[0] + items[1] + items[2];
 }

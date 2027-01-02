@@ -5,7 +5,7 @@ define class Parcel as
 end
 pub fnc main(): int {
     let original = new Parcel();
-    let copied = copy!! original;
+    val copied = copy!! original;
     block {
         val writer = borrow! mut copied;
         writer.value = 99;

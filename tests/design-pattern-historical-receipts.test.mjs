@@ -14,7 +14,7 @@ test('historical receipt index is bound to exact case blobs and does not promote
     assert.ok(Number.isSafeInteger(p.job_id)&&p.job_id>0);
     assert.equal(p.rows.length,p.profile==='forge'?49:51);
     assert.equal(new Set(p.rows.map(r=>r.id)).size,p.rows.length);
-    for(const r of p.rows){assert.equal(r.source_blob,manifest.cases.find(c=>c.id===r.id)?.blob);assert.ok(['GUEST_MATCH','COMPILER_REJECTED','SOURCE_CHECK_REJECTED','BRIDGE_REJECTED_OR_BUILD_FAILED'].includes(r.status));}
+    for(const r of p.rows){const c=manifest.cases.find(c=>c.id===r.id);assert.equal(r.source_blob,c?.executedBlob??c?.blob);assert.ok(['GUEST_MATCH','COMPILER_REJECTED','SOURCE_CHECK_REJECTED','BRIDGE_REJECTED_OR_BUILD_FAILED'].includes(r.status));}
     assert.equal(p.matched,p.rows.filter(r=>r.status==='GUEST_MATCH').length);
   }
 });
