@@ -1,0 +1,45 @@
+name: Durable handoff model and negative controls
+on:
+  pull_request:
+    paths: ['formal/durable-handoff/**', '.github/workflows/durable-handoff.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify TLC release and check model
+        working-directory: formal/durable-handoff
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$RUNNER_TEMP/tla2tools.jar"
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+          bash check.sh "$RUNNER_TEMP/tla2tools.jar"
+  local-journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: suite
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: atto-open-infra/atto-eventlog.rs
+          ref: 4c5c8030ba9f4d20d87db631274c3c0dd4c12185
+          persist-credentials: false
+          path: journal
+      - name: Run the independent history oracle on SQLite
+        run: |
+          set -euo pipefail
+          test "$(git -C journal rev-parse HEAD)" = 4c5c8030ba9f4d20d87db631274c3c0dd4c12185
+          test ! -e journal/tests/actor_history.rs
+          cp suite/formal/durable-handoff/actor_history.rs journal/tests/
+          cargo test --locked --manifest-path journal/Cargo.toml --test actor_history
