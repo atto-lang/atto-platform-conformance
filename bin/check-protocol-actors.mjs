@@ -71,7 +71,8 @@ function main(profile,root) {
   console.log('SOURCE',profile,hash);
   const temp = mkdtempSync(join(tmpdir(),'atto-protocol-'));
   const launcher = 'dev.oreslang.launcher.OresMain';
-  const vm = ['--enable-native-access=ALL-UNNAMED','--sun-misc-unsafe-memory-access=allow','-Dpolyglot.engine.WarnInterpreterOnly=false'];
+  const vm = ['-Djava.library.path='+join(checkout,'target/native'),
+    '--enable-native-access=ALL-UNNAMED','--sun-misc-unsafe-memory-access=allow','-Dpolyglot.engine.WarnInterpreterOnly=false'];
   const truffle = profile === 'graal/truffle';
   const direct = profile === 'java/jvm';
   const front = profile.endsWith('/frontend');
