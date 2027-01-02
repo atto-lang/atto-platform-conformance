@@ -1,0 +1,62 @@
+{
+  "backend": "java",
+  "compiler": {
+    "commit": "e6646dc0327560e0a7e08b65699c9bba2de185a8",
+    "tree": "cf55c16bab1af8a2bc3646959788aa481cdc15a6",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
+    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "typed-ask",
+      "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[1]"
+    },
+    {
+      "name": "correlated",
+      "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[2]"
+    },
+    {
+      "name": "stopped",
+      "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[3]"
+    },
+    {
+      "name": "deadline",
+      "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[4]"
+    },
+    {
+      "name": "reject-bare-handler",
+      "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
+      "junit": "refuseInvalidMail(String)[1]"
+    },
+    {
+      "name": "reject-request-type",
+      "sha256": "11bbffcbc8d55b32457f11331096d670d803f0fbc99dd51d4bc69d2d363ef22f",
+      "junit": "refuseInvalidMail(String)[2]"
+    },
+    {
+      "name": "reject-reply-type",
+      "sha256": "54f777043334558ec4bd758b51ed0faa7563e2fbca3daef97dd4dc3ad489b593",
+      "junit": "refuseInvalidMail(String)[3]"
+    },
+    {
+      "name": "reject-timeout-type",
+      "sha256": "e5faf8c36571a6a405e1ead86a726f9e0404980a6476dc78393a4fe68454add3",
+      "junit": "refuseInvalidMail(String)[4]"
+    },
+    {
+      "name": "reject-timeout-positional",
+      "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
+      "junit": "refuseInvalidMail(String)[5]"
+    }
+  ],
+  "mavenGoal": "surefire:test",
+  "surefire": "d7e735190e7e9ad891885b5b6d02b84af0baeda4187a35c68fe22adbc3dc5ddf"
+}

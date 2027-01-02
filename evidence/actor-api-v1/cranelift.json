@@ -1,0 +1,126 @@
+{
+  "backend": "cranelift",
+  "compiler": {
+    "commit": "d974e93ae310c1a39f893a4946457bde79057616",
+    "tree": "8b6510232e27afbef0f2a68bb64bd6c6239c2b70",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
+    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "typed-ask",
+      "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
+      "object": "ac4e8b32361825a664a7827ddbe78c29bf7d7889565a2d005ea7380755970810",
+      "binary": "d2ef4b5efc2bdb779953f3c77a523a5ae5c42795d8766eb64a0884d29ee89364",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "correlated",
+      "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
+      "object": "91e0da5f1474ee733289f6d7beaab70b6e9ab23846e1a4635815020fccf4cdfc",
+      "binary": "cc009d6a5e89ba5d1760a0f1f57c7e4b14196075f95b8daf01b51f3ebf9d7c87",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "stopped",
+      "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
+      "object": "d11e62169b71c8a0d92ebc3fae3651910980a9319e1e3689890342fb3c084c0c",
+      "binary": "934ef794b63b465d200d089f265d27434d93429855f7f5bec156a1b0ce471e22",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "deadline",
+      "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
+      "object": "9729e2913424c8ca2656492f0244dcf568a199d38d7a956e9fee68bb0f07e5de",
+      "binary": "6272a26838d4f814d42cc7305d7b8f997d37baea4864fea9626ea44dc61c5b72",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "reject-bare-handler",
+      "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: actor receive signature mismatch"
+    },
+    {
+      "name": "reject-request-type",
+      "sha256": "11bbffcbc8d55b32457f11331096d670d803f0fbc99dd51d4bc69d2d363ef22f",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: actor request requires nominal owner in callable main"
+    },
+    {
+      "name": "reject-reply-type",
+      "sha256": "54f777043334558ec4bd758b51ed0faa7563e2fbca3daef97dd4dc3ad489b593",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timeout-type",
+      "sha256": "e5faf8c36571a6a405e1ead86a726f9e0404980a6476dc78393a4fe68454add3",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timeout-positional",
+      "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    }
+  ],
+  "compilerBinary": "ad728601f9afb68a2f88d8573b7eb995f5c4c99db89925f118d2b7845318a6a0",
+  "runtime": {
+    "commit": "5c7a1ae160b24e55ca92d75beee61f66d804aa04",
+    "tree": "f1763b20f9b675345a6b065174a5675632acd172",
+    "dirty": false
+  }
+}
