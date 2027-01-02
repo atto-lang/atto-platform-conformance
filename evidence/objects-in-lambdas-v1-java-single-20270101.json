@@ -1,0 +1,269 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/objects-in-lambdas-v1",
+  "backend": "java",
+  "mode": "single",
+  "status": "EXECUTED_LOCAL",
+  "mode_note": "OresVM builds the root scheduler that runs these guests with one worker. No launcher option raises that count, so there is no multi-worker receipt.",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "compiler": {
+    "repo": "atto-lang/atto-source.java",
+    "branch": "main",
+    "head": "85f353af117248ebdafb42c77798d79d68638f8f"
+  },
+  "environment": {
+    "os": "macOS arm64",
+    "jdk": "OpenJDK 27.0.1"
+  },
+  "date": "2027-01-01",
+  "runs": 2,
+  "summary": {
+    "backend": "java",
+    "total": 24,
+    "passed": 24,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "owned-object-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "copied-value-stays-usable.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "set-variable-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "reject-object-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-object-used-after.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'shelf'\n"
+    },
+    {
+      "source": "reject-set-variable-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-set-variable-used-after.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'count'\n"
+    },
+    {
+      "source": "reject-lent-object-kept.atto",
+      "plan_ids": [
+        "OL03"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-lent-object-kept.atto': [module: __root__] Atto ownership error: E_BORROW: closure cannot capture borrowed value 'shelf'; capture its owner by value or pass the borrow as a lambda parameter\n"
+    },
+    {
+      "source": "kept-object-is-lent.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "kept-option-is-read.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "kept-list-gives-elements.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "reject-take-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-take-kept.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'item': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "reject-return-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-return-kept.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'item': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "reject-inner-lambda-keeps.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-inner-lambda-keeps.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'shelf': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "reject-take-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-take-kept-option.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'item': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "reject-throw-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-throw-kept.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'reason': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "reject-throw-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-throw-kept-option.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'e': the function that keeps it can be called again; give it a copy, or share the object with Shared<T>\n"
+    },
+    {
+      "source": "throw-owned-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "throw-copy-of-kept-message.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "reject-throw-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-throw-field-option.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'e': the field or element that it was read from still holds it\n"
+    },
+    {
+      "source": "reject-take-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-take-field-option.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'item': the field or element that it was read from still holds it\n"
+    },
+    {
+      "source": "read-field-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "reject-throw-lent.atto",
+      "plan_ids": [
+        "OL08"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-throw-lent.atto': [module: __root__] Atto ownership error: E_BORROW: cannot throw an error that is only lent; its owner still holds it\n"
+    },
+    {
+      "source": "take-from-owned-object.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "PASS",
+      "exit": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "reject-take-from-owned-twice.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-take-from-owned-twice.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'step'\n"
+    },
+    {
+      "source": "reject-take-from-lent-object.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/objects-in-lambdas-v1/reject-take-from-lent-object.atto': [module: __root__] Atto ownership error: E_BORROW: cannot give away 'v': the field or element that it was read from still holds it\n"
+    }
+  ],
+  "stderr_note": "JVM WARNING lines and local path prefixes removed."
+}

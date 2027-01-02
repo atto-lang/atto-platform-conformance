@@ -1,7 +1,13 @@
 {
   "schema": "atto.objects-in-lambdas.v1",
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-objects-in-lambdas.md",
-  "status": "NOT_EXECUTED",
+  "status": "EXECUTED_LOCAL",
+  "backends": {
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/objects-in-lambdas-v1-java-single-20270101.json"
+    }
+  },
   "notes": "What a lambda may do with an object from outside, and the same rule for an object that a field or a caller holds. Run with bin/std-async-composition-v1.mjs --suite objects-in-lambdas-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails. Drops are not counted.",
   "requirements": {
     "OL01": "A lambda that is kept takes over the objects and the variables it sets, and copies other values",
