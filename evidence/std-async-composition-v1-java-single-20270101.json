@@ -9,7 +9,7 @@
   "compiler": {
     "repo": "atto-lang/atto-source.java",
     "branch": "main",
-    "head": "645ec8573e1728fb961dbe21d94a23360c7f28ea"
+    "head": "e6316d26551dae04fda64d4cb39c1874ecba8455"
   },
   "environment": {
     "os": "macOS arm64",
@@ -19,8 +19,8 @@
   "runs": 2,
   "summary": {
     "backend": "java",
-    "total": 164,
-    "passed": 164,
+    "total": 177,
+    "passed": 177,
     "failed": 0
   },
   "cases": [
@@ -1673,6 +1673,136 @@
       "exit": 1,
       "stdout": "",
       "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/rethrow-neg-moved.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'e'\n"
+    },
+    {
+      "source": "within-value.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "7",
+      "stderr": ""
+    },
+    {
+      "source": "within-own-error.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "boom\n",
+      "stderr": ""
+    },
+    {
+      "source": "within-stops-the-step.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "ended\nE_TIMEOUT\n",
+      "stderr": ""
+    },
+    {
+      "source": "within-drops-a-late-value.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "E_TIMEOUT\n",
+      "stderr": ""
+    },
+    {
+      "source": "within-cancelled.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "ended\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-until-success.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "try\ntry\ntry\nvalue 3\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-last-error.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "failure 3\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-final-error.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "try\ndenied\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-waits-longer.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "true",
+      "stderr": ""
+    },
+    {
+      "source": "retry-cancelled.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "try\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-bad-policy.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "E_RETRY_POLICY\nE_RETRY_POLICY\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-with-limit.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "try\ntry\nE_TIMEOUT\n",
+      "stderr": ""
+    },
+    {
+      "source": "retry-panic.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$OresPanic: kaboom in run 1\n"
     }
   ],
   "stderr_note": "JVM WARNING lines and local path prefixes removed."
