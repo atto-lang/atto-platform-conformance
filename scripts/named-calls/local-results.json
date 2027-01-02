@@ -245,6 +245,17 @@
             "graal passed 8 cases including 6 paired controls"
           ],
           "focusedJUnitTests": 39
+        },
+        {
+          "repository": "atto-lang/atto-source.js",
+          "revision": "6d2edc770f338d512c9e35c8c234955f2beca9e2",
+          "summaries": [
+            "js passed 194 cases including 181 paired controls",
+            "js passed 3 cases including 3 paired controls",
+            "js passed 6 cases including 4 paired controls",
+            "js passed 8 cases including 6 paired controls"
+          ],
+          "focusedNodeTests": 101
         }
       ]
     }
