@@ -1,7 +1,7 @@
-name: FP64 core storage conformance
+name: FP64 storage and runtime conformance
 on:
   pull_request:
-    paths: ['tests/fp64-core-guest.mjs','scripts/check-fp64-core.sh','.github/workflows/fp64-core.yml']
+    paths: ['scripts/check-fp64-runtime.sh','tests/fp64-core-guest.mjs','scripts/check-fp64-core.sh','.github/workflows/fp64-core.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +20,30 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: bash scripts/check-fp64-core.sh
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: bash scripts/check-fp64-runtime.sh
+  forge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: bash scripts/check-fp64-runtime.sh forge
+  dense-nativeaot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: bash scripts/check-fp64-runtime.sh nativeaot

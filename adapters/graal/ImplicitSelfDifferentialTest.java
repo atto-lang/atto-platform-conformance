@@ -4,13 +4,27 @@ import dev.oreslang.parser.Parser;
 import dev.oreslang.types.TypeChecker;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.Source;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Shared LLVM fixtures. Hosted guest execution does not establish full guest AOT. */
+/** Graal hosted execution. These checks do not certify direct AOT or JIT compilation. */
 final class ImplicitSelfDifferentialTest {
+    private static final Map<String, String> executions = new ConcurrentHashMap<>();
+
+    @AfterAll
+    static void recordMode() throws Exception {
+        String report = System.getProperty("dispatch.mode.report");
+        if (report == null) return;
+        assertEquals(13, executions.size(), "missing executed receiver programs");
+        assertEquals(1L, executions.values().stream().distinct().count(), "mixed runtime modes");
+        Files.writeString(Path.of(report), executions.values().iterator().next());
+    }
+
     private static String read(String name) throws Exception {
         return Files.readString(Path.of(System.getProperty("dispatch.corpus"), name + ".atto"));
     }
@@ -22,6 +36,11 @@ final class ImplicitSelfDifferentialTest {
                 .mimeType(OresLanguage.MIME_TYPE).build();
         try (Context context = Context.newBuilder(OresLanguage.ID).allowAllAccess(false).build()) {
             assertEquals(expected, context.eval(source).asInt(), name);
+            // Check the engine that executed the program. An available optimizer
+            // does not imply that any particular method was compiled.
+            boolean optimizing = context.getEngine().getOptions().get("engine.CompileImmediately") != null;
+            assertNull(executions.putIfAbsent(name, optimizing
+                    ? "jvm-truffle-optimizing-runtime" : "jvm-truffle-interpreter-only"), name);
         }
     }
 
@@ -32,6 +51,18 @@ final class ImplicitSelfDifferentialTest {
     }
 
     private static void execute(String name) throws Exception { execute(name, 42); }
+
+    @Test void inheritedWriters() throws Exception { execute("../interface-receiver-v1/inherited-writers"); }
+    @Test void independentObjects() throws Exception { execute("../mutable-receiver-v1/two-instances", 85); }
+    @Test void independentFields() throws Exception { execute("../mutable-receiver-v1/two-fields", 51); }
+    @Test void inferredWriter() throws Exception { execute("../mutable-receiver-v1/inferred"); }
+    @Test void namedWriter() throws Exception { execute("../mutable-receiver-v1/named"); }
+    @Test void inferredImmutable() throws Exception {
+        reject("../mutable-receiver-v1/inferred-immutable", "E_MUTABILITY");
+    }
+    @Test void readonlyPromise() throws Exception {
+        reject("../mutable-receiver-v1/readonly-promise", "E_MUTABILITY");
+    }
 
     @Test void twoWrites() throws Exception { execute("../mutable-receiver-v1/updates"); }
     @Test void threeWrites() throws Exception { execute("../mutable-receiver-v1/chain", 51); }

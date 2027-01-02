@@ -1,0 +1,10 @@
+import module reactive from "atto.core/reactive";
+pub fnc main(): int {
+    if !reactive.reactive_fits(7, 10, 3) do return 11; fi
+    if reactive.reactive_fits(7, 10, 4) do return 12; fi
+    if reactive.reactive_fits(9223372036854775807, 9223372036854775807, 1) do return 13; fi
+    if reactive.reactive_fits(0, 1, -1) do return 14; fi
+    if !reactive.reactive_fits(0, 1, reactive.reactive_binary_edges(2, 2)) do return 15; fi
+    if reactive.reactive_fits(0, 1, reactive.reactive_binary_edges(2, 3)) do return 16; fi
+    return 42;
+}

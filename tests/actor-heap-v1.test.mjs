@@ -22,7 +22,23 @@ test('every case is complete and has its own name', () => {
     assert.ok((c.stdout === undefined) !== (c.repeat === undefined), c.name);
     assert.ok(c.stdout ? c.stdout.length > 0 : c.repeat.times > 0, c.name);
     assert.ok(c.order === undefined || c.order === 'any', c.name);
-    assert.match(c.source.join('\n'), /define (serial )?actor /, c.name);
+    const source = c.source.join('\n');
+    assert.match(source, /^define (?:serial )?actor /m, c.name);
+    // Top-level bindings in actor bodies are no longer valid, even in serial actors.
+    for (const [,body] of source.matchAll(/^define (?:serial )?actor [^\n]+ as\n([\s\S]*?)^end$/gm))
+      assert.doesNotMatch(body, /^  (?:let|val|var)\s/m, c.name);
+
+  }
+});
+
+test('local writes and loop counters use explicit updates in the heap programs', () => {
+  for (const c of cases) {
+    // Only statement starts and for updates. Declarations, named arguments,
+    // equality checks and writes through the sealed state have separate rules.
+    for (const line of c.source) {
+      const code = line.replace(/\/\/.*|"(?:\\.|[^"\\])*"/g, '');
+      assert.doesNotMatch(code, /(?:^|[;{]|\b(?:do|else)\b)\s*[a-zA-Z_]\w*\s*(?:=(?!=|>)|\+\+|--)/, c.name + ' ' + line);
+    }
   }
 });
 

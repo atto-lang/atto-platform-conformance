@@ -1,0 +1,10 @@
+// The waits are 20, 40 and 40 ms, each shortened by at most half.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc fails(): int { throw new Error("no"); }
+pub susp fnc main(): void {
+  val int began = process.monotonic_ns();
+  val outcome = await Future.settle(timer.retry<int>(4, ms(20), ms(40), susp || : int -> fails()));
+  stdio.stdout.write(process.monotonic_ns() - began >= 50000000);
+}

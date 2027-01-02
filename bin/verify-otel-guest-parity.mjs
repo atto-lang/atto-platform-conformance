@@ -16,15 +16,15 @@ const FIELDS = Object.freeze({
   metric: ['name', 'kind', 'unit', 'value'],
 });
 export const PROFILES = Object.freeze({
-  'java-graalvm-jit': ['java', 'ores-truffle-oreslang/oreslang-source.java'],
-  'java-graalvm-native-aot': ['java', 'ores-truffle-oreslang/oreslang-source.java'],
-  'llvm-native': ['llvm', 'ores-truffle-oreslang/oreslang-source.llvm'],
-  'wasm-node-worker': ['wasm', 'ores-truffle-oreslang/oreslang-source.wasm'],
-  'forge-native': ['forge', 'ores-truffle-oreslang/oreslang-source.forge'],
-  'net-native-aot': ['net', 'ores-truffle-oreslang/oreslang-source.net'],
+  'java-graalvm-jit': ['java', 'atto-lang/atto-source.java'],
+  'java-graalvm-native-aot': ['java', 'atto-lang/atto-source.java'],
+  'llvm-native': ['llvm', 'atto-lang/atto-source.llvm'],
+  'wasm-node-worker': ['wasm', 'atto-lang/atto-runtime.wasm'],
+  'forge-native': ['forge', 'atto-lang/atto-source.forge'],
+  'net-native-aot': ['net', 'atto-lang/atto-source.net'],
 });
-const gitFixtureBlob = 'c22a8841b868cd89dd4cb720435d9585fbbb05cc';
-const gitLibraryBlob = '6a1b9b940f10e4b273ae2b02be5cfff5e0572afc';
+const gitFixtureBlob = 'bb9060177d40cf8908e616295d87cb1c44f4825c';
+const gitLibraryBlob = '5167b229d071da24a278a35539bfcfcf1301f96b';
 
 function demand(ok, message) {
   if (!ok) throw new Error('OTEL_PARITY_DENIED: ' + message);

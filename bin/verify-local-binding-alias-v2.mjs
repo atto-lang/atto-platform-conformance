@@ -16,18 +16,19 @@ assert.equal(manifest.schema,'atto.local-binding-alias.v2');
 assert.equal(manifest.status,'AUTHORED');
 assert.equal(manifest.cases.length,29);
 const lane=process.argv[2];
-assert.ok(['rs','js','llvm-browser','forge'].includes(lane),'select rs, js, llvm-browser or forge');
-const compiler=process.env[{'rs':'RS_ATTOC','js':'JS_COMPILER','llvm-browser':'LLVM_BROWSER_ATTOC','forge':'FORGE_SCALAR'}[lane]];
+assert.ok(['rs','js','js-worker','llvm-browser','forge'].includes(lane),'select rs, js, js-worker, llvm-browser or forge');
+const compiler=process.env[{'rs':'RS_ATTOC','js':'JS_COMPILER','js-worker':'JS_WORKER_COMPILER','llvm-browser':'LLVM_BROWSER_ATTOC','forge':'FORGE_SCALAR'}[lane]];
 const forgeIncludes=process.env.FORGE_INCLUDE;
 if(lane==='forge')assert.ok(forgeIncludes&&path.isAbsolute(forgeIncludes)&&fs.statSync(forgeIncludes).isDirectory(),'absolute Forge include directory required');
 assert.ok(compiler&&path.isAbsolute(compiler),'absolute actual compiler path required');
 assert.ok(fs.statSync(compiler).isFile(),'compiler not found');
-const js=lane==='js'?await import(pathToFileURL(compiler).href):null;
+const worker=lane==='js-worker';
+const js=lane==='js'||worker?await import(pathToFileURL(compiler).href):null;
 const ids=new Set();
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'atto-binding-alias-v2-'));
 const counts={guest:0,reject:0,warnings:0};
-const errorMap={immutable_reassignment:{rs:'E_IMMUTABLE','llvm-browser':'E_IMMUTABLE',forge:'E_IMMUTABLE',js:/E_OWNERSHIP: transfer set requires an existing writable unshared int let/},
-  duplicate_binding:{rs:'E_DUPLICATE','llvm-browser':'E_DUPLICATE',forge:'E_DUPLICATE_LOCAL',js:/LOCAL_DUPLICATE_OR_SHADOW:/}};
+const errorMap={immutable_reassignment:{'js-worker':'E_IMMUTABLE_ASSIGNMENT',rs:'E_IMMUTABLE','llvm-browser':'E_IMMUTABLE',forge:'E_IMMUTABLE',js:/E_OWNERSHIP: transfer set requires an existing writable unshared int let/},
+  duplicate_binding:{'js-worker':'E_DUPLICATE_LOCAL',rs:'E_DUPLICATE','llvm-browser':'E_DUPLICATE',forge:'E_DUPLICATE_LOCAL',js:/LOCAL_DUPLICATE_OR_SHADOW:/}};
 const checkedRun=run=>{
   if(run.error)throw run.error;
   assert.equal(run.signal,null,'compiler/guest terminated by signal');
@@ -49,7 +50,7 @@ try{
     if(item.kind==='guest')assert.equal(item.result,42);
     else {assert.ok(Object.hasOwn(errorMap,item.category));assert.equal(item.no_artifact,true);}
     const src=path.join(tmp,item.id+'.atto');
-    const artifact=path.join(tmp,item.id+(lane==='forge'?'.cpp':lane==='js'?'.mjs':'.wasm'));
+    const artifact=path.join(tmp,item.id+(lane==='forge'?'.cpp':js?'.mjs':'.wasm'));
     fs.writeFileSync(src,item.source,{flag:'wx'});
     assert.equal(fs.existsSync(artifact),false);
     if(lane==='rs'||lane==='llvm-browser'){
@@ -108,7 +109,9 @@ try{
       const warnings=[];
       let failure=null;
       try{
-        const esm=js.compileProgramV2(item.source,{onWarning:w=>warnings.push(w)});
+        const options={onWarning:w=>warnings.push(w)};
+        const esm=worker?js.transpile_to_worker(item.source,options).module_source:
+          js.compileProgramV2(item.source,options);
         fs.writeFileSync(artifact,esm,{flag:'wx'});
       }catch(e){failure=e;}
       assert.equal(warnings.length,item.warnings,item.id+': warning count');
@@ -118,11 +121,22 @@ try{
       assert.deepEqual(warnings.map(w=>[w.line,w.column]),item.warning_positions,item.id+': exact ordered warning positions');
       if(item.kind==='reject'){
         assert.ok(failure,item.id+': expected rejection');
-        assert.match(String(failure.message),errorMap[item.category].js,item.id);
+        if(worker){
+          assert.ok(failure instanceof js.TranspileError,item.id);
+          assert.equal(failure.code,errorMap[item.category][lane],item.id);
+        }else assert.match(String(failure.message),errorMap[item.category].js,item.id);
         assert.equal(fs.existsSync(artifact),false,item.id+': illegal artifact');
       }else{
         assert.equal(failure,null,item.id+': '+failure);
         const run=spawnSync(process.execPath,['--input-type=module','-e',
+          worker?`
+            import {pathToFileURL} from "node:url";
+            import assert from "node:assert/strict";
+            const ns=await import(pathToFileURL(process.argv[1]).href);
+            const tenant=await ns.create_tenant({tenant:"binding",generation:1});
+            assert.deepEqual(await tenant.on_message(),{value:process.argv[2],stdout:"",actors:0});
+            console.log("LOCAL_BINDING_GUEST_OK");
+          `:
           'import {pathToFileURL} from "node:url"; const ns=await import(pathToFileURL(process.argv[1]).href); if(ns.main()!==BigInt(process.argv[2]))process.exit(1); console.log("LOCAL_BINDING_GUEST_OK");',
           artifact,String(item.result)],{encoding:'utf8',timeout:5000,killSignal:'SIGKILL',maxBuffer:65536});
         checkedRun(run);assert.equal(run.status,0,item.id+': '+run.stderr);

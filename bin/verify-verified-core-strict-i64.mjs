@@ -9,7 +9,7 @@ import {pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 const [target,path,tier="all",bridgePath,pin]=process.argv.slice(2);
-if(!["rs","js","wasm","forge","cranelift","java","llvm"].includes(target)||!path||!["arithmetic","control-flow","loops","boundaries","guards","lazy-helpers","full-width","mutable-rebinding","mutable-joins","loop-backedges","loop-adversarial","guarded-contracts","all"].includes(tier))throw Error("usage: node bin/verify-verified-core-strict-i64.mjs rs|js|wasm|forge|cranelift|java|llvm <compiler binary or checkout> [arithmetic|control-flow|loops|boundaries|guards|lazy-helpers|full-width|mutable-rebinding|mutable-joins|loop-backedges|loop-adversarial|guarded-contracts|all] [Wasm bridge checkout or Forge include path] [compiler sha256]");
+if(!["rs","js","wasm","forge","cranelift","java","graal","llvm"].includes(target)||!path||!["arithmetic","control-flow","loops","boundaries","guards","lazy-helpers","full-width","mutable-rebinding","mutable-joins","loop-backedges","loop-adversarial","guarded-contracts","all"].includes(tier))throw Error("usage: node bin/verify-verified-core-strict-i64.mjs rs|js|wasm|forge|cranelift|java|graal|llvm <compiler binary or checkout> [arithmetic|control-flow|loops|boundaries|guards|lazy-helpers|full-width|mutable-rebinding|mutable-joins|loop-backedges|loop-adversarial|guarded-contracts|all] [Wasm bridge checkout or Forge include path] [compiler sha256]");
 if(target==="wasm"&&(!bridgePath||!/^[a-f0-9]{64}$/.test(pin??"")))throw Error("Wasm requires exact compiler digest and bridge checkout");
 // Separate opt-in qualification keeps the published v1 baseline stable.
 const manifest=JSON.parse(readFileSync(new URL(tier==="guarded-contracts"?"../fixtures/verified-core-strict-i64-v1/guarded-contracts.json":"../fixtures/verified-core-strict-i64-v1/cases.json",import.meta.url),"utf8"));
@@ -24,12 +24,12 @@ try {
  const compile=target==="js"?(await import(pathToFileURL(join(resolve(path),"src/program-v2.mjs")).href)).compileVerifiedStrict:null;
  if(target==="js")assert.equal(typeof compile,"function","strict API missing");
  let javaArgs=null;
- if(target==="java"){
+ if(target==="java"||target==="graal"){
   const checkout=resolve(path),dep=join(dir,"classpath");
   const build=spawnSync("mvn",["-q","-DskipTests","compile","dependency:build-classpath","-Dmdep.outputFile="+dep],{cwd:checkout,encoding:"utf8",timeout:240000,maxBuffer:8*1024*1024});
   if(build.error)throw build.error;
   assert.equal(build.status,0,build.stdout+build.stderr);
-  javaArgs=["--enable-native-access=ALL-UNNAMED","-Dpolyglot.engine.WarnInterpreterOnly=false","-cp",join(checkout,"target/classes")+delimiter+readFileSync(dep,"utf8").trim(),"dev.oreslang.launcher.OresMain","--verify=strict"];
+  javaArgs=["--enable-native-access=ALL-UNNAMED","--sun-misc-unsafe-memory-access=allow","-Dpolyglot.engine.WarnInterpreterOnly=false","-cp",join(checkout,"target/classes")+delimiter+readFileSync(dep,"utf8").trim(),"dev.oreslang.launcher.OresMain","--verify=strict"];
  }
  let browser=null;
  if(target==="wasm"){
@@ -47,7 +47,7 @@ try {
   try {
   assert.match(id,/^[a-z0-9-]+$/);
   let diagnostic=null,artifact=null;
-  if(target==="java"){
+  if(target==="java"||target==="graal"){
    const input=join(dir,id+".atto");writeFileSync(input,source,{flag:"wx"});
    const run=args=>{const v=spawnSync("java",[...javaArgs,...args],{cwd:resolve(path),encoding:"utf8",timeout:30000,maxBuffer:8*1024*1024});if(v.error)throw v.error;assert.equal(v.signal,null,id);return v;};
    const check=run(["--check",input]);
@@ -62,7 +62,7 @@ try {
     assert.equal(guest.stdout,fullWidth?expected.decimal+"\n":"",id);
     assert.equal(guest.stderr,"",id);
    }
-   console.log("PASS",target,id,"source",hash(source),"Truffle checked-guest",expected.kind);
+   console.log("PASS",target,id,"source",hash(source),"linked checked-guest",expected.kind);
    passed++;
    continue;
   }else if(target==="llvm"){

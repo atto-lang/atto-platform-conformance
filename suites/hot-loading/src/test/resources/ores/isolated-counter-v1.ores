@@ -1,6 +1,6 @@
 // Isolated actor v1: each invocation must start from its own owned state.
 define isoactor Counter as
-  let int count;
+  state { let int count; }
 
   on_start(): void {
     self.count = 0;

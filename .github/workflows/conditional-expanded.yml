@@ -1,0 +1,63 @@
+name: Conditional guest matrix
+on:
+  pull_request:
+    paths:
+      - 'bin/conditional-expanded.*'
+      - '.github/workflows/conditional-expanded.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conditional:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: js
+            revision: '8902ed912a31092344354b33309b4e12a7902929'
+            tree: '9a268bad315f9b0686f46bbda4d9be7c76270685'
+          - backend: net
+            revision: 'b0e76b19079431b948bbbac4dd93b84d99c62d36'
+            tree: '27414be1e26407b1ba9c933f5bb913f340d641b8'
+          - backend: rs
+            revision: 'ed8ab9afb1c6e9125e67413a34efae7c5ddd990e'
+            tree: 'fa557cb596ec5d380003acd47aaf6c3f90c77e5d'
+          - backend: forge
+            revision: 'a597a05744c99858b746126d4f070104b65847ad'
+            tree: '2a7131fcd9e2ca84ffecc2b2895034c393f8d6f3'
+          - backend: llvm
+            revision: '7c99605e694bcd0c841f33b917395ebf72a7b158'
+            tree: '44a3a6b511b78bfa10fd8b93ff7130a6bebe06db'
+          - backend: cranelift
+            revision: 'a58b5a0d0468170f9b5b40d6071d93658ad7a112'
+            tree: '3dbf203ebb513c41a0db64ff77c07bfdf6a28326'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: atto-platform-conformance
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify clean source and pinned compiler identity
+        env:
+          BACKEND: ${{ matrix.backend }}
+          REVISION: ${{ matrix.revision }}
+          TREE: ${{ matrix.tree }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C atto-platform-conformance rev-parse HEAD)" = "$HEAD_SHA"
+          fetch_pin() {
+            local repo=$1 revision=$2 tree=$3
+            git init -q "$repo"
+            git -C "$repo" fetch -q --depth=1 --no-tags "https://github.com/atto-lang/$repo.git" "$revision"
+            git -C "$repo" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$repo" rev-parse HEAD)" = "$revision"
+            test "$(git -C "$repo" write-tree)" = "$tree"
+            git -C "$repo" fsck --full --no-dangling
+            test -z "$(git -C "$repo" status --porcelain --ignored)"
+          }
+          fetch_pin atto-spec 667c3c16e4e50dd9229f9affd3c8ff59917bf516 80e87e6ac4433e439bc63f1e8763c96c264d8f0f
+          fetch_pin "atto-source.$BACKEND" "$REVISION" "$TREE"
+          bash atto-platform-conformance/bin/conditional-expanded.sh "$BACKEND"
