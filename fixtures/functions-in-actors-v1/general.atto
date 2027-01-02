@@ -1,0 +1,19 @@
+// A general actor calls a function of its file, which calls another one.
+fnc half(int n): int { return Integer.div_trunc(n, 2); }
+fnc more(int n): int { return half(n + 10) + 1; }
+define actor Counter as
+  state { let int total = 0; }
+  receive(ActorMail<int> mail): void using state.read, state.write {
+    val int h = more(mail.value);
+    self.handle_state(critical-write |s| -> { s.total += h; });
+    val int total = self.handle_state(critical-read |s| -> s.total);
+    stdio.println(to_string(total));
+  }
+end
+pub susp fnc main(): int {
+  val c = await spawn Counter();
+  c.send(30);
+  stop! c;
+  await c.get_done();
+  return 0;
+}

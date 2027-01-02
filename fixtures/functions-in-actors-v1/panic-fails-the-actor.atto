@@ -1,0 +1,20 @@
+// A panic in the function fails only the actor that called it.
+fnc checked(int n): int { if n > 2 { panic! new Error("too big"); } return n; }
+define serial actor Worker as
+  susp receive(ActorMail<int> mail): void {
+    val int n = checked(mail.value);
+    stdio.println("took " + to_string(n));
+  }
+end
+pub susp fnc main(): int {
+  val a = await spawn Worker();
+  val b = await spawn Worker();
+  a.send(3);
+  stop! a;
+  await a.get_done();
+  b.send(2);
+  stop! b;
+  await b.get_done();
+  stdio.println("end");
+  return 0;
+}
