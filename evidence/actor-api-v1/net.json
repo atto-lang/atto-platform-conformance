@@ -1,92 +1,98 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "9f82178cd0ad266ec5570ca8854dd16724d4be96",
-    "tree": "51c294f55011cf17c390034e1e5ad31b32ce7a1e",
+    "commit": "cbe8b74499a043bd8e604ec58781f1d96906b91a",
+    "tree": "e0bf622bfa31db99aaa9589e76b9b01338560d61",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3495540ac6d9a6e5011d3f7f6b974c00c9a81858",
-    "tree": "99b05b9b5a60594b58e66a1b0bd70a3b985a6e83",
+    "commit": "17289c6cdfaa881f1c2d7a94a4d3b174aedce93d",
+    "tree": "0cc7a99647f93f9ef0864b8ede1a2ef22e3092c2",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "217684ae8998154718a7ca03ee867592ccb9fe9a947ab6255a68d3d58c5cd446",
+      "binary": "58c1cf2f067bea140457512653284d7cdc4134112a029d39ab680021b8b9d9a0",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "085d3767069dad925f81434a1c25526152a057feea035f34e542e40d31e51542",
+      "binary": "e8299181ebf206b5f744e45f4eb46fbc8ff234dcd2ee8990ed77ae03e43a7d7a",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "57891630b0f7095db9efc1cf1db3d355e89a4327f3b6053f7a7b23734c702d23",
+      "binary": "2b4bc00ea6fc57bc6fd28cb3ba6c3928f1e5e5a92f280f39c6ca70ee19a0a170",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "ca8a89c6c4ce34baa628d9f46b1797f2d26a63dc9d4d4e58493f57d67811c1d3",
+      "binary": "457ecb71ed5f816eef2471293b62fb7c39b070fa6a1fefd1b06df40abebe0fea",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "85e2dcd918f3aa850d8669a5e9c1dca095f0408405110ac7452c5505dcbdb3c6",
+      "binary": "0f6efa16be30844f80eb7fcdecab8b8489cec024656ba4d01bd70bc41534af0d",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "e6b136696280716ed181aba1a574980bef5ec20fe4a446975970f5ed879e5d44",
+      "binary": "2405ee4195e3934467dd5ca59a4862e191820acbdb162ef6cdedd11aaebbd8d4",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "ea595fbdcb59d9aa3fff6ce805fc10c1e99695b545c7608b5f09618c067db66a",
+      "binary": "d5f3057aa37dd9803861c2fff7c2769d9cacdd544ac37fbea14263c68edf1a55",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "92d8425da3d07a758e0b0ff4ab82b22618df6ec83c71a5b749b6fa349a887043",
+      "binary": "b7e32f37b48d7b886f5d82a67f36e4617eaef223b1da64c6f5dd79ee6cd7a909",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "0644535cccbf4b5bcd5f56f5d29d82d367cf2c62762b7f9d4ff4579c5d9a871d",
+      "binary": "44c132eadf9935aef072de19ba9340da69bcf036396e017cc29d2b3a357b37b8",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "85c628e1856a4057db59f318d706b348d29da3af836afcb1775b6ae43f9980b1",
+      "binary": "fb4da0a7ae1fcdd6783ac6edba881cd71164bc68716b21fe02982ecb1733ccb3",
       "output": "42"
     },
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "binary": "d0bfea32bce1794e04da4e6ae47f79e6af74a5e5b30fb7cbbc761c7703a1ed26",
+      "binary": "c8e8d7c820d80a4eafbeeec7953cda457295095b43875e23e0af93e11af69abb",
       "output": "42"
     },
     {
       "name": "directory",
       "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
-      "binary": "5b67b60dd26346fa47753b19c55fc10c13d85aa822f0714aafafb305bc82bd93",
+      "binary": "6b5e39d574fedbdbd7f197056f28a1dd37d2f5893fb194d36bb936c027bb2c8c",
       "output": "42"
     },
     {
       "name": "behavior",
       "sha256": "3279771789acda9ec9dbb56d79835c69e2a0abd61cefb798816b9c46d0e3a0ec",
-      "binary": "88c1666a50c255922b14ffd3333ed5b3e0924b15932e7f304557d1fe6bc745d8",
+      "binary": "95da8aa6b5c186300cc2ce0145afbbe083a4c2a13dc2c1a7dc4d4d1748dea6a9",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-child",
+      "sha256": "5151ab9962bad39382829d4441f191945f8e7b826378f8258e919e80d8833f04",
+      "binary": "5c76a4271f8ddc1f3426a859c1cd021ea5849ce2a782690d4e98f5583e81c160",
       "output": "42"
     },
     {
@@ -173,7 +179,17 @@
       "name": "reject-behavior-family",
       "sha256": "b497f92c4d99e50e5775147717d46297e8b4e3d2918ec29c04892baf0961791c",
       "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-behavior-family.atto: E_ACTOR_BEHAVIOR: use one fieldless enum per actor at offset 327"
+    },
+    {
+      "name": "reject-supervisor-child",
+      "sha256": "43852303f31351c27f5f14edecceb04b25ca27f69e62af363fb0ea97c13d618c",
+      "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-supervisor-child.atto: E_SUPERVISOR_CHILD: unknown child at offset 434"
+    },
+    {
+      "name": "reject-policy-parens",
+      "sha256": "257167cec5f760547bef9f1dbd06b616be7b0fc6c60a05190a518c094fc03333",
+      "diagnostic": "oresnet: NET_NOMINAL_ACTOR: 0/reject-policy-parens.atto: E_SUPERVISOR: expected policy braces at offset 169"
     }
   ],
-  "compilerBinary": "fc79a5b46053f77f369159567feaae47279a5088bdc262727f77569ec98e3c34"
+  "compilerBinary": "cea213da95a7604fa7a330937a654ff9c900ee8d26960e8f45677c73d70afb6b"
 }

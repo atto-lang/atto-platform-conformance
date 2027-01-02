@@ -1,13 +1,13 @@
 {
   "backend": "cranelift",
   "compiler": {
-    "commit": "95f2ce0eb4c6997751b781e40a302ac829bff6b4",
-    "tree": "a8c64921611bdf0bb71ee8768589b55d62578e80",
+    "commit": "8f5e6ae600768183ec60d215ca72e8cf37643235",
+    "tree": "a6857a800ebcf228c14e64676a30d1504c44b3a9",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3495540ac6d9a6e5011d3f7f6b974c00c9a81858",
-    "tree": "99b05b9b5a60594b58e66a1b0bd70a3b985a6e83",
+    "commit": "17289c6cdfaa881f1c2d7a94a4d3b174aedce93d",
+    "tree": "0cc7a99647f93f9ef0864b8ede1a2ef22e3092c2",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
       "object": "ac4e8b32361825a664a7827ddbe78c29bf7d7889565a2d005ea7380755970810",
-      "binary": "da3ec4c515658ea077f2bf650ec4ca3a213f85211969e1213a877184fed0b19b",
+      "binary": "9a1bee5f4436f1f8ac8162b92f0057f3b7888c4038d764cbc7b4ef16c089ec01",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
       "object": "91e0da5f1474ee733289f6d7beaab70b6e9ab23846e1a4635815020fccf4cdfc",
-      "binary": "da029cb5e629b867da53df35f6eb245ba91f1b24d4d3e3f555afc507b0694d45",
+      "binary": "3dd07828fcae217847159b7c5043368ffd82f8f9488c5365be4d7e48507c405d",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,7 @@
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
       "object": "d11e62169b71c8a0d92ebc3fae3651910980a9319e1e3689890342fb3c084c0c",
-      "binary": "6c3d2a75f4e8104f38d90cddaaa9a32dda0949f5f67278f9aeff1b9c287479d5",
+      "binary": "30e9a6e5e68dcbec8c89c1ab524dcd7d351808179e0dc8f0a0c26f69a55f2f84",
       "exits": [
         {
           "carriers": 1,
@@ -75,7 +75,7 @@
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
       "object": "9729e2913424c8ca2656492f0244dcf568a199d38d7a956e9fee68bb0f07e5de",
-      "binary": "6897be0666da29957d84bee74b9fc47bcf91636e3d4a56b0ff2959fc5154465a",
+      "binary": "c572049320db7c0fb691e1d6b35eb34c4683cf74b53972aebee2a7901a0741b4",
       "exits": [
         {
           "carriers": 1,
@@ -94,8 +94,8 @@
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "object": "e26bf76f227d4c8bb150c3854d3949882b478b592594a646dd759d7522ff94d6",
-      "binary": "62efc97a58c749feb0a1bbdb3a9ee0462be0811e08c4bbbc1d8790690441b449",
+      "object": "f84f36279e0ea682a7e6d8c019f34da04aed1c640f7a0b5259124ad68d24eb7c",
+      "binary": "f7494a6069c4e05f9a6239d025b399e1ff97f91468b4b44847663e3973a1a044",
       "exits": [
         {
           "carriers": 1,
@@ -114,8 +114,8 @@
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "object": "0aceac80001c0497e6ccba79885b4cfd32482bfac57ba41f80538fd3dcc6b624",
-      "binary": "9b784f41d93ba96e65c9fcf85a60ff6bffc8595a867b09669691fcca0df80284",
+      "object": "8152c2dd55f6b34e9e88adfef0037e94152cb3e4b96c830c3776f53142c7d342",
+      "binary": "f307c20eabd8aae71d9b442632304d45e2082a3760a8895b93bafa324625b33f",
       "exits": [
         {
           "carriers": 1,
@@ -134,8 +134,8 @@
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "object": "3f897765a19d48d510a3251dd899c11b3f774c1a6ff4d05b7ee4526f9d490d3a",
-      "binary": "db5a2c57856be99948a9b221a2f892b827189f8aea60af3a4f2aa56555941888",
+      "object": "db2e058a95f567bef7e5f9353bdf99d9b0e70b3022c7fe3086f47d71f99519f2",
+      "binary": "1405b2c61400347bf03b0df07d447c518a6ee1f8acee1d8fd53faf3ce1579057",
       "exits": [
         {
           "carriers": 1,
@@ -154,8 +154,8 @@
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "object": "661bd704516eeaf629e89f5802fd27b973cbd93eb0409b2d0f96af54ef543fd8",
-      "binary": "82534c024b4500dd4754b8b8e8771f514849c10a55ca0507b1907e0db5101f7a",
+      "object": "94d8c2fbacb083756c98beea7a510d4b3f31b0315cdb22b72de060cc9783694b",
+      "binary": "e9c38417568e0dbff2ca7154a01d19095e83823ad2e59c181b3505e52fd9e7dd",
       "exits": [
         {
           "carriers": 1,
@@ -174,8 +174,8 @@
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "object": "2e0ab894c3b87c2b1c1919541d7833419063edc746b436b77e8169ee904a84fe",
-      "binary": "6bf834bc8f28bc8d87e0e0c2f72371ef71816aea3e24053eddfc2e4d6ebb672d",
+      "object": "8bbe16203607b1c548d6e2e00bf509a77512455fd17f0e3996c4f960efbd4383",
+      "binary": "1b794a71b30a939c8507bf48191a25e9b659cd56b98bb76bd84dfb6d0de11ec5",
       "exits": [
         {
           "carriers": 1,
@@ -194,8 +194,8 @@
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "object": "2dfa31f949497ed7a988fe286a260f3b5d8058cbce558a54b82dbb29782fcb40",
-      "binary": "83f8e8e382131b11d7de13fb161517b78f0996f1f4b6c45e04132bf4f522d7d2",
+      "object": "8c55deab1d97438ff03406ad2920b43f28764b58747f46c157813066d671945c",
+      "binary": "36bb080efdcb56e9bd90267e99955c81f9b31b8af1fb179e570dacfef1529493",
       "exits": [
         {
           "carriers": 1,
@@ -214,8 +214,8 @@
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "object": "d14954452f71fe3261a6f5a76e6b4426197b6569d5c09aa29cf5375d0dcf82bf",
-      "binary": "e69f7c323b13099ed8d21fcc1746cb3f406d26b83c9dc9f804b275945033342e",
+      "object": "b17fccb0995e37a9c7f4de81dcf1d63e267eabb00e63c4ec733efe744e467eed",
+      "binary": "5a2d7c0edd97447b229e353b15e48f7e8a05cbe8c316f13ae68a5b6add16aee8",
       "exits": [
         {
           "carriers": 1,
@@ -234,8 +234,8 @@
     {
       "name": "directory",
       "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
-      "object": "2ea8f62a0e11768d2cb7238bd5466c2ddcd57bbb1fdbcde57716d48972b2f0f4",
-      "binary": "0d6ff12ed73ad136a818bc970520442ecf92032eac87c94b1c0525741e3c654d",
+      "object": "7b04821620c507177746915f5e421854807e888518ad4a3677213efa2649a2ba",
+      "binary": "088d1b3cebc9d3bab348692e25b345eb796ad9af7bdf19fdca10197722c70bd9",
       "exits": [
         {
           "carriers": 1,
@@ -254,8 +254,28 @@
     {
       "name": "behavior",
       "sha256": "3279771789acda9ec9dbb56d79835c69e2a0abd61cefb798816b9c46d0e3a0ec",
-      "object": "2f8c9988726f781b3ae022526bc38222ec6d68badb4d4febdec7aad62bdbbadf",
-      "binary": "fd6ae07d1c286936fff28e9ac20419929e75777b031473593668813968706776",
+      "object": "cd9ab4aac640587dcc591727a988e64445f59cc74cbebc5a0eeccfd59b9d46ef",
+      "binary": "18a59047fddfd5b749d33d2890f49a7d0efa8eab8295f21a329fe599b5ac41e8",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-child",
+      "sha256": "5151ab9962bad39382829d4441f191945f8e7b826378f8258e919e80d8833f04",
+      "object": "dd5043ab17b098bfef7aaa3f025e5e3b41f51fc8afeff50dd305ea874922566c",
+      "binary": "3130ab993c91cfd5874321693cf070fe2ec9a1188f7538074f657f5b6beaf826",
       "exits": [
         {
           "carriers": 1,
@@ -355,12 +375,22 @@
       "name": "reject-behavior-family",
       "sha256": "b497f92c4d99e50e5775147717d46297e8b4e3d2918ec29c04892baf0961791c",
       "diagnostic": "orescranelift: E_NOMINAL_SOURCE: E_ACTOR_BEHAVIOR: use one fieldless enum per actor in callable $actor_0"
+    },
+    {
+      "name": "reject-supervisor-child",
+      "sha256": "43852303f31351c27f5f14edecceb04b25ca27f69e62af363fb0ea97c13d618c",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: E_SUPERVISOR_CHILD: unknown child in callable main"
+    },
+    {
+      "name": "reject-policy-parens",
+      "sha256": "257167cec5f760547bef9f1dbd06b616be7b0fc6c60a05190a518c094fc03333",
+      "diagnostic": "orescranelift: E_NOMINAL_SOURCE: E_SUPERVISOR: expected policy braces"
     }
   ],
-  "compilerBinary": "6230a4d7852b51f699a7eeb63d82e4327734be4361a0c4c7683d98d2ac1f496e",
+  "compilerBinary": "0767e100dbde475a4ea08950519634a836b246f92f0154c4215631279ce1b622",
   "runtime": {
-    "commit": "37fe2ea396d6436f6b60b3536df972f80f71ef44",
-    "tree": "a1b829adf79d4018bc1f13dad727637bcc9360ca",
+    "commit": "1a68533926780c8b1c1d63a9ece9984ac2b4f7fc",
+    "tree": "2f6095cd88474bc5ee8da35536440afde9d5e3b3",
     "dirty": false
   }
 }

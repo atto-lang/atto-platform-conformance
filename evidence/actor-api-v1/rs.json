@@ -1,13 +1,13 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "8033ce63939a0508c40fb5a950fa385728108cb6",
-    "tree": "56b2d2f5577c1637c81c1056b944660a6f6beb42",
+    "commit": "c8ebde9754bd17864fe02495ece12022a2fff2f3",
+    "tree": "a0dd555a96faf218a64e771d45269b80962b3e7f",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3495540ac6d9a6e5011d3f7f6b974c00c9a81858",
-    "tree": "99b05b9b5a60594b58e66a1b0bd70a3b985a6e83",
+    "commit": "17289c6cdfaa881f1c2d7a94a4d3b174aedce93d",
+    "tree": "0cc7a99647f93f9ef0864b8ede1a2ef22e3092c2",
     "dirty": false
   },
   "cases": [
@@ -38,55 +38,61 @@
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "fbfffb205f0f510407d626eae3c70b530a51af073f567b277db2b0df91dd18fc",
+      "binary": "fbc5093321295848b6c6b3e176ebf1be2ab63a82f2c64e025ef16e40c31657e6",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "d816e06317510efc3b3cf22ac61187e549a9c3be5cfead518d6ffc394538458a",
+      "binary": "5620823d3e1cd29ae6fc0cd929e17620c638bb8124400675a150059b02f661d7",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "8847acc91bae34d2918b52556b3a90240b9e4f5fd67aa32dbdfbddb1fde51d72",
+      "binary": "8ab86658e971a3b9e7d826a4445cd217a272e51e1e128984de65b3df19d39db0",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "229937f8a35289877df6d481d793bec3dfc9073f74fb4f7fc1e702ef281768a5",
+      "binary": "3fb2fdc7da4d48de41ef27d82e738398e1bed77f41454cc427241cfe876c39d9",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "4d625d5a798ebb575e73f134d35b0baefdace5679938ca38b053b39541e0b438",
+      "binary": "f7d65f73e44dfda0d4fac4fb9c57fb01ba4729b9f81217f5e2f59cd3c9e52550",
       "output": "42"
     },
     {
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
-      "binary": "808bece1e35e997bb7127da7504d32c018166041e6c7c6242fbc58d1d06c4277",
+      "binary": "ff90b714651271c0ef95c44e466e73c5d110feee81943c6b8866973542e09535",
       "output": "42"
     },
     {
       "name": "watch",
       "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
-      "binary": "216301fef02a4086f02a598d7df0709c7ba0e2b962539280e4f54908d6738d06",
+      "binary": "d8dcca314a636dc6d4b2a18e8999e2e89edcba4dad917c8b7c9d5d72ab51dc42",
       "output": "42"
     },
     {
       "name": "directory",
       "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
-      "binary": "4de394dc305c99f86b9ab0d294509dd4cba89d588df9e505bba8938445bcc63f",
+      "binary": "dcefa2e6dd00cd2b6b7781e2ad6d71ac0816e40a5f4bceb145df8e08a7e2598c",
       "output": "42"
     },
     {
       "name": "behavior",
       "sha256": "3279771789acda9ec9dbb56d79835c69e2a0abd61cefb798816b9c46d0e3a0ec",
-      "binary": "6cb1743cb96a91d863dfcbe8c942a1c9f3476f964eda73b02cf3777814151ce6",
+      "binary": "11c3e37d08d8536e39427f48dae2c45a2fd752658c7dd211065cda2f00cdff51",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-child",
+      "sha256": "5151ab9962bad39382829d4441f191945f8e7b826378f8258e919e80d8833f04",
+      "binary": "4f9e8099f1e3c2cec2ce552cdf41eab00885fabd42f12188e56bd4b822a200b7",
       "output": "42"
     },
     {
@@ -173,7 +179,17 @@
       "name": "reject-behavior-family",
       "sha256": "b497f92c4d99e50e5775147717d46297e8b4e3d2918ec29c04892baf0961791c",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_BEHAVIOR: use one fieldless enum per actor in callable $actor_0"
+    },
+    {
+      "name": "reject-supervisor-child",
+      "sha256": "43852303f31351c27f5f14edecceb04b25ca27f69e62af363fb0ea97c13d618c",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SUPERVISOR_CHILD: unknown child in callable main"
+    },
+    {
+      "name": "reject-policy-parens",
+      "sha256": "257167cec5f760547bef9f1dbd06b616be7b0fc6c60a05190a518c094fc03333",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_SUPERVISOR: expected policy braces"
     }
   ],
-  "compilerBinary": "ad48820b24f883eddf7faa30fbe9da52ac68c63eacf8c58d8cfb325a394a80bf"
+  "compilerBinary": "df63156a714c0b9a49fc53eb1e499f98c84bc89a496e01370f8602cba8fcce82"
 }

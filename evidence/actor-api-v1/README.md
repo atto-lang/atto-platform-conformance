@@ -1,12 +1,12 @@
 # Local actor API verification
 
 The five JSON files record local tests of the commits named inside them.
-The inputs and runner are pinned to 3495540ac6d9a6e5011d3f7f6b974c00c9a81858.
+The inputs and runner are pinned to 17289c6cdfaa881f1c2d7a94a4d3b174aedce93d.
 Run `node --test test/actor-api-v1.test.mjs` to check the saved evidence.
 To reproduce execution, follow the instructions in
 [the fixture directory](../../fixtures/actor-api-v1/README.md).
 
-Each target executed 13 positive programs and rejected 17 invalid programs.
+Each target executed 14 positive programs and rejected 19 invalid programs.
 LLVM and Cranelift used the same native runtime from the recorded LLVM tree.
 Each native binary returned 42 at one, two and four carriers. Rust emitted
 standalone WebAssembly executed by the Node host. The .NET build used SDK 10.
@@ -33,3 +33,5 @@ The watch guest exercises identity, independent cancellation and late observatio
 The directory guest verifies declaration matching even for identical mailbox types. Initial Java runs hit the cold test timeout and the host stop deadline. After separating source stop requests from synchronous host retirement, the suite and a blocked-turn regression passed.
 
 The behavior case selects two enum modes across three mailbox turns. Java additionally reran the concurrent mailbox test with explicit producer admission accounting.
+
+The supervised child case checks startup, typed lookup and normal termination. Invalid programs include an undeclared child and a parenthesized policy.
