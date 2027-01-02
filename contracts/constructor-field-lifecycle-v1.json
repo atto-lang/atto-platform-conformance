@@ -1,7 +1,7 @@
 {
   "schema": "atto.constructor-field-lifecycle.target.v1",
   "spec": "https://github.com/atto-lang/atto-spec/blob/main/spec/28-explicit-initialization-no-implicit-defaults.md",
-  "status": "ONE_BACKEND_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "FOUR_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
   "evidence": "evidence/constructor-field-lifecycle-v1.json",
   "note": "A class field without an initializer gets its first value in the constructor. A let field needs a value before any read and on every path that returns; it may change afterwards. A val field, or a field with no binding word, is assigned exactly once. No default value is ever filled in. A constructor may throw instead of returning: new then gives no object, and the caller handles the throw like any other. Reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count, and no artifact may be written. Not covered: const fields, fields with their own cleanup, inherited and delegating constructors, and actor fields. constructor-definite-final v1 to v3 still hold for final fields.",
   "replaces": [
@@ -18,12 +18,12 @@
   ],
   "backends": {
     "rs": "EXECUTED",
-    "java": "NOT_EXECUTED",
-    "llvm": "NOT_EXECUTED",
+    "java": "EXECUTED_24_OF_25_AS_EXPECTED",
+    "llvm": "EXECUTED_NOMINAL_COMPILER_10_OF_25_AS_EXPECTED",
     "net": "NOT_EXECUTED",
     "wasm": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
-    "cranelift": "NOT_EXECUTED",
+    "cranelift": "EXECUTED_10_OF_25_AS_EXPECTED",
     "js": "NOT_EXECUTED"
   },
   "cases": [

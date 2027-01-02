@@ -3,7 +3,7 @@
   "contract": "contracts/constructor-field-lifecycle-v1.json",
   "date": "2027-01-01",
   "platform": "macOS arm64",
-  "method": "Every program was compiled to WebAssembly by the named compiler, built from a commit on main. Accepted programs were run in Node.js; result is the value main returned. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name.",
+  "method": "For Rust, every program was compiled to WebAssembly by the named compiler, built from a commit on main. Accepted programs were run in Node.js; result is the value main returned. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name. The other compilers ran in GitHub Actions; each entry names its platform and run. There every accepted program ran twice with the same result, and a summary counts the results: as_expected is the number that match the contract. wrongly_refused lists programs that should run but do not compile. refused_for_another_reason lists programs that are refused only because of a syntax error or a general limit, which the contract does not count as a correct refusal. wrongly_accepted lists programs that should be refused but run. rewritten holds results for changed programs and never counts toward the summary.",
   "categories": {
     "incomplete-initialization": "E_INIT",
     "read-before-initialization": "E_INIT_READ",
@@ -11,12 +11,9 @@
     "assignment-not-provably-once": "E_INIT_FLOW"
   },
   "not_executed": [
-    "java",
-    "llvm",
     "net",
     "wasm",
     "forge",
-    "cranelift",
     "js"
   ],
   "backends": {
@@ -121,6 +118,584 @@
         "val-assigned-in-loop": {
           "accepted": false,
           "diagnostic": "4:26: E_INIT_FLOW: first write to a field that is not 'let' inside a loop, deferred callback, match or exceptional region is not yet proven exactly once"
+        }
+      }
+    },
+    "cranelift": {
+      "repository": "atto-lang/atto-source.cranelift",
+      "compiler": "orescranelift, the nominal compiler (emit-hosted-nominal-object-v1).",
+      "compiler_commit": "8975ae4bd9943cd3d8f25093900be518e9413d19",
+      "runtime": {
+        "repository": "atto-lang/atto-source.llvm",
+        "commit": "67815df856684c231b1b5786e81ac848c24bfb9d"
+      },
+      "platform": "Linux x64 (GitHub-hosted ubuntu-24.04)",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53229910428",
+      "summary": {
+        "as_expected": 10,
+        "wrongly_refused": [
+          "let-assigned-and-rewritten",
+          "let-changed-in-loop-after-value",
+          "val-assigned-on-both-branches",
+          "throw-not-taken",
+          "throw-caught-by-caller",
+          "throw-through-a-function",
+          "throw-runs-caller-finally",
+          "throw-leaves-later-objects-alone",
+          "throw-on-every-path"
+        ],
+        "refused_for_another_reason": [
+          "let-assigned-on-one-branch",
+          "let-assigned-only-in-loop",
+          "let-missing-on-early-return",
+          "throw-on-one-path-leaves-other-unset",
+          "val-maybe-assigned-twice",
+          "val-assigned-in-loop"
+        ]
+      },
+      "note": "A constructor may assign a field only in its top-level statements, so every program that assigns one inside a branch or loop is refused with the same message, whether it is valid or not.",
+      "results": {
+        "let-assigned-and-rewritten": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "let-changed-in-loop-after-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        },
+        "val-assigned-out-of-order": {
+          "result": 42
+        },
+        "val-assigned-on-both-branches": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 27)"
+        },
+        "bare-field-counts-as-val": {
+          "result": 42
+        },
+        "let-val-and-final-together": {
+          "result": 42
+        },
+        "throw-not-taken": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-caught-by-caller": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-through-a-function": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-runs-caller-finally": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-leaves-later-objects-alone": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-on-every-path": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor never completes in constructor"
+        },
+        "let-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "val-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "bare-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "let-assigned-on-one-branch": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "let-assigned-only-in-loop": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        },
+        "let-missing-on-early-return": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "throw-on-one-path-leaves-other-unset": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "let-read-before-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: unbound name self in constructor"
+        },
+        "throw-reads-unset-field": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: unbound name self in constructor"
+        },
+        "val-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "bare-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "val-maybe-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "val-assigned-in-loop": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        }
+      },
+      "rewritten": {
+        "change": "Every `if ... then ...; fi` statement became `do if ... then ...; fi`. This compiler follows chapter 16 of the spec, where an `if ... then` without `do` is a value and needs an else. Nothing else was changed.",
+        "summary": {
+          "as_expected": 6,
+          "wrongly_refused": [
+            "val-assigned-on-both-branches"
+          ],
+          "refused_for_another_reason": [
+            "let-assigned-on-one-branch",
+            "let-missing-on-early-return",
+            "val-maybe-assigned-twice"
+          ]
+        },
+        "results": {
+          "val-assigned-on-both-branches": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          },
+          "throw-not-taken": {
+            "result": 42
+          },
+          "throw-caught-by-caller": {
+            "result": 42
+          },
+          "throw-through-a-function": {
+            "result": 42
+          },
+          "throw-runs-caller-finally": {
+            "result": 42
+          },
+          "throw-leaves-later-objects-alone": {
+            "result": 42
+          },
+          "let-assigned-on-one-branch": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          },
+          "let-missing-on-early-return": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: a constructor can return only at its end in constructor"
+          },
+          "throw-on-one-path-leaves-other-unset": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+          },
+          "val-maybe-assigned-twice": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          }
+        }
+      }
+    },
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler": "atto-llvm, the nominal compiler. Its parser and checker are a copy of the Cranelift ones, so the results are not independent of them.",
+      "compiler_commit": "d44b0bc9204206e4b632c9fb33626251fab251c6",
+      "platform": "Linux x64 (GitHub-hosted ubuntu-24.04)",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53229914193",
+      "run_note": "GitHub marks this run as failed because a later step, for the C++ compiler, did not build. These results come from the step before it, which passed.",
+      "summary": {
+        "as_expected": 10,
+        "wrongly_refused": [
+          "let-assigned-and-rewritten",
+          "let-changed-in-loop-after-value",
+          "val-assigned-on-both-branches",
+          "throw-not-taken",
+          "throw-caught-by-caller",
+          "throw-through-a-function",
+          "throw-runs-caller-finally",
+          "throw-leaves-later-objects-alone",
+          "throw-on-every-path"
+        ],
+        "refused_for_another_reason": [
+          "let-assigned-on-one-branch",
+          "let-assigned-only-in-loop",
+          "let-missing-on-early-return",
+          "throw-on-one-path-leaves-other-unset",
+          "val-maybe-assigned-twice",
+          "val-assigned-in-loop"
+        ]
+      },
+      "results": {
+        "let-assigned-and-rewritten": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "let-changed-in-loop-after-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        },
+        "val-assigned-out-of-order": {
+          "result": 42
+        },
+        "val-assigned-on-both-branches": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 27)"
+        },
+        "bare-field-counts-as-val": {
+          "result": 42
+        },
+        "let-val-and-final-together": {
+          "result": 42
+        },
+        "throw-not-taken": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-caught-by-caller": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-through-a-function": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-runs-caller-finally": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-leaves-later-objects-alone": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 30)"
+        },
+        "throw-on-every-path": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor never completes in constructor"
+        },
+        "let-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "val-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "bare-never-assigned": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+        },
+        "let-assigned-on-one-branch": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "let-assigned-only-in-loop": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        },
+        "let-missing-on-early-return": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "throw-on-one-path-leaves-other-unset": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "let-read-before-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: unbound name self in constructor"
+        },
+        "throw-reads-unset-field": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: unbound name self in constructor"
+        },
+        "val-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "bare-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: constructor field initialized twice in constructor"
+        },
+        "val-maybe-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: expected {, found then (token 22)"
+        },
+        "val-assigned-in-loop": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+        }
+      },
+      "rewritten": {
+        "change": "Every `if ... then ...; fi` statement became `do if ... then ...; fi`. This compiler follows chapter 16 of the spec, where an `if ... then` without `do` is a value and needs an else. Nothing else was changed.",
+        "summary": {
+          "as_expected": 6,
+          "wrongly_refused": [
+            "val-assigned-on-both-branches"
+          ],
+          "refused_for_another_reason": [
+            "let-assigned-on-one-branch",
+            "let-missing-on-early-return",
+            "val-maybe-assigned-twice"
+          ]
+        },
+        "results": {
+          "val-assigned-on-both-branches": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          },
+          "throw-not-taken": {
+            "result": 42
+          },
+          "throw-caught-by-caller": {
+            "result": 42
+          },
+          "throw-through-a-function": {
+            "result": 42
+          },
+          "throw-runs-caller-finally": {
+            "result": 42
+          },
+          "throw-leaves-later-objects-alone": {
+            "result": 42
+          },
+          "let-assigned-on-one-branch": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          },
+          "let-missing-on-early-return": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: a constructor can return only at its end in constructor"
+          },
+          "throw-on-one-path-leaves-other-unset": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: constructor field was never initialized in constructor"
+          },
+          "val-maybe-assigned-twice": {
+            "accepted": false,
+            "diagnostic": "E_NOMINAL_SOURCE: direct field initialization is constructor-only in constructor"
+          }
+        }
+      },
+      "cpp_compiler": {
+        "compiler": "oreslang-llvmc, the older C++ compiler, through scripts/compile-aot.sh. result is the exit status of the program.",
+        "compiler_commit": "d44b0bc9204206e4b632c9fb33626251fab251c6",
+        "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53232713900",
+        "note": "It runs 2 of the 12 programs that should run and refuses the other 23. It wants fields to get their values before any other statement of the constructor, so most refusals do not show that it found the mistake in the program. They are not graded.",
+        "results": {
+          "let-assigned-and-rewritten": {
+            "accepted": false,
+            "diagnostic": "expected non-keyword identifier at byte 109"
+          },
+          "let-changed-in-loop-after-value": {
+            "accepted": false,
+            "diagnostic": "compiler-owned native method signature/visibility mismatch"
+          },
+          "val-assigned-out-of-order": {
+            "result": 42
+          },
+          "val-assigned-on-both-branches": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 173"
+          },
+          "bare-field-counts-as-val": {
+            "result": 42
+          },
+          "let-val-and-final-together": {
+            "accepted": false,
+            "diagnostic": "expected non-keyword identifier at byte 129"
+          },
+          "throw-not-taken": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'n' needs a value before the constructor's other statements at byte 194"
+          },
+          "throw-caught-by-caller": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'n' needs a value before the constructor's other statements at byte 194"
+          },
+          "throw-through-a-function": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'n' needs a value before the constructor's other statements at byte 194"
+          },
+          "throw-runs-caller-finally": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'n' needs a value before the constructor's other statements at byte 194"
+          },
+          "throw-leaves-later-objects-alone": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'n' needs a value before the constructor's other statements at byte 194"
+          },
+          "throw-on-every-path": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 113"
+          },
+          "let-never-assigned": {
+            "accepted": false,
+            "diagnostic": "declaration-only fields with explicit constructor require checked field-assignment lowering at byte 117"
+          },
+          "val-never-assigned": {
+            "accepted": false,
+            "diagnostic": "declaration-only fields with explicit constructor require checked field-assignment lowering at byte 117"
+          },
+          "bare-never-assigned": {
+            "accepted": false,
+            "diagnostic": "declaration-only fields with explicit constructor require checked field-assignment lowering at byte 109"
+          },
+          "let-assigned-on-one-branch": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 117"
+          },
+          "let-assigned-only-in-loop": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 130"
+          },
+          "let-missing-on-early-return": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 133"
+          },
+          "throw-on-one-path-leaves-other-unset": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 133"
+          },
+          "let-read-before-value": {
+            "accepted": false,
+            "diagnostic": "expected non-keyword identifier at byte 89"
+          },
+          "throw-reads-unset-field": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 115"
+          },
+          "val-assigned-twice": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: requires a blank scalar int field or a mutable scalar int literal default at byte 116"
+          },
+          "bare-assigned-twice": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: requires a blank scalar int field or a mutable scalar int literal default at byte 112"
+          },
+          "val-maybe-assigned-twice": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 137"
+          },
+          "val-assigned-in-loop": {
+            "accepted": false,
+            "diagnostic": "E_CONSTRUCTOR_FIELD_INIT: field 'a' needs a value before the constructor's other statements at byte 120"
+          }
+        }
+      }
+    },
+    "java": {
+      "repository": "atto-lang/atto-source.java",
+      "compiler": "The launcher OresMain, which checks a program and then runs it in the evaluator. result is the exit status, which is the value of main.",
+      "compiler_commit": "d79dd71eb2366e62441d9361b1f68a5457bdb535",
+      "platform": "Linux x64 (GitHub-hosted ubuntu-24.04)",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53231300113",
+      "summary": {
+        "as_expected": 24,
+        "wrongly_accepted": [
+          "bare-assigned-twice"
+        ]
+      },
+      "note": "bare-assigned-twice runs and returns 23, the second value: a second assignment to a field with no binding word is not noticed. let-assigned-only-in-loop is refused, but the message calls the let field a val field.",
+      "direct_compiler": {
+        "compiler": "StaticNominalAotCompiler, which writes class files with no evaluator",
+        "compiler_commit": "d79dd71eb2366e62441d9361b1f68a5457bdb535",
+        "note": "It compiles none of the 12 programs that should run: it does not support throw here, and refuses a class whose constructor is not pub."
+      },
+      "results": {
+        "let-assigned-and-rewritten": {
+          "result": 42
+        },
+        "let-changed-in-loop-after-value": {
+          "result": 42
+        },
+        "val-assigned-out-of-order": {
+          "result": 42
+        },
+        "val-assigned-on-both-branches": {
+          "result": 42
+        },
+        "bare-field-counts-as-val": {
+          "result": 42
+        },
+        "let-val-and-final-together": {
+          "result": 42
+        },
+        "throw-not-taken": {
+          "result": 42
+        },
+        "throw-caught-by-caller": {
+          "result": 42
+        },
+        "throw-through-a-function": {
+          "result": 42
+        },
+        "throw-runs-caller-finally": {
+          "result": 42
+        },
+        "throw-leaves-later-objects-alone": {
+          "result": 42
+        },
+        "throw-on-every-path": {
+          "result": 42
+        },
+        "let-never-assigned": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for Pair did not initialize field 'a' on every normal path"
+        },
+        "val-never-assigned": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for Pair did not initialize field 'a' on every normal path"
+        },
+        "bare-never-assigned": {
+          "accepted": false,
+          "diagnostic": "7:1: error: E_INIT: constructor may complete without initializing final fields [a]"
+        },
+        "let-assigned-on-one-branch": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for Pair did not initialize field 'a' on every normal path"
+        },
+        "let-assigned-only-in-loop": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for 'Pair': val field 'a' must be assigned directly in a constructor statement, not through a nested expression or callback"
+        },
+        "let-missing-on-early-return": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for Pair did not initialize field 'a' on every normal path"
+        },
+        "throw-on-one-path-leaves-other-unset": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for Pair did not initialize field 'a' on every normal path"
+        },
+        "let-read-before-value": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for 'Pair': val field 'a' is read before constructor initialization"
+        },
+        "throw-reads-unset-field": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] constructor for 'Pair': val field 'a' is read before constructor initialization"
+        },
+        "val-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] field 'Pair.a' is immutable/final; constructor must initialize it at most once"
+        },
+        "bare-assigned-twice": {
+          "result": 23
+        },
+        "val-maybe-assigned-twice": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] field 'Pair.a' is immutable/final; constructor must initialize it at most once"
+        },
+        "val-assigned-in-loop": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] field 'Pair.a' is immutable/final; constructor initialization in a loop body requires a single-execution proof"
         }
       }
     }
