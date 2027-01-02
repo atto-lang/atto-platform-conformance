@@ -439,7 +439,7 @@ baseline comparisons passed against trusted common main.
 | Draft | Head / tree | Core | Alloc | Std | Qualification |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `0caa5dbd6b156edccf3c946b980ccbb1867b807c` / `ca6659fdf4c59ab45ffac2a22b8ec26fd842cbd4` | 100% (10 files) | 100% (4) | 100% (4) | 35 local tests including 18 staged guests, five C header ABIs, namespace imports and C ABI imported dependency linkage. All 36 C/reference-Wasm imported guest comparisons passed at -O0 and -O2. |
-| [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `04a664e25691b2715d9793a58ee01f524c3b22b7` / `bcdfb392ec03e6dadf3261bebfb9e4222a568b52` | 100% (2 files) | n/a | n/a | 59 compiler tests, 9 library-check tests, 12 profile audit tests; 552 emitted ELF ABI cases on AArch64 and 552 on RV64, including the new imported probe IDs. |
+| [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `7e949577685ea89ed411aacd6e1a1a17c3e62a57` / `9d966958b5af10f256d942c67aa999533233ae98` | 100% (3 files) | n/a | n/a | 62 compiler tests, 9 library-check tests, 12 profile audit tests; 3,172 emitted ELF ABI cases each on AArch64 and RV64. Locally compiled C32 executed 354 ABI cases each on Cortex-M4, RV32IM and RV32I. |
 | [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` / `424d6c9172ac2f51134a3589e6cc458f248eff91` | 100% (2 files) | n/a | n/a | 122 applicable local tests, 20 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
 
 C source bytes grew from zero to 28,062 at head
@@ -450,10 +450,19 @@ was executed again through a registered namespace import in the normal
 compiler entry point. Native generated C and the reference Wasm both returned
 42, at both C optimization settings. Five header ABIs and an additional C ABI
 unit calling an imported pure helper linked successfully. Hosted resource
-providers require further qualification. Mini's shared core grew from 55 to 698 bytes, with a validated
-named import of `PerfIds`. Its actual emitted target ELF images were executed
-using Unicorn 2.1.4 and LLD on macOS with local pyelftools 0.32. The two probe
-cases returned 42 and 110 on both targets. All three exact-head origin jobs passed.
+providers require further qualification. Mini's shared core grew from 55 to 698
+bytes with a validated named import of `PerfIds`, then to 1,638 bytes by adding
+`core.html_text_width_v1`. The compiler now supports short-circuit comparison
+predicates and typed scalar `let` declarations. Actual emitted target ELF
+images ran using Unicorn 2.1.4 and LLD on macOS with local pyelftools 0.32.
+Each AArch64/RV64 suite included 2,609 HTML sizing cases derived from the
+canonical guest's octet and capacity matrix and 11 short-circuit cases. The
+Clang/LLD C32 runs executed sampled sizing and short-circuit fixtures through
+the same target ABI checks. AVR/MSP430 C16 cross-target grammar and data-model
+assertions passed locally; simulator and origin Linux stage0 execution are
+pending on the new head. The earlier two probe cases returned 42 and 110 on both
+targets, and all three origin jobs passed at head
+`04a664e25691b2715d9793a58ee01f524c3b22b7`.
 The [native-stage0 job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633501/job/164839419526)
 verified the trusted pin and logged both import-reachability and probe-ID native
 guest pass markers. The [cross-linux job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633501/job/164839419712)
