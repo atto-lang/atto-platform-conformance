@@ -504,8 +504,8 @@ Results so far, out of 25 (`evidence/constructor-field-lifecycle-v1.json`):
 | --- | --- | --- |
 | Rust | 25 | |
 | Java, evaluator | 24 | Runs a program that assigns a field with no binding word twice |
-| Cranelift | 10 | Refuses `if ... then` without `do` as a statement, and field assignments inside a branch or loop |
-| LLVM, nominal compiler | 10 | The same as Cranelift, whose checker it shares |
+| Cranelift | 16 | Refuses field assignments inside a branch or loop, a second assignment to a `let` field, and a constructor that always throws |
+| LLVM, nominal compiler | 16 | The same as Cranelift, whose checker it shares |
 
 ## Rust-only read-only conformance case and capability planner (draft PR #21)
 

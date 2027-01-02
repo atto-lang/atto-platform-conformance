@@ -19,11 +19,11 @@
   "backends": {
     "rs": "EXECUTED",
     "java": "EXECUTED_24_OF_25_AS_EXPECTED",
-    "llvm": "EXECUTED_NOMINAL_COMPILER_10_OF_25_AS_EXPECTED",
+    "llvm": "EXECUTED_NOMINAL_COMPILER_16_OF_25_AS_EXPECTED",
     "net": "NOT_EXECUTED",
     "wasm": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
-    "cranelift": "EXECUTED_10_OF_25_AS_EXPECTED",
+    "cranelift": "EXECUTED_16_OF_25_AS_EXPECTED",
     "js": "NOT_EXECUTED"
   },
   "cases": [
