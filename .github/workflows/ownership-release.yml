@@ -7,6 +7,7 @@ on:
       - 'tools/ownership-contract/**'
       - 'evidence/ownership-v3/**'
       - 'evidence/ownership-escapes/**'
+      - 'evidence/ownership-candidates/**'
       - '.github/workflows/ownership-release.yml'
   workflow_call:
   workflow_dispatch:
@@ -22,9 +23,62 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: (cd evidence/ownership-candidates && sha256sum --check SHA256SUMS)
       - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
-  replay:
+  reference:
     needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+      escapes: ${{ steps.check.outputs.escapes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: atto-lang/atto-borrow-checker.rs
+          ref: cfa98208ec4008ac15e8ee17487abc1259bcc7b0
+          path: checker
+          persist-credentials: false
+      - name: Run the independent Rust checker and compare the recorded guest results
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C checker rev-parse 'HEAD^{tree}')" = b25ba011e3aa2d19ce871a74d151a7a75b0ba5c1
+          cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml --bin standalone
+          cargo test --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" -p atto-borrow-checker --test source_task_ownership
+          cargo build --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" --no-default-features --bin atto-borrow-check
+          runner=tools/ownership-contract/target/debug/standalone
+          for version in v2 v3 escapes; do
+            "$runner" checker "$RUNNER_TEMP/build/debug/atto-borrow-check" "$version" > "$RUNNER_TEMP/$version.json"
+          done
+          for backend in java graal llvm cranelift net rs; do
+            "$runner" compare "$RUNNER_TEMP/v3.json" "evidence/ownership-v3/$backend.json"
+            "$runner" compare "$RUNNER_TEMP/escapes.json" "evidence/ownership-escapes/$backend.json"
+          done
+          for suite in v3 escapes; do
+            jq -se 'map(del(.platform, .checker.binary_blob)) | .[0] == .[1]' \
+              "$RUNNER_TEMP/$suite.json" "evidence/ownership-candidates/$suite/standalone.json"
+            for backend in java graal llvm cranelift net; do
+              "$runner" compare "$RUNNER_TEMP/$suite.json" "evidence/ownership-candidates/$suite/$backend.json"
+            done
+          done
+          printf 'report=%s\n' "$(jq -c . "$RUNNER_TEMP/v3.json")" >> "$GITHUB_OUTPUT"
+          printf 'escapes=%s\n' "$(jq -c . "$RUNNER_TEMP/escapes.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standalone-ownership
+          path: |
+            ${{ runner.temp }}/v2.json
+            ${{ runner.temp }}/v3.json
+            ${{ runner.temp }}/escapes.json
+          if-no-files-found: error
+  replay:
+    needs: [inventory, reference]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -102,7 +156,7 @@ jobs:
         if: matrix.backend == 'net'
         with:
           dotnet-version: '10.0.x'
-      - name: Build and execute all 200 fixtures
+      - name: Build and run the 200 ownership and nine closure cases
         shell: bash
         run: |
           set -euo pipefail
@@ -150,3 +204,14 @@ jobs:
             .contract_blob == $blob and (.results | length == 9) and
             (.results | keys) == ($spec[0].required_cases | map(.id) | sort) and
             .failures == 0 and all(.results[]; .matched == true)' escapes.json
+      - name: Compare independent verdicts and fixture identities
+        env:
+          REFERENCE_REPORT: ${{ needs.reference.outputs.report }}
+          ESCAPES_REPORT: ${{ needs.reference.outputs.escapes }}
+        run: |
+          set -euo pipefail
+          runner=tools/ownership-contract/target/debug/standalone
+          printf '%s\n' "$REFERENCE_REPORT" > "$RUNNER_TEMP/reference.json"
+          printf '%s\n' "$ESCAPES_REPORT" > "$RUNNER_TEMP/escapes.json"
+          "$runner" compare "$RUNNER_TEMP/reference.json" report.json
+          "$runner" compare "$RUNNER_TEMP/escapes.json" escapes.json

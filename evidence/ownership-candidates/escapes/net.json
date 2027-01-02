@@ -1,0 +1,106 @@
+{
+  "backend": "net",
+  "compiler": {
+    "commit": "942554d570141393211014721df23f99d9b2b58a",
+    "tree": "82f8c807810179fc6292cd31e92b87939fd68bae"
+  },
+  "contract_blob": "c1979498d0fe89a69d1b618e335db3784cf12b7a",
+  "failures": 0,
+  "platform": "macos-aarch64",
+  "results": {
+    "forwarded_closure_both": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "warning CS2023: Ignoring /noconfig option because it was specified in a response file",
+      "guest_exit": 42,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "03a2ab99fec33d71156d32103283d7663870f15b"
+    },
+    "forwarded_closure_both_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_OWNERSHIP: 0/forwarded_closure_both_loan.atto: E_OWNERSHIP: the body keeps parameter input, so a loan is not enough; pass it with take! at offset 311",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ca10e46ca9368b1d0ec98da1f43f73bf3c9b7c88"
+    },
+    "forwarded_closure_both_reuse": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_MOVED: 0/forwarded_closure_both_reuse.atto: E_MOVED: owner a has already moved at offset 318",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "310c562f12512526ae54e1dd8db515cd3a54fc60"
+    },
+    "forwarded_closure_mut": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "warning CS2023: Ignoring /noconfig option because it was specified in a response file",
+      "guest_exit": 42,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "5eb487f31f24c62c0aca53f86c917621f06f1c3b"
+    },
+    "forwarded_closure_mut_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_OWNERSHIP: 0/forwarded_closure_mut_loan.atto: E_OWNERSHIP: the body keeps parameter input, so a loan is not enough; pass it with take! at offset 304",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "73ede4d8d7ed0d3e98f11519d94d20d31dbad7e8"
+    },
+    "forwarded_closure_mut_reuse": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_MOVED: 0/forwarded_closure_mut_reuse.atto: E_MOVED: owner a has already moved at offset 311",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "11fac2442cb2a797162fbcc3a1aa2bcb6dbecf02"
+    },
+    "forwarded_closure_rebind": {
+      "artifact": true,
+      "compile_exit": 0,
+      "diagnostic": "warning CS2023: Ignoring /noconfig option because it was specified in a response file",
+      "guest_exit": 42,
+      "matched": true,
+      "native_cli": false,
+      "printed": 42,
+      "source_blob": "ddd0ad34c9e258ab7fdbd24ecc723339eee56ae6"
+    },
+    "forwarded_closure_rebind_loan": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_OWNERSHIP: 0/forwarded_closure_rebind_loan.atto: E_OWNERSHIP: the body keeps parameter input, so a loan is not enough; pass it with take! at offset 307",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "db966cb49ed763121baa6969dcdc4ff10223ee3f"
+    },
+    "forwarded_closure_rebind_reuse": {
+      "artifact": false,
+      "compile_exit": 1,
+      "diagnostic": "oresnet: NET_NOMINAL_MOVED: 0/forwarded_closure_rebind_reuse.atto: E_MOVED: owner a has already moved at offset 314",
+      "guest_exit": null,
+      "matched": true,
+      "native_cli": false,
+      "printed": null,
+      "source_blob": "ecc57d2f7d552eb68f19a2f262841594d85bccc5"
+    }
+  },
+  "runtime_source": {
+    "commit": "942554d570141393211014721df23f99d9b2b58a",
+    "tree": "82f8c807810179fc6292cd31e92b87939fd68bae"
+  }
+}

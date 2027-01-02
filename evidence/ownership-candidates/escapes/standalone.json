@@ -1,0 +1,90 @@
+{
+  "assurance": "source-rules",
+  "cases": {
+    "forwarded_closure_both": {
+      "codes": [],
+      "expected_exit": 42,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_both.atto",
+      "source_blob": "03a2ab99fec33d71156d32103283d7663870f15b"
+    },
+    "forwarded_closure_both_loan": {
+      "codes": [
+        "E_OWNERSHIP"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_both_loan.atto",
+      "source_blob": "ca10e46ca9368b1d0ec98da1f43f73bf3c9b7c88"
+    },
+    "forwarded_closure_both_reuse": {
+      "codes": [
+        "E_MOVED"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_both_reuse.atto",
+      "source_blob": "310c562f12512526ae54e1dd8db515cd3a54fc60"
+    },
+    "forwarded_closure_mut": {
+      "codes": [],
+      "expected_exit": 42,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_mut.atto",
+      "source_blob": "5eb487f31f24c62c0aca53f86c917621f06f1c3b"
+    },
+    "forwarded_closure_mut_loan": {
+      "codes": [
+        "E_OWNERSHIP"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_mut_loan.atto",
+      "source_blob": "73ede4d8d7ed0d3e98f11519d94d20d31dbad7e8"
+    },
+    "forwarded_closure_mut_reuse": {
+      "codes": [
+        "E_MOVED"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_mut_reuse.atto",
+      "source_blob": "11fac2442cb2a797162fbcc3a1aa2bcb6dbecf02"
+    },
+    "forwarded_closure_rebind": {
+      "codes": [],
+      "expected_exit": 42,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_rebind.atto",
+      "source_blob": "ddd0ad34c9e258ab7fdbd24ecc723339eee56ae6"
+    },
+    "forwarded_closure_rebind_loan": {
+      "codes": [
+        "E_OWNERSHIP"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_rebind_loan.atto",
+      "source_blob": "db966cb49ed763121baa6969dcdc4ff10223ee3f"
+    },
+    "forwarded_closure_rebind_reuse": {
+      "codes": [
+        "E_MOVED"
+      ],
+      "expected_exit": null,
+      "matched": true,
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_rebind_reuse.atto",
+      "source_blob": "ecc57d2f7d552eb68f19a2f262841594d85bccc5"
+    }
+  },
+  "checker": {
+    "binary_blob": "ccc9079176e8243e9d1f74ed0ee0368c22edd24e",
+    "commit": "cfa98208ec4008ac15e8ee17487abc1259bcc7b0",
+    "tree": "b25ba011e3aa2d19ce871a74d151a7a75b0ba5c1"
+  },
+  "contract": "contracts/call-site-ownership-escapes.json",
+  "contract_blob": "c1979498d0fe89a69d1b618e335db3784cf12b7a",
+  "matched": 9,
+  "platform": "fa0041e83d7a5c2d2a70724619a8402b860e1a53",
+  "total": 9
+}
