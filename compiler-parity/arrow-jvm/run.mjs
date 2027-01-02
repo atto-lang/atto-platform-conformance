@@ -43,7 +43,7 @@ try {
   const sources = [runner, ...(direct ? ['Result'] : [])].map(name => join(import.meta.dirname, name + '.java'));
   run('javac', ['-proc:none', '-cp', compiler, '-d', scratch, ...sources]);
   run('java', ['--enable-native-access=ALL-UNNAMED', '-Dores.runtime.carriers=native',
-    '-cp', compiler, runner, scratch]);
+    '-Djava.library.path=' + resolve(project, 'target/native'), '-cp', compiler, runner, scratch]);
   for (const [id, expected] of rows) {
     const path = join(scratch, id);
     if (expected.startsWith('E_')) {

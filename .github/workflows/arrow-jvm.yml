@@ -17,9 +17,9 @@ jobs:
       matrix:
         include:
           - backend: graal
-            revision: 8419c3c16baaf3951debf94ba3d419a41ba5092e
+            revision: a43eb886df72ed5f0e218263e6d70d792e43023b
           - backend: java
-            revision: 6b5a59afaf1322186af2d4a313f5058b48fe70fe
+            revision: 8ca99adc98d362988bcf4011ceb20f52ca33f955
     env:
       BACKEND: ${{ matrix.backend }}
       REVISION: ${{ matrix.revision }}
