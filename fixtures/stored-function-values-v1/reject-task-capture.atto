@@ -7,6 +7,6 @@ fnc twice(int n): int { return n * 2; }
 pub susp fnc main(): int {
     stdio.println("ran");
     val Button b = new Button(|int n| -> n + 2);
-    val t = task { ^ b.press(40); };
+    val t = task<int> { ^ b.press(40); };
     return await t;
 }
