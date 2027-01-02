@@ -29,14 +29,14 @@ EXTRA = {'delegate-cycle': 'E_STRUCT_INIT', 'duplicate': 'E_DUPLICATE',
          'tie': 'E_AMBIGUOUS', 'method-tie': 'E_AMBIGUOUS', 'delegate-tie': 'E_AMBIGUOUS'}
 
 
-def cases():
+def records():
     for suite, digest in SUITES.items():
         data = (ROOT / (suite + '-v1.json')).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError('fixture drift ' + suite)
         for case in json.loads(data)['cases']:
             expected = case['result'] if case['expect'] == 'return' else CODES[case['reason']]
-            yield suite + '/' + case['id'], case['source'].encode(), expected
+            yield suite + '/' + case['id'], case['source'].encode(), expected, case.get('reason')
     directory = ROOT / 'overloads'
     manifest = (directory / 'manifest.tsv').read_bytes()
     digest = hashlib.sha256(manifest)
@@ -51,7 +51,13 @@ def cases():
                       EXTRA[Path(name).stem] if expected == 'reject' else int(expected)))
     if digest.hexdigest() != 'ef48114afde2d9884907875e91c392f8b289ddf7c5f0b90df0a60962de75649a':
         raise ValueError('overload manifest or source drift')
-    yield from extra
+    for key, source, expected in extra:
+        yield key, source, expected, None
+
+
+def cases():
+    for key, source, expected, _ in records():
+        yield key, source, expected
 
 
 def run(command):
