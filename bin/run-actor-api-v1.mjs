@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 
 const [backend, checkout, executable, runtime] = process.argv.slice(2);
 const fixtures = fileURLToPath(new URL('../fixtures/actor-api-v1/', import.meta.url));
-const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
-  'reject-mailbox-duplicate', 'reject-mailbox-type'];
+  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name'];
 const names = [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
@@ -86,6 +86,8 @@ function guest(name) {
     assert.ok(compiled.status > 0, name + ' compiled unexpectedly');
     const diagnostic = String(compiled.stderr).trim();
     assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE|PARSE|SYNTAX)/i, name);
+    if (name === 'reject-timer-type') assert.match(diagnostic, /bool|scalar mail/i);
+    if (name === 'reject-timer-name') assert.match(diagnostic, /string|text/i);
     if (name === 'reject-mailbox-type') assert.match(diagnostic, /bool|message does not match/i);
     if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(name)) assert.match(diagnostic, /E_MAILBOX/);
     if (name === 'reject-mailbox-drop') assert.match(diagnostic, /reject|overflow/i);
@@ -102,15 +104,15 @@ function guest(name) {
       item.object = digest(object);
       item.binary = digest(join(target, 'native-cli'));
       item.exits = [1, 2, 4].map(n => {
-        const result = run(join(target, 'native-cli'), ['--carriers', String(n), '--']);
+        const result = run(join(target, 'native-cli'), ['--carriers', String(n), '--'], checkout, { timeout: 60000 });
         success(result, 42);
         return { carriers: n, exit: result.status };
       });
     } else {
       const wasm = backend === 'rs';
       item.binary = digest(target + (wasm ? '.wasm' : '.net/Program.dll'));
-      item.output = wasm ? success(run(process.execPath, ['nominal/run.mjs', target + '.wasm']))
-                         : success(run(target, []), 42);
+      item.output = wasm ? success(run(process.execPath, ['nominal/run.mjs', target + '.wasm'], checkout, { timeout: 60000 }))
+                         : success(run(target, [], checkout, { timeout: 60000 }), 42);
       assert.equal(item.output, '42');
     }
   }

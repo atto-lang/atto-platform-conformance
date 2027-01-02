@@ -35,6 +35,20 @@ Java retains its boolean `try_send` compatibility method. The standalone
 Wasm profile executes serial turns synchronously and does not expose a
 concurrently saturated mailbox from main.
 
+## Actor timers
+
+The shared timer guests use serial general actors with explicit
+`ActorMail<int>`. Each schedules mail to itself. `send_after(ms, message)`
+and `send_every(ms, message)` return a handle. `set_timer(name, ms, message)`
+replaces a named one-shot. `cancel_timer(nameOrHandle)` reports whether
+a live timer was found. `set_receive_timeout(ms, message)` installs a one-shot
+inactivity timer reset by other receives. A receive of 42 ends the actor.
+The compiler rejects a mismatched mail type or non-string timer name.
+
+The Node Wasm runner supplies a bounded parking operation. The standalone
+serial implementation drives pending timers of the actor awaited by get_done.
+This does not exercise concurrent or background delivery on that host.
+
 Build the compiler in each matching checkout. Use absolute paths. The LLVM
 and Cranelift runners need the native CLI runtime in the LLVM checkout.
 Set CC to a compatible clang for LLVM IR. For .NET use the SDK 10 compiler

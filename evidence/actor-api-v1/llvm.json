@@ -1,13 +1,13 @@
 {
   "backend": "llvm",
   "compiler": {
-    "commit": "135ee6f0217f7cac79111d5e7079fcde9768786b",
-    "tree": "90b4e3e73ad24d006565bb0630ca1dafb7004ee1",
+    "commit": "cc2cb1a45596f2fe4d4c239972755b9aa40966e8",
+    "tree": "9378a4c25f763aeff408efacb6cf47636a7a80d1",
     "dirty": false
   },
   "fixtures": {
-    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
-    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
+    "commit": "e12ebbc1b040a8e77f1320496d980ff36fdf6638",
+    "tree": "05d47c0338c875dd1703ed314cc1ca9c30c88ceb",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
       "object": "193f4c336b28578ca72430b117d585c18c5580084b9f9c6715ecd6d1a37b8c1f",
-      "binary": "69543104bfac26bc13a61d92060b33b266185c0dffc7cfba6ee3a3641525e41c",
+      "binary": "78e3ee261108259016d28b3a6841439701d8c34aa0baf59122d9199c9d8340cd",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
       "object": "32e42b40973de8243ac13f64167999fcb3aa76a51f9495631e4e4f9e06a0bf08",
-      "binary": "09d3ddac68dcb971dce2535c26ae63663d3d24f9186e3a52c7f18004b9102377",
+      "binary": "4194efaddff620147dcb2899e660441f66a4ee38060ae9c54a9e65df33acc94f",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,7 @@
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
       "object": "ccb1631df379b6e60b391f0505f6e8acdb30e1d54d95a201f61ba4d7e59f14f9",
-      "binary": "461cba1a25d427f3dbef0ca6f93a78a3c2cd12f9f44d76a07f8f83f45e3ab242",
+      "binary": "af2957b515a409dc1d493356548c989cf6bef0b9cdc12e00577bada1fbf2ff3b",
       "exits": [
         {
           "carriers": 1,
@@ -75,7 +75,7 @@
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
       "object": "5d796a33d673d1e4a885bb9bfecffc5ed27515d7bb695cfaab70c7cfae0f0491",
-      "binary": "24edc88b03d7482c9cff400bff903ebb5235d6de2332ba37bce1a0ef8c8fef2e",
+      "binary": "7c494ddc0115b7fbe4879372975eb97669179b4574bba6f0dc678a29f1652ada",
       "exits": [
         {
           "carriers": 1,
@@ -95,7 +95,87 @@
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
       "object": "731a5de3f72bcb93bb3e3bbb0af8ad17537a7572b3f18c91eafa585aad0ec30c",
-      "binary": "f0e7a419278500529f654abf4f2b09dabf3ea83f4b69cd47d75d5893de889d40",
+      "binary": "cb3bac51ebf4aa0ecaeef26551ff723122d14df96608d470d48864d4b764bde4",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "timers",
+      "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
+      "object": "e57d751dfafcdd8bf77147d770a7b04fb2e09f3caca08abf5ad9a684db1049ae",
+      "binary": "dd3bc6248324836e5d897fa02ad399c4d977de1e181f2f7b37ac01209e95b509",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "timer-after",
+      "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
+      "object": "9c41aa0a82fa5231a03b206f720b533073f942d0b77d3412a0e0cd7615fdeffd",
+      "binary": "83daf22e006cd0ac15a520da7932fcdd1dc82247e9ad9067948ecf46c0f23cce",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "timer-periodic",
+      "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
+      "object": "36c74f91bf4a49e27780cd5380de56cd6c89075c215588c71c1b39d847043eaa",
+      "binary": "0491175e37a86336e5cb5c7c229a32610358819d3ed4b513205dd66153cef346",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "timer-idle",
+      "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
+      "object": "368b64e37d1121cdf7ff0c8e3c9f72299ac13a26348ae4de620d61a13a481b95",
+      "binary": "724e3d2c1603cbd9d7ef28c1e8b7db57eb159cc13fcdd83b111611cbf34420e8",
       "exits": [
         {
           "carriers": 1,
@@ -155,12 +235,22 @@
       "name": "reject-mailbox-type",
       "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
       "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timer-type",
+      "sha256": "f20e4d514363340e7f839c279557f979f35283811c20ad16b429721226cbec2a",
+      "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timer-name",
+      "sha256": "ca692b6857ecf65018d1c4a369a522498969cbecc10cde020ec6af4052becbf7",
+      "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Text, found Int in callable $actor_0"
     }
   ],
-  "compilerBinary": "5dcdc03c6ab374ca9b509fa6b67fc01a57ece69ae5c372d07bf6e4980b817867",
+  "compilerBinary": "79ec4a1c5a878b9a36e8164683e3e1f94e74da9671144a90d47201ae36f71919",
   "runtime": {
-    "commit": "135ee6f0217f7cac79111d5e7079fcde9768786b",
-    "tree": "90b4e3e73ad24d006565bb0630ca1dafb7004ee1",
+    "commit": "cc2cb1a45596f2fe4d4c239972755b9aa40966e8",
+    "tree": "9378a4c25f763aeff408efacb6cf47636a7a80d1",
     "dirty": false
   }
 }

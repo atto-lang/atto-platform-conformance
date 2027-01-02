@@ -1,44 +1,68 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "e494accbf1d63ae42aebfb93e0d84c4300905882",
-    "tree": "3f603624b3545564ce14f782b20bac5fb6d655c3",
+    "commit": "361afe8d0484d514e23a2fa2c6cc8ca299bc96bb",
+    "tree": "de3215554120c196d1fceb8c611ad8dd365c6a61",
     "dirty": false
   },
   "fixtures": {
-    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
-    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
+    "commit": "e12ebbc1b040a8e77f1320496d980ff36fdf6638",
+    "tree": "05d47c0338c875dd1703ed314cc1ca9c30c88ceb",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "ca2e552919ffb548ff5283e40c1dd85a424cad3cb80c5cb7ce99301a10d58477",
+      "binary": "5359e8cdfd43abe71acd1328604998ab8f93623feb00c83749c61bb7d0445bd6",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "4efec1edeab328aec6814f7e3491d2ec02c45ccf78c4bd9121fcd2cdfa801cbf",
+      "binary": "f2d0a2c66806b31fc4534c7679afe0345fd28875f8899aea2faeda999e609144",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "0c3d04f062fc6c7318682177160cea920ffdf41b4719ae05d8826cb4a8196877",
+      "binary": "78d44d9d7fced6e4a743147e66ec9f106dcaff453830e20d9b122195f13fd723",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "d4b255392ca5307e23b510f0a184b057d7d5a9da1f66fe7e97695d071786bb02",
+      "binary": "2179636ed31a19d486c4f8260bde0199e7cee0232fe8d18d036be0faefbf4475",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "284456994b7c39628559097f94a969858b437733231dd387c9a8ac05580c5b02",
+      "binary": "900dab76ae30e13822c488fa7b3579a44a62a5b1fbe59b6035ba41c3a143f3d1",
+      "output": "42"
+    },
+    {
+      "name": "timers",
+      "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
+      "binary": "0614c3b0c39b3def32f508657c46cc15d757c59e4d44e46b0beb809b95816a80",
+      "output": "42"
+    },
+    {
+      "name": "timer-after",
+      "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
+      "binary": "7217f3a86dd0f1b313528721eb49958c359a0bfbadfd78bcdf2a3cd143d1b1fe",
+      "output": "42"
+    },
+    {
+      "name": "timer-periodic",
+      "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
+      "binary": "8d37c87574eda802dec3b7a3f71e398a6722fb4abc133f3ff031e7a504aa3a5e",
+      "output": "42"
+    },
+    {
+      "name": "timer-idle",
+      "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
+      "binary": "214bbf5da59b72be06f51edfa821bcc8c48ea25242cb650c29fe43688de0c39f",
       "output": "42"
     },
     {
@@ -85,7 +109,17 @@
       "name": "reject-mailbox-type",
       "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timer-type",
+      "sha256": "f20e4d514363340e7f839c279557f979f35283811c20ad16b429721226cbec2a",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timer-name",
+      "sha256": "ca692b6857ecf65018d1c4a369a522498969cbecc10cde020ec6af4052becbf7",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Text, found Int in callable $actor_0"
     }
   ],
-  "compilerBinary": "0c7d1fc522ebfeb6b71bebd3b8c8cb5846ddb5265308b9dacf0b0e540db3243b"
+  "compilerBinary": "e050ee656cb5a8aa0042f0199ee649135eb8b3d91ac4112795f4d2fb71d41ad1"
 }
