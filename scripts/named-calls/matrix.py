@@ -41,6 +41,79 @@ def cases():
                        expected=dict(kind='return-i64', decimal='123'))
 
 
+def four_slot_cases():
+    """Every order, with all 27 spelling choices on any three of the four slots."""
+    prefix = ('fnc digits(int a, int b, int c, int d): int { return a*1000+b*100+c*10+d; } '
+              'pub fnc main(): int { val a=1; val b=2; val c=3; val d=4; val extra=5; return digits ')
+    def argument(name, style):
+        value = str('abcd'.index(name) + 1) if name != 'extra' else '5'
+        return (name + ': ' + value, name + '=' + value, ':' + name)[style]
+
+    for order in permutations('abcd'):
+        for triple in product(range(3), repeat=3):
+            # Modular addition is invertible for each input given the other two.
+            styles = triple + (sum(triple) % 3,)
+            args = [argument(k, style) for k, style in zip(order, styles)]
+            yield dict(id='four-' + ''.join(order) + '-' + ''.join('cep'[i] for i in styles),
+                       source=prefix + ' '.join(args) + '\n}',
+                       control=prefix.rstrip() + '(' + ', '.join(args) + ');}',
+                       expected=dict(kind='return-i64', decimal='1234'))
+        for style in range(3):
+            first = [argument(k, style) for k in order[:3]]
+            for fault, last in [('missing', []), ('unknown', [argument('extra', style)]),
+                                ('duplicate', [argument(order[0], (style + 1) % 3)])]:
+                yield dict(id='four-' + fault + '-' + ''.join(order) + '-' + 'cep'[style],
+                           source=prefix + ' '.join(first + last) + '\n}',
+                           expected=dict(kind='semantic-or-syntax-rejection', artifact=False))
+
+
+def expression_cases():
+    prefix = ('fnc four(): int {return 4;} fnc f(int a,int b):int{return a*10+b;} '
+              'pub fnc main():int{val a=4; val b=2; return f')
+    for kind, value in [('variable', 'a'), ('call', 'four()'), ('arithmetic', 'a + 1 - 1')]:
+        for style, second in [('colon', 'b: 2'), ('equals', 'b=2'), ('pun', ':b')]:
+            yield dict(id='prefix-' + kind + '-' + style,
+                       source=prefix + ' ' + value + ' ' + second + '\n}',
+                       control=prefix + '(' + value + ', ' + second + ');}',
+                       expected=dict(kind='return-i64', decimal='42'))
+    for name, call, control in [
+        ('nested-first', 'a: (f a=0 b: 4) :b', 'a: f(a=0, b: 4), :b'),
+        ('nested-last', ':a b=(f a=0 :b)', ':a, b=f(a=0, :b)'),
+        ('nested-both', 'a=(f a=0 b=4) b: (f a=0 b=2)', 'a=f(a=0,b=4), b: f(a=0,b=2)'),
+    ]:
+        yield dict(id=name, source=prefix + ' ' + call + '\n}', control=prefix + '(' + control + ');}',
+                   expected=dict(kind='return-i64', decimal='42'))
+
+
+def expanded_cases():
+    yield from cases()
+    yield from four_slot_cases()
+
+
+def default_cases():
+    for kind, param, test, override in [
+        ('bool', 'bool ok? = true', 'ok', 'ok=false'),
+        ('string', 'string host? = "api.com"', 'host == "api.com"', 'host="local"'),
+    ]:
+        prefix = ('fnc check(' + param + ', int n): int {if (' + test + ') {return n;} return 0;} '
+                  'pub fnc main():int{val n=42; return check')
+        for name, args, result in [('implicit', ['n: 42'], '42'), ('pun', [':n'], '42'),
+                                   ('override', [':n', override], '0')]:
+            yield dict(id='default-' + kind + '-' + name,
+                       source=prefix + ' ' + ' '.join(args) + '\n}',
+                       control=prefix + '(' + ', '.join(args) + ');}',
+                       expected=dict(kind='return-i64', decimal=result))
+
+
+def diagnostic_cases():
+    prefix = 'fnc f(int a, int b):int{return a*10+b;} pub fnc main():int{return f '
+    for code, call in [('UNKNOWN', 'a: 4 extra=2'), ('DUPLICATE', 'a: 4 a=2'),
+                       ('MISSING', 'a: 4'), ('ORDER', 'a: 4, 2')]:
+        yield dict(id='diagnostic-' + code.lower(), source=prefix + call + ';}',
+                   expected=dict(kind='semantic-or-syntax-rejection', artifact=False,
+                                 code='E_NAMED_' + code))
+
+
 def method_cases():
     """Extra qualification for compilers with nominal call support."""
     for name, prefix, call, control in [
@@ -102,7 +175,7 @@ def constructor_cases():
 
 
 def run(command, **kwargs):
-    return subprocess.run(command, timeout=180, check=True, **kwargs)
+    return subprocess.run(command, timeout=kwargs.pop("timeout", 180), check=True, **kwargs)
 
 
 def native(options, work, suite):
@@ -137,7 +210,8 @@ int main(void) {
             result = subprocess.run(command, capture_output=True, timeout=60)
             if expected is None:
                 if (result.returncode <= 0 or not result.stderr or result.stdout or artifact.exists()
-                        or b'panicked' in result.stderr):
+                        or b'panicked' in result.stderr
+                        or case['expected'].get('code', '').encode() not in result.stderr):
                     raise RuntimeError(case['id'], result.stderr)
                 continue
             if result.returncode:
@@ -165,11 +239,29 @@ def main():
     parser.add_argument('--classpath', help='compiler classes and dependencies')
     parser.add_argument('--jdk', type=Path, default=os.getenv('JAVA_HOME'))
     group = parser.add_mutually_exclusive_group()
+    group.add_argument('--expanded', action='store_true', help='base and four-slot coverage')
+    group.add_argument('--diagnostics', action='store_true', help='require a specific diagnostic code')
+    group.add_argument('--defaults', action='store_true', help='bool and string default arguments')
+    group.add_argument('--expressions', action='store_true', help='positional expressions and grouped calls')
     group.add_argument('--bindings', action='store_true', help='run generics and literal defaults')
     group.add_argument('--constructors', action='store_true', help='run the explicit constructor cases')
     group.add_argument('--methods', action='store_true', help='run the three extra nominal profile cases')
+    parser.add_argument('--shard', metavar='INDEX/COUNT', help='zero-based round-robin subset')
     options = parser.parse_args()
-    suite = list(binding_cases() if options.bindings else constructor_cases() if options.constructors else method_cases() if options.methods else cases())
+    generate = next((fn for active, fn in [
+        (options.expanded, expanded_cases), (options.expressions, expression_cases),
+        (options.diagnostics, diagnostic_cases), (options.defaults, default_cases), (options.bindings, binding_cases), (options.constructors, constructor_cases),
+        (options.methods, method_cases),
+    ] if active), cases)
+    suite = list(generate())
+    if options.shard is not None:
+        try:
+            index, count = map(int, options.shard.split('/'))
+        except ValueError:
+            parser.error('expected an integer shard INDEX/COUNT')
+        if not 0 <= index < count <= len(suite):
+            parser.error('require 0 <= INDEX < COUNT <= suite size')
+        suite = suite[index::count]
     with TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         if options.backend in ('java', 'graal'):
@@ -181,15 +273,15 @@ def main():
             for case in suite:
                 for key in ('source', 'control'):
                     if key in case:
-                        value = case['expected'].get('decimal', 'reject')
+                        value = case['expected'].get('decimal', case['expected'].get('code', 'reject'))
                         encoded = base64.b64encode(case[key].encode()).decode()
                         lines.append(f"{case['id']}-{key} {value} {encoded}\n")
             run([options.jdk / 'bin/java', '--enable-native-access=ALL-UNNAMED',
                  '-cp', str(work) + os.pathsep + options.classpath, 'dev.oreslang.NamedLineRun'],
-                input=''.join(lines).encode())
+                input=''.join(lines).encode(), timeout=max(180, len(suite)))
         elif options.backend in ('js', 'rs'):
             run(['node', HERE / 'guest.mjs', options.backend, options.compiler.resolve(), work],
-                input=json.dumps(suite).encode())
+                input=json.dumps(suite).encode(), timeout=max(180, len(suite)))
         else:
             native(options, work, suite)
     print(options.backend, 'passed', len(suite), 'cases including',

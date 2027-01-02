@@ -12,16 +12,19 @@ public class NamedLineRun {
     String[] parts=line.split(" ");
     String text=new String(Base64.getDecoder().decode(parts[2]));
     String path=parts[0]+".atto";
+    boolean namedDiagnostic=parts[1].startsWith("E_NAMED_");
+    boolean reject=namedDiagnostic || parts[1].equals("reject");
     try {
       var program=OresCompiler.parseAndTypeCheckStrictAtto(text);
-      if(parts[1].equals("reject")) {System.out.println("UNEXPECTED ACCEPT "+path);failures++;continue;}
+      if(reject) {System.out.println("UNEXPECTED ACCEPT "+path);failures++;continue;}
       try(var lease=OresLanguage.openPrecheckedProgram(path,text,program)){
         long result=ctx.eval(Source.newBuilder(OresLanguage.ID,text,path).mimeType(OresLanguage.MIME_TYPE).buildLiteral()).asLong();
         System.out.println(path+" "+result);
         if(result!=Long.parseLong(parts[1])) failures++;
       }
     }catch(Exception error){
-      boolean expected=parts[1].equals("reject") && error instanceof IllegalArgumentException;
+      boolean expected=reject && error instanceof IllegalArgumentException
+          && (!namedDiagnostic || error.toString().contains(parts[1]));
       System.out.println((expected?"REJECT ":"FAIL ")+path+" "+error.toString().split("\n")[0]);
       if(!expected)failures++;
     }

@@ -56,3 +56,33 @@ compiler, including 194 paired programs and 17 rejections. The default
 examples exercise integer literals on ordinary file-level functions.
 These profiles do not qualify arbitrary default expressions, generic
 specializations, object layouts or actor runtimes.
+
+## Expanded qualification
+
+Use the same compiler and runtime flags shown above. Select one profile per run.
+
+| Profile | Paired programs | Rejections | Scope |
+| --- | ---: | ---: | --- |
+| `--expanded` | 829 | 229 | Base suite plus four-parameter binding |
+| `--expressions` | 12 | 0 | Positional locals, arithmetic, function results, grouped nested calls |
+| `--defaults` | 6 | 0 | Boolean and string literals, omission, shorthand and overrides |
+| `--diagnostics` | 0 | 4 | Require the unknown, duplicate, missing and ordering codes |
+
+The expanded profile includes the original 194 programs. For each of 24
+argument orders, the first three label styles vary independently. The
+fourth is their sum modulo three. Every choice of any three positions
+therefore sees all 27 style combinations. A decimal result of 1234 tests
+the slot order. Each order also has three spellings of three invalid
+bindings. The unknown label has a declared lexical value so an unresolved
+variable cannot by itself explain the failure.
+
+With the four profiles above plus `--methods`, `--constructors` and
+`--bindings`, expect 1,097 cases per compiler, including 860 paired programs
+and 237 rejections. Each paired program must return its independently
+declared result. Only the diagnostics profile requires specific error codes.
+Run `python3 -B -m unittest test_matrix` from this directory to verify generation.
+
+For parallel runs add `--shard INDEX/COUNT`. Run every integer index from
+zero through COUNT minus one on the same build. Shards select disjoint
+round-robin subsets. For instance, `--expanded --shard 0/4` selects the
+first quarter. A single shard cannot qualify the whole suite.

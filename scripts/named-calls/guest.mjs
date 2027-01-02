@@ -11,9 +11,10 @@ const { compileProgramV2: compileJS, ProgramCompileError } = js
 const input = join(work, 'guest.atto');
 const output = join(work, 'guest.wasm');
 
-function compile(source, reject, id) {
+function compile(source, reject, id, code) {
   if (js) {
-    if (reject) return assert.throws(() => compileJS(source), ProgramCompileError, id);
+    if (reject) return assert.throws(() => compileJS(source),
+      error => error instanceof ProgramCompileError && (!code || error.code === code), id);
     return Buffer.from(compileJS(source));
   }
   writeFileSync(input, source);
@@ -23,6 +24,7 @@ function compile(source, reject, id) {
   if (reject) {
     assert.ok(result.status > 0 && result.stderr && !existsSync(output), id);
     assert.doesNotMatch(result.stderr, /panicked/);
+    if (code) assert.ok(result.stderr.includes(code), id + " " + result.stderr);
     return;
   }
   assert.equal(result.status, 0, id + ' ' + result.stderr);
@@ -39,7 +41,7 @@ async function execute(bytes) {
 }
 
 for (const c of JSON.parse(readFileSync(0, 'utf8'))) {
-  const actual = compile(c.source, !c.control, c.id);
+  const actual = compile(c.source, !c.control, c.id, c.expected.code);
   if (c.control) {
     const control = compile(c.control, false, c.id);
     assert.equal(await execute(actual), BigInt(c.expected.decimal), c.id);
