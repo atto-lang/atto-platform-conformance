@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 
 const rows = {
-  java: ['jvm','native-image'], net: ['native-aot'], rs: ['wasm','native'],
+  java: ['jvm','native-image'], graal: ['truffle','jit','hybrid'],
+  net: ['native-aot'], rs: ['wasm','native'],
   llvm: ['native'], cranelift: ['native'], forge: ['jit','aot'],
   js: ['node','browser'], wasm: ['node','browser'], wasmtime: ['host'],
   rust: ['native'], mini: ['native'], atto: ['bootstrap'],
@@ -21,7 +22,7 @@ const actions = [
   'Swap a compatible provider, reject a bad version and recover.',
   'Compare typed symbols and source spans with another producer.'
 ]
-const harness = {'java/jvm':3888,'net/native-aot':1233,'rs/wasm':2269}
+const harness = {'net/native-aot':1233,'rs/wasm':2269}
 const profiles = Object.entries(rows).flatMap(([repo,modes])=>modes.map(mode=>repo+'/'+mode))
 const pin = 'd9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec'
 const matrix = profiles.map(profile=>{
@@ -52,14 +53,16 @@ const table = cells=>'| '+cells.join(' | ')+' |'
 const md = [
   '# Compiler parity','',
   'Each row is a separate target. Pending means no result imported here. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.','',
+  'Direct Java produces JVM classes for a jar or Native Image. Graal profiles require evidence of Truffle interpretation, optimized guest execution, or a native runtime with guest JIT respectively. Native Image alone cannot establish hybrid execution.','',
+  'The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull/3888) uses a polyglot Context. It establishes neither direct bytecode execution nor a specific Graal execution tier.','',
   table(['Profile',...features]),table(features.map(()=> '---').concat('---')),
   ...matrix.map(({profile,cells})=>table([profile,...cells])),'',
   '## First acceptance tests','',
   ...features.map((name,i)=>'- **'+name+'** — '+actions[i]),'',
   'See [resource cleanup](https://github.com/atto-lang/atto-platform-conformance/issues/2004) and [actor contracts](https://github.com/atto-lang/atto-platform-conformance/pull/2305). Require compiler commit, profile, fixture and artifact digests, executed steps and case outcomes before promotion. Record expected rejections separately from infrastructure errors.','',
   '## Reproduce','',
-  'Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Each must match Git blob '+pin+'.','',
-  '~~~sh','node matrix.mjs > README.md','node matrix.mjs check','node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON"','node matrix.mjs plan','~~~','',
+  'Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Append the Graal copy to audit both siblings. Each must match Git blob '+pin+'.','',
+  '~~~sh','node matrix.mjs > README.md','node matrix.mjs check','node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON" "$GRAAL_JSON"','node matrix.mjs plan','~~~','',
   'Use node matrix.mjs gaps for a read-only comparison with [compiler parity](https://github.com/orgs/atto-lang/projects/28/views/2). Review gaps before running node matrix.mjs publish with an authorized gh session. Run one publisher at a time. It only adds missing feature/profile drafts to project 28. A failed status assignment leaves an unclassified draft for manual review. Existing cards are never modified.',''
 ].join('\n')
 const drafts = matrix.flatMap(({profile,cells})=>features.map((feature,i)=>({
@@ -106,19 +109,26 @@ switch(cmd){
   case 'gaps': sync(false); break
   case 'publish': sync(true); break
   case 'check':
-    assert.equal(drafts.length,152)
+    assert.equal(drafts.length,176)
     assert.equal(drafts.filter(d=>d.status==='UNSUPPORTED').length,1)
     assert.equal(missing(drafts).length,0)
-    assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,151)
+    assert.equal(missing([{title:'[Borrow] java/jvm — earlier wording'}]).length,175)
     assert.throws(()=>missing([drafts[0],drafts[0]]),/duplicate/)
-    assert.equal(Object.keys(rows).length,14)
-    assert.equal(new Set(profiles).size,19)
-    assert.equal(matrix.flatMap(r=>r.cells).length,152)
-    assert.equal(matrix.flatMap(r=>r.cells).filter(c=>c.startsWith('[Harness]')).length,3)
+    assert.equal(Object.keys(rows).length,15)
+    assert.equal(new Set(profiles).size,22)
+    assert.equal(matrix.flatMap(r=>r.cells).length,176)
+    assert.equal(matrix.flatMap(r=>r.cells).filter(c=>c.startsWith('[Harness]')).length,2)
+    for (const profile of ['java/jvm','java/native-image','graal/truffle','graal/jit','graal/hybrid']) {
+      assert.deepEqual(matrix.find(r=>r.profile===profile).cells,Array(8).fill('Pending'))
+      const other = profile.startsWith('java/') ? 'graal/truffle' : 'java/jvm'
+      const gaps=missing([{title:'[Borrow] '+other}])
+      assert.ok(gaps.some(d=>d.key==='[Borrow] '+profile))
+      assert.ok(!gaps.some(d=>d.key==='[Borrow] '+other))
+    }
     assert.equal(readFileSync(new URL('./README.md',import.meta.url),'utf8'),md)
     break
   case 'audit':
-    assert.equal(files.length,3)
+    assert.ok(files.length===3 || files.length===4)
     for(const file of files) console.log(file,audit(readFileSync(file)))
     break
   default: throw Error('unknown command')
