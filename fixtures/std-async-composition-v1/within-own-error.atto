@@ -1,0 +1,18 @@
+// The step fails first: its own error comes out, not the time limit.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc broken(): int { await sleep(1); throw new Error("boom"); }
+pub susp fnc main(): void {
+  val outcome = await Future.settle(timer.within<int>(ms(60000), susp || : int -> broken()));
+  tell(outcome);
+}

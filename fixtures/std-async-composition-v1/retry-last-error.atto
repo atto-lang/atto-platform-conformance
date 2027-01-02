@@ -1,0 +1,23 @@
+// After the last attempt it fails with the error of that attempt.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc fails(Channel<int> runs): int {
+  val int run = readch runs;
+  throw new Error("failure " + run.to_string());
+}
+pub susp fnc main(): void {
+  val Channel<int> runs = Channel.new<int>(5);
+  for (const n of [1, 2, 3, 4, 5]) { writech runs, n; }
+  val outcome = await Future.settle(timer.retry<int>(3, ms(1), ms(2), susp || : int -> fails(runs)));
+  tell(outcome);
+}

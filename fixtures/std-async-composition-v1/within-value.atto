@@ -1,0 +1,8 @@
+// A step that is fast enough gives its value.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc quick(): int { await sleep(1); return 7; }
+pub susp fnc main(): void {
+  stdio.stdout.write(await timer.within<int>(ms(60000), susp || : int -> quick()));
+}
