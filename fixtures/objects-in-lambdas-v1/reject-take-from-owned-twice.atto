@@ -10,11 +10,11 @@ pub fnc main(): int {
     stdio.println("ran");
     val step = new Step(21);
     let mut int sum = 0;
-    match step.item over
+    match take! step.item over
         on Some(v) -> { val Item mine = take! v; set sum <- mine.n; }
         on None -> { }
     end
-    match step.item over
+    match take! step.item over
         on Some(v) -> { val Item mine = take! v; set sum <- sum + mine.n; }
         on None -> { }
     end

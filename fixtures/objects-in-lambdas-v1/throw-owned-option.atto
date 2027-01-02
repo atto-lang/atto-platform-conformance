@@ -1,5 +1,5 @@
 fnc check(rebind Option<Error> reason): int {
-    match reason over
+    match take! reason over
         on Some(e) -> { throw! e; }
         on None -> { return 21; }
     end

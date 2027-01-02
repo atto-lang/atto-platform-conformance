@@ -18,7 +18,8 @@
     "OL06": "An object that the function owns can be given away, and one that is held can be read",
     "OL07": "An object that a field holds may not be taken or thrown through a match",
     "OL08": "An Error that is only lent cannot be thrown",
-    "OL09": "A function may take a value out of a field of an object that it owns, and that uses up the whole object"
+    "OL09": "A function may take a value out of a field of an object that it owns, with `match take!`, and the value is then gone from that object",
+    "OL10": "A `match` without `take!` only lends: an arm cannot take or throw what it names, also when the function owns the subject"
   },
   "cases": [
     {
@@ -300,6 +301,36 @@
       "text": [
         "E_BORROW",
         "E_MOVE_UNPROVEN",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-take-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE",
+        "E_LIFETIME",
+        "E_OWNERSHIP",
+        "NET_NOMINAL_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-throw-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE",
         "E_LIFETIME",
         "E_OWNERSHIP",
         "NET_NOMINAL_OWNERSHIP"
