@@ -18,8 +18,10 @@ allocator reclamation, suspended waits or actor isolation.
 
 Use a clean compiler checkout and run Maven compile and dependency:build-classpath
 with `-Dmdep.outputFile=target/shared-stdlib-classpath`. From the compiler root run
-`python3 ../atto-platform-conformance/tools/reactive_jvm.py MODE ../atto-spec`.
+`node ../atto-platform-conformance/tools/reactive_jvm.mjs MODE ../atto-spec`.
 The spec checkout must contain the commit in `tools/reactive_signals.py`.
+Use `inventory` to compare the exact 152 inputs and expectations against
+that independent loader before adding the three library programs.
 
 * `direct` calls StaticNominalAotCompiler once per input. Only compiled guest
   classes and runtime support enter the JAR. It runs with -Xint before the
