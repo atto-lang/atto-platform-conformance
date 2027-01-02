@@ -13,7 +13,7 @@ pub gen* outer(): Iterator<int> {
 pub fnc main(): int {
   let int total = 0;
   for const value of outer() {
-    total = total + value;
+    set total <- total + value;
   }
   return total;
 }

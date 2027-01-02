@@ -3,7 +3,7 @@
   "contract": "atto-pipeline-stage-unwind-extension-v1",
   "base_registry": {
     "path": "contracts/execution-context-unwind-v1.json",
-    "git_blob_sha": "bb2e96dd96a1c43061b84818af63a8ea66e83fec"
+    "git_blob_sha": "69271646bf8ef5a26c27bb527b921c56fde3bae7"
   },
   "status": "TARGET_NOT_CERTIFIED",
   "backends": [

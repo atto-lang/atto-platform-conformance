@@ -13,7 +13,7 @@ pub suspend gen* values(): AsyncIterator<int> {
 pub async fnc main(): int {
   let int total = 0;
   for await const value of values() {
-    total = total + value;
+    set total <- total + value;
   }
   return total;
 }

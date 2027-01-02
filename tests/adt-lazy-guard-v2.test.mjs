@@ -56,7 +56,7 @@ test('all browser input fixtures have pinned original Git blob hashes',()=>{
     assert.match(src,/\bwhen\b/);
     if(row.path==='fixtures/adt-lazy-guard-v2/pass/non-returning-arm-selects-once.atto'){
       assert.match(src,/\bmatch\s+optional\(\)\s+over\b/);
-      assert.match(src,/\bresult\s*=\s*42\s*;/);
+      assert.match(src,/\bset result <- 42\s*;/);
       assert.match(src,/\breturn\s+result\s*;/);
     }else{
       assert.match(src,/\b(?:match|switch)<int>/);

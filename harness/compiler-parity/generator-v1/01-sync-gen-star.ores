@@ -7,7 +7,7 @@ pub gen* values(): Iterator<int> {
 pub fnc main(): int {
   let int total = 0;
   for const value of values() {
-    total = total + value;
+    set total <- total + value;
   }
   return total;
 }
