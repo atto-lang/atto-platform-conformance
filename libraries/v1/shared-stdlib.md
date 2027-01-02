@@ -369,7 +369,7 @@ new base and retain its production source pins.
 | Draft | Head / tree | Core | Alloc | Std | Verification |
 | --- | --- | ---: | ---: | ---: | --- |
 | [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `4574af30c47af6e2578ed33ab6b5b35331eb675f` / `3bbd65506ea1ce65505a9d9712b3f16415245f5b` | 84.99% | 100% | 76.18% | 1,540 external Stage-0 scalar cases and a 31-check math/hash/cell guest returned 42. The host-projected source driver passed 187 programs, 346 denials and the imported guest linked with Clang returned 42. Latest origin jobs pending. |
-| [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `a66b4ce5ac926765f8f88e36e6f9716b9756d485` / `1159cfdfd61e6ba3bdbfb510bb73db05176610ee` | 91.33% | 96.72% | 74.84% | 35 library harness cases, 42 executed targeted JUnit tests; all ten new guests returned 42; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
+| [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `14aab2264059d78f32cb0aa95937101e34b378bc` / `a6e45adb69c890ce922365b866655209587c2195` | 91.33% | 96.72% | 76.46% | 160 actual replay guest receipts across the legacy and canonical imports, 14 proof/reference workflow jobs under local tools, four registry/package JUnit tests. Prior head's shared core and arena receipts are retained. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
@@ -392,6 +392,23 @@ three combined-condition fixtures; the newly built Rust draft passed all five
 core units. Its hosted assertion and test-result guests were rejected by
 generic-constraint and constructor-arity admission respectively. These runs
 establish cross-backend source evidence only.
+
+The Java draft's latest adoption pins canonical `alloc/replay_stream` at
+`879c6b45309a144a115f7e81b001749b5c51248e`, with one local forwarding
+`window` export that preserves the existing relative-path API. Every prior
+pinned unit's bytes remain unchanged. The assembled replay source SHA-256 is
+`1ffce2c3801376630d5d80c82c3d2651f88750bc9bc43e3df309a8baad372ecc`.
+The exact committed source audit reports 84.92% total Atto bytes. The
+unchanged guest fixture executed 80 ordered checks through the relative path
+and another 80 through `atto.alloc/replay_stream`, using canonical
+`new_window`. Compile-only executions produced no guest receipts. The
+four registry/package JUnit tests passed; the 14 exact-head model/reference
+jobs passed using local Z3 5.4.2 and JDK25 ARM64 for the JVM reference lane.
+All proof model and mutation-oracle hashes and expected outputs were retained.
+The origin JDK21 x64 gate is separate. Earlier exact head
+`a66b4ce5ac926765f8f88e36e6f9716b9756d485` supplied the 35 library harness
+cases, 42 executed targeted JUnit tests, ten launcher guests and arena
+differential receipts in the preceding comparison.
 
 The realtime alloc gap is its preallocated trace-ring admission policy. The
 candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
