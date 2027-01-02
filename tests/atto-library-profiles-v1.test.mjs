@@ -51,7 +51,7 @@ test("transitive capability closure and forbidden upward dependencies reject",()
 });
 
 test("every atto-source compiler has a closed unverified evidence slot",()=>{
- const backends=["atto","cranelift","forge","hdl","java","js","llvm","net","realtime","rs","wasm"];
+ const backends=["atto","cranelift","forge","graal","hdl","java","js","llvm","net","realtime","rs","wasm"];
  assert.deepEqual(Object.keys(manifest.evidence),backends);
  assert.ok(backends.every(name=>manifest.evidence[name]==="NOT_EXECUTED"));
  for(const name of backends){
@@ -100,4 +100,14 @@ test("mutations cannot promote fabricated backend or weaken the profile split",(
  mutate(m=>m.freestanding.forbiddenArtifactFeatures.splice(0,1));
  mutate(m=>m.fixtures[0].file="../escape.atto");
  mutate(m=>m.sourceSuffix=".ores");
+});
+
+test("hosted and actor branches share alloc but require separate entry imports",()=>{
+ const worker=mod("worker","actor",["mailbox"],["memory"]);
+ const host=mod("host","std",["os_io"],["memory"]);
+ const memory=mod("memory","alloc",["allocator"]);
+ assert.equal(check("std+actor",[app("worker","host"),worker,host,memory]).visited.length,4);
+ for(const [from,to] of [[worker,host],[host,worker]]){
+  assert.throws(()=>check("full",[app(from.id),{...from,imports:[to.id]},to,memory]),/upward or actor/);
+ }
 });

@@ -67,6 +67,11 @@
       "receipt": null
     },
     {
+      "backend": "graal",
+      "execution": "NOT_EXECUTED",
+      "receipt": null
+    },
+    {
       "backend": "llvm",
       "execution": "NOT_EXECUTED",
       "receipt": null
