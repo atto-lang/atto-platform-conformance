@@ -6,6 +6,11 @@ on:
     paths: ['formal/Q15PartitionReduction.smt2', 'formal/Q15PartitionReference.c', '.github/workflows/q15-partition-reference.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: q15-partition-reference-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   reference:
     runs-on: ubuntu-24.04

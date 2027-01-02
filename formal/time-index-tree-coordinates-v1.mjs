@@ -33,7 +33,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const dir=new URL('../fixtures/time-index-tree-coordinates-v1/',import.meta.url);
 const k=readFileSync(new URL('kernels.atto',dir));
-assert.equal(createHash('sha1').update('blob '+k.length+'\0').update(k).digest('hex'),'f48da3b9a16c1bfbc413a2281ca4d95c14c569df');
+assert.equal(createHash('sha1').update('blob '+k.length+'\0').update(k).digest('hex'),'fd24ef5ea81229ce67bf9f57fea17d5910719c6d');
 const got=generate();
 assert.equal(got.cases.length,50);
 assert.deepEqual(got.cases,JSON.parse(readFileSync(new URL('vectors.json',dir),'utf8')));

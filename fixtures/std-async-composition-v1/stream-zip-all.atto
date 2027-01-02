@@ -1,0 +1,19 @@
+// Any number of streams of one type give one row, up to the shortest.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> a = Channel.new<int>(8);
+  writech a, 1;
+  writech a, 2;
+  writech a, 3;
+  a.close();
+  val Channel<int> b = Channel.new<int>(8);
+  writech b, 10;
+  writech b, 20;
+  writech b, 30;
+  b.close();
+  val Channel<int> c = Channel.new<int>(8);
+  writech c, 7;
+  writech c, 8;
+  c.close();
+  stdio.stdout.write(await stream.zip_all([stream.from_ch(a), stream.from_ch(b), stream.from_ch(c)]).collect(10));
+}

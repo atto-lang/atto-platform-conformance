@@ -16,7 +16,7 @@
     {
       "id": "ACTOR_SEND_STOP",
       "path": "source-actor-send.ores",
-      "gitBlobSha": "3050260bd65b019a2b00191fba9086971409511b",
+      "gitBlobSha": "869b8c06d69d79f87832e0b994308f8e7f96c5e9",
       "expectedOutcome": "exit-43",
       "llvmExistingTestName": "source_actor_compiled_native_lifecycle",
       "scope": "single actor send, stop, terminal message accounting",
@@ -31,7 +31,7 @@
     {
       "id": "ACTOR_INTERLEAVED_STOP",
       "path": "source-actor-interleaved-stop.ores",
-      "gitBlobSha": "c7488835f34e926dfa4c8766c8917301fe84da09",
+      "gitBlobSha": "8881d03d3b2efb2c5e1b70c5e6c124485840e5b7",
       "expectedOutcome": "exit-43",
       "llvmExistingTestName": "source_actor_compiled_native_lifecycle",
       "scope": "two actor source effect order and explicit stop",
@@ -46,7 +46,7 @@
     {
       "id": "ACTOR_SEND_AFTER_STOP_REJECT",
       "path": "source-actor-send-after-stop.ores",
-      "gitBlobSha": "ba046cb355fd16d9b5f6f7b39ace45356ef497db",
+      "gitBlobSha": "0e65ad08fefe2f32a02b04fa7da0d762b07cbcf0",
       "expectedOutcome": "reject",
       "expectedLlvmDiagnostic": "actor message sent after stop",
       "llvmExistingTestName": "source_actor_compiled_native_lifecycle",

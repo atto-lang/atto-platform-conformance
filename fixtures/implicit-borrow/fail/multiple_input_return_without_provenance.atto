@@ -3,7 +3,8 @@
 // Conditional returns from two owners require a declared source relationship.
 define class Child as pub let int value = 21; end
 fnc choose(bool flag, Child left, Child right): Borrow<Child> {
-  if flag then return left; else return right; fi
+  if flag do return left; fi
+  return right;
 }
 pub fnc main(): int {
   val a = new Child();

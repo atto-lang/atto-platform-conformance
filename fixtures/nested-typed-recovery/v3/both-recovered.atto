@@ -4,7 +4,7 @@ fnc inner(int a,int b):int {
     } finally {}
 }
 fnc handle_outer(int a,int b,int c,int d):int {
-    try { return (inner(a,b)+c)/d; } catch(err) {
+    try { return Integer.div_trunc(inner(a,b)+c, d); } catch(err) {
         if err is type ArithmeticOverflowError { return -91; } else { throw err; }
     } finally {}
 }

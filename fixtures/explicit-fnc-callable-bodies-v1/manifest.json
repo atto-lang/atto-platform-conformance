@@ -17,7 +17,7 @@
     {
       "id": "html-anonymous",
       "path": "fixtures/explicit-fnc-callable-bodies-v1/html-anonymous.atto",
-      "git_blob": "7b7304552eca4a5da20ca22479a1ec98696e42a0",
+      "git_blob": "236a49ba8dc174a834a70af98025df40e22f2f84",
       "expected": {
         "compile": "accept",
         "guest_result_i64": "42"
@@ -37,7 +37,7 @@
     {
       "id": "html-marked-paren",
       "path": "fixtures/explicit-fnc-callable-bodies-v1/html-marked-paren.atto",
-      "git_blob": "91a4f7a0ad0bdd4f0b22d7fb0c7854156edaefb0",
+      "git_blob": "c030d53196f4084ee0bab93803d2e1457c53a093",
       "expected": {
         "compile": "accept",
         "guest_result_i64": "42"
@@ -57,7 +57,7 @@
     {
       "id": "html-named",
       "path": "fixtures/explicit-fnc-callable-bodies-v1/html-named.atto",
-      "git_blob": "e73da945c5413ddfa4d8a52eb627fd9669c17258",
+      "git_blob": "36f32a2084dc32b1759d24070d021adfecc2faf3",
       "expected": {
         "compile": "accept",
         "guest_result_i64": "42"
@@ -77,7 +77,7 @@
     {
       "id": "html-pipe",
       "path": "fixtures/explicit-fnc-callable-bodies-v1/html-pipe.atto",
-      "git_blob": "3f4a5f855cc9073988436da33e73c85d9cd2f89d",
+      "git_blob": "be1cf1bb5f866d3de754a8685d83effe1c1ab7fd",
       "expected": {
         "compile": "accept",
         "guest_result_i64": "42"

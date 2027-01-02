@@ -1,0 +1,11 @@
+// `rebind mut` can be written through, lent to and given a value.
+define class Item as
+  pub let int x;
+end
+fnc grow(rebind mut Item item): int { set item.x <- item.x + 5; return item.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(1);
+  val int lent = grow(borrow! a);
+  val int given = grow(take! a);
+  return lent * 10 + given;
+}

@@ -1,0 +1,127 @@
+{
+  "schema": "atto.async-is-susp.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-function-types-and-async.md",
+  "status": "NOT_EXECUTED",
+  "notes": "async is an alias of susp. Every program exists in both spellings and must give the same result or the same rejection. Run with bin/std-async-composition-v1.mjs --suite async-is-susp-v1. A compiler that fails the susp twin of a case gets no credit for the async one. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "A01": "A call evaluates to the declared result, not to a Future",
+    "A02": "task { } makes the Future",
+    "A03": "A trap spans the suspensions of its body",
+    "A04": "A call is not a Future",
+    "A05": "An ordinary function cannot call one",
+    "A06": "async cannot be combined with another suspension marker"
+  },
+  "cases": [
+    {
+      "source": "call-yields-the-value-susp.atto",
+      "plan_ids": [
+        "A01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "call-yields-the-value-async.atto",
+      "plan_ids": [
+        "A01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "task-makes-a-future-susp.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "task-makes-a-future-async.atto",
+      "plan_ids": [
+        "A02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "trap-after-a-wait-susp.atto",
+      "plan_ids": [
+        "A03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "trap-after-a-wait-async.atto",
+      "plan_ids": [
+        "A03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-future-result-susp.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "fail",
+      "text": "Future",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-future-result-async.atto",
+      "plan_ids": [
+        "A04"
+      ],
+      "expect": "fail",
+      "text": "Future",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-ordinary-caller-susp.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": "ready",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-ordinary-caller-async.atto",
+      "plan_ids": [
+        "A05"
+      ],
+      "expect": "fail",
+      "text": "ready",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-duplicate-async-susp.atto",
+      "plan_ids": [
+        "A06"
+      ],
+      "expect": "fail",
+      "text": "duplicate",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-duplicate-susp-async.atto",
+      "plan_ids": [
+        "A06"
+      ],
+      "expect": "fail",
+      "text": "duplicate",
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-duplicate-async-async.atto",
+      "plan_ids": [
+        "A06"
+      ],
+      "expect": "fail",
+      "text": "duplicate",
+      "before_guest_code": true
+    }
+  ]
+}

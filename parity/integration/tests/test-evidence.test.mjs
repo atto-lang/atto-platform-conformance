@@ -11,7 +11,7 @@ test('36 real Node test process produces verifiable TAP summary', async()=>{
  try {
   const file=join(root,'probe.test.mjs');
   await writeFile(file,`import test from 'node:test'; import assert from 'node:assert/strict'; test('actual arithmetic',()=>assert.equal(6*7,42));\n`);
-  const p=spawnSync(process.execPath,['--test',file],{encoding:'utf8',env:{PATH:process.env.PATH,HOME:process.env.HOME}});
+  const p=spawnSync(process.execPath,['--test','--test-reporter=tap',file],{encoding:'utf8',env:{PATH:process.env.PATH,HOME:process.env.HOME}});
   assert.equal(p.status,0,p.stderr);
   const result=assessProcess(p);
   assert.equal(result.counts.tests,1);assert.equal(result.counts.pass,1);

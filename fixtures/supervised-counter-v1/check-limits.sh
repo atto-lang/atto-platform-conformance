@@ -12,7 +12,7 @@ plan() {
         echo "  worker.send(1); val r$i = (await worker.outputs.next()).value.unwrap(); stdio.stdout.write(r$i.value);"
         i=$((i+1))
     done
-    sed -n '/stop worker;/,$p' "$root/counter.atto"
+    sed -n '/stop! worker;/,$p' "$root/counter.atto"
 }
 plan 64 > "$tmp/full.atto"
 plan 65 > "$tmp/over.atto"

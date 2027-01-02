@@ -1,0 +1,8 @@
+// Rejected: non-bool predicate.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(16);
+  writech ch, 1;
+  ch.close();
+  val s = stream.filter(stream.from_ch(ch), |int x| -> x + 1);
+}

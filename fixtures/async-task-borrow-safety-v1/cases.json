@@ -15,8 +15,8 @@
   "gpu-borrow-without-fence-reject": "define class Buffer as pub let int length=1; end pub async fnc main():int{let Buffer b=new Buffer();let Future<int> f=gpu task{return (rt borrow b).length;};return await f;}",
   "borrowed-future-payload-reject": "define class Box as pub let int value=1; end pub async fnc main():Future<Box>{let Box owner=new Box();return task{return rt borrow owner;};}",
   "task-contextual-identifier-ok": "pub fnc main():int{let int task=41;return task+1;}",
-  "mutex-owned-capture-ok": "pub fnc moveMutex(Mutex<int> lock):Future<void>{let Future<void> f=task{let Mutex<int> moved=lock;return;};return f;}",
-  "send-wrapper-capture-ok": "define class SendWrapper as pub let Mutex<int> lock; end pub fnc moveWrapper(SendWrapper owner):Future<void>{let Future<void> f=task{let SendWrapper moved=owner;return;};return f;}",
-  "rc-owned-capture-reject": "pub fnc moveRc(Rc<int> owner):Future<void>{let Future<void> f=task{let Rc<int> moved=owner;return;};return f;}",
-  "non-send-wrapper-launder-reject": "define class UnsafeWrapper as pub let Rc<int> value; end pub fnc moveWrapper(UnsafeWrapper owner):Future<void>{let Future<void> f=task{let UnsafeWrapper moved=owner;return;};return f;}"
+  "mutex-owned-capture-ok": "pub fnc move_mutex(Mutex<int> lock):Future<void>{let Future<void> f=task{let Mutex<int> moved=lock;return;};return f;}",
+  "send-wrapper-capture-ok": "define class SendWrapper as pub let Mutex<int> lock; end pub fnc move_wrapper(SendWrapper owner):Future<void>{let Future<void> f=task{let SendWrapper moved=owner;return;};return f;}",
+  "rc-owned-capture-reject": "pub fnc move_rc(Rc<int> owner):Future<void>{let Future<void> f=task{let Rc<int> moved=owner;return;};return f;}",
+  "non-send-wrapper-launder-reject": "define class UnsafeWrapper as pub let Rc<int> value; end pub fnc move_wrapper(UnsafeWrapper owner):Future<void>{let Future<void> f=task{let UnsafeWrapper moved=owner;return;};return f;}"
 }

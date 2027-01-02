@@ -1,0 +1,7 @@
+// A dotted name with an `as ... end` body.
+define module foo.bar as
+  pub fnc one(): int { return 42; }
+end
+pub fnc main(): int {
+  return foo.bar.one();
+}

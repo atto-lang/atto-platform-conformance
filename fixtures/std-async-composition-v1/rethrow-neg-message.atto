@@ -1,0 +1,2 @@
+// Only an Error can be thrown, not its message.
+pub fnc main(): int { try { return 1; } catch (e) { throw! e.message; } }

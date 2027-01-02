@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A14: stages compose. The first stage closing b ends the second stage.
 susp fnc dbl(int x): int { rt cooperate; return x * 2; }
 susp fnc inc(int x): int { rt cooperate; return x + 1; }
@@ -14,8 +15,8 @@ pub susp fnc main(): void {
     a.close();
     return;
   };
-  val Future<int> first = Future.map_limit(a, 3, dbl, b);
-  val Future<int> second = Future.map_limit(b, 2, inc, c);
+  val Future<int> first = future.map_limit(a, 3, dbl, b);
+  val Future<int> second = future.map_limit(b, 2, inc, c);
   let mut int n = 0;
   while n < 4 {
     stdio.stdout.write(readch c);

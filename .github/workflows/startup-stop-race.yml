@@ -7,6 +7,11 @@ on:
     paths: ['verification/formal/atto_startup_stop_race.py', '.github/workflows/startup-stop-race.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: startup-stop-race-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   reference:
     runs-on: ubuntu-24.04

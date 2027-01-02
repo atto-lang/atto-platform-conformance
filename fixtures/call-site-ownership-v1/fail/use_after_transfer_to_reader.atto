@@ -1,0 +1,11 @@
+// expect-error: E_MOVED
+// The transfer ends the caller's use, although the function only reads.
+define class Item as
+  pub let int x;
+end
+fnc look(rebind Item item): int { return item.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val int n = look(take! a);
+  return n + a.x;
+}

@@ -1,0 +1,10 @@
+// One name is declared twice, in different body forms.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+define module foo.bar as
+  pub fnc two(): int { return 2; }
+end
+pub fnc main(): int {
+  return 42;
+}

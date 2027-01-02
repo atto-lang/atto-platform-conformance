@@ -8,7 +8,7 @@
     {
       "id": "typed-map-hooks-and-open-keys",
       "file": "known-open-hooks.ores",
-      "sourceGitBlobSha1": "d5a25bf5577141d0c953537fad61b3dcf016755a",
+      "sourceGitBlobSha1": "6c6ac97995edd11fa6873bb9ad6dde120f77e098",
       "expect": "accept",
       "expectedStdout": "PPGhelloGtrueRGtrue",
       "javaGraal": "equivalent-source-junit-verified",

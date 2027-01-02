@@ -13,6 +13,11 @@ on:
       - '.github/workflows/pqc-actor-admission-reference.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: pqc-actor-admission-reference-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   finite-reference:
     runs-on: ubuntu-latest

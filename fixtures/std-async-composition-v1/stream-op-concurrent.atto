@@ -1,0 +1,8 @@
+// A pipeline cannot be read by another task while its owner reads it.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> ch = Channel.new<int>(4);
+  val it = stream.map(stream.from_ch(ch), |int x| -> x);
+  let Future<bool> first = task { val step = await it.next(); return step.ended; };
+  val second = await it.next();
+}

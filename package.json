@@ -6,7 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node scripts/run-source-free-tests.mjs",
+    "test:suites": "node --test 'suites/**/*.test.mjs' 'suites/**/*.test.js'",
     "inspect": "node bin/conformance.mjs",
     "check:integration": "node bin/check-org-integration.mjs",
     "check:compatibility": "node bin/check-compatibility-release.mjs",

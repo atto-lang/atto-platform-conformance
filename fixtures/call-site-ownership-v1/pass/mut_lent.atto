@@ -1,0 +1,10 @@
+// The function only writes, so the caller may lend and keep the value.
+define class Item as
+  pub let int x;
+end
+fnc bump(mut Item item): void { set item.x <- item.x + 1; return; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  bump(borrow! a);
+  return a.x;
+}

@@ -6,8 +6,8 @@ The five required backends are Java/GraalVM, LLVM, Wasm, Forge and .NET Native A
 
 ## Contract
 
-- `define serial http actor` normalizes to an HTTP actor with immutable `requestConcurrency=1`, `messageConcurrency=1` metadata, identical to the explicit declaration.
-- `requestConcurrency` counts outstanding request lifetimes. `messageConcurrency` counts message lifetimes per request. These are not OS-thread counts and never authorize two simultaneous physical guest turns in one actor incarnation.
+- `define serial http actor` normalizes to an HTTP actor with immutable `request_concurrency=1`, `message_concurrency=1` metadata, identical to the explicit declaration.
+- `request_concurrency` counts outstanding request lifetimes. `message_concurrency` counts message lifetimes per request. These are not OS-thread counts and never authorize two simultaneous physical guest turns in one actor incarnation.
 - Invalid, duplicate, nonliteral or unsupported >1 configurations fail closed; source HTTP actors without an installed transport adapter cannot silently fall back to ordinary mailboxes.
 - Suspend/cancel/retry must maintain exact admission ownership, sealed actor-state exclusivity and generation-fenced exchange claims.
 - **Graceful shutdown is two-phase:** stop admitting **new requests** while existing admitted requests retain permission to finish bounded messages. A later forced stop seals **both** request and message admission and cancels logical leftovers; no active physical turn may be retired early.
@@ -40,8 +40,8 @@ Three unchanged .atto files are pinned by exact **Git blob SHA-1** in
 | Source | Git blob SHA-1 | Java expectation | Other four current compiler expectations |
 | --- | --- | --- | --- |
 | `serial-1x1.atto` | `7564a770934d2374ec5166a353c2c9bb3c383bdf` | Typed/optimized policy = HTTP (1,1) | Explicit unsupported diagnostic; no guest artifact |
-| `explicit-1x1.atto` | `d2e5ebaffaaa26bfe6e117aaa8b36a6eb33937e1` | Same policy and class AST as alias | Explicit unsupported diagnostic; no guest artifact |
-| `unsupported-3x4.atto` | `6987e72d70ae509522f7e050a494c0aef721a653` | Compiler rejection; never silently narrow to (1,1) | Explicit unsupported diagnostic; no guest artifact |
+| `explicit-1x1.atto` | `b5cb80ba4e7653674dfd8440abb7b194f28cda28` | Same policy and class AST as alias | Explicit unsupported diagnostic; no guest artifact |
+| `unsupported-3x4.atto` | `a88f89c55eb5051f85964c15ad5d220e10501a87` | Compiler rejection; never silently narrow to (1,1) | Explicit unsupported diagnostic; no guest artifact |
 
 At the audited branch heads, **18/18 Git blob comparisons matched** across
 this repo and Java, LLVM, Wasm, Forge, and .NET. Their locations are recorded
@@ -110,7 +110,7 @@ DONE cleanup is handed off to a host cleanup dispatcher.
 
 The existing Java transport still uses the JDK HTTP server. This work does
 not establish nonblocking-NIO guest HTTP actor lowering, a full
-`requestConcurrency`/`messageConcurrency` runtime quota implementation,
+`request_concurrency`/`message_concurrency` runtime quota implementation,
 or cross-backend HTTP runtime parity.
 
 **Evidence boundary:** The Java JDK 25/GraalVM tests are authored but

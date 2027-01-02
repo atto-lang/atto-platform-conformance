@@ -166,7 +166,7 @@
       "id": "host-geometry-call",
       "expectation": "negative",
       "path": "fixtures/gpu-launch-v1/negative-host-geometry-call.atto",
-      "gitBlobSha": "d3a51edb6947007472cc733781cfaef5d4a75046",
+      "gitBlobSha": "088622420b2b5968acb08e5410c1734e25860b86",
       "expectedDiagnostic": "GPU-LAUNCH-003",
       "observedResult": "NOT_EXECUTED"
     },

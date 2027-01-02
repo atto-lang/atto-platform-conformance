@@ -7,6 +7,11 @@ on:
     paths: ['contracts/fixtures/nested-direct-codec-v1.json', 'tests/nested-direct-codec-reference.py', '.github/workflows/nested-direct-codec-reference.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: nested-direct-codec-reference-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   host-only:
     runs-on: ubuntu-24.04

@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "scripts": {
     "compile": "tsp compile .",
-    "test": "node --test validate-contracts.test.mjs"
+    "test": "node --test validate-contracts.check.mjs"
   },
   "devDependencies": {
     "@typespec/compiler": "1.17.0",

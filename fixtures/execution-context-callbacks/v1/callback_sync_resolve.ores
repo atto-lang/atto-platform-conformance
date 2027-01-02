@@ -14,7 +14,7 @@ async fnc immediate_callback() => int {
 }
 
 pub async routine main() => void {
-  val value = await immediate_callback();
+  val value = immediate_callback();
   stdio.println(value);
   return;
 }

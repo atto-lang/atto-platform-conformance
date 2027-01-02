@@ -1,0 +1,99 @@
+{
+  "schema": "atto.m4.cross-backend-actor-fixture.v1",
+  "version": 2,
+  "supersedes": "contracts/m4-shared-actor-counter-v1.json",
+  "change": "The two stop statements use `stop!`, because `stop` is an ordinary name (atto-spec #1223). The actor is `serial`, because its handler names a field directly. Nothing else differs from version 1; operations and expected results are the same.",
+  "fixture": "fixtures/m4/shared_actor_counter_v2.atto",
+  "source_git_blob_sha": "3606636154f054faaece0d4c82373faa972686f9",
+  "scope": "exact identical .atto source bytes, not identical machine code or security sandbox",
+  "actor_kind": "Counter",
+  "actor_instances": 2,
+  "operations": [
+    {
+      "actor": "first",
+      "kind": "spawn"
+    },
+    {
+      "actor": "second",
+      "kind": "spawn"
+    },
+    {
+      "actor": "first",
+      "kind": "send",
+      "value": 7,
+      "expected_state": 7
+    },
+    {
+      "actor": "second",
+      "kind": "send",
+      "value": 9,
+      "expected_state": 9
+    },
+    {
+      "actor": "first",
+      "kind": "send",
+      "value": 8,
+      "expected_state": 15
+    },
+    {
+      "actor": "first",
+      "kind": "stop"
+    },
+    {
+      "actor": "second",
+      "kind": "stop"
+    }
+  ],
+  "expected": {
+    "return_i64": 43,
+    "sends": 3,
+    "stops": 2,
+    "final_actor_states": {
+      "first": 15,
+      "second": 9
+    },
+    "rolling_digest_rule": "digest = checked_i64(digest * 31 + post_message_state) in global send order, starting from 0",
+    "rolling_digest": 7021
+  },
+  "required_evidence": {
+    "compilation": "real .atto compiler generates application-specific native guest code (no runtime interpreter)",
+    "source_identity": "exact source Git blob SHA and SHA256 in compiled-guest manifest",
+    "runtime": "native binary/tenant VM executes the guest; provide exact executable CI job SHA",
+    "observable_guest_return": "return 43 must be observed in executed native guest",
+    "extended_message_telemetry": "message counts and rolling digest may be claimed only if runtime actually exposes them",
+    "tenant_security": "independently enforced and adversarially tested; never implied by actor-owned arenas",
+    "zero_gc": "independently measured with collector counters, RSS bounds and arena reclamation"
+  },
+  "backend_evidence": {
+    "llvm": {
+      "status": "NOT_EXECUTED"
+    },
+    "graalvm-native": {
+      "status": "NOT_EXECUTED"
+    },
+    "wasm": {
+      "status": "UNSUPPORTED_ACTOR_ABI"
+    },
+    "forge": {
+      "status": "NOT_EXECUTED"
+    },
+    "net": {
+      "status": "NOT_EXECUTED"
+    }
+  },
+  "claim_levels": [
+    "source-blob-identical",
+    "guest-compiled",
+    "guest-executed",
+    "return-observed",
+    "message-trace-observed",
+    "security-enforced"
+  ],
+  "notes": [
+    "Do not label a host C test, byte-identical source, scalar-only AOT, or LLVM linker build as cross-backend actor-executed parity.",
+    "LLVM tenant VM must report return/result evidence independently of GraalVM's synchronous-only pilot; missing instrumentation remains NOT_OBSERVED.",
+    "Actions on PR merge refs or incomplete/check-skipped jobs are not accepted as exact source-head guest proof.",
+    "Version 1 and its evidence records stay unchanged. They describe runs of the version 1 bytes and do not certify this version.",
+    "A backend may move from NOT_EXECUTED only with an exact-head run of these bytes."
+  ]
+}

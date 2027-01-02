@@ -1,6 +1,6 @@
 pub fnc main(): void {
   let Task<int> r = nb {
-    let int x = await fetchAsync();
+    let int x = await fetch_async();
     return x + 1;
   };
   let int answer = await r;

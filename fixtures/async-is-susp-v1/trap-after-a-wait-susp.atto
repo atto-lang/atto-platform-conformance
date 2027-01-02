@@ -1,0 +1,3 @@
+susp fnc ready(): int { rt cooperate; return 1; }
+trap susp fnc fails(): int { val n = ready(); throw! new Error("x"); }
+pub susp fnc main(): int { val Result<int, Error> r = fails(); return r.is_err() ? 42 : 0; }

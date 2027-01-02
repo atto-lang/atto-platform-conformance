@@ -25,7 +25,7 @@ Example partial config for a Java checkout built at the checkout commit with Mav
 
 Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
 
-Exit zero requires all four PASSED_SUITE outcomes. Each requires a successful full inventory and real server suite, including concurrent traffic, drain, bounded rendering, exact escaped pages and the six actor profiles. The serial and concurrent one-worker routes must report peaks of one and at least two respectively, and the pooled example must exercise four reusable workers. The runner records checkout revisions and launcher digests. Review build provenance separately, especially for wrapper scripts. The runner cannot attest AOT code generation, certify an arbitrary launcher, or qualify other applications.
+Exit zero requires all four PASSED_SUITE outcomes. Each requires a successful full inventory, the exact program and module counts of the Spin checkout, and the real server suite, including concurrent traffic, drain, bounded rendering, exact escaped pages and the six actor profiles. The serial and concurrent one-worker routes must report peaks of one and at least two respectively, and the pooled example must exercise four reusable workers. The runner records checkout revisions and launcher digests. Review build provenance separately, especially for wrapper scripts. The runner cannot attest AOT code generation, certify an arbitrary launcher, or qualify other applications.
 
 ## Independent LLVM and Cranelift HTTP text actor slices
 
@@ -70,12 +70,26 @@ every backend with the same admitted workload.
 
 ## Complete mixed Spin and stdio CLI performance
 
-`benchmark-spin-mixed.py` measures the real mixed HTTP application. Supply a
-native guest executable and its ordinary launcher arguments. Every measured
+`benchmark-spin-mixed.py` measures the real mixed HTTP application. Supply the
+compiled guest executable and its grants. The runner adds the carrier setting. Every measured
 HTTP response must match its expected route, actor mode and exact body. The
 persistent mode also verifies physical socket identity. Use equal carrier and
 client counts across backends and rotate repeated sequential runs. A failed
 trial records the guest exit/error rather than silently omitting requests.
+
+Every runner takes `--backend` and `--carriers` and passes the count the way
+that backend reads it: `--carriers N` for a native CLI guest, the third
+positional argument for a native HTTP guest, and `ATTO_ROOT_CARRIERS` for .NET.
+Native guests ignore the variable. The runners first check that the guest
+rejects a count of zero, and reports record how the count was passed. It is not
+a measurement of the carriers a guest started; only the text actor slice above
+reads that from guest metrics.
+
+After SIGTERM a guest must exit 0; the .NET process host may also report its
+completed shutdown as 143. A guest killed by the signal fails. A timeout kills
+everything the command started, including processes in other process groups.
+The rules live in `harness.py`, and `test_harness.py` (run by `npm test`)
+checks them against fake guests and compilers.
 
 `benchmark-stdio.py` measures a compiled CLI variant on identical repeated
 fixture JSONL with a real read-only SQLite database and log, explicit exact file
@@ -101,8 +115,8 @@ build receipts alongside these measurements.
 
 Use `stdio-matrix.py` with clean Git snapshots of the demo, the compiler,
 the specification and shared source. The LLVM and Cranelift lanes additionally
-pin the native runtime checkout. The runner invokes each backend's real source
-compiler, checks the emitted build receipt and binary/object hashes, and
+pin the native runtime checkout. The runner builds the compiler from its clean
+checkout, invokes it, checks the emitted build receipt and binary/object hashes, and
 executes the demo's exact golden (5), hosted (12), and quota (3) probes at
 explicitly configured one and four main carriers. The actor pipeline also runs
 three live failure/retirement probes at each carrier count. Each failure
@@ -121,8 +135,10 @@ python3 -B tools/demo-parity/stdio-matrix.py \
   --out /tmp/atto-cli-net-matrix
 ```
 
-For LLVM use `--backend llvm --compiler /absolute/atto-llvm`; for Cranelift
-use `--backend cranelift --compiler /absolute/orescranelift`. Both need a
+LLVM and Cranelift take `--backend llvm` or `--backend cranelift` and need
+Cargo. `--compiler BINARY` skips the build for debugging; nothing then ties the
+binary to the recorded commit, so the result is `PASSED_COMPILER_UNVERIFIED`
+and the exit is nonzero. Both need a
 `--runtime-root /absolute/atto-source.llvm` checkout containing the common
 native source CLI linker. Supply native toolchain paths through their normal
 environment variables. Use `--variant` for targeted debugging; a complete
@@ -131,8 +147,7 @@ The Java compiler is read-only for the current integration lane.
 
 The specification/shared source identities record the context used for
 qualification. The compiler's own embedded library source and actual linked
-runtime remain bound to its build receipt. Independently verify the trusted
-prebuilt compiler's build provenance and run the previous Spin wave after
+runtime remain bound to its build receipt. Run the previous Spin wave after
 compiler/runtime changes. `PASSED_SUITE` records execution of this application
 suite with matching receipts; it does not certify every language feature or
 the independent review/merge gate.

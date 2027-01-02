@@ -1,0 +1,42 @@
+; Local transfer lattice for two error channels. No instruction-level proof.
+(set-logic QF_BV)
+(declare-const local (_ BitVec 2))
+(declare-const handler (_ BitVec 2))
+(declare-const x (_ BitVec 2))
+(declare-const y (_ BitVec 2))
+(declare-const z (_ BitVec 2))
+(define-fun subset ((a (_ BitVec 2)) (b (_ BitVec 2))) Bool (= (bvand a b) a))
+(define-fun transfer ((incoming (_ BitVec 2))) (_ BitVec 2) (bvand (bvor local incoming) (bvnot handler)))
+; Monotonic transfer in the subset order.
+(push)
+(assert (subset x y))
+(assert (not (subset (transfer x) (transfer y))))
+(check-sat)
+(pop)
+; Transfer distributes over binary union.
+(push)
+(assert (not (= (transfer (bvor x y)) (bvor (transfer x) (transfer y)))))
+(check-sat)
+(pop)
+; Induction step: every post-fixed upper bound contains the next iterate.
+(push)
+(assert (subset x z))
+(assert (subset (transfer z) z))
+(assert (not (subset (transfer x) z)))
+(check-sat)
+(pop)
+; A handled channel cannot appear in residual summary.
+(push)
+(assert (not (= (bvand (transfer x) handler) #b00)))
+(check-sat)
+(pop)
+; Ignoring callee errors is not equivalent.
+(push)
+(assert (not (= (transfer x) (transfer #b00))))
+(check-sat)
+(pop)
+; A nonempty residual is possible.
+(push)
+(assert (not (= (transfer x) #b00)))
+(check-sat)
+(pop)

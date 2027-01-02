@@ -1,0 +1,5 @@
+// Rejected: an empty list.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val s = stream.merge<int>([]);
+}
