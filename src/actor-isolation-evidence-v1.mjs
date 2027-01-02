@@ -1,7 +1,7 @@
 // Source-free SHAPE validator. Never authenticates GitHub or awards guest parity.
 export const ISOLATION_SCHEMA = "oreslang.actor-isolation.evidence.v1";
 export const ISOLATION_FIXTURE = "contracts/v1/actor-isolation/actor-isolation-v1.ores";
-export const ISOLATION_BLOB = "2120772dea0e55bff6af95fec059555d9f4ea99b";
+export const ISOLATION_BLOB = "afc61521a12725362499ec89ad3902506cfb7899";
 export const ISOLATION_BACKENDS = Object.freeze(["java", "llvm", "net", "wasm", "forge", "cranelift"]);
 export const ISOLATION_CASES = Object.freeze([
   ["independent_private_state", "guest-runtime"],

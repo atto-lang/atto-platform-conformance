@@ -3,7 +3,7 @@
 // reference and LLVM native backends (canonical spec spelling: as ... end,
 // type-first field, self receiver, bare method, worker.stop()).
 define actor Worker as
-  let int total = 0;
+  state { let int total = 0; }
   pub on_message(int n): int {
     self.total = self.total + n;
     return self.total;
