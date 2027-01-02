@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: atto-lang/atto-borrow-checker.rs
-          ref: e31de78d2a3ac942731b43d3943d19e3b42c62ab
+          ref: cfa98208ec4008ac15e8ee17487abc1259bcc7b0
           path: checker
           persist-credentials: false
       - name: Run the independent Rust checker and compare the recorded guest results
@@ -43,8 +43,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C checker rev-parse 'HEAD^{tree}')" = 31d999c03e6c6212efbf20d16c0cd090076fe8b0
+          test "$(git -C checker rev-parse 'HEAD^{tree}')" = b25ba011e3aa2d19ce871a74d151a7a75b0ba5c1
           cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml --bin standalone
+          cargo test --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" -p atto-borrow-checker --test source_task_ownership
           cargo build --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" --no-default-features --bin atto-borrow-check
           runner=tools/ownership-contract/target/debug/standalone
           for version in v2 v3; do
