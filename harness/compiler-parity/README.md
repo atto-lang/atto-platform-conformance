@@ -1,6 +1,6 @@
 > **AI agent instructions (organization-wide):** Before working on code, issues, or pull requests, read and follow the [organization `AGENTS.md`](https://github.com/atto-lang/.github/blob/main/AGENTS.md), including its **merge-first stealth-development policy**. Honor any repository-local `AGENTS.md`, explicit holds, and GitHub-enforced rules.
 
-# atto-compilers-parity-testing
+# AttoLang compiler parity harness
 
 ## Guest execution requirements
 
@@ -15,7 +15,14 @@ Differential testing and behavioral parity verification across AttoLang compiler
 
 ## Naming migration and language authority
 
-This repository is maintained at [atto-lang/atto-compilers-parity-testing](https://github.com/atto-lang/atto-compilers-parity-testing); use `https://github.com/atto-lang/atto-compilers-parity-testing.git` for Git remotes and canonical `.atto` source examples. The normative language contract is [atto-spec](https://github.com/atto-lang/atto-spec), with executable guest evidence tracked by [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance). Follow current ownership, borrowing, effects, actor, and syntax rules there; do not infer implemented features from a README or unexecuted CI.
+The current home is [harness/compiler-parity in atto-lang/atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance/tree/main/harness/compiler-parity). Open issues and pull requests in [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance). Run the commands in this guide from the harness directory.
+
+```sh
+git clone https://github.com/atto-lang/atto-platform-conformance.git
+cd atto-platform-conformance/harness/compiler-parity
+```
+
+[atto-spec](https://github.com/atto-lang/atto-spec) defines the language contract. Use `.atto` for new source. The parity runner follows single- and double-quoted relative imports. A path without an extension inherits the importing file's `.atto` or `.ores` suffix. A missing `.atto` dependency fails even if a legacy sibling exists. Keep pinned `.ores` fixtures and published wire identifiers intact.
 
 ## Purpose
 
@@ -29,11 +36,18 @@ Compare same-program semantics across independent compiler/runtime backends.
 
 ## Validation
 
+Check the import graph and backend inventory from `harness/compiler-parity`.
+
+```sh
+cargo test --locked --manifest-path tools/parity-runner/Cargo.toml -- --test-threads=1
+node --test tests/atto-backend-inventory.test.mjs
+```
+
 Validation should rely on checked-in tests and exact-commit CI results. When reporting parity, distinguish **passed**, **failed**, **unsupported**, and **not executed**. Avoid inferring guest-runtime support from host-only tests.
 
 ## Status and development
 
-This README records the intended role of this repository; it is not a claim of feature completeness. Consult the source tree and workflow files for actual implementation and verified build commands. Contributions should preserve compatibility with the canonical language contract.
+Consult the harness source and the [repository workflows](../../.github/workflows) for executable checks and build commands. Contributions should preserve compatibility with the canonical language contract.
 
 ## Ecosystem
 
@@ -41,11 +55,11 @@ This README records the intended role of this repository; it is not a claim of f
 - [Language specification](https://github.com/atto-lang/atto-spec)
 - [Cross-platform conformance](https://github.com/atto-lang/atto-platform-conformance)
 
-## Repository ownership and contribution routing
+## Harness ownership and contribution routing
 
 **Belongs here:** Differential execution harnesses, normalizers, mismatch triage and regressions across independent AttoLang compilers.
 
-**Belongs elsewhere:** Canonical semantics belong in atto-spec; primary feature fixtures and formal backend receipts belong in atto-platform-conformance.
+Keep canonical semantics in [atto-spec](https://github.com/atto-lang/atto-spec). The [parent conformance repository](../../README.md) tracks primary feature fixtures and formal backend receipts.
 
 **Security and portability boundary:** Compare identical source and equivalent flags/inputs; include diagnostic and rejection parity, deterministic replay and exact-head executed negative cases.
 
@@ -55,7 +69,7 @@ AttoLang is the canonical project name; new source, examples and documentation u
 
 ## Legacy provenance and transfer verification
 
-The historical predecessor, `ores-truffle-oreslang/oreslang-compilers-parity-testing` (historical Oreslang provenance, not the active project), is archived; the current `atto-lang/atto-compilers-parity-testing` has a separate numeric GitHub repository ID. AttoLang's canonical developer and compiler CLI names are `atto` and `attoc`; certify their availability separately for every backend. Preserve working legacy `.ores` fixtures and package/CLI aliases until their canonical `.atto` replacements are verified. The scope is compiler-pinned cross-backend source corpora, differential tests and negative compiler admission checks, not implementing language features or treating host-only CI as guest execution.
+The archived repositories `ores-truffle-oreslang/oreslang-compilers-parity-testing` and [atto-lang/atto-compilers-parity-testing](https://github.com/atto-lang/atto-compilers-parity-testing) have distinct numeric GitHub repository IDs. Preserve these identities in historical receipts and evidence. AttoLang's canonical developer and compiler CLI names are `atto` and `attoc`. Verify their availability separately for every backend and preserve working legacy package and CLI aliases.
 
 [atto-lang](https://github.com/atto-lang) owns language and portable tooling; [atto-co](https://github.com/atto-co) separately governs managed infrastructure, tenant hosting, identity and billing. Any future original-ID transfer or commercial carve-out requires separate owner authorization and independent security review. Inventory exact SHA/tree, numeric ID, access, protections, PRs, releases, packages, runners, secrets, deploy keys, apps, webhooks, Pages, consumers and rollback ownership; verify identity and retest after an authorized transfer. Never mirror private source without authorization. Zero-step jobs are NOT_EXECUTED; host/reference checks are not compiled guest evidence.
 
