@@ -12,7 +12,7 @@ define pattern PipeMessages as
 end
 
 define actor Source<messages=PipeMessages> as
-    let result: int = 0;
+    state { let int result = 0; }
     receive(Message m) {
         do match m over {
             on Signal.Data as n {
@@ -27,7 +27,7 @@ define actor Source<messages=PipeMessages> as
 end
 
 define actor Transform<messages=PipeMessages> as
-    let value: int = 0;
+    state { let int value = 0; }
     receive(Message m) {
         do match m over {
             on Signal.Data as n {
@@ -44,7 +44,7 @@ define actor Transform<messages=PipeMessages> as
 end
 
 define actor Sink<messages=PipeMessages> as
-    let value: int = 0;
+    state { let int value = 0; }
     receive(Message m) {
         do match m over {
             on Signal.Data as n {

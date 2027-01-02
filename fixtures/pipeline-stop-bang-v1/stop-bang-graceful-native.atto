@@ -1,8 +1,9 @@
 // Atto native stop! must preserve existing graceful stop lowering and ActorRef ownership.
 define actor Worker as {
-  const base: int = 40;
-  let total: int = 0;
-  pub fnc on_message(int n): int { return base + n; }
+  state { let int base = 40; }
+  pub fnc on_message(int n): int {
+    return self.handle_state(critical-read |s| -> s.base + n);
+  }
 }
 pub fnc main(): int {
   const worker = spawn Worker();

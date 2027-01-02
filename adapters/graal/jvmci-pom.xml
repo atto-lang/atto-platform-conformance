@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.atto.conformance</groupId>
+  <artifactId>graal-jvmci</artifactId>
+  <version>1</version>
+  <!-- Resolve the optimizer separately from the guest language class path. -->
+  <dependencies>
+    <dependency>
+      <groupId>org.graalvm.compiler</groupId>
+      <artifactId>compiler</artifactId>
+      <version>25.3.4.1</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,6 +1,6 @@
 // A synchronous handler may not export an outstanding native borrowed owner.
 define actor Worker as {
-  let total: int = 0;
+  state { let int total = 0; }
   pub fnc on_message(int n): int {
     const temporary: owned int = n + 1;
     return rt borrow temporary;

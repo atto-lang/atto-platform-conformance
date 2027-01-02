@@ -1,5 +1,6 @@
 // Linux host qualification for an explicit native profile, never for tenant VMs.
 import assert from 'node:assert/strict';
+import {truffleSession} from './truffle.mjs';
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -20,9 +21,10 @@ const digest = createHash('sha256').update(readFileSync(image)).digest('hex');
 const budget = createNativeBudget(1);
 const grant = {profile:'regular',package:pkg,symbol,signature:'archive-session-v1',
   mode:'project',manager,helper,store,manifest,digest,workDir:db,budget};
+let truffle;
 const targets = [[llvm,'llvm','ll'],[forge,'forge','s']];
 if (c) targets.push([c,'c','c']);
-for (const [label,ext] of Object.entries({rust:'s',rs:'o',cranelift:'o',java:'java',net:'cs',gcc:'c',zig:'zig',qbe:'ssa',mlir:'mlir',haskell:'ll',ocaml:'ssa',lean:'ll',atto:'c',compcert:'c'})) {
+for (const [label,ext] of Object.entries({rust:'s',rs:'o',cranelift:'o',java:'java',graal:'truffle',net:'cs',gcc:'c',zig:'zig',qbe:'ssa',mlir:'mlir',haskell:'ll',ocaml:'ssa',lean:'ll',atto:'c',compcert:'c'})) {
   const dir=process.env['ATTO_SESSION_'+label.toUpperCase()];
   if (dir) targets.push([resolve(dir),label,ext]);
 }
@@ -31,7 +33,7 @@ const ccomp=process.env.CCOMP;
 let compiler;
 if (preview) targets.push([resolve(preview),'compcert-preview','c']);
 const cc = process.env.CC || 'cc';
-function run(bin,args,input,deny=false,cwd=tmp,raw=false) {
+function run(bin,args,input,deny=false,cwd=tmp,raw=false,identity) {
   const r = spawnSync(bin,args,{cwd,input,timeout:180000,maxBuffer:4000000});
   if (r.error) throw r.error;
   assert.equal(r.signal,null);
@@ -39,6 +41,7 @@ function run(bin,args,input,deny=false,cwd=tmp,raw=false) {
     assert.ok(r.status>0,bin+' unexpectedly accepted '+args.join(' '));
     assert.equal(r.stdout.length,0);
   } else assert.equal(r.status,0,bin+' '+args.join(' ')+' '+r.stderr);
+  if (!deny && identity) assert.match(r.stderr.toString(),identity);
   return raw ? r.stdout : r.stdout.toString();
 }
 const prefix='import store from "native:archive_store"; pub fnc main(Bytes payload): int { const NativeHandle<store.Archive> db = store.open_blocking(); ';
@@ -60,7 +63,7 @@ const invalid = [
   prefix+Array.from({length:65},(_,i)=>append.replace('row','r'+i)).join('')+'return r0; }'
 ];
 function compile([dir,label,ext],source,scenario) {
-  const driver=join(dir,'driver'), stem=join(tmp,label+'-'+scenario);
+  const driver=ext==='truffle'?truffle.checker:join(dir,'driver'), stem=join(tmp,label+'-'+scenario);
   const emit=stem+'.'+ext, obj=stem+'.o';
   const args=['--native-session-v1','regular',pkg,symbol,digest,file];
   if (!scenario) for (const bad of invalid) {
@@ -70,11 +73,14 @@ function compile([dir,label,ext],source,scenario) {
   writeFileSync(file,source);
   for (const [index,value] of [[1,'tenant'],[2,'bad'],[3,'bad'],[4,'bad']])
     run(driver,args.with(index,value),undefined,true);
-  writeFileSync(emit,run(driver,args,undefined,false,tmp,true));
+  const output=run(driver,args,undefined,false,tmp,true);
   const program=stem;
+  let execute=(argv,input,deny)=>run(program,argv,input,deny,db);
+  if (ext==='truffle') execute=truffle.bind(output);
+  else writeFileSync(emit,output);
   if (ext==='java' || ext==='cs') {
     run('/bin/sh',[join(dir,'native-deps/link.sh'),emit,program,llvm]);
-  } else {
+  } else if (ext!=='truffle') {
     if (label==='compcert') {
       run(ccomp,['-c','-o',obj,emit]);
     } else if (ext==='ll' || ext==='mlir') {
@@ -98,11 +104,11 @@ function compile([dir,label,ext],source,scenario) {
   const wrong=(digest[0]==='0'?'1':'0')+digest.slice(1);
   const host=['regular',pkg,symbol,digest,sentinel,manifest,helper,store,'0'];
   for (const [index,value] of [[0,'tenant'],[1,'other'],[2,'other'],[3,wrong],[8,'00']]) {
-    run(program,host.with(index,value),Buffer.alloc(0),true,db);
+    execute(host.with(index,value),Buffer.alloc(0),true);
     assert(!existsSync(marker),label+' contacted manager for denied field '+index);
   }
   return (input,deny=false,profile='regular',length=input.length) =>
-    run(program,[profile,pkg,symbol,digest,manager,manifest,helper,store,String(length)],input,deny,db);
+    execute([profile,pkg,symbol,digest,manager,manifest,helper,store,String(length)],input,deny);
 }
 
 // Test actual emitted plans across the same exhaustive four-step lifetime
@@ -166,6 +172,9 @@ try {
   run(probe,[],undefined,true,db);
   assert(existsSync(join(db,'manager-started')));
   rmSync(join(db,'manager-started'));
+  if (process.env.ATTO_SESSION_GRAAL) {
+    truffle=truffleSession({run,tmp,db,digest,dir:resolve(process.env.ATTO_SESSION_GRAAL)});
+  }
   differential();
   run(cc,['-std=c17','-Wall','-Wextra','-Werror','-c',join(llvm,'native-deps/launch.c'),'-o','launch.o']);
   const base='schema_version="1"\n[project]\nroot="."\nname="test"\nversion="1"\n[entrypoints]\nmain="main.atto"\n';
@@ -215,6 +224,7 @@ assert.equal(names.size,inventory.length);
 for (const name of measured) assert(inventory.find(t=>t.repository===name)?.adapter);
 const pending=inventory.filter(t=>!measured.has(t.repository)).map(t=>t.repository);
 console.log(JSON.stringify({profile:'archive-session-v1',executed:[...measured],notExecuted:pending,
+  truffle:truffle?'jvm-interpreter':undefined,
   bootstrap:measured.has('atto-source.atto')?['atto-source.atto']:[],
   emitterOnly:preview?['atto-source.compcert']:[],compiler}));
 if (process.env.ATTO_REQUIRE_ALL==='1' && pending.length) process.exitCode=1;

@@ -21,11 +21,24 @@ Six cases start with `core-`. They use only `int` mail, scalar and `String` stat
 node run.mjs dotnet.mjs ATTO_SOURCE_NET COMPILER_DIR RUNTIME_DIR [RUN_DLL]
 node run.mjs native.mjs llvm ATTO_LLVM ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
 node run.mjs native.mjs cranelift ATTOC_CRANELIFT ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
-node run.mjs java.mjs LAUNCHER
+node run.mjs java.mjs JAVA JAVA_CHECKOUT
+node run.mjs graal.mjs JAVA GRAAL_CHECKOUT
 node run.mjs rust-wasm.mjs ATTOC ATTO_LANG_GITHUB_IO/play
 ```
 
-`scripts/compile-shared-program.sh` in atto-source.net says how to build the two .NET directories. `LAUNCHER` is any command that takes the arguments of `dev.oreslang.launcher.OresMain`. `RUN_DLL` is a command that runs a `.dll` on another .NET, such as a 32-bit one. `SANITIZE` is 1 for AddressSanitizer and `thread` for ThreadSanitizer.
+`scripts/compile-shared-program.sh` in atto-source.net says how to build the two .NET directories. `RUN_DLL` is a command that runs a `.dll` on another .NET, such as a 32-bit one. `SANITIZE` is 1 for AddressSanitizer and `thread` for ThreadSanitizer.
+
+Use the classpath from the corresponding pinned checkout. Run
+`mvn -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt`
+in that checkout. Pass `java` and the checkout root. The JVM starts from that directory so it finds
+the matching native carrier library under `target/native`. Record the checkout commit alongside the results.
+
+The [execution decision](https://github.com/atto-lang/atto-spec/blob/6b4dae81f8e736251bcd98c85d5127ed1c8413db/decisions/2026-12-31-backend-execution-modes.md)
+requires separate results. Java uses ActorProgramAotCli once per source and starts
+the generated class in a separate JVM each round. Graal checks and runs the source
+through Truffle on the JVM with guest optimization disabled. Neither adapter
+measures Native Image or an optimizing Graal runtime. The previous launcher-only
+invocation cannot identify direct compilation and is no longer accepted.
 
 Options come first: `--jobs N`, `--rounds N` to repeat each program, `--only NAME,NAME`.
 
@@ -33,18 +46,18 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a comp
 
 `node --test tests/actor-heap-v1.test.mjs` checks the case file and the runner. It does not compile Atto.
 
-## Results, 2027-01-01
+## Historical results, 2027-01-01
 
 | Backend | Commit | Pass | Fail | Not executed |
 | --- | --- | --- | --- | --- |
 | .NET | `26ec1409b` | 26 | 0 | 0 |
 | LLVM | `e833d421f1` | 24 | 0 | 2 |
 | Cranelift | `a8dd8f4c`, runtime `e833d421f1` | 24 | 0 | 2 |
-| Java | `77395662f3` ([atto-source.java#4301](https://github.com/atto-lang/atto-source.java/pull/4301)) | 12 | 0 | 14 |
+| Java repository, legacy evaluator | `77395662f3` ([atto-source.java#4301](https://github.com/atto-lang/atto-source.java/pull/4301)) | 12 | 0 | 14 |
 | Rust/Wasm | `71fa83e9` ([atto-source.rs#2570](https://github.com/atto-lang/atto-source.rs/pull/2570)) | 6 | 0 | 20 |
 | Graal | | | | NOT_EXECUTED |
 
-Java ran on Linux arm64 with the JIT off, 10 rounds. The others ran on macOS arm64. The six `core-` cases pass on all five.
+The legacy Java-repository run used the evaluator on Linux arm64 with the JIT off, 10 rounds. The others ran on macOS arm64. The six `core-` cases pass on all five.
 
 Repeated runs on Linux, each with the same result as in the table:
 

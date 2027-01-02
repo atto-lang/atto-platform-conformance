@@ -1,0 +1,341 @@
+{
+  "schema": "atto.protocol-actors.v1",
+  "source": "atto-lang/atto-source.java@830a021d60cf190f0ce602bd1e06a8bb61319bad",
+  "cases": [
+    {
+      "file": "pass/ended_after_a_catch.atto",
+      "sha256": "2a82d825fa45f39938ec24c4994d08f05addeaf117b34b958ef2eb92552f2a73",
+      "stdout": [
+        "refused 7",
+        "caught",
+        "sum 42"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/failed_step.atto",
+      "sha256": "2d1ccacd4953b56f8c7b0f70cd76a38f79702a0d67b86732d60de2011d04a9a5",
+      "stdout": [
+        "no next step"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/file_session.atto",
+      "sha256": "f099c18e160a62dd538acd8115ac6cf7d21197fbc46e2364c7dc2e810a60bd88",
+      "stdout": [
+        "opened /tmp/notes",
+        "line 1",
+        "line 2",
+        "line 3",
+        "closed after 3"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/given_up.atto",
+      "sha256": "7731b4ab9dbcbadb5d099f5ad848d7bf16a45cce09e572477e363c1ddda59436",
+      "stdout": [
+        "given up"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/helpers.atto",
+      "sha256": "7f040261a280ff61a0fb561cb0d0d23509cf27ecd8034f37e4683e45d3d630e8",
+      "stdout": [
+        "sum 52"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/two_conversations.atto",
+      "sha256": "cdf304bfafbff7db14e9efc0c36471020440137cf055bec696abed233298e8e5",
+      "stdout": [
+        "41",
+        "2",
+        "sum 41",
+        "sum 2"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "pass/with_arguments.atto",
+      "sha256": "2807bda9581fe51685abbeaa9af896a7e723525641e1a586cca3f9851a0595fc",
+      "stdout": [
+        "sum 42"
+      ],
+      "exit": 42
+    },
+    {
+      "file": "reject/answer_ignored_in_match.atto",
+      "sha256": "7fbad49f3eb9315c9e5833dbc31469d1c7bf388bbc3a250149ad45583b83ce83",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/answer_not_bound.atto",
+      "sha256": "d747cc03c174dfb4e249936c1d6ea5c84491fc9a9adb9d2885fb79df37f22b49",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/answer_thrown_away.atto",
+      "sha256": "1e8b6d9edf5c3ee123fb07bf9af687d0b29e00a8f21bd7dc6fa1cfffaf6cb785",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/call_never_awaited.atto",
+      "sha256": "b0965e587547e3937660cac42677fdf7dc50a5804943c907460582133b8ef98c",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/captured_by_a_function_value.atto",
+      "sha256": "148576ec3cec9e0cd26a91a5aa3b4fa6696effaaa4159b51d0a9a440d967ed14",
+      "reject": "cannot take `idle`"
+    },
+    {
+      "file": "reject/checked_without_a_name.atto",
+      "sha256": "9ab6266f5eab7e534bf59b9fb5527f82d760c1009130a4790eac9bd286578cd9",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/completed_too_early.atto",
+      "sha256": "16f747940a521ec69adae45fefa116b11b39c07f0cfe26f6986fe2e60f0abd3e",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/copied.atto",
+      "sha256": "fd261d0662aa831cbd9a430ff85ffdd6bdd1d66335d9819d8490570f76da8d2d",
+      "reject": "can only be used or moved with `take!`"
+    },
+    {
+      "file": "reject/endless.atto",
+      "sha256": "5bbb7b033df16c61cafd1625367190ddf44c41cc62601ac52ee2ff467f7d61fd",
+      "reject": "E_PROTOCOL_STATE"
+    },
+    {
+      "file": "reject/error_checked_only.atto",
+      "sha256": "536ea8dc7dd3ae53634db45b35d3fd0965a9c45d894e3d9134a135ea2226036b",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/error_ignored.atto",
+      "sha256": "2a0a9aedb1d5ea9324aa094ecbc42ea6aeea1044370fe8121de66c888b08f317",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/finished_in_a_loop.atto",
+      "sha256": "72b942e325da819a322059a1b2690b317189669ca18498bc3012ff3eac3b2b5d",
+      "reject": "E_MOVED"
+    },
+    {
+      "file": "reject/finished_in_one_branch.atto",
+      "sha256": "6d6a04f9192c576cdee36d94769de806c63551581d62a3c35b32ac7e27bd31cf",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/generated_name.atto",
+      "sha256": "350c2c33b513014350541a15e2f3be04dcdd78525aa37e1ca14d9f4d66e6e211",
+      "reject": "unexpected character"
+    },
+    {
+      "file": "reject/given_to_a_function_that_ignores_it.atto",
+      "sha256": "e6f56ada877456c915ab5bbd24252a0ce503b57cbc25b7ce176fe68d65669abb",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/given_to_a_generic_that_ignores_it.atto",
+      "sha256": "4145b9b0805e26b6348d6835fb47a1f84d1cdb45a5ec46e8a98b1b454fddaf27",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/handle_of_another_state.atto",
+      "sha256": "2b84721092c15fe67c89f9ccabe867b6b0df1dc722a8b9f72f0eac9761ce5f50",
+      "reject": "expected ProtocolHandle<Counter, Counting, Idle>, found ProtocolHandle<Counter, Counting, Running>"
+    },
+    {
+      "file": "reject/handle_used_twice.atto",
+      "sha256": "c0cc305df408eea905fd0d43a175303c626c35df46f6f7d9a7e2f655a11241bb",
+      "reject": "E_MOVED: `running`"
+    },
+    {
+      "file": "reject/header_differs.atto",
+      "sha256": "1438b01ff150d823b18bb937e1ed2e1eacc3c2b6bdce57b8f8aaa87ad01ce682",
+      "reject": "E_PROTOCOL_HEADER_MISMATCH"
+    },
+    {
+      "file": "reject/ignored_two_calls_away.atto",
+      "sha256": "c010cd7d2d19ebac492b79a1f2871ec75692ccbea87c35aa5699627cbddc6994",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/kept_behind_an_alias.atto",
+      "sha256": "3cf4c81a5687cb99c23d53882d072185b4006e44e222f26ecb9a55dfeae5dc7a",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_a_channel.atto",
+      "sha256": "4509c32990a8c2a19486aa929928e323785160dd1fc4dbad09012fbe3c4e543f",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_a_field.atto",
+      "sha256": "09d9f2d9c69bafeca3595cb5b05fa531efd1e3e15841a67c50ad064a8c9d3c85",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_a_pair.atto",
+      "sha256": "59472188535bd8e90afbc3b4d7b7f38ad36f0dc24432c7bd64c7f281d3d9e780",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_actor_state.atto",
+      "sha256": "c4aa7bdc612469bb1c0748096e4a0ea4151fdcb219559680f92ebbfa40afa9ed",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_an_array.atto",
+      "sha256": "9f6fe8319e05374614375b021f53a2f26279f09ed5c5de895da75b4c22dc5e0d",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_an_enum.atto",
+      "sha256": "1d2f7ba4726236f2e790312f30a7151a1bff417013afe491e8afd2ff7f5e12be",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/kept_in_an_option.atto",
+      "sha256": "c577eb73bd9dd1b331e7f920f6324f4f6c67ad5e9e621074b21861b11196761f",
+      "reject": "E_PROTOCOL_HANDLE"
+    },
+    {
+      "file": "reject/left_by_a_catch_block.atto",
+      "sha256": "ce10b86cc5c2ab950abc2d6dd2c78aa8652abdbe9182cd2ffb44ce263c529fe0",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_a_caught_throw.atto",
+      "sha256": "330bc80ccc3baf555905f9f32f8526f896ab0218cda87d02d1a19bc78a24f24d",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_a_failure.atto",
+      "sha256": "b9764770d33138f7d11ce2ba10f66d8a9ce83424db24b4f444a9774a6662ce85",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_a_raise_in_a_try.atto",
+      "sha256": "43383bdd1a1242d5ec3391a413d88afca69ef6bc802af5c0b2d87a55562e9480",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_an_early_return.atto",
+      "sha256": "880dba55f09031dcdcbd74456b718a75c1a24c2515b06229068a99ac776ea74e",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_an_error_no_clause_takes.atto",
+      "sha256": "b9189176696bf68bdea06c5bfec35133a15b1c461ee5967ac537a74c9dd979b4",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_break.atto",
+      "sha256": "31cfc6e114927bdaa4f6cf6366c07dfef2c44abd0727c9eb013b784bd00ce543",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_return.atto",
+      "sha256": "92835308effcf98bd048d2e6c889aad5a5ca31550057dc1550212fc2592756d3",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/left_by_throw.atto",
+      "sha256": "fc65084dc6b884a7f10d571e1829f5a3c9dd973cb75f5067381129b1133240dc",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/missing_handler.atto",
+      "sha256": "889c26eae3c7a36a22bc70f69a4fa957af287b11fc4b04a6270cd08417e9c470",
+      "reject": "non-exhaustive match"
+    },
+    {
+      "file": "reject/not_finished.atto",
+      "sha256": "668ea0cb3c96200d305fe4f78d91ad50cfc98e18c75bce998d90d0bfd6aed053",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/only_lent.atto",
+      "sha256": "8fbeb16d87b0dc0a7969f9982cecddd4e9fabc80542909535802ea8085255c6c",
+      "reject": "would only borrow the handle"
+    },
+    {
+      "file": "reject/overwritten.atto",
+      "sha256": "99506cef6440126f5ab7730cffb68f80b4fb87c9d7124e546fb6e8ab16632ca1",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/overwritten_in_a_loop.atto",
+      "sha256": "bf3f6c845db2ef50d9222c73a4148328b2641483a2041726df236164d38a0234",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/public_actor_left_open.atto",
+      "sha256": "f8bbe2c6c159134bcca99c654bfef73ac10e13bfc7247af4001abc901652a82a",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/replaced_in_a_try.atto",
+      "sha256": "d6aa27e99b9ce38ac7e98ba74b70fab11b628264e545a799c0f22247ca160ac2",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/shared.atto",
+      "sha256": "0b08c66634c92a598f264ea140ff4a645734e02fd2110c381aefbbe6dbf7dc13",
+      "reject": "can only be used or moved with `take!`"
+    },
+    {
+      "file": "reject/step_after_the_end.atto",
+      "sha256": "28cd3e57626a411c8d1f377c9bc3bb884abddeacb5c5c2a91d4db3d4fdd63452",
+      "reject": "E_PROTOCOL_ILLEGAL_MESSAGE_STATE"
+    },
+    {
+      "file": "reject/step_not_awaited.atto",
+      "sha256": "12beef262c85a2f80066a1089f6c447d67990823e0268b722ba042a9dbc78d3c",
+      "reject": "E_PROTOCOL_REPLY_REQUIRED"
+    },
+    {
+      "file": "reject/step_too_early.atto",
+      "sha256": "9bb41e8af248d5ab4351e202983f37d191afa81062e4d29e914995e9ee27ef25",
+      "reject": "E_PROTOCOL_ILLEGAL_MESSAGE_STATE"
+    },
+    {
+      "file": "reject/terminal_not_completed.atto",
+      "sha256": "d983a5ffa96f667f8d922be1a5ba309d82e4c54af4c0183630380298f580289c",
+      "reject": "E_PROTOCOL_TERMINAL_INCOMPLETE"
+    },
+    {
+      "file": "reject/two_steps_for_one_message.atto",
+      "sha256": "c76f364597c03276d3f68ab6943ea31934358bd38121d8603c089ef31dd444fd",
+      "reject": "E_PROTOCOL_STATE"
+    },
+    {
+      "file": "reject/unknown_protocol.atto",
+      "sha256": "6f386a6ff3c64df173ba53126bc84d28086d0c9f7f764e12901dbaca8fa9dc07",
+      "reject": "E_TYPE"
+    },
+    {
+      "file": "reject/unknown_state.atto",
+      "sha256": "81df05adb8fb381ad45c5941656f10ed99acc511026cb87a351c00a0e5867eac",
+      "reject": "E_PROTOCOL_STATE"
+    },
+    {
+      "file": "reject/unreachable_state.atto",
+      "sha256": "4862811a592efd69e2fbecb3819d17096f366fc5d4d677177a321f4c14925a64",
+      "reject": "E_PROTOCOL_STATE"
+    },
+    {
+      "file": "reject/wrong_answer_type.atto",
+      "sha256": "1154d61fb678e64cf794f3303dce5effd06ca702f80cd9cab855952928f8ccfe",
+      "reject": "E_PROTOCOL_REPLY_MISMATCH"
+    }
+  ]
+}

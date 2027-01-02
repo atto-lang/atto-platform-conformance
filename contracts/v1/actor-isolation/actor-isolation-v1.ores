@@ -2,12 +2,20 @@
 // Backend adapter MUST construct two distinct instances A/B of the same compiled type.
 // Source alone does not prove foreign-loan, retirement, or physical scrub behavior.
 define actor IsolationCounter as {
-  let total: int = 0;
+  state { let int total = 0; }
   pub fnc on_message(int increment): int {
-    total = total + increment;
-    return total;
+    self.handle_state(critical-write |s| -> { s.total = s.total + increment; });
+    return self.handle_state(critical-read |s| -> s.total);
   }
 }
 pub fnc main(): int {
+  const left = spawn IsolationCounter();
+  const right = spawn IsolationCounter();
+  left.send(2);
+  right.send(17);
+  left.send(3);
+  right.send(25);
+  stop! left;
+  stop! right;
   return 42;
 }

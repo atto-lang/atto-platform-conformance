@@ -15,12 +15,14 @@ New adapters must execute all vectors, including invalid policies with no artifa
 
 ## Source and library boundaries
 
-The primary JS fixture follows [guarded inline state](https://github.com/atto-lang/atto-spec/blob/a37ca67490aa21c9ea5ccad0811dcfed49fb30c8/language/actor-attached-state-and-lifecycle-v1.md).
+The [state block ruling](https://github.com/atto-lang/atto-spec/blob/6b4dae81f8e736251bcd98c85d5127ed1c8413db/decisions/2027-01-01-actor-state-block.md) applies to both ordinary and serial actors.
+Each adapter checks that removing the state block alone produces `E_ACTOR_FIELD`.
+LLVM requires the native parser changes in [#2966](https://github.com/atto-lang/atto-source.llvm/pull/2966).
+The JS fixture runs all 14 vectors once for each actor kind.
 It drains the first guest send before further routes. Publication uses a copied scalar
 outside both guards. Four compiler refusals cover missing effects, direct field access
-inside the write guard, readonly mutation and missing initialization. The old JS
-field syntax runs separately as a regression control. LLVM on_message is also a
-backend-specific adapter. Neither adapter certifies identical source or full guest AOT.
+inside the write guard, readonly mutation and missing initialization. LLVM uses its native `on_message` entry point with
+guarded reads and writes. Its field refusals must emit no IR. Neither adapter certifies identical source or full guest AOT.
 
 The frame annotations are backend extensions here. Exhaustion occurs during
 processing of an admitted turn. Subsequent rejection checks closure as described
@@ -31,4 +33,4 @@ These are hosted actor applications. The actor platform is outside core, alloc
 and std under [the shared library plan](https://github.com/atto-lang/atto-common-source/blob/62e56dff9f4d93e5fc30b145763f19939f8624b7/docs/STDLIB_SHARING_PLAN_V1.md).
 Core requires no heap or host, alloc requires an explicit allocator, and std
 requires a hosted target. Worker stdout is adapter evidence only and does not
-qualify the separate core-alloc-std-v1 guest fixtures.
+qualify the separate core-alloc-std-v2 guest fixtures.
