@@ -30,6 +30,11 @@
     "adapter": "gcc-c11"
   },
   {
+    "repository": "atto-source.graal",
+    "baseline": "80e2986fe145d07e85e10b0fa7607b4c33e0e724",
+    "adapter": "truffle-jvm-interpreter"
+  },
+  {
     "repository": "atto-source.haskell",
     "baseline": "dde0b54951d1183919df53affd8c5f4a214e6d3b",
     "adapter": "haskell-llvm-ir"

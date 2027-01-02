@@ -1,0 +1,91 @@
+{
+  "backend": "rs",
+  "compiler": {
+    "commit": "e494accbf1d63ae42aebfb93e0d84c4300905882",
+    "tree": "3f603624b3545564ce14f782b20bac5fb6d655c3",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
+    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "typed-ask",
+      "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
+      "binary": "ca2e552919ffb548ff5283e40c1dd85a424cad3cb80c5cb7ce99301a10d58477",
+      "output": "42"
+    },
+    {
+      "name": "correlated",
+      "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
+      "binary": "4efec1edeab328aec6814f7e3491d2ec02c45ccf78c4bd9121fcd2cdfa801cbf",
+      "output": "42"
+    },
+    {
+      "name": "stopped",
+      "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
+      "binary": "0c3d04f062fc6c7318682177160cea920ffdf41b4719ae05d8826cb4a8196877",
+      "output": "42"
+    },
+    {
+      "name": "deadline",
+      "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
+      "binary": "d4b255392ca5307e23b510f0a184b057d7d5a9da1f66fe7e97695d071786bb02",
+      "output": "42"
+    },
+    {
+      "name": "mailbox",
+      "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
+      "binary": "284456994b7c39628559097f94a969858b437733231dd387c9a8ac05580c5b02",
+      "output": "42"
+    },
+    {
+      "name": "reject-bare-handler",
+      "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: actor receive signature mismatch"
+    },
+    {
+      "name": "reject-request-type",
+      "sha256": "11bbffcbc8d55b32457f11331096d670d803f0fbc99dd51d4bc69d2d363ef22f",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: actor request requires nominal owner in callable main"
+    },
+    {
+      "name": "reject-reply-type",
+      "sha256": "54f777043334558ec4bd758b51ed0faa7563e2fbca3daef97dd4dc3ad489b593",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timeout-type",
+      "sha256": "e5faf8c36571a6a405e1ead86a726f9e0404980a6476dc78393a4fe68454add3",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timeout-positional",
+      "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    },
+    {
+      "name": "reject-mailbox-zero",
+      "sha256": "3af58176df613c46861d88ac2a4a90b200af6f60f8fac4ad98e8a4478126f983",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MAILBOX: expected capacity 1..1024"
+    },
+    {
+      "name": "reject-mailbox-drop",
+      "sha256": "46f0eccbe6a1605de1855c833052a51d2704ff2b91b0a7f3b3ac493fe1cdac31",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: expected reject, found drop (token 14)"
+    },
+    {
+      "name": "reject-mailbox-duplicate",
+      "sha256": "c16fd34319e313bb082e3bf9462a4435a92976661d1176bccb82758c0603c066",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_MAILBOX: duplicate or unknown mailbox option"
+    },
+    {
+      "name": "reject-mailbox-type",
+      "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    }
+  ],
+  "compilerBinary": "0c7d1fc522ebfeb6b71bebd3b8c8cb5846ddb5265308b9dacf0b0e540db3243b"
+}

@@ -6,32 +6,34 @@ Direct Java produces JVM classes for a jar or Native Image. Graal profiles requi
 
 The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull/3888) uses a polyglot Context. It establishes neither direct bytecode execution nor a specific Graal execution tier.
 
-| Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| graal/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| graal/hybrid | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| llvm/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| cranelift/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| forge/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| js/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasm/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasm/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| wasmtime/host | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| rust/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| mini/native | Pending | Pending | Pending | Excluded | Pending | Pending | Pending | Pending |
-| atto/bootstrap | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| realtime/bounded | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| hdl/simulation | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index | Structs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/hybrid | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| llvm/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| cranelift/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| forge/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| forge/aot | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| js/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| js/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasm/node | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasm/browser | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| wasmtime/host | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| rust/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| mini/native | Pending | Pending | Pending | Excluded | Pending | Pending | Pending | Pending | Pending |
+| atto/bootstrap | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| realtime/bounded | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| hdl/simulation | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 
 ## First acceptance tests
+
+Use [virtual construction](../fixtures/virtual-construction-v1/README.md) for Structs. Direct JAR, Truffle, guest JIT, hybrid and Native Image evidence stay separate.
 
 - **Tuples** — Run 13 values, 8 rejections and 2 overflows against the pinned tuple corpus.
 - **Borrow** — Exercise move, rollback and release on early exit (#2004).
@@ -41,6 +43,7 @@ The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull
 - **AOT** — Run a sealed artifact without compiler or JIT fallback.
 - **ABI** — Swap a compatible provider, reject a bad version and recover.
 - **Index** — Compare typed symbols and source spans with another producer.
+- **Structs** — Run 67 struct programs and 48 exact denials, then 13 overload and delegation controls. Qualify each execution mode independently.
 
 See [resource cleanup](https://github.com/atto-lang/atto-platform-conformance/issues/2004) and [actor contracts](https://github.com/atto-lang/atto-platform-conformance/pull/2305). Require compiler commit, profile, fixture and artifact digests, executed steps and case outcomes before promotion. Record expected rejections separately from infrastructure errors.
 

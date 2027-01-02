@@ -6,14 +6,14 @@
 @ActorLifetimeFrameBudget(1)
 @ActorRestartLimit(1)
 define actor RecoverableActor as {
-  let count: int = 0;
+  state { let int count = 0; }
   pub fnc on_message(int n): int {
     count = count + n;
     return count;
   }
 }
 define actor SiblingActor as {
-  let count: int = 0;
+  state { let int count = 0; }
   pub fnc on_message(int n): int {
     count = count + n;
     return count;

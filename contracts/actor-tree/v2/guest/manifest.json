@@ -2,7 +2,7 @@
   "kind": "oreslang-v2-guest-certification",
   "profile": "signed-i64-boundaries",
   "sourcePath": "contracts/actor-tree/v2/guest/three-actor-signed-i64.ores",
-  "sourceGitBlobSha1": "8e455f246a671c25d719ffc6a3e5b8b227d98b9f",
+  "sourceGitBlobSha1": "b96e8b30f94aa64febae66565e39f9ef444cf934",
   "schemaHash": "f0f5740526408574c0271013451a8ab2c46aa091994ba393a5b501ce00b884c3",
   "expectedValues": [
     "-9223372036854775808", "-9223372036854775808",

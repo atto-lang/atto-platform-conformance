@@ -22,7 +22,12 @@ test('every case is complete and has its own name', () => {
     assert.ok((c.stdout === undefined) !== (c.repeat === undefined), c.name);
     assert.ok(c.stdout ? c.stdout.length > 0 : c.repeat.times > 0, c.name);
     assert.ok(c.order === undefined || c.order === 'any', c.name);
-    assert.match(c.source.join('\n'), /define (serial )?actor /, c.name);
+    const source = c.source.join('\n');
+    assert.match(source, /^define (?:serial )?actor /m, c.name);
+    // Top-level bindings in actor bodies are no longer valid, even in serial actors.
+    for (const [,body] of source.matchAll(/^define (?:serial )?actor [^\n]+ as\n([\s\S]*?)^end$/gm))
+      assert.doesNotMatch(body, /^  (?:let|val|var)\s/m, c.name);
+
   }
 });
 

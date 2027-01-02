@@ -31,7 +31,7 @@
     {
       "id": "synchronous-owned-drop",
       "file": "synchronous-owned-drop.ores",
-      "sourceGitBlobSha1": "0d10cc45aac0dbfc269c6d19e95f8e8802a3c680",
+      "sourceGitBlobSha1": "a073f522e6c73b8ac9476f499d11cb3f7530a7b6",
       "expect": "accept-and-execute",
       "semanticExpected": {
         "sourceActorMessages": 8,
@@ -43,7 +43,7 @@
     {
       "id": "reject-scoped-borrow-escape",
       "file": "reject-scoped-borrow-escape.ores",
-      "sourceGitBlobSha1": "465ab9e37bd9598dd242b9528d35584696ecbdcc",
+      "sourceGitBlobSha1": "6d471a591b77d65deffa2431a838bff40014f589",
       "expect": "reject-no-ir",
       "diagnosticClass": "borrowed-owner-cannot-escape",
       "runtimeVerified": false

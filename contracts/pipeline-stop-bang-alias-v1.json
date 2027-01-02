@@ -70,7 +70,7 @@
     {
       "id": "stop-bang-graceful-native",
       "path": "fixtures/pipeline-stop-bang-v1/stop-bang-graceful-native.atto",
-      "source_git_blob_sha": "a27e2bc15b2332bea815a443e8f4eff3e147db10",
+      "source_git_blob_sha": "e3bff20baa475e9eb8262b9cdb989a8695b8f408",
       "direction": "stop",
       "observed_dataflow": null,
       "expected": "native_graceful_stop_expected_exit_43",

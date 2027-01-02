@@ -1,0 +1,166 @@
+{
+  "backend": "llvm",
+  "compiler": {
+    "commit": "135ee6f0217f7cac79111d5e7079fcde9768786b",
+    "tree": "90b4e3e73ad24d006565bb0630ca1dafb7004ee1",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
+    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "typed-ask",
+      "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
+      "object": "193f4c336b28578ca72430b117d585c18c5580084b9f9c6715ecd6d1a37b8c1f",
+      "binary": "69543104bfac26bc13a61d92060b33b266185c0dffc7cfba6ee3a3641525e41c",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "correlated",
+      "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
+      "object": "32e42b40973de8243ac13f64167999fcb3aa76a51f9495631e4e4f9e06a0bf08",
+      "binary": "09d3ddac68dcb971dce2535c26ae63663d3d24f9186e3a52c7f18004b9102377",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "stopped",
+      "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
+      "object": "ccb1631df379b6e60b391f0505f6e8acdb30e1d54d95a201f61ba4d7e59f14f9",
+      "binary": "461cba1a25d427f3dbef0ca6f93a78a3c2cd12f9f44d76a07f8f83f45e3ab242",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "deadline",
+      "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
+      "object": "5d796a33d673d1e4a885bb9bfecffc5ed27515d7bb695cfaab70c7cfae0f0491",
+      "binary": "24edc88b03d7482c9cff400bff903ebb5235d6de2332ba37bce1a0ef8c8fef2e",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "mailbox",
+      "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
+      "object": "731a5de3f72bcb93bb3e3bbb0af8ad17537a7572b3f18c91eafa585aad0ec30c",
+      "binary": "f0e7a419278500529f654abf4f2b09dabf3ea83f4b69cd47d75d5893de889d40",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "reject-bare-handler",
+      "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
+      "diagnostic": "E_NOMINAL_SOURCE: actor receive signature mismatch"
+    },
+    {
+      "name": "reject-request-type",
+      "sha256": "11bbffcbc8d55b32457f11331096d670d803f0fbc99dd51d4bc69d2d363ef22f",
+      "diagnostic": "E_NOMINAL_SOURCE: actor request requires nominal owner in callable main"
+    },
+    {
+      "name": "reject-reply-type",
+      "sha256": "54f777043334558ec4bd758b51ed0faa7563e2fbca3daef97dd4dc3ad489b593",
+      "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timeout-type",
+      "sha256": "e5faf8c36571a6a405e1ead86a726f9e0404980a6476dc78393a4fe68454add3",
+      "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timeout-positional",
+      "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
+      "diagnostic": "E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    },
+    {
+      "name": "reject-mailbox-zero",
+      "sha256": "3af58176df613c46861d88ac2a4a90b200af6f60f8fac4ad98e8a4478126f983",
+      "diagnostic": "E_NOMINAL_SOURCE: E_MAILBOX: expected capacity 1..1024"
+    },
+    {
+      "name": "reject-mailbox-drop",
+      "sha256": "46f0eccbe6a1605de1855c833052a51d2704ff2b91b0a7f3b3ac493fe1cdac31",
+      "diagnostic": "E_NOMINAL_SOURCE: expected reject, found drop (token 14)"
+    },
+    {
+      "name": "reject-mailbox-duplicate",
+      "sha256": "c16fd34319e313bb082e3bf9462a4435a92976661d1176bccb82758c0603c066",
+      "diagnostic": "E_NOMINAL_SOURCE: E_MAILBOX: duplicate or unknown mailbox option"
+    },
+    {
+      "name": "reject-mailbox-type",
+      "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
+      "diagnostic": "E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    }
+  ],
+  "compilerBinary": "5dcdc03c6ab374ca9b509fa6b67fc01a57ece69ae5c372d07bf6e4980b817867",
+  "runtime": {
+    "commit": "135ee6f0217f7cac79111d5e7079fcde9768786b",
+    "tree": "90b4e3e73ad24d006565bb0630ca1dafb7004ee1",
+    "dirty": false
+  }
+}

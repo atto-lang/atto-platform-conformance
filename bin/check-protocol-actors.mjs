@@ -1,5 +1,5 @@
 // Usage: node bin/check-protocol-actors.mjs PROFILE CHECKOUT
-// Run after mvn compile dependency:build-classpath -Dmdep.outputFile="$PWD/classpath".
+// Run after mvn compile dependency:build-classpath -Dmdep.outputFile="$PWD/target/session-classpath".
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync, mkdtempSync, writeFileSync, rmSync, mkdirSync,
@@ -44,7 +44,7 @@ export function checkRejection(result,expected) {
   assert.equal(result.status,1,result.stderr);
   assert.equal(result.stdout,'');
   const diagnostic = result.stderr.trim();
-  assert.match(diagnostic,/^.*input\.atto:\d+:\d+: error: [^\n]+$/);
+  assert.match(diagnostic,/^(?:.*[\\/])?input\.atto:\d+:\d+: error: [^\n]+$/);
   const message = diagnostic.split(': error: ').slice(1).join(': error: ');
   if (expected.startsWith('E_')) {
     const code = expected.split(':')[0];
@@ -63,7 +63,7 @@ function main(profile,root) {
   assert.ok(['java/frontend','graal/frontend','graal/truffle','java/jvm'].includes(profile));
   const checkout = resolve(root);
   const classes = join(checkout,'target/classes');
-  const cp = classes + delimiter + readFileSync(join(checkout,'classpath'),'utf8').trim();
+  const cp = classes + delimiter + readFileSync(join(checkout,'target/session-classpath'),'utf8').trim();
   const manifest = JSON.parse(readFileSync(new URL('../contracts/protocol-actors-v1.json',import.meta.url)));
   const rows = validateCases(manifest,join(checkout,'src/test/resources/protocol-actors-v1'));
   const hash = invoke('git',['rev-parse','HEAD'],checkout).stdout.trim();

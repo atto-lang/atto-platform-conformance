@@ -9,7 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Shared LLVM fixtures. Hosted guest execution does not establish full guest AOT. */
+/** Graal hosted execution. These checks do not certify direct AOT or JIT compilation. */
 final class ImplicitSelfDifferentialTest {
     private static String read(String name) throws Exception {
         return Files.readString(Path.of(System.getProperty("dispatch.corpus"), name + ".atto"));
@@ -32,6 +32,17 @@ final class ImplicitSelfDifferentialTest {
     }
 
     private static void execute(String name) throws Exception { execute(name, 42); }
+
+    @Test void independentObjects() throws Exception { execute("../mutable-receiver-v1/two-instances", 85); }
+    @Test void independentFields() throws Exception { execute("../mutable-receiver-v1/two-fields", 51); }
+    @Test void inferredWriter() throws Exception { execute("../mutable-receiver-v1/inferred"); }
+    @Test void namedWriter() throws Exception { execute("../mutable-receiver-v1/named"); }
+    @Test void inferredImmutable() throws Exception {
+        reject("../mutable-receiver-v1/inferred-immutable", "E_MUTABILITY");
+    }
+    @Test void readonlyPromise() throws Exception {
+        reject("../mutable-receiver-v1/readonly-promise", "E_MUTABILITY");
+    }
 
     @Test void twoWrites() throws Exception { execute("../mutable-receiver-v1/updates"); }
     @Test void threeWrites() throws Exception { execute("../mutable-receiver-v1/chain", 51); }
