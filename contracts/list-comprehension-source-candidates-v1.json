@@ -1,0 +1,219 @@
+{
+  "status": "CANDIDATE_SNIPPETS_NOT_EXECUTED",
+  "spec": "atto-lang/atto-spec#1168",
+  "notes": "Fragments, not complete guest programs. Negative cases require a passing same-profile positive control; parser rejection alone cannot certify semantic negatives.",
+  "cases": [
+    {
+      "id": "LC01",
+      "source": "val List<int> xs = [];\nval List<int> result = std.comprehension(for x in xs, -> x);",
+      "expected": {
+        "kind": "ordered_values",
+        "values": []
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC02",
+      "source": "val List<int> xs = [7];\nval List<int> result = std.comprehension(for x in xs, -> x * 2);",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          14
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC03",
+      "source": "val List<int> xs = [3, 1, 2];\nval List<int> result = std.comprehension(for x in xs, -> x);",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          3,
+          1,
+          2
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC04",
+      "source": "val List<int> xs = [1, 3];\nval List<int> result = std.comprehension! for x in xs, when x > 3, -> x;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": []
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC05",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for x in xs, when x > 1, -> x;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          2,
+          4
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC06",
+      "source": "val List<int> xs = [1, 2];\nval List<int> result = std.comprehension(for x in xs, for y in [x, x + 10], -> y);",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          1,
+          11,
+          2,
+          12
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC07",
+      "source": "val List<int> xs = [1, 2, 3];\nval List<int> result = std.comprehension(for x in xs, when x eq 2, for y in [x, x + 1], when y > 2, -> y);",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          3
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC11",
+      "source": "val List<int> xs = [1];\nval List<int> result = list! for x in xs, when x, -> x;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC05"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC12",
+      "source": "val int xs = 1;\nval List<int> result = std.comprehension(for x in xs, -> x);",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC13",
+      "source": "val List<int> xs = [1];\nval List<int> result = std.comprehension(for x in xs, -> \"text\");",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC14",
+      "source": "val List<int> xs = [1];\nval List<int> result = [0, x for x in xs];",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC02"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC27",
+      "source": "val List<int> xs = [3, 1, 3, 2];\nval flags = list! for x in xs, -> x > 1;\nval selected = list! for b in flags, when b, for n in [2, 1], -> n * 3;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          6,
+          3,
+          6,
+          3,
+          6,
+          3
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC15",
+      "source": "val List<int> xs = [3, 1, 2];\nval flags = list! for x in borrow! xs, -> x > 1;\nval result = list! for xs in take! xs, for b in borrow! flags, when b, -> xs * 2;\nval List<int> expected = [6, 6, 2, 2, 4, 4];\nreturn if xs eq expected then 42 else 1 fi;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC28",
+        "diagnostic": "E_LIST_USE_AFTER_MOVE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC28",
+      "source": "val List<int> xs = [3, 1, 2];\nval flags = list! for x in borrow! xs, -> x > 1;\nval result = list! for xs in take! xs, for b in borrow! flags, when b, -> xs * 2;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          6,
+          6,
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC29",
+      "source": "val List<int> result = list! for x in [], -> x;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC01",
+        "diagnostic": "E_LIST_EMPTY_SOURCE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC30",
+      "source": "val List<int> xs = [2, 0, 3];\nval List<int> result = list! for x in xs, for y in std.comprehension(for n in [1, 2], when n < x, -> n), -> x * 10 + y;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          21,
+          31,
+          32
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC31",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow! xs), when when !eq 0x2, -> when * 0b1_0;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          2,
+          8
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC16",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow! xs), when when !eq 0x2, -> borrow! when;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_LIST_BORROW_ESCAPE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC32",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow!xs), when when !eq 0x2, -> when * 0b1_0;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_BANG_KEYWORD_WHITESPACE"
+      },
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}
