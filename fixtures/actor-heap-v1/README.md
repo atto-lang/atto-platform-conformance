@@ -21,8 +21,8 @@ Six cases start with `core-`. They use only `int` mail, scalar and `String` stat
 node run.mjs dotnet.mjs ATTO_SOURCE_NET COMPILER_DIR RUNTIME_DIR [RUN_DLL]
 node run.mjs native.mjs llvm ATTO_LLVM ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
 node run.mjs native.mjs cranelift ATTOC_CRANELIFT ATTO_SOURCE_LLVM [CARRIERS] [SANITIZE]
-node run.mjs java.mjs JAVA JAVA_CLASSPATH
-node run.mjs graal.mjs JAVA GRAAL_CLASSPATH
+node run.mjs java.mjs JAVA JAVA_CHECKOUT
+node run.mjs graal.mjs JAVA GRAAL_CHECKOUT
 node run.mjs rust-wasm.mjs ATTOC ATTO_LANG_GITHUB_IO/play
 ```
 
@@ -30,8 +30,8 @@ node run.mjs rust-wasm.mjs ATTOC ATTO_LANG_GITHUB_IO/play
 
 Use the classpath from the corresponding pinned checkout. Run
 `mvn -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt`
-in that checkout. On Linux, pass `java` and `"$PWD/target/classes:$(cat target/classpath.txt)"`
-to the adapter. Record the checkout commit alongside the results.
+in that checkout. Pass `java` and the checkout root. The JVM starts from that directory so it finds
+the matching native carrier library under `target/native`. Record the checkout commit alongside the results.
 
 The [execution decision](https://github.com/atto-lang/atto-spec/blob/6b4dae81f8e736251bcd98c85d5127ed1c8413db/decisions/2026-12-31-backend-execution-modes.md)
 requires separate results. Java uses ActorProgramAotCli once per source and starts
