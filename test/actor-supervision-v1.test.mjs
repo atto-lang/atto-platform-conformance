@@ -29,13 +29,17 @@ function verify(all) {
       assert.match(r.surefire, hash);
       assert.match(r.replay, hash);
       assert.equal(r.siblingTest, 'siblingsShareRestartBudget');
+      assert.deepEqual(r.groupTests, [
+        { mode: 'group', junit: 'transientGroups(String)[1]' },
+        { mode: 'suffix', junit: 'transientGroups(String)[2]' },
+      ]);
       assert.deepEqual(r.boundaries, [
         { row: 'single\t0,9999\t1\t2\t1\t1\tescalated', junit: 'replay(String)[6]' },
         { row: 'single\t0,10000\t1\t3\t1\t2\trunning', junit: 'replay(String)[7]' },
       ]);
     } else assert.match(r.compilerBinary, hash);
     const expected = ['supervisor-temporary', 'supervisor-escalation', 'supervisor-independent', 'reject-supervisor-status'];
-    if (!java) expected.push('supervisor-budget', 'supervisor-expiry', 'supervisor-siblings');
+    if (!java) expected.push('supervisor-budget', 'supervisor-expiry', 'supervisor-siblings', 'supervisor-group', 'supervisor-suffix');
     assert.deepEqual(r.cases.map(c => c.name), expected);
     for (const c of r.cases) {
       const bytes = read('fixtures/actor-api-v1/' + c.name + '.atto');
@@ -59,7 +63,7 @@ function verify(all) {
 test('supervisor failure, restart limit and expiry on five local targets', () => verify(results));
 test('reject missing and inconsistent evidence', () => {
   for (const mutate of [
-    a => a.pop(), a => a[1].compiler.dirty = true, a => a[0].boundaries.pop(),
+    a => a.pop(), a => a[1].compiler.dirty = true, a => a[0].boundaries.pop(), a => a[0].groupTests.pop(),
     a => a[1].cases[3].diagnostic = 'unrelated', a => a[0].cases[2].junit = a[0].cases[1].junit,
     a => a[1].cases[0].exits.pop(), a => a[2].runtime.tree = '0'.repeat(40),
     a => a[3].cases[1].output = '2', a => a[4].cases[2].sha256 = '0'.repeat(64),

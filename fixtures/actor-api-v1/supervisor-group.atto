@@ -1,0 +1,76 @@
+define serial actor Store as
+    receive(ActorMail<int> mail) -> void {
+        if Integer.div_trunc(42, mail.value) == 42 do self.end(); fi
+    }
+end
+
+define serial actor Worker as
+    receive(ActorMail<int> mail) -> void {
+        if Integer.div_trunc(42, mail.value) == 42 do self.end(); fi
+    }
+end
+
+define serial actor Sink as
+    receive(ActorMail<int> mail) -> void {
+        if Integer.div_trunc(42, mail.value) == 42 do self.end(); fi
+    }
+end
+
+define serial actor Tick as
+    receive(ActorMail<int> mail) -> void {
+        if mail.value == 0 do self.send_after(1, 1); fi
+        if mail.value == 1 do self.end(); fi
+    }
+end
+
+define supervisor Service as
+    policy{
+        strategy: #one_for_all,
+        max_restarts: 1,
+        within_ms: 60000
+    }
+    async on_start() -> void {
+        await self.spawn_actor(Store(), restart: #transient);
+        await self.spawn_actor(Worker(), restart: #transient);
+        await self.spawn_actor(Sink(), restart: #transient);
+    }
+end
+
+pub susp fnc main() -> int {
+    val store = Service.child("Store");
+    val worker = Service.child("Worker");
+    val sink = Service.child("Sink");
+    val first = store.watch();
+    val middle = worker.watch();
+    val last = sink.watch();
+    worker.send(0);
+    let int attempts = 0;
+    while middle.reason() == 0 || last.reason() == 0 || first.reason() == 0 do
+        if attempts == 100 do return 1; fi
+        val tick = await spawn Tick();
+        tick.send(0);
+        await tick.get_done();
+        set attempts <- attempts + 1;
+    done
+    if Service.is_failed() do return 2; fi
+    if first.reason() != 4 do return 3; fi
+    if middle.reason() != 4 do return 4; fi
+    if last.reason() != 4 do return 5; fi
+    if store.incarnation() != first.incarnation() + 1 do return 6; fi
+    if worker.incarnation() != middle.incarnation() + 1 do return 7; fi
+    if sink.incarnation() != last.incarnation() + 1 do return 8; fi
+    val before = store.watch();
+    val after = sink.watch();
+    store.send(1);
+    sink.send(1);
+    await before.get_done();
+    await after.get_done();
+    if before.reason() != 1 || after.reason() != 1 do return 9; fi
+    if Service.is_failed() do return 10; fi
+    val fresh = worker.watch();
+    worker.send(0);
+    await fresh.get_done();
+    if fresh.reason() != 2 do return 11; fi
+    if !Service.is_failed() do return 12; fi
+    return 42;
+}

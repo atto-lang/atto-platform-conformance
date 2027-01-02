@@ -153,3 +153,14 @@ exhausting its allowance marks the supervisor failed and stops the remaining
 direct children. With zero restarts the first failure exhausts the allowance.
 A temporary child leaves the supervisor and its siblings live, including
 when the configured allowance is zero. A status read takes no arguments.
+
+## Group recovery
+
+A fault in the middle child restarts all three transient actors under
+one_for_all, or Worker and Sink under rest_for_one. Both selections charge
+one restart. The four in-place targets verify the affected incarnations,
+successful delivery after recovery and exhaustion on the next failure.
+Java runs transientGroups with the same three-child topology and checks
+replacement references, startup counts, delivery, and root escalation.
+The tests check group membership and final outcomes. They do not establish
+a simultaneous restart barrier or ordering between concurrent start hooks.
