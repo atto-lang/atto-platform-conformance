@@ -1,0 +1,21 @@
+// A struct with an impl block, stored in columns.
+define inverted struct Point as
+  let x: double;
+  let y: double;
+  let tag: int;
+end
+impl Point as
+  pub mtd dot(Point other): double { return self.x * other.x + self.y * other.y; }
+  pub mtd moved(double by): double { return self.x + by; }
+end
+fnc report(): String {
+  const mut points = new InvertedArray<Point>();
+  for (let int i = 0; i < 4; i++) { points.push(Point { x: i * 1.0, y: 0.5, tag: i }); }
+  let double sum = 0.0;
+  for (const p of points) { set sum <- sum + p.dot(p); }
+  return to_string(sum) + "\n" + to_string(points[3].moved(0.25)) + "\n" + to_string(points[3].tag);
+}
+pub susp fnc main(): int {
+  stdio.println(report());
+  return 0;
+}

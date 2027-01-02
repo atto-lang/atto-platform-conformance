@@ -1,0 +1,23 @@
+// In the state of an actor too, the loop body cannot read the array by another way.
+define inverted class Row as
+  pub let String title;
+  pub let int n;
+  constructor(String title, int n) { self.title = title; self.n = n; }
+  pub rename(String title): void { self.title = title; return; }
+  pub add(int by): void { self.n = self.n + by; return; }
+end
+define actor Keeper as
+  state { let InvertedArray<Row> rows = new InvertedArray<Row>(); }
+  receive(ActorMail<int> mail): void using state.read, state.write {
+    self.handle_state(critical-write |s| -> {
+      for (borrow! mut row of s.rows) { row.add(s.rows[0].n); }
+    });
+  }
+end
+pub susp fnc main(): int {
+  val keeper = await spawn Keeper();
+  keeper.send(1);
+  stop! keeper;
+  await keeper.get_done();
+  return 0;
+}

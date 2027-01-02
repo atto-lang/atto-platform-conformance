@@ -48,7 +48,7 @@
   "fixtures": [
     {
       "source": "tests/fixtures/167-quic-varint-rfc9000.atto",
-      "blob_sha": "cc92894305401e8858561d2cd3d62c6e37b1be63",
+      "blob_sha": "13c6a060e6443b3d53a1fa28bfa58355d95509f2",
       "cases": 308,
       "ir_sha256": "4e76d466924142ee22fe8c34269e0990490b5716183f3abe4e870f309ef73a26",
       "elf_sha256": "af1e4da43b5cad97cdf3222fed7797fc1c75480e9e57b977384b7c48924d645d"

@@ -21,13 +21,13 @@ end
 pub async fnc main(): int {
   let int total = 0;
   for const value of Sequences.values() {
-    total = total + value;
+    set total <- total + value;
   }
   for await const value of Sequences.events() {
-    total = total + value;
+    set total <- total + value;
   }
   for await const value of Sequences.cooperative() {
-    total = total + value;
+    set total <- total + value;
   }
   return total;
 }

@@ -1,0 +1,12 @@
+// Objects of an inverted class are not kept one by one in an Array.
+define inverted class Row as
+  pub let String title;
+  pub let int n;
+  constructor(String title, int n) { self.title = title; self.n = n; }
+  pub rename(String title): void { self.title = title; return; }
+  pub add(int by): void { self.n = self.n + by; return; }
+end
+pub fnc main(): int {
+  const mut rows = new Array<Row>();
+  return rows.size;
+}

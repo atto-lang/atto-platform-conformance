@@ -1,0 +1,38 @@
+// An actor keeps objects in columns, and text in an array, in its own state.
+define inverted class Row as
+  pub let String title;
+  pub let double weight;
+  pub let int seen;
+  constructor(String title, double weight) { self.title = title; self.weight = weight; self.seen = 0; }
+  pub rename(String title): void { self.title = title; return; }
+  pub see(): void { self.seen = self.seen + 1; return; }
+end
+define actor Keeper as
+  state {
+    let InvertedArray<Row> rows = new InvertedArray<Row>();
+    let Array<String> words = new Array<String>();
+  }
+  receive(ActorMail<String> mail): void using state.read, state.write {
+    val String word = mail.value;
+    self.handle_state(critical-write |s| -> {
+      s.rows.push(new Row(word, 0.5));
+      s.words.add(word);
+      for (borrow! mut row of s.rows) { row.see(); }
+      val String first = s.rows[0].title;
+      s.rows[0].rename(first + "+");
+    });
+    stdio.println(self.handle_state(critical-read |s| -> {
+      let String all = to_string(s.words.size) + ":";
+      let double sum = 0.0;
+      for (const row of s.rows) { set all <- all + " " + row.title + " " + to_string(row.seen); set sum <- sum + row.weight; }
+      return all + " = " + to_string(sum);
+    }));
+  }
+end
+pub susp fnc main(): int {
+  val keeper = await spawn Keeper();
+  keeper.send("a"); keeper.send("été"); keeper.send("c");
+  stop! keeper;
+  await keeper.get_done();
+  return 0;
+}

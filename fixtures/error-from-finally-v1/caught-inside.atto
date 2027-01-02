@@ -1,0 +1,23 @@
+// An error that finally catches itself never leaves it, so the first one goes on.
+define serial actor Worker as
+  susp receive(ActorMail<int> mail): void {
+    val int n = mail.value;
+    try {
+      try { throw! new Error("first"); } finally { try { throw! new Error("inner"); } catch (e) { } }
+    } catch (e) { stdio.println(e.message); }
+    stdio.println("went on");
+  }
+end
+susp fnc one(int n): void {
+  val w = await spawn Worker();
+  w.send(n);
+  stop! w;
+  await w.get_done();
+  return;
+}
+pub susp fnc main(): int {
+  await one(0);
+  await one(1);
+  stdio.println("end");
+  return 0;
+}

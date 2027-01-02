@@ -1,0 +1,53 @@
+// A class that is stored in columns is used like any other class: methods,
+// fields, loops, and functions that borrow a stored row.
+define enum Size { Small, Large }
+define inverted class Item as
+  pub let String title;
+  pub let int count;
+  pub let double price;
+  pub let bool sold;
+  pub let Size size;
+  constructor(String title, int count, double price) {
+    self.title = title; self.count = count; self.price = price; self.sold = false; self.size = Size.Small;
+  }
+  pub worth(): double { return self.price * self.count; }
+  pub add(int more): void {
+    self.count = self.count + more;
+    if (self.count > 9) { self.size = Size.Large; }
+    return;
+  }
+  pub rename(String title): void { self.title = title; return; }
+  pub label(): String {
+    return self.title + " " + to_string(self.count) + " " + to_string(self.worth()) + (self.sold ? " sold" : "");
+  }
+end
+fnc is_large(Item item): bool { return match item.size over on Large -> true, on Small -> false end; }
+fnc sell(mut Item item): void { item.sold = true; item.add(-1); return; }
+fnc total(InvertedArray<Item> items): double {
+  let double sum = 0.0;
+  for (const item of items) { set sum <- sum + item.worth(); }
+  return sum;
+}
+fnc report(): String {
+  let String out = "";
+  const mut items = new InvertedArray<Item>();
+  items.add(new Item("cup", 2, 1.5));
+  items.add(new Item("plate", 9, 2.25));
+  items.add(new Item("tasse à thé", 1, 0.1));
+  items[0].add(3);
+  items[1].add(1);
+  val String old = items[2].title;
+  items[2].rename(old + "!");
+  sell(borrow! mut items[1]);
+  for (borrow! mut item of items) { item.add(1); }
+  for (const item of items) { set out <- out + item.label() + "\n"; }
+  set out <- out + to_string(is_large(items[1])) + "\n";
+  set out <- out + to_string(is_large(items[0])) + "\n";
+  set out <- out + to_string(total(items)) + "\n";
+  set out <- out + to_string(items.size) + "\n";
+  return out + "end";
+}
+pub susp fnc main(): int {
+  stdio.println(report());
+  return 0;
+}

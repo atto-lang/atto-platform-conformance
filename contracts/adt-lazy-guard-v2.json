@@ -64,7 +64,7 @@
     {
       "id": "non-returning-arm-selects-once",
       "path": "fixtures/adt-lazy-guard-v2/pass/non-returning-arm-selects-once.atto",
-      "git_blob_sha1": "7a5b2753163a0123cfd42f11fedfacdb90870d9e",
+      "git_blob_sha1": "99cc564a460257ea5716817c2a8116f4a4754ea3",
       "expect": {
         "kind": "executed_compiled_wasm_guest",
         "return_value": 42,
