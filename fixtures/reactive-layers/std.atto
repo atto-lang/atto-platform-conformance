@@ -1,0 +1,8 @@
+import module reactive from "atto.std/reactive";
+pub fnc main(): int {
+    if !reactive.reactive_current_completion(4, 4, false, false) do return 31; fi
+    if reactive.reactive_current_completion(4, 3, false, false) do return 32; fi
+    if reactive.reactive_current_completion(4, 4, false, true) do return 33; fi
+    if reactive.reactive_current_completion(4, 4, true, false) do return 34; fi
+    return 42;
+}
