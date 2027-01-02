@@ -12,11 +12,17 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def compare(spec, java, graal):
+def compare(spec, java, graal, probe):
     require(spec['schema'] == 'atto.pure-conditionals.scalar.v1', 'wrong contract')
     require(spec['inputs'] == java['INPUTS'] == list(range(-12, 21)), 'wrong input domain')
     cases = spec['cases']
     require(len(cases) == len({c['id'] for c in cases}) == 12, 'incomplete scalar cases')
+    # The Java probe declares the scalar cases before its four extra programs.
+    literals = probe.split('var programs = List.of(', 1)[1].split(');', 1)[0]
+    expressions = json.loads('[' + literals + ']')
+    sources = ['pub fnc main(int x): int { const int y = ' + expression + '; return y; }'
+               for expression in expressions]
+    require(sources == [case['source'] for case in cases], 'Java source corpus differs')
     rows = []
     for i, case in enumerate(cases):
         results = [java['expected'](i, x) for x in spec['inputs']]
@@ -53,7 +59,8 @@ def main(workspace):
     script = java / 'scripts/pure-conditional-aot.py'
     spec = workspace / 'atto-spec/conformance/pure-conditionals-scalar-v1.json'
     fixture = graal / 'tests/fixtures/conditional-scalar-v1.tsv'
-    compare(json.loads(spec.read_text()), runpy.run_path(str(script)), fixture.read_text())
+    compare(json.loads(spec.read_text()), runpy.run_path(str(script)), fixture.read_text(),
+            (java / 'src/test/java/dev/oreslang/PureConditionalAotProbe.java').read_text())
     result = subprocess.run([sys.executable, str(script)], cwd=java, check=True,
                             text=True, stdout=subprocess.PIPE)
     require(result.stdout.splitlines()[-1] ==
