@@ -166,7 +166,8 @@
       "before_guest_code": true,
       "text": [
         "E_CAPTURE",
-        "NET_NOMINAL_CAPTURE"
+        "NET_NOMINAL_CAPTURE",
+        "a lambda inside cannot set"
       ]
     }
   ]
