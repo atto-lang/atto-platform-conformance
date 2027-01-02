@@ -222,15 +222,22 @@ fn safe_file(root: &Path, path_text: &str) -> Result<PathBuf, String> {
 }
 
 fn import_target(line: &str) -> Option<String> {
-    let line = line.trim();
-    if !line.starts_with("import ") {
+    // Both quote styles occur in real fixtures. Read the first quoted target
+    // after the import's from token, never a quoted path inside a comment.
+    let declaration = line.trim_start().strip_prefix("import")?;
+    if !declaration.starts_with(char::is_whitespace) {
         return None;
     }
-    let marker = " from \"";
-    let start = line.find(marker)? + marker.len();
-    let rest = &line[start..];
-    let end = rest.find('"')?;
-    Some(rest[..end].to_string())
+    let start = declaration.find(['\'', '"'])?;
+    let prefix = &declaration[..start];
+    if prefix.contains("//") || prefix.contains("/*") || prefix.split_whitespace().last()? != "from"
+    {
+        return None;
+    }
+    let quoted = &declaration[start..];
+    let delimiter = quoted.chars().next()?;
+    let (path, _) = quoted[1..].split_once(delimiter)?;
+    Some(path.to_owned())
 }
 
 fn local_imports(path: &Path, root: &Path) -> Result<Vec<PathBuf>, String> {
@@ -245,11 +252,20 @@ fn local_imports(path: &Path, root: &Path) -> Result<Vec<PathBuf>, String> {
             .ok_or_else(|| format!("source has no parent: {}", path.display()))?
             .join(&target);
         if candidate.extension().is_none() {
-            candidate.set_extension("ores");
+            // An extensionless Atto import must never fall back to a legacy sibling.
+            let canonical = path.extension().is_some_and(|ext| ext == "atto");
+            candidate.set_extension(if canonical { "atto" } else { "ores" });
         }
-        let candidate = candidate
+        let source_suffix = candidate
+            .extension()
+            .filter(|ext| *ext == "atto" || *ext == "ores");
+        let physical = candidate
             .canonicalize()
             .map_err(|e| format!("{} imports {target}: {e}", path.display()))?;
+        if source_suffix.is_some() && source_suffix != physical.extension() {
+            return Err(format!("import changes source extension: {target}"));
+        }
+        let candidate = physical;
         if !candidate.starts_with(root) || !candidate.is_file() {
             return Err(format!(
                 "invalid local import from {}: {target}",
@@ -1256,11 +1272,81 @@ mod tests {
     }
 
     #[test]
+    fn local_imports_use_the_importer_extension_without_fallback() {
+        use super::{local_imports, temp_dir};
+        use std::fs;
+        let dir = temp_dir("import-suffix", "host").unwrap();
+        let root = dir.canonicalize().unwrap();
+        let current = root.join("main.atto");
+        let legacy = root.join("main.ores");
+        for path in [&current, &legacy] {
+            fs::write(path, r#"import fnc value from "./dep";"#).unwrap();
+        }
+        fs::write(root.join("dep.ores"), "").unwrap();
+        assert!(local_imports(&current, &root).is_err());
+        fs::write(root.join("dep.atto"), "").unwrap();
+        assert_eq!(
+            local_imports(&current, &root).unwrap(),
+            [root.join("dep.atto")]
+        );
+        assert_eq!(
+            local_imports(&legacy, &root).unwrap(),
+            [root.join("dep.ores")]
+        );
+        fs::write(&current, r#"import fnc value from "./dep.ores";"#).unwrap();
+        assert_eq!(
+            local_imports(&current, &root).unwrap(),
+            [root.join("dep.ores")]
+        );
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("dep.ores", root.join("alias.atto")).unwrap();
+            fs::write(&current, r#"import fnc value from "./alias";"#).unwrap();
+            assert!(local_imports(&current, &root).is_err());
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn both_quote_styles_contribute_to_the_graph_fingerprint() {
+        use super::{fingerprint_graph, reachable_graph, temp_dir};
+        use std::fs;
+        let root = temp_dir("quote-styles", "host")
+            .unwrap()
+            .canonicalize()
+            .unwrap();
+        let entry = root.join("entry.atto");
+        let child = root.join("child.atto");
+        let leaf = root.join("leaf.atto");
+        fs::write(
+            &entry,
+            "import fnc read from './child';\nimport class Foo from './child.atto';",
+        )
+        .unwrap();
+        fs::write(&child, r#"import fnc sample from "./leaf";"#).unwrap();
+        fs::write(&leaf, "original").unwrap();
+        let graph = reachable_graph(&entry, &root).unwrap();
+        assert_eq!(graph, [child, entry.clone(), leaf.clone()]);
+        let original = fingerprint_graph(&graph, &root).unwrap();
+        fs::write(&leaf, "changed").unwrap();
+        assert_ne!(original, fingerprint_graph(&graph, &root).unwrap());
+        fs::remove_file(&leaf).unwrap();
+        assert!(reachable_graph(&entry, &root).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn parses_relative_import_target() {
         assert_eq!(
             import_target(r#"import fnc value from "./dep.ores";"#),
             Some("./dep.ores".into())
         );
+        assert_eq!(
+            import_target("import class ReplayWindow from './replay_stream.atto';"),
+            Some("./replay_stream.atto".into())
+        );
+        assert_eq!(import_target("import fnc value from './missing\";"), None);
+        assert_eq!(import_target("import x; // from './ignored'"), None);
         assert_eq!(import_target("pub fnc main(): void { return; }"), None);
     }
 
