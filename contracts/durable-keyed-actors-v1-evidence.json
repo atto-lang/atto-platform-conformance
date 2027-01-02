@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "registry": "contracts/durable-keyed-actors-v1.json",
+  "scope": "Which test of each backend executed a case, and in which run. All runs are on ubuntu-24.04 in the public mirror, because the atto-lang organization's own runs are not admitted.",
+  "status_vocabulary": [
+    "TESTED",
+    "NOT_EXECUTED"
+  ],
+  "runs": {
+    "java-jvm": {
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53234234614",
+      "source_repo": "atto-lang/atto-source.java",
+      "source_sha": "c17e419ad290f8d984279dbb16c0f7384768e745",
+      "executed_material_steps": 14,
+      "source_prs": [
+        4362,
+        4385,
+        4390
+      ],
+      "stores": [
+        "SQLite",
+        "PostgreSQL 13",
+        "PostgreSQL 18"
+      ]
+    },
+    "dotnet": {
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53238258059",
+      "source_repo": "atto-lang/atto-source.net",
+      "source_sha": "f40426ae25d4e8338f570212777f5d068a16817e",
+      "executed_material_steps": 12,
+      "source_prs": [
+        1512,
+        1534
+      ],
+      "stores": [
+        "SQLite"
+      ],
+      "modes": [
+        "CLR",
+        "NativeAOT"
+      ],
+      "note": "The job with the tests of this contract passed. The other job, the full suite, failed in two tests of code that this contract does not cover (AttoHotDeployContractV1Tests and AsyncOnlyIoPolicyTests)."
+    },
+    "llvm-native": {
+      "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53248736625",
+      "source_repo": "atto-lang/atto-source.llvm",
+      "source_sha": "ccf6ac2ec5b1459231b39fad595e9e89ad327a9b",
+      "executed_material_steps": 51,
+      "source_prs": [
+        2936,
+        2964,
+        2965,
+        2988,
+        3004
+      ],
+      "stores": [
+        "SQLite"
+      ]
+    }
+  },
+  "entries": {
+    "DK01": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "stateSurvivesARestartOfTheHost"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "StateAndUnreadMessagesSurviveARestartAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "one_key_outlives_its_host"
+      }
+    },
+    "DK02": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "stateSurvivesARestartOfTheHost"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "StateAndUnreadMessagesSurviveARestartAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "one_key_outlives_its_host"
+      }
+    },
+    "DK03": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "stateSurvivesARestartOfTheHost"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "StateAndUnreadMessagesSurviveARestartAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "one_key_outlives_its_host"
+      }
+    },
+    "DK04": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "killedAtRandomMomentsNoMessageIsLostOrAppliedTwice"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "KilledAtRandomMomentsNothingIsLostOrAppliedTwice"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "saved_actor_host_v1.mjs --kills"
+      }
+    },
+    "DK05": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aStorageFailureStopsTheKeyWithoutLosingOrRepeatingTheMessage"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "OldReceiptsAreRemovedAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "outputs_go_to_the_sink"
+      }
+    },
+    "DK06": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aCrashingMessageStopsTheKeyAndCanBeRetriedOrDropped"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "AFailureStopsOnlyItsKeyAndNothingOfItLeavesAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "a_failure_stops_one_key, outputs_go_to_the_sink"
+      }
+    },
+    "DK07": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aReceiveThatWaitsIsSavedOnceWhenItEnds"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "AWaitingReceiveHoldsNoThreadAsync, ATakeoverDoesNotWaitForAReceiveThatWaitsAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "waiting_holds_no_thread, closing_drops_what_runs"
+      }
+    },
+    "DK08": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "savesThatWaitShareATransaction",
+        "note": "SQLite only. The PostgreSQL store gives each save its own transaction."
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "SavesThatWaitShareATransactionAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "saves_that_wait_share_a_transaction"
+      }
+    },
+    "DK09": {
+      "java-jvm": {
+        "status": "NOT_EXECUTED",
+        "note": "The power cut test of Java covers event-sourced actors, not this store."
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "test-saved-actor-power-cut.sh in atto-source.llvm",
+        "note": "Runs in the llvm-native run, with the .NET host and the LLVM host in turn on one file."
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "test-saved-actor-power-cut.sh"
+      }
+    },
+    "DK10": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "textNumbersAndFlagsAreStoredAsOnDotnet, enumsAreStoredAsOnDotnet"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "SavedStateIsTheSameAsJavasAsync, EnumsAreTheSameAsJavasAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "the_bytes_are_those_of_java_and_net",
+        "note": "The same run also kills hosts of all three backends that share one file."
+      }
+    },
+    "DK11": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "oldReceiptsAreRemoved"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "OldReceiptsAreRemovedAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "old_receipts_are_removed"
+      }
+    },
+    "DK12": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "keysThatWereIdleForLongestAreDropped"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "KeysThatWereIdleForLongestAreDroppedAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "many_keys_and_threads",
+        "note": "A shard has one actor, which takes the state of the key whose turn it is. So idle keys hold no actor, and the test shows that keys keep their state."
+      }
+    },
+    "DK13": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aDurableActorDoesNotRunInMemoryOnly"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "ADurableActorRunsOnlyWhereItIsStoredAsync, test-durable-general-actors.sh reject DurableSpawned"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "saved_actor_host_v1.mjs refuses E_PERSISTENCE_IO"
+      }
+    },
+    "DK14": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "anUpgradeBlockConvertsSavedStateAndADowngradeBlockGoesBack"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "ABlockConvertsSavedStateAndAnotherGoesBackAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "versions_take_over"
+      }
+    },
+    "DK15": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aFailedConversionStopsTheKeyAndChangesNothing"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "AFailedBlockStopsTheKeyAndChangesNothingAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "versions_take_over"
+      }
+    },
+    "DK16": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "stateOfAnotherSchemaIsRefused, aVersionIsCheckedAgainstStorageBeforeItRuns"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "ATrialThatWasCutShortStopsOnlyWhatItSavedAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "a_state_type_that_is_not_loaded"
+      }
+    },
+    "DK17": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aTrialThatWasCutShortStopsOnlyWhatItSaved"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "ATrialThatWasCutShortStopsOnlyWhatItSavedAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "a_deploy_that_was_cut_short"
+      }
+    },
+    "DK18": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "aReplacedHostCannotCommitOrPublish"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "KilledAndFrozenProcessesShareTheShardsAsync",
+        "note": "A frozen process goes on after others have its shards, so its late saves must be refused."
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "processes_share_the_shards, outputs_of_another_program_arrive"
+      }
+    },
+    "DK19": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "processesShareTheShards"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "ProcessesShareTheShardsAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "processes_share_the_shards"
+      }
+    },
+    "DK20": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "processesAreKilledAndFrozenAndLoseTheirConnections",
+        "note": "On PostgreSQL, where the server is also crashed. On SQLite, Java hosts take part in the mixed test of the llvm-native run."
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "KilledAndFrozenProcessesShareTheShardsAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "saved_actor_host_v1.mjs --sharing"
+      }
+    },
+    "DK21": {
+      "java-jvm": {
+        "status": "TESTED",
+        "test": "theReportShowsWhatWaitsAndWhatStopped, theReportIsOpenMetrics"
+      },
+      "dotnet": {
+        "status": "TESTED",
+        "test": "TheReportShowsWhatWaitsAndWhatStopped, TheReportIsOpenMetricsAsync"
+      },
+      "llvm-native": {
+        "status": "TESTED",
+        "test": "the_report_shows_what_waits, the_report_is_that_of_java_and_net"
+      }
+    }
+  },
+  "not_tested": [
+    "Processes on several computers. All ran on one, also those that share a PostgreSQL server.",
+    "A failover of PostgreSQL to a replica that lags behind.",
+    "A drive that confirms writes before they are safe.",
+    "Cranelift, Rust, JavaScript and browser backends. They have no durable actors with saved state."
+  ]
+}
