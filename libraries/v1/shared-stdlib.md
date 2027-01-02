@@ -400,7 +400,7 @@ new bases and retain the production source pins.
 | [Atto bootstrap #95 (merged)](https://github.com/atto-lang/atto-source.atto/pull/95) | `9aa262a0c1832b0f7d260b7344047bba764ae083` / `ab05d5d5488e5ce5d35d440601b2c8c24230bc65` | 84.99% | 100% | 76.18% | 14 exact-head origin checks passed. The merge commit retained the exact tree; the historical Stage-0 and projected-driver evidence is recorded below. |
 | [Atto bootstrap #101 (merged)](https://github.com/atto-lang/atto-source.atto/pull/101) | `d4b7475482dea38a8b2b9c158ef63e84ab7888eb` / `2d5472a05030c15354e66f9609a0e900f3017df7` | 90.99% | 100% | 85.84% | Subsequent source adoption of byte_region, io and buffer. Exact main tree audit passed; the PR reports 211 driver programs, 368 general, 68 storage and eight profile denials in private verification. Origin jobs queued at this checkpoint. |
 | [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `0ddd7a5503d4e9ea0c528b65a22bee44b1b9a594` / `1708dc0b30c2454ea61c4db218d8652b6f596f41` | 91.33% | 96.72% | 78.10% | 26 focused JUnit tests, six executed database-pool import selectors, canonical policy and ring-buffer guests, legacy log smoke, and 19 source tests. Earlier replay qualification is recorded below. |
-| [JavaScript #1486](https://github.com/atto-lang/atto-source.js/pull/1486) | `01801c83d97a3c3be5b491b5a9659349ff96ef7a` / `042fc7f53324a71a4ae6dc9cfddde9ea3464541d` | 88.22% | 84.80% | 98.89% | All four exact common fixtures returned 42. 29 selected tests passed, including 75,669 imported-guest checks and 9,000 counted-loop differential cases. Previous-head full suite evidence below. |
+| [JavaScript #1486](https://github.com/atto-lang/atto-source.js/pull/1486) | `767ee71b433be7deda99bbb5ea6a27b28d175069` / `f4efdff1da914bfb486410a0c78f793fc1c6a3ba` | 89.99% | 84.80% | 98.89% | Seven exact common fixtures returned 42. All 55 selected tests passed, with 180,306 CLI-linked guest numeric checks across the seven added modules. Previous-head full suite evidence below. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
@@ -485,13 +485,13 @@ selected tests with zero failures, errors or skips. The six database-pool and
 two canonical logging guest receipts were reproduced on JDK 27 with the
 interpreter-only Truffle runtime. Origin checks remain pending.
 
-JavaScript #1486 adopts `core/arena_plan`, `core/capacity_plan`,
+JavaScript #1486 first adopts `core/arena_plan`, `core/capacity_plan`,
 `core/html_text_width_v1` and `core/u32_endian` at its existing common pin
 `bfb40d8f4447bff8c635a0e767f08365ca557e4e`, tree
 `db6e5c03489d60a934d08ea52f8d0df56562a6f2`. Both production and vendored
 copies have identical bytes. Its static linker authenticates the bundled
 sources by SHA-256 and admits one dependency-free unit through a qualified
-module import. Flat sources are wrapped only during linkage. The exact-head
+module import. Flat sources are wrapped only during linkage. The initial linker-head
 audit reports 46 pinned files and 93.79% shared total Atto bytes. The four
 new CLI-linked guest APIs passed 17,474 capacity, 23,409 arena, 31,720 HTML
 width and 3,066 byte-lane numeric checks under Node 24.21.0 on macOS. These
@@ -508,7 +508,38 @@ Linux-only storage, no-follow and GNU-stat checks, temporary-path
 canonicalization and borrow-harness admission. The exact base
 `7460ed6f003e7e2741f052304f22d2bd98fca399` reproduced all 39 failures
 in the eight-file run (19 passed), with identical failing file, line and test
-name sets. The full local suite is running again on the new head. Origin CI remains pending.
+name sets. The full rerun at the counted-loop head passed 5,214 tests,
+skipped eight, and reproduced the same 39 failure identities.
+
+The subsequent size and alignment head
+`6b19722091081601f3777e7fbbf3292eaa7e7ca8`, tree
+`8d3195e1f9d66c691a981c816094f5429e9247cb`, pins `core/size_math`
+(source SHA-256 `d180c7c46fa169a2954f49654730fcbfb62044a594e543e4ec33052391e606e5`)
+and `core/aligned` (source SHA-256
+`9b3dad9a2901079e897d0c875524baa99c42d50e6c4a2565eccdbe7e3bd4e67b`).
+The scalar loop validator supports int and bool returns in ordinary module
+functions, and the canonical named `Integer.div_trunc` resolves to the
+checked signed-i64 quotient IR. Both exact common fixtures returned 42.
+All 48 selected tests passed, including 28,878 size and 68,978 alignment
+checks against independent BigInt oracles. The full suite recorded 5,220
+passes, eight skips and 40 failures. The 39 previous baseline failures
+reproduced, and the additional `machine-v1` shell frontend timeout
+reproduced in isolated runs on both that head and the unchanged original
+baseline. The test and implementation bytes for that timeout are identical.
+
+The latest head `767ee71b433be7deda99bbb5ea6a27b28d175069` pins
+`core/integer` (source SHA-256
+`3b291a26d21851571e3a24ab124fc22c1a7795b8aa04201ceec35cf17a91e708`,
+fixture SHA-256 `65f9ec878a588d3f4c3c9ce88f1833c91ef9435bb4559eebfb43235911233c92`).
+Its exact fixture returns 42, with 6,781 additional imported-guest checks
+covering signed rounding, GCD, LCM, integer roots, midpoint and tagged
+Option results. The midpoint source uses sequential conditional writes;
+the compiler uses the existing checked scalar-state IR for one iteration,
+including tests of assignment order, lazy fault evaluation and immutable
+binding rejection. All 55 selected tests passed. The exact committed-tree
+audit and predecessor comparison verify 49 shared files and 94.05% total
+shared Atto bytes. A full latest-head local rerun is running. Origin CI remains
+pending.
 
 The realtime alloc gap is its preallocated trace-ring admission policy. The
 candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
