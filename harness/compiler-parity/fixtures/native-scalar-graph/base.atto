@@ -1,0 +1,4 @@
+define module common.math {
+    pub fnc a(int x): int { return x + 1; }
+    pub fnc b(int x): int { return x * 2; }
+}

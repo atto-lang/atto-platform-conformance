@@ -1,0 +1,5 @@
+define module both {
+    import module sides.left as l from pkg '@acme.compute.arms';
+    import module sides.right as r from pkg:zed '@acme.compute.arms';
+    pub fnc result(): int { return l.value() + r.value(); }
+}
