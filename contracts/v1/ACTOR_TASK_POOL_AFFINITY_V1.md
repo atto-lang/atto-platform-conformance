@@ -104,4 +104,20 @@ test runner and nonzero executed steps, guest exit/status, assertion counts
 and sanitizer results where relevant. A zero-step failed GitHub Actions run
 is `NOT_EXECUTED`. Static Node manifest tests are not guest-execution proof.
 
+### Programs that run today (2027-01-01)
+
+These are guest programs in the compilers' own tests. They cover gate items 1
+(before and after a wait), 2 and 6. They do not cover AOT images of Java and
+Graal, Wasm or Forge, and the manifest stays `TARGET_NOT_VERIFIED`.
+
+| Compiler | Programs | What is observed |
+| --- | --- | --- |
+| Java, Graal | `src/test/resources/fixtures/task-affinity-v1`: seven programs that do the same steps in main, a shared actor and two isolated actor kinds at once | the carrier thread of every printed step |
+| LLVM, Cranelift, .NET | `actor-pools-v1/task-own-carrier`, `task-shared-carrier` | with one shared carrier, a computing task of an isolated actor stops nobody else |
+
+The steps are nested and detached tasks, `Future.all`, `map`, `flat_map`,
+`select`, channel wake-ups, streams, cancellation cleanup, `cpu task`, the
+`std.future` workers, and 200 waiting tasks per place. A task that captures
+`self`, actor state or `mail` is refused by all five compilers.
+
 Java candidate: https://github.com/ores-truffle-oreslang/oreslang-source.java/pull/2999
