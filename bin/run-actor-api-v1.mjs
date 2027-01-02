@@ -1,6 +1,7 @@
 // Exercise real compiler binaries against the same request/reply sources.
 // The caller builds the compilers. Receipts distinguish the checkout and
 // binary hashes, without attesting how those binaries were built.
+import { checkAdmission } from './verify-actor-api-v1.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
-const [backend, checkout, executable, runtime] = process.argv.slice(2);
+const [profile, checkout, executable, runtime] = process.argv.slice(2);
+// Prior invocations used "java" for the Truffle test. Never label that result as direct Java.
+const backend = profile === 'java' ? 'graal' : profile;
 const fixtures = fileURLToPath(new URL('../fixtures/actor-api-v1/', import.meta.url));
 const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
@@ -35,7 +38,7 @@ function source(root) {
 const report = { backend, compiler: source(checkout), fixtures: source(fixtures), cases: [] };
 const input = name => join(fixtures, name + '.atto');
 const hashes = Object.fromEntries(names.map(name => [name, digest(input(name))]));
-function java() {
+function graal() {
   for (const name of names) {
     assert.equal(digest(join(checkout, 'src/test/resources/actor-api-v1', name + '.atto')), hashes[name]);
   }
@@ -76,11 +79,13 @@ function guest(name) {
     if (compiled.status === 0) writeFileSync(object, compiled.stdout);
   } else if (backend === 'llvm') {
     compiled = run(executable, ['--emit-nominal-llvm-v1', path, '-o', target + '.ll']);
-  } else if (backend === 'rs') {
+  } else if (backend === 'forge') {
+    compiled = run('sh', ['verification/compile_actor_api_v1.sh', executable, path, target]);
+  } else if (backend === 'rs' || backend === 'wasm') {
     compiled = run(executable, [path, '-o', target + '.wasm']);
   } else if (backend === 'net') {
     compiled = run('sh', ['scripts/compile-shared-program.sh', executable, runtime, path, target]);
-  } else throw Error('expected java, rs, net, cranelift or llvm');
+  } else throw Error('expected graal, rs, net, cranelift, llvm, forge or wasm');
   const item = { name, sha256: hashes[name] };
   if (negative.includes(name)) {
     assert.ok(compiled.status > 0, name + ' compiled unexpectedly');
@@ -106,6 +111,20 @@ function guest(name) {
         success(result, 42);
         return { carriers: n, exit: result.status };
       });
+    } else if (backend === 'forge') {
+      item.binary = digest(target);
+      item.output = success(run(target, []), 42);
+      assert.equal(item.output, '42');
+    } else if (backend === 'wasm') {
+      const artifact = target + '.wasm';
+      item.binary = digest(artifact);
+      const observed = JSON.parse(success(run(process.execPath,
+        ['scripts/run-actor-api-worker-v1.mjs', artifact, item.binary], runtime, { timeout: 15000 })));
+      assert.equal(digest(artifact), item.binary);
+      item.output = observed.value;
+      item.admission = observed.admission;
+      assert.equal(item.output, '42');
+      checkAdmission(item);
     } else {
       const wasm = backend === 'rs';
       item.binary = digest(target + (wasm ? '.wasm' : '.net/Program.dll'));
@@ -117,10 +136,10 @@ function guest(name) {
   report.cases.push(item);
 }
 try {
-  if (backend === 'java') java();
+  if (backend === 'graal') graal();
   else {
     report.compilerBinary = digest(backend === 'net' ? join(executable, 'oresnet.dll') : executable);
-    if (backend === 'llvm' || backend === 'cranelift') report.runtime = source(runtime);
+    if (backend === 'llvm' || backend === 'cranelift' || backend === 'wasm') report.runtime = source(runtime);
     for (const name of names) guest(name);
   }
   assert.deepEqual(source(checkout), report.compiler);
