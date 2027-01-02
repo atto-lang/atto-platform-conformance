@@ -59,7 +59,7 @@ fn main() -> ExitCode {
     let args: Vec<_> = env::args().collect();
     assert!(
         matches!(args.len(), 3 | 4) && matches!(args[1].as_str(), "java" | "graal"),
-        "usage: ownership-contract java|graal COMPILER_ROOT [v1|v2]"
+        "usage: ownership-contract java|graal COMPILER_ROOT [v1|v2|v3|escapes]"
     );
     let backend = &args[1];
     let compiler = Path::new(&args[2]).canonicalize().unwrap();
@@ -79,8 +79,10 @@ fn main() -> ExitCode {
     ));
     let contract = match args.get(3).map(String::as_str) {
         None | Some("v1") => "contracts/call-site-ownership-v1.json",
+        Some("escapes") => "contracts/call-site-ownership-escapes.json",
+        Some("v3") => "contracts/call-site-ownership-v3.json",
         Some("v2") => "contracts/call-site-ownership-v2.json",
-        _ => panic!("expected v1 or v2"),
+        _ => panic!("expected v1, v2, v3 or escapes"),
     };
     let spec: Value = serde_json::from_slice(&fs::read(contract).unwrap()).unwrap();
     let mut results = json!({});
@@ -290,6 +292,239 @@ fn expanded_contract_covers_all_permissions_and_signatures() {
             let name = format!("signature_{shape}_{op}");
             let case = cases.iter().find(|c| c["id"] == name).unwrap();
             assert_eq!(case["expected_error"], "E_SIGNATURE");
+        }
+    }
+}
+
+#[test]
+fn replay_baselines_match_evidence_and_fixture_blobs() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let contract = "contracts/call-site-ownership-v2.json";
+    let spec: Value = serde_json::from_slice(&fs::read(root.join(contract)).unwrap()).unwrap();
+    let contract_id = git(&root, &["hash-object", "--no-filters", contract]);
+    let blobs: std::collections::BTreeMap<_, _> = spec["required_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            (
+                c["id"].as_str().unwrap(),
+                git(
+                    &root,
+                    &["hash-object", "--no-filters", c["path"].as_str().unwrap()],
+                ),
+            )
+        })
+        .collect();
+    for (backend, file, baseline) in [
+        ("graal", "graal-main-v2", true),
+        ("java", "java-main-v2", true),
+        ("llvm", "llvm", true),
+        ("cranelift", "cranelift", true),
+        ("net", "net", true),
+        ("rs", "rs", true),
+        ("rs-browser", "rs-browser", true),
+        ("graal", "graal-trial", false),
+        ("graal", "graal-snapshot-v2", false),
+        ("java", "java-snapshot-v2", false),
+        ("graal", "graal-integrated-v2", false),
+        ("java", "java-current-merged-v2", false),
+        ("java", "java-trial", false),
+        ("java", "java-retention", false),
+        ("net", "net-trial", false),
+        ("rs", "rs-checked", false),
+        ("rs-browser", "rs-browser-checked", false),
+        ("llvm", "llvm-checked", false),
+        ("cranelift", "cranelift-checked", false),
+    ] {
+        let data = root.join(format!("evidence/ownership-v2/{file}.json"));
+        let report: Value = serde_json::from_slice(&fs::read(data).unwrap()).unwrap();
+        assert_eq!(report["backend"], backend);
+        assert_eq!(report["contract_blob"], contract_id);
+        let results = report["results"].as_object().unwrap();
+        assert_eq!(blobs.len(), results.len());
+        let mut failures = Vec::new();
+        for (id, hash) in &blobs {
+            let outcome = &results[*id];
+            assert_eq!(outcome["source_blob"], hash.as_str(), "{id} on {backend}");
+            if !outcome["matched"].as_bool().unwrap() {
+                failures.push(*id);
+            }
+        }
+        assert_eq!(report["failures"], failures.len());
+        for case in spec["required_cases"].as_array().unwrap() {
+            let id = case["id"].as_str().unwrap();
+            let result = &results[id];
+            if !result["matched"].as_bool().unwrap() {
+                continue;
+            }
+            if case["kind"] == "pass" {
+                let expected = &case["expected_exit"];
+                if matches!(backend, "java" | "graal") || result["native_cli"] == true {
+                    assert_eq!(result["guest_exit"], *expected, "{file}/{id}");
+                } else {
+                    assert_eq!(result["printed"], *expected, "{file}/{id}");
+                    let status = if backend == "net" {
+                        expected.as_i64().unwrap()
+                    } else {
+                        0
+                    };
+                    assert_eq!(result["guest_exit"], status, "{file}/{id}");
+                }
+            } else {
+                let key = if matches!(backend, "java" | "graal") {
+                    "launcher_exit"
+                } else {
+                    "compile_exit"
+                };
+                assert_eq!(result[key], 1, "{file}/{id}");
+                assert!(result["guest_exit"].is_null());
+                assert_ne!(result["artifact"], true);
+                assert!(!result["diagnostic"].as_str().unwrap().is_empty());
+            }
+        }
+        if !baseline {
+            continue;
+        }
+        let baseline = root.join(format!("tools/ownership-contract/baseline/{backend}.txt"));
+        let allowed = fs::read_to_string(baseline).unwrap();
+        assert_eq!(allowed.lines().collect::<Vec<_>>(), failures, "{backend}");
+    }
+}
+
+#[test]
+fn v3_keeps_v2_and_tests_nested_retention_and_control_flow() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cases = |version| -> Vec<Value> {
+        let path = root.join(format!("contracts/call-site-ownership-v{version}.json"));
+        let contract: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        assert_eq!(contract["version"], version);
+        contract["required_cases"].as_array().unwrap().clone()
+    };
+    let old = cases(2);
+    let expanded = cases(3);
+    assert!(expanded.starts_with(&old));
+    assert_eq!(expanded.len(), 200);
+    let mut sources = std::collections::BTreeSet::new();
+    let mut indexed = std::collections::BTreeMap::new();
+    for case in &expanded {
+        let id = case["id"].as_str().unwrap();
+        let path = case["path"].as_str().unwrap();
+        let kind = case["kind"].as_str().unwrap();
+        assert!(path.ends_with(&format!("/{kind}/{id}.atto")));
+        let source = fs::read_to_string(root.join(path)).unwrap();
+        assert!(indexed.insert(id, case).is_none());
+        if let Some(code) = case["expected_error"].as_str() {
+            assert_eq!(kind, "fail");
+            assert!(source.starts_with(&format!("// expect-error: {code}\n")));
+        } else if kind == "pass" {
+            assert!(case["expected_exit"].as_u64().unwrap() <= 255);
+        } else {
+            assert!(path.contains("ownership-v1/fail/"));
+        }
+        assert!(sources.insert(source));
+    }
+    let permissions = ["mut", "rebind", "both"];
+    for outer in permissions {
+        for inner in permissions {
+            let stem = format!("relay_{outer}_into_{inner}");
+            assert_eq!(
+                indexed[format!("{stem}_take").as_str()]["expected_exit"],
+                41
+            );
+            assert_eq!(
+                indexed[format!("{stem}_borrow").as_str()]["expected_error"],
+                "E_OWNERSHIP"
+            );
+        }
+        for edge in [
+            "catch_move",
+            "cleanup_read",
+            "loop_exit",
+            "branch_skip",
+            "branch_move",
+        ] {
+            assert_eq!(
+                indexed[format!("{edge}_{outer}_take").as_str()]["kind"],
+                "pass"
+            );
+            assert_eq!(
+                indexed[format!("{edge}_{outer}_borrow").as_str()]["expected_error"],
+                "E_OWNERSHIP"
+            );
+        }
+    }
+}
+
+#[test]
+fn release_reports_match_their_sources_and_observed_results() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for (profile, count) in [("v3", 200), ("escapes", 9)] {
+        let contract = format!("contracts/call-site-ownership-{profile}.json");
+        let spec: Value = serde_json::from_slice(&fs::read(root.join(&contract)).unwrap()).unwrap();
+        let blob = git(&root, &["hash-object", "--no-filters", &contract]);
+        let mut cases = std::collections::BTreeMap::new();
+        for case in spec["required_cases"].as_array().unwrap() {
+            let path = case["path"].as_str().unwrap();
+            let source = git(&root, &["hash-object", "--no-filters", path]);
+            assert!(cases
+                .insert(case["id"].as_str().unwrap(), (case, source))
+                .is_none());
+        }
+        assert_eq!(cases.len(), count);
+        for backend in ["java", "graal", "net", "llvm", "cranelift", "rs"] {
+            let path = root.join(format!("evidence/ownership-{profile}/{backend}.json"));
+            let report: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            assert_eq!(report["backend"], backend);
+            assert_eq!(report["contract_blob"], blob);
+            assert_eq!(report["failures"], 0);
+            let results = report["results"].as_object().unwrap();
+            assert_eq!(results.len(), count);
+            for (&id, (case, source)) in &cases {
+                let r = &results[id];
+                assert_eq!(r["matched"], true, "{backend} {id}");
+                assert_eq!(r["source_blob"], source.as_str(), "{backend} {id}");
+                let pass = case["kind"] == "pass";
+                let jvm = matches!(backend, "java" | "graal");
+                if jvm {
+                    let exit = if !pass {
+                        1
+                    } else if backend == "java" {
+                        0
+                    } else {
+                        case["expected_exit"].as_i64().unwrap()
+                    };
+                    assert_eq!(r["launcher_exit"], exit, "{backend} {id}");
+                } else {
+                    assert_eq!(r["compile_exit"], i32::from(!pass), "{backend} {id}");
+                    assert_eq!(r["artifact"], pass, "{backend} {id}");
+                }
+                if pass {
+                    let expected = case["expected_exit"].as_i64().unwrap();
+                    let cli = r["native_cli"] == true;
+                    if !jvm && !cli {
+                        assert_eq!(r["printed"], expected, "{backend} {id}");
+                    }
+                    let status = if jvm || cli || backend == "net" {
+                        expected
+                    } else {
+                        0
+                    };
+                    assert_eq!(r["guest_exit"], status, "{backend} {id}");
+                } else {
+                    assert!(r["guest_exit"].is_null() && r["printed"].is_null());
+                    let message = r["diagnostic"].as_str().unwrap();
+                    assert!(!message.is_empty());
+                    if let Some(code) = case["expected_error"].as_str() {
+                        assert!(
+                            message
+                                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                                .any(|word| word == code),
+                            "{backend} {id}"
+                        );
+                    }
+                }
+            }
         }
     }
 }

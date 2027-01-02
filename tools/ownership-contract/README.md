@@ -31,7 +31,7 @@ Both conditional fixtures match on Graal. The historical task_outlives_its_calle
 
 Version 2 exercises 116 cases. It reuses 29 v1 files and replaces the historical task case with an explicit task. It checks the returned value of each positive guest and requires the expected diagnostic for each rejection. A different parser error, missing binary or timeout fails the case. The suite covers the four permissions independently and includes both positive and negative paths for retention, control flow and interface calls.
 
-Build the two binaries using the instructions above. Build each backend in a clean checkout first. The portable runner expects debug Rust binaries, GNU timeout, Node for Wasm, and absolute paths to the published .NET compiler and runtime directories. Cranelift also needs the LLVM runtime sources. From the conformance repository root run each backend independently.
+Build the two binaries using the instructions above. Build each backend in a clean checkout first. The portable runner expects debug Rust binaries, GNU timeout, Node for Wasm, and absolute paths to the published .NET compiler and runtime directories. Cranelift also needs the LLVM runtime sources. For LLVM and Cranelift set CC and CLANG to clang-22 and CXX to clang++-22. A suspending main uses the runtime's build-native-source-cli.sh and returns its result through process exit. Synchronous native guests print their result and exit zero. From the conformance repository root run each backend independently.
 
 ```sh
 bin=tools/ownership-contract/target/debug
@@ -45,3 +45,64 @@ bin=tools/ownership-contract/target/debug
 ```
 
 The Rust nominal compiler and the browser compiler have separate entry points. The .NET runner checks managed execution. Native Spin HTTP probes are separate integration tests.
+
+## Regression policy
+
+The [matrix](../../evidence/ownership-v2/README.md) distinguishes baseline compiler builds and local trials. Each backend has a sorted list of existing mismatches under baseline/. CI checks each list against the corresponding report, contract and fixture blobs. Pull requests replay the pinned compilers and fail when a new case mismatches. A manual workflow dispatch requires every case to match. Use a new report when updating a compiler pin. Never treat a pre-existing mismatch as proof that an invalid declaration was rejected.
+
+Intentional invalid signatures live under fail/ and their cases require rejection. The inventory test checks their error annotations and the expanded declaration matrix. The tests run each negative source independently so a failure in one file cannot hide a second issue.
+
+## Strict release replay
+
+Version 3 preserves the 116 original v2 cases in order and adds 84 distinct
+sources. It requires 70 successful executions and 130 expected rejections.
+The additional programs exercise forwarding across all nine combinations of
+ownership-capable parameters, use after transfer, consecutive loans, cleanup,
+loops, early returns, exceptions and invalid mixed modifiers in six signature
+forms. The [release workflow](../../.github/workflows/ownership-release.yml)
+checks the compiler tree and contract blob, requires 200 matches and has no
+baseline exemptions. The browser profile stays in the separate v2 replay.
+
+Use the exact commits in the workflow and the build commands above. The
+pre-merge Graal run uses a disposable detached checkout at the Graal revision
+and a full Java checkout containing the PR stack. Run
+`bash tools/ownership-contract/integrate-graal.sh ../atto-source.java ../atto-source.graal`
+before packaging Graal. This creates one local commit and checks its tree
+against the recorded integration. It excludes the direct AOT width logic.
+After the shared changes land in Graal, replace the trial with the verified
+Graal merge revision and remove the integration step.
+
+```sh
+bin=tools/ownership-contract/target/debug
+"$bin/ownership-contract" java ../atto-source.java v3 >java-v3.json
+"$bin/ownership-contract" graal ../atto-source.graal v3 >graal-v3.json
+"$bin/portable" llvm ../atto-source.llvm v3 >llvm-v3.json
+"$bin/portable" cranelift ../atto-source.cranelift ../runtime v3 >cranelift-v3.json
+"$bin/portable" net ../atto-source.net "$NET_COMPILER" "$NET_RUNTIME" v3 >net-v3.json
+"$bin/portable" rs ../atto-source.rs v3 >rs-v3.json
+```
+
+Use the separate pinned LLVM runtime checkout for Cranelift. The nominal
+Wasm host needs Node with WebAssembly JSPI support. The native CLI linker
+has a 900-second limit and shares C++ runtime objects within one run. The
+compiler and guest process deadlines remain unchanged.
+
+### Per-compiler pull requests
+
+The reusable workflow in `.github/workflows/compiler-ownership.yml` checks
+the calling repository at its pull request head (or the triggering SHA for
+a merge group or push). The compiler input is the caller. The contract,
+runner and Cranelift runtime use explicit pins. Graal runs its own checked-in
+sources here. The separate release replay remains the place for pre-sync
+integration trials.
+
+The caller grants read-only access and supplies one backend. A successful
+run requires a clean checkout, matching compiler and runtime
+identities, all 200 v3 cases and all nine escaping-closure cases. Each report
+must match the pinned contract and fixture blobs and contain zero failures.
+The job runs both profiles even if the first one fails. Run
+`bash tools/ownership-contract/test-check-report.sh` from the repository root
+to exercise the report checker against the six archived compiler paths and
+deliberately altered reports.
+Use a required
+check only after confirming the emitted check name on a real pull request.

@@ -1,0 +1,128 @@
+name: Call-site ownership
+on:
+  pull_request:
+    paths:
+      - 'contracts/call-site-ownership-*.json'
+      - 'fixtures/call-site-ownership-*/**'
+      - 'tools/ownership-contract/**'
+      - 'evidence/ownership-v2/**'
+      - '.github/workflows/call-site-ownership.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ownership-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
+  replay:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - backend: java
+            repository: atto-lang/atto-source.java
+            revision: 1ebf4dd5a5fda9da1bf2c646d51cc35f025c9787
+          - backend: graal
+            repository: atto-lang/atto-source.graal
+            revision: 242b31b5030df0015f3fe58f243ab7e4571f159a
+          - backend: llvm
+            repository: atto-lang/atto-source.llvm
+            revision: a1d5eca267b0afbccda186815b5e03d2f16c7f65
+          - backend: cranelift
+            repository: atto-lang/atto-source.cranelift
+            revision: bde953c5edb60227e5a3d1b7814477438754cbb9
+          - backend: net
+            repository: atto-lang/atto-source.net
+            revision: fffab8898d5b03faeeba8c4994daa786e5c041a7
+          - backend: rs
+            repository: atto-lang/atto-source.rs
+            revision: 96c5329777fa79e8707779f1444fd6883f0e9d1c
+          - backend: rs-browser
+            repository: atto-lang/atto-source.rs
+            revision: 2cd754a32ec84a2fd5b3c0acd662a95bcd907868
+
+    env:
+      BACKEND: ${{ matrix.backend }}
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.revision }}
+          path: compiler
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'cranelift'
+        with:
+          repository: atto-lang/atto-source.llvm
+          ref: a1d5eca267b0afbccda186815b5e03d2f16c7f65
+          path: runtime
+          persist-credentials: false
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        if: matrix.backend == 'java' || matrix.backend == 'graal'
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        if: matrix.backend == 'net'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and execute all 116 fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml
+          bin=tools/ownership-contract/target/debug
+          runner=("$bin/portable" "$BACKEND" compiler)
+          case "$BACKEND" in
+            java|graal)
+              (cd compiler && mvn -B -ntp -Dmaven.test.skip=true clean package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt && sh scripts/build-native-thread.sh)
+              runner=("$bin/ownership-contract" "$BACKEND" compiler v2)
+              ;;
+            net)
+              dotnet build compiler/compiler/Ores.Net.Compiler -c Release -o "$RUNNER_TEMP/driver"
+              dotnet build compiler/runtime/Ores.Net.Runtime.Http -c Release -o "$RUNNER_TEMP/runtime"
+              runner+=("$RUNNER_TEMP/driver" "$RUNNER_TEMP/runtime")
+              ;;
+            llvm|cranelift)
+              sudo apt-get update
+              sudo apt-get install -y clang-22 libsqlite3-dev zlib1g-dev
+              export CC=clang-22 CLANG=clang-22 CXX=clang++-22
+              if [[ $BACKEND == llvm ]]; then
+                (cd compiler && cargo build --locked --manifest-path nominal-compiler/Cargo.toml --bin atto-llvm)
+              else
+                (cd compiler && cargo build --locked --bin orescranelift)
+                runner+=(runtime)
+              fi
+              ;;
+            rs) (cd compiler && cargo build --locked --manifest-path nominal/wasm/Cargo.toml) ;;
+            rs-browser) (cd compiler && cargo build --locked --bin attoc) ;;
+            *) exit 2 ;;
+          esac
+          status=0
+          "${runner[@]}" > report.json || status=$?
+          [[ $status == 0 || $status == 1 ]] || exit "$status"
+          jq -e --arg backend "$BACKEND" '.backend == $backend and (.results | length == 116)' report.json
+          jq -r '.results | to_entries[] | select(.value.matched == false) | .key' report.json | LC_ALL=C sort > actual.txt
+          echo "Mismatches on $BACKEND"
+          cat actual.txt
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then exit "$status"; fi
+          # Pull requests cannot add a mismatch. Remove allowances as backends improve.
+          LC_ALL=C comm -23 actual.txt "tools/ownership-contract/baseline/$BACKEND.txt" > new.txt
+          cat new.txt
+          test ! -s new.txt

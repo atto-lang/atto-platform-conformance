@@ -1,0 +1,8 @@
+define class Item as
+  pub let int x;
+end
+fnc see(rebind Item p): int { return p.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return see(borrow! a) + a.x;
+}

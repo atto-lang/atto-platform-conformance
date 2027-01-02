@@ -1667,7 +1667,7 @@
     "fixtures": [
       {
         "path": "fixtures/execution-context-unwind-v1/owned-pending-defer.atto",
-        "git_blob_sha": "b1feab27d136b7464944ac2648a81894ae0afbc7",
+        "git_blob_sha": "ad0b7e374cddb8f33011474d37947e4944f35563",
         "expected": {
           "kind": "return",
           "value": 42
@@ -1675,7 +1675,7 @@
       },
       {
         "path": "fixtures/execution-context-unwind-v1/owned-pending-recover.atto",
-        "git_blob_sha": "d46d7ed7a928df044335ee92f29994749510f99b",
+        "git_blob_sha": "9d1fbbf275579553b8078f9be15560d22ed42551",
         "expected": {
           "kind": "recovered",
           "value": 42,
@@ -1683,6 +1683,11 @@
         }
       }
     ],
+    "historical_owned_fixture_blobs": [
+      "b1feab27d136b7464944ac2648a81894ae0afbc7",
+      "d46d7ed7a928df044335ee92f29994749510f99b"
+    ],
+    "migration": "The rebind fixtures need fresh execution evidence. Historical backend jobs used take! in the declarations.",
     "prior_unowned_fixture_disposition": "Historical JS receipts remain immutable, but the tightened candidate rejects plain borrowed Future formals. The owned variants supersede those positive inputs; do not interpret historical candidate receipts as present ownership parity.",
     "actual_other_compiler_audit": {
       "job": "https://github.com/ores-dummy-org-ruby-graal-1/atto-ci/actions/runs/45947879228",

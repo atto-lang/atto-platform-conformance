@@ -1,0 +1,9 @@
+define class Item as
+  pub let int x;
+end
+fnc store(rebind mut Item p): Item { return take! p; }
+fnc relay(rebind mut Item q): Item { return store(take! q); }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val r = relay(take! a); return r.x;
+}
