@@ -33,7 +33,7 @@ test('candidate source inventory and provenance', () => {
 
 test('complete programs preserve the snippets and ordered output oracles', () => {
   const snippets = JSON.parse(readFileSync(new URL('../contracts/list-comprehension-source-candidates-v1.json', import.meta.url)));
-  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27','LC15','LC28'];
+  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27','LC15','LC28','LC29','LC30'];
   assert.deepEqual(manifest.cases.map(c => c.id), ids);
   assert.deepEqual(snippets.cases.map(c => c.id), ids);
   for (const [index, c] of manifest.cases.entries()) {
@@ -43,7 +43,7 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     assert.equal(snippet.status, 'NOT_EXECUTED');
     const indent = ['LC15','LC27','LC28'].includes(c.id) ? '    ' : '  ';
     assert.ok(program.includes(indent + snippet.source.replaceAll('\n', '\n' + indent) + '\n'), c.id);
-    if (index < 7 || c.id === 'LC27' || c.id === 'LC28') {
+    if (index < 7 || ['LC27','LC28','LC30'].includes(c.id)) {
       assert.equal(c.expected.kind, 'exit');
       assert.equal(snippet.expected.kind, 'ordered_values');
       const values = snippet.expected.values.join(', ');
@@ -52,7 +52,7 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     } else {
       assert.equal(c.expected.kind, 'compile_rejection');
       assert.deepEqual(c.expected, snippet.expected);
-      assert.equal(c.expected.positive_control, c.id === 'LC15' ? 'LC28' : c.id === 'LC11' ? 'LC05' : 'LC02');
+      assert.equal(c.expected.positive_control, ({ LC15: 'LC28', LC11: 'LC05', LC29: 'LC01' })[c.id] ?? 'LC02');
     }
   }
 });
@@ -88,4 +88,11 @@ test('LC15 changes only the post-move read relative to LC28', () => {
   assert.match(control, /return if result eq expected/);
   assert.equal(program('LC15'), control.replace('return if result eq', 'return if xs eq'));
   assert.equal(manifest.cases.find(c => c.id === 'LC15').expected.diagnostic, 'E_LIST_USE_AFTER_MOVE');
+});
+
+test('direct Java and Truffle receive independent execution records', () => {
+  for (const name of ['java', 'graal', 'llvm']) assert.ok(Object.hasOwn(manifest.backends, name));
+  const c = manifest.cases.find(c => c.id === 'LC29');
+  assert.equal(c.expected.diagnostic, 'E_LIST_EMPTY_SOURCE');
+  assert.match(readFileSync(new URL(c.path, root), 'utf8'), /for x in \[\], -> x/);
 });

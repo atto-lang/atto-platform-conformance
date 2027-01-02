@@ -142,6 +142,27 @@
         "value": 42
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC29",
+      "path": "LC29.atto",
+      "blob": "5163efb4c9717e019a1a502bef55dcd6198ba74a",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC01",
+        "diagnostic": "E_LIST_EMPTY_SOURCE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC30",
+      "path": "LC30.atto",
+      "blob": "26cb3363b314bd03f02508da4545ea17169d8323",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {
@@ -153,6 +174,7 @@
     "rs": "NOT_EXECUTED",
     "cranelift": "NOT_EXECUTED",
     "js": "NOT_EXECUTED",
-    "hdl": "NOT_EXECUTED"
+    "hdl": "NOT_EXECUTED",
+    "graal": "NOT_EXECUTED"
   }
 }

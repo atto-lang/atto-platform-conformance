@@ -159,6 +159,29 @@
         ]
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC29",
+      "source": "val List<int> result = list! for x in [], -> x;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC01",
+        "diagnostic": "E_LIST_EMPTY_SOURCE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC30",
+      "source": "val List<int> xs = [2, 0, 3];\nval List<int> result = list! for x in xs, for y in std.comprehension(for n in [1, 2], when n < x, -> n), -> x * 10 + y;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          21,
+          31,
+          32
+        ]
+      },
+      "status": "NOT_EXECUTED"
     }
   ]
 }

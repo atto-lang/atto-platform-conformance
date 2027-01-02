@@ -141,6 +141,16 @@
       "id": "LC28",
       "description": "shared iteration followed by one consuming generator with binder shadowing",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC29",
+      "description": "reject a generator literal with no element type",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC30",
+      "description": "reset dependent output between nonempty and empty inner sources",
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {
@@ -152,6 +162,7 @@
     "rs": "NOT_EXECUTED",
     "cranelift": "NOT_EXECUTED",
     "js": "NOT_EXECUTED",
-    "hdl": "NOT_EXECUTED"
+    "hdl": "NOT_EXECUTED",
+    "graal": "NOT_EXECUTED"
   }
 }
