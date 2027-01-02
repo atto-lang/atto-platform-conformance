@@ -117,14 +117,17 @@ is `NOT_EXECUTED`. Static Node manifest tests are not guest-execution proof.
 
 ### Programs that run today (2027-01-01)
 
-These are guest programs in the compilers' own tests. They cover gate items 1
-(before and after a wait), 2 and 6. They do not cover AOT images of Java and
-Graal, Wasm or Forge, and the manifest stays `TARGET_NOT_VERIFIED`.
+These are guest programs in the compilers' own tests. They find regressions, and
+they satisfy none of the gate items above. They observe thread names or progress,
+not the authenticated runtime, kind and incarnation of an actor (item 1), and they
+do not check the carrier against the kind's pool or against CONTROL (item 2). They
+do not run on AOT images of Java and Graal, on Wasm or on Forge. The manifest stays
+`TARGET_NOT_VERIFIED`.
 
 | Compiler | Programs | What is observed |
 | --- | --- | --- |
-| Java, Graal | `src/test/resources/fixtures/task-affinity-v1`: seven programs that do the same steps in main, a shared actor and two isolated actor kinds at once | the carrier thread of every printed step |
-| LLVM, Cranelift, .NET | `actor-pools-v1/task-own-carrier`, `task-shared-carrier` | with one shared carrier, a computing task of an isolated actor stops nobody else |
+| Java, Graal | `src/test/resources/fixtures/task-affinity-v1`: seven programs that do the same steps in main, a shared actor and two isolated actor kinds at once | the name of the thread that prints each step, which starts with the name of the expected pool |
+| LLVM, Cranelift, .NET | `actor-pools-v1/task-own-carrier`, `task-shared-carrier` | with one shared carrier, a computing task of an isolated actor stops nobody else. This shows that they do not block each other, not which pool ran the task |
 
 The steps are nested and detached tasks, `Future.all`, `map`, `flat_map`,
 `select`, channel wake-ups, streams, cancellation cleanup, `cpu task`, the
