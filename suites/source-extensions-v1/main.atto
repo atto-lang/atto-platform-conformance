@@ -1,0 +1,2 @@
+import fnc value from "./dep";
+pub fnc main(): int { return value(); }
