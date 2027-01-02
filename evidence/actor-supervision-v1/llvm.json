@@ -6,8 +6,8 @@
     "dirty": false
   },
   "fixtures": {
-    "commit": "004f237b1803b95eb809d377cac808f9290da903",
-    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
+    "commit": "8f2bfb45245592087e142ec0981aca5780fccb57",
+    "tree": "ddc96469aa5042080a7397af3c6dd2d35f2c1597",
     "dirty": false
   },
   "cases": [
@@ -161,6 +161,46 @@
       "sha256": "0bd7c830dd8b24f0368b95eca07514d60c813957b2ab3e147734b2d0af93c99b",
       "object": "7e8087fa1d3d29c6e82cd6c969a6e463e4d9c3f67d74b7045adeadd61289ffec",
       "binary": "efd81cd1073dd53a881e98ccb176df8afc8dde55a0913f832e4dc672d264568e",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-group-cycles",
+      "sha256": "9c7523789427da9518164b7d1348a932025981de112371801234f29e9370916d",
+      "object": "dea6ab0173e34558cbf9581897f8a4b6004068125742da46d0cc7923a1d4bb61",
+      "binary": "946b7cb7814ba43211e99f0b3a6b049a4cfdd69ef881fdf426a1d9defa7fdb3c",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-suffix-cycles",
+      "sha256": "ab82716bc3c5b308adc1be06b394630bc41e3ded785d31ce77c64c3e4df0bb08",
+      "object": "528c72cd1dde27262e9adfbedd5427f482f3602d6d729a90e215b8bc4465f5f0",
+      "binary": "f805249cfe914574e0b55a5e2024ff3bd6b9a63c03aa7b0f280dcfc010b12ba2",
       "exits": [
         {
           "carriers": 1,
