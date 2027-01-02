@@ -1,0 +1,98 @@
+name: Struct construction and overload parity
+on:
+  pull_request:
+    paths:
+      - 'fixtures/virtual-construction-v1/**'
+      - 'contracts/constructor-field-lifecycle-v1.json'
+      - '.github/workflows/struct-overloads.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'fixtures/virtual-construction-v1/**'
+      - 'contracts/constructor-field-lifecycle-v1.json'
+      - '.github/workflows/struct-overloads.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  structs:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: java
+            backend: java
+            revision: 3d3ec3e7b9bceab18bb069bb21e533cb0883f2ce
+            tree: 36c83609ea3876cc93c1383db373c9b8ec306efb
+          - profile: graal
+            backend: graal
+            revision: e55ebfea97c9a5b3d8ee5f89bfb26a22e1dd218f
+            tree: 7ab8192fa2a6bd7d1810fda89b1eb9123eba8a8c
+          - profile: jit
+            backend: graal
+            revision: e55ebfea97c9a5b3d8ee5f89bfb26a22e1dd218f
+            tree: 7ab8192fa2a6bd7d1810fda89b1eb9123eba8a8c
+          - profile: hybrid
+            backend: graal
+            revision: e55ebfea97c9a5b3d8ee5f89bfb26a22e1dd218f
+            tree: 7ab8192fa2a6bd7d1810fda89b1eb9123eba8a8c
+          - profile: net
+            backend: net
+            revision: 7cc4fb13171f5363843c560779a97c56086b2aa0
+            tree: 7f2f567f93faabe5ab8178e36d018852489d012e
+          - profile: forge
+            backend: forge
+            revision: 75303dac60414e6638132b4a22115047024cfee3
+            tree: d8467eaa9ec0b0bd120c22d6b272e191d9918775
+          - profile: js
+            backend: js
+            revision: 606385a0946a400e3b3f6ee1e24191033434a689
+            tree: 72be2e9fcfbcb9c1b6f6aca358d9b9a0026269fa
+          - profile: rs
+            backend: rs
+            revision: 572992b1767bddeba2a609c6d33a547c9f74b21a
+            tree: ce8edaea7050eae500778e1c7dc83a38ffc01687
+          - profile: llvm
+            backend: llvm
+            revision: 3bb6630c3c5ce47716dc3261f107302719a0c718
+            tree: 52eabde32229e1cdd6958109a16a824e74c12dfe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: atto-platform-conformance
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify conformance and public compiler trees
+        env:
+          BACKEND: ${{ matrix.backend }}
+          REVISION: ${{ matrix.revision }}
+          TREE: ${{ matrix.tree }}
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          test "$(git -C atto-platform-conformance rev-parse HEAD)" = "$EXPECTED"
+          repo="atto-source.$BACKEND"
+          git init -q "$repo"
+          git -C "$repo" fetch -q --depth=1 --no-tags "https://github.com/atto-lang/$repo.git" "$REVISION"
+          git -C "$repo" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$repo" rev-parse HEAD)" = "$REVISION"
+          test "$(git -C "$repo" write-tree)" = "$TREE"
+          git -C "$repo" fsck --full --no-dangling
+          git -C "$repo" diff --exit-code
+          python3 -B atto-platform-conformance/fixtures/virtual-construction-v1/static_overloads.py
+      - name: Install GraalVM 25
+        if: matrix.profile == 'java' || matrix.profile == 'jit' || matrix.profile == 'hybrid'
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37
+        with:
+          java-version: '25'
+          distribution: graalvm
+          github-token: ''
+          native-image-job-reports: 'false'
+          native-image-pr-reports: 'false'
+      - name: Check the selected profile
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: bash atto-platform-conformance/fixtures/virtual-construction-v1/run_profile.sh "$PROFILE"

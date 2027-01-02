@@ -44,4 +44,12 @@ A packaged Truffle interpreter remains an interpreter. Each execution mode needs
 
 Run `bash actor-health/check-isolation-llvm.sh LLVM_CHECKOUT LLVM_COMPILER CLANG` with a pinned compiler and its matching runtime on Linux. It links the emitted counter methods to the real runtime under ASan and UBSan. The driver replaces the entry point so each assertion waits for the handler's completion. Normal source sends only acknowledge admission.
 
-Two concurrent instances receive interleaved increments. After the first actor stops and joins, its reference must reject sends both before and after spawning a fresh instance. The peer must keep its previous balance and the replacement must start at zero. The probe also requires a plain field to fail before IR emission. These observations leave foreign access, loan exclusion and physical erasure unverified. An independent reviewer must still authenticate the executable, source and run.
+The probe checks interleaved totals on distinct heaps. Both direct and nested projections from another actor reference in a message must produce `E_STATE_ACCESS`, exit 1 and no IR. It separately checks rejection of a plain field.
+
+The host obtains a real read loan on A's fixed field after a compiled turn. B progresses while the loan is pinned. In A's next admitted turn a write must fail and a read must still return the old total. After release the compiled handler updates the same field. This measures the runtime loan boundary. Source-level loan emission remains unverified.
+
+On Linux the linker intercepts the first heap constructor, its allocation and the matching free. The check observes the allocator's requested byte count and inspects that entire allocation immediately before the real release, once. The next checks reject A's retired reference before and after creating C and verify B's retained balance. This evidence covers a scalar heap, without proving address reuse, arbitrary object graphs or all execution modes. Independent authentication remains pending.
+
+## JavaScript Worker admission
+
+Run `node actor-health/check-worker-js.mjs JS_CHECKOUT` to exercise the supervised Node Worker host against the running-state policy in `v1.json`. The host test uses a trusted JavaScript handler. It covers ordinary and restricted DATA, startup, panic, retirement and sibling progress. Browser execution, Atto guest lowering and physical heap erasure require separate evidence.

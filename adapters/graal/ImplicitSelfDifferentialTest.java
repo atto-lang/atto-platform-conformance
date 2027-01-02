@@ -20,7 +20,7 @@ final class ImplicitSelfDifferentialTest {
     static void recordMode() throws Exception {
         String report = System.getProperty("dispatch.mode.report");
         if (report == null) return;
-        assertEquals(12, executions.size(), "missing executed receiver programs");
+        assertEquals(13, executions.size(), "missing executed receiver programs");
         assertEquals(1L, executions.values().stream().distinct().count(), "mixed runtime modes");
         Files.writeString(Path.of(report), executions.values().iterator().next());
     }
@@ -52,6 +52,7 @@ final class ImplicitSelfDifferentialTest {
 
     private static void execute(String name) throws Exception { execute(name, 42); }
 
+    @Test void inheritedWriters() throws Exception { execute("../interface-receiver-v1/inherited-writers"); }
     @Test void independentObjects() throws Exception { execute("../mutable-receiver-v1/two-instances", 85); }
     @Test void independentFields() throws Exception { execute("../mutable-receiver-v1/two-fields", 51); }
     @Test void inferredWriter() throws Exception { execute("../mutable-receiver-v1/inferred"); }
