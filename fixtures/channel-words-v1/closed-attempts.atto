@@ -1,0 +1,12 @@
+// Attempts on a closed channel do not throw: a write gives Closed(v).
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  ch.close();
+  let int r = 0;
+  do match try writech ch, 42 over
+    on Accepted -> { set r <- 1; }
+    on Full(v) -> { set r <- 2; }
+    on Closed(v) -> { set r <- v; }
+  end
+  return r;
+}

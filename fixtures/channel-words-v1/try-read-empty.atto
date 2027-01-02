@@ -1,0 +1,7 @@
+// An attempt on an empty channel gives None, and a later message is still there.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val int none = match try readch ch over on Some(n) -> 1, on None -> 0 end;
+  writech ch, 42;
+  return none + readch ch;
+}

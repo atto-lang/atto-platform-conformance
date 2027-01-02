@@ -1,0 +1,12 @@
+// What a body can begin with, so that try is not read as an attempt.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(5);
+  writech ch, 1;
+  writech ch, 20;
+  writech ch, 12;
+  let int a = try do readch ch; (readch ch); catch (e) 100 end;
+  let int b = try (readch ch); catch (e) 100 end;
+  let int c = try let int m = 10; do writech ch, m; readch ch; catch (e) 100 end;
+  let int d = try do writech ch, 5; 0; catch (e) 100 end;
+  return a + b + c + d;
+}

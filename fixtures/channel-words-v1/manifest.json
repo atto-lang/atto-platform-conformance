@@ -1,0 +1,370 @@
+{
+  "schema": "atto.channel-words.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-02-channel-words.md",
+  "status": "EXECUTED",
+  "backends": {
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/channel-words-v1-java-20270102.json"
+    },
+    "graal": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/channel-words-v1-graal-20270102.json"
+    },
+    "net": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/channel-words-v1-net-20270102.json"
+    },
+    "cranelift": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/channel-words-v1-cranelift-20270102.json"
+    }
+  },
+  "notes": "do, nb and try before readch and writech. Whether the Future of an nb operation can be stored in an array or a field is not tested, because the decision does not say. The arrow forms of rule 6 (do ch << v, nb (ch << v)) are not tested yet: no compiler builds them. Run with bin/std-async-composition-v1.mjs --suite channel-words-v1. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "CW01": "The plain form and do wait. do takes exactly one message and gives nothing",
+    "CW02": "nb starts the operation now, in the order of the starts, and gives a Future, also if nobody awaits it",
+    "CW03": "try makes one attempt, gives an Option or what came of the write, and leaves nothing registered",
+    "CW04": "nb! means the same as nb",
+    "CW05": "Two of the words before one operation are refused",
+    "CW06": "The value is computed once and moves. A refused attempt gives it back",
+    "CW07": "On a closed channel the plain form and do throw, nb fails where it is awaited, and try writech gives Closed(v)"
+  },
+  "cases": [
+    {
+      "source": "do-drops-one.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "do-read-waits.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "do-write-waits.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-read-goes-on.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-write-goes-on.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-reads-in-order.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-writes-in-order.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-read-before-a-plain-read.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-nobody-awaits.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "nb-bang-is-nb.atto",
+      "plan_ids": [
+        "CW04"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "try-read-empty.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "try-read-there.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "try-write-full.atto",
+      "plan_ids": [
+        "CW03",
+        "CW06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "try-write-room.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "value-once.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "objects-move.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "object-comes-back.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "closed-plain-and-do.atto",
+      "plan_ids": [
+        "CW07"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "closed-nb.atto",
+      "plan_ids": [
+        "CW07"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "closed-attempts.atto",
+      "plan_ids": [
+        "CW07",
+        "CW03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "in-a-loop.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-do-nb-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-do-nb-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-do-try-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE",
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-do-try-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TRY_VALUE",
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-nb-try-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-nb-try-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-try-nb-read.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-try-nb-write.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-try-nb-read-body.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-try-nb-write-body.atto",
+      "plan_ids": [
+        "CW05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_CHANNEL_WORD"
+      ]
+    },
+    {
+      "source": "reject-nb-is-a-future.atto",
+      "plan_ids": [
+        "CW02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "has type Named[name=Future",
+        "found Future",
+        "NET_NOMINAL_TYPE",
+        "E_TYPE"
+      ]
+    },
+    {
+      "source": "reject-try-is-an-option.atto",
+      "plan_ids": [
+        "CW03"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "has type Named[name=Option",
+        "found Option",
+        "NET_NOMINAL_TYPE",
+        "E_TYPE"
+      ]
+    },
+    {
+      "source": "reject-do-gives-nothing.atto",
+      "plan_ids": [
+        "CW01"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "expected expression",
+        "E_RESERVED",
+        "E_TYPE"
+      ]
+    },
+    {
+      "source": "reject-used-after-nb.atto",
+      "plan_ids": [
+        "CW06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "NET_NOMINAL_MOVED"
+      ]
+    }
+  ]
+}

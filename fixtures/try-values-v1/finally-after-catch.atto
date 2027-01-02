@@ -1,0 +1,18 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Log as
+  pub let String text = "";
+  pub add(String word): void { set self.text <- self.text + word; }
+end
+pub susp fnc main(): int {
+  val log = new Log();
+  let int v = try
+    log.add("a");
+    risky(9);
+  catch (Error e)
+    log.add("b");
+    42;
+  finally
+    log.add("c");
+  end;
+  return log.text == "abc" ? v : 1;
+}

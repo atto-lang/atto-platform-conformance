@@ -1,0 +1,12 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+fnc beside(Box b, int k): int { return b.n + k; }
+pub susp fnc main(): int {
+  stdio.println("ran");
+  let int n = 1;
+  let Box a = new Box(40);
+  return beside(a, try let Box c = take! a; c.n catch (e) 1 end);
+}

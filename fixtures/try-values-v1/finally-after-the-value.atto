@@ -1,0 +1,7 @@
+// finally runs once, after the value, and cannot change it.
+pub susp fnc main(): int {
+  let int n = 4;
+  let int runs = 0;
+  let int v = try n * 10 catch (e) 1 finally set n <- 1; set runs <- runs + 1; end;
+  return v + n + runs;
+}

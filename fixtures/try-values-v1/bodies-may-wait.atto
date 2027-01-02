@@ -1,0 +1,10 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+susp fnc later(int n): int {
+  await process.sleep_async(1);
+  return risky(n);
+}
+pub susp fnc main(): int {
+  let int ends = 0;
+  let int v = try await later(5) catch (e) await later(2) finally let int q = await later(1); set ends <- q; end;
+  return v + ends * 2 + 2;
+}

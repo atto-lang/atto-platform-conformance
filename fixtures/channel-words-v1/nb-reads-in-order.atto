@@ -1,0 +1,11 @@
+// Two started reads get two messages in the order of the starts, not of the awaits.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Future<int> first = nb readch ch;
+  val Future<int> second = nb readch ch;
+  writech ch, 4;
+  writech ch, 2;
+  val int b = await second;
+  val int a = await first;
+  return a * 10 + b;
+}

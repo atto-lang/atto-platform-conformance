@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { judge } from "../bin/std-async-judge.mjs";
 
-for (const suite of ["lambda-variables-v1", "susp-function-values-v1"]) {
+for (const suite of ["lambda-variables-v1", "susp-function-values-v1", "channel-words-v1", "try-values-v1"]) {
   const dir = join(import.meta.dirname, "..", "fixtures", suite);
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 

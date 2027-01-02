@@ -1,0 +1,16 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+pub susp fnc main(): int {
+  let int sum = 0;
+  let int i = 0;
+  while i < 10 do
+    set i <- i + 1;
+    do try
+      if i eq 1 do continue; fi
+      if i eq 5 do break; fi
+      set sum <- sum + risky(i);
+    catch (e)
+      set sum <- sum + 1;
+    end
+  done
+  return sum * 2 - 2;
+}

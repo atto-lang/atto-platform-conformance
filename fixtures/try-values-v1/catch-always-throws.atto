@@ -1,0 +1,11 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+fnc told(int n): int { return try risky(n) catch (e) throw! new Error("other"); end; }
+pub susp fnc main(): int {
+  let int r = told(1);
+  do try
+    set r <- told(5);
+  catch (e)
+    if e.message == "other" do set r <- r + 32; fi
+  end
+  return r;
+}

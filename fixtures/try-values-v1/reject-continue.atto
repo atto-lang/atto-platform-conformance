@@ -1,0 +1,7 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+pub susp fnc main(): int {
+  stdio.println("ran");
+  let int n = 1;
+  while n < 5 do let int v = try if n > 0 do continue; fi risky(n) catch (e) 1 end; set n <- v; done
+  return n;
+}

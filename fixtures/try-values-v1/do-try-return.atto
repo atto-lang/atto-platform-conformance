@@ -1,0 +1,9 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+fnc first(int n): int {
+  do try
+    return risky(n);
+  catch (e)
+    return 32;
+  end
+}
+pub susp fnc main(): int { return first(1) + first(5); }
