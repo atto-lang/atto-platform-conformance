@@ -151,6 +151,16 @@
       "id": "LC30",
       "description": "reset dependent output between nonempty and empty inner sources",
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC31",
+      "description": "grouped owner with contextual binder, inequality, and prefixed literals",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC32",
+      "description": "missing whitespace after the borrow operator",
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {

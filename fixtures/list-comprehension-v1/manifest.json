@@ -163,6 +163,38 @@
         "value": 42
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC31",
+      "path": "LC31.atto",
+      "blob": "2b847e8984935e36cb2328246b2b15e47564839d",
+      "expected": {
+        "kind": "exit",
+        "value": 42
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC16",
+      "path": "LC16.atto",
+      "blob": "38aa67aa5820599c13a95c36eeddbfc5e0a2bd9f",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_LIST_BORROW_ESCAPE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC32",
+      "path": "LC32.atto",
+      "blob": "22448122e6231be18685437737632524c4ba955d",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_BANG_KEYWORD_WHITESPACE"
+      },
+      "status": "NOT_EXECUTED"
     }
   ],
   "backends": {

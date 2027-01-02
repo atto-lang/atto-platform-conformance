@@ -33,7 +33,7 @@ test('candidate source inventory and provenance', () => {
 
 test('complete programs preserve the snippets and ordered output oracles', () => {
   const snippets = JSON.parse(readFileSync(new URL('../contracts/list-comprehension-source-candidates-v1.json', import.meta.url)));
-  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27','LC15','LC28','LC29','LC30'];
+  const ids = ['LC01','LC02','LC03','LC04','LC05','LC06','LC07','LC11','LC12','LC13','LC14','LC27','LC15','LC28','LC29','LC30','LC31','LC16','LC32'];
   assert.deepEqual(manifest.cases.map(c => c.id), ids);
   assert.deepEqual(snippets.cases.map(c => c.id), ids);
   for (const [index, c] of manifest.cases.entries()) {
@@ -43,7 +43,7 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     assert.equal(snippet.status, 'NOT_EXECUTED');
     const indent = ['LC15','LC27','LC28'].includes(c.id) ? '    ' : '  ';
     assert.ok(program.includes(indent + snippet.source.replaceAll('\n', '\n' + indent) + '\n'), c.id);
-    if (index < 7 || ['LC27','LC28','LC30'].includes(c.id)) {
+    if (index < 7 || ['LC27','LC28','LC30','LC31'].includes(c.id)) {
       assert.equal(c.expected.kind, 'exit');
       assert.equal(snippet.expected.kind, 'ordered_values');
       const values = snippet.expected.values.join(', ');
@@ -52,7 +52,7 @@ test('complete programs preserve the snippets and ordered output oracles', () =>
     } else {
       assert.equal(c.expected.kind, 'compile_rejection');
       assert.deepEqual(c.expected, snippet.expected);
-      assert.equal(c.expected.positive_control, ({ LC15: 'LC28', LC11: 'LC05', LC29: 'LC01' })[c.id] ?? 'LC02');
+      assert.equal(c.expected.positive_control, ({ LC15: 'LC28', LC11: 'LC05', LC29: 'LC01', LC16: 'LC31', LC32: 'LC31' })[c.id] ?? 'LC02');
     }
   }
 });
@@ -95,4 +95,11 @@ test('direct Java and Truffle receive independent execution records', () => {
   const c = manifest.cases.find(c => c.id === 'LC29');
   assert.equal(c.expected.diagnostic, 'E_LIST_EMPTY_SOURCE');
   assert.match(readFileSync(new URL(c.path, root), 'utf8'), /for x in \[\], -> x/);
+});
+
+test('new generator rejections isolate one change from the same working program', () => {
+  const candidates = JSON.parse(readFileSync(new URL('../contracts/list-comprehension-source-candidates-v1.json', import.meta.url)));
+  const source = id => candidates.cases.find(c => c.id === id).source;
+  assert.equal(source('LC16'), source('LC31').replace('-> when * 0b1_0', '-> borrow! when'));
+  assert.equal(source('LC32'), source('LC31').replace('borrow! xs', 'borrow!xs'));
 });

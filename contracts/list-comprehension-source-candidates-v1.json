@@ -182,6 +182,38 @@
         ]
       },
       "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC31",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow! xs), when when !eq 0x2, -> when * 0b1_0;",
+      "expected": {
+        "kind": "ordered_values",
+        "values": [
+          2,
+          8
+        ]
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC16",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow! xs), when when !eq 0x2, -> borrow! when;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_LIST_BORROW_ESCAPE"
+      },
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "LC32",
+      "source": "val List<int> xs = [1, 2, 4];\nval List<int> result = list! for when in (borrow!xs), when when !eq 0x2, -> when * 0b1_0;",
+      "expected": {
+        "kind": "compile_rejection",
+        "positive_control": "LC31",
+        "diagnostic": "E_BANG_KEYWORD_WHITESPACE"
+      },
+      "status": "NOT_EXECUTED"
     }
   ]
 }
