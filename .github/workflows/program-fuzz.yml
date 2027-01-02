@@ -34,7 +34,7 @@ env:
   ATTO_SOURCE_RS_REPO: atto-lang/atto-source.rs
   ATTO_SOURCE_RS_SHA: a4545ba72ff6f4e29ac17e86d1735a6a9defebcf
   ATTO_SOURCE_LLVM_REPO: atto-lang/atto-source.llvm
-  ATTO_SOURCE_LLVM_SHA: 28d94cfa173d3f58252151877d83c193d7e72738
+  ATTO_SOURCE_LLVM_SHA: b2968ac5227e5b56b896654a3bb53c926e12700a
 jobs:
   program-fuzz:
     runs-on: ubuntu-24.04
