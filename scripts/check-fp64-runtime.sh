@@ -14,6 +14,21 @@ fetch_tree(){
   git -C "$1" log -1 --format='%H %T'
 }
 fetch_tree source.rs 530e6ded1869224456852a08d9862200078673e0 e8ed6c931a3d16dbbb0ae164bd52cefb2f741b54
+# Keep the native C++ build in its own job, using the same corpus revision.
+if [[ "${1:-}" == forge ]]; then
+  fetch_tree source.forge bf009789bf2915f0b5ac3f96b0dcc26b77ada92a 197a74ef8708d97cc9cdf6e37af685247787707c
+  cmake -S source.forge -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+  cmake --build build --target oresforge -j2
+  mkdir batch
+  for suite in bounded-fp64-array bounded-fp64-tensor fp64-network fp64-runtime-index; do
+    ATTO_FP64_EXPORT="$work/batch" node "source.rs/tests/$suite.mjs"
+  done
+  for cc in gcc clang; do
+    python3 source.forge/verification/fp64/guest.py build/oresforge batch "$cc"
+  done
+  exit 0
+fi
+[[ "$#" == 0 ]] || exit 2
 fetch_tree source.llvm 973507b844d20f895ae8e56241ce9fe40a5da598 2a9504490ad826726f08dba2d66f36e5c1c16da9
 fetch_tree source.js 5dbc71f41e0b43e73e2107156f053669019c2e43 21c35be00313af8ee2a0842944878ad3b8c2434e
 fetch_tree source.java 830a021d60cf190f0ce602bd1e06a8bb61319bad f3446183d0c99d65e4f90fa0733aef971a2fd254
