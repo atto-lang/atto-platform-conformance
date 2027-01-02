@@ -33,7 +33,7 @@ export ORES_PARITY_LLVM_RUN='{artifact}'
 
 ### CI
 
-[`.github/workflows/program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) has one job per compiler, and each builds its compiler from a pinned commit. The `rs` job checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs`. The `llvm` job builds `oreslang-llvmc` with LLVM 18 and runs the same 300 programs on it. Both enable every shape and use `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` and `program-fuzz-llvm-receipts` artifacts. The workflow can be run manually with another seed and count. Bump `ATTO_SOURCE_RS_SHA` and `ATTO_SOURCE_LLVM_SHA` deliberately: a new compiler can surface new findings.
+[`program-fuzz.yml`](../../../../.github/workflows/program-fuzz.yml) (`rs`) and [`program-fuzz-llvm.yml`](../../../../.github/workflows/program-fuzz-llvm.yml) (`llvm`) each build their compiler from a pinned commit. The `rs` job checks that the golden fixture is current, runs the JS and Rust tests (including the `rs` adapter smoke tests), then runs 300 fixed-seed programs on `rs`. The `llvm` job builds `oreslang-llvmc` with LLVM 18 and runs the same 300 programs on it. Both enable every shape and use `--fail-on-findings`. Receipts are uploaded as the `program-fuzz-receipts` and `program-fuzz-llvm-receipts` artifacts. Each workflow can be run manually with another seed and count. Bump `ATTO_SOURCE_RS_SHA` and `ATTO_SOURCE_LLVM_SHA` deliberately: a new compiler can surface new findings.
 
 ### Keeping the two implementations identical
 
