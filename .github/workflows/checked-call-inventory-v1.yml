@@ -1,7 +1,19 @@
 name: Independent checked call inventory v1
 on:
   pull_request:
+    paths:
+      - 'formal/checked-call-inventory-v1*.mjs'
+      - 'formal/CheckedCallInventoryConservationV1.smt2'
+      - 'package.json'
+      - 'formal/package.json'
+      - '.github/workflows/checked-call-inventory-v1.yml'
   push:
+    paths:
+      - 'formal/checked-call-inventory-v1*.mjs'
+      - 'formal/CheckedCallInventoryConservationV1.smt2'
+      - 'package.json'
+      - 'formal/package.json'
+      - '.github/workflows/checked-call-inventory-v1.yml'
     branches: [main]
 permissions:
   contents: read

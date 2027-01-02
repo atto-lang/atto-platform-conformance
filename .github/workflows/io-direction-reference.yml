@@ -1,7 +1,19 @@
 name: I/O direction shorthand Rust reference model
 on:
   push:
+    paths:
+      - 'tests/io_direction_oracle.rs'
+      - 'tests/io_effect_oracle.rs'
+      - 'tests/stdio_unbounded_oracle.rs'
+      - 'tests/io_detached_oracle.rs'
+      - '.github/workflows/io-direction-reference.yml'
   pull_request:
+    paths:
+      - 'tests/io_direction_oracle.rs'
+      - 'tests/io_effect_oracle.rs'
+      - 'tests/stdio_unbounded_oracle.rs'
+      - 'tests/io_detached_oracle.rs'
+      - '.github/workflows/io-direction-reference.yml'
   workflow_dispatch:
 permissions:
   contents: read
