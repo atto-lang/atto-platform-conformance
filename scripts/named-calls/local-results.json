@@ -121,5 +121,91 @@
       "exit": 0,
       "summary": "graal passed 194 cases including 181 paired controls"
     }
-  ]
+  ],
+  "extendedQualification": {
+    "suite": "3a355b1bb204973aaae1a03dbf4674723f6a47d9",
+    "environment": "macOS arm64, local runs. Java uses incremental parser and checker classes on the Maven build. Graal uses Maven classes.",
+    "commands": [
+      "base",
+      "--methods",
+      "--constructors",
+      "--bindings"
+    ],
+    "results": [
+      {
+        "repository": "atto-lang/atto-source.llvm",
+        "revision": "beae5b34f029d49a6351c321dc188d29c48735de",
+        "summaries": [
+          "llvm passed 194 cases including 181 paired controls",
+          "llvm passed 3 cases including 3 paired controls",
+          "llvm passed 6 cases including 4 paired controls",
+          "llvm passed 8 cases including 6 paired controls"
+        ],
+        "accepted": 194,
+        "controls": 194,
+        "rejected": 17,
+        "identicalArtifacts": 194,
+        "nativeRegression": "llvm: 10 actual native named-call guests at O0/O2, 4 ownership rejections before emission"
+      },
+      {
+        "repository": "atto-lang/atto-source.cranelift",
+        "revision": "fe72c3dc1e37e42c7bd99c68c1d03386358152b8",
+        "summaries": [
+          "cranelift passed 194 cases including 181 paired controls",
+          "cranelift passed 3 cases including 3 paired controls",
+          "cranelift passed 6 cases including 4 paired controls",
+          "cranelift passed 8 cases including 6 paired controls"
+        ],
+        "accepted": 194,
+        "controls": 194,
+        "rejected": 17,
+        "identicalArtifacts": 194,
+        "nativeRegression": "cranelift: 10 actual native named-call guests at O0/O2, 4 ownership rejections before emission"
+      },
+      {
+        "repository": "atto-lang/atto-source.java",
+        "revision": "623b71e01e4e9a4b7db974c74e18f5011acaabf9",
+        "summaries": [
+          "java passed 194 cases including 181 paired controls",
+          "java passed 3 cases including 3 paired controls",
+          "java passed 6 cases including 4 paired controls",
+          "java passed 8 cases including 6 paired controls"
+        ],
+        "accepted": 194,
+        "controls": 194,
+        "rejected": 17,
+        "identicalArtifacts": null,
+        "runtime": "Interpreted"
+      },
+      {
+        "repository": "atto-lang/atto-source.graal",
+        "revision": "9fcf53ccd506fe73f9c5f396ff9d08577651c145",
+        "summaries": [
+          "graal passed 194 cases including 181 paired controls",
+          "graal passed 3 cases including 3 paired controls",
+          "graal passed 6 cases including 4 paired controls",
+          "graal passed 8 cases including 6 paired controls"
+        ],
+        "accepted": 194,
+        "controls": 194,
+        "rejected": 17,
+        "identicalArtifacts": null,
+        "runtime": "Oracle GraalVM"
+      },
+      {
+        "repository": "atto-lang/atto-source.js",
+        "revision": "7ad4532ee4238f2adeb90f7ac4ac9ea8a2139e30",
+        "summaries": [
+          "js passed 194 cases including 181 paired controls",
+          "js passed 3 cases including 3 paired controls",
+          "js passed 6 cases including 4 paired controls",
+          "js passed 8 cases including 6 paired controls"
+        ],
+        "accepted": 194,
+        "controls": 194,
+        "rejected": 17,
+        "identicalArtifacts": 194
+      }
+    ]
+  }
 }
