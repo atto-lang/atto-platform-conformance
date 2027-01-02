@@ -1,13 +1,13 @@
 {
   "backend": "java",
   "compiler": {
-    "commit": "cd46879e34bc99e7bfd08e7c11c85ee1d7c6cb79",
-    "tree": "71121763aab875f6de623577b211b48d50793643",
+    "commit": "b3959be602e728ace4bc5f583530a6a6bd767554",
+    "tree": "921bac71e3a53783b9436ac18a631e5c8fe9862c",
     "dirty": false
   },
   "fixtures": {
-    "commit": "decd6c84ed6582fc08239ed23018cb0164092704",
-    "tree": "b55163dc05cfeafcb211d35e58b86b48b2facfe3",
+    "commit": "ce37f5f6139a90eb1b6b0cfdd0953dcf7daeb0b0",
+    "tree": "6be9cea7e3575ca0499e1257fd894e786c349bc3",
     "dirty": false
   },
   "cases": [
@@ -15,11 +15,26 @@
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
       "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[15]"
+    },
+    {
+      "name": "supervisor-escalation",
+      "sha256": "062b4604acfd020ceca664e6511a75855ecedb7fd62d73094de5c28ca09371e5",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[16]"
+    },
+    {
+      "name": "supervisor-independent",
+      "sha256": "27da583beab647cd453fa0d0c461d6aaf18a7a09255b3c169d5d36b333656827",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[17]"
+    },
+    {
+      "name": "reject-supervisor-status",
+      "sha256": "f3f16f3fedc94a5d566147cddb8059e87b5e4868d8104566a0821f30d32e0fb4",
+      "junit": "refuseInvalidMail(String)[20]"
     }
   ],
   "mavenGoal": "surefire:test",
   "siblingTest": "siblingsShareRestartBudget",
-  "replay": "31de5057d0367260769cc88b4ba35344ec32ebbc81f7b9c46b97ae3b52deaad9",
+  "replay": "4859ce1ae3166f15fa91b0251bb97876438792629926867e3b2870731018c4eb",
   "boundaries": [
     {
       "row": "single\t0,9999\t1\t2\t1\t1\tescalated",
@@ -30,5 +45,5 @@
       "junit": "replay(String)[7]"
     }
   ],
-  "surefire": "1f9ad83d3c05e77bedaf42e0f027ccad8c8e9b8530702a0107190fdd258dc739"
+  "surefire": "3463d070418f7dd85fa1ace628d64039f95b641cfb2ca00f07b97b5bf9dc2256"
 }

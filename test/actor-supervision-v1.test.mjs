@@ -34,14 +34,18 @@ function verify(all) {
         { row: 'single\t0,10000\t1\t3\t1\t2\trunning', junit: 'replay(String)[7]' },
       ]);
     } else assert.match(r.compilerBinary, hash);
-    const expected = ['supervisor-temporary'];
+    const expected = ['supervisor-temporary', 'supervisor-escalation', 'supervisor-independent', 'reject-supervisor-status'];
     if (!java) expected.push('supervisor-budget', 'supervisor-expiry', 'supervisor-siblings');
     assert.deepEqual(r.cases.map(c => c.name), expected);
     for (const c of r.cases) {
       const bytes = read('fixtures/actor-api-v1/' + c.name + '.atto');
       assert.equal(c.sha256, createHash('sha256').update(bytes).digest('hex'));
-      if (java) assert.equal(c.junit, 'askAndReplyUseCorrelatedOwnedRequests(String)[15]');
-      else {
+      if (c.name === 'reject-supervisor-status') {
+        if (java) assert.equal(c.junit, 'refuseInvalidMail(String)[20]');
+        else assert.match(c.diagnostic, /E_SUPERVISOR/);
+      } else if (java) {
+        assert.equal(c.junit, 'askAndReplyUseCorrelatedOwnedRequests(String)[' + (15 + expected.indexOf(c.name)) + ']');
+      } else {
         assert.match(c.binary, hash);
         if (native) {
           assert.match(c.object, hash);
@@ -56,6 +60,7 @@ test('supervisor failure, restart limit and expiry on five local targets', () =>
 test('reject missing and inconsistent evidence', () => {
   for (const mutate of [
     a => a.pop(), a => a[1].compiler.dirty = true, a => a[0].boundaries.pop(),
+    a => a[1].cases[3].diagnostic = 'unrelated', a => a[0].cases[2].junit = a[0].cases[1].junit,
     a => a[1].cases[0].exits.pop(), a => a[2].runtime.tree = '0'.repeat(40),
     a => a[3].cases[1].output = '2', a => a[4].cases[2].sha256 = '0'.repeat(64),
   ]) {
