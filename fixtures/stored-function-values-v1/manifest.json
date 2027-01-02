@@ -98,7 +98,8 @@
       "text": [
         "E_BORROW",
         "E_LIFETIME",
-        "E_OWNERSHIP"
+        "E_OWNERSHIP",
+        "is only lent here"
       ]
     },
     {
@@ -147,7 +148,8 @@
       "expect": "fail",
       "before_guest_code": true,
       "text": [
-        "cannot be both"
+        "cannot be both",
+        "has both a method and a function field"
       ]
     },
     {
@@ -181,7 +183,8 @@
       "before_guest_code": true,
       "text": [
         "E_FUNCTION_EQUALITY",
-        "cannot be compared"
+        "cannot be compared",
+        "invalid operator == for Function"
       ]
     }
   ]

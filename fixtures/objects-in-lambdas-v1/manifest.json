@@ -81,7 +81,8 @@
         "E_MOVE_UNPROVEN",
         "E_LIFETIME",
         "E_OWNERSHIP",
-        "NET_NOMINAL_OWNERSHIP"
+        "NET_NOMINAL_OWNERSHIP",
+        "is only lent here"
       ]
     },
     {
@@ -150,7 +151,8 @@
         "E_MOVE_UNPROVEN",
         "E_LIFETIME",
         "E_OWNERSHIP",
-        "NET_NOMINAL_OWNERSHIP"
+        "NET_NOMINAL_OWNERSHIP",
+        "is only lent here"
       ]
     },
     {
