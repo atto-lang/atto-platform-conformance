@@ -38,3 +38,10 @@ objects reused. Times are cumulative wall milliseconds for compiler and
 linker invocations, excluding fixture creation and index queries. The
 1000-package run contains 100 independent graphs. It does not test one
 1000-module link or provide evidence for other compiler backends.
+
+Run `bash edit-subsets.sh /path/to/oresc /path/to/atto-index` with the
+same tools to enumerate all 32 subsets of five specified body edits.
+Each edit adds one to the guest result. Every subset starts from the
+same baseline. Compare selection, program behavior, every object,
+executable bytes and all receipt facts except the reuse action against
+a clean build. This finite test covers this fixture and these edits only.
