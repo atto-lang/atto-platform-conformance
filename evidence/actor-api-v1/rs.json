@@ -1,13 +1,13 @@
 {
   "backend": "rs",
   "compiler": {
-    "commit": "f0b67047a7097b5454374e8d377fb6ce7366e381",
-    "tree": "651e8a0e13cf8d33d4defde01a768e4ae6accf95",
+    "commit": "a95616c4aa9b22c726ea1a8675366bc26fa279c0",
+    "tree": "a339e0c21fa0983bda60b50e59ca3fcceabcfb67",
     "dirty": false
   },
   "fixtures": {
-    "commit": "3c624df81aa452fa692d76e95e8c2c8d84d21510",
-    "tree": "d11bba7925344af94da649c1495b9d0ebdf28633",
+    "commit": "29ae813bf12b7e4e95c1ad007f678df3d0e374b7",
+    "tree": "97e4bb0b40b4c05f4db8f88888271b97e3cb32c7",
     "dirty": false
   },
   "cases": [
@@ -69,6 +69,12 @@
       "name": "pipe-self",
       "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
       "binary": "16bd52df250334713e8169f0e1deca4509091021fd1d27a56be8105e3f570281",
+      "output": "42"
+    },
+    {
+      "name": "watch",
+      "sha256": "f2c6ff9fbf3f17de4f637d54dff27b0dd13ba280fde4469f0a76e090c172b856",
+      "binary": "b24e7b20872154208f122b29b24d0ddae9d8d5267feb5eb73632418243226a0c",
       "output": "42"
     },
     {
@@ -135,7 +141,12 @@
       "name": "reject-pipe-mail",
       "sha256": "1d10da7203db68e617746af8d09e9ca9b001895c8f3b3510c00eaefdb5f14990",
       "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-watch-arity",
+      "sha256": "9c5714a6f82d1b0c76700ebc032fd5dfed56ed4f20d5a1f546c51c527aa2f9d5",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: E_ACTOR_WATCH: expected no arguments in callable main"
     }
   ],
-  "compilerBinary": "d1aa380bba21fcda0b05f5a8d38271e723a3385073b30c881fb36265f2f39d48"
+  "compilerBinary": "d231cf0661d407ff7c22cb1b2f07dc309b466e1037dfcbdc668793d335cc84a2"
 }

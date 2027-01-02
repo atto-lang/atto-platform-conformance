@@ -78,3 +78,23 @@ can be passed to `self.cancel_timer` to withdraw delivery. Cancellation does
 not promise to interrupt the underlying operation. Completion subscriptions
 share the 64-entry timer limit. Native and Wasm fuse the direct sleep into
 the mailbox wake. The shared guest exercises successful completion.
+
+## Independent observations
+
+A local mail reference exposes `logical_id()` and `incarnation()`. Only
+compare these opaque integers within the same runtime. An in-place restart
+changes the incarnation. A fresh spawn receives its own identity.
+
+`val observer = ref.watch();` captures both values. The observer has the
+same two accessors and `reason()` reports 0 while live, 1 on normal exit,
+2 on failure, 3 after detaching or 4 when an in-place restart superseded
+the observed incarnation. `observer.unwatch()` detaches a live observation
+once. Other observers continue independently. `await observer.get_done();`
+uses the target's existing terminal wait and failure semantics. A wait
+already acquired remains valid after detachment. A restart by itself does
+not settle that wait.
+
+The shared case covers two independent observers, ordinary termination,
+a late observer and invalid arity. The native root currently permits
+65,536 watch allocations over its lifetime. Standalone Wasm supports a
+single incarnation per actor.
