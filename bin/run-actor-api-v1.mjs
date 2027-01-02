@@ -17,9 +17,11 @@ const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-ty
   'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family', 'reject-supervisor-child', 'reject-policy-parens'];
 const recovery = process.env.ATTO_SUPERVISOR_RECOVERY === '1';
 const extra = ['supervisor-budget', 'supervisor-expiry', 'supervisor-siblings'];
-positive.push('supervisor-temporary');
+const shared = ['supervisor-temporary', 'supervisor-escalation', 'supervisor-independent'];
+positive.push(...shared);
+negative.push('reject-supervisor-status');
 const names = recovery && backend !== 'java'
-  ? ['supervisor-temporary', ...extra] : [...positive, ...negative];
+  ? [...shared, 'reject-supervisor-status', ...extra] : [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
 function run(bin, args, cwd = checkout, options = {}) {
@@ -87,7 +89,7 @@ function java() {
     }
   }
   report.surefire = digest(xml);
-  if (recovery) report.cases = report.cases.filter(c => c.name === 'supervisor-temporary');
+  if (recovery) report.cases = report.cases.filter(c => shared.includes(c.name) || c.name === 'reject-supervisor-status');
 }
 function guest(name) {
   const path = input(name);
@@ -112,7 +114,7 @@ function guest(name) {
     assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE|PARSE|SYNTAX)/i, name);
     if (name.startsWith('reject-behavior-')) assert.match(diagnostic, /E_ACTOR_BEHAVIOR/);
     if (name === 'reject-supervisor-child') assert.match(diagnostic, /E_SUPERVISOR_CHILD/);
-    if (name === 'reject-policy-parens') assert.match(diagnostic, /E_SUPERVISOR/);
+    if (name === 'reject-policy-parens' || name === 'reject-supervisor-status') assert.match(diagnostic, /E_SUPERVISOR/);
     if (name === 'reject-directory-type') assert.match(diagnostic, /string|text/i);
     if (name === 'reject-watch-arity') assert.match(diagnostic, /E_ACTOR_WATCH/);
     if (name === 'reject-pipe-source') assert.match(diagnostic, /future/i);

@@ -44,9 +44,13 @@ pub susp fnc main() -> int {
     val successor = Service.child("Worker");
     if successor.incarnation() == original.incarnation() do return 4; fi
     if last.reason() != 0 do return 7; fi
+    val active = successor.watch();
     store.send(0);
     await last.get_done();
     if last.reason() != 2 do return 5; fi
     if original.reason() != 4 do return 6; fi
+    await active.get_done();
+    if active.reason() == 0 do return 8; fi
+    if !Service.is_failed() do return 9; fi
     return 42;
 }
