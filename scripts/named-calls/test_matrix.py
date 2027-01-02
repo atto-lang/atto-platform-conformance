@@ -1,8 +1,16 @@
 import unittest
-from matrix import cases
+from matrix import binding_cases, cases, constructor_cases, method_cases
 
 
 class MatrixTest(unittest.TestCase):
+    def test_additional_profiles(self):
+        for generate, total, controls in [(binding_cases, 8, 6), (constructor_cases, 6, 4),
+                                          (method_cases, 3, 3)]:
+            suite = list(generate())
+            self.assertEqual(total, len(suite))
+            self.assertEqual(total, len({case['id'] for case in suite}))
+            self.assertEqual(controls, sum('control' in case for case in suite))
+
     def test_unique_programs_and_controls(self):
         suite = list(cases())
         self.assertEqual(194, len(suite))

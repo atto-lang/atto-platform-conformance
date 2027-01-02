@@ -57,6 +57,50 @@ def method_cases():
                    expected=dict(kind='return-i64', decimal='42'))
 
 
+def binding_cases():
+    prefix = ('fnc identity<T>(T value): T { return value; } '
+              'pub fnc main(): int { val value = 42; return identity')
+    for name, arg in [('colon', 'value: 42'), ('pun', ':value'), ('equals', 'value=42')]:
+        yield dict(id='generic-' + name, source=prefix + ' ' + arg + '\n}',
+                   control=prefix + '(' + arg + ');}', expected=dict(kind='return-i64', decimal='42'))
+    for name, params, call, control in [
+        ('trailing', 'int a, int b? = 2', 'a: 4', 'a:4'),
+        ('leading', 'int a? = 4, int b', 'b=2', 'b=2'),
+        ('supplied', 'int a, int b? = 0', 'b=2 a:4', 'b=2,a:4'),
+        ('missing-required', 'int a, int b? = 2', 'b=2', None),
+        ('unknown-label', 'int a, int b? = 2', 'c=4', None),
+    ]:
+        prefix = 'fnc combine(' + params + '): int {return a*10+b;} pub fnc main():int{return combine'
+        source = prefix + ' ' + call + '\n}'
+        if control is None:
+            yield dict(id='default-' + name, source=source,
+                       expected=dict(kind='semantic-or-syntax-rejection', artifact=False))
+        else:
+            yield dict(id='default-' + name, source=source, control=prefix + '(' + control + ');}',
+                       expected=dict(kind='return-i64', decimal='42'))
+
+
+def constructor_cases():
+    prefix = ('define class Counter as final int offset; constructor(int start){self.offset=start;} '
+              'pub read():int{return self.offset;} end pub fnc main():int{val start=42; val c=')
+    suffix = 'return c.read();}'
+    for name, call, actual in [
+        ('pun', 'new Counter :start', 'start'),
+        ('prefix', 'new Counter start: 42', '42'),
+        ('virtual', 'Counter::new start=42', '42'),
+        ('indented', 'new Counter\n    start=42', '42'),
+        ('field-name', 'new Counter offset=42', None),
+        ('duplicate', 'new Counter start=42 start: 1', None),
+    ]:
+        source = prefix + call + '\n' + suffix
+        if actual is None:
+            yield dict(id=name, source=source,
+                       expected=dict(kind='semantic-or-syntax-rejection', artifact=False))
+        else:
+            yield dict(id=name, source=source, control=prefix + 'new Counter(' + actual + ');' + suffix,
+                       expected=dict(kind='return-i64', decimal='42'))
+
+
 def run(command, **kwargs):
     return subprocess.run(command, timeout=180, check=True, **kwargs)
 
@@ -120,9 +164,12 @@ def main():
     parser.add_argument('--cc', default='clang')
     parser.add_argument('--classpath', help='compiler classes and dependencies')
     parser.add_argument('--jdk', type=Path, default=os.getenv('JAVA_HOME'))
-    parser.add_argument('--methods', action='store_true', help='run the three extra nominal profile cases')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--bindings', action='store_true', help='run generics and literal defaults')
+    group.add_argument('--constructors', action='store_true', help='run the explicit constructor cases')
+    group.add_argument('--methods', action='store_true', help='run the three extra nominal profile cases')
     options = parser.parse_args()
-    suite = list(method_cases() if options.methods else cases())
+    suite = list(binding_cases() if options.bindings else constructor_cases() if options.constructors else method_cases() if options.methods else cases())
     with TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         if options.backend in ('java', 'graal'):

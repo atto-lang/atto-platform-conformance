@@ -42,3 +42,17 @@ the 194-case count in [local-results.json](local-results.json). The JVM
 records there used incrementally compiled parser, checker and emitter
 classes ahead of the matching Maven classes on the classpath. The Java
 run used Temurin 25 and the Graal run used Oracle GraalVM 25.
+
+Two further profiles run independently on LLVM, Cranelift, Java, Graal and JS.
+Append one flag at a time to the commands above.
+
+| Flag | Paired programs | Rejections | What the programs check |
+| --- | ---: | ---: | --- |
+| `--constructors` | 4 | 2 | `new Counter` and `Counter::new`, shorthand, indentation, field labels and duplicates |
+| `--bindings` | 6 | 2 | Generic identity, leading and trailing integer defaults, explicit override, required and unknown arguments |
+
+Together with `--methods` and the base suite this makes 211 cases per
+compiler, including 194 paired programs and 17 rejections. The default
+examples exercise integer literals on ordinary file-level functions.
+These profiles do not qualify arbitrary default expressions, generic
+specializations, object layouts or actor runtimes.
