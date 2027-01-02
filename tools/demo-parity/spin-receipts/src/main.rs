@@ -13,6 +13,8 @@ const LINKED: [&str; 4] = [
 #[serde(deny_unknown_fields)]
 struct Replay {
     backend: String,
+    #[serde(default)]
+    nominal_probe: bool,
     spin: String,
     compiler: String,
     adapter: String,
@@ -98,10 +100,13 @@ fn verify(r: &Replay) -> Result<serde_json::Value, String> {
         return Err("incomplete Spin checkout".into());
     }
     let probes: BTreeSet<_> = programs.union(&linked).copied().collect();
-    let label = match r.backend.as_str() {
-        "llvm" => "llvm-cpp",
-        "java" | "graal" | "net" | "cranelift" => &r.backend,
-        _ => return Err("unknown backend".into()),
+    let label = match (r.backend.as_str(), r.nominal_probe) {
+        ("llvm", true) => "llvm-nominal",
+        ("net", true) => "net-nominal",
+        ("cranelift", true) => "cranelift-nominal",
+        ("llvm", false) => "llvm-cpp",
+        ("java" | "graal" | "net" | "cranelift", false) => &r.backend,
+        _ => return Err("unknown backend or probe mode".into()),
     };
     let probe: Vec<_> = r.probe.lines().map(str::trim).collect();
     exactly(&probe, "CONTROL ", &format!("CONTROL {label}"))?;
@@ -244,6 +249,7 @@ mod tests {
         sources.extend(["src/http.atto", "examples/render_support/page.atto"]);
         Replay {
             backend: "java".into(),
+            nominal_probe: false,
             spin: "spin-commit".into(),
             compiler: "compiler-commit".into(),
             adapter: "adapter-blob".into(),
@@ -257,6 +263,35 @@ mod tests {
             probe,
             execution: include_str!("valid.txt").to_owned(),
         }
+    }
+
+    #[test]
+    fn native_probe_labels_are_bound_to_the_requested_frontend() {
+        for backend in ["llvm", "cranelift", "net"] {
+            let mut row = sample();
+            row.backend = backend.into();
+            row.execution = row
+                .execution
+                .replace("BACKEND=java", &format!("BACKEND={backend}"));
+            let legacy = if backend == "llvm" {
+                "llvm-cpp"
+            } else {
+                backend
+            };
+            let old_probe = row.probe.replace("java", legacy);
+            let nominal = row.probe.replace("java", &format!("{backend}-nominal"));
+            row.probe = old_probe.clone();
+            assert!(verify(&row).is_ok());
+            row.nominal_probe = true;
+            assert!(verify(&row).is_err());
+            row.probe = nominal;
+            assert!(verify(&row).is_ok());
+            row.nominal_probe = false;
+            assert!(verify(&row).is_err());
+        }
+        let mut row = sample();
+        row.nominal_probe = true;
+        assert!(verify(&row).is_err());
     }
 
     #[test]

@@ -30,7 +30,17 @@ Both checkouts need their canonical GitHub origin. The runner checks that each p
 }
 ```
 
-This partial example includes a diagnostic LLVM C++ build. Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+This partial example includes a diagnostic LLVM C++ build. The default net and cranelift probes use `check-modules` and `check` respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+
+For Spin revisions with native nominal probes, set `"probeMode": "nominal-v1"` in each native row. Use the absolute path of the built compiler inside its clean checkout as `probe`. For execution, set `adapter` to the absolute path of the corresponding tracked replay driver below. Omitting the adapter runs the compile-only diagnostic.
+
+| Row | Nominal compiler | Driver relative to the compiler checkout |
+| --- | --- | --- |
+| `llvm` | `nominal-compiler/target/debug/atto-llvm` | `scripts/replay-native-nominal-source.py` |
+| `cranelift` | `target/debug/orescranelift` | `scripts/replay-cranelift-native.py` |
+| `net` | `compiler/Ores.Net.Compiler/bin/Release/net10.0/<RID>/oresnet` | `verification/run-native-source.py` |
+
+Use the environment and verified runtime revisions from Spin's `scripts/ci-native-portable.sh`, including the separate LLVM runtime required by both native object emitters. The matrix binds those emitters to the probe binaries. The .NET driver builds from the same checkout with the installed SDK. Confirm build and runtime identities separately. The nominal receipt labels are `llvm-nominal`, `cranelift-nominal` and `net-nominal`. The Rust checker rejects a different frontend's probe transcript even when source counts match.
 
 The [Rust receipt checker](spin-receipts/src/main.rs) binds each result to the expected backend, Spin commit, compiler commit and adapter Git blob. It compares the probe, module, program and linked guest paths with the tracked Atto sources. Each required receipt must occur once. Missing, repeated and conflicting observations fail the row. The runner preserves the child output for diagnosis. Its tests use a reduced synthetic log and exercise the checker only.
 

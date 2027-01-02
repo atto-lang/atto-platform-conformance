@@ -1,10 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {javaLane, passed, receiptManifest, receipts, run} from './spin-matrix.mjs';
+import {fileURLToPath} from 'node:url';
+import {javaLane, nominalLane, passed, receiptManifest, receipts, run} from './spin-matrix.mjs';
+
+test('the CLI follows a symlinked parent directory instead of silently succeeding',()=>{
+  const dir = mkdtempSync(join(tmpdir(),'spin-cli-'));
+  try {
+    symlinkSync(fileURLToPath(new URL('.',import.meta.url)),join(dir,'tools'),'dir');
+    const result = spawnSync(process.execPath,
+      [join(dir,'tools','spin-matrix.mjs'),dir,join(dir,'missing-config.json')],{encoding:'utf8'});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/ENOENT.*missing-config\.json/);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
 
 test('the hosted runtime cannot supply the direct compiler result',()=>{
   const aot = {status:'PASSED_SUITE'}, graal = {status:'PASSED_HOSTED_SUITE'};
@@ -41,6 +53,26 @@ test('reject swapped checkouts, probes and adapters before launching a compiler'
     assert.throws(()=>javaLane(name,origin,'/spin',wrong,correct),/probe/);
     assert.throws(()=>javaLane(name,origin,'/spin',correct,wrong),/execution/);
   }
+});
+
+test('native nominal probes use the matching compiler and tracked adapter',()=>{
+  for (const [backend, binary, driver] of [
+    ['llvm','atto-llvm','scripts/replay-native-nominal-source.py'],
+    ['net','oresnet','verification/run-native-source.py'],
+    ['cranelift','orescranelift','scripts/replay-cranelift-native.py']
+  ]) {
+    const origin = 'https://github.com/atto-lang/atto-source.'+backend+'.git';
+    const probe = '/compiler/build/'+binary, adapter = '/compiler/'+driver;
+    const lane = nominalLane(backend,origin,'/compiler',probe,adapter);
+    assert.equal(lane.label,backend+'-nominal');
+    assert.equal(lane.adapter,driver);
+    assert.deepEqual(nominalLane(backend,origin,'/compiler',probe),lane);
+    assert.throws(()=>nominalLane(backend,origin+'.other','/compiler',probe,adapter),/checkout/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler','/compiler-copy/'+binary,adapter),/built/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler',probe+'.other',adapter),/built/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler',probe,'/other/'+driver),/adapter/);
+  }
+  assert.throws(()=>nominalLane('java','https://github.com/atto-lang/atto-source.java','/compiler','/compiler/atto-llvm'),/checkout/);
 });
 
 test('the Rust checker accepts the complete portable replay and rejects contradictory rows',()=>{

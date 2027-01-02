@@ -5,15 +5,34 @@
 // adapter implements Spin's server flags. Missing adapters never count as passes.
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync, realpathSync} from 'node:fs';
+import {existsSync, readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 
 const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift', graal:'graal'};
 const javaLanes = {
   java: {repository:'atto-source.java', adapter:'java-native.sh', mode:'direct-native-image'},
   graal: {repository:'atto-source.graal', adapter:'graal-guest.sh', mode:'hosted-truffle'}
 };
+const nominalLanes = {
+  llvm: {binary:'atto-llvm', adapter:'scripts/replay-native-nominal-source.py'},
+  cranelift: {binary:'orescranelift', adapter:'scripts/replay-cranelift-native.py'},
+  net: {binary:'oresnet', adapter:'verification/run-native-source.py'}
+};
+// Resolve the compiler and its native replay driver from the same checkout.
+// Legacy diagnostic probes keep their original labels and command lines.
+export function nominalLane(name, origin, root, probe, adapter) {
+  const lane = nominalLanes[name];
+  const repository = 'atto-source.'+name;
+  const repo = origin.match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)atto-lang\/(atto-source\.(?:llvm|cranelift|net))(?:\.git)?\/?$/i);
+  if (!lane || repo?.[1].toLowerCase()!==repository)
+    throw Error(name+' requires its native atto-lang compiler checkout');
+  if (!probe.startsWith(root+'/') || !probe.endsWith('/'+lane.binary))
+    throw Error(name+' requires a built '+lane.binary+' in its compiler checkout');
+  if (adapter!==undefined && adapter!==resolve(root,lane.adapter))
+    throw Error(name+' requires its tracked native replay adapter');
+  return {repository:'atto-lang/'+repository, adapter:lane.adapter, label:name+'-nominal'};
+}
 export function passed(rows) {
   return Object.keys(backends).every(name=>rows[name]?.status===
     (name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE'));
@@ -106,21 +125,34 @@ async function check(spin, sha, name, cfg, row) {
   row.probeHash = digest(probe);
   const adapter = cfg.adapter ? realpathSync(cfg.adapter) : undefined;
   const env = {};
-  if (javaLanes[name]) {
+  let label = backends[name];
+  if (cfg.probeMode!==undefined) {
+    if (cfg.probeMode!=='nominal-v1') throw Error('Unknown probe mode');
+    const lane = nominalLane(name,git(root,'remote','get-url','origin'),root,probe,adapter);
+    if (adapter) git(root,'ls-files','--error-unmatch','--',lane.adapter);
+    row.repository = lane.repository;
+    row.probeMode = cfg.probeMode;
+    label = lane.label;
+    if (name==='llvm')
+      Object.assign(env,{ATTO_LLVM_COMPILER_ROOT:root,ATTO_LLVM_NOMINAL_COMPILER:probe});
+    if (name==='cranelift')
+      Object.assign(env,{ATTO_CRANELIFT_REPLAY_COMPILER_ROOT:root,ATTO_CRANELIFT_REPLAY_COMPILER_BINARY:probe,
+        ATTO_CRANELIFT_REPLAY_COMPILER_SHA:row.compiler});
+  } else if (javaLanes[name]) {
     const lane = javaLane(name,git(root,'remote','get-url','origin'),spin,probe,adapter);
     git(spin,'ls-files','--error-unmatch','--','scripts/adapters/'+lane.adapter);
     row.repository = 'atto-lang/'+lane.repository;
     row.mode = lane.mode;
     Object.assign(env,{SPIN_JAVA_CHECKOUT:root,SPIN_JAVA_SHA:row.compiler});
   }
-  row.check = await run(spin,'bash',['scripts/probe-compiler-entrypoints.sh',backends[name],probe],env);
+  row.check = await run(spin,'bash',['scripts/probe-compiler-entrypoints.sh',label,probe],env);
   if (row.check.exit !== 0) { row.status='FAILED'; return; }
   const summary = row.check.stdout.trimEnd().split('\n').at(-1);
   const count = (row.check.stdout.match(/^PROBE /gm)||[]).length;
   const expectedCount = git(spin,'ls-files','--','examples/*.atto','tests/*.atto',
     'verification/html_text.atto','verification/http_text_actor.atto','verification/http_unary_actor.atto')
     .split('\n').filter(path=>path && path!=='examples/render_support/page.atto').length;
-  if (count !== expectedCount || summary !== 'COMPILE_ONLY backend='+backends[name]+' passed='+count+' failed=0 guest_execution=NOT_EXECUTED')
+  if (count !== expectedCount || summary !== 'COMPILE_ONLY backend='+label+' passed='+count+' failed=0 guest_execution=NOT_EXECUTED')
     throw Error('Incomplete compiler probe inventory');
   if (!adapter) { row.status='PARTIAL'; return; }
   row.adapterHash = digest(adapter);
@@ -139,12 +171,14 @@ async function check(spin, sha, name, cfg, row) {
       digest(adapter)!==row.adapterHash || digest(probe)!==row.probeHash)
     throw Error('Source or launcher changed during execution');
   if (row.execution.exit!==0) { row.status='FAILED'; return; }
-  row.expected = receipts({backend:cli,spin:sha,compiler:row.compiler,adapter:row.adapterBlob,
+  row.expected = receipts({backend:cli,nominal_probe:row.probeMode==='nominal-v1',spin:sha,compiler:row.compiler,adapter:row.adapterBlob,
     router:row.router,router_baseline:row.routerBaseline,router_guests:routerGuests,
     sources,probe:row.check.stdout,execution:row.execution.stdout});
   row.status = name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE';
 }
-if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
+// Node resolves symlinks in the module URL, while argv can retain /tmp on macOS.
+if (process.argv[1] && existsSync(process.argv[1]) &&
+    realpathSync(process.argv[1])===realpathSync(fileURLToPath(import.meta.url))) {
   const spin=realpathSync(process.argv[2]), config=JSON.parse(readFileSync(process.argv[3],'utf8'));
   const sha=revision(spin), rows={};
   for (const name of Object.keys(backends)) {
