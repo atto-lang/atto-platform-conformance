@@ -9,15 +9,14 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const required = ['java','llvm','net','cranelift'];
-// Spin's two Java launchers share a flag interface. Their execution evidence is disjoint.
-const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift', graal:'java'};
+const backends = {java:'java', llvm:'llvm-cpp', net:'net', cranelift:'cranelift', graal:'graal'};
 const javaLanes = {
   java: {repository:'atto-source.java', adapter:'java-native.sh', mode:'direct-native-image'},
-  graal: {repository:'atto-source.graal', adapter:'java-candidate.sh', mode:'hosted-truffle'}
+  graal: {repository:'atto-source.graal', adapter:'graal-guest.sh', mode:'hosted-truffle'}
 };
 export function passed(rows) {
-  return required.every(name=>rows[name]?.status==='PASSED_SUITE');
+  return Object.keys(backends).every(name=>rows[name]?.status===
+    (name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE'));
 }
 export function javaLane(name, origin, spin, probe, adapter) {
   const lane = javaLanes[name];
@@ -149,7 +148,7 @@ async function check(spin, sha, name, cfg, row) {
   if (!adapter) { row.status='PARTIAL'; return; }
   row.adapterHash = digest(adapter);
   row.expected = inventory(git(spin,'ls-files','--','*.atto').split('\n'));
-  const cli = name==='graal' ? 'java' : name;
+  const cli = name;
   row.execution = await run(spin,'bash',['scripts/check-portable-server.sh',cli,sha,root,row.compiler,adapter],env);
   if (revision(spin)!==sha || revision(root)!==row.compiler ||
       digest(adapter)!==row.adapterHash || digest(probe)!==row.probeHash)
@@ -161,11 +160,11 @@ async function check(spin, sha, name, cfg, row) {
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const spin=realpathSync(process.argv[2]), config=JSON.parse(readFileSync(process.argv[3],'utf8'));
   const sha=revision(spin), rows={};
-  for (const name of [...required,...(config.graal ? ['graal'] : [])]) {
+  for (const name of Object.keys(backends)) {
     const row=rows[name]={status:'NOT_EXECUTED'};
     try { await check(spin,sha,name,config[name],row); }
     catch(e) { row.status='FAILED'; row.error=e.message; }
   }
   console.log(JSON.stringify({spin:sha,spinTree:git(spin,'rev-parse','HEAD^{tree}'),rows},null,2));
-  if (!passed(rows) || (config.graal && rows.graal.status!=='PASSED_HOSTED_SUITE')) process.exitCode=1;
+  if (!passed(rows)) process.exitCode=1;
 }

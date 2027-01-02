@@ -9,19 +9,30 @@ import {inventory, javaLane, passed, receipts, run} from './spin-matrix.mjs';
 test('the hosted runtime cannot supply the direct compiler result',()=>{
   const aot = {status:'PASSED_SUITE'}, graal = {status:'PASSED_HOSTED_SUITE'};
   const three = {llvm:aot,net:aot,cranelift:aot};
-  assert.equal(passed({...three,java:aot}),true);
+  const complete = {...three,java:aot,graal};
+  assert.equal(passed(complete),true);
+  for (const name of Object.keys(complete)) {
+    const missing = {...complete};
+    delete missing[name];
+    assert.equal(passed(missing),false,name);
+    assert.equal(passed({...complete,[name]:{status:'PARTIAL'}}),false,name);
+  }
+  assert.equal(passed({...three,java:aot,graal:aot}),false);
+  assert.equal(passed({...three,java:graal,graal:aot}),false);
   assert.equal(passed({...three,graal}),false);
   assert.equal(passed({...three,java:graal}),false);
   assert.equal(passed({...three,java:{status:'FAILED'},graal}),false);
 });
 test('reject swapped checkouts, probes and adapters before launching a compiler',()=>{
   const direct = '/spin/scripts/adapters/java-native.sh';
-  const hosted = '/spin/scripts/adapters/java-candidate.sh';
+  const hosted = '/spin/scripts/adapters/graal-guest.sh';
+  const retired = '/spin/scripts/adapters/java-candidate.sh';
   const java = 'git@github.com:atto-lang/atto-source.java.git';
   const graal = 'https://github.com/atto-lang/atto-source.graal.git';
   assert.equal(javaLane('java',java,'/spin',direct,direct).mode,'direct-native-image');
   assert.equal(javaLane('graal',graal,'/spin',hosted,hosted).mode,'hosted-truffle');
   assert.equal(javaLane('java',java,'/spin',direct).repository,'atto-source.java');
+  assert.throws(()=>javaLane('graal',graal,'/spin',retired,retired),/probe/);
   for (const [name,origin,correct,wrong,other] of [
     ['java',java,direct,hosted,graal],['graal',graal,hosted,direct,java]
   ]) {
