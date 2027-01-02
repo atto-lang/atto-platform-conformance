@@ -16,7 +16,7 @@ const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-ty
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
   'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family', 'reject-supervisor-child', 'reject-policy-parens'];
 const recovery = process.env.ATTO_SUPERVISOR_RECOVERY === '1';
-const extra = ['supervisor-budget', 'supervisor-expiry', 'supervisor-siblings', 'supervisor-group', 'supervisor-suffix'];
+const extra = ['supervisor-budget', 'supervisor-expiry', 'supervisor-siblings', 'supervisor-group', 'supervisor-suffix', 'supervisor-group-cycles', 'supervisor-suffix-cycles'];
 const shared = ['supervisor-temporary', 'supervisor-escalation', 'supervisor-independent'];
 positive.push(...shared);
 negative.push('reject-supervisor-status');
@@ -65,6 +65,11 @@ function java() {
       const junit = 'transientGroups(String)[' + (i + 1) + ']';
       assert.ok(replayXml.includes('<testcase name="' + junit + '"'));
       return { mode, junit };
+    });
+    report.cycleTests = [1, 2].map(i => {
+      const junit = 'repeatedGroupRecovery(String)[' + i + ']';
+      assert.ok(replayXml.includes('<testcase name="' + junit + '"'));
+      return junit;
     });
     report.replay = digest(traceReport);
     report.boundaries = ['single\t0,9999\t1\t2\t1\t1\tescalated', 'single\t0,10000\t1\t3\t1\t2\trunning'].map(row => {

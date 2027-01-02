@@ -164,3 +164,10 @@ Java runs transientGroups with the same three-child topology and checks
 replacement references, startup counts, delivery, and root escalation.
 The tests check group membership and final outcomes. They do not establish
 a simultaneous restart barrier or ordering between concurrent start hooks.
+
+The cycles programs trigger sixteen consecutive recovery waves, checking
+each child after every wave, then exhaust the budget on fault seventeen.
+The one_for_all case switches the fault from Worker to Sink after eight
+waves. The rest_for_one case keeps Store live. The first Worker watch
+must keep its original terminal or replacement status. Java uses the same
+fault schedule with a controlled clock in repeatedGroupRecovery.
