@@ -8,10 +8,11 @@ const cases = new Map(suite.cases.map(c => [c.id, c]));
 test('single-line named call targets have controls or required rejection categories', () => {
   assert.equal(suite.status, 'TARGET_NOT_EXECUTED');
   assert.equal(cases.size, suite.cases.length);
-  for (const id of ['scalar', 'reverse', 'mixed-reverse', 'expression', 'pair']) {
+  for (const id of ['scalar', 'equals-reverse', 'equals-pun', 'reverse', 'mixed-reverse', 'expression', 'pair']) {
     assert.equal(cases.get('line-' + id).expected.decimal, '42');
   }
   for (const id of ['prefix-value', 'missing', 'duplicate', 'unknown', 'unbound',
+    'equals-duplicate', 'equals-missing', 'equality-label',
     'positional', 'joined', 'empty', 'mixed-separators', 'comma-newline']) {
     assert.equal(cases.get('line-' + id).expected.artifact, false);
   }
@@ -34,6 +35,9 @@ test('explicit labels, mixed arguments and two puns preserve connect bindings', 
   for (const [id, first, second] of [
     ['explicit', 'host: "api.com"', 'port: 443'],
     ['mixed', ':host', 'port: 443'],
+    ['equals', 'host="api.com"', 'port=443'],
+    ['colon-equals', 'host: "api.com"', 'port=443'],
+    ['pun-equals', ':host', 'port=443'],
     ['puns', ':host', ':port'],
   ]) {
     const c = cases.get('line-' + id);

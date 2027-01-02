@@ -164,6 +164,78 @@
         "category": "missing semicolon",
         "artifact": false
       }
+    },
+    {
+      "id": "line-equals",
+      "source": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect host=\"api.com\" port=443\n}",
+      "control": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect(host=\"api.com\", port=443);\n}",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "443"
+      }
+    },
+    {
+      "id": "line-colon-equals",
+      "source": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect host: \"api.com\" port=443\n}",
+      "control": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect(host: \"api.com\", port=443);\n}",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "443"
+      }
+    },
+    {
+      "id": "line-pun-equals",
+      "source": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect :host port=443\n}",
+      "control": "fnc connect(string host, int port): int { if (host == \"api.com\") { return port; } return 0; } pub fnc main(): int { val host = \"api.com\"; val port = 443; return connect(:host, port=443);\n}",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "443"
+      }
+    },
+    {
+      "id": "line-equals-reverse",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f b = 2 a=4\n}",
+      "control": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(b = 2, a=4);\n}",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "line-equals-pun",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f a=4 :b\n}",
+      "control": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f(a=4, :b);\n}",
+      "expected": {
+        "kind": "return-i64",
+        "decimal": "42"
+      }
+    },
+    {
+      "id": "line-equals-duplicate",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f a: 4 a=2 :b\n}",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "duplicate argument binding",
+        "artifact": false
+      }
+    },
+    {
+      "id": "line-equals-missing",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f :a b=\n}",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "missing value",
+        "artifact": false
+      }
+    },
+    {
+      "id": "line-equality-label",
+      "source": "fnc f(int a, int b): int { return a * 10 + b; } pub fnc main(): int { val a = 4; val b = 2; return f :a b==2\n}",
+      "expected": {
+        "kind": "semantic-or-syntax-rejection",
+        "category": "equality cannot introduce a label",
+        "artifact": false
+      }
     }
   ]
 }
