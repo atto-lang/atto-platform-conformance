@@ -1,0 +1,36 @@
+{
+  "backend": "net",
+  "compiler": {
+    "commit": "9a0a38cbf6de7269c9378d7dbe6d471b9baaa9cd",
+    "tree": "c3e92f9867075b12f8f5ec73751a8a9393a76f66",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
+    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "supervisor-temporary",
+      "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
+      "binary": "fab4ed848320ecd08811f724f00caca5361e0a93a456ca267edb8dbb806b11fa",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-budget",
+      "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
+      "binary": "183a9297cd00ca1609ea466a80f73e5cfe2c4fbf0960cf94da45004d6673c2c8",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-expiry",
+      "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
+      "binary": "b5bc5f4ddf3b5cfa7cf8e4dc7f8f09f4abdf94d971fd1f29a81d3e9fb32b36b6",
+      "output": "42"
+    }
+  ],
+  "compilerBinary": "cea213da95a7604fa7a330937a654ff9c900ee8d26960e8f45677c73d70afb6b",
+  "httpRuntime": "25a5b7d9b41c0daee6699a8aa48588b71ae07842c67ee2958144b8db59848b7b",
+  "compilerCore": "78e394c87fe78a70930b7f6a6a3daebdad77ebfcb362f9b09826996911d6e332"
+}

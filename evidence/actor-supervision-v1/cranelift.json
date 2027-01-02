@@ -1,0 +1,81 @@
+{
+  "backend": "cranelift",
+  "compiler": {
+    "commit": "8f5e6ae600768183ec60d215ca72e8cf37643235",
+    "tree": "a6857a800ebcf228c14e64676a30d1504c44b3a9",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
+    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "supervisor-temporary",
+      "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
+      "object": "b10f2617e68c4b58bc1f1e5ce521dbc6ba09487ccdb28c4c734130b9fe58578f",
+      "binary": "0868fec1b8a09cfd528f4433bac2c44aba7a9094104f74b85ffdc8ab2efb8a0e",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-budget",
+      "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
+      "object": "ed0156f2be6b95efabc5277753fa7277a7e26d8528d9bf083cf32dc197fe4f73",
+      "binary": "1dc17faef8c0b8573263cd67f97c7ecf7987995b2b82943021ccce45dcc163f1",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-expiry",
+      "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
+      "object": "7f016beb78ba0bc2c80ce35efe66b41b15c748d3dacebffad772520bb68aaeb2",
+      "binary": "17efa25b71a9c58ea934461992dae333625ad00ae2410b7ab776d1cb4740fa45",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    }
+  ],
+  "compilerBinary": "0767e100dbde475a4ea08950519634a836b246f92f0154c4215631279ce1b622",
+  "runtime": {
+    "commit": "7e13de3142493f0bf5076f19e6c6d191d36b7f59",
+    "tree": "d82e4ea1d4af02b82647cbfbd4bdf5d296d480e9",
+    "dirty": false
+  }
+}

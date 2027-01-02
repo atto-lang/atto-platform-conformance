@@ -1,0 +1,33 @@
+{
+  "backend": "java",
+  "compiler": {
+    "commit": "676d8811f8646cf13d492bee216121d69637c9d7",
+    "tree": "7e6d3c6c7e748feca80dbdae109d1d1d0d972767",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
+    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "supervisor-temporary",
+      "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[15]"
+    }
+  ],
+  "mavenGoal": "surefire:test",
+  "replay": "dd99493885bc4088fe650c8e391d12e981efab64a26785f03bb872788b8d88d3",
+  "boundaries": [
+    {
+      "row": "single\t0,9999\t1\t2\t1\t1\tescalated",
+      "junit": "replay(String)[6]"
+    },
+    {
+      "row": "single\t0,10000\t1\t3\t1\t2\trunning",
+      "junit": "replay(String)[7]"
+    }
+  ],
+  "surefire": "a9b1e123fcf8ee88ac59d07ab6c00a20e287cd9cbd028d3c02ba423e2c4571d6"
+}
