@@ -9,7 +9,7 @@
   "compiler": {
     "repo": "atto-lang/atto-source.java",
     "branch": "main",
-    "head": "2002e9e16e9cdba3ad3efa79de00e5553cffb877"
+    "head": "645ec8573e1728fb961dbe21d94a23360c7f28ea"
   },
   "environment": {
     "os": "macOS arm64",
@@ -19,8 +19,8 @@
   "runs": 2,
   "summary": {
     "backend": "java",
-    "total": 157,
-    "passed": 157,
+    "total": 164,
+    "passed": 164,
     "failed": 0
   },
   "cases": [
@@ -976,7 +976,7 @@
       ],
       "result": "PASS",
       "exit": 0,
-      "stdout": "Some(1)|two|",
+      "stdout": "Some(1)|two|two|two|3",
       "stderr": ""
     },
     {
@@ -1242,6 +1242,16 @@
       "stderr": ""
     },
     {
+      "source": "stream-merge-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "http|gone|gone",
+      "stderr": ""
+    },
+    {
       "source": "stream-merge-cancel.atto",
       "plan_ids": [
         "A14",
@@ -1352,6 +1362,26 @@
       "result": "PASS",
       "exit": 0,
       "stdout": "#cancelled23",
+      "stderr": ""
+    },
+    {
+      "source": "stream-zip-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "http|gone|gone",
+      "stderr": ""
+    },
+    {
+      "source": "stream-zip-all-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "http|gone|gone",
       "stderr": ""
     },
     {
@@ -1603,6 +1633,46 @@
       "exit": 1,
       "stdout": "",
       "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/capture-shared-mutable.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'c'\n"
+    },
+    {
+      "source": "rethrow-keeps-error.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "http|gone|div",
+      "stderr": ""
+    },
+    {
+      "source": "rethrow-closed-channel.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "channel is closed|channel is closed",
+      "stderr": ""
+    },
+    {
+      "source": "rethrow-neg-message.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/rethrow-neg-message.atto': [module: __root__] throw requires an Error value; got STRING\n"
+    },
+    {
+      "source": "rethrow-neg-moved.atto",
+      "plan_ids": [
+        "A14"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/rethrow-neg-moved.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'e'\n"
     }
   ],
   "stderr_note": "JVM WARNING lines and local path prefixes removed."

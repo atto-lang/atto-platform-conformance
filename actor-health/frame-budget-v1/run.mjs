@@ -107,7 +107,7 @@ function llvmAdapter() {
     fileURLToPath(new URL('driver.c', import.meta.url))]);
   const actor = name => `define actor ${name} as {
     let total: int = 0;
-    pub fnc on_message(int n): int { total = total + n; return total; }
+    pub fnc on_message(int n): int { set total <- total + n; return total; }
   }`;
   return c => {
     const src = join(dir,'budget.atto');

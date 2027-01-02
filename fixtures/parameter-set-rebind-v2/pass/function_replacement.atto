@@ -9,7 +9,7 @@ fnc handle_foo(rebind mut Foo f): int {
         z.foo = 8;
     }
     f.foo = 6;
-    set f = new Foo();
+    set f <- new Foo();
     f.foo = 9;
     return f.foo;
 }

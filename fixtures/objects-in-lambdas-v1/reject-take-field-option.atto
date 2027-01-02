@@ -1,0 +1,15 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+define pub class Slot as
+    let Option<Item> held;
+    pub constructor() { self.held = Some(new Item(21)); }
+    pub fnc give(): Item {
+        match self.held over
+            on Some(item) -> { return take! item; }
+            on None -> { return new Item(0); }
+        end
+    }
+end
+pub fnc main(): int { stdio.println("ran"); val Slot s = new Slot(); return s.give().n + s.give().n; }

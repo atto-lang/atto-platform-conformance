@@ -1,6 +1,6 @@
 pub fnc main(): void {
   let Task<void> r = nb {
-    await writeAsync();
+    await write_async();
     return;
   };
   await r;

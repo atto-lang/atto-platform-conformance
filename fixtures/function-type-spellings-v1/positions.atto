@@ -3,7 +3,7 @@ type Slim = (int, int) -> int;
 type Pipe = |int, int|. => int;
 type Generic = Fnc<int, (int, int)>;
 fnc add(int a, int b): int { return a + b; }
-fnc keep(Fat f): fnc(int, int) -> int { return f; }
+fnc keep(rebind Fat f): fnc(int, int) -> int { return f; }
 pub fnc main(): int {
   val Slim a = keep(add);
   val Pipe b = a;

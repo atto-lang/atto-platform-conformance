@@ -274,7 +274,7 @@
     {
       "case_id": "pipeline-stage-pending-return",
       "path": "fixtures/execution-context-unwind-v1/pipeline-stage-pending-return.atto",
-      "git_blob_sha": "a5dd3377dd4425c5eede7bc32d1f979eac471c0a",
+      "git_blob_sha": "8b84619067c0f47768bdd3d5c56dac9d4b0bc358",
       "expected": {
         "kind": "return",
         "value": 42,

@@ -1,0 +1,188 @@
+{
+  "schema": "atto.stored-function-values.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-stored-function-values.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Where a function may be kept and what a lent one may not do. Run with bin/std-async-composition-v1.mjs --suite stored-function-values-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
+  "requirements": {
+    "SF01": "A function can be kept in a field, an array, an Option and another function",
+    "SF02": "A plain function parameter is lent for the call: the caller keeps the function, and the callee cannot store it, return it or keep it in a lambda",
+    "SF03": "A lambda that is only lent may read what its function was lent, but not give it away",
+    "SF04": "take! gives a function away, so its old name can no longer be used",
+    "SF05": "Functions have no equality",
+    "SF06": "A method and a function field of one class cannot share a name",
+    "SF07": "A task cannot capture an object that holds a function",
+    "SF08": "A function cannot replace itself during its call"
+  },
+  "cases": [
+    {
+      "source": "kept.atto",
+      "plan_ids": [
+        "SF01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "generic-class.atto",
+      "plan_ids": [
+        "SF01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "replace.atto",
+      "plan_ids": [
+        "SF01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "lambda-keeps-object.atto",
+      "plan_ids": [
+        "SF01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "lent.atto",
+      "plan_ids": [
+        "SF02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "lent-lambda-reads.atto",
+      "plan_ids": [
+        "SF03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-store-lent.atto",
+      "plan_ids": [
+        "SF02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_MOVE",
+        "E_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-return-lent.atto",
+      "plan_ids": [
+        "SF02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_LIFETIME",
+        "E_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-lambda-keeps-lent.atto",
+      "plan_ids": [
+        "SF02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_LIFETIME",
+        "E_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-lent-lambda-returns-lent.atto",
+      "plan_ids": [
+        "SF03"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_LIFETIME",
+        "E_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-use-after-take.atto",
+      "plan_ids": [
+        "SF04"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_MOVED",
+        "moved"
+      ]
+    },
+    {
+      "source": "reject-option-lent.atto",
+      "plan_ids": [
+        "SF02"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW",
+        "E_LIFETIME",
+        "E_OWNERSHIP"
+      ]
+    },
+    {
+      "source": "reject-method-and-field.atto",
+      "plan_ids": [
+        "SF06"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "cannot be both"
+      ]
+    },
+    {
+      "source": "reject-task-capture.atto",
+      "plan_ids": [
+        "SF07"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_TASK_CAPTURE"
+      ]
+    },
+    {
+      "source": "reject-self-replace.atto",
+      "plan_ids": [
+        "SF08"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_BORROW"
+      ]
+    },
+    {
+      "source": "reject-equality.atto",
+      "plan_ids": [
+        "SF05"
+      ],
+      "expect": "fail",
+      "before_guest_code": true,
+      "text": [
+        "E_FUNCTION_EQUALITY",
+        "cannot be compared"
+      ]
+    }
+  ]
+}

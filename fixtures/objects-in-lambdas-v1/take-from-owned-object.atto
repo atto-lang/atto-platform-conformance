@@ -1,0 +1,22 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+define pub class Step as
+    pub let Option<Item> item;
+    pub constructor(int n) { self.item = Some(new Item(n)); }
+end
+fnc item_of(rebind Step step): Item {
+    match step.item over
+        on Some(v) -> { return take! v; }
+        on None -> { return new Item(0); }
+    end
+}
+pub fnc main(): int {
+    val step = new Step(21);
+    val first = item_of(new Step(21));
+    match step.item over
+        on Some(v) -> { val Item mine = take! v; return first.n + mine.n; }
+        on None -> { return 0; }
+    end
+}

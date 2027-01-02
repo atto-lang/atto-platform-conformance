@@ -6,7 +6,7 @@ pub gpu fnc saxpy(
     GpuArray<f32> mut out,
     u64 n
 ) -> void {
-    const u64 i = hostCall();
+    const u64 i = host_call();
     if i >= n { return; }
     out[i] = alpha * x[i] + y[i];
 }

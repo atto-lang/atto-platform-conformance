@@ -18,7 +18,7 @@ pub susp fnc main(): void {
   b.close();
   let mut int sum = 0;
   try {
-    for await const x of stream.merge([stream.map(stream.from_ch(a), bad), stream.from_ch(b)]) { sum = sum + x; }
+    for await const x of stream.merge([stream.map(stream.from_ch(a), bad), stream.from_ch(b)]) { set sum <- sum + x; }
   } catch (e) { stdio.stdout.write(e.message); }
   stdio.stdout.write(sum);
 }

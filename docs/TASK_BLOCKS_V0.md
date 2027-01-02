@@ -22,7 +22,7 @@ Release gates: exact-head parser/type/ownership/formatter testing, Java executio
 
 The canonical argument-bearing Task launch is `let Task<T> task = (|A a, B b| -> nb { ... })(aValue, bValue);` without an `async` modifier and without an outer `await`. The pipe lambda is a normal synchronous callable; its result is exactly the one Task handle created by `nb`. A braced lambda must use `return nb { ... };` explicitly. `await (|...| -> nb { ... })(args)` is legal by design but *joins* that Task and produces `T`, not `Future<T>`.
 
-If a Future is desired for an existing API, the proposed explicit guest method is `task.asFuture()`: one observer projection of the same completion, not an extra Task or `Future<Task<T>>`. A matching host method is present in Java runtime draft #1379, **but guest language typing/execution is still pending**.
+If a Future is desired for an existing API, the proposed explicit guest method is `task.as_future()`: one observer projection of the same completion, not an extra Task or `Future<Task<T>>`. A matching host method is present in Java runtime draft #1379, **but guest language typing/execution is still pending**.
 
 Do not implicitly flatten `Future<Task<T>>`. The Java parser now accepts a distinct `async |...|` lambda AST (return contract `Future<R>`) and `async task |...|` Task-lambda AST (return contract `Task<R>`); **both remain rejected at type-check time** until owned continuation lowering exists. Lambda arguments captured by the child Task cannot escape through borrowed stack addresses; `rt take`, `rt copy`, and authorized `rt share` require ownership proof at spawn before the ephemeral lambda frame exits.
 
@@ -53,7 +53,7 @@ let int answer2 = await nested;
 
 There is no implicit type flattening or extra scheduling tier for `async task`. The parser keeps both effects separate and rejects malformed prefixes. `task` is contextual only immediately following `async`, so other identifier uses are not globally reserved.
 
-This is **frontend syntax admission plus proposed contracts**, not executable backend parity. Lambda arguments and nonlocal captures must be moved/copied/shared with explicit actor/tenant-safe authority before the Task begins. `Task<T>.asFuture()` currently projects the *same cancelable host runtime Future* (Java #1379); this is not a read-only subscription and must not leak cancellation authority to untrusted callers.
+This is **frontend syntax admission plus proposed contracts**, not executable backend parity. Lambda arguments and nonlocal captures must be moved/copied/shared with explicit actor/tenant-safe authority before the Task begins. `Task<T>.as_future()` currently projects the *same cancelable host runtime Future* (Java #1379); this is not a read-only subscription and must not leak cancellation authority to untrusted callers.
 
 Additional regression targets: type inference for `Future<Task<T>>`, lexical returns and `finally` rejection, nested suspend ownership, cancellation of a never-joined task, move-only result consumption, hot-reload invalidation, and LLVM-native scheduling.
 
