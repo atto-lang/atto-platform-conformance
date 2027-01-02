@@ -2,31 +2,33 @@
   "schema": "atto.class-method-throw-evidence.v1",
   "contract": "contracts/class-method-throw-v1.json",
   "date": "2027-01-01",
-  "platform": "macOS arm64",
-  "method": "Every program was compiled to WebAssembly by the named compiler. Accepted programs were run in Node.js, calling main twice; result is the value main returned both times. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name.",
+  "platform": "Linux x64 (GitHub-hosted ubuntu-24.04)",
+  "method": "Every program was compiled at the named commit, which is on main, by a runner at the named run. Each accepted program was then run twice. For Rust, Node.js ran the WebAssembly and called main twice each time. Cranelift and LLVM programs were linked with the native runtime of atto-source.llvm. For Java, the evaluator ran them. result is the value main returned every time. Rejected programs were only compiled, and no output file was written; diagnostic is the compiler's first error, without the file name. In a summary, as_expected is the number of programs that match the contract, and the other names list those that do not.",
+  "programs_changed": "In the 12 programs that used `if ... then ...; fi` as a statement, it became `do if ... then ...; fi` (chapter 16 of the spec). In the 8 programs that call a `mut self` method on a local object, `let a` became `val a`, because a plain `let` does not allow changes to the object and `val` does (chapter 27). All results here are for the changed programs.",
   "categories": {
     "missing-result": "E_RETURN",
     "throw-of-non-throwable": "E_TYPE"
   },
   "not_executed": [
-    "java",
-    "llvm",
     "net",
     "wasm",
     "forge",
-    "cranelift",
     "js"
   ],
   "backends": {
     "rs": {
       "repository": "atto-lang/atto-source.rs",
-      "compiler_commit": "349e6a00a6a55f996915d53e28e076baf7512589",
+      "compiler": "attoc, the browser compiler.",
+      "compiler_commit": "edf85007645db7c4253ec7a16403ddbbc10a792e",
       "pull_requests": [
         2575,
         2590
       ],
-      "compiler_commit_note": "The commit of pull request 2590, which was not on main yet. Main at 98e00e6c3 writes an invalid WebAssembly file for unwrap-some.",
-      "javascript_output": "Not run here. The compiler refuses throw for JavaScript output.",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53237675873",
+      "javascript_output": "All 13 programs that should run are refused with E_JS_UNSUPPORTED, because JavaScript output has no throw or unwrap() yet. The 2 others are refused with the same diagnostics as below.",
+      "summary": {
+        "as_expected": 15
+      },
       "results": {
         "throw-not-taken": {
           "result": 842
@@ -73,7 +75,193 @@
         },
         "throw-an-integer": {
           "accepted": false,
-          "diagnostic": "5:39: E_TYPE: throw requires an Error subclass; this browser slice admits only throw Error(message)"
+          "diagnostic": "5:42: E_TYPE: throw requires an Error subclass; this browser slice admits only throw Error(message)"
+        }
+      }
+    },
+    "cranelift": {
+      "repository": "atto-lang/atto-source.cranelift",
+      "compiler": "orescranelift, the nominal compiler (emit-hosted-nominal-object-v1).",
+      "compiler_commit": "46da201a7ca0887798f8e765f659d308339c1fb5",
+      "runtime": {
+        "repository": "atto-lang/atto-source.llvm",
+        "commit": "b63efcfd356ed76c67323b714953172ec4dc2486"
+      },
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53237859273",
+      "summary": {
+        "as_expected": 15
+      },
+      "results": {
+        "throw-not-taken": {
+          "result": 842
+        },
+        "throw-caught-by-caller": {
+          "result": 51
+        },
+        "throw-from-void-method": {
+          "result": 7
+        },
+        "throw-through-calling-method": {
+          "result": 52
+        },
+        "throw-keeps-earlier-changes": {
+          "result": 13
+        },
+        "throw-from-static-method": {
+          "result": 9
+        },
+        "throw-runs-caller-finally": {
+          "result": 320
+        },
+        "throw-in-loop-object-stays-usable": {
+          "result": 210
+        },
+        "throw-to-trap-gives-err": {
+          "result": 11
+        },
+        "no-throw-to-trap-gives-ok": {
+          "result": 50
+        },
+        "unwrap-some": {
+          "result": 36
+        },
+        "unwrap-none-is-an-ordinary-throw": {
+          "result": 23
+        },
+        "unwrap-none-to-trap-gives-err": {
+          "result": 33
+        },
+        "throw-on-one-path-leaves-other-without-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: missing return on a control-flow path"
+        },
+        "throw-an-integer": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: E_FAILURE_TRAIT: throw! requires an Error or a class that implements Throwable in callable pass"
+        }
+      }
+    },
+    "llvm": {
+      "repository": "atto-lang/atto-source.llvm",
+      "compiler": "atto-llvm, the nominal compiler. Its parser and checker are a copy of the Cranelift ones, so the results are not independent of them.",
+      "compiler_commit": "80b4fd61b0509d8fc1ada35c1f12869eca7e4b42",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53240156135",
+      "summary": {
+        "as_expected": 15
+      },
+      "results": {
+        "throw-not-taken": {
+          "result": 842
+        },
+        "throw-caught-by-caller": {
+          "result": 51
+        },
+        "throw-from-void-method": {
+          "result": 7
+        },
+        "throw-through-calling-method": {
+          "result": 52
+        },
+        "throw-keeps-earlier-changes": {
+          "result": 13
+        },
+        "throw-from-static-method": {
+          "result": 9
+        },
+        "throw-runs-caller-finally": {
+          "result": 320
+        },
+        "throw-in-loop-object-stays-usable": {
+          "result": 210
+        },
+        "throw-to-trap-gives-err": {
+          "result": 11
+        },
+        "no-throw-to-trap-gives-ok": {
+          "result": 50
+        },
+        "unwrap-some": {
+          "result": 36
+        },
+        "unwrap-none-is-an-ordinary-throw": {
+          "result": 23
+        },
+        "unwrap-none-to-trap-gives-err": {
+          "result": 33
+        },
+        "throw-on-one-path-leaves-other-without-value": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: missing return on a control-flow path"
+        },
+        "throw-an-integer": {
+          "accepted": false,
+          "diagnostic": "E_NOMINAL_SOURCE: E_FAILURE_TRAIT: throw! requires an Error or a class that implements Throwable in callable pass"
+        }
+      },
+      "cpp_compiler": {
+        "compiler": "oreslang-llvmc, the older C++ compiler, through scripts/compile-aot.sh",
+        "note": "It runs unwrap-some. It also compiles throw-not-taken, but the result is not known: it reports main as an exit status, and 842 is too large for one. It refuses the other 13 programs, including both that should be refused."
+      }
+    },
+    "java": {
+      "repository": "atto-lang/atto-source.java",
+      "compiler": "The launcher OresMain, which checks a program and then runs it in the evaluator. result is the exit status, which is the value of main. An exit status cannot hold 842 or 320; those two values come from the error message that says so.",
+      "compiler_commit": "faae9ac86cd42db749aef36ac270f2a72ad51fb6",
+      "run": "https://github.com/the1mills/atto-ci-mirror-test/actions/runs/53237703731",
+      "direct_compiler": {
+        "compiler": "StaticNominalAotCompiler, which writes class files with no evaluator",
+        "note": "It compiles none of the 13 programs that should run: it does not support throw here, and refuses the three unwrap() programs."
+      },
+      "summary": {
+        "as_expected": 15
+      },
+      "results": {
+        "throw-not-taken": {
+          "result": 842
+        },
+        "throw-caught-by-caller": {
+          "result": 51
+        },
+        "throw-from-void-method": {
+          "result": 7
+        },
+        "throw-through-calling-method": {
+          "result": 52
+        },
+        "throw-keeps-earlier-changes": {
+          "result": 13
+        },
+        "throw-from-static-method": {
+          "result": 9
+        },
+        "throw-runs-caller-finally": {
+          "result": 320
+        },
+        "throw-in-loop-object-stays-usable": {
+          "result": 210
+        },
+        "throw-to-trap-gives-err": {
+          "result": 11
+        },
+        "no-throw-to-trap-gives-ok": {
+          "result": 50
+        },
+        "unwrap-some": {
+          "result": 36
+        },
+        "unwrap-none-is-an-ordinary-throw": {
+          "result": 23
+        },
+        "unwrap-none-to-trap-gives-err": {
+          "result": 33
+        },
+        "throw-on-one-path-leaves-other-without-value": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] non-void method '__root__.Gate.pass' must explicitly return on every path"
+        },
+        "throw-an-integer": {
+          "accepted": false,
+          "diagnostic": "1:1: error: [module: __root__] throw requires an Error value; got INT"
         }
       }
     }

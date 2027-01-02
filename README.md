@@ -505,7 +505,10 @@ programs, on macOS; see `evidence/constructor-field-lifecycle-v1.json`.
 `unwrap()`: catching the error in the caller, passing it through another method,
 `finally`, `trap`, static methods, and using the object afterwards. Of its
 15 programs, 13 must run and 2 must be refused. They follow chapter 7 of the
-language spec. Only the Rust compiler has run these programs, on macOS; see
+language spec.
+
+All 15 give the expected result with the Rust compiler, Java's evaluator,
+Cranelift and LLVM's nominal compiler, on Linux. The commits and results are in
 `evidence/class-method-throw-v1.json`.
 
 ## Rust-only read-only conformance case and capability planner (draft PR #21)

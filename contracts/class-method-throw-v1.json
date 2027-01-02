@@ -1,17 +1,17 @@
 {
   "schema": "atto.class-method-throw.target.v1",
   "spec": "https://github.com/atto-lang/atto-spec/blob/main/spec/07-errors-and-failure.md",
-  "status": "ONE_BACKEND_EXECUTED_OTHERS_NOT_EXECUTED",
+  "status": "FOUR_BACKENDS_EXECUTED_OTHERS_NOT_EXECUTED",
   "evidence": "evidence/class-method-throw-v1.json",
   "note": "A class method may throw, like a function. The error passes through calling methods until a catch or trap handles it, and finally blocks on the way run. A throw undoes nothing: changes made to the object before it stay, and the object can still be used. A failed unwrap() is an ordinary throw, not a panic (spec language/trap-result-v1.md, checked unwrap failures). Reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count, and no artifact may be written. Not covered: constructors (see constructor-field-lifecycle-v1), actor methods and protected state, raise, defer, the exact error type and message of a failed unwrap(), and a throw that nothing handles.",
   "backends": {
     "rs": "EXECUTED",
-    "java": "NOT_EXECUTED",
-    "llvm": "NOT_EXECUTED",
+    "java": "EXECUTED",
+    "llvm": "EXECUTED_NOMINAL_COMPILER",
     "net": "NOT_EXECUTED",
     "wasm": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
-    "cranelift": "NOT_EXECUTED",
+    "cranelift": "EXECUTED",
     "js": "NOT_EXECUTED"
   },
   "cases": [
