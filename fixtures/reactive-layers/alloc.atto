@@ -1,0 +1,7 @@
+import fnc reactive_can_grow from "atto.alloc/reactive";
+pub fnc main(): int {
+    if !reactive_can_grow(4, 2, 1, 7) do return 21; fi
+    if reactive_can_grow(4, 2, 2, 7) do return 22; fi
+    if reactive_can_grow(9223372036854775807, 1, 0, 9223372036854775807) do return 23; fi
+    return 42;
+}
