@@ -1,0 +1,11 @@
+both_replace
+rebind_replace
+signature_callback_borrow
+signature_callback_copy
+signature_callback_share
+signature_callback_take
+signature_lambda_borrow
+signature_lambda_copy
+signature_lambda_share
+signature_lambda_take
+transfer_across_suspension

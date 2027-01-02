@@ -45,3 +45,9 @@ bin=tools/ownership-contract/target/debug
 ```
 
 The Rust nominal compiler and the browser compiler have separate entry points. The .NET runner checks managed execution. Native Spin HTTP probes are separate integration tests.
+
+## Regression policy
+
+The [matrix](../../evidence/ownership-v2/README.md) distinguishes baseline compiler builds and local trials. Each backend has a sorted list of existing mismatches under baseline/. CI checks each list against the corresponding report, contract and fixture blobs. Pull requests replay the pinned compilers and fail when a new case mismatches. A manual workflow dispatch requires every case to match. Use a new report when updating a compiler pin. Never treat a pre-existing mismatch as proof that an invalid declaration was rejected.
+
+Intentional invalid signatures live under fail/ and their cases require rejection. The inventory test checks their error annotations and the expanded declaration matrix. The tests run each negative source independently so a failure in one file cannot hide a second issue.

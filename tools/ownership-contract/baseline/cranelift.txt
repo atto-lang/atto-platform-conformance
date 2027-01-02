@@ -1,0 +1,17 @@
+loop_loan
+loop_transfer
+mut_replace
+plain_replace
+plain_write
+rebind_write
+signature_callback_borrow
+signature_callback_copy
+signature_callback_share
+signature_callback_take
+signature_lambda_borrow
+signature_lambda_copy
+signature_lambda_share
+signature_lambda_take
+task_outlives_its_caller
+task_parent_reuses_capture
+transfer_across_suspension

@@ -293,3 +293,58 @@ fn expanded_contract_covers_all_permissions_and_signatures() {
         }
     }
 }
+
+#[test]
+fn replay_baselines_match_evidence_and_fixture_blobs() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let contract = "contracts/call-site-ownership-v2.json";
+    let spec: Value = serde_json::from_slice(&fs::read(root.join(contract)).unwrap()).unwrap();
+    let contract_id = git(&root, &["hash-object", "--no-filters", contract]);
+    let blobs: std::collections::BTreeMap<_, _> = spec["required_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            (
+                c["id"].as_str().unwrap(),
+                git(
+                    &root,
+                    &["hash-object", "--no-filters", c["path"].as_str().unwrap()],
+                ),
+            )
+        })
+        .collect();
+    for backend in [
+        "graal",
+        "java",
+        "llvm",
+        "cranelift",
+        "net",
+        "rs",
+        "rs-browser",
+    ] {
+        let suffix = if matches!(backend, "graal" | "java") {
+            "-main-v2"
+        } else {
+            ""
+        };
+        let data = root.join(format!("evidence/ownership-v2/{backend}{suffix}.json"));
+        let report: Value = serde_json::from_slice(&fs::read(data).unwrap()).unwrap();
+        assert_eq!(report["backend"], backend);
+        assert_eq!(report["contract_blob"], contract_id);
+        let results = report["results"].as_object().unwrap();
+        assert_eq!(blobs.len(), results.len());
+        let mut failures = Vec::new();
+        for (id, hash) in &blobs {
+            let outcome = &results[*id];
+            assert_eq!(outcome["source_blob"], hash.as_str(), "{id} on {backend}");
+            if !outcome["matched"].as_bool().unwrap() {
+                failures.push(*id);
+            }
+        }
+        assert_eq!(report["failures"], failures.len());
+        let baseline = root.join(format!("tools/ownership-contract/baseline/{backend}.txt"));
+        let allowed = fs::read_to_string(baseline).unwrap();
+        assert_eq!(allowed.lines().collect::<Vec<_>>(), failures, "{backend}");
+    }
+}

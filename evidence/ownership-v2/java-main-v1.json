@@ -1,0 +1,222 @@
+{
+  "backend": "java",
+  "compiler_commit": "1ebf4dd5a5fda9da1bf2c646d51cc35f025c9787",
+  "compiler_tree": "e6af909f42b2a9e214924f20700257d69de5372e",
+  "contract_blob": "6bc759e660332ed07ded5a4aea41cb379b791f78",
+  "entry": "dev.oreslang.compiler.StaticNominalAotCli",
+  "failures": 10,
+  "java": "java version \"25.0.4.1\" 2026-08-18 LTS\nJava(TM) SE Runtime Environment Oracle GraalVM 25.3.4.1+1.1 (build 25.0.4.1+1-LTS-jvmci-25.3-b22)\nJava HotSpot(TM) 64-Bit Server VM Oracle GraalVM 25.3.4.1+1.1 (build 25.0.4.1+1-LTS-jvmci-25.3-b22, mixed mode, sharing)",
+  "platform": "macos-aarch64",
+  "results": {
+    "each_parameter_alone": {
+      "diagnostic": "Exception in thread \"main\" java.lang.IllegalArgumentException: ATTO_STATIC_NOMINAL_AOT: field assignment requires writable owner",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "6882b9e509ac7756fbabee0a61cfece6a072cfbe"
+    },
+    "interface_known_class_lends": {
+      "diagnostic": "",
+      "guest_exit": 42,
+      "launcher_exit": 0,
+      "matched": true,
+      "source_blob": "5c94e055d904516802bb3aee6ba05b460c91df97"
+    },
+    "interface_mut_kept_by_implementation": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/interface_mut_kept_by_implementation.atto': [module: __root__] class 'Keeper' does not implement interface 'Sink': expected Record[members={instance$bump$arity1$generics0=Function[parameters=[Borrow[target=Named[name=Item, arguments=[]], mutable=true]], mutableParameters=[false], async=false, result=INT, effects=CheckedEffects[throwsTypes=[], raisesTypes=[], panicsTypes=[]]]}, readOnly=false, kind=CONTRACT] but got Record[members={instance$bump$arity1$generics0=Function[parameters=[Named[name=Item, arguments=[]]], mutableParameters=[false], async=false, result=INT, effects=CheckedEffects[throwsTypes=[], raisesTypes=[], panicsTypes=[]]]}, readOnly=false, kind=CONTRACT]",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "652e1809f43d57fd5edeb663b728faa5f8df7996"
+    },
+    "interface_mut_lent_and_transferred": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/pass/interface_mut_lent_and_transferred.atto': [module: __root__] ATTO_STRICT_UNRESOLVED_NUMERIC_WIDTH: return value needs exact int source provenance",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "332e14f40422b61c1b13fdf4ba47da120ccc8a56"
+    },
+    "interface_rebind_lent": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/interface_rebind_lent.atto': [module: __root__] ATTO_STRICT_UNRESOLVED_NUMERIC_WIDTH: return value needs exact int source provenance",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "dc1ab34fefe01a15f7b96bd2046bcd0d56a17577"
+    },
+    "interface_rebind_transferred": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/pass/interface_rebind_transferred.atto': [module: __root__] ATTO_STRICT_UNRESOLVED_NUMERIC_WIDTH: return value needs exact int source provenance",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "00904fe8fdb853f11e97fc38dec2ac26d1b6a052"
+    },
+    "kept_on_one_path": {
+      "diagnostic": "Exception in thread \"main\" java.lang.IllegalArgumentException: ATTO_STATIC_NOMINAL_AOT: unavailable constructor",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "11c7e0b3cabf6bfc2e10880ed0464bd61a295f2c"
+    },
+    "kept_on_one_path_lent": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/kept_on_one_path_lent.atto': [module: __root__] Atto ownership error: E_OWNERSHIP: function maybe argument 1 is kept by the callable, so the call must give it up with take!",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "358d9a64286ac092aaa570b33b738e2f39443750"
+    },
+    "loan_forwarded_as_transfer": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/loan_forwarded_as_transfer.atto': [module: __root__] Atto ownership error: E_BORROW: rt take requires owned data; a borrow cannot regain ownership (including nested borrows)",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "dbcfb3f3369cae4421ea21d8082ea38f7656da87"
+    },
+    "mut_at_the_call": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/mut_at_the_call.atto': Oreslang parse error at 9:8: E_CALLSITE_MUT_REQUIRES_BORROW: use borrow! at the call site and mut on the parameter",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "7c636e151e246837144bff15655c2924a6c549a1"
+    },
+    "mut_kept_borrowed": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/mut_kept_borrowed.atto': [module: __root__] Atto ownership error: E_OWNERSHIP: function wrap argument 1 is kept by the callable, so the call must give it up with take!",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "491d272470d2a439eb0d3b6c7f5531a9749279a2"
+    },
+    "mut_lent": {
+      "diagnostic": "",
+      "guest_exit": 42,
+      "launcher_exit": 0,
+      "matched": true,
+      "source_blob": "8e5fac2f4dfc314533d007aa1d0ac399a36637bb"
+    },
+    "mut_lent_across_suspension": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/mut_lent_across_suspension.atto': [module: __root__] parameter 'item' of continuation-backed callable '__root__.later' must be concrete owned task-safe data; borrows, futures, mutexes, functions, actor values, host capabilities, and unresolved generics cannot cross an async task boundary",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "0f2e5791dd92ea197ea58420e43c339bbaa73f53"
+    },
+    "mut_transferred_to_writer": {
+      "diagnostic": "",
+      "guest_exit": 42,
+      "launcher_exit": 0,
+      "matched": true,
+      "source_blob": "bb4f0abff4cef670839727cd15824a4cbbbf5483"
+    },
+    "mut_written_and_kept": {
+      "diagnostic": "Exception in thread \"main\" java.lang.IllegalArgumentException: ATTO_STATIC_NOMINAL_AOT: field assignment requires writable owner",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "6bfbee46a641e1991999c9fd7510e2f41a579f8d"
+    },
+    "new_object_is_a_transfer": {
+      "diagnostic": "Exception in thread \"main\" java.lang.IllegalArgumentException: ATTO_STATIC_NOMINAL_AOT: unavailable constructor",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "14389676dccfcab9f082fd553cf1251303310c9e"
+    },
+    "operator_after_rebind": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/operator_after_rebind.atto': Oreslang parse error at 5:17: E_SIGNATURE: take! belongs at the call, not on a parameter; write `rebind T x`, or `mut T x` to write through it",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "79f3bf5e80be908a75e8a0c3217e896134a8339e"
+    },
+    "plain_argument_to_mut": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/plain_argument_to_mut.atto': [module: __root__] Atto ownership error: E_BORROW_MUT_REQUIRED: function bump argument 1 requires an explicit mutable borrow (borrow! a)",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "6a149e464cd4a3fa92c412e6fdb294080c8e604c"
+    },
+    "rebind_kept": {
+      "diagnostic": "Exception in thread \"main\" java.lang.IllegalArgumentException: ATTO_STATIC_NOMINAL_AOT: unavailable constructor",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "527dc0827ddef0224219ef86fbbabc8cdc8b6e23"
+    },
+    "rebind_kept_borrowed": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/rebind_kept_borrowed.atto': [module: __root__] Atto ownership error: E_OWNERSHIP: function wrap argument 1 is kept by the callable, so the call must give it up with take!",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "f73d85762ede99f3695dbb64d37512cf4db2b1a6"
+    },
+    "rebind_kept_plain_argument": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/rebind_kept_plain_argument.atto': [module: __root__] Atto ownership error: E_OWNERSHIP: function wrap argument 1 is kept by the callable, so the call must give it up with take!",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "1f2461baa8581dc1fa27234eaa3cb377baca5875"
+    },
+    "rebind_lent_to_reader": {
+      "diagnostic": "",
+      "guest_exit": 42,
+      "launcher_exit": 0,
+      "matched": true,
+      "source_blob": "8e1cc78b349aa8676d717debf8edad5ae9f5a1fd"
+    },
+    "rebind_mut_lent_and_transferred": {
+      "diagnostic": "",
+      "guest_exit": 71,
+      "launcher_exit": 0,
+      "matched": true,
+      "source_blob": "32a5edc05b2d916a252bcfe79ed6bfc882ca5109"
+    },
+    "take_in_signature": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/take_in_signature.atto': Oreslang parse error at 5:10: E_SIGNATURE: take! belongs at the call, not on a parameter; write `rebind T x`, or `mut T x` to write through it",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "dd1f6a60d951d93124fb91d33f45604d251d0a91"
+    },
+    "task_outlives_its_caller": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/pass/task_outlives_its_caller.atto': [module: __root__] suspends function 'later' requires an async or suspends caller",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "3749f39ffe92f588d56ec0e2c1d12144da03e78f"
+    },
+    "transfer_across_suspension": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/pass/transfer_across_suspension.atto': [module: __root__] parameter 'item' of continuation-backed callable '__root__.later' must be concrete owned task-safe data; borrows, futures, mutexes, functions, actor values, host capabilities, and unresolved generics cannot cross an async task boundary",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": false,
+      "source_blob": "fb3794432e336fb49559fb6dfa51c2d1a04ff7b9"
+    },
+    "transfer_to_plain_parameter": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/transfer_to_plain_parameter.atto': [module: __root__] Atto ownership error: E_BORROW: function plain argument 1 cannot transfer an owner to a read parameter",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "193af3111df250d8fb5039755ef9ea292dea9b5a"
+    },
+    "transfer_while_lent": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/transfer_while_lent.atto': [module: __root__] Atto ownership error: E_BORROW: cannot move 'a' while it is borrowed",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "0d31de4b166ef81510ccbbf887bc2deb9f4f0c4d"
+    },
+    "use_after_transfer_to_reader": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/use_after_transfer_to_reader.atto': [module: __root__] Atto ownership error: E_MOVED: use of moved value 'a'",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "abcaf39516ac4c15aea48a1a4348b077f71245a6"
+    },
+    "write_through_rebind": {
+      "diagnostic": "Exception in thread \"main\" dev.oreslang.compiler.SourceUnitDiagnosticException: Oreslang source unit 'fixtures/call-site-ownership-v1/fail/write_through_rebind.atto': [module: __root__] Atto ownership error: E_MUTABILITY: cannot mutate field 'x' through immutable borrow 'item'",
+      "guest_exit": null,
+      "launcher_exit": 1,
+      "matched": true,
+      "source_blob": "afa4ee44e0fc9592bf3d7500c53ce960cc6799ba"
+    }
+  }
+}
