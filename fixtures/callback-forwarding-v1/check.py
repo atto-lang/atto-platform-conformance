@@ -14,6 +14,11 @@ EXPECTED = {
     'order-body': (42, 'ORDER'), 'same-target': (42, 'PROFILE'),
     'outcome-contract': (38, 'PROFILE'), 'outcome-double': (38, 'GROUP'),
     'outcome-none': (10, 'GROUP'),
+    'outer-init': (42, 'ANNOTATION'),
+    'inner-init': (42, 'ORDER'),
+    'early-return': (42, 'ORDER'),
+    'mutable-init': (42, 'ANNOTATION'),
+    'inner-repeat': (42, 'MAX'),
 }
 
 

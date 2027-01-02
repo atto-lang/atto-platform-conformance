@@ -1,0 +1,7 @@
+// The same rule for the first part of a dotted name.
+define module class.foo {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return 42;
+}

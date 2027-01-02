@@ -1,0 +1,20 @@
+// A silent source does not hold back a ready one.
+import module stream from "atto.std/stream";
+pub susp fnc main(): void {
+  val Channel<int> a = Channel.new<int>(8);
+  val Channel<int> b = Channel.new<int>(8);
+  writech b, 10;
+  writech b, 20;
+  b.close();
+  val it = stream.merge([stream.from_ch(a), stream.from_ch(b)]);
+  val x = await it.next();
+  val y = await it.next();
+  stdio.stdout.write(x.item);
+  stdio.stdout.write(y.item);
+  writech a, 1;
+  a.close();
+  val z = await it.next();
+  val last = await it.next();
+  stdio.stdout.write(z.item);
+  stdio.stdout.write(last.ended);
+}

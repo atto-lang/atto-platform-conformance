@@ -1,0 +1,16 @@
+// expect-error: E_OWNERSHIP
+// The function keeps the value, and `borrow!` only lends.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc wrap(rebind Item item): Box { return new Box(take! item); }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  let Box b = wrap(borrow! a);
+  return b.get();
+}

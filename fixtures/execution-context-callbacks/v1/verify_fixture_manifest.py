@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "manifest.json"
 SOURCE = ROOT / "callback_sync_resolve.ores"
 
-EXPECTED_SOURCE_BLOB = "83f7db76fd6437d7d4994210e78034b93a5bff26"
+EXPECTED_SOURCE_BLOB = "72729d99c7a314c8cce1607ddeda7ab168e42c0b"
 EXPECTED_MANIFEST_BLOB = "21ca719f9e9998ea5aa24111687a8151d4f67adc"
 
 

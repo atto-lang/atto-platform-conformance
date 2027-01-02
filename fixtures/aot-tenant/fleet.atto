@@ -46,8 +46,8 @@ pub fnc main(): int {
   c.send(100);
   c.send(200);
   c.send(300);
-  stop a;
-  stop b;
-  stop c;
+  stop! a;
+  stop! b;
+  stop! c;
   return 43;
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join,resolve,isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash, randomBytes} from 'node:crypto';
 
@@ -22,10 +22,14 @@ const grant = {profile:'regular',package:pkg,symbol,signature:'archive-session-v
   mode:'project',manager,helper,store,manifest,digest,workDir:db,budget};
 const targets = [[llvm,'llvm','ll'],[forge,'forge','s']];
 if (c) targets.push([c,'c','c']);
-for (const [label,ext] of Object.entries({rust:'s',rs:'o',cranelift:'o',java:'java',net:'cs',gcc:'c',zig:'zig',qbe:'ssa',mlir:'mlir'})) {
+for (const [label,ext] of Object.entries({rust:'s',rs:'o',cranelift:'o',java:'java',net:'cs',gcc:'c',zig:'zig',qbe:'ssa',mlir:'mlir',haskell:'ll',ocaml:'ssa',lean:'ll',atto:'c',compcert:'c'})) {
   const dir=process.env['ATTO_SESSION_'+label.toUpperCase()];
   if (dir) targets.push([resolve(dir),label,ext]);
 }
+const preview=process.env.ATTO_SESSION_COMPCERT_PREVIEW;
+const ccomp=process.env.CCOMP;
+let compiler;
+if (preview) targets.push([resolve(preview),'compcert-preview','c']);
 const cc = process.env.CC || 'cc';
 function run(bin,args,input,deny=false,cwd=tmp,raw=false) {
   const r = spawnSync(bin,args,{cwd,input,timeout:180000,maxBuffer:4000000});
@@ -71,7 +75,9 @@ function compile([dir,label,ext],source,scenario) {
   if (ext==='java' || ext==='cs') {
     run('/bin/sh',[join(dir,'native-deps/link.sh'),emit,program,llvm]);
   } else {
-    if (ext==='ll' || ext==='mlir') {
+    if (label==='compcert') {
+      run(ccomp,['-c','-o',obj,emit]);
+    } else if (ext==='ll' || ext==='mlir') {
       const ir=ext==='ll' ? emit : stem+'.ll';
       if (ext==='mlir') run(process.env.MLIR_TRANSLATE||'mlir-translate',['--mlir-to-llvmir',emit,'-o',ir]);
       run(process.env.LLC||'llc',['-filetype=obj','-relocation-model=pic','-o',obj,ir]);
@@ -80,7 +86,7 @@ function compile([dir,label,ext],source,scenario) {
       run(cc,['-c','-o',obj,stem+'.s']);
     } else if (ext==='zig') {
       run(process.env.ZIG||'zig',['build-obj','-O','ReleaseSmall','-fPIC','-femit-bin='+obj,emit]);
-    } else if (label==='gcc') {
+    } else if (['gcc','atto','compcert-preview'].includes(label)) {
       run(process.env.GCC||'gcc',['-std=c11','-O2','-fPIC','-Wall','-Wextra','-Werror','-c','-o',obj,emit]);
     }
     else if (ext!=='o') run(cc,['-c','-o',obj,emit]);
@@ -145,6 +151,15 @@ int main(){std::string s,p; while(std::getline(std::cin,s))
   console.log('2801 lifetime traces matched JS, LLVM and Forge plans (135 accepted)');
 }
 try {
+  if (process.env.ATTO_SESSION_COMPCERT) {
+    assert(!preview,'choose preview or CompCert execution');
+    assert(ccomp && isAbsolute(ccomp),'absolute CCOMP required');
+    const sha256=createHash('sha256').update(readFileSync(ccomp)).digest('hex');
+    assert.equal(sha256,process.env.CCOMP_SHA256,'unapproved CCOMP');
+    const version=run(ccomp,['-version']).trim();
+    assert.match(version,/^CompCert C Compiler,? version [0-9]/i);
+    compiler={version,sha256};
+  }
   for (const dir of [db,store]) mkdirSync(dir,{mode:0o700});
   const probe=join(tmp,'probe');
   writeFileSync(probe,'#!/bin/sh\n: > manager-started\nexit 1\n',{mode:0o700});
@@ -194,10 +209,12 @@ try {
 // Attach coverage only after successful execution. A missing target must
 // never silently turn a filtered qualification into a family-wide pass.
 const inventory=JSON.parse(readFileSync(new URL('./targets.json',import.meta.url)));
-const measured=new Set(['atto-source.js',...targets.map(t=>'atto-source.'+t[1])]);
+const measured=new Set(['atto-source.js',...targets.filter(t=>t[1]!=='compcert-preview').map(t=>'atto-source.'+t[1])]);
 const names=new Set(inventory.map(t=>t.repository));
 assert.equal(names.size,inventory.length);
 for (const name of measured) assert(inventory.find(t=>t.repository===name)?.adapter);
 const pending=inventory.filter(t=>!measured.has(t.repository)).map(t=>t.repository);
-console.log(JSON.stringify({profile:'archive-session-v1',executed:[...measured],notExecuted:pending}));
+console.log(JSON.stringify({profile:'archive-session-v1',executed:[...measured],notExecuted:pending,
+  bootstrap:measured.has('atto-source.atto')?['atto-source.atto']:[],
+  emitterOnly:preview?['atto-source.compcert']:[],compiler}));
 if (process.env.ATTO_REQUIRE_ALL==='1' && pending.length) process.exitCode=1;

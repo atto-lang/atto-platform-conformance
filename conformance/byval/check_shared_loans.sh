@@ -44,6 +44,20 @@ reject() {
     grep -q "$expected" "$tmp/llvm.err"
     grep -q "$expected" "$tmp/java.err"
 }
+# Copy temporaries have no identity or drop obligations in this profile.
+# The very same peers below must execute the copy-bearing source.
+sed 's/pick(1, p, p)/pick(1, copy! p, copy! p)/' "$source_file" > "$tmp/copy.atto"
+if cmp -s "$source_file" "$tmp/copy.atto"; then exit 1; fi
+"$cli" --target=x86_64-unknown-linux-gnu "$tmp/copy.atto" > "$tmp/copy.ll"
+java -cp "$tmp" Compile "$tmp/copy.atto" "$tmp/copy.java"
+cmp "$tmp/shared.ll" "$tmp/copy.ll"
+cmp "$tmp/AttoPair.java" "$tmp/copy.java"
+mv "$tmp/copy.java" "$tmp/AttoPair.java"
+mv "$tmp/copy.ll" "$tmp/shared.ll"
+reject E_BYVAL_ORIGIN 's/pick(1, p, p)/pick(1, copy! absent, p)/'
+reject E_BYVAL_ORIGIN 's/pick(1, p, p)/pick(1, p, copy! mut p)/'
+reject E_BYVAL_COPY 's/pick(1, p, p)/pick(1, p, copy ! p)/'
+reject E_BYVAL_COPY 's/pick(1, p, p)/pick(1, p, copy!! p)/'
 for op in 'take! p' 'mut p' 'share! p' 'absent'; do
     reject E_BYVAL_ORIGIN "s/pick(1, p, p)/pick(1, p, $op)/"
 done
@@ -121,7 +135,7 @@ java -Xint -cp "$tmp" Peer < "$tmp/inputs" > "$tmp/jvm"
 cmp "$tmp/expected" "$tmp/jvm"
 java -cp "$tmp" Peer < "$tmp/inputs" > "$tmp/jit"
 cmp "$tmp/expected" "$tmp/jit"
-echo "PASS LLVM and JVM: 1024 vectors x 6 results per execution mode, 12 rejected calls per compiler"
+echo "PASS LLVM and JVM: 1024 vectors x 6 results per execution mode, 16 rejected calls per compiler"
 
 # Compare every leaf with an independent caller. Distinct values make field
 # transposition, wrong-root selection and lost high bits observable.

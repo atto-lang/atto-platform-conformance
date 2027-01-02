@@ -1,7 +1,7 @@
 {
   "schema": "atto-time-index-partition-guest-v1",
   "scope": "TARGET_ONLY",
-  "kernelBlob": "415451eaf15409a43d06e7150385ae6737ce6477",
+  "kernelBlob": "712f895bf56d3c72fc7d46c0245ee2f707820c9f",
   "expectedResult": 100,
   "cases": [
     {

@@ -1,9 +1,9 @@
 // expect-exit: 42
-// The callee's static write effect requires mut at the call site.
+// A direct borrow! keeps the caller as owner and authorizes one exclusive call.
 define class Box as pub let int value = 1; end
-fnc bump(Box b): void { b.value += 41; }
+fnc bump(mut Box b): void { set b.value <- b.value + 41; return; }
 pub fnc main(): int {
-  val mut Box b = new Box();
-  bump(mut b);
+  val Box b = new Box();
+  bump(borrow! b);
   return b.value;
 }

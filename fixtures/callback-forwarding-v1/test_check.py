@@ -12,8 +12,8 @@ class Corpus(unittest.TestCase):
 
     def test_controls(self):
         rows = cases(self.raw)
-        self.assertEqual(len(rows), 30)
-        self.assertEqual(len({info['file'] for info, _ in rows}), 30)
+        self.assertEqual(len(rows), 40)
+        self.assertEqual(len({info['file'] for info, _ in rows}), 40)
         for i in range(0, len(rows), 2):
             self.assertNotEqual(rows[i][1], rows[i + 1][1])
             for info, src in rows[i:i+2]:

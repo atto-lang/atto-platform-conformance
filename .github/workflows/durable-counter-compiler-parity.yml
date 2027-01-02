@@ -9,6 +9,11 @@ on:
       - '.github/workflows/durable-counter-compiler-parity.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: durable-counter-compiler-parity-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   rust-wasm-js:
     runs-on: ubuntu-24.04
@@ -37,8 +42,8 @@ jobs:
             test "$(git -C "$dir" rev-parse HEAD^{tree})" = "$tree"
             test -z "$(git -C "$dir" status --porcelain)"
           }
-          fetch_compiler rs 56a800ae26c26638c660c1777bf42e934e8ba55c 6852ecc22fd16c3050ee080cca0cd2851085d55d
-          fetch_compiler js a7be3f5afcc0ea404307b26b6fe33ae01e93eb5e 3b3d28fa264c5aec5ac4f4b97a748bb2531a9058
+          fetch_compiler rs 4fc28aa1099ed50abb968af2c0b3e5e90091f9ed 28351f5c51f9c2de6b162a1644fb238c1f0b7904
+          fetch_compiler js 7c5227f8f6d9b8824ed4af727509b249ffc772b0 3482a47ad6404d30f1376083439b922704cc86bd
       - name: Build compiler and execute both generated guests
         run: |
           set -euo pipefail
@@ -54,15 +59,15 @@ jobs:
       matrix:
         include:
           - backend: forge
-            sha: 99f90be6f272d6be60085b7e177eda8f95f96afa
+            sha: 77bc44bdf8823aac5880d65aa3980351a463be89
           - backend: cranelift
-            sha: 6919399e836f845a613f8a149f83d36a234b8e9f
+            sha: c0e2ad9649093d51755e94bff2b80d32eb0cdb9c
           - backend: llvm
-            sha: 6e99ebca842992014542ac91c09556f4d7f2e427
+            sha: eb6a87ba38d3586cd1331ca6ea54a3f2a403b2f9
           - backend: net
-            sha: 312e738a55bf9178e12c96e084510d8ada76044a
+            sha: 12bfb95c199df6d530700ae5dd8477cafec4f4ae
           - backend: java
-            sha: 011e5d8c688a4072d1160112f7c10c8e69131d35
+            sha: bc1b484f9a78e24ae3b6ed9e6fe9f1ac334f852a
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

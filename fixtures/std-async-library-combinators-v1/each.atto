@@ -1,0 +1,8 @@
+import module future from "atto.std/future";
+// A combinator can wrap bounded concurrency.
+fnc each(List<int> xs, Sendable<(fnc(int) => int)> f): Future<List<int>> { return future.map_limit(xs, 2, f); }
+fnc inc(int x): int { return x + 1; }
+pub susp fnc main(): int {
+  print(await each([1, 2, 3], inc));
+  return 0;
+}

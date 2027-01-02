@@ -43,7 +43,7 @@ release, physical DONE, and parent proof.
 
 The JSON Schema documents structure and local terminal conditions. Cross-event
 and cross-child obligations are checked separately in
-`typespec/validate-contracts.test.mjs`: a final native loan must have a
+`typespec/validate-contracts.check.mjs`: a final native loan must have a
 prior release event, pending lexical cleanup needs an explicit drain,
 a parent may only cite distinct same-runtime child incarnations with
 observed physical DONE, and no live event may follow physical completion.

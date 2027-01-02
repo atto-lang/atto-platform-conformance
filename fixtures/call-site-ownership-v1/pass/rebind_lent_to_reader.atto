@@ -1,0 +1,11 @@
+// The function only reads, so a plain argument and `borrow!` both lend.
+define class Item as
+  pub let int x;
+end
+fnc look(rebind Item item): int { return item.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(14);
+  val int first = look(a);
+  val int second = look(borrow! a);
+  return first + second + a.x;
+}

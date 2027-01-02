@@ -1,0 +1,8 @@
+[package]
+name = "atto-parity-core"
+version = "0.1.0"
+edition = "2021"
+description = "AttoLang cross-backend parity verification: verdict model and comparison rules"
+license = "MIT"
+
+[dependencies]

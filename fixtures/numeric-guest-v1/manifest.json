@@ -17,7 +17,7 @@
     {
       "id": "checked-i64-quotient",
       "path": "checked-i64-quotient.atto",
-      "blob": "d7b61afd0fe074395b092aa4abaa08de4961602e",
+      "blob": "9d6acf0390f6f3197ce2387b1fafbc22be376fd1",
       "expected": {
         "kind": "value",
         "value": "42"
@@ -27,7 +27,7 @@
     {
       "id": "reject-i64-zero-divisor",
       "path": "reject-i64-zero-divisor.atto",
-      "blob": "6736c0fb356074a753406efe8277aaed724892a3",
+      "blob": "f34fe86899d1062ad36cb2483c746f478b13987f",
       "expected": {
         "kind": "error",
         "code": "division_by_zero"
@@ -37,7 +37,7 @@
     {
       "id": "reject-i64-min-overflow",
       "path": "reject-i64-min-overflow.atto",
-      "blob": "aff2c8170924a3866c8e4f8ec095560148f8b9b5",
+      "blob": "f49ef2b094b2f607c959bda3d08fb94f1b43c0f3",
       "expected": {
         "kind": "error",
         "code": "integer_overflow"
@@ -57,7 +57,7 @@
     {
       "id": "trap-division-by-zero",
       "path": "trap-division-by-zero.atto",
-      "blob": "5eee4119bb0849be397ce0bc38eac66cb8e7b020",
+      "blob": "a25a3c45b01bbe9dfdb33e454fc9cff40493541b",
       "expected": {
         "kind": "value",
         "value": "42"

@@ -1,7 +1,7 @@
 {
   "schema": "atto-time-index-guest-v1",
   "scope": "TARGET_ONLY",
-  "kernelBlob": "7bacc0c0bfa3667dde8c073067cd9400cbb340c8",
+  "kernelBlob": "3907a591eb70e07b409d5be67f343f5ccf763dfa",
   "expectedResult": 42,
   "cases": [
     {

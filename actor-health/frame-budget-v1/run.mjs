@@ -17,9 +17,22 @@ function route(actor, n) {
   return actor.on_route({actor_id:1, wire_type:'i64', buffer});
 }
 
-async function jsAdapter() {
+async function jsAdapter(guarded) {
   const {transpile_to_worker} = await import(pathToFileURL(join(root,'src/transpile-worker.mjs')));
-  const source = policy => policy + `
+  const source = policy => policy + (guarded ? `
+define actor Subject as
+  state { let int total: 0; }
+  receive(ActorMail<int> mail): void using state.read, state.write {
+    self.handle_state(critical-write |s| -> { s.total += mail.value; });
+    val observed = self.handle_state(critical-read |s| -> s.total);
+    stdio.println(observed);
+  }
+end
+pub fnc main(): int {
+  val counter = spawn Subject();
+  counter.send(1);
+  return 0;
+}` : `
 define actor Subject receives int as
   let int total = 0;
   receive(ActorMail<int> mail): void {
@@ -31,13 +44,25 @@ end
 pub fnc main(): int {
   val counter = spawn Subject();
   return 0;
-}`;
+}`);
+  if (guarded) {
+    for (const [before, after] of [
+      ['state.read, state.write', 'state.read'],
+      ['s.total +=', 'self.total +='],
+      ['critical-write', 'critical-read'],
+      ['total: 0;', 'total;']
+    ]) {
+      const invalid = source('@ActorFrameBudget(1)').replace(before, after);
+      assert.throws(() => transpile_to_worker(invalid), /E_ACTOR_STATE_SYNTAX|E_STATE_UNINITIALIZED/);
+    }
+  }
   async function instantiate(policy, tenant) {
-    const file = join(dir, tenant + '.mjs');
+    const file = join(dir, (guarded ? 'guarded-' : 'legacy-') + tenant + '.mjs');
     writeFileSync(file, transpile_to_worker(source(policy)).module_source);
     const module = await import(pathToFileURL(file));
     const actor = await module.create_tenant({tenant, generation:1});
-    await actor.on_message();
+    const started = await actor.on_message();
+    if (guarded) assert.equal(started.stdout, '');
     return actor;
   }
   return async c => {
@@ -47,14 +72,18 @@ pub fnc main(): int {
     }
     const peer = await instantiate('', 'peer');
     const owner = await instantiate(c.policy, c.id);
+    // The guarded profile requires an actual send in main. Its drain is turn one.
+    if (guarded) await assert.rejects(route(owner,1), /E_ADMISSION_PENDING/);
+    const turn = n => guarded && n === 1 ? owner.on_drain() : route(owner,1);
     for (let n = 1; n <= c.successes; ++n)
-      assert.equal((await route(owner,1)).stdout, n + '\n');
+      assert.equal((await turn(n)).stdout, n + '\n');
     if (c.exhausted) {
-      await assert.rejects(route(owner,1), e => e.actor_failure?.kind === 'panic'
+      await assert.rejects(turn(c.successes + 1), e => e.actor_failure?.kind === 'panic'
         && e.actor_failure.reason === 'E_ACTOR_FRAME_BUDGET');
-      await assert.rejects(route(owner,1), /E_ACTOR_TERMINATED/);
+      await assert.rejects(route(owner,1), guarded ? /^Error: E_ACTOR_RETIRED$/ : /E_ACTOR_TERMINATED/);
     }
-    assert.equal((await route(peer,42)).stdout, '42\n');
+    if (guarded) assert.equal((await peer.on_drain()).stdout, '1\n');
+    assert.equal((await route(peer,guarded ? 41 : 42)).stdout, '42\n');
   };
 }
 
@@ -84,7 +113,7 @@ function llvmAdapter() {
     const src = join(dir,'budget.atto');
     writeFileSync(src, [c.policy, actor('Subject'), actor('Peer'),
       'pub fnc main(): int { const a = spawn Subject(); const b = spawn Peer();',
-      'a.send(1); b.send(42); stop a; stop b; return 42; }'].join('\n'));
+      'a.send(1); b.send(42); stop! a; stop! b; return 42; }'].join('\n'));
     const ir = exec(resolve(compiler), [src], c.reject ? 1 : 0);
     if (c.reject) {
       assert.equal(ir.stdout.trim(), '');
@@ -102,7 +131,8 @@ function llvmAdapter() {
 try {
   assert.equal(cases.length, 14);
   assert.equal(new Set(cases.map(c=>c.id)).size, cases.length);
-  const run = backend === 'js' ? await jsAdapter() : llvmAdapter();
+  const run = backend === 'js' ? await jsAdapter(true) : llvmAdapter();
+  const legacy = backend === 'js' && await jsAdapter(false);
   for (const c of cases) {
     assert.match(c.id, /^[a-z][a-z0-9-]*$/);
     assert.equal(typeof c.policy, 'string');
@@ -113,6 +143,10 @@ try {
     }
     console.log('RUN',backend,c.id);
     await run(c);
+    if (legacy) {
+      await legacy(c);
+      console.log('PASS js-legacy', c.id);
+    }
     console.log('PASS',backend,c.id);
   }
 } finally {

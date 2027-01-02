@@ -1,0 +1,7 @@
+// There is no implicit short name.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return bar.one();
+}

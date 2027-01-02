@@ -1,7 +1,7 @@
 // Candidate guest source: integer truncation and dividend-signed remainder.
 // Target main return 42. Not yet compiler/AOT executed.
 pub fnc divide(int lhs, int rhs): int {
-  return lhs / rhs;
+  return Integer.div_trunc(lhs, rhs);
 }
 pub fnc remainder(int lhs, int rhs): int {
   return Integer.rem(lhs, rhs);

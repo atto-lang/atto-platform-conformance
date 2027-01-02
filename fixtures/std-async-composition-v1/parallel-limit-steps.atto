@@ -1,11 +1,10 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
-  val a = || -> {
+  stdio.stdout.write(await future.parallel_limit([|| : int -> {
     stdio.stdout.write("a");
     return 1;
-  };
-  val b = || -> {
+  }, || : int -> {
     stdio.stdout.write("b");
     return 2;
-  };
-  stdio.stdout.write(await Future.parallel_limit([a, b], 1));
+  }], 1));
 }

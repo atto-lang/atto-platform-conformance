@@ -102,3 +102,60 @@ nonstandard executable names. These compiler paths share the same ownership
 checker. They exercise distinct code generation pipelines. The opt-in
 profile does not qualify embedded targets, general source compilation,
 libgccjit, custom MLIR dialects or GPU execution.
+
+### Haskell and OCaml
+
+Build the separate host drivers using each repository's native-deps/README.md.
+Use the same trusted checker object and launcher. Enable the corresponding
+paths with ATTO_SESSION_HASKELL and ATTO_SESSION_OCAML. Haskell emits LLVM
+IR, while OCaml emits QBE SSA. These optional paths leave the ordinary
+compiler stubs unchanged.
+
+## Restricted profile checks
+
+Run the following separately from hosted execution. Use a Linux x86-64
+Mini checkout with driver pointing at the built atto-mini executable.
+
+```sh
+node deny.mjs "$HDL" "$REALTIME" "$MINI"
+```
+
+The test first requires real output from a supported scalar program on
+each CLI. It checks a leading native import, an archive session and a
+trailing import. Each must fail with a compiler diagnostic and leave no
+artifact. This measures rejection in HDL strict, realtime strict and
+Mini emit-object only. It neither establishes a tenant runtime nor counts
+as positive hosted coverage. Wasmtime validates binary modules separately
+in its raw precompile admission tests. The family-wide execution gate
+remains strict even when negative controls pass.
+
+### Lean
+
+Set ATTO_SESSION_LEAN to the atto-source.lean checkout with the pinned
+Lean executable on PATH and ATTO_SESSION_CHECKER set as above. The host
+emitter runs under lean --run and produces LLVM IR. The suite compiles the
+IR to a separate native guest before executing it. This is execution
+evidence only. No formal proof or self-hosted compiler is implied.
+
+### Atto Stage 0 and CompCert
+
+Build each optional driver using its native-deps README. Set
+ATTO_SESSION_ATTO to the Atto checkout for a bootstrapped Atto-written
+emitter. The report marks this path under bootstrap. GCC compiles the
+guest C. The checker and bootstrap compiler are external to Atto.
+
+Choose one CompCert repository mode per run.
+
+* ATTO_SESSION_COMPCERT_PREVIEW points to the checkout for a GCC test of
+  the emitted C. Its rows count toward database checks only. The repository
+  remains in notExecuted and appears in emitterOnly.
+* ATTO_SESSION_COMPCERT points to the checkout for external compilation.
+  Set CCOMP to the absolute path of an independently approved ccomp and
+  CCOMP_SHA256 to its expected lowercase SHA-256. Use an immutable trusted
+  installation and build environment. The harness checks the executable
+  and version banner, compiles each guest with ccomp and links with CC.
+  The report records compiler identity after execution. These checks do
+  not certify the installation or extend any compiler guarantees to the
+  host runtime.
+
+Neither mode allows native execution in tenant profiles.

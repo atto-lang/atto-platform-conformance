@@ -1,6 +1,9 @@
-type Smallest = i32 where self eq -2147483648;
+define dimension Time;
+define unit Millis: Time;
+
+type Smallest = i32 where self eq -2147483648 and units in Millis;
 
 pub fnc main() -> int {
-    val Smallest min = -2147483648;
-    return min / -1;
+    val Smallest min = -2147483648<Millis>;
+    return min / -1<Millis>;
 }

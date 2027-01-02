@@ -6,6 +6,11 @@ on:
       - '.github/workflows/composed-execution-receipt-scope.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: composed-execution-receipt-scope-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   scope:
     runs-on: ubuntu-24.04

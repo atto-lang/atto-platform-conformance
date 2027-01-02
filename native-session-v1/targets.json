@@ -2,7 +2,7 @@
   {
     "repository": "atto-source.atto",
     "baseline": "784adb1acf24d98dfb3276f29e3f4bdd59e57c43",
-    "adapter": null
+    "adapter": "stage0-atto-c"
   },
   {
     "repository": "atto-source.c",
@@ -12,7 +12,7 @@
   {
     "repository": "atto-source.compcert",
     "baseline": "d7df63c0efe9bff73ba05bbe08c19cc8ac42b3da",
-    "adapter": null
+    "adapter": "external-ccomp"
   },
   {
     "repository": "atto-source.cranelift",
@@ -32,7 +32,7 @@
   {
     "repository": "atto-source.haskell",
     "baseline": "dde0b54951d1183919df53affd8c5f4a214e6d3b",
-    "adapter": null
+    "adapter": "haskell-llvm-ir"
   },
   {
     "repository": "atto-source.hdl",
@@ -52,7 +52,7 @@
   {
     "repository": "atto-source.lean",
     "baseline": "92b894a22ac3943fe9f23b004053b572bb737d3f",
-    "adapter": null
+    "adapter": "lean-llvm-ir"
   },
   {
     "repository": "atto-source.llvm",
@@ -77,7 +77,7 @@
   {
     "repository": "atto-source.ocaml",
     "baseline": "1c64de127dcab2e9578e95c5a159a53b1260af9a",
-    "adapter": null
+    "adapter": "ocaml-qbe"
   },
   {
     "repository": "atto-source.qbe",

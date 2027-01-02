@@ -1,11 +1,8 @@
-// At most one outstanding pull; the first still completes.
+// Two pulls at once cannot be written: next() suspends and gives a step, not a Future.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
-  val it = Stream.from_ch(ch).async_iter();
-  val first = it.next();
-  val second = it.next();
-  stdio.stdout.write(await Future.all_settled([second]));
-  writech ch, 7;
-  val step = await first;
-  stdio.stdout.write(step.value);
+  val it = stream.from_ch(ch);
+  val Future<stream.Step<int>> first = it.next();
+  val Future<stream.Step<int>> second = it.next();
 }

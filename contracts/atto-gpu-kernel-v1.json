@@ -93,7 +93,7 @@
     {
       "id": "unbound-host-call",
       "path": "fixtures/gpu-kernel-v1/unbound-host-call.atto",
-      "gitBlobSha": "d434a7ed4451fe57d5a25663e50c3a18a5e3de12",
+      "gitBlobSha": "668cdec6003c40233554980da6b86ec6ea8b02da",
       "expectation": "negative",
       "expectedDiagnostic": "GPU-KERNEL-006",
       "observedResult": "NOT_EXECUTED"

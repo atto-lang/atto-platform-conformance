@@ -17,11 +17,11 @@
   "authority_refs": [
     {
       "path": "contracts/full-aot-executable-gates-v1.json",
-      "git_blob_sha1": "40984e89e6e44b6963e5fe77f442184baf497368"
+      "git_blob_sha1": "3669d59bf4db8202febec2159cfe3a9815357616"
     },
     {
       "path": "contracts/aot-gc-tenant-evidence-v1.json",
-      "git_blob_sha1": "b31f8a5b86a4d9529b89cd1ff2a8b379c33d3dfa"
+      "git_blob_sha1": "1e061ced4695c5280c3889500136fa3e932549cd"
     },
     {
       "path": "contracts/strict-guest-aot-lanes-v1.json",
@@ -263,7 +263,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "e69f952c32f175355cf4f538b55b8d257b54a3d4"
+      "git_blob_sha1": "365d2af9713fc4aff75ea1f3e892df37ea3a3ac3"
     },
     {
       "id": "caught-error-retirement",
@@ -370,7 +370,7 @@
         "rs": "NOT_EXECUTED",
         "wasm": "NOT_EXECUTED"
       },
-      "git_blob_sha1": "079aadeff4b69b3cc2737dc798cacf7ef6871503"
+      "git_blob_sha1": "0e6bb3f960aa986f1f450963b0063e814b77acdc"
     }
   ],
   "profiles": {

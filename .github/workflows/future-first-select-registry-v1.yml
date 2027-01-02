@@ -7,6 +7,11 @@ on:
     paths: ['contracts/future-first-select-v1.json','tests/future-first-select-registry-v1.test.mjs','tests/future-first-select-v1.test.mjs','contracts/dispatch-arm-targets-v1.json','.github/workflows/future-first-select-registry-v1.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: future-first-select-registry-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   registry:
     runs-on: ubuntu-latest

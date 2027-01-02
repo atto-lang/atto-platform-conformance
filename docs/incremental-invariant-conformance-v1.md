@@ -6,12 +6,12 @@ All cases NOT_EXECUTED. IIM-C01 empty collection concurrent overlapping inserts 
 
 ## Host differential experiment
 
-Use the sibling atto-common-source checkout at [the tested source revision](https://github.com/atto-lang/atto-common-source/commit/7f87170c1488cb23ba8b093ef7caaed5ab836728). Run from the conformance root.
+Use the sibling atto-common-source checkout at [the tested source revision](https://github.com/atto-lang/atto-common-source/commit/51d5043a2126c6f55c786dc41703dea3a742b4a3). Run from the conformance root.
 
 ```sh
-rustc --edition 2021 --crate-type lib ../atto-common-source/tools/iim/iim.rs -o /tmp/libiim.rlib
-rustc --edition 2021 --test tools/iim/differential.rs --extern iim=/tmp/libiim.rlib -o /tmp/differential
+rustc -O --edition 2021 --crate-type lib ../atto-common-source/tools/iim/iim.rs -o /tmp/libiim.rlib
+rustc -O --edition 2021 --test tools/iim/differential.rs --extern iim=/tmp/libiim.rlib -o /tmp/differential
 /tmp/differential
 ```
 
-The independent oracle enumerates occupied integer days for every active row in each proposed snapshot. Compare accept/reject decisions, rows and versions over 10,000 seeded batches. On rejection compare the entire snapshot including indexes. This exercises the host subset of C02–C05 and deadline crossings. All guest targets remain NOT_EXECUTED.
+The independent oracle enumerates occupied integer days for every active row in each proposed snapshot. Compare accept/reject decisions, rows and versions over 1,000,000 seeded batches. Independently rebuild per-car count, sum, minimum and maximum duration at the last accepted time. On rejection compare the entire snapshot including indexes. This exercises the host subset of C02–C05 and deadline crossings. All guest targets remain NOT_EXECUTED.

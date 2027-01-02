@@ -45,7 +45,8 @@ export class TenantIsolateReference {
   }
 
   create(id, {untrusted = false, boundary = "trusted-inprocess", guestCode,
-              limits, processSandbox = false, mailBytes = 1 << 16} = {}) {
+              limits, processSandbox = false, mailBytes = 1 << 16, serial = false} = {}) {
+    if (typeof serial !== "boolean") fail("INVALID_SERIAL_FLAG");
     if (!positive(mailBytes)) fail("INVALID_MAIL_QUOTA");
     if (typeof id !== "string" || !TENANT_ID.test(id) || id === "." || id === "..")
       fail("INVALID_ID");
@@ -72,8 +73,8 @@ export class TenantIsolateReference {
     if (this.#next >= Number.MAX_SAFE_INTEGER) fail("GENERATION_EXHAUSTED");
     const handle = Object.freeze({id, epoch: this.#next++});
     this.#entries.set(id, {handle, epoch: handle.epoch, phase: "created", state: 0, heapUsed: 0,
-      work: 0, leases: new Set(), scalarTurn: false, maxInflight: this.#capacity,
-      limits: checkedLimits, kill: null, endReason: null, mailLimit: mailBytes, mail: new Map()});
+      work: 0, leases: new Set(), serial, maxInflight: this.#capacity,
+      limits: checkedLimits, kills: new Set(), endReason: null, mailLimit: mailBytes, mail: new Map()});
     return handle;
   }
 
@@ -101,22 +102,27 @@ export class TenantIsolateReference {
     // A dead isolate returns all of its queued mail to the host.
     for (const bytes of e.mail.values()) this.#hostMail -= bytes;
     e.mail.clear();
+    // Every live turn ends with the isolate, not only the one that failed.
+    for (const kill of e.kills) kill(new Error(reason));
+    e.kills.clear();
   }
 
   // call(state, alloc) runs one guest turn. alloc(bytes) charges the tenant's
   // private heap; the guest never sees another tenant's state or allocator.
+  // The tenant stands for one actor. An ordinary actor may have several live
+  // turns, up to maxInflight; a serial actor has one, even while it is suspended.
+  // A turn returns a delta that commits in one step, as a critical write would.
   async invoke(h, call) {
     const e = this.#check(h);
-    if (e.phase !== "running" || e.work >= e.maxInflight || e.scalarTurn) fail("ADMISSION_CLOSED");
+    if (e.phase !== "running" || e.work >= e.maxInflight || (e.serial && e.work > 0)) fail("ADMISSION_CLOSED");
     e.work++;
-    e.scalarTurn = true;
     let timer;
     let killed;
     const killSignal = new Promise((_, reject) => { killed = reject; });
-    e.kill = killed;
+    e.kills.add(killed);
     const alloc = bytes => {
       if (!positive(bytes)) fail("INVALID_ALLOCATION");
-      if (e.kill !== killed) fail("TENANT_KILLED");
+      if (!e.kills.has(killed)) fail("TENANT_KILLED");
       if (e.limits && e.heapUsed + bytes > e.limits.heapBytes) fail("HEAP_LIMIT");
       e.heapUsed += bytes;
     };
@@ -141,9 +147,8 @@ export class TenantIsolateReference {
     } finally {
       clearTimeout(timer);
       killSignal.catch(() => {});
-      e.kill = null;
+      e.kills.delete(killed);
       e.work--;
-      e.scalarTurn = false;
     }
   }
 
@@ -152,9 +157,7 @@ export class TenantIsolateReference {
   kill(h) {
     const e = this.#check(h);
     if (e.phase === "stopped") fail("PHASE");
-    const running = e.kill;
     this.#end(e, "TENANT_KILLED");
-    if (running) running(new Error("TENANT_KILLED"));
   }
 
   snapshot(h) {

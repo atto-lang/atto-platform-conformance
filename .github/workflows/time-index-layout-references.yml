@@ -10,6 +10,7 @@ on:
       - 'fixtures/time-index-storage-sizing-v1/**'
       - 'fixtures/time-index-segment-ranges-v1/**'
       - 'fixtures/time-index-strided-storage-v1/**'
+      - 'scripts/verify_raw_checkout.py'
       - 'package.json'
       - 'formal/package.json'
       - '.github/workflows/time-index-layout-references.yml'
@@ -28,18 +29,23 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Verify source before running references
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/verify_raw_checkout.py
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        id: node
         with:
           node-version: '22'
       - name: Aligned layout independent reference
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: node formal/time-index-aligned-layout-v1.mjs
       - name: Storage sizing independent reference
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: node formal/time-index-storage-sizing-v1.mjs
       - name: Segment range coordinate reference
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: node formal/time-index-segment-ranges-v1.mjs
       - name: Aligned and strided storage independent reference
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: node formal/time-index-strided-storage-v1.mjs

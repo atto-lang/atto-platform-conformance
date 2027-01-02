@@ -7,6 +7,11 @@ on:
     paths: [verification/multi-pin-retirement.smt2, .github/workflows/multi-pin-retirement.yml]
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: multi-pin-retirement-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   proof:
     runs-on: ubuntu-24.04
