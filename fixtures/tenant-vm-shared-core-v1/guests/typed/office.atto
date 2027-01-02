@@ -19,10 +19,7 @@ fnc allow(bool fail): void {
   if fail do throw! new Error("asked to"); fi
 }
 define actor Guard as
-  state {
-    let int starts = 0;
-    let int seen;
-  }
+  state { let int starts = 0; let int seen; }
   on_start(): void using state.write { self.handle_state(critical-write |s| -> { s.starts += 1; set s.seen <- 0; }); }
   receive(ActorMail<Ask> mail): void using state.read, state.write {
     allow(mail.value.fail);

@@ -37,7 +37,7 @@
     },
     "guests/scalar/pair.atto": {
       "source": "tests/tenant-vm/lowered/atto/pair.atto",
-      "sha256": "c05122d3896ee508b1d0827abfa3bbf777c5944ea5829f4cd60fd9e556e97451"
+      "sha256": "de7d520bcf6dae7073c0ad0e10e9f2fbe7960c413a5e91abe91099db0f39a175"
     },
     "guests/scalar/recurse.atto": {
       "source": "tests/tenant-vm/lowered/atto/recurse.atto",
@@ -57,7 +57,7 @@
     },
     "guests/typed/office.atto": {
       "source": "tests/tenant-vm/lowered/typed/office.atto",
-      "sha256": "62ffe8b714adf680b036919b7458ffaffaa2296ed2bd4b8319d37eb89db819e1"
+      "sha256": "8ad1c4253587bc957e62bc83d8585b0adab5b3558271dae6107d682e7a3a43fb"
     },
     "guests/typed/shop.atto": {
       "source": "tests/tenant-vm/lowered/typed/shop.atto",
