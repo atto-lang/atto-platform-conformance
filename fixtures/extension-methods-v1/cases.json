@@ -3159,6 +3159,52 @@
       }
     },
     {
+      "name": "struct-owned-by-folder",
+      "rule": "D2",
+      "reject": "E_EXTENSION_OWNED",
+      "control": "struct-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import type Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) twice(): int { return self.x * 2; }",
+          "",
+          "pub fnc main(): int {",
+          "    return Point{x: 21}.twice();",
+          "}"
+        ],
+        "shapes.atto": [
+          "define pub struct Point as",
+          "    int x;",
+          "end"
+        ]
+      }
+    },
+    {
+      "name": "class-owned-by-folder",
+      "rule": "D2",
+      "reject": "E_EXTENSION_OWNED",
+      "control": "class-declared-by-caller",
+      "package": true,
+      "files": {
+        "main.atto": [
+          "import class Point from \"./shapes.atto\";",
+          "",
+          "extension mtd (Point self) twice(): int { return self.x * 2; }",
+          "",
+          "pub fnc main(): int {",
+          "    return (new Point()).twice();",
+          "}"
+        ],
+        "shapes.atto": [
+          "define pub class Point as",
+          "    pub let int x = 21;",
+          "end"
+        ]
+      }
+    },
+    {
       "name": "struct-shadows-field",
       "rule": "D4",
       "reject": "E_EXTENSION_SHADOWS_MEMBER",
