@@ -1326,6 +1326,102 @@
       ],
       "expect": "fail",
       "text": "E_MOVED"
+    },
+    {
+      "source": "within-value.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "expect": "stdout",
+      "text": "7"
+    },
+    {
+      "source": "within-own-error.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "expect": "stdout",
+      "text": "boom\n"
+    },
+    {
+      "source": "within-stops-the-step.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "expect": "stdout",
+      "text": "ended\nE_TIMEOUT\n"
+    },
+    {
+      "source": "within-drops-a-late-value.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "expect": "stdout",
+      "text": "E_TIMEOUT\n"
+    },
+    {
+      "source": "within-cancelled.atto",
+      "plan_ids": [
+        "WITHIN"
+      ],
+      "expect": "stdout",
+      "text": "ended\ntrue\n"
+    },
+    {
+      "source": "retry-until-success.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "try\ntry\ntry\nvalue 3\n"
+    },
+    {
+      "source": "retry-last-error.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "failure 3\n"
+    },
+    {
+      "source": "retry-final-error.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "try\ndenied\n"
+    },
+    {
+      "source": "retry-waits-longer.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "true"
+    },
+    {
+      "source": "retry-cancelled.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "try\ntrue\n"
+    },
+    {
+      "source": "retry-bad-policy.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "E_RETRY_POLICY\nE_RETRY_POLICY\n"
+    },
+    {
+      "source": "retry-with-limit.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "stdout",
+      "text": "try\ntry\nE_TIMEOUT\n"
     }
   ],
   "backends": {

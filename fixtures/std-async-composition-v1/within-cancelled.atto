@@ -1,0 +1,18 @@
+// Cancelling the result cancels the step.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc slow(Channel<int> started): int {
+  defer { stdio.println("ended"); }
+  writech started, 1;
+  await sleep(60000);
+  return 1;
+}
+pub susp fnc main(): void {
+  val Channel<int> started = Channel.new<int>(1);
+  val Future<int> waiting = timer.within<int>(ms(60000), susp || : int -> slow(started));
+  val one = readch started;
+  waiting.cancel();
+  val outcome = await Future.settle(waiting);
+  stdio.println(outcome == Err(#cancelled));
+}

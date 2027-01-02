@@ -1,0 +1,25 @@
+// It runs the step again after a failure, and stops at the first value.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+susp fnc third_time(Channel<int> runs): int {
+  stdio.println("try");
+  val int run = readch runs;
+  if run < 3; do throw new Error("not yet"); fi
+  return run;
+}
+pub susp fnc main(): void {
+  val Channel<int> runs = Channel.new<int>(5);
+  for (const n of [1, 2, 3, 4, 5]) { writech runs, n; }
+  val outcome = await Future.settle(timer.retry<int>(5, ms(1), ms(4), susp || : int -> third_time(runs)));
+  tell(outcome);
+}

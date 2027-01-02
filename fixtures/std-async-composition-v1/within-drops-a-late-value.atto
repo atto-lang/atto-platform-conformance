@@ -1,0 +1,22 @@
+// A step that never waits cannot be stopped early. Its late value is dropped.
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+fnc tell(Result<int, Error> outcome): void {
+  match outcome over
+    on Ok(v) -> { stdio.println("value " + v.to_string()); }
+    on Err(e) -> {
+      val string why = e.message;
+      stdio.println(why.split_literal(":")[0]);
+    }
+  end
+}
+fnc busy(): int {
+  val int began = process.monotonic_ns();
+  while process.monotonic_ns() - began < 60000000 { }
+  return 7;
+}
+pub susp fnc main(): void {
+  val outcome = await Future.settle(timer.within<int>(ms(5), || : int -> busy()));
+  tell(outcome);
+}
