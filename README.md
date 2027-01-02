@@ -759,3 +759,18 @@ The following formerly standalone differential-parity, subsystem-conformance, an
 - [Tooling schema, diagnostic, and runtime trace conformance (`suites/tooling/`)](suites/tooling/README.md) — consolidated from `atto-tooling-conformance`.
 - [Core runtime and actor messaging benchmarks (`benchmarks/core/`)](benchmarks/core/README.md) — consolidated from `atto-benchmarks`.
 - [HTTP / REST server performance benchmarks (`benchmarks/restful-server/`)](benchmarks/restful-server/README.md) — consolidated from `atto-restful-server-perf-benchmarks`.
+
+## Single-line named calls
+
+[Guest fixtures](conformance/single-line-named-calls-v1.json) pair each accepted
+call with a parenthesized control. Compile both independently and compare each
+result with the expected integer. For rejected calls require a diagnostic for
+the specified category and no artifact. Unsupported syntax or types do not
+count as expected rejections.
+
+To check fixture consistency, point `ATTO_SPEC_DIR` at the matching spec checkout.
+This command checks registry data only. Omit the variable for local checks only.
+
+```sh
+ATTO_SPEC_DIR=../atto-spec node --test test/single-line-named-calls-v1.test.mjs
+```
