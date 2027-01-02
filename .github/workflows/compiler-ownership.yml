@@ -1,0 +1,97 @@
+name: Compiler ownership contract
+on:
+  workflow_call:
+    inputs:
+      backend:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  contract:
+    name: Verify all 200 programs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+      BACKEND: ${{ inputs.backend }}
+      REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: atto-lang/atto-platform-conformance
+          ref: 2ac58e47ed95dac41b05fb24d1f6d0c0027c8cbc
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: compiler
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: inputs.backend == 'cranelift'
+        with:
+          repository: atto-lang/atto-source.llvm
+          ref: a1d5eca267b0afbccda186815b5e03d2f16c7f65
+          path: runtime
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: inputs.backend == 'rs'
+        with:
+          node-version: '24.21.0'
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        if: inputs.backend == 'java' || inputs.backend == 'graal'
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        if: inputs.backend == 'net'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and execute all 200 fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml
+          bin=tools/ownership-contract/target/debug
+          runner=("$bin/portable" "$BACKEND" compiler)
+          case "$BACKEND" in
+            java|graal)
+              (cd compiler && mvn -B -ntp -Dmaven.test.skip=true clean package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt && sh scripts/build-native-thread.sh)
+              runner=("$bin/ownership-contract" "$BACKEND" compiler v3)
+              ;;
+            net)
+              dotnet build compiler/compiler/Ores.Net.Compiler -c Release -o "$RUNNER_TEMP/driver"
+              dotnet build compiler/runtime/Ores.Net.Runtime.Http -c Release -o "$RUNNER_TEMP/runtime"
+              runner+=("$RUNNER_TEMP/driver" "$RUNNER_TEMP/runtime")
+              ;;
+            llvm|cranelift)
+              sudo apt-get update
+              sudo apt-get install -y clang-22 libsqlite3-dev zlib1g-dev
+              export CC=clang-22 CLANG=clang-22 CXX=clang++-22
+              if [[ $BACKEND == llvm ]]; then
+                (cd compiler && cargo build --locked --manifest-path nominal-compiler/Cargo.toml --bin atto-llvm)
+              else
+                (cd compiler && cargo build --locked --bin orescranelift)
+                runner+=(runtime)
+              fi
+              ;;
+            rs) (cd compiler && cargo build --locked --manifest-path nominal/wasm/Cargo.toml) ;;
+            *) exit 2 ;;
+          esac
+          if [[ $BACKEND != java && $BACKEND != graal ]]; then runner+=(v3); fi
+          test "$(git -C compiler rev-parse HEAD)" = "$REVISION"
+          tree=$(git -C compiler rev-parse 'HEAD^{tree}')
+          echo "Testing $BACKEND $REVISION tree $tree"
+          status=0
+          "${runner[@]}" > report.json || status=$?
+          jq -r '.results | to_entries[] | select(.value.matched == false) | .key' report.json
+          jq -e --arg backend "$BACKEND" --arg tree "$tree" --arg blob "$(git hash-object contracts/call-site-ownership-v3.json)" '
+            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
+            .contract_blob == $blob and (.results | length == 200) and
+            .failures == 0 and all(.results[]; .matched == true)' report.json
+          jq -e --arg revision "$REVISION" --slurpfile contract contracts/call-site-ownership-v3.json '
+            (.compiler_commit // .compiler.commit) == $revision and
+            (.results | keys) == ($contract[0].required_cases | map(.id) | sort)' report.json
+          exit "$status"

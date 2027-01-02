@@ -186,7 +186,7 @@ fn main() -> ExitCode {
     assert_eq!(
         args.len(),
         4,
-        "usage: standalone CHECKER_ROOT CHECKER_BINARY v2|v3 | standalone compare REFERENCE REPORT"
+        "usage: standalone CHECKER_ROOT CHECKER_BINARY v2|v3|escapes | standalone compare REFERENCE REPORT"
     );
     if args[1] == "compare" {
         let read = |file: &str| serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
@@ -207,7 +207,8 @@ fn main() -> ExitCode {
     let (contract, count) = match args[3].as_str() {
         "v2" => ("contracts/call-site-ownership-v2.json", 116),
         "v3" => ("contracts/call-site-ownership-v3.json", 200),
-        _ => panic!("expected v2 or v3"),
+        "escapes" => ("contracts/call-site-ownership-escapes.json", 9),
+        _ => panic!("expected v2, v3 or escapes"),
     };
     let spec: Value = serde_json::from_slice(&fs::read(contract).unwrap()).unwrap();
     let cases = spec["required_cases"].as_array().unwrap();

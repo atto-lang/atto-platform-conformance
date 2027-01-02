@@ -6,6 +6,7 @@ on:
       - 'fixtures/call-site-ownership-*/**'
       - 'tools/ownership-contract/**'
       - 'evidence/ownership-v3/**'
+      - 'evidence/ownership-escapes/**'
       - '.github/workflows/ownership-release.yml'
   workflow_call:
   workflow_dispatch:
@@ -28,6 +29,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       report: ${{ steps.check.outputs.report }}
+      escapes: ${{ steps.check.outputs.escapes }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -48,13 +50,15 @@ jobs:
           cargo test --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" -p atto-borrow-checker --test source_task_ownership
           cargo build --locked --manifest-path checker/Cargo.toml --target-dir "$RUNNER_TEMP/build" --no-default-features --bin atto-borrow-check
           runner=tools/ownership-contract/target/debug/standalone
-          for version in v2 v3; do
+          for version in v2 v3 escapes; do
             "$runner" checker "$RUNNER_TEMP/build/debug/atto-borrow-check" "$version" > "$RUNNER_TEMP/$version.json"
           done
           for backend in java graal llvm cranelift net rs; do
             "$runner" compare "$RUNNER_TEMP/v3.json" "evidence/ownership-v3/$backend.json"
+            "$runner" compare "$RUNNER_TEMP/escapes.json" "evidence/ownership-escapes/$backend.json"
           done
           printf 'report=%s\n' "$(jq -c . "$RUNNER_TEMP/v3.json")" >> "$GITHUB_OUTPUT"
+          printf 'escapes=%s\n' "$(jq -c . "$RUNNER_TEMP/escapes.json")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -62,6 +66,7 @@ jobs:
           path: |
             ${{ runner.temp }}/v2.json
             ${{ runner.temp }}/v3.json
+            ${{ runner.temp }}/escapes.json
           if-no-files-found: error
   replay:
     needs: [inventory, reference]
@@ -182,11 +187,22 @@ jobs:
             .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
             .contract_blob == $blob and (.results | length == 200) and
             .failures == 0 and all(.results[]; .matched == true)' report.json
-          exit "$status"
+          if [[ $status != 0 ]]; then exit "$status"; fi
+          runner[-1]=escapes
+          "${runner[@]}" > escapes.json
+          jq -e --arg backend "$BACKEND" --arg tree "${{ matrix.tree }}" --arg blob "$(git hash-object contracts/call-site-ownership-escapes.json)" --slurpfile spec contracts/call-site-ownership-escapes.json '
+            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
+            .contract_blob == $blob and (.results | length == 9) and
+            (.results | keys) == ($spec[0].required_cases | map(.id) | sort) and
+            .failures == 0 and all(.results[]; .matched == true)' escapes.json
       - name: Compare independent verdicts and fixture identities
         env:
           REFERENCE_REPORT: ${{ needs.reference.outputs.report }}
+          ESCAPES_REPORT: ${{ needs.reference.outputs.escapes }}
         run: |
           set -euo pipefail
+          runner=tools/ownership-contract/target/debug/standalone
           printf '%s\n' "$REFERENCE_REPORT" > "$RUNNER_TEMP/reference.json"
-          tools/ownership-contract/target/debug/standalone compare "$RUNNER_TEMP/reference.json" report.json
+          printf '%s\n' "$ESCAPES_REPORT" > "$RUNNER_TEMP/escapes.json"
+          "$runner" compare "$RUNNER_TEMP/reference.json" report.json
+          "$runner" compare "$RUNNER_TEMP/escapes.json" escapes.json

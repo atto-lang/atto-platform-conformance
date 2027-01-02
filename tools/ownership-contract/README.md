@@ -13,7 +13,7 @@ run the following commands with Rust and GNU timeout available.
 checker=../atto-borrow-checker.rs
 cargo build --locked --manifest-path "$checker/Cargo.toml" --bin atto-borrow-check
 cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml --bin standalone
-for version in v2 v3; do
+for version in v2 v3 escapes; do
   tools/ownership-contract/target/debug/standalone "$checker" \
     "$checker/target/debug/atto-borrow-check" "$version" > "../standalone-$version.json" || exit 1
 done
@@ -127,3 +127,17 @@ Use the separate pinned LLVM runtime checkout for Cranelift. The nominal
 Wasm host needs Node with WebAssembly JSPI support. The native CLI linker
 has a 900-second limit and shares C++ runtime objects within one run. The
 compiler and guest process deadlines remain unchanged.
+
+### Per-compiler pull requests
+
+The reusable workflow in `.github/workflows/compiler-ownership.yml` checks
+the calling repository at its pull request head (or the triggering SHA for
+a merge group or push). The compiler input is the caller. The contract,
+runner and Cranelift runtime use explicit pins. Graal runs its own checked-in
+sources here. The separate release replay remains the place for pre-sync
+integration trials.
+
+The caller grants read-only access and supplies one backend. A successful
+run requires a clean checkout, matching compiler identity, all 200 required
+case names, zero failures and the expected contract blob. Use a required
+check only after confirming the emitted check name on a real pull request.
