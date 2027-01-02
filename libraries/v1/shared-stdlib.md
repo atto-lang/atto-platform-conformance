@@ -405,6 +405,12 @@ and another 80 through `atto.alloc/replay_stream`, using canonical
 four registry/package JUnit tests passed; the 14 exact-head model/reference
 jobs passed using local Z3 5.4.2 and JDK25 ARM64 for the JVM reference lane.
 All proof model and mutation-oracle hashes and expected outputs were retained.
+The exact-head deterministic failure witness reproduced the expected `generation`
+assertion failure twice on the JVM launcher after both positive guest runs,
+with matching witness digest
+`a5325014190cab0a761306476870a0d816606d255e50cae3141e2ec00bdd50ce` and
+receipt payload SHA-256
+`d6b89639a6ad2479519b92439e502100e073529f43cf9fb4e8040f0d0042fc84`.
 The origin JDK21 x64 gate is separate. Earlier exact head
 `a66b4ce5ac926765f8f88e36e6f9716b9756d485` supplied the 35 library harness
 cases, 42 executed targeted JUnit tests, ten launcher guests and arena
