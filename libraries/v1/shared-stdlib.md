@@ -360,6 +360,35 @@ bytes for that layer; it provides no compiler or library maturity evidence.
 | [atto-source.wasmtime](https://github.com/atto-lang/atto-source.wasmtime/tree/43d92945405f8462fc973fd3b42e5f1a44bfda10) | `53c0f7106e24581452afb0c1734c88f6162b9850` | n/a | n/a | n/a | n/a | 0/0 |
 | [atto-source.zig](https://github.com/atto-lang/atto-source.zig/tree/d57aa75bac6584e661b68c3dde1c412a2bfff687) | `43cb6f4f91f721e7e0318eda8e57a3f0cb1aeaf3` | n/a | n/a | n/a | n/a | 0/0 |
 
+### Admission prerequisites for the remaining backends
+
+The exact main commits in the inventory also identify eight compiler scaffolds
+whose `atto-capabilities.json` declares `source_state: scaffold`,
+`source_compilation: not_executed`, `guest_execution: not_executed` and
+`certification: NOT_CERTIFIED`: CompCert, GCC, Haskell, Lean, MLIR, OCaml,
+QBE and Zig. The default drivers are documented as fail-closed compilation
+stubs. GCC, MLIR, QBE and Zig also document an explicit hosted archive-session
+preview using the LLVM source checker for that bounded profile. That preview
+supplies no general library-import qualification. Wasmtime is an execution
+host whose README assigns source compilation to `atto-source.rs`.
+
+For each scaffold, the first shared library adoption should accompany a
+supported source-compilation or typed linked-IR path. The source importer
+should pin a trusted common commit and tree, qualify a small dependency-closed
+core unit with a real guest and an unsupported-import denial, then add alloc
+policy and hosted std modules as those target capabilities become available.
+An IR-consuming backend can use the existing frontend's resolved, checked
+library inputs and record both frontend and backend identities. An execution
+host should qualify that frontend's compiled guest artifacts, together with
+its own host ABI and capability profile. These are admission prerequisites;
+the inventory above remains a committed-byte audit of the actual checked refs.
+
+Graal's repository instructions assign shared parser, checker and standard
+library changes to Java first, followed by integration into Graal. The Java
+hosted database-pool and logging draft is therefore the upstream integration
+point. Graal's independent pin update and target-specific execution evidence
+are tracked on their own heads.
+
 The older common arena candidate [#572](https://github.com/atto-lang/atto-common-source/pull/572)
 is merged, as are the earlier LLVM, Rust, .NET and conformance receipts.
 The newer shared registry work makes several previous draft percentages
