@@ -1,68 +1,74 @@
 {
   "backend": "net",
   "compiler": {
-    "commit": "68f549dc378dc613b944b0449f9e1024f6d35ca4",
-    "tree": "cf815138e7810c392cf96b49416f5fc1585e2142",
+    "commit": "3b9e6133e110270bd3c68fcba90c938ad96abfe0",
+    "tree": "0a240e4694c96d3e681824e8c108158c38926bd5",
     "dirty": false
   },
   "fixtures": {
-    "commit": "e12ebbc1b040a8e77f1320496d980ff36fdf6638",
-    "tree": "05d47c0338c875dd1703ed314cc1ca9c30c88ceb",
+    "commit": "3c624df81aa452fa692d76e95e8c2c8d84d21510",
+    "tree": "d11bba7925344af94da649c1495b9d0ebdf28633",
     "dirty": false
   },
   "cases": [
     {
       "name": "typed-ask",
       "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
-      "binary": "1263313d61b6edd59bcf05e4711515ff358b7989fe371383c338512790d4f3a1",
+      "binary": "c93c9040ccf475459a45f786f33133177c2a3b6b086d71f5299a28e54145bf6e",
       "output": "42"
     },
     {
       "name": "correlated",
       "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
-      "binary": "93645add6a62cb28aeacaa4be1669c30885c5f88d7b729092f753714ccb2269b",
+      "binary": "0c062bc5c51712da8bbbd4f3fc39b80387c701c38277f4b097366a03d169d5c8",
       "output": "42"
     },
     {
       "name": "stopped",
       "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
-      "binary": "e3898e08d87f6c6510e9c74b12e8ea55cb766a9f0acbd225f052700716625b04",
+      "binary": "7fdab430d3e57cb2f5fa1dd71b6b06946fd195a396aafd81fcb86d28e092f34c",
       "output": "42"
     },
     {
       "name": "deadline",
       "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
-      "binary": "d82ac40c34a1b74262de3f9bfed8198c195e68f05864667439d5f66552d3557d",
+      "binary": "912707e69592abfd1a9a538b63f9cc753822e0bab23972be42f40e0606c22a3b",
       "output": "42"
     },
     {
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
-      "binary": "84b6e265d12f5af9a16dbfd2b73a94b744e94057fe15c11ae0e57cf8e69846fa",
+      "binary": "8a08e9e0fc7e5e349c114670982dc64e00f11faf375706f21c8c0ccadcc4abc8",
       "output": "42"
     },
     {
       "name": "timers",
       "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
-      "binary": "394f6108fb28e73ef6891935de095dc473b4783002cc54136a820401892a7cf3",
+      "binary": "bddc843e9f190831634fc37bf33fdaeb7dcef0f1e52ff4b3dde1601083955f5d",
       "output": "42"
     },
     {
       "name": "timer-after",
       "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
-      "binary": "10660d0ec955a4c7a33b06164625297ecbb541a138bde3a6de063b4a45456606",
+      "binary": "50908dc3cf835f508f0e2c55b305ae4b9e952b32a62a9df7512d7ae6b9f301a3",
       "output": "42"
     },
     {
       "name": "timer-periodic",
       "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
-      "binary": "041039542ab0a49b45db35551c960a93171e5a4ceabb307e64ac66783d2e71a0",
+      "binary": "fb9ac6263795a9c20b7d03615fef3e26c8838e383306a0283f76b623f207a8c2",
       "output": "42"
     },
     {
       "name": "timer-idle",
       "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
-      "binary": "41d539dbeb9e68bf3291293e9d89fe7fdab0d96e8127154966bdc4f827c4a45a",
+      "binary": "dc1abfebc39204ced1ab48a13d41cb7836f5d9d588ea8afdce011e4fa2af16fd",
+      "output": "42"
+    },
+    {
+      "name": "pipe-self",
+      "sha256": "c877729c6d7a70b753505cc15a5dddcf4697dd1d211e9eed4514b81e59bd9884",
+      "binary": "61f12a3ed07ca83f7c06e0a243f14c6c62e7f3d86c797ef4906207fdfdc8d56b",
       "output": "42"
     },
     {
@@ -119,7 +125,17 @@
       "name": "reject-timer-name",
       "sha256": "ca692b6857ecf65018d1c4a369a522498969cbecc10cde020ec6af4052becbf7",
       "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-timer-name.atto: expected String, found int at offset 275"
+    },
+    {
+      "name": "reject-pipe-source",
+      "sha256": "956ad86f072b4d37de1b5d043ce18fc3059193744b3347448a7154fcbf295bd6",
+      "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-pipe-source.atto: E_ACTOR_PIPE: expected a void future at offset 264"
+    },
+    {
+      "name": "reject-pipe-mail",
+      "sha256": "1d10da7203db68e617746af8d09e9ca9b001895c8f3b3510c00eaefdb5f14990",
+      "diagnostic": "oresnet: NET_NOMINAL_TYPE: 0/reject-pipe-mail.atto: expected int, found bool at offset 294"
     }
   ],
-  "compilerBinary": "c813f371a88b4fb2cc93408bc3a35f31c2a0fdcd5d2bd998dbe61e3a32983821"
+  "compilerBinary": "1a0edd42373e0c179fcf1d1b742386183c6c7bd9836f032c7e56b434f21a7282"
 }
