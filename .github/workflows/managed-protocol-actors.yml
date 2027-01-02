@@ -1,0 +1,52 @@
+name: Managed protocol checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/managed-protocol-actors.yml'
+      - 'bin/check-file-session.mjs'
+      - 'bin/check-protocol-actors.mjs'
+      - 'bin/protocol/**'
+      - 'bin/verify-verified-core-strict-i64.mjs'
+      - 'bin/verified-strict-manifest.mjs'
+      - 'fixtures/verified-core-strict-i64-v1/**'
+      - 'ci/check-managed-sessions.sh'
+      - 'contracts/par-filesession-v1.json'
+      - 'contracts/protocol-actors-v1.json'
+      - 'fixtures/actor-protocol-typestate-v1/**'
+      - 'test/check-file-session.test.mjs'
+      - 'test/check-protocol-actors.test.mjs'
+permissions:
+  contents: read
+jobs:
+  protocol:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: java
+            revision: e702725c2c93f8fb387b3766619fc78515c45bb2
+          - backend: graal
+            revision: 9110646813f45b1e2220177f4150a448f143e95d
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check pinned compiler and shared cases
+        env:
+          BACKEND: ${{ matrix.backend }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          git init -q compiler
+          git -C compiler -c fetch.fsckObjects=true fetch --depth=1 --no-tags "https://github.com/atto-lang/atto-source.$BACKEND.git" "$REVISION"
+          git -C compiler checkout -q --detach FETCH_HEAD
+          node --test test/check-file-session.test.mjs test/check-protocol-actors.test.mjs
+          bash ci/check-managed-sessions.sh "$BACKEND" compiler "$REVISION"
