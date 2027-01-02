@@ -1,0 +1,16 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc reader(rebind Option<Item> held): (fnc() => int) {
+    return || : int -> {
+        match held over
+            on Some(item) -> { return item.n; }
+            on None -> { return 0; }
+        end
+    };
+}
+pub fnc main(): int {
+    val f = reader(Some(new Item(21)));
+    return f() + f();
+}

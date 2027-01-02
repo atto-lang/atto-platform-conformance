@@ -1,0 +1,6 @@
+fnc fail_with(Error reason): int { throw! reason; }
+pub fnc main(): int {
+    stdio.println("ran");
+    val Error reason = new Error("stop");
+    try { return fail_with(reason); } catch (e) { return 42; }
+}

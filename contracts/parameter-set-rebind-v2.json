@@ -17,35 +17,35 @@
       "path": "fixtures/parameter-set-rebind-v2/fail/fixed_mutable_parameter.atto",
       "kind": "fail",
       "expected_error": "E_IMMUTABLE",
-      "source_blob_sha": "e339c27de9fb05edbf638b37ad6646f635bb63bd"
+      "source_blob_sha": "8a2091e4ff049588cf6dc852d658cade4f3cd15f"
     },
     {
       "id": "fixed_mutable_set",
       "path": "fixtures/parameter-set-rebind-v2/fail/fixed_mutable_set.atto",
       "kind": "fail",
       "expected_error": "E_IMMUTABLE",
-      "source_blob_sha": "435b04981ee6ef6bf0718624c7d21e333e636083"
+      "source_blob_sha": "1482957a98c3ebaa9d74d946a560bf31b3e965dd"
     },
     {
       "id": "fixed_scalar_set",
       "path": "fixtures/parameter-set-rebind-v2/fail/fixed_scalar_set.atto",
       "kind": "fail",
       "expected_error": "E_IMMUTABLE",
-      "source_blob_sha": "3694b0649f3c793da714c5c07a1b6139aa7df73f"
+      "source_blob_sha": "2c118ac9a97c45b14b61c431f4a7a513dc2206d2"
     },
     {
       "id": "live_owned_reborrow",
       "path": "fixtures/parameter-set-rebind-v2/fail/live_owned_reborrow.atto",
       "kind": "fail",
       "expected_error": "E_BORROW",
-      "source_blob_sha": "7fa40954a68cb83f950af43efa7907b15ff81a55"
+      "source_blob_sha": "e9d02a4339a3c6ff4ccf0f0282df16828892c060"
     },
     {
       "id": "readonly_replacement_write",
       "path": "fixtures/parameter-set-rebind-v2/fail/readonly_replacement_write.atto",
       "kind": "fail",
       "expected_error": "E_BORROW",
-      "source_blob_sha": "9e52a0e7723b1f310d57225251cd2481a1fed8c8"
+      "source_blob_sha": "1e8cdc913680d30cce5b592c08c4fb7e4eab3d1c"
     },
     {
       "id": "rebind_statement",
@@ -59,42 +59,42 @@
       "path": "fixtures/parameter-set-rebind-v2/pass/borrowed_owned_join.atto",
       "kind": "pass",
       "expected_exit": 15,
-      "source_blob_sha": "8cfa241df2e31b3cb50b68a91fcc10341f5e89ff"
+      "source_blob_sha": "647510a620713df1a00cc262cf67e019315d9213"
     },
     {
       "id": "borrowed_replacement",
       "path": "fixtures/parameter-set-rebind-v2/pass/borrowed_replacement.atto",
       "kind": "pass",
       "expected_exit": 42,
-      "source_blob_sha": "cd53c2ba69ea20322fd4a60455f6123509804894"
+      "source_blob_sha": "72ad86c82eecd22692a88ebefff24a3d095b36fd"
     },
     {
       "id": "conditional_scalar_set",
       "path": "fixtures/parameter-set-rebind-v2/pass/conditional_scalar_set.atto",
       "kind": "pass",
       "expected_exit": 42,
-      "source_blob_sha": "a36095a028a72c99753f781cb296b22414ff21d7"
+      "source_blob_sha": "2881973b218b8e2378cea9939ff303670f2fe671"
     },
     {
       "id": "function_replacement",
       "path": "fixtures/parameter-set-rebind-v2/pass/function_replacement.atto",
       "kind": "pass",
       "expected_exit": 69,
-      "source_blob_sha": "707a50184f0d07d6310ef27833108c4370504739"
+      "source_blob_sha": "f60282ff27022d73778c8539f7f16bb415ed2bf8"
     },
     {
       "id": "method_replacement",
       "path": "fixtures/parameter-set-rebind-v2/pass/method_replacement.atto",
       "kind": "pass",
       "expected_exit": 69,
-      "source_blob_sha": "9750d9df15aabb73f8656da27abc584d0d475f04"
+      "source_blob_sha": "fad0fdda658fc20985507869f9d7a7c1153899d7"
     },
     {
       "id": "scalar_name_first",
       "path": "fixtures/parameter-set-rebind-v2/pass/scalar_name_first.atto",
       "kind": "pass",
       "expected_exit": 23,
-      "source_blob_sha": "264bc6ac6b5e496d8b2b28a9bd97c5fd14736e31"
+      "source_blob_sha": "c4aef5ae29900457072917db43f2354ba28c1e57"
     },
     {
       "id": "unused_rebind",

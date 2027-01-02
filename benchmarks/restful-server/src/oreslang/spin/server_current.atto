@@ -27,7 +27,7 @@ define actor BenchmarkHandler as
       loop {
         val Array<int> chunk = await request.read_chunk(16384);
         if chunk.size == 0; then break; fi
-        total = total + chunk.size;
+        set total <- total + chunk.size;
         if total <= 1048576; then
           chunks.add(chunk);
         fi

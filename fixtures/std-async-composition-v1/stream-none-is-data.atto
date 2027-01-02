@@ -10,7 +10,7 @@ pub susp fnc main(): void {
   let mut int n = 0;
   for await const v of it {
     stdio.stdout.write(v);
-    n = n + 1;
+    set n <- n + 1;
   }
   stdio.stdout.write("|n=");
   stdio.stdout.write(n);

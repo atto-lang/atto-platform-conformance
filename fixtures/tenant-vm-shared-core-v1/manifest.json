@@ -57,7 +57,7 @@
     },
     "guests/typed/office.atto": {
       "source": "tests/tenant-vm/lowered/typed/office.atto",
-      "sha256": "2cde0e06bf8d9cecb1f933b0a78406d95e8d62c03c5c40941f90160764969f6c"
+      "sha256": "d77b5d2e957f3ce05779eba04159be3181fc851a0e17b7c2736dcf1342969ae3"
     },
     "guests/typed/shop.atto": {
       "source": "tests/tenant-vm/lowered/typed/shop.atto",

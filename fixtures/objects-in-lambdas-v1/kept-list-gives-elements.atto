@@ -1,0 +1,15 @@
+define pub class Item as
+    pub let int n;
+    pub constructor(int n) { self.n = n; }
+end
+fnc supply(): (fnc() => int) {
+    let mut List<Item> items = [new Item(40), new Item(2)];
+    return || : int -> {
+        val Item next = items.pop().unwrap();
+        return next.n;
+    };
+}
+pub fnc main(): int {
+    val f = supply();
+    return f() + f();
+}

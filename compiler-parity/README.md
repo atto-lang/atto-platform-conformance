@@ -2,10 +2,17 @@
 
 Each row is a separate target. Pending means no result imported here. Harness links to a merged test and carries no pass credit. Excluded covers actor isolation in actor-free Mini. Other profile exclusions need individual review.
 
+Direct Java produces JVM classes for a jar or Native Image. Graal profiles require evidence of Truffle interpretation, optimized guest execution, or a native runtime with guest JIT respectively. Native Image alone cannot establish hybrid execution.
+
+The pre-split [tuple harness](https://github.com/atto-lang/atto-source.java/pull/3888) uses a polyglot Context. It establishes neither direct bytecode execution nor a specific Graal execution tier.
+
 | Profile | Tuples | Borrow | Effects | Isolation | Drain | AOT | ABI | Index |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| java/jvm | [Harness](https://github.com/atto-lang/atto-source.java/pull/3888) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| java/jvm | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | java/native-image | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/truffle | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/jit | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| graal/hybrid | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | net/native-aot | [Harness](https://github.com/atto-lang/atto-source.net/pull/1233) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | rs/wasm | [Harness](https://github.com/atto-lang/atto-source.rs/pull/2269) | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
 | rs/native | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
@@ -39,12 +46,12 @@ See [resource cleanup](https://github.com/atto-lang/atto-platform-conformance/is
 
 ## Reproduce
 
-Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Each must match Git blob d9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec.
+Run from this directory with Node 20 or newer. The fixture check reads local files only. Supply the Java, .NET and rs copies in that order. Append the Graal copy to audit both siblings. Each must match Git blob d9c3aa4bdb6df10b0a97d384fc5a0d9e7ab09aec.
 
 ~~~sh
 node matrix.mjs > README.md
 node matrix.mjs check
-node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON"
+node matrix.mjs audit "$JAVA_JSON" "$NET_JSON" "$RS_JSON" "$GRAAL_JSON"
 node matrix.mjs plan
 ~~~
 

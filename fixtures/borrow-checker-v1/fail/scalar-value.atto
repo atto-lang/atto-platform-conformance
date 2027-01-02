@@ -2,6 +2,6 @@
 // Expected compiler rejection E_BINDING with NO guest artifact.
 pub fnc main(): int {
   val int original = 41;
-  original = 42; // const/non-rebindable scalar must reject
+  set original <- 42; // const/non-rebindable scalar must reject
   return original;
 }
