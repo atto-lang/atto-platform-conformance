@@ -438,12 +438,14 @@ baseline comparisons passed against trusted common main.
 
 | Draft | Head / tree | Core | Alloc | Std | Qualification |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `1893106e62dd8228536e75332bbd7125dc70ec91` / `4a002736cc90daf1252851c0ab0249ff178959d4` | 100% (5 files) | 100% (4) | 100% (4) | 35 local tests including 13 staged guests, five C header ABIs, namespace imports and C ABI imported dependency linkage. All 26 C/reference-Wasm imported guest comparisons passed at -O0 and -O2. |
+| [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `0caa5dbd6b156edccf3c946b980ccbb1867b807c` / `ca6659fdf4c59ab45ffac2a22b8ec26fd842cbd4` | 100% (10 files) | 100% (4) | 100% (4) | 35 local tests including 18 staged guests, five C header ABIs, namespace imports and C ABI imported dependency linkage. All 36 C/reference-Wasm imported guest comparisons passed at -O0 and -O2. |
 | [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `04a664e25691b2715d9793a58ee01f524c3b22b7` / `bcdfb392ec03e6dadf3261bebfb9e4222a568b52` | 100% (2 files) | n/a | n/a | 59 compiler tests, 9 library-check tests, 12 profile audit tests; 552 emitted ELF ABI cases on AArch64 and 552 on RV64, including the new imported probe IDs. |
 | [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` / `424d6c9172ac2f51134a3589e6cc458f248eff91` | 100% (2 files) | n/a | n/a | 122 applicable local tests, 20 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
 
-C source bytes grew from zero to 28,062 overall. The thirteen shared
-portable units are pure policy implementations. Each canonical upstream guest
+C source bytes grew from zero to 28,062 at head
+`1893106e62dd8228536e75332bbd7125dc70ec91`, then to 32,205 with the additional
+canonical cell, hash, identity, math and performance probe ID units. All eighteen
+shared portable units are allocation-free policy or scalar implementations. Each canonical upstream guest
 was executed again through a registered namespace import in the normal
 compiler entry point. Native generated C and the reference Wasm both returned
 42, at both C optimization settings. Five header ABIs and an additional C ABI
