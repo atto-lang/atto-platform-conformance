@@ -9,18 +9,18 @@
   "compiler": {
     "repo": "atto-lang/atto-source.java",
     "branch": "main",
-    "head": "e6316d26551dae04fda64d4cb39c1874ecba8455"
+    "head": "e8a8b6fe23fbf261d7cdaac9dc319ba8dc1ce876"
   },
   "environment": {
     "os": "macOS arm64",
     "jdk": "OpenJDK 27.0.1"
   },
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "runs": 2,
   "summary": {
     "backend": "java",
-    "total": 177,
-    "passed": 177,
+    "total": 189,
+    "passed": 189,
     "failed": 0
   },
   "cases": [
@@ -1803,6 +1803,126 @@
       "exit": 1,
       "stdout": "",
       "stderr": "oreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$OresPanic: kaboom in run 1\n"
+    },
+    {
+      "source": "stream-map-limit-order.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "30 20 10 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-lazy.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "made\nwork 1\ngot 1\nleft 2",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-bound.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "late, left 3, then 1 2 4 5 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-starts-at-once.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "11 2 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-failure.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "1\n2\nthree\nthree\nstopped 4",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-source-failure.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "1\n2\nsource",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-retry.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "10 20 30 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-merge.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "9 1 2 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-timed-source.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "0 1 2 3 ",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-panic.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: java.util.concurrent.CompletionException: dev.oreslang.nodes.OresEvalRootNode$OresPanic: kaboom\n"
+    },
+    {
+      "source": "stream-map-limit-zero.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "E_STREAM_COUNT",
+      "stderr": ""
+    },
+    {
+      "source": "stream-map-limit-neg-shared.atto",
+      "plan_ids": [
+        "STREAM-MAP-LIMIT"
+      ],
+      "result": "PASS",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "oreslang: Oreslang source unit 'fixtures/std-async-composition-v1/stream-map-limit-neg-shared.atto': [module: __root__] Atto ownership error: E_TASK_CAPTURE: call argument 3 is shared between tasks, so it cannot write to 'total'\n"
     }
   ],
   "stderr_note": "JVM WARNING lines and local path prefixes removed."
