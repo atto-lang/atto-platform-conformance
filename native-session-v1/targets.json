@@ -32,7 +32,7 @@
   {
     "repository": "atto-source.graal",
     "baseline": "80e2986fe145d07e85e10b0fa7607b4c33e0e724",
-    "adapter": null
+    "adapter": "truffle-jvm-interpreter"
   },
   {
     "repository": "atto-source.haskell",
