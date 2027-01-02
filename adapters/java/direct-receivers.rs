@@ -25,6 +25,12 @@ const IMPLICIT: &[(&str, Expect)] = &[
 ];
 const MUTABLE: &[(&str, Expect)] = &[
     ("updates", Value(42)),
+    ("two-instances", Value(85)),
+    ("two-fields", Value(51)),
+    ("inferred", Value(42)),
+    ("named", Value(42)),
+    ("inferred-immutable", Error("E_MUTABILITY")),
+    ("readonly-promise", Error("E_MUTABILITY")),
     ("chain", Value(51)),
     ("hidden", Error("private method 'Counter.bump'")),
     ("arity", Error("'bump' with arity 0")),

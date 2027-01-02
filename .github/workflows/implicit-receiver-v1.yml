@@ -38,7 +38,7 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.java 64740226f16b03bc2f11167ca663d6059c5327bf
+          fetch source.java 54f53026e59ac8d9379e25b0c0dba9f00a3cec65
           cd source.java
           mvn -B -ntp -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
           export COMPILER_CP="$PWD/target/classes:$(cat target/classpath.txt)"
@@ -63,11 +63,11 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.graal 80e2986fe145d07e85e10b0fa7607b4c33e0e724
+          fetch source.graal 0845e48756e4b9112dba3930007a7aab6dd3f44d
           cp platform-conformance/adapters/graal/ImplicitSelfDifferentialTest.java source.graal/src/test/java/dev/oreslang/
           cd source.graal
           mvn -B -ntp -Dores.runtime.carriers=native -Ddispatch.corpus="$PWD/../platform-conformance/fixtures/implicit-receiver-v1" -Dtest=ImplicitSelfDifferentialTest -DfailIfNoTests=true test
-          grep 'tests="16"' target/surefire-reports/TEST-dev.oreslang.ImplicitSelfDifferentialTest.xml | grep 'skipped="0"'
+          grep 'tests="22"' target/surefire-reports/TEST-dev.oreslang.ImplicitSelfDifferentialTest.xml | grep 'skipped="0"'
   net:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -135,7 +135,7 @@ jobs:
           rustc --edition 2021 tools/implicit-receiver-v1.rs -o receiver
           ./receiver llvm ../build/oreslang-llvmc llvm-results
           bash tools/mutable-receiver-v1.sh llvm ../build/oreslang-llvmc
-  rs:
+  rust-wasm-local-owner-permissions:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -149,9 +149,10 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.rs 73390b672f2d334d56d798ad0cd8b25a391b6aab
+          fetch source.rs 55abd0e452c0f673945743d5f33b62d6120aea6a
           cd source.rs
-          CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline --locked --bin attoc
+          CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline --locked --features local-owner-permissions --bin attoc
+          CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --features local-owner-permissions --test implicit_mutable_receiver
           cd ../platform-conformance
           rustc --edition 2021 tools/implicit-receiver-v1.rs -o receiver
           ./receiver wasm ../source.rs/target/debug/attoc wasm-results
@@ -170,12 +171,12 @@ jobs:
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
           fetch platform-conformance "${{ github.event.pull_request.head.sha || github.sha }}"
-          fetch source.js 94cd4d6d9e473fdcca1a2cc7085f532c48d172f0
+          fetch source.js 9f95111e76c3e01dce67e0f4276778970a1397b8
           (cd platform-conformance && node --test tests/core-alloc-std-v2.test.mjs)
           node platform-conformance/tools/mutable-receiver-v1.mjs js
           cd source.js
           node --input-type=module < ../platform-conformance/adapters/js/implicit-receiver-v1.mjs
-          node --test tests/core-callable-boundary.test.mjs tests/literal-receiver.test.mjs tests/class-receiver-calls.test.mjs tests/program-*v2.test.mjs tests/class-methods-compat-v1.test.mjs tests/final-receiver.test.mjs tests/scalar-receiver.test.mjs
+          node --test tests/direct-field-receivers.test.mjs tests/core-callable-boundary.test.mjs tests/literal-receiver.test.mjs tests/class-receiver-calls.test.mjs tests/program-*v2.test.mjs tests/class-methods-compat-v1.test.mjs tests/final-receiver.test.mjs tests/scalar-receiver.test.mjs
 
   layers:
     runs-on: ubuntu-24.04
@@ -190,35 +191,13 @@ jobs:
             test "$(git -C "$1" rev-parse HEAD)" = "$2"
             echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
           }
-          fetch common-source 62e56dff9f4d93e5fc30b145763f19939f8624b7
-          (cd common-source && node --test tests/library-layers.test.mjs && node src/library-layers.mjs .)
-          git -C common-source fetch --depth=1 https://github.com/atto-lang/atto-common-source.git f3a44e2ab4daa7e8f6672fc6da6d069c56bbf5cb
-          git -C common-source worktree add --detach ../pinned-common FETCH_HEAD
-          test "$(git -C pinned-common rev-parse HEAD^{tree})" = 3cbd6c08cbda5941b99cfe6c63fec9f775b68378
-          fetch source.js 94cd4d6d9e473fdcca1a2cc7085f532c48d172f0
-          fetch source.rs 73390b672f2d334d56d798ad0cd8b25a391b6aab
-          for compiler in source.js source.rs; do
-            cargo run --locked --manifest-path common-source/tools/atto-stdlib/Cargo.toml -- --compiler "$compiler" check --upstream pinned-common
-          done
-
-  jvm-layers:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - run: |
-          set -eu
-          fetch() {
-            git init -q "$1"
-            git -C "$1" fetch --depth=1 https://github.com/atto-lang/atto-"$1".git "$2"
-            git -C "$1" checkout --detach FETCH_HEAD
-            test "$(git -C "$1" rev-parse HEAD)" = "$2"
-            echo "$1 commit=$2 tree=$(git -C "$1" rev-parse HEAD^{tree})"
-          }
           fetch common-source ef9d877070f07a97e2fd026394beebcd6a9a9432
           (cd common-source && node --test tests/library-layers.test.mjs && node src/library-layers.mjs .)
-          fetch source.java 64740226f16b03bc2f11167ca663d6059c5327bf
-          fetch source.graal 80e2986fe145d07e85e10b0fa7607b4c33e0e724
-          for compiler in source.java source.graal; do
+          fetch source.java 54f53026e59ac8d9379e25b0c0dba9f00a3cec65
+          fetch source.graal 0845e48756e4b9112dba3930007a7aab6dd3f44d
+          fetch source.rs 55abd0e452c0f673945743d5f33b62d6120aea6a
+          fetch source.js 9f95111e76c3e01dce67e0f4276778970a1397b8
+          for compiler in source.java source.graal source.rs source.js; do
             lock="$compiler/vendor/atto-stdlib/lock.json"
             sha=$(jq -er .upstream.commit "$lock")
             tree=$(jq -er .upstream.tree "$lock")
