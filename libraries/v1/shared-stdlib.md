@@ -401,10 +401,11 @@ new bases and retain the production source pins.
 | [Atto bootstrap #101 (merged)](https://github.com/atto-lang/atto-source.atto/pull/101) | `d4b7475482dea38a8b2b9c158ef63e84ab7888eb` / `2d5472a05030c15354e66f9609a0e900f3017df7` | 90.99% | 100% | 85.84% | Subsequent source adoption of byte_region, io and buffer. Exact main tree audit passed; the PR reports 211 driver programs, 368 general, 68 storage and eight profile denials in private verification. Origin jobs queued at this checkpoint. |
 | [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `0ddd7a5503d4e9ea0c528b65a22bee44b1b9a594` / `1708dc0b30c2454ea61c4db218d8652b6f596f41` | 91.33% | 96.72% | 78.10% | 26 focused JUnit tests, six executed database-pool import selectors, canonical policy and ring-buffer guests, legacy log smoke, and 19 source tests. Earlier replay qualification is recorded below. |
 | [JavaScript #1486](https://github.com/atto-lang/atto-source.js/pull/1486) | `767ee71b433be7deda99bbb5ea6a27b28d175069` / `f4efdff1da914bfb486410a0c78f793fc1c6a3ba` | 89.99% | 84.80% | 98.89% | Seven exact common fixtures returned 42. All 55 selected tests passed, with 180,306 CLI-linked guest numeric checks across the seven added modules. Previous-head full suite evidence below. |
+| [.NET #1578](https://github.com/atto-lang/atto-source.net/pull/1578) | `ced5d0d0af869dc7904b7ac3b77d8826ca95ca7b` / `9ec59c054cbf766f64f257426f9b1be7e6ae0cb2` | 96.01% | 98.64% | 95.55% | Managed and macOS ARM64 NativeAOT execution of the 65-case relative fixture and exact pinned common path fixture, 134 source vectors, nine structured import denials. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
-All six integration committed-tree source audits and baseline comparisons passed. Origin
+All seven integration committed-tree source audits and baseline comparisons passed. Origin
 Actions started running material jobs again. The Atto bootstrap source-ownership
 [job 164821773364](https://github.com/atto-lang/atto-source.atto/actions/runs/53224195607/job/164821773364)
 passed on prior head `8dcc75db4db108ac206666610cff811a931caf6e`. Its
@@ -543,6 +544,41 @@ eight skips and 41 failures. The 40 previously reproduced base failure identitie
 recurred; the additional native-buffer host timeout reproduced in independent
 runs on the exact candidate and original base. All 41 failure identities match
 the combined unchanged-base runs. Origin CI remains pending.
+
+### .NET lexical path compatibility
+
+[.NET #1578](https://github.com/atto-lang/atto-source.net/pull/1578)
+head `ced5d0d0af869dc7904b7ac3b77d8826ca95ca7b`, tree
+`9ec59c054cbf766f64f257426f9b1be7e6ae0cb2`, forwards the historical path
+source to the already pinned `atto.alloc/path_lexical` unit from common
+commit `126e079ff634f2f312c1483abc54b64e29d5da60` and tree
+`8a6d8c7a1ec1ef27f8a647668a2a1e937ef8ff9f`. Its 20 direct functions,
+two Windows conveniences, public two-argument Path constructor, factory
+and 12 methods preserve the previous source API. The compatibility file
+shrinks from 15,603 to 5,138 bytes. The committed-tree audit and baseline
+comparison passed, verifying 182 shared files of 197 and increasing shared
+Atto-only bytes from 95.29% to 96.73% (std from 91.75% to 95.55%).
+The canonical source SHA-256 is
+`361a31e041aeddf30ceeffb5407de465b5f5b8f0e8d1aa835bce0c4040e10e25`.
+
+The .NET SDK 10.0.405 Release compiler emitted the exact 65-case
+relative-import fixture with graph SHA-256
+`e57b0d685fd278dd3d04868a7564bf276990f8cf072b4922be1777e9049dddb6`.
+The resulting managed guest and native macOS ARM64 executable both exited
+0. The native binary SHA-256 was
+`51759dfe6f45401657e9c1f57c9b61718e926e49a0300279824ec873f886f7ff`.
+The exact pinned common path fixture, with a compiler-owned import prefix,
+also returned 42 in managed and NativeAOT execution. Its graph SHA-256 was
+`883ce21c5015401acf30c87093caeef16d8de3a6475f2b5e59703c7b96f2d671`;
+native SHA-256 was
+`68df6a181b3e37524234618ef4fd3b50aa097215388f43ed3c7977c9f9a5d279`.
+Both source checks passed with six mutation negatives each, including a
+changed compatibility forwarding call. The actual structured compiler
+import-denial self-test retained nine reserved rejections and the CIL
+positive control; the nominal compiler also rejected `std/path`.
+The 134-vector source model passed all 28 signatures. The full
+standard-namespace 134-case guest and complete .NET test suite remain
+unqualified. Origin checks were queued.
 
 ### Common vector growth policy
 
@@ -690,6 +726,96 @@ source compiler. It consumes that producer's canonical library selection via
 compatible compiled Wasm artifacts. Host ABI and runtime permission evidence
 remain host-specific. The C and native Rust initial adoption drafts above
 remove two of the previously zero-source compiler cases once admitted.
+
+## Next implementation sequence
+
+This sequence applies to the current reviewed compiler and common-source
+heads. Each implementation change gets a focused draft PR, an exact
+committed-tree source audit, and the highest executable verification
+supported by that compiler. Consumer production pins follow trusted
+common-source commits.
+
+### Common contract and remaining duplication
+
+1. Refresh the repository inventory, main hashes, open draft status and
+   generated profile results. Recompute shared core, alloc and std bytes
+   against the same audited inventory rules.
+2. Review common-source #730's parameterized vector growth API and land it
+   through the common repository's ordinary review process. Pin its
+   exact source and guest bytes after landing.
+3. Adopt the floor-16 vector growth helper in JavaScript and .NET, preserving
+   their historical capacity behavior and generic ownership API. Run
+   scalar boundary and full generic guest tests where supported.
+4. Qualify the full canonical generic Vec fixture across Rust, Java,
+   LLVM, .NET and JavaScript. Reduce any failure to an actual missing
+   language or ownership feature before changing source.
+5. Track common-source #702's trace-slot policy through trusted landing.
+   Adopt the shared pure policy in Realtime and other preallocated trace
+   buffers with the same bounded capacity and drop accounting.
+6. Track common-source #704's C selection through trusted landing.
+   Verify the dependency-closed C profile against the 13 qualified units
+   and broaden it only with compiled guest evidence.
+7. Reconcile the remaining .NET Result, Option, iteration, slice and
+   identity compatibility sources against their canonical declarations.
+   Keep any required compiler intrinsic or legacy public ABI in a small
+   forwarding surface.
+8. Compare .NET arena's old scalar subset with the canonical alloc arena,
+   executing the existing 169 boundary pairs and full checked-lifecycle
+   guests before consolidating the source.
+9. Evaluate Java's remaining large hosted modules and share pure request,
+   buffer and logging policies wherever their API and behavior coincide.
+   Preserve target-specific host implementations.
+10. Carry Java's reviewed shared parser, library source and import updates
+    into Graal. Verify its actual Java and native-image host paths separately.
+
+### Compiler and target admission
+
+11. Expand the bootstrap Atto compiler profile from its already shared
+    core and alloc foundations, using stage-0 and self-hosted guest
+    execution to qualify each additional std dependency.
+12. Expand the C backend from the trusted dependency-closed scalar
+    profile and verify portable C99 code generation, signed bounds and
+    diagnostic rejection on actual generated guests.
+13. Add native Rust and Mini units incrementally with separate capability
+    selections and actual guest execution evidence.
+14. Resolve Rust Wasm's remaining registry and source fixture discrepancies.
+    Run the same canonical guests through Wasm and check the instantiated
+    module's result and imports.
+15. Expand LLVM, Cranelift and Forge on their existing native compilation
+    paths, sharing core numerics, comparison and range functions before
+    allocator or host-dependent modules.
+16. Expand HDL using a pure bounded profile. Test elaborated/simulated
+    arithmetic, storage admission and finite-state properties with its
+    existing HDL toolchain.
+17. Finish Realtime's allocation-free policy adoption and run the
+    supported closed-kernel and imported guest paths independently.
+18. Qualify browser-hosted JavaScript execution, the Wasmtime artifact
+    consumer and the Wasm runtime as their own host profiles, recording
+    producer and host identities for compiled guest evidence.
+19. Establish real typed source or checked-IR entry points for GCC, MLIR,
+    QBE and Zig. Start with a small dependency-closed core guest and
+    an unavailable-library diagnostic.
+20. Establish the same admission milestone for CompCert, Haskell, Lean
+    and OCaml as each compiler exposes a supported source or IR path.
+
+### Long-term maintenance
+
+21. Document per-layer dependency rules and classify each remaining local
+    file by its required intrinsic, ABI, bootstrap, host, or target
+    capability. Consolidate identical semantics in common-source.
+22. Compare the library's public API surface, integer widths, panic and
+    allocation-failure behavior across profiles. Use identical contract
+    fixtures with backend-specific execution runners.
+23. Exercise alloc failure, ownership transfers, destruction and target
+    limits through actual compilers and runtimes; require reproducible
+    evidence for every claimed allocation profile.
+24. Qualify hosted std I/O, filesystem, time, scheduling and networking
+    against declared capability boundaries and the corresponding native
+    host contracts. Keep shared lexical and admission logic in common.
+25. Maintain dependency-closed profile manifests and reproducible lock
+    updates as routine CI. Require exact head/tree audit, actual
+    fixture execution for claimed support, and the origin merge checks
+    before reviewed drafts are integrated.
 
 ## Default-branch inventory
 
