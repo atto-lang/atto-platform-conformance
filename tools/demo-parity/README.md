@@ -1,20 +1,27 @@
 # Spin server matrix
 
-Run on a POSIX host with Git, Node 22+, Python 3, Bash, GNU timeout and curl and loopback networking with port 8080 free. Use a clean Spin checkout with its committed router and telemetry submodules initialized. The runner records the actual checkout revision. The runner records the exact candidate revision and tree. Run only trusted, reviewed launchers. Keep config and output outside all checkouts.
+Run on a POSIX host with Git, Node 22+, Rust and Cargo, Python 3, Bash, GNU timeout, curl and loopback networking with port 8080 free. Use a clean Spin checkout with its committed router and telemetry submodules initialized. The runner records the exact candidate revision and tree. Run only trusted, reviewed launchers. Keep config and output outside all checkouts.
 
 ```sh
 node --test tools/demo-parity/spin-matrix.test.mjs
 node tools/demo-parity/spin-matrix.mjs /absolute/atto-spin /absolute/config.json > /tmp/spin-results.json
 ```
 
-Example partial config for a Java checkout built at the checkout commit with Maven classes and target/classpath.txt, and Oracle GraalVM matching the pinned Truffle version (set `SPIN_JAVA_BIN` to that Java executable), and a diagnostic LLVM C++ build.
+Use [atto-source.java](https://github.com/atto-lang/atto-source.java) for the direct compiler. Build its Maven classes, native thread library and target/classpath.txt at the checked-out revision. Set `JAVA_HOME` to the matching GraalVM distribution with Native Image and `SPIN_JAVA_NATIVE_CACHE` to a fresh external directory. The separate [atto-source.graal](https://github.com/atto-lang/atto-source.graal) checkout runs Truffle. Build it separately and set `SPIN_JAVA_BIN` to the Java executable matching its pinned Truffle version.
+
+Both checkouts need their canonical GitHub origin. The runner checks that each probe and adapter resolves to its tracked file in Spin. Those checks catch configuration mistakes. Verify the revisions, built classes and native executable independently. Use a Spin revision containing the independent Graal adapter and the `graal` probe and server commands. The runner keeps both compiler results under distinct keys.
 
 ```json
 {
   "java": {
     "root": "/absolute/atto-source.java",
-    "probe": "/absolute/atto-spin/scripts/adapters/java-candidate.sh",
-    "adapter": "/absolute/atto-spin/scripts/adapters/java-candidate.sh"
+    "probe": "/absolute/atto-spin/scripts/adapters/java-native.sh",
+    "adapter": "/absolute/atto-spin/scripts/adapters/java-native.sh"
+  },
+  "graal": {
+    "root": "/absolute/atto-source.graal",
+    "probe": "/absolute/atto-spin/scripts/adapters/graal-guest.sh",
+    "adapter": "/absolute/atto-spin/scripts/adapters/graal-guest.sh"
   },
   "llvm": {
     "root": "/absolute/atto-source.llvm",
@@ -23,9 +30,23 @@ Example partial config for a Java checkout built at the checkout commit with Mav
 }
 ```
 
-Use net and cranelift for the other keys. Their probes must accept check-modules and check respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
+This partial example includes a diagnostic LLVM C++ build. The default net and cranelift probes use `check-modules` and `check` respectively. An execution adapter must accept the server CLI used by Spin scripts/check-portable-server.sh. Never substitute another backend. A missing backend is NOT_EXECUTED. Compiler success alone is PARTIAL. Failures retain stdout and stderr, so review reports for private paths before sharing.
 
-Exit zero requires all four PASSED_SUITE outcomes. Each requires a successful full inventory, the exact program and module counts of the Spin checkout, and the real server suite, including concurrent traffic, drain, bounded rendering, exact escaped pages and the six actor profiles. The serial and concurrent one-worker routes must report peaks of one and at least two respectively, and the pooled example must exercise four reusable workers. The runner records checkout revisions and launcher digests. Review build provenance separately, especially for wrapper scripts. The runner cannot attest AOT code generation, certify an arbitrary launcher, or qualify other applications.
+For Spin revisions with native nominal probes, set `"probeMode": "nominal-v1"` in each native row. Use the absolute path of the built compiler inside its clean checkout as `probe`. For execution, set `adapter` to the absolute path of the corresponding tracked replay driver below. Omitting the adapter runs the compile-only diagnostic.
+
+| Row | Nominal compiler | Driver relative to the compiler checkout |
+| --- | --- | --- |
+| `llvm` | `nominal-compiler/target/debug/atto-llvm` | `scripts/replay-native-nominal-source.py` |
+| `cranelift` | `target/debug/orescranelift` | `scripts/replay-cranelift-native.py` |
+| `net` | `compiler/Ores.Net.Compiler/bin/Release/net10.0/<RID>/oresnet` | `verification/run-native-source.py` |
+
+Use the environment and verified runtime revisions from Spin's `scripts/ci-native-portable.sh`, including the separate LLVM runtime required by both native object emitters. The matrix binds those emitters to the probe binaries. The .NET driver builds from the same checkout with the installed SDK. Confirm build and runtime identities separately. The nominal receipt labels are `llvm-nominal`, `cranelift-nominal` and `net-nominal`. The Rust checker rejects a different frontend's probe transcript even when source counts match.
+
+The [Rust receipt checker](spin-receipts/src/main.rs) binds each result to the expected backend, Spin commit, compiler commit and adapter Git blob. It compares the probe, module, program and linked guest paths with the tracked Atto sources. Each required receipt must occur once. Missing, repeated and conflicting observations fail the row. The runner preserves the child output for diagnosis. Its tests use a reduced synthetic log and exercise the checker only.
+
+The current HTTP receipt requires 126 functional checks and 25 wire checks. The Graal run must pass as `PASSED_HOSTED_SUITE`. It never satisfies the Java row. The Java native adapter currently targets HTTP programs. The portable matrix also requires scalar programs, so a successful native HTTP run alone leaves the full qualification open.
+
+Exit zero requires five results, four `PASSED_SUITE` outcomes and the independent Graal `PASSED_HOSTED_SUITE`. Each requires a successful full inventory, the exact program and module counts of the Spin checkout, and the real server suite, including concurrent traffic, drain, bounded rendering, exact escaped pages and the six actor profiles. The serial and concurrent one-worker routes must report peaks of one and at least two respectively, and the pooled example must exercise four reusable workers. The runner records checkout revisions and launcher digests. Review build provenance separately, especially for wrapper scripts. The runner cannot attest AOT code generation, certify an arbitrary launcher, or qualify other applications.
 
 ## Independent LLVM and Cranelift HTTP text actor slices
 

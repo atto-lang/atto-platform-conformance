@@ -1,0 +1,36 @@
+BACKEND=java
+SPIN_HEAD=spin-commit
+COMPILER_HEAD=compiler-commit
+ADAPTER_GIT_BLOB=adapter-blob
+CHECK: tests/server.atto
+CHECK: examples/mixed.atto
+MODULE (checked through imports): src/http.atto
+MODULE (checked through imports): examples/render_support/page.atto
+LINKED CANDIDATE: tests/fixtures/alloc-budget-growth-v2.atto
+LINKED_GUEST_PASS: tests/fixtures/alloc-budget-growth-v2.atto
+LINKED CANDIDATE: tests/fixtures/alloc-budget-growth-monotonic-v6.atto
+LINKED_GUEST_PASS: tests/fixtures/alloc-budget-growth-monotonic-v6.atto
+LINKED CANDIDATE: tests/fixtures/escape-reserve-composition-v7.atto
+LINKED_GUEST_PASS: tests/fixtures/escape-reserve-composition-v7.atto
+LINKED CANDIDATE: tests/fixtures/html-text-width-v1.atto
+LINKED_GUEST_PASS: tests/fixtures/html-text-width-v1.atto
+ROUTER_HEAD=router-commit
+ROUTER_HISTORICAL_COMPILER=historical-compiler
+ROUTER_CANDIDATE_COMPILER=compiler-commit
+ROUTER_CANDIDATE_GOLDEN_PASS=tests/router_semantics.atto
+ROUTER_CANDIDATE_GOLDEN_PASS=tests/guest_a.atto
+ROUTER_CANDIDATE_GOLDENS_PASS=2
+SPIN_PACKAGE_CONSUMER_PASS
+SPIN_RESPONSE_OWNERSHIP_PASS transferred=1 borrowed_rejected=1 reuse_rejected=1 callsite_mut_rejected=1
+ALLOC_BUDGET_SCALAR_GUEST_PASS
+BOUNDED_HTML_TEXT_GUEST_PASS
+HTML_TEXT_GUEST_PASS=42
+{"checks": 151, "functional_checks": 126, "raw_wire_checks": 25, "result": "PASS"}
+{"fixture": "profiled-concurrent-server.atto", "shared": 16, "isolated": 16, "accepted": 33, "completed": 33, "active": 0, "peak_active": 12, "routing_samples": 32, "result": "PASS"}
+SPIN_DUAL_RENDER_GUEST_PASS shared=16 isolated=16 exact_pages=32
+SPIN_MIXED_GUEST_PASS shared=8 isolated=8
+serial responses=8 receive_peak=1
+concurrent responses=8 receive_peak=4
+pooled workers=4 responses=16
+SPIN_ACTOR_PROFILES_GUEST_PASS unary=8 serial=8 concurrent=8 pooled=16
+SPIN_LOCAL_CANDIDATE_TESTS_PASS programs=2 modules=2 linked_executed=4 linked_blocked_not_executed=0

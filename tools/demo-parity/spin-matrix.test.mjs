@@ -1,54 +1,99 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {inventory, receipts, run} from './spin-matrix.mjs';
+import {fileURLToPath} from 'node:url';
+import {javaLane, nominalLane, passed, receiptManifest, receipts, run} from './spin-matrix.mjs';
 
-// Reduced receipt schema. The new actor-profile lines represent required
-// future execution evidence, not an already-passing full guest run.
-const lines = [
-  "BOUNDED_HTML_TEXT_GUEST_PASS",
-  "HTML_TEXT_GUEST_PASS=42",
-  "{\"checks\": 144, \"functional_checks\": 119, \"raw_wire_checks\": 25, \"result\": \"PASS\"}",
-  "{\"fixture\": \"profiled-concurrent-server.atto\", \"shared\": 16, \"isolated\": 16, \"accepted\": 33, \"completed\": 33, \"active\": 0, \"peak_active\": 12, \"routing_samples\": 32, \"result\": \"PASS\"}",
-  "SPIN_DUAL_RENDER_GUEST_PASS shared=16 isolated=16 exact_pages=32",
-  "SPIN_MIXED_GUEST_PASS shared=8 isolated=8",
-  "serial responses=8 receive_peak=1",
-  "concurrent responses=8 receive_peak=4",
-  "pooled workers=4 responses=16",
-  "SPIN_ACTOR_PROFILES_GUEST_PASS unary=8 serial=8 concurrent=8 pooled=16",
-  "SPIN_LOCAL_CANDIDATE_TESTS_PASS programs=18 modules=6 linked_executed=4 linked_blocked_not_executed=0"
-];
-const expected = {programs:18, modules:6, linked:4};
-test('requires every independent receipt',()=>{
-  assert.equal(receipts(lines.join('\n'),expected),true);
-  for (const i of lines.keys()) {
-    assert.equal(receipts(lines.filter((_,j)=>i!==j).join('\n'),expected),false);
+test('the CLI follows a symlinked parent directory instead of silently succeeding',()=>{
+  const dir = mkdtempSync(join(tmpdir(),'spin-cli-'));
+  try {
+    symlinkSync(fileURLToPath(new URL('.',import.meta.url)),join(dir,'tools'),'dir');
+    const result = spawnSync(process.execPath,
+      [join(dir,'tools','spin-matrix.mjs'),dir,join(dir,'missing-config.json')],{encoding:'utf8'});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/ENOENT.*missing-config\.json/);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('the hosted runtime cannot supply the direct compiler result',()=>{
+  const aot = {status:'PASSED_SUITE'}, graal = {status:'PASSED_HOSTED_SUITE'};
+  const three = {llvm:aot,net:aot,cranelift:aot};
+  const complete = {...three,java:aot,graal};
+  assert.equal(passed(complete),true);
+  for (const name of Object.keys(complete)) {
+    const missing = {...complete};
+    delete missing[name];
+    assert.equal(passed(missing),false,name);
+    assert.equal(passed({...complete,[name]:{status:'PARTIAL'}}),false,name);
+  }
+  assert.equal(passed({...three,java:aot,graal:aot}),false);
+  assert.equal(passed({...three,java:graal,graal:aot}),false);
+  assert.equal(passed({...three,graal}),false);
+  assert.equal(passed({...three,java:graal}),false);
+  assert.equal(passed({...three,java:{status:'FAILED'},graal}),false);
+});
+test('reject swapped checkouts, probes and adapters before launching a compiler',()=>{
+  const direct = '/spin/scripts/adapters/java-native.sh';
+  const hosted = '/spin/scripts/adapters/graal-guest.sh';
+  const retired = '/spin/scripts/adapters/java-candidate.sh';
+  const java = 'git@github.com:atto-lang/atto-source.java.git';
+  const graal = 'https://github.com/atto-lang/atto-source.graal.git';
+  assert.equal(javaLane('java',java,'/spin',direct,direct).mode,'direct-native-image');
+  assert.equal(javaLane('graal',graal,'/spin',hosted,hosted).mode,'hosted-truffle');
+  assert.equal(javaLane('java',java,'/spin',direct).repository,'atto-source.java');
+  assert.throws(()=>javaLane('graal',graal,'/spin',retired,retired),/probe/);
+  for (const [name,origin,correct,wrong,other] of [
+    ['java',java,direct,hosted,graal],['graal',graal,hosted,direct,java]
+  ]) {
+    assert.throws(()=>javaLane(name,other,'/spin',correct,correct),/checkout/);
+    assert.throws(()=>javaLane(name,origin+'.other','/spin',correct,correct),/checkout/);
+    assert.throws(()=>javaLane(name,origin,'/spin',wrong,correct),/probe/);
+    assert.throws(()=>javaLane(name,origin,'/spin',correct,wrong),/execution/);
   }
 });
-test('rejects partial work, missing overlap, leaks and skipped guests',()=>{
-  for (const [from,to] of [['"checks": 144','"checks": 143'],['"active": 0','"active": 1'],
-    ['"peak_active": 12','"peak_active": 1'],['exact_pages=32','exact_pages=31'],
-    ['linked_blocked_not_executed=0','linked_blocked_not_executed=1'],
-    ['serial responses=8 receive_peak=1','serial responses=8 receive_peak=2'],
-    ['concurrent responses=8 receive_peak=4','concurrent responses=8 receive_peak=1'],
-    ['pooled workers=4 responses=16','pooled workers=5 responses=16']]) {
-    assert.equal(receipts(lines.join('\n').replace(from,to),expected),false);
+
+test('native nominal probes use the matching compiler and tracked adapter',()=>{
+  for (const [backend, binary, driver] of [
+    ['llvm','atto-llvm','scripts/replay-native-nominal-source.py'],
+    ['net','oresnet','verification/run-native-source.py'],
+    ['cranelift','orescranelift','scripts/replay-cranelift-native.py']
+  ]) {
+    const origin = 'https://github.com/atto-lang/atto-source.'+backend+'.git';
+    const probe = '/compiler/build/'+binary, adapter = '/compiler/'+driver;
+    const lane = nominalLane(backend,origin,'/compiler',probe,adapter);
+    assert.equal(lane.label,backend+'-nominal');
+    assert.equal(lane.adapter,driver);
+    assert.deepEqual(nominalLane(backend,origin,'/compiler',probe),lane);
+    assert.throws(()=>nominalLane(backend,origin+'.other','/compiler',probe,adapter),/checkout/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler','/compiler-copy/'+binary,adapter),/built/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler',probe+'.other',adapter),/built/);
+    assert.throws(()=>nominalLane(backend,origin,'/compiler',probe,'/other/'+driver),/adapter/);
   }
+  assert.throws(()=>nominalLane('java','https://github.com/atto-lang/atto-source.java','/compiler','/compiler/atto-llvm'),/checkout/);
 });
-test('requires the exact program and module counts of the checkout',()=>{
-  const log = lines.join('\n');
-  for (const [from,to] of [['programs=18','programs=1'],['programs=18','programs=17'],['modules=6','modules=1'],
-    ['modules=6','modules=7']]) assert.equal(receipts(log.replace(from,to),expected),false);
-  assert.equal(receipts(log,{...expected, programs:22}),false);
-  assert.equal(receipts(log,{...expected, linked:3}),false);
+
+test('the Rust checker accepts the complete portable replay and rejects contradictory rows',()=>{
+  const tests = spawnSync('cargo',['test','--locked','--manifest-path',receiptManifest],{encoding:'utf8'});
+  assert.equal(tests.status,0,tests.stdout+tests.stderr);
+  const execution = readFileSync(new URL('./spin-receipts/src/valid.txt',import.meta.url),'utf8');
+  const sources = execution.split('\n').filter(line=>/^(CHECK|MODULE|LINKED CANDIDATE)/.test(line))
+    .map(line=>line.split(': ')[1]);
+  const probes = sources.filter(p=>!p.startsWith('src/') && p!=='examples/render_support/page.atto');
+  const probe = ['CONTROL java',...probes.map(p=>'PROBE java '+p),
+    'COMPILE_ONLY backend=java passed=6 failed=0 guest_execution=NOT_EXECUTED'].join('\n');
+  const row = {backend:'java',spin:'spin-commit',compiler:'compiler-commit',adapter:'adapter-blob',
+    router:'router-commit',router_baseline:'historical-compiler',
+    router_guests:['tests/router_semantics.atto','tests/guest_a.atto'],sources,probe,execution};
+  assert.deepEqual(receipts(row),{programs:2,modules:2,linked:4,router:2});
+  assert.throws(()=>receipts({...row,router_guests:[...row.router_guests,'tests/guest_b.atto']}),/missing ROUTER/);
+  assert.throws(()=>receipts({...row,router_guests:[...row.router_guests,'tests/guest_a.atto']}),/repeated router/);
+  assert.throws(()=>receipts({...row,backend:'graal'}),/CONTROL/);
+  assert.throws(()=>receipts({...row,execution:execution+'serial responses=8 receive_peak=2'}),/serial/);
 });
-test('counts sources in the classes the Spin script uses',()=>{
-  assert.deepEqual(inventory(['src/http.atto','examples/render_support/page.atto','examples/mixed.atto',
-    'tests/server.atto','tests/fixtures/html-text-width-v1.atto']),{programs:2, modules:2, linked:1});
-});
+
 test('a timeout keeps partial output and kills grandchildren in other process groups',async()=>{
   const dir = mkdtempSync(join(tmpdir(),'spin-matrix-'));
   try {
