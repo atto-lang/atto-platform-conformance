@@ -9,9 +9,19 @@ failure or an unexecuted case is insufficient evidence.
 | typed-ask | A second request consumes the first reply. |
 | correlated | Two outstanding requests use both spellings and await in reverse order. |
 | stopped | A request to a retired target settles with a transport error. |
+| deadline | A zero budget fails before admission. A later timed ask succeeds. |
+| reject-timeout-type | The timeout must be an integer. |
+| reject-timeout-positional | A second argument must carry the timeout_ms label. |
 | reject-bare-handler | A handler must declare its ActorMail envelope. |
 | reject-request-type | The actor accepts the declared request class. |
 | reject-reply-type | The reply must match the UnaryRequest result type. |
+
+The optional `timeout_ms` on `ask` accepts 0 through 2147483647.
+Zero expires immediately. Out-of-range budgets return an error before
+admission. A positive budget fences reply commit using a monotonic clock.
+Timing out does not undo effects of a turn already in progress. The local
+Wasm host executes a turn synchronously and checks elapsed time on return.
+An omitted budget preserves the original request lifetime.
 
 Build the compiler in each matching checkout. Use absolute paths. The LLVM
 and Cranelift runners need the native CLI runtime in the LLVM checkout.

@@ -11,8 +11,9 @@ import assert from 'node:assert/strict';
 
 const [backend, checkout, executable, runtime] = process.argv.slice(2);
 const fixtures = fileURLToPath(new URL('../fixtures/actor-api-v1/', import.meta.url));
-const positive = ['typed-ask', 'correlated', 'stopped'];
-const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline'];
+const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
+  'reject-timeout-type', 'reject-timeout-positional'];
 const names = [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
@@ -40,13 +41,26 @@ function java() {
   const suite = 'dev.oreslang.runtime.SourceTypedActorRequestGuestTest';
   const xml = join(checkout, 'target/surefire-reports/TEST-' + suite + '.xml');
   rmSync(xml, { force: true });
-  success(run('mvn', ['-B', '-q', '-Dtest=' + suite, 'test']));
+  const goal = process.env.ATTO_PRECOMPILED_JAVA === '1' ? 'surefire:test' : 'test';
+  report.mavenGoal = goal;
+  success(run('mvn', ['-B', '-q', '-Dtest=' + suite, goal]));
+  const source = readFileSync(join(checkout, 'src/test/java/dev/oreslang/runtime/SourceTypedActorRequestGuestTest.java'), 'utf8');
   const result = readFileSync(xml, 'utf8');
   assert.doesNotMatch(result, /<(failure|error|skipped)\b/);
   for (const [cases, test] of [[positive, 'askAndReplyUseCorrelatedOwnedRequests'], [negative, 'refuseInvalidMail']]) {
     const found = [...result.matchAll(/<testcase name="([^"]+)"/g)].filter(match => match[1].startsWith(test));
     assert.equal(found.length, cases.length);
-    cases.forEach((name, i) => report.cases.push({ name, sha256: hashes[name], junit: found[i][1] }));
+    // Surefire uses the parameter index even with a JUnit display name.
+    const method = source.indexOf('void ' + test + '(String name)');
+    assert.ok(method > 0);
+    const annotation = source.slice(source.lastIndexOf('@org.junit.jupiter.params.provider.ValueSource', method), method);
+    const parameters = [...annotation.matchAll(/"([a-z-]+)"/g)].map(match => match[1]);
+    assert.deepEqual(parameters.toSorted(), cases.toSorted());
+    for (const name of cases) {
+      const junit = test + '(String)[' + (parameters.indexOf(name) + 1) + ']';
+      assert.ok(found.some(match => match[1] === junit), 'missing ' + junit);
+      report.cases.push({ name, sha256: hashes[name], junit });
+    }
   }
   report.surefire = digest(xml);
 }
@@ -70,7 +84,9 @@ function guest(name) {
   if (negative.includes(name)) {
     assert.ok(compiled.status > 0, name + ' compiled unexpectedly');
     const diagnostic = String(compiled.stderr).trim();
-    assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE)/i, name);
+    assert.match(diagnostic, /E_NOMINAL_SOURCE|NET_NOMINAL_(ACTOR|TYPE|PARSE|SYNTAX)/i, name);
+    if (name === 'reject-timeout-type') assert.match(diagnostic, /bool/i);
+    if (name === 'reject-timeout-positional') assert.match(diagnostic, /timeout_ms/);
     item.diagnostic = diagnostic.split('\n')[0];
   } else {
     success(compiled);
@@ -104,6 +120,8 @@ try {
     for (const name of names) guest(name);
   }
   assert.deepEqual(source(checkout), report.compiler);
+  assert.deepEqual(source(fixtures), report.fixtures);
+  if (report.runtime) assert.deepEqual(source(runtime), report.runtime);
   for (const name of names) assert.equal(digest(input(name)), hashes[name]);
   console.log(JSON.stringify(report, null, 2));
 } finally {

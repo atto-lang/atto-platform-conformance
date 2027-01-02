@@ -1,0 +1,65 @@
+{
+  "backend": "rs",
+  "compiler": {
+    "commit": "6355cdc1611043de0c13f1a05bfc58e2e47bbb1f",
+    "tree": "a808ff27cc8edc6c9761d9db34609edbbb7fd807",
+    "dirty": false
+  },
+  "fixtures": {
+    "commit": "f7c30df88d423b0bad6d74390d16377c8674371a",
+    "tree": "2654504e73de4f7bd949ec47e2ef0200c84bc8de",
+    "dirty": false
+  },
+  "cases": [
+    {
+      "name": "typed-ask",
+      "sha256": "eeed2eaca49868a6da554c6b76cf6109a0ad009cf8ea26eff5d618b41540cfd7",
+      "binary": "ca2e552919ffb548ff5283e40c1dd85a424cad3cb80c5cb7ce99301a10d58477",
+      "output": "42"
+    },
+    {
+      "name": "correlated",
+      "sha256": "52b4c1d1ce26757df792d3fb059c4db9285b14ddff8719d9a361d3307ddc382b",
+      "binary": "4efec1edeab328aec6814f7e3491d2ec02c45ccf78c4bd9121fcd2cdfa801cbf",
+      "output": "42"
+    },
+    {
+      "name": "stopped",
+      "sha256": "a6d5995032aef9cc5bc3dae8c481eb34692e79c6c2199f862fc29f3a8f68f80b",
+      "binary": "0c3d04f062fc6c7318682177160cea920ffdf41b4719ae05d8826cb4a8196877",
+      "output": "42"
+    },
+    {
+      "name": "deadline",
+      "sha256": "256cdec47ac4c33385eaceb5912f663f1b3ec8ea35d60147efb776ba4619ec66",
+      "binary": "d4b255392ca5307e23b510f0a184b057d7d5a9da1f66fe7e97695d071786bb02",
+      "output": "42"
+    },
+    {
+      "name": "reject-bare-handler",
+      "sha256": "10de7240551907328639754790034d8d798257c1076189d49bf0ba882703e35a",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: actor receive signature mismatch"
+    },
+    {
+      "name": "reject-request-type",
+      "sha256": "11bbffcbc8d55b32457f11331096d670d803f0fbc99dd51d4bc69d2d363ef22f",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: actor request requires nominal owner in callable main"
+    },
+    {
+      "name": "reject-reply-type",
+      "sha256": "54f777043334558ec4bd758b51ed0faa7563e2fbca3daef97dd4dc3ad489b593",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable $actor_0"
+    },
+    {
+      "name": "reject-timeout-type",
+      "sha256": "e5faf8c36571a6a405e1ead86a726f9e0404980a6476dc78393a4fe68454add3",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: type mismatch: expected Int, found Bool in callable main"
+    },
+    {
+      "name": "reject-timeout-positional",
+      "sha256": "773f683252664ecc731a674b88bbf0229de5f5cbad0db5b6990aee2b37f8cc1f",
+      "diagnostic": "atto-nominal-wasm: E_NOMINAL_SOURCE: expected message and optional timeout_ms on ask in callable main"
+    }
+  ],
+  "compilerBinary": "eed63c323b5306eefb18be0f59267d9b37f7481120d410422b7d435999d4b20c"
+}
