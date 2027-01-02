@@ -1,0 +1,2 @@
+async fnc ready(): int { rt cooperate; return 42; }
+pub async fnc main(): int { val Future<int> pending = task { return ready(); }; return await pending; }

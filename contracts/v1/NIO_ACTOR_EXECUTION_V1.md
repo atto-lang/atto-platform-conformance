@@ -6,12 +6,48 @@ This document defines observable safety and ownership requirements. It is not a 
 
 ## 1. Asynchronous I/O and reactor ownership
 
-1. Guest I/O advertised as nonblocking MUST NOT park an ordinary actor, CONTROL, or root execution carrier while waiting for external readiness or completion. A pending operation suspends logical work and returns physical execution capacity to its scheduler.
+1. Every compiler and runtime MUST use nonblocking I/O for guest operations. A pending operation suspends logical work and returns physical execution capacity to its scheduler. It MUST NOT park an ordinary actor, CONTROL, or root execution carrier while waiting for external readiness or completion.
 2. A reactor/readiness/completion thread MAY block only in the host/kernel readiness mechanism and MAY perform bounded host bookkeeping. It MUST NOT execute guest code, arbitrary Future subscribers, or actor callbacks.
 3. Completion records MUST be bounded, ownership-tagged, generation-fenced, and safe under cancellation, close, descriptor reuse, and stale completion races.
 4. Guest continuation resumption MUST be enqueued to the owning scheduler/domain. A backend MAY use a bounded host-only bootstrap/helper worker to make a cold scheduler runnable, but that worker MUST NOT execute guest completion code, MUST be observable in physical-worker accounting, and MUST NOT consume or starve the final CONTROL progress capacity.
 5. Normal throughput profiles SHOULD avoid resident reactor/carrier workers when no independently runnable work requires them. A backend/profile MAY prestart bounded CONTROL or warm workers as an implementation choice. Such prestart policy is not a source-language semantic and MUST be bounded and observable.
 6. Pending I/O, actors, ActorGroups, mailboxes, suspended continuations, or registered handles MUST NOT consume physical execution-carrier credits merely by existing.
+
+### System calls and stalled peers
+
+The rule applies to every spelling, including any supported `*_blocking` alias.
+Moving a synchronous call onto a worker, virtual thread or host import still
+violates the rule. Use nonblocking descriptors with readiness or an asynchronous
+completion provider. A readiness notification can be stale. Retry without
+blocking and rearm on would-block. A flag alone cannot establish nonblocking
+behavior for regular files. Apply the same rule to name resolution, transport
+setup, data transfer, storage and shutdown. Reject an unsupported path before
+performing its external effect. Only the readiness or completion multiplexer
+may wait for external events.
+
+The [parity inventory](nio-actor-parity-v1.json) requires two independent checks.
+
+* **`nio_nonblocking_syscalls`** — Trace each supported operation from a compiled
+  guest through host imports and helper workers. Record the provider, descriptor
+  generation, nonblocking flags or asynchronous submission, would-block or
+  pending outcome, resumption and close. Exercise stale readiness, a partial
+  write and each supported alias. Reject a blocking retry, hidden synchronous
+  DNS, a worker waiting in a data syscall, or a fallback after cancellation.
+  Missing provider visibility leaves the claim unverified.
+* **`nio_stalled_peer_progress`** — Run the compiled guest with one DATA carrier
+  and a known finite worker budget W. Where admission allows, arm more than W
+  idle reads while reserving capacity for a fresh connection. Have the peer
+  withhold every reply until that connection sends a marker. Require a healthy
+  sibling reply and CONTROL progress before releasing the reads. Then return
+  distinct sequence numbers and check one result per request. Repeat with
+  cancellation and slot reuse. Fail on stale delivery, leaked credits, a
+  missed deadline, or an increase beyond the declared worker budget. If the
+  profile cannot admit this load, reduce W or report the limitation. Never
+  count rejected operations as pending reads.
+
+Record W, pending operations, peak workers, the deadline, marker latency and
+healthy sibling p50/p95/p99 with and without stalls. A fast marker alone
+cannot establish which system calls executed.
 
 ## 2. Physical execution accounting
 
@@ -100,7 +136,7 @@ Separate terminal-journal, lifecycle-observer, telemetry-retention, or restart-p
 
 1. Explicit fail-closed behavior is conforming for unsupported capabilities.
 2. Host primitives, mocks, static contracts, source-free models, or compiler-only checks MUST NOT be reported as proof that guest runtime support exists.
-3. Async-looking APIs MUST NOT silently use blocking host calls when the backend/profile claims nonblocking I/O.
+3. A backend MUST NOT use a blocking host call as an I/O fallback in any profile.
 4. A backend MAY use a host-provided event loop when it cannot own reactor threads, but it MUST verify that the guest operation is genuinely nonblocking and MUST NOT claim thread-count controls the platform does not expose.
 
 ## 8. Evidence boundary

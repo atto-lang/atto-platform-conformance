@@ -1,0 +1,8 @@
+# Cross-backend compiler cache publication contract (candidate)
+Independent abstract references only. No compiler backend qualification or production readiness is asserted.
+
+A worker obtains a ticket bound to a specific compiler session, input revision and unique issuance identity. A successful publication requires the active ticket identity and current revision to match, consumes the ticket, and atomically publishes a result. Cancelled, consumed, stale, foreign-session, or unknown tickets cannot publish. Mutations revoke dependent validations. Exhausted generation or issuance counters deny admission without modifying prior state; never recycle a live namespace by wrapping a counter. A new session requires a distinct session identity and an explicit lifecycle boundary.
+
+The bounded model in formal/exhaustion-exhaustive.c covers one slot, one session, three generations and three globally monotonic issuance identities within that session. It does not implement session identities, concurrent synchronization, persistence or actual compiler data flow. The Rust reference is a cross-check of the admitted-transition model, not a backend implementation.
+
+Backend admission matrix: java, rs, rust, llvm, net, cranelift, wasm, js, forge, wasmtime — all NOT_EXECUTED for this contract. For each backend, bind real compiler-generated artifacts and incremental/full equivalence tests to exact compiler commit/tree, spec and fixture revisions, target/mode, and material execution. Test stale revision, wrong or consumed identity, mutation at limit, issuance at limit, and identical output to a full clean build after successful recomputation. Host abstract references are distinct from compiler qualification.

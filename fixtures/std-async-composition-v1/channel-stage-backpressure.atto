@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 // A15: nobody reads output (capacity 1). With limit 2 the stage takes exactly
 // 2 + 1 items, then the rendezvous producer stalls. Waits for 3 (liveness),
 // then gives the stage time to overrun (bound).
@@ -17,23 +18,23 @@ pub susp fnc main(): void {
         val g = produced.lock();
         g.count = g.count + 1;
       }
-      i = i + 1;
+      set i <- i + 1;
     }
     return;
   };
-  val Future<int> stage = Future.map_limit(input, 2, id, output);
+  val Future<int> stage = future.map_limit(input, 2, id, output);
   let mut int seen = 0;
   while seen < 3 {
     rt cooperate;
     block {
       val g = produced.lock();
-      seen = g.count;
+      set seen <- g.count;
     }
   }
   let mut int spins = 0;
   while spins < 500 {
     rt cooperate;
-    spins = spins + 1;
+    set spins <- spins + 1;
   }
   block {
     val g = produced.lock();

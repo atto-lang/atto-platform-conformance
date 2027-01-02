@@ -5,8 +5,8 @@ import {auditActorExecutionJob} from '../bin/actor-execution-run-gate.mjs';
 const head = 'a'.repeat(40);
 const base = () => ({
   backend:'java-graalvm', expectedHead:head,
-  run:{id:123,head_sha:head,status:'completed',conclusion:'success'},
-  job:{id:456,run_id:123,status:'completed',conclusion:'success',runner_id:789,
+  run:{run_attempt:2,id:123,head_sha:head,status:'completed',conclusion:'success'},
+  job:{head_sha:head,run_attempt:2,id:456,run_id:123,status:'completed',conclusion:'success',runner_id:789,
     runner_name:'GitHub Actions 7',steps:[
       {number:1,name:'checkout exact head',status:'completed',conclusion:'success'},
       {number:2,name:'test actor guest fixture',status:'completed',conclusion:'success'},
@@ -49,15 +49,24 @@ test('no external runner, no valid job snapshot and job failures deny',()=>{
   assert.equal(status(x),'infrastructure-blocked');
 });
 test('unknown backends and non-SHA expectations cannot be audited',()=>{
-  for(const mutate of [x=>x.backend='java',x=>x.expectedHead='short',
+  for(const mutate of [x=>x.backend='java',x=>x.expectedHead='short',x=>x.expectedHead=[head],
     x=>x.expectedHead='B'.repeat(40)]){
     const x=base();mutate(x);assert.throws(()=>auditActorExecutionJob(x),TypeError);
   }
 });
-test('all six backends share the same admission triage',()=>{
-  for(const backend of ['java-graalvm','llvm-native','wasm','forge','net-native-aot','cranelift-native']){
+test('all seven backends share the same admission triage',()=>{
+  for(const backend of ['java-graalvm','llvm-native','wasm','forge','net-native-aot','cranelift-native','rust-native']){
     const x=base();x.backend=backend;
     assert.equal(status(x),'candidate-only',backend);
+    x.job.steps=[];
+    assert.equal(status(x),'infrastructure-blocked',backend);
+  }
+});
+test('previous attempts, wrong job heads and malformed names cannot qualify',()=>{
+  for(const mutate of [x=>x.job.run_attempt=1,x=>delete x.run.run_attempt,
+    x=>delete x.job.run_attempt,x=>x.job.head_sha='b'.repeat(40),
+    x=>delete x.job.head_sha,x=>x.job.steps[1].name=['test']]){
+    const x=base();mutate(x);assert.equal(status(x),'execution-incomplete');
   }
 });
 

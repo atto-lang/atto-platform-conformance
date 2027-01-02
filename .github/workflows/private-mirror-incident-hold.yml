@@ -8,6 +8,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: private-mirror-incident-hold-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   fail-closed-export-admission:
     # External heads must FAIL, not be skipped and mistaken for passing.
@@ -44,7 +49,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 1
+          # One test reads fixtures at the older commits its receipts name.
+          fetch-depth: 0
           persist-credentials: false
       - name: Confirm exact source-repository head
         env:
@@ -73,6 +79,6 @@ jobs:
       - name: Execute full source-local Node conformance suite
         run: |
           set -euo pipefail
-          node --test
+          npm test
           echo "CONFORMANCE_NODE_SUITE_EXECUTED=true"
           echo "PRIVATE_SOURCE_MIRROR=NOT_PERFORMED"

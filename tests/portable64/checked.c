@@ -81,9 +81,67 @@ word checked(word *p, word mode) {
     return 0;
 }
 
+// Signed int bit patterns. Counts are full-width, never implicitly masked.
+// Modes are <<<, >>> and ashr. Unsigned intermediates avoid signed C shifts.
+static word checked_shift(pair x, pair count, word op, pair *out) {
+    if (count.hi || count.lo >= 64 || op > 2) return 1;
+    word k = count.lo;
+    word fill = op == 2 ? 0u - (x.hi >> 31) : 0;
+    if (k >= 32) {
+        x = op == 0 ? (pair){0, x.lo} : (pair){x.hi, fill};
+        k -= 32;
+    }
+    // k == 0 also covers an exact word shift. Never shift a C word by 32.
+    if (k) {
+        if (op == 0) {
+            x.hi = (x.hi << k) | (x.lo >> (32 - k));
+            x.lo <<= k;
+        } else {
+            x.lo = (x.lo >> k) | (x.hi << (32 - k));
+            x.hi = (x.hi >> k) | (fill << (32 - k));
+        }
+    }
+    *out = x;
+    return 0;
+}
+
 #ifndef SHARED
 #include "vectors.h"
+// Unsigned ABI byte counts. Compute offset only after proving the full
+// product and span fit. The destination remains unchanged on rejection.
+typedef __UINT64_TYPE__ wide;
+static wide decode(const word *p) {
+    return ((wide)p[1] << 32) | p[0];
+}
+
+static word element_span(const word *v, __UINTPTR_TYPE__ *out) {
+    wide index = decode(v), stride = decode(v + 2);
+    wide width = decode(v + 4), capacity = decode(v + 6);
+    if (!stride || capacity > __UINTPTR_MAX__) return 0;
+    word p[] = {v[0], v[1], v[2], v[3], 0, 0};
+    if (checked(p, 4)) return 0;
+    wide offset = decode(p + 4);
+    if (offset > capacity || width > capacity - offset) return 0;
+    *out = (__UINTPTR_TYPE__)offset;
+    return 1;
+}
+
 unsigned run(void) {
+    for (unsigned i = 0; i < sizeof shifts / sizeof *shifts; ++i) {
+        const word *v = shifts[i];
+        pair out = {123, 456};
+        word status = checked_shift((pair){v[0],v[1]}, (pair){v[2],v[3]}, v[4], &out);
+        if (status != v[5] || out.lo != v[6] || out.hi != v[7])
+            return 2000000u + i;
+    }
+    for (unsigned i = 0; i < sizeof spans / sizeof *spans; ++i) {
+        const word *v = spans[i];
+        __UINTPTR_TYPE__ out = 123;
+        word ok = element_span(v, &out);
+        const word *expected = v + (ADDRESS_BITS == 32 ? 8 : 11);
+        if (ok != expected[0] || out != decode(expected + 1))
+            return 1000000u + i;
+    }
     for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
         const word *v = cases[i];
         word p[] = {v[0], v[1], v[2], v[3], 123, 456};

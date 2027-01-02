@@ -1,9 +1,10 @@
-name: Local binding aliases v2 four actual compiler lanes
+name: Local binding aliases v2 five compiler lanes and XOR round trips
 on:
   pull_request:
     paths:
       - 'contracts/local-binding-alias-v2.json'
       - 'bin/verify-local-binding-alias-v2.mjs'
+      - 'bin/verify-xor-roundtrip-v2.mjs'
       - 'bin/local-binding-evidence.mjs'
       - 'bin/local-binding-diagnostic.mjs'
       - '.github/workflows/local-binding-alias-v2.yml'
@@ -12,12 +13,18 @@ on:
     paths:
       - 'contracts/local-binding-alias-v2.json'
       - 'bin/verify-local-binding-alias-v2.mjs'
+      - 'bin/verify-xor-roundtrip-v2.mjs'
       - 'bin/local-binding-evidence.mjs'
       - 'bin/local-binding-diagnostic.mjs'
       - '.github/workflows/local-binding-alias-v2.yml'
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: local-binding-alias-v2-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   guests:
     runs-on: ubuntu-24.04
@@ -44,13 +51,18 @@ jobs:
           }
           node --check bin/verify-local-binding-alias-v2.mjs
           fetch_exact atto-source.rs d87f9b06aa0a48f6306ad9124ca7864bac870928
-          fetch_exact atto-source.js 3f5e9b4b4fa06ff2371d2632c12493b468d2e044
+          fetch_exact atto-source.js aa9a5d48f0c9d45e99e052e9677fdf8fcc2219ed
           (cd "$RUNNER_TEMP/atto-source.rs" && cargo build --locked --bin attoc)
           RS_ATTOC="$RUNNER_TEMP/atto-source.rs/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs rs
-          JS_COMPILER="$RUNNER_TEMP/atto-source.js/src/program-v2.mjs" node bin/verify-local-binding-alias-v2.mjs js
+          export JS_WORKER_COMPILER="$RUNNER_TEMP/atto-source.js/src/transpile-worker.mjs"
+          export JS_COMPILER="$RUNNER_TEMP/atto-source.js/src/program-v2.mjs"
+          node bin/verify-local-binding-alias-v2.mjs js
+          node bin/verify-local-binding-alias-v2.mjs js-worker
           fetch_exact atto-source.llvm 8590f9e97cff5a7b6c9e1e7b1cc636a9161988a0
-          fetch_exact atto-source.forge d3dc24b22a720b99730ec83c4bc24f1c521f100a
+          fetch_exact atto-source.forge 086c454dcc573dfa7a6c73de7e20a6e180ddb715
           (cd "$RUNNER_TEMP/atto-source.llvm/frontend" && cargo build --locked --bin attoc)
           c++ -std=c++20 -O1 -Wall -Wextra -Werror -pedantic -I"$RUNNER_TEMP/atto-source.forge/include" "$RUNNER_TEMP/atto-source.forge/tools/forge_scalar.cpp" -o "$RUNNER_TEMP/forge_scalar"
           LLVM_BROWSER_ATTOC="$RUNNER_TEMP/atto-source.llvm/frontend/target/debug/attoc" node bin/verify-local-binding-alias-v2.mjs llvm-browser
-          FORGE_SCALAR="$RUNNER_TEMP/forge_scalar" FORGE_INCLUDE="$RUNNER_TEMP/atto-source.forge/include" node bin/verify-local-binding-alias-v2.mjs forge
+          export FORGE_SCALAR="$RUNNER_TEMP/forge_scalar" FORGE_INCLUDE="$RUNNER_TEMP/atto-source.forge/include"
+          node bin/verify-local-binding-alias-v2.mjs forge
+          node bin/verify-xor-roundtrip-v2.mjs

@@ -1,0 +1,2 @@
+// café
+pub fnc main(): int { return missing; }

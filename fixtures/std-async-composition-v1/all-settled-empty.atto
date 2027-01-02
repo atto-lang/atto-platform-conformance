@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
-  stdio.stdout.write(await Future.all_settled([]));
+  stdio.stdout.write(await future.all_settled<int>([]));
 }

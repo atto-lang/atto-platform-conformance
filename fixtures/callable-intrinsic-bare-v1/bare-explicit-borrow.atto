@@ -1,7 +1,7 @@
 define class Foo as
   pub let int value = 42;
 end
-fnc inspect(borrow! Foo f): int { return f.value; }
+fnc inspect(Foo f): int { return f.value; }
 pub fnc main(): int {
   let item = new Foo();
   let n = inspect.call borrow! item;

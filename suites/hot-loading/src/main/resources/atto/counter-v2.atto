@@ -1,0 +1,48 @@
+// A request owns a stateful actor for two mailbox turns. Generation replacement
+// must preserve the old actor while its owning request awaits network I/O.
+define actor Counter as
+  let int count;
+  let int turns;
+  on_start(): void { self.count = 10; self.turns = 0; return; }
+  receive(ActorMail<int> mail): void {
+    self.count = self.count + 2;
+    self.turns = self.turns + 1;
+    self.send(self.count);
+    if self.turns == 2; do self.end(); fi
+    return;
+  }
+  @Implements
+  tear_down(): void { self.send(self.count + 1000); return; }
+end
+
+pub routine main(): void { return; }
+
+pub async routine request(port: int): int {
+  val worker = spawn Counter();
+  await worker.get_ready();
+  worker.send(port);
+  val first_step = await worker.outputs.next();
+  if first_step.done; do return -1; fi
+  val first = first_step.value.unwrap();
+  // The request remains in flight and owns the live actor across this I/O wait.
+  // After cutover it sends a second message to the same old actor.
+  val socket = await network.connect("127.0.0.1", port);
+  val command = (await socket.read_line()).unwrap();
+  if command != "release"; do val invalid = arr[1][port]; fi
+  await socket.close();
+  worker.send(port);
+  val second_step = await worker.outputs.next();
+  if second_step.done; do return -2; fi
+  val second = second_step.value.unwrap();
+  val cleanup_step = await worker.outputs.next();
+  if cleanup_step.done; do return -3; fi
+  val cleanup = cleanup_step.value.unwrap();
+  await worker.get_done();
+  // Check each observed mailbox value without a checked nominal cast.
+  if first.value != 12; do return -4; fi
+  if second.value != 14; do return -5; fi
+  if cleanup.value != 1014; do return -6; fi
+  val terminal = await worker.outputs.next();
+  if terminal.done != true; do val invalid = arr[1][port]; fi
+  return 1214;
+}

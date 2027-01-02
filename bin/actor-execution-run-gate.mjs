@@ -8,7 +8,7 @@
 const HEX40 = /^[0-9a-f]{40}$/;
 const SUPPORTED = new Set([
   'java-graalvm', 'llvm-native', 'wasm', 'forge',
-  'net-native-aot', 'cranelift-native',
+  'net-native-aot', 'cranelift-native', 'rust-native',
 ]);
 function isId(v) {
   return Number.isSafeInteger(v) && v > 0;
@@ -23,7 +23,7 @@ function isNonempty(v) {
  */
 export function auditActorExecutionJob({backend, expectedHead, run, job} = {}) {
   if (!SUPPORTED.has(backend)) throw new TypeError('unknown actor backend');
-  if (!HEX40.test(expectedHead || '')) throw new TypeError('expected PR head must be a lowercase Git SHA');
+  if (typeof expectedHead !== 'string' || !HEX40.test(expectedHead || '')) throw new TypeError('expected PR head must be a lowercase Git SHA');
   const blockers = [];
   if (!run || typeof run !== 'object' || Array.isArray(run) ||
       !job || typeof job !== 'object' || Array.isArray(job)) {
@@ -48,10 +48,14 @@ export function auditActorExecutionJob({backend, expectedHead, run, job} = {}) {
   if (run.conclusion !== 'success' || job.conclusion !== 'success') {
     blockers.push('workflow or job did not succeed');
   }
+  if (job.head_sha !== expectedHead) blockers.push('job head SHA differs from pinned PR head');
+  if (!isId(run.run_attempt) || job.run_attempt !== run.run_attempt) {
+    blockers.push('missing or mismatched run attempt');
+  }
   const stepNumbers = new Set();
   let hadExecutedTest = false;
   for (const step of steps) {
-    if (!step || !isId(step.number) || stepNumbers.has(step.number)) {
+    if (!step || typeof step.name !== 'string' || !isId(step.number) || stepNumbers.has(step.number)) {
       blockers.push('invalid or duplicate job step number');
       continue;
     }

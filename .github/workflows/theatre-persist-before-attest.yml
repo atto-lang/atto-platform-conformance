@@ -4,6 +4,11 @@ on:
     paths: ['formal/theatre-persist-before-attest.mjs','.github/workflows/theatre-persist-before-attest.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: theatre-persist-before-attest-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   model:
     runs-on: ubuntu-24.04

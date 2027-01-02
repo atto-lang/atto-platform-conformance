@@ -1,0 +1,33 @@
+name: Original model evaluator reference and mutation validation
+on:
+  pull_request:
+    paths:
+      - 'benchmark/model-evaluator/**'
+      - '.github/workflows/model-evaluator-reference.yml'
+permissions:
+  contents: read
+jobs:
+  evaluator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact candidate and execute trusted reference tests
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          cd benchmark/model-evaluator
+          test "$(git hash-object evaluator/tests.rs)" = 7e6c6ef07a951bc3ac441f93de4e9625b5eb32e6
+          test "$(git hash-object reference/candidate.rs)" = afbd594b7e3ef95094087f16e20cccf7b58c2e8e
+          test "$(git hash-object controls/forward_dependency.rs)" = accc6be177262873309eb5a10b9b11a80afbacbc
+          test "$(git hash-object controls/ignored_handler.rs)" = 7dfd38f5a133c023553c4c3f4d67570d2f3a1c16
+          test "$(git hash-object controls/wrapping.rs)" = 98723c239300ac5f6deb41b68ff77596abac2df8
+          bash validate.sh
+          git diff --exit-code HEAD --

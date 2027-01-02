@@ -1,0 +1,6 @@
+fnc fail_with(rebind Error reason): (fnc() => int) { return || : int -> { throw! reason; }; }
+pub fnc main(): int {
+    stdio.println("ran");
+    val f = fail_with(new Error("stop"));
+    try { return f(); } catch (e) { return 42; }
+}

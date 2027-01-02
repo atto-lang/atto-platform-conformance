@@ -1,13 +1,18 @@
 name: Native allocator boundary trace reconciliation
 on:
   pull_request:
-    paths: ['formal/physical-allocator-trace.cpp','formal/physical-allocator-trace.test.mjs','.github/workflows/physical-allocator-trace.yml','formal/physical-receipt-capture-v2.mjs','formal/physical-receipt-physical-reconciliation-v1.mjs']
+    paths: ['formal/physical-allocator-trace.cpp','formal/physical-allocator-trace.check.mjs','.github/workflows/physical-allocator-trace.yml','formal/physical-receipt-capture-v2.mjs','formal/physical-receipt-physical-reconciliation-v1.mjs']
   push:
     branches: [main]
-    paths: ['formal/physical-allocator-trace.cpp','formal/physical-allocator-trace.test.mjs','.github/workflows/physical-allocator-trace.yml','formal/physical-receipt-capture-v2.mjs','formal/physical-receipt-physical-reconciliation-v1.mjs']
+    paths: ['formal/physical-allocator-trace.cpp','formal/physical-allocator-trace.check.mjs','.github/workflows/physical-allocator-trace.yml','formal/physical-receipt-capture-v2.mjs','formal/physical-receipt-physical-reconciliation-v1.mjs']
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: physical-allocator-trace-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   trace:
     runs-on: ubuntu-24.04
@@ -25,7 +30,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           test "$(git hash-object --no-filters formal/physical-allocator-trace.cpp)" = a00bfb99ae039215c3a74c5d9a1ffbe10c9d7396
-          test "$(git hash-object --no-filters formal/physical-allocator-trace.test.mjs)" = ea0f698b4d47332072317e2037da142fa08cad4a
+          test "$(git hash-object --no-filters formal/physical-allocator-trace.check.mjs)" = ea0f698b4d47332072317e2037da142fa08cad4a
           test "$(git hash-object --no-filters formal/physical-receipt-capture-v2.mjs)" = 2f4d7db63c932552172e0e7274e94a1c66228a3a
           test "$(git hash-object --no-filters formal/physical-receipt-physical-reconciliation-v1.mjs)" = 166a1be3a1aeaeed95a0ac2587cc9e05ed235813
           git init -q "$RUNNER_TEMP/provider"
@@ -43,7 +48,7 @@ jobs:
             esac
             "$cxx" -std=c++20 -Wall -Wextra -Werror -pthread "${flags[@]}" -I"$h" 'formal/physical-allocator-trace.cpp' -o "$RUNNER_TEMP/trace-$profile"
             timeout 60 "$RUNNER_TEMP/trace-$profile" > "$RUNNER_TEMP/$profile.trace"
-            timeout 60 node 'formal/physical-allocator-trace.test.mjs' "$RUNNER_TEMP/$profile.trace" | tee "$RUNNER_TEMP/$profile.out"
+            timeout 60 node 'formal/physical-allocator-trace.check.mjs' "$RUNNER_TEMP/$profile.trace" | tee "$RUNNER_TEMP/$profile.out"
             grep -Fx 'NATIVE_TRACE_PASS cases=64 physical=256 logical=512 negative=384' "$RUNNER_TEMP/$profile.out"
           done
           cmp "$RUNNER_TEMP/debug.trace" "$RUNNER_TEMP/optimized.trace"

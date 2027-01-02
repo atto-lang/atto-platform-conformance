@@ -1,0 +1,67 @@
+{
+  "actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "serial-actor-state": {
+    "unsupported": "critical state loan lacks the declared effect"
+  },
+  "actor-method-state": {
+    "direct-write-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-method.atto": {
+      "other": "unbound name self"
+    },
+    "direct-write-in-receive.atto": {
+      "other": "unbound name self"
+    },
+    "direct-read-in-guard.atto": {
+      "other": "unbound name self"
+    },
+    "write-in-read-guard.atto": "state write requires an exclusive critical-write loan"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "take-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "share-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    },
+    "copy-parameter.atto": {
+      "other": "OWNERSHIP_BANG_BACKEND_UNSUPPORTED"
+    }
+  },
+  "class-signature-ownership": {
+    "borrow-parameter.atto": "E_SIGNATURE",
+    "take-parameter.atto": "E_SIGNATURE",
+    "share-parameter.atto": "E_SIGNATURE",
+    "copy-parameter.atto": "E_SIGNATURE"
+  },
+  "call-site-mut": {
+    "mut-argument.atto": {
+      "other": "E_REFINEMENT_BODY"
+    }
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "unexpected token"
+    },
+    "no-value.atto": {
+      "other": "unexpected token"
+    }
+  },
+  "value-conditional-purity": {
+    "prints-in-arm.atto": "E_IF_EFFECT"
+  }
+}

@@ -87,8 +87,8 @@ test('primary rejection must identify the right semantic reason, not an unrelate
   assert.equal(primaryDiagnostic('error: unexpected token near a source echo',cat),false,cat);
   assert.equal(primaryDiagnostic('warning: state loan cannot cooperate',cat),false,cat);
  }
- assert.equal(primaryDiagnostic('error: unexpected token\\nerror: state loan cannot cooperate','loan-suspend'),false);
- assert.equal(primaryDiagnostic('error: state loan cannot cooperate\\nerror: unexpected token','loan-suspend'),true);
+ assert.equal(primaryDiagnostic('error: unexpected token\nerror: state loan cannot cooperate','loan-suspend'),false);
+ assert.equal(primaryDiagnostic('error: state loan cannot cooperate\nerror: unexpected token','loan-suspend'),true);
  assert.equal(primaryDiagnostic('error: state loan cannot cooperate','loan-suspend'),true);
  assert.equal(primaryDiagnostic('error: read-only capability cannot write','read-mutate'),true);
 });

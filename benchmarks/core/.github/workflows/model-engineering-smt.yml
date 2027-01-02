@@ -1,0 +1,33 @@
+name: Model engineering abstract SMT obligations
+on:
+  pull_request:
+    paths:
+      - 'benchmark/model-engineering/**'
+      - '.github/workflows/model-engineering-smt.yml'
+permissions:
+  contents: read
+jobs:
+  abstract-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install solver and identify version
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          z3 --version
+      - name: Replay abstract obligations (not compiler execution)
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          bash benchmark/model-engineering/formal/replay.sh
+          git diff --exit-code HEAD --

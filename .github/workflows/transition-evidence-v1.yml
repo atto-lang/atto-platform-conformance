@@ -1,0 +1,31 @@
+name: Transition evidence v1
+on:
+  pull_request:
+    paths: ['experiments/actor-hsm-v1/**', '.github/workflows/transition-evidence-v1.yml']
+  push:
+    branches: ['research/transition-evidence-v1']
+permissions:
+  contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: transition-evidence-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  inspection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: experiments/actor-hsm-v1
+        run: sh run.sh

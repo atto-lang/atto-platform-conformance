@@ -1,0 +1,5 @@
+pub fnc main(): int {
+    val int step = 2;
+    val (fnc(int) => int) f = |int n| -> n + step;
+    return f(f(36)) + step;
+}

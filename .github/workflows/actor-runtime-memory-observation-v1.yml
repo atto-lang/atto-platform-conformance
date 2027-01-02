@@ -15,7 +15,7 @@ on:
       - 'src/actor-memory-clock-v1.h'
       - 'tests/actor-memory-clock-native-probe.c'
       - 'tests/actor-memory-clock-wasm-probe.c'
-      - 'tests/actor-memory-clock-native-wasm.test.mjs'
+      - 'tests/actor-memory-clock-native-wasm.check.mjs'
       - 'tests/actor-memory-clock-native.test.c'
       - 'tests/run-actor-memory-clock-native-wasm.sh'
       - 'formal/ActorMemoryClockDecimalV1.smt2'
@@ -41,6 +41,11 @@ on:
       - '.github/workflows/actor-runtime-memory-observation-v1.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: actor-runtime-memory-observation-v1-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   reference-and-smt:
     runs-on: ubuntu-24.04
@@ -72,9 +77,9 @@ jobs:
           test "$(git hash-object src/actor-memory-clock-v1.h)" = 'd1c7aa05d1b5a02aa5eaba8e6d6727b5fc641faf'
           test "$(git hash-object tests/actor-memory-clock-native-probe.c)" = '01d8d4a94e015a7b16532a5ce5f06049d3798e2b'
           test "$(git hash-object tests/actor-memory-clock-wasm-probe.c)" = '12e34cb64c8354bf490565295da677b7ae2618a4'
-          test "$(git hash-object tests/actor-memory-clock-native-wasm.test.mjs)" = 'a62822094f4200700e04ca466f50071fe034f645'
+          test "$(git hash-object tests/actor-memory-clock-native-wasm.check.mjs)" = 'a62822094f4200700e04ca466f50071fe034f645'
           test "$(git hash-object tests/actor-memory-clock-native.test.c)" = '59c44f9d72b16b95dcbf6d6a0f6966c679890642'
-          test "$(git hash-object tests/run-actor-memory-clock-native-wasm.sh)" = '95b2cd6957917dda381852d7dbdac91a7128abab'
+          test "$(git hash-object tests/run-actor-memory-clock-native-wasm.sh)" = '9aef1554745de340792cf43757d9c28b40ff5f6a'
           test "$(git hash-object formal/ActorMemoryClockDecimalV1.smt2)" = '4efa32801e9922ff7c6132916c0f18f2306048f2'
           test "$(git hash-object src/actor-memory-ledger-v1.h)" = '25440af849d0a8e2d3f550881cfb7d7d56ebc9b3'
           test "$(git hash-object tests/actor-memory-ledger-probe.c)" = '5e70519f82710a1ffe2fe72f60e0b618000c20ce'

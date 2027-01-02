@@ -1,6 +1,7 @@
-//! Usage: cbc21-upgrade-verdict-parity-v1 VECTORS.tsv llvm=COMPILER java=COMPILER
+//! Usage: cbc21-upgrade-verdict-parity-v1 VECTORS.tsv llvm=COMPILER java=COMPILER rust=COMPILER
 //!
-//! Each vector is written in the backend's own syntax, compiled once to record
+//! Each vector is written in the backend's own syntax (Java and Rust compile
+//! the same file contents), compiled once to record
 //! the old version's manifest, then checked against it as the new version.
 //! A backend that cannot express a field is excluded from that vector only if
 //! its compiler really rejects the source.
@@ -56,6 +57,7 @@ fn vectors(text: &str) -> Result<Vec<Vector<'_>>, String> {
 enum Syntax {
     Llvm,
     Java,
+    Rust,
 }
 
 impl Syntax {
@@ -63,13 +65,18 @@ impl Syntax {
         match name {
             "llvm" => Ok(Self::Llvm),
             "java" => Ok(Self::Java),
+            "rust" => Ok(Self::Rust),
             _ => Err(format!("unknown backend `{name}`")),
         }
     }
 
-    /// Native LLVM actors have initialized int fields only.
+    /// Native LLVM actors have initialized int fields only; Rust requires an initializer.
     fn expresses(self, fields: &[Field]) -> bool {
-        self == Self::Java || fields.iter().all(|f| f.kind == "int" && f.init != "none")
+        fields.iter().all(|f| match self {
+            Self::Llvm => f.kind == "int" && f.init != "none",
+            Self::Java => true,
+            Self::Rust => f.init != "none",
+        })
     }
 
     fn source(self, fields: &[Field]) -> String {
@@ -83,7 +90,7 @@ impl Syntax {
                 };
                 match self {
                     Self::Llvm => format!("  {} {}: {}{init};\n", f.binding, f.name, f.kind),
-                    Self::Java => format!("  {} {} {}{init};\n", f.binding, f.kind, f.name),
+                    Self::Java | Self::Rust => format!("  {} {} {}{init};\n", f.binding, f.kind, f.name),
                 }
             })
             .collect();
@@ -91,7 +98,7 @@ impl Syntax {
             Self::Llvm => format!(
                 "define actor Counter as {{\n{body}  pub fnc on_message(int amount): int {{ return amount; }}\n}}\n"
             ),
-            Self::Java => format!(
+            Self::Java | Self::Rust => format!(
                 "define actor Counter as\n{body}  receive(ActorMail<int> mail): void {{ return; }}\nend\npub routine main(): void {{ return; }}\n"
             ),
         }
@@ -100,7 +107,7 @@ impl Syntax {
     fn mode(self) -> &'static str {
         match self {
             Self::Llvm => "--target=host",
-            Self::Java => "--check",
+            Self::Java | Self::Rust => "--check",
         }
     }
 }
@@ -190,7 +197,7 @@ fn codes(stderr: &str) -> String {
 
 fn run(args: &[String], dir: &Path) -> Result<(), String> {
     let [path, compilers @ ..] = args else {
-        return Err("usage: VECTORS.tsv llvm=COMPILER java=COMPILER".into());
+        return Err("usage: VECTORS.tsv llvm=COMPILER java=COMPILER rust=COMPILER".into());
     };
     let text = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     let vectors = vectors(&text)?;
@@ -286,6 +293,12 @@ mod tests {
                 v.id
             );
         }
+    }
+
+    #[test]
+    fn java_and_rust_compile_the_same_source() {
+        let v = vectors(include_str!("../../../contracts/cbc21-upgrade-verdict-vectors-v1.tsv")).unwrap();
+        assert!(v.iter().all(|v| Syntax::Java.source(&v.new) == Syntax::Rust.source(&v.new)));
     }
 
     #[test]

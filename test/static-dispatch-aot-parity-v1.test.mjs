@@ -212,3 +212,73 @@ for (const profile of ['dev','release','strict-aot','hard-rt'])
         if (profile==='hard-rt')
           assert.throws(()=>checkBindingPlan({...b,timingBounded:false}),/timing bound/);
       });
+
+const nominalHash = '4c55cb940bb554b73f045b61c143c2149fdf69f981e45f3238b23c8a862d4972';
+test('nominal dispatch sources and expectations match chapter 27',()=>{
+  const bytes=readFileSync(new URL('../contracts/nominal-dispatch-v1.json',import.meta.url));
+  assert.equal(hash(bytes),nominalHash);
+  const rows=JSON.parse(bytes);
+  assert.equal(new Set(rows.map(([,source])=>source)).size,12);
+  assert.deepEqual(rows.map(([id,,want])=>[id,want]),[
+    ['interface',[17,27]],['middle',[121,131]],['inherited',[17,27]],
+    ['sibling','incompatible receiver'],['structural','incompatible receiver'],
+    ['hidden','unknown-method'],['arity','wrong-arity'],['unused','missing interface slot'],
+    ['private','incompatible interface slot'],['mutation','incompatible interface slot'],
+    ['override','invalid override visibility'],['cycle','unsupported base class']
+  ]);
+  if(process.env.ATTO_DISPATCH_SPEC!==undefined){
+    const doc=readFileSync(process.env.ATTO_DISPATCH_SPEC,'utf8');
+    assert.deepEqual(doc.match(/<!-- nominal-dispatch-v1 .*? -->/g),
+                     [`<!-- nominal-dispatch-v1 sha256=${nominalHash} -->`]);
+  }
+});
+
+test('effective slots agree with nearest ancestor search for every four-level overload mask',()=>{
+  // Two independent source arities per level. An interface exposes only arity one.
+  for(let mask=0;mask<256;mask++){
+    const defines=(level,arity)=>Boolean(mask & (1 << (2*level+arity)));
+    const effective=[];
+    for(let level=0;level<4;level++){
+      const table=new Map(effective[level-1]);
+      for(const arity of [0,1]) if(defines(level,arity)) table.set(arity,level);
+      effective.push(table);
+    }
+    for(let declared=0;declared<4;declared++) for(let actual=0;actual<4;actual++)
+      for(const arity of [0,1]) for(const viaInterface of [false,true]){
+        const admitted=actual>=declared && (!viaInterface || arity===1);
+        const selected=admitted && effective[declared].has(arity)
+          ? effective[actual].get(arity) : undefined;
+        let first,nearest;
+        for(let i=0;i<=actual;i++) if(defines(i,arity)){first??=i;nearest=i;}
+        const expected=first<=declared && declared<=actual && (!viaInterface || arity===1)
+          ? nearest : undefined;
+        assert.equal(selected,expected);
+      }
+  }
+});
+
+test('mutable interface contracts preserve distinct receiver state and propagate overflow',()=>{
+  const bytes=readFileSync(new URL('../contracts/mutable-interface-dispatch-v1.json',import.meta.url));
+  const digest="c3e61913b44a3b2a407b00d2b6803b33d2233fcbee82aa55a457ca5fe279f2a1";
+  assert.equal(hash(bytes),digest);
+  const rows=JSON.parse(bytes);
+  assert.equal(new Set(rows.map(([source])=>source)).size,12);
+  const calculate=(delta,override)=>{
+    const x=3n+delta;
+    if(x>(1n<<63n)-1n) return 'error 65537';
+    const y=3n+5n;
+    return Number(x+y+7n+override);
+  };
+  assert.deepEqual(rows.map(([,want])=>want),[
+    ...[2n,(1n<<63n)-1n].map(delta=>[10n,20n].map(override=>calculate(delta,override))),
+    'immutable receiver','incompatible interface slot','duplicate-slot',
+    'incompatible interface slot','incompatible interface slot','missing interface slot',
+    'unsupported method result context','unsupported method result context',
+    'unexpected token','unexpected token'
+  ]);
+  if(process.env.ATTO_DISPATCH_SPEC!==undefined){
+    const doc=readFileSync(process.env.ATTO_DISPATCH_SPEC,'utf8');
+    assert.deepEqual(doc.match(/<!-- mutable-interface-dispatch-v1 .*? -->/g),
+                     [`<!-- mutable-interface-dispatch-v1 sha256=${digest} -->`]);
+  }
+});

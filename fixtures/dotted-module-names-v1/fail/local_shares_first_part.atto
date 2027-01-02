@@ -1,0 +1,9 @@
+// expect-error: E_MODULE_PATH_AMBIGUOUS
+// `foo` could be the local or the start of the path.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  const foo = 1;
+  return foo.bar.one() + foo;
+}

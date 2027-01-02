@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Run fixtures/std-async-composition-v1 against one backend command.
+// Run a std.async fixture suite against one backend command.
 //
-//   node bin/std-async-composition-v1.mjs --backend java -- <command...>
+//   node bin/std-async-composition-v1.mjs --backend java [--suite <name>] -- <command...>
+//
+// The suite is a directory in fixtures/, std-async-composition-v1 by default.
 //
 // The command is run once per fixture with the fixture's absolute path
 // appended, e.g. `-- java -cp "$CP" dev.oreslang.launcher.OresMain`.
@@ -12,16 +14,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = join(root, "fixtures", "std-async-composition-v1");
-const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
-
 const argv = process.argv.slice(2);
 const sep = argv.indexOf("--");
 const backendAt = argv.indexOf("--backend");
-if (sep !== 2 || sep === argv.length - 1 || backendAt !== 0 || !argv[1].trim()) {
-  console.error("usage: std-async-composition-v1.mjs --backend <name> -- <command...>");
+const suites = ["std-async-composition-v1", "std-async-library-combinators-v1",
+  "function-type-spellings-v1", "parameter-order-v1", "async-is-susp-v1",
+  "field-receivers-v1", "stored-function-values-v1", "objects-in-lambdas-v1"];
+const suite = argv[2] === "--suite" ? argv[3] : suites[0];
+if (sep !== (argv[2] === "--suite" ? 4 : 2) || sep === argv.length - 1 || backendAt !== 0
+    || !argv[1].trim() || !suites.includes(suite)) {
+  console.error("usage: std-async-composition-v1.mjs --backend <name> [--suite <" + suites.join("|") + ">] -- <command...>");
   process.exit(2);
 }
+const dir = join(root, "fixtures", suite);
+const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 const backend = argv[backendAt + 1];
 const [cmd, ...cmdArgs] = argv.slice(sep + 1);
 

@@ -1,0 +1,3 @@
+fnc name(int a): string { return "x"; }
+fnc apply(Fnc<int, (string)> f): int { return f("a"); }
+pub fnc main(): int { print("ran"); return apply(name); }

@@ -11,7 +11,7 @@ pub fnc main(): int {
     let int before = 0;
     block {
         let mut Person b = copy! a;
-        before = b.scores.n;
+        set before <- b.scores.n;
     }
     a.scores.n = 22;
     return before + a.scores.n;

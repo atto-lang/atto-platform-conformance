@@ -10,8 +10,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 
 
-def cases():
-    rows = json.loads((ROOT / "cases.json").read_text())
+def cases(directory, count):
+    rows = json.loads((directory / "cases.json").read_text())
     names = set()
     errors = {"E_SELECT_CANCELLED", "E_LIVE_WRITE_WOULD_BLOCK"}
     for row in rows:
@@ -23,8 +23,8 @@ def cases():
             continue
         if set(row) != {"name", "error"} or row["error"] not in errors:
             raise ValueError(row)
-    if len(rows) != 24 or names != {p.stem for p in ROOT.glob("*.atto")}:
-        raise ValueError("incomplete rendezvous-v1 corpus")
+    if len(rows) != count or names != {p.stem for p in directory.glob("*.atto")}:
+        raise ValueError(f"incomplete {directory.name} corpus")
     return rows
 
 
@@ -65,12 +65,14 @@ def main():
     parser.add_argument("--js", type=Path, help="JS compiler checkout, also needed by LLVM")
     parser.add_argument("--llvm", type=Path, help="LLVM checkout for native execution")
     parser.add_argument("--adapter", type=Path, help="external compile-and-run executable")
+    parser.add_argument("--suite", choices=("rendezvous-v1", "edits-v1"), default="rendezvous-v1")
     args = parser.parse_args()
     if bool(args.js) == bool(args.adapter) or (args.llvm and not args.js):
         parser.error("use --js ROOT [--llvm ROOT] or --adapter EXE")
-    rows = cases()
-    with tempfile.TemporaryDirectory(dir=args.js if not args.llvm else None) as directory:
-        tmp = Path(directory).resolve()
+    directory = ROOT.parent / args.suite
+    rows = cases(directory, 24 if args.suite == "rendezvous-v1" else 10)
+    with tempfile.TemporaryDirectory(dir=args.js if not args.llvm else None) as build_dir:
+        tmp = Path(build_dir).resolve()
         if args.llvm:
             command = native(args.js.resolve(), args.llvm.resolve(), tmp)
         elif args.js:
@@ -80,10 +82,10 @@ def main():
             def command(src):
                 return [args.adapter.resolve(), src]
         for row in rows:
-            cmd = command(ROOT / (row["name"] + ".atto"))
+            cmd = command(directory / (row["name"] + ".atto"))
             verify(row, subprocess.run(cmd, capture_output=True, timeout=90))
             print("PASS", row["name"], flush=True)
-    print(f"PASS {len(rows)} rendezvous-v1 guests")
+    print(f"PASS {len(rows)} {args.suite} guests")
 
 
 if __name__ == "__main__":

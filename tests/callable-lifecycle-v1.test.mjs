@@ -34,3 +34,30 @@ test('required lifecycle cases from #2359 are present', () => {
     'foreign-retention-unbounded-borrow', 'cancellation-before-start', 'evaluation-order-preserved',
     'optimizer-preserves-retirement']) assert.ok(ids.has(id), id);
 });
+
+test('order and alias cases require the designated evidence kind and diagnostic', () => {
+  const expected = {
+    "alias-repeat": "permission-exceeded",
+    "caught-failure-bypass": "missing-prerequisite",
+    "scheduled-only": "missing-prerequisite",
+    "loop-first-entry": "missing-prerequisite",
+    "serial-reentry": "serial-overlap",
+    "unfinished-local": "live-at-scope-exit",
+    "await-success": null,
+    "old-activation": null,
+    "two-producers": null,
+    "race-after-ready": null,
+    "failed-after-write": null,
+    "late-duplicate-completion": null,
+    "suspend-resume": null,
+    "capture-free-escape": null,
+    "retire-before-ready": null,
+    "optimizer-order": null
+  };
+  for (const [id, diagnostic] of Object.entries(expected)) {
+    const row = m.cases.find(c => c.id === id);
+    assert.ok(row, id);
+    assert.equal(row.kind, diagnostic ? 'negative' : 'positive', id);
+    assert.equal(row.diagnostic, diagnostic, id);
+  }
+});

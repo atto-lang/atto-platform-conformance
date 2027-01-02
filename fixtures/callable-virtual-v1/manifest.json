@@ -58,11 +58,6 @@
       "sha256": "ef2661e8ec55fc43dcf22d1fb718e52f8f22df33e9844a0dcbced0dc4df67135"
     },
     {
-      "id": "arity-ref",
-      "exit": 2,
-      "sha256": "230a3003911f7f92651e624ef5939ef540418b7b2b82585c8e0ad2a1074db8a6"
-    },
-    {
       "id": "signature",
       "exit": 42,
       "sha256": "c34a047941e5554b0e152ca8dc7bad8a396ca035d389d7071cb2c34d56d95701"
@@ -75,7 +70,7 @@
     {
       "id": "right",
       "exit": 42,
-      "sha256": "0e9acdceed5c1a793b530a663122efde31a43f47a3f8f558faf1883efae36369"
+      "sha256": "f41471ded3f15c61a6d5c836e425330e4e810abab5a46d9c5529486038c9f1f5"
     },
     {
       "id": "legacy",
@@ -123,28 +118,18 @@
       "exit": 42
     },
     {
-      "id": "ref-arity",
-      "sha256": "05ff1ad95b782dee4c13d213de2affe25e061dceb1dcec3d4f71317566ca03b8",
-      "exit": 2
-    },
-    {
-      "id": "ref-signature",
-      "sha256": "17d9cb6f29ac210a4a589cfd1af15d1b0a9deb52b09914e8aeaaded838d507f6",
-      "exit": 42
-    },
-    {
       "id": "ref-callback",
-      "sha256": "65c6a40a16cc90ed7913dd61650f1b7be30545e0407329ff45d2d62853501438",
+      "sha256": "882275442762ab4e69bba9a1dcb381141f9463c008c85ac7f4632fd9011daf65",
       "exit": 42
     },
     {
       "id": "ref-bare",
-      "sha256": "7a1f5d0867bacfb644e32e9c6cb3c94b5d5a3c64bc0a028b3746c8beca72c732",
+      "sha256": "2c5e69377625b7565a92dc65adc14181b137d0750ad7d4abaf465de4078424da",
       "exit": 42
     },
     {
       "id": "ref-overload",
-      "sha256": "42b942584ef4418c7733fc73e59f2a4016e4f8645ff31777859b2ff228ddbb1a",
+      "sha256": "7bd9cf9416d2dcdfccabd1cf39035f02276d0bff0bffdc973b9b4f934e74f41d",
       "exit": 42
     },
     {
@@ -154,12 +139,12 @@
     },
     {
       "id": "ref-bound-bare",
-      "sha256": "17d2fce5192a1d21a327733f008bebfb4a3cfff7e0ea2a6caf211ea28bfd3286",
+      "sha256": "18d3e88b712b36832ecb8eeaa3f6932b4c09bcd3b0f7abe61f614d8bcd1c081a",
       "exit": 42
     },
     {
       "id": "ref-bound-pass",
-      "sha256": "93a10576975c5d0c6a5ae55f9a5c36554702cf88dd3a168ceb5cd5f9450f8c4b",
+      "sha256": "896973470718a963ac9900a0df74fc2c379bc8b23d3a6bfd92fc7642008976f9",
       "exit": 42
     },
     {
@@ -169,8 +154,71 @@
     },
     {
       "id": "ref-not-called",
-      "sha256": "c7a17312bdd4afb4352f6860ea6bff7f89fc2a5128706cdcc2b180c26b2fe596",
+      "sha256": "771c7c33ac17f6388556036005f8c5e39e4391577fe61b447226bca92331dc19",
       "exit": 1
+    },
+    {
+      "id": "state-bound",
+      "sha256": "9e6ea9a1f39fe9344b946ee4e4dbf3ccbc7e21223e74e1526faaa54a39888333",
+      "exit": 42
+    },
+    {
+      "id": "state-alias",
+      "sha256": "abacf8971c3f2226312962c8a6153bb524d28f99e9ea5c2ee346f8d2fbd08e21",
+      "exit": 42
+    },
+    {
+      "id": "state-separate",
+      "sha256": "fd8646ec0498c33b7feb9f0372f53d98c62a664c53456a06556e53b36635a611",
+      "exit": 42
+    },
+    {
+      "id": "state-zero",
+      "sha256": "eefb8dae94c8a1e3adcc24eb7c7eb90582112347ffc8370f834cdfa4093ce383",
+      "exit": 2
+    },
+    {
+      "id": "state-nominal",
+      "sha256": "0551da293bfba792edb9590d34f718c9cf657cb3bda68c80c2fcaa089c3f8583",
+      "exit": 0
+    },
+    {
+      "id": "fields-read",
+      "sha256": "0cbdf85ad6480ebc35990dc21710043bffd8b48702078bb8a3fc70d06c48a73b",
+      "exit": 10
+    },
+    {
+      "id": "fields-snapshot",
+      "sha256": "3f3609fdfab3662109435aaabe50c03f0cde2d270fa957dbb4aa467750953e77",
+      "exit": 44
+    },
+    {
+      "id": "fields-separate",
+      "sha256": "271f7f5cc49fe4d46136a6f8ef528d783a357aef30fdd90b44ff543c1abfb721",
+      "exit": 50
+    },
+    {
+      "id": "fields-alias",
+      "sha256": "cd86dc403326ef946293bafd421aa36ce3ef4af701c33c5dc7860068b6da91ea",
+      "exit": 20
+    },
+    {
+      "id": "arity-ref",
+      "sha256": "230a3003911f7f92651e624ef5939ef540418b7b2b82585c8e0ad2a1074db8a6",
+      "control": "arity",
+      "reject": "metadata requires invocation"
+    },
+    {
+      "id": "ref-arity",
+      "sha256": "05ff1ad95b782dee4c13d213de2affe25e061dceb1dcec3d4f71317566ca03b8",
+      "control": "arity",
+      "reject": "intrinsic reference"
+    },
+    {
+      "id": "ref-signature",
+      "sha256": "17d9cb6f29ac210a4a589cfd1af15d1b0a9deb52b09914e8aeaaded838d507f6",
+      "control": "signature",
+      "reject": "intrinsic reference"
     },
     {
       "id": "empty-call",
@@ -210,8 +258,8 @@
     },
     {
       "id": "arity-value",
-      "control": "arity-ref",
-      "reject": "reference cannot return int",
+      "control": "arity",
+      "reject": "metadata requires invocation",
       "sha256": "efd413b9b5d645f90cbfd5731e0fd3b2f41788ee98eca4eb9b7b6c3573c1bf05"
     },
     {
@@ -307,8 +355,8 @@
     {
       "id": "ref-arity-value",
       "sha256": "e0fa06875a9aeea4424d9f97eaccde51f441ff60a0ac002e1d29cf9340854062",
-      "control": "ref-arity",
-      "reject": "callable is not int"
+      "control": "arity",
+      "reject": "intrinsic reference"
     },
     {
       "id": "ref-scalar",
@@ -318,45 +366,81 @@
     },
     {
       "id": "ref-dot",
-      "sha256": "58dd5a3616b4ba83bf8698bb2021796a92ba2c3db6d0168b18b134332d4516cc",
+      "sha256": "4581180eaf505b298ee25d2fe7542fef19a388d33dc3967d421325e6a25638bf",
       "control": "ref-callback",
       "reject": "incomplete member"
     },
     {
       "id": "ref-cb",
-      "sha256": "f579a2f8d1c750625be94b2789e8911e5ca1e59ae9831005ce27c910f433284c",
+      "sha256": "8e2e52a2bae37c7f6332cc9d485a5ead3030a9ee1b49a82473d167abd3778bf5",
       "control": "ref-callback",
       "reject": "unknown selector"
     },
     {
       "id": "ref-repeat",
-      "sha256": "051c0601976eac21f4065b48b55ad9dbce8f6f909e16610b8246a85a9cdbe989",
+      "sha256": "6325ac52f5d5cd7aceff050e17e133e741b83c657f11a45703985cca4848811d",
       "control": "ref-callback",
       "reject": "repeated selector"
     },
     {
       "id": "ref-do",
-      "sha256": "0cb1eb9c7b520a4576ffb940574f1ed465ebce513f167cd9af2c86e58c03855c",
+      "sha256": "15ab86be2d37d08b10a2bc79b1978bd9bc2e151a61ca501eb1002722531726b6",
       "control": "ref-callback",
       "reject": "invocation-only operation"
     },
     {
       "id": "ref-shape",
-      "sha256": "77f52387d42916a46cdfcb75096271fa1bfcd901612b26deb522baa96bf01afc",
+      "sha256": "ab477db42d6704f63c0a176005a078fad74883772845c374477cadb28f3e09ac",
       "control": "ref-callback",
       "reject": "incompatible callback arity"
     },
     {
       "id": "ref-private",
-      "sha256": "f80959a9600dd54f0c4fbfa0bed4b377c7fb2989c9fe33e24232e77cf3687c87",
+      "sha256": "dfa6a4d80d37a38ade134c238269a5f49afc7f4fae4aa303fd9dd76ba2670929",
       "control": "ref-bound-pass",
       "reject": "inaccessible method"
     },
     {
       "id": "ref-ambiguous",
-      "sha256": "bcbbf1abd8adac940b58308225b346969cfb8094602ffb5bbe14f93d7bf2d9aa",
+      "sha256": "a6661cacc6b05f28cb66e7add2ca78c0dd0c4418e92edb629da32089460a9364",
       "control": "ref-overload",
       "reject": "ambiguous callable reference"
+    },
+    {
+      "id": "state-immutable",
+      "sha256": "3647ba03164ed0a0350e0c15e1fa3a726e8a178c34b7b69f9b6696f56e7de4b7",
+      "control": "state-bound",
+      "reject": "write requires mutable receiver"
+    },
+    {
+      "id": "state-scoped",
+      "sha256": "2d6fcdded0beb6f82e0fb055446e80f3bbed5f3133353e09f2f189bc940facf7",
+      "control": "state-nominal",
+      "reject": "noncallable receiver"
+    },
+    {
+      "id": "state-wrong-arity",
+      "sha256": "ff5c595594fd65d4d0ee360525747895e1dd13df98f8797c44e9115edf084c7e",
+      "control": "state-bound",
+      "reject": "wrong arity"
+    },
+    {
+      "id": "fields-immutable",
+      "sha256": "d62e364ce26910043e0e5236933fcca3788c9fc9d54fee0b28c0f5ef64b2feff",
+      "control": "fields-read",
+      "reject": "write requires mutable receiver"
+    },
+    {
+      "id": "fields-duplicate",
+      "sha256": "790f60bcfed3701f77a4613a88d8a81c70e4a0ccbd34376c237c3887074b56ec",
+      "control": "fields-read",
+      "reject": "duplicate field"
+    },
+    {
+      "id": "fields-missing",
+      "sha256": "a7eb34db6afce0d1c9fc325bb6dec86ff18d8c5e249c3acc26868ff796f9daf8",
+      "control": "fields-read",
+      "reject": "unknown field"
     }
   ]
 }

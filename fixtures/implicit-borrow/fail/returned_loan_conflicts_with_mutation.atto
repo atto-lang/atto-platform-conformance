@@ -2,12 +2,12 @@
 // TARGET_ONLY: no guest artifact on rejection
 // A derived Child read loan prevents writes to the containing Parent.
 define class Child as pub let int value = 21; end
-define class Parent as pub let Child child = new Child(); end
+define class Parent as pub let mut Child child; end
 fnc get_child(Parent p): Borrow<Child> { return p.child; }
-fnc update(Parent p): void { p.child.value += 1; }
+fnc update(mut Parent p): void { set p.child.value <- p.child.value + 1; return; }
 pub fnc main(): int {
-  val mut Parent p = new Parent();
+  val Parent p = new Parent(new Child());
   val view = get_child(p);
-  update(mut p);
+  update(borrow! p);
   return view.value;
 }

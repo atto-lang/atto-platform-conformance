@@ -1,0 +1,128 @@
+{
+  "schema": "atto.parameter-order.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/spec/01-source-and-syntax.md",
+  "status": "NOT_EXECUTED",
+  "notes": "int a and a: int declare the same parameter. Run with bin/std-async-composition-v1.mjs --suite parameter-order-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails. The file names avoid the word duplicate, because compilers print the file name in their errors.",
+  "requirements": {
+    "P01": "fnc accepts type-first, name-first and mixed parameters",
+    "P02": "routine accepts type-first, name-first and mixed parameters",
+    "P03": "mtd accepts type-first, name-first and mixed parameters",
+    "P04": "Declarations that differ only in parameter order are duplicates, rejected before guest code runs"
+  },
+  "cases": [
+    {
+      "source": "fnc-type-first.atto",
+      "plan_ids": [
+        "P01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "fnc-name-first.atto",
+      "plan_ids": [
+        "P01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "fnc-mixed.atto",
+      "plan_ids": [
+        "P01"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "routine-type-first.atto",
+      "plan_ids": [
+        "P02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "routine-name-first.atto",
+      "plan_ids": [
+        "P02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "routine-mixed.atto",
+      "plan_ids": [
+        "P02"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "mtd-type-first.atto",
+      "plan_ids": [
+        "P03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "mtd-name-first.atto",
+      "plan_ids": [
+        "P03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "mtd-mixed.atto",
+      "plan_ids": [
+        "P03"
+      ],
+      "expect": "exit",
+      "code": 42
+    },
+    {
+      "source": "reject-both-orders-fnc.atto",
+      "plan_ids": [
+        "P04"
+      ],
+      "expect": "fail",
+      "text": [
+        "duplicate",
+        "Duplicate",
+        "DUPLICATE",
+        "already has arity"
+      ],
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-both-orders-routine.atto",
+      "plan_ids": [
+        "P04"
+      ],
+      "expect": "fail",
+      "text": [
+        "duplicate",
+        "Duplicate",
+        "DUPLICATE",
+        "already has arity"
+      ],
+      "before_guest_code": true
+    },
+    {
+      "source": "reject-both-orders-mtd.atto",
+      "plan_ids": [
+        "P04"
+      ],
+      "expect": "fail",
+      "text": [
+        "duplicate",
+        "Duplicate",
+        "DUPLICATE",
+        "already has arity"
+      ],
+      "before_guest_code": true
+    }
+  ]
+}

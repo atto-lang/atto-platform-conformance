@@ -1,0 +1,2 @@
+fnc first(fnc(int, int) => (int, int) f): int { val (a, b) = f(1, 42); return a; }
+pub fnc main(): int { return first(|int a, int b| : (int, int) -> (b, a)); }

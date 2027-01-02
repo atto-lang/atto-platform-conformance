@@ -1,0 +1,11 @@
+define class Counter as
+  let int count = 2;
+end
+pub mtd (Counter self) add(int by, bool twice) -> int {
+  set self.count <- self.count + by;
+  return self.count;
+}
+pub fnc main(): int {
+  val mut c = new Counter();
+  return c.add(40, true);
+}

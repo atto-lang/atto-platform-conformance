@@ -33,6 +33,7 @@ test('five source backends have exact, distinct identities',()=>{
 test('mandatory source-free safety and runner clauses are present',()=>{
   assert.deepEqual(manifest.requiredVectors,nioActorRequiredVectors);
   for (const v of ['nio_cancel_before_ready','nio_descriptor_reuse_aba','nio_no_guest_on_reactor',
+    'nio_nonblocking_syscalls','nio_stalled_peer_progress',
     'actor_same_actor_single_flight','actor_two_actor_physical_overlap','actor_control_progress_under_saturation'])
     assert.ok(manifest.requiredVectors.includes(v));
   assert.ok(Object.values(manifest.evidenceBoundary).every(x=>x===true));
@@ -62,6 +63,9 @@ const mutations = [
   ['operator-controlled the1mills security approval',e=>{e.security_review.reviewer='the1mills'},'UNVERIFIED'],
   ['stale independent security approval',e=>{e.security_review.head_sha='e'.repeat(40)},'UNVERIFIED'],
   ['missing guest executable receipt',e=>{e.vectors.pop()},'UNVERIFIED'],
+  ['progress without syscall evidence',e=>{e.vectors=e.vectors.filter(v=>v.id!=='nio_nonblocking_syscalls')},'UNVERIFIED'],
+  ['blocking fallback despite progress',e=>{e.vectors.find(v=>v.id==='nio_nonblocking_syscalls').outcome='fail'},'EXECUTED_TEST_FAILURE'],
+  ['stalled peer starves new work',e=>{e.vectors.find(v=>v.id==='nio_stalled_peer_progress').outcome='fail'},'EXECUTED_TEST_FAILURE'],
   ['unexecuted guest vector',e=>{e.vectors[0].guest_executed=false},'UNVERIFIED'],
   ['duplicate vector',e=>{e.vectors[1].id=e.vectors[0].id},'UNVERIFIED'],
   ['foreign job',e=>{e.vectors[1].job_id=999},'UNVERIFIED'],

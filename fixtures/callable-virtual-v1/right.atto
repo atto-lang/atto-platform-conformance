@@ -3,6 +3,6 @@ fnc answer(): int { return 42; }
 fnc inc(x: int): int { return x + 1; }
 fnc twice(x: int): int { return x * 2; }
 pub fnc main(): int {
-  const from = sub::partial 47, ::;
-  return from(5);
+  const from_value = sub::partial 47, ::;
+  return from_value(5);
 }

@@ -107,7 +107,7 @@ test('provider 403/404 or API failure cannot promote',async()=>{
   }
 });
 test('zero-step shape gate never performs network requests',async()=>{
-  const r=receipt();r.workflow.jobs[0].steps=[];
+  const r=receipt();Object.assign(r.workflow.jobs[0],{steps:[],runnerId:0,conclusion:'failure'});
   let called=false;
   const v=await auditGitHubReceipt(r,contract,{fetchImpl:async()=>{called=true;throw Error('should not call');}});
   assert.equal(called,false);

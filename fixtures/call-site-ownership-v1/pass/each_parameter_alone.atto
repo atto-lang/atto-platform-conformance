@@ -1,0 +1,22 @@
+// One parameter is kept and two are not; each is decided on its own.
+define class Item as
+  pub let int x;
+end
+define class Box as
+  val Item item;
+  constructor(rebind Item item) { self.item = take! item; }
+  pub get(): int { return self.item.x; }
+end
+fnc merge(mut Item kept, mut Item used, rebind Item seen): Box {
+  set used.x <- used.x + seen.x;
+  set kept.x <- kept.x + used.x;
+  return new Box(take! kept);
+}
+pub fnc main(): int {
+  let mut Item a = new Item(1);
+  let mut Item b = new Item(10);
+  let mut Item c = new Item(20);
+  let Box made = merge(take! a, borrow! b, c);
+  val int total = made.get();
+  return total + b.x + c.x;
+}

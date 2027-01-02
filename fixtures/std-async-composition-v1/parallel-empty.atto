@@ -1,3 +1,4 @@
+import module future from "atto.std/future";
 pub susp fnc main(): void {
-  stdio.stdout.write(await Future.parallel_limit([], 1));
+  stdio.stdout.write(await future.parallel_limit<int>([], 1));
 }

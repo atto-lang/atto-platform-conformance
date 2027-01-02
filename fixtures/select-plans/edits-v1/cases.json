@@ -1,0 +1,42 @@
+[
+  {
+    "name": "same-key-same-channel",
+    "value": 75
+  },
+  {
+    "name": "foreign-same-key",
+    "value": 20
+  },
+  {
+    "name": "paused-handle",
+    "value": 33
+  },
+  {
+    "name": "live-empty-and-pinned",
+    "value": 63
+  },
+  {
+    "name": "read-turn",
+    "value": 29
+  },
+  {
+    "name": "write-turn",
+    "value": 27
+  },
+  {
+    "name": "edited-turn",
+    "value": 41
+  },
+  {
+    "name": "pinned-turn",
+    "value": 81
+  },
+  {
+    "name": "miss-does-not-rotate",
+    "value": 57
+  },
+  {
+    "name": "rendezvous-sender-turn",
+    "value": 53
+  }
+]
