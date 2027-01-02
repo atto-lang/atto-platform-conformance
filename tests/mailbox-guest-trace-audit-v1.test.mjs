@@ -15,7 +15,7 @@ const actor=(id='A')=>({actorId:id,incarnation:1,history:history([
 ])});
 const base=()=>({schema:'oreslang.claimed_guest_mailbox_trace.v1',backend:'llvm',
   fixtureId:'ACTOR_SEND_STOP',
-  fixtureGitBlobSha:'3050260bd65b019a2b00191fba9086971409511b',
+  fixtureGitBlobSha:'869b8c06d69d79f87832e0b994308f8e7f96c5e9',
   run:{repository:'ores-truffle-oreslang/oreslang-source.llvm',
     headSha:hex('a',40),treeSha:hex('b',40),compilerSha256:hex('c',64),
     executionMode:'LLVM_NATIVE',runId:12,jobId:15,stepsExecuted:3,
@@ -42,7 +42,7 @@ test('observed event contradiction is candidate refinement conflict, not proven 
 test('cross-actor identities are independently audited without inventing global linearization',()=>{
   const h=base();
   h.fixtureId='ACTOR_INTERLEAVED_STOP';
-  h.fixtureGitBlobSha='c7488835f34e926dfa4c8766c8917301fe84da09';
+  h.fixtureGitBlobSha='8881d03d3b2efb2c5e1b70c5e6c124485840e5b7';
   h.actors.push(actor('B'));
   const out=audit(h);
   assert.equal(out.modelResults.length,2);

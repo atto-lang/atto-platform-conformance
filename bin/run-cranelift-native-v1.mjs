@@ -46,7 +46,7 @@ async function executableEvidence(path,digest){
     // signature, or proof that the binary actually contains Cranelift.
     const header=Buffer.alloc(process.platform==="linux"?64:4);
     requireCase((await handle.read(header,0,header.length,0)).bytesRead===header.length,
-      "short native compiler image header");
+      "compiler is not a host-native executable image: header too short");
     const sig=header.subarray(0,4).toString("hex");
     let nativeImage=false;
     if(process.platform==="linux"){

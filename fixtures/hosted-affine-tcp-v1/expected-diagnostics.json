@@ -1,0 +1,29 @@
+{
+  "observed_with": {
+    "llvm": "atto-source.llvm 0504c5fcf2bf29734b5906c7f5fc0437b4395703",
+    "cranelift": "atto-source.cranelift d5fd8ad44a21da6a600e8a909369c95da38eb23a",
+    "net": "atto-source.net 3ffc1cd9d8f9c0c28508394cee1c49bb427db81c"
+  },
+  "negative": {
+    "closed-bytes.atto": {
+      "llvm": "E_NOMINAL_SOURCE: E_MOVED: use after move: value in callable main",
+      "cranelift": "orescranelift: E_NOMINAL_SOURCE: E_MOVED: use after move: value in callable main",
+      "net": "oresnet: NET_NOMINAL_MOVED: pkg/@atto-lang.conformance.affine-tcp/negative/closed-bytes.atto: owner value has already moved at offset 97"
+    },
+    "duplicate-socket-capture.atto": {
+      "llvm": "E_NOMINAL_SOURCE: unbound name socket in callable main",
+      "cranelift": "orescranelift: E_NOMINAL_SOURCE: unbound name socket in callable main",
+      "net": "oresnet: NET_NOMINAL_MOVED: pkg/@atto-lang.conformance.affine-tcp/negative/duplicate-socket-capture.atto: owner socket has already moved at offset 389"
+    },
+    "moved-bytes.atto": {
+      "llvm": "E_NOMINAL_SOURCE: E_MOVED: use after move: value in callable main",
+      "cranelift": "orescranelift: E_NOMINAL_SOURCE: E_MOVED: use after move: value in callable main",
+      "net": "oresnet: NET_NOMINAL_MOVED: pkg/@atto-lang.conformance.affine-tcp/negative/moved-bytes.atto: owner value has already moved at offset 124"
+    },
+    "split-connection-reuse.atto": {
+      "llvm": "E_NOMINAL_SOURCE: E_MOVED: use after move: socket in callable main",
+      "cranelift": "orescranelift: E_NOMINAL_SOURCE: E_MOVED: use after move: socket in callable main",
+      "net": "oresnet: NET_NOMINAL_MOVED: pkg/@atto-lang.conformance.affine-tcp/negative/split-connection-reuse.atto: owner socket has already moved at offset 281"
+    }
+  }
+}

@@ -7,6 +7,11 @@ on:
     paths: ['formal/TaskBitmapAddress.smt2','docs/TASK_BITMAP_ADDRESS_PROOF.md','.github/workflows/task-bitmap-address-proof.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: task-bitmap-address-proof-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   arithmetic-only:
     runs-on: ubuntu-24.04

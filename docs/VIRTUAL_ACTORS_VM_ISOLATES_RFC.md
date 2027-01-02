@@ -1,5 +1,7 @@
 # RFC: Orleans-inspired virtual actors with per-actor arenas and tenant VM-isolates
 
+> **Superseded on tenant isolation:** a TenantVM is a security sandbox inside the single Atto OS process, on every backend. Where this RFC asks for a process or OS boundary per tenant, [tenant isolation v2](TENANT_ISOLATION_V2_SHARED_PROCESS.md) applies instead.
+
 Status: **PROPOSED / NOT IMPLEMENTED** (2026-10-29). This is a cross-backend semantic and security contract; it is not a parity receipt, an implemented source feature, or evidence of native guest execution.
 
 Target implementations: `oreslang-source.java`, `oreslang-source.llvm`, `oreslang-source.net`, `oreslang-source.wasm`, and `oreslang-source.cranelift`. The independent Forge backend is not Cranelift and requires a separate eventual parity tracking item. All five named targets must implement the *same observable semantics*; the currently supported subsets differ drastically.

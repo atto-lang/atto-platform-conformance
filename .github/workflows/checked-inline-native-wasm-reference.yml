@@ -15,6 +15,11 @@ on:
       - '.github/workflows/checked-inline-native-wasm-reference.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: checked-inline-native-wasm-reference-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   reference:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

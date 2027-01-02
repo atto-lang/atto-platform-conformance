@@ -3,15 +3,15 @@
   "version": 1,
   "status": "TARGET_NOT_EXECUTED",
   "spec_pr": "https://github.com/atto-lang/atto-spec/pull/89",
-  "language_spec_pr": "https://github.com/ores-truffle-oreslang/attolang-language-spec.md/pull/80",
+  "language_spec_pr": "https://github.com/atto-lang/atto-spec/blob/0f6a3e43f563bac606a820c8e9d3fb381b588440/spec/04-ownership-and-memory.md#implicit-argument-borrowing-target-amendment-2026-11-18",
   "existing_partial_compiler_pr": "https://github.com/atto-lang/atto-source.rs/pull/332",
   "semantics": {
     "plain_nonprimitive_formal": "default nonowning borrow, no implicit move or share",
     "read_call": "read(foo) ~ read(borrow! foo) under equal verified provenance",
-    "write_call": "write(mut foo) requires sealed mutable param effect and exclusive permission",
+    "write_call": "write(borrow! foo) requires a declared mut parameter, writable place and exclusive permission. Reject mut and mut! in argument position.",
     "ambiguous": "require explicit borrow! and verified provenance or reject, no guest",
     "call_order": "single evaluation in lexical source order; overlapping loans across later argument evaluation",
-    "breakage": "old implicitly consuming class formals require an explicit, versioned migration; owned-formal grammar pending",
+    "breakage": "A callee requires a consuming formal and a matching take! argument to receive ownership of an existing owner. Neither its implementation nor a call marker can upgrade a read formal.",
     "cross_actor": "no raw actor-local borrow crosses actor/isolate/send/await boundaries without independently proven capability",
     "returned_borrow": "Borrow<T> distinguishes borrowed result; infer result lifetime only when all returns originate from one provable borrowed parameter or self",
     "named_lifetimes": "lt! a binder (lifetime! a alias), lt=a named generic lifetime; multiple candidate return sources need explicit checked relationships",
@@ -19,7 +19,8 @@
     "escape": "no returned local/temporary, unproved await, actor crossing or captured escaping reference",
     "same_call_aliasing": "multiple ordinary readonly arguments to one owner create overlapping verified shared loans; no copy, move, refcount or Pointer<T> required",
     "same_call_order": "a borrow then take! of one owner in later arguments conflicts with the live loan; take! then borrow is use-after-move; diagnose before any guest output",
-    "explicit_formal_forwarding": "borrow! T and borrow! mut T formal spellings designate read and exclusive write loans; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority"
+    "explicit_formal_forwarding": "borrow! T and borrow! mut T formal spellings designate read and exclusive write loans; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority",
+    "temporary": "A fresh, whole owned result can supply a synchronous read only with proof of distinct rooted storage, an exact call loan and cleanup on all exits. Reject an unresolved projected temporary before emission."
   },
   "required_cases": [
     {
@@ -97,7 +98,7 @@
       "kind": "fail",
       "path": "fixtures/implicit-borrow/fail/temporary_without_proven_place.atto",
       "expected_error": "E_BORROW_AMBIGUOUS",
-      "proof": "reject before artifact emission with a deterministic ownership diagnostic"
+      "proof": "Reject an unrooted projection with E_BORROW_AMBIGUOUS before emission. The loan cannot silently outlive an unnamed aggregate."
     },
     {
       "id": "IB_F_06",
@@ -329,6 +330,76 @@
       "path": "fixtures/implicit-borrow/fail/positional_lifetime_argument.atto",
       "expected_error": "E_SYNTAX",
       "proof": "GL-20: named lifetime arguments are required; positional lifetime arguments cannot be interpreted as type parameters."
+    },
+    {
+      "id": "IB_F_27",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/callsite_mut.atto",
+      "expected_error": "E_CALLSITE_MUT_REQUIRES_BORROW",
+      "proof": "Reject the old argument qualifier before emission. The paired explicit_mutable_loan guest must execute and return 42."
+    },
+    {
+      "id": "IB_P_19",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/filter_before_transfer.atto",
+      "expected_exit": 42,
+      "proof": "A bare variable at a declared read loan remains available to the next consuming call."
+    },
+    {
+      "id": "IB_F_28",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/filter_after_transfer.atto",
+      "expected_error": "E_MOVED",
+      "proof": "Reject reading the original owner after the consuming call, even if it was first borrowed by a filter."
+    },
+    {
+      "id": "IB_F_29",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/readonly_child_field_write.atto",
+      "expected_error": "E_MUTABILITY",
+      "proof": "A writable parent parameter cannot authorize writes through an unqualified let field. Enforce the referent rule independently of returned-view liveness."
+    },
+    {
+      "id": "IB_P_20",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/fresh_factory_result.atto",
+      "expected_exit": 42,
+      "proof": "Execute the guest. Independently inspect the typed fresh temporary owner, read loan through the call and exactly-once cleanup. An exit code alone cannot qualify the case."
+    },
+    {
+      "id": "IB_P_21",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/fresh_constructor_result.atto",
+      "expected_exit": 42,
+      "proof": "Execute the guest. Independently inspect the typed fresh temporary owner, read loan through the call and exactly-once cleanup. An exit code alone cannot qualify the case."
+    },
+    {
+      "id": "IB_F_30",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/take_to_read_formal.atto",
+      "expected_error": "E_BORROW",
+      "proof": "Reject before emission. A take! operand cannot make a read parameter consuming."
+    },
+    {
+      "id": "IB_P_22",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_lexical_effect_order.atto",
+      "expected_exit": 42,
+      "proof": "Evaluate second first, recording 2, then first, recording 20. Bind slots after evaluation so the guest returns 42. Formal-order evaluation would return 2."
+    },
+    {
+      "id": "IB_F_31",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_take_then_read.atto",
+      "expected_error": "E_MOVED",
+      "proof": "The earlier take! moves the owner before the later implicit read. Diagnose use after move in source order and emit no artifact."
+    },
+    {
+      "id": "IB_F_32",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_read_then_take.atto",
+      "expected_error": "E_BORROW",
+      "proof": "The earlier read must remain live through later argument evaluation. Reject the transfer while the loan is active and emit no artifact."
     }
   ],
   "backend_status": {

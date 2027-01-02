@@ -1,0 +1,181 @@
+{
+  "schema": "atto.constructor-field-lifecycle.target.v1",
+  "spec": "https://github.com/atto-lang/atto-spec/blob/main/spec/28-explicit-initialization-no-implicit-defaults.md",
+  "status": "ONE_BACKEND_EXECUTED_OTHERS_NOT_EXECUTED",
+  "evidence": "evidence/constructor-field-lifecycle-v1.json",
+  "note": "A class field without an initializer gets its first value in the constructor. A let field needs a value before any read and on every path that returns; it may change afterwards. A val field, or a field with no binding word, is assigned exactly once. No default value is ever filled in. A constructor may throw instead of returning: new then gives no object, and the caller handles the throw like any other. Reject categories are normative targets, not backend spellings. A reject must be semantic: a parse error or a generic unsupported error does not count, and no artifact may be written. Not covered: const fields, fields with their own cleanup, inherited and delegating constructors, and actor fields. constructor-definite-final v1 to v3 still hold for final fields.",
+  "replaces": [
+    {
+      "contract": "contracts/constructor-definite-final-admission-v2.json",
+      "case": "fail_let_missing_initializer",
+      "reason": "The program is still refused, but because the constructor never assigns the field (E_INIT), not because a let field needs an initializer (E_UNSUPPORTED)."
+    },
+    {
+      "contract": "contracts/constructor-definite-final-admission-v2.json",
+      "case": "fail_val_missing_initializer",
+      "reason": "The same, for a val field."
+    }
+  ],
+  "backends": {
+    "rs": "EXECUTED",
+    "java": "NOT_EXECUTED",
+    "llvm": "NOT_EXECUTED",
+    "net": "NOT_EXECUTED",
+    "wasm": "NOT_EXECUTED",
+    "forge": "NOT_EXECUTED",
+    "cranelift": "NOT_EXECUTED",
+    "js": "NOT_EXECUTED"
+  },
+  "cases": [
+    {
+      "id": "let-assigned-and-rewritten",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        self.a = x;\n        self.a = self.a + y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "let-changed-in-loop-after-value",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        self.a = 4;\n        for (let i = 0; i < 2; i++) { self.a = self.a + x; }\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "val-assigned-out-of-order",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub val int a;\n    pub val int b;\n    constructor(int x, int y) {\n        self.b = y;\n        self.a = x;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a + p.b;\n}\n"
+    },
+    {
+      "id": "val-assigned-on-both-branches",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub val int a;\n    pub val int b;\n    constructor(int x, int y) {\n        if x eq 19 then self.a = x; else self.a = y; fi\n        self.b = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a + p.b;\n}\n"
+    },
+    {
+      "id": "bare-field-counts-as-val",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub int a;\n    pub int b;\n    constructor(int x, int y) {\n        self.a = x;\n        self.b = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a + p.b;\n}\n"
+    },
+    {
+      "id": "let-val-and-final-together",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub let int a;\n    pub val int b;\n    pub final int c;\n    constructor(int x, int y) {\n        self.c = 0;\n        self.b = y;\n        self.a = x;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a + p.b + p.c;\n}\n"
+    },
+    {
+      "id": "throw-not-taken",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    return make(42);\n}\n"
+    },
+    {
+      "id": "throw-caught-by-caller",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    try { return new Limit(0 - 1).n; } catch (e) { return 42; }\n}\n"
+    },
+    {
+      "id": "throw-through-a-function",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    try { return make(0 - 1); } catch (e) { return 42; }\n}\n"
+    },
+    {
+      "id": "throw-runs-caller-finally",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int x = 2;\n    try {\n        try { x = make(0 - 1); } finally { x = x + 30; }\n    } catch (e) { x = x + 10; }\n    return x;\n}\n"
+    },
+    {
+      "id": "throw-leaves-later-objects-alone",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Limit as\n    pub let int tries;\n    pub val int n;\n    constructor(int n) {\n        self.tries = 1;\n        if n < 0 then throw! new Error(\"negative\"); fi\n        self.n = n;\n    }\nend\nfnc make(int n): int { val l = new Limit(n); return l.n; }\npub fnc main(): int {\n    let int total = 0;\n    for (let i = 0 - 2; i < 3; i++) {\n        try { total = total + make(i) + 1; } catch (e) { total = total + 18; }\n    }\n    return total;\n}\n"
+    },
+    {
+      "id": "throw-on-every-path",
+      "kind": "execute",
+      "expected": 42,
+      "source": "define class Pair as\n    pub val int a;\n    constructor(int x, int y) {\n        throw! new Error(\"never\");\n    }\nend\npub fnc main(): int {\n    try { let p = new Pair(1, 2); return p.a; } catch (e) { return 42; }\n}\n"
+    },
+    {
+      "id": "let-never-assigned",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub let int a;\n    pub let int b;\n    constructor(int x, int y) {\n        self.b = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "val-never-assigned",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub val int a;\n    pub val int b;\n    constructor(int x, int y) {\n        self.b = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "bare-never-assigned",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub int a;\n    pub int b;\n    constructor(int x, int y) {\n        self.b = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "let-assigned-on-one-branch",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        if x eq 19 then self.a = x; fi\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "let-assigned-only-in-loop",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        for (let i = 0; i < 2; i++) { self.a = x; }\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "let-missing-on-early-return",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        if x eq 19 then return; fi\n        self.a = x;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "throw-on-one-path-leaves-other-unset",
+      "kind": "reject",
+      "category": "incomplete-initialization",
+      "source": "define class Pair as\n    pub val int a;\n    constructor(int x, int y) {\n        if x < 0 then throw! new Error(\"negative\"); fi\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "let-read-before-value",
+      "kind": "reject",
+      "category": "read-before-initialization",
+      "source": "define class Pair as\n    pub let int a;\n    constructor(int x, int y) {\n        self.a = self.a + x;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "throw-reads-unset-field",
+      "kind": "reject",
+      "category": "read-before-initialization",
+      "source": "define class Pair as\n    pub val String a;\n    constructor(int x, int y) {\n        throw! new Error(self.a);\n    }\nend\npub fnc main(): int {\n    try { let p = new Pair(1, 2); return 1; } catch (e) { return 2; }\n}\n"
+    },
+    {
+      "id": "val-assigned-twice",
+      "kind": "reject",
+      "category": "second-assignment",
+      "source": "define class Pair as\n    pub val int a;\n    constructor(int x, int y) {\n        self.a = x;\n        self.a = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "bare-assigned-twice",
+      "kind": "reject",
+      "category": "second-assignment",
+      "source": "define class Pair as\n    pub int a;\n    constructor(int x, int y) {\n        self.a = x;\n        self.a = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "val-maybe-assigned-twice",
+      "kind": "reject",
+      "category": "second-assignment",
+      "source": "define class Pair as\n    pub val int a;\n    constructor(int x, int y) {\n        if x eq 19 then self.a = x; fi\n        self.a = y;\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    },
+    {
+      "id": "val-assigned-in-loop",
+      "kind": "reject",
+      "category": "assignment-not-provably-once",
+      "source": "define class Pair as\n    pub val int a;\n    constructor(int x, int y) {\n        while x eq 19 do self.a = x; done\n    }\nend\npub fnc main(): int {\n    let p = new Pair(19, 23);\n    return p.a;\n}\n"
+    }
+  ]
+}

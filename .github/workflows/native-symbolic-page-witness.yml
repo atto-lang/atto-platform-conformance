@@ -4,6 +4,11 @@ on:
     paths: ['formal/NativeSymbolicPageWitness.smt2','docs/NATIVE_SYMBOLIC_PAGE_WITNESS.md','.github/workflows/native-symbolic-page-witness.yml']
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: native-symbolic-page-witness-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   proof:
     runs-on: ubuntu-24.04

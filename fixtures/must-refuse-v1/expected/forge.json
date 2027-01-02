@@ -1,0 +1,50 @@
+{
+  "actor-state": {
+    "unsupported": "E_SPAWN_OPTIONS_UNSUPPORTED"
+  },
+  "serial-actor-state": {
+    "unsupported": "E_SPAWN_OPTIONS_UNSUPPORTED"
+  },
+  "actor-method-state": {
+    "unsupported": "E_SPAWN_OPTIONS_UNSUPPORTED"
+  },
+  "durable-actor-state": {
+    "direct-write.atto": "E_SEALED",
+    "direct-write-after-guard.atto": "E_SEALED",
+    "direct-read-in-guard.atto": "E_SEALED",
+    "write-in-read-guard.atto": {
+      "other": "E_DURABLE_COUNTER_ACTOR_ABI"
+    }
+  },
+  "signature-ownership": {
+    "borrow-parameter.atto": {
+      "other": "E_OWNERSHIP_BANG_UNSUPPORTED"
+    },
+    "take-parameter.atto": {
+      "other": "E_OWNERSHIP_BANG_UNSUPPORTED"
+    },
+    "share-parameter.atto": {
+      "other": "E_OWNERSHIP_BANG_UNSUPPORTED"
+    },
+    "copy-parameter.atto": {
+      "other": "E_OWNERSHIP_BANG_UNSUPPORTED"
+    }
+  },
+  "class-signature-ownership": {
+    "unsupported": "E_PARSE_SYNTAX"
+  },
+  "call-site-mut": {
+    "unsupported": "E_PARSE_SYNTAX"
+  },
+  "explicit-return": {
+    "bare-value.atto": {
+      "other": "E_PARSE_SYNTAX"
+    },
+    "no-value.atto": {
+      "other": "E_PARSE_SYNTAX"
+    }
+  },
+  "value-conditional-purity": {
+    "unsupported": "E_PARSE_SYNTAX"
+  }
+}

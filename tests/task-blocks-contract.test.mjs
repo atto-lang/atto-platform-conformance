@@ -43,7 +43,7 @@ test("fixtures disambiguate explicit detached statements from awaitable expressi
   assert.match(detached, /\bdo nb\s*\{/);
   assert.doesNotMatch(detached, /let\s+Task\s*</);
   assert.match(detached, /\bawait\b/);
-  assert.match(detached, /nextStep\s*\(\)/);
+  assert.match(detached, /next_step\s*\(\)/);
   const result = await read("task-int-await");
   assert.match(result, /let\s+Task<int>\s+r\s*=\s*nb\s*\{/);
   assert.match(result, /return\s+x\s*\+\s*1\s*;/);
@@ -79,13 +79,13 @@ test("IIFE Task lambdas pass positional args without an async wrapper", async ()
   assert.doesNotMatch(braced, /\basync\s*\|/);
 });
 
-test("outer await joins the Task, while asFuture is an explicit observer", async () => {
+test("outer await joins the Task, while as_future is an explicit observer", async () => {
   const read = async name => readFile(new URL(name + ".ores",base), "utf8");
   const awaited = await read("task-iife-awaited");
   const projected = await read("task-iife-future-observer");
   assert.match(awaited, /let int answer = await\s*\(\|int a, string b\| -> nb/);
   assert.match(projected, /let Future<int> result = /);
-  assert.match(projected, /\}\)\(5, "xyz"\)\.asFuture\(\)/);
+  assert.match(projected, /\}\)\(5, "xyz"\)\.as_future\(\)/);
 });
 
 test("async task is a single scheduled Task and accepts braced or expression bodies", async () => {

@@ -2,7 +2,7 @@
   "schema": "attolang.guard.dual-form.v1",
   "spec": "atto-lang/atto-spec#200",
   "status": "SOURCE_CONTRACT_NOT_BACKEND_EXECUTION",
-  "scope": "Both forms invert the condition and require an explicit function return on every failure path; throw/break/continue are not valid substitutes. Additive to immutable guard-v1 pins. Both keyword-ended and braced void-function guards accept ^ void with no-return-value semantics.",
+  "scope": "Both forms invert the condition. Every failure path must leave the guard: return from the enclosing function, or break/continue acting on a loop that encloses the guard. throw/raise/panic are not valid substitutes. Additive to immutable guard-v1 pins. Both keyword-ended and braced void-function guards accept ^ void with no-return-value semantics.",
   "backends": {
     "java": "NOT_EXECUTED",
     "llvm": "NOT_EXECUTED",
@@ -91,32 +91,64 @@
       "style": "keyword"
     },
     {
-      "id": "reject-brace-break",
-      "path": "fixtures/guard-dual-form-v1/reject-brace-break.atto",
-      "git_blob": "f122472cc4c4af7804936a1de10133802b508d83",
+      "id": "brace-loop-break",
+      "path": "fixtures/guard-dual-form-v1/brace-loop-break.atto",
+      "git_blob": "fb0b70fc24d777de30513ad95e6c2115fe4c3a07",
+      "kind": "NATIVE_GUEST_RETURN",
       "style": "brace",
-      "kind": "COMPILE_REJECT_NO_IR"
+      "expected_integer": 42
     },
     {
-      "id": "reject-keyword-break",
-      "path": "fixtures/guard-dual-form-v1/reject-keyword-break.atto",
-      "git_blob": "fdffaee388568ef22a445c67418ad1d442fa9849",
+      "id": "keyword-loop-break",
+      "path": "fixtures/guard-dual-form-v1/keyword-loop-break.atto",
+      "git_blob": "d24d66e7f4d0c938f47f357a88c503d0e4c22e73",
+      "kind": "NATIVE_GUEST_RETURN",
       "style": "keyword",
-      "kind": "COMPILE_REJECT_NO_IR"
+      "expected_integer": 42
     },
     {
-      "id": "reject-brace-continue",
-      "path": "fixtures/guard-dual-form-v1/reject-brace-continue.atto",
-      "git_blob": "31493316d55cf6725be34c8c697f529db6b17874",
+      "id": "brace-loop-continue",
+      "path": "fixtures/guard-dual-form-v1/brace-loop-continue.atto",
+      "git_blob": "3ba32ca597c4f3000738543630e3dc81aed2c13d",
+      "kind": "NATIVE_GUEST_RETURN",
       "style": "brace",
-      "kind": "COMPILE_REJECT_NO_IR"
+      "expected_integer": 42
     },
     {
-      "id": "reject-keyword-continue",
-      "path": "fixtures/guard-dual-form-v1/reject-keyword-continue.atto",
-      "git_blob": "0cba902628fe172a26391ddb24d3c1051ab329aa",
+      "id": "keyword-loop-continue",
+      "path": "fixtures/guard-dual-form-v1/keyword-loop-continue.atto",
+      "git_blob": "4c551e9f68ed82dd866d693993e6f8e127b24a89",
+      "kind": "NATIVE_GUEST_RETURN",
       "style": "keyword",
-      "kind": "COMPILE_REJECT_NO_IR"
+      "expected_integer": 42
+    },
+    {
+      "id": "reject-brace-break-outside-loop",
+      "path": "fixtures/guard-dual-form-v1/reject-brace-break-outside-loop.atto",
+      "git_blob": "9b0bc3313fd7d4c022a51262396457b5ea511473",
+      "kind": "COMPILE_REJECT_NO_IR",
+      "style": "brace"
+    },
+    {
+      "id": "reject-keyword-continue-outside-loop",
+      "path": "fixtures/guard-dual-form-v1/reject-keyword-continue-outside-loop.atto",
+      "git_blob": "c8ab04001bed85d3cea9efefa98caa9e6bf6b9c1",
+      "kind": "COMPILE_REJECT_NO_IR",
+      "style": "keyword"
+    },
+    {
+      "id": "reject-brace-inner-loop-break",
+      "path": "fixtures/guard-dual-form-v1/reject-brace-inner-loop-break.atto",
+      "git_blob": "d89da8e4e280bbae77fe3c5732ac634f4b4ca70a",
+      "kind": "COMPILE_REJECT_NO_IR",
+      "style": "brace"
+    },
+    {
+      "id": "reject-keyword-inner-loop-break",
+      "path": "fixtures/guard-dual-form-v1/reject-keyword-inner-loop-break.atto",
+      "git_blob": "3e7671aaab726c1031dd8b97392e55acdfbfd004",
+      "kind": "COMPILE_REJECT_NO_IR",
+      "style": "keyword"
     },
     {
       "id": "reject-brace-throw",
@@ -240,16 +272,15 @@
   "return_contract": {
     "condition": "strict bool; short circuit left to right; evaluated once per test",
     "true_path": "continue after guard",
-    "false_path": "execute failure block; every path must explicitly return from enclosing function",
+    "false_path": "execute failure block; every path must return from the enclosing function, or break/continue a loop that encloses the guard",
     "disallowed_substitutes": [
       "throw",
       "raise",
-      "panic",
-      "break",
-      "continue"
+      "panic"
     ],
     "type_rule": "return expression matches enclosing function result; in void functions ^ void/return void are contextual no-value returns and reject in nonvoid callables",
-    "evidence": "no compiler or guest parity certified without exact-head executed stepful receipts"
+    "evidence": "no compiler or guest parity certified without exact-head executed stepful receipts",
+    "loop_exit_rule": "break/continue count only when the target loop encloses the guard in the same function; one that targets a loop inside the failure block does not leave the guard"
   },
   "authored_execution_gates": {
     "rs": {

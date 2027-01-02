@@ -1,0 +1,25 @@
+name: Compiler benchmark host references
+on:
+  pull_request:
+    paths:
+      - 'benchmark/compiler/**'
+      - '.github/workflows/compiler-benchmark-references.yml'
+permissions:
+  contents: read
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Host reference and subprocess tests (not compiler evidence)
+        run: |
+          node --version
+          node --test benchmark/compiler/receipt.test.mjs benchmark/compiler/measure.test.mjs benchmark/compiler/scalar-pilot.test.mjs benchmark/compiler/reconcile.test.mjs benchmark/compiler/parallel-pilot.test.mjs benchmark/compiler/stage0-pilot.test.mjs
+          node benchmark/compiler/scalar-corpus.test.mjs
+          node benchmark/compiler/module-graph.test.mjs
+          node benchmark/compiler/parallel-agreement.test.mjs
+          node benchmark/compiler/cgroup-receipt.test.mjs
+          bash benchmark/compiler/run-negative-pilot.test.sh

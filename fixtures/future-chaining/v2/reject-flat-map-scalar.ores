@@ -1,4 +1,4 @@
-pub async fnc seed(): int { return 21; }
+pub fnc seed(): Future<int> { return task { return 21; }; }
 
 pub fnc main(): void {
     val Future<int> invalid = seed().flat_map(|int number| -> {

@@ -1,0 +1,7 @@
+// `foo` was never declared.
+define module foo.bar {
+  pub fnc one(): int { return 42; }
+}
+pub fnc main(): int {
+  return foo.one();
+}

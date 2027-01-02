@@ -1,0 +1,2 @@
+async fnc ready(): int { return 42; }
+pub async fnc main(): int { print("ran"); val Future<int> pending = ready(); return await pending; }

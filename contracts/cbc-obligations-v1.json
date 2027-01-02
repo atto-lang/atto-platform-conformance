@@ -73,13 +73,13 @@
       "status": "TARGET_NOT_EXECUTED",
       "positive": {
         "path": "fixtures/numeric-guest-v1/checked-i64-quotient.atto",
-        "blob": "d7b61afd0fe074395b092aa4abaa08de4961602e",
+        "blob": "9d6acf0390f6f3197ce2387b1fafbc22be376fd1",
         "kind": "value",
         "value": "42"
       },
       "negative": {
         "path": "fixtures/numeric-guest-v1/reject-i64-min-overflow.atto",
-        "blob": "aff2c8170924a3866c8e4f8ec095560148f8b9b5",
+        "blob": "f49ef2b094b2f607c959bda3d08fb94f1b43c0f3",
         "kind": "error",
         "reason": "integer_overflow"
       }

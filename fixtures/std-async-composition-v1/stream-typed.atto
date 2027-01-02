@@ -1,4 +1,5 @@
-// Explicit pulls; DONE is sticky and close is idempotent.
+// Explicit pulls. The end is sticky.
+import module stream from "atto.std/stream";
 pub susp fnc main(): void {
   val Channel<int> ch = Channel.new<int>(4);
   let Future<void> producer = task {
@@ -8,17 +9,15 @@ pub susp fnc main(): void {
     ch.close();
     return;
   };
-  val Stream<int> s = Stream.from_ch(ch);
-  val AsyncIterator<int> it = s.async_iter();
+  val stream.Stream<int> s = stream.from_ch(ch);
+  val stream.Stream<int> it = stream.take<int>(take! s, 9);
   loop {
     val step = await it.next();
-    if step.done; do break; fi
-    stdio.stdout.write(step.value.unwrap());
+    if step.ended; do break; fi
+    stdio.stdout.write(step.item.unwrap());
   }
   val again = await it.next();
   stdio.stdout.write("|done=");
-  stdio.stdout.write(again.done);
-  await it.close();
-  await it.close();
+  stdio.stdout.write(again.ended);
   await producer;
 }

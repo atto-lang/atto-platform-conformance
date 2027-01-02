@@ -1,0 +1,69 @@
+name: Web suite correctness
+on:
+  pull_request:
+    paths:
+      - 'benchmark/web/suites/**'
+      - '.github/workflows/web-suite-correctness.yml'
+permissions:
+  contents: read
+jobs:
+  probe-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute probe controls
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD 'HEAD^{tree}'
+          python3 benchmark/web/suites/tfb_preflight.py --self-test
+          python3 benchmark/web/suites/observability_preflight.py --self-test
+          node --test benchmark/web/suites/fixed-rate-ledger.test.mjs
+  jvm-guest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build pinned public compiler and run guest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD 'HEAD^{tree}'
+          compiler="$RUNNER_TEMP/atto-source-java"
+          git init "$compiler"
+          git -C "$compiler" remote add origin https://github.com/atto-lang/atto-source.java.git
+          git -C "$compiler" fetch --depth=1 origin a8deae8af3a377671d50dd24c9d24acda50f1f1f
+          git -C "$compiler" checkout --detach FETCH_HEAD
+          test "$(git -C "$compiler" rev-parse HEAD)" = a8deae8af3a377671d50dd24c9d24acda50f1f1f
+          test "$(git -C "$compiler" rev-parse 'HEAD^{tree}')" = 97a6a2dd95dec3b1bc3c814a7ddd078b9923b14a
+          entry="$GITHUB_WORKSPACE/benchmark/web/suites/techempower/hello.atto"
+          (cd "$compiler"; bash tests/fixtures/sharkbench-admission/maven-retry.sh -B -ntp compile dependency:build-classpath -Dmdep.outputFile=target/tfb-classpath.txt)
+          cp="$compiler/target/classes:$(cat "$compiler/target/tfb-classpath.txt")"
+          java -cp "$cp" dev.oreslang.launcher.OresMain --no-core-log --permission-check=runtime --allow-net=127.0.0.1:8080 "$entry" > "$RUNNER_TEMP/tfb-guest.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/tfb-guest.log"' EXIT
+          ready=0
+          for ((i=0;i<200;i++)); do
+            kill -0 "$pid"
+            if (echo >/dev/tcp/127.0.0.1/8080) 2>/dev/null; then ready=1; break; fi
+            sleep .1
+          done
+          test "$ready" = 1
+          python3 benchmark/web/suites/tfb_preflight.py --port 8080
+          kill -0 "$pid"
+          echo 'PASS guest HTTP response preflight (not official score)'

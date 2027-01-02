@@ -1,13 +1,18 @@
 name: Concurrent vector physical trace qualification
 on:
   pull_request:
-    paths: ['formal/concurrent-vector-trace.cpp','formal/concurrent-vector-trace.test.mjs','.github/workflows/concurrent-vector-trace.yml']
+    paths: ['formal/concurrent-vector-trace.cpp','formal/concurrent-vector-trace.check.mjs','.github/workflows/concurrent-vector-trace.yml']
   push:
     branches: [main]
-    paths: ['formal/concurrent-vector-trace.cpp','formal/concurrent-vector-trace.test.mjs','.github/workflows/concurrent-vector-trace.yml']
+    paths: ['formal/concurrent-vector-trace.cpp','formal/concurrent-vector-trace.check.mjs','.github/workflows/concurrent-vector-trace.yml']
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: concurrent-vector-trace-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   trace:
     runs-on: ubuntu-24.04
@@ -25,7 +30,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git log -1 --format='SOURCE_HEAD_TREE %H %T'
           test "$(git hash-object --no-filters formal/concurrent-vector-trace.cpp)" = 006135118de933c1079113c3d8faf9023eafe786
-          test "$(git hash-object --no-filters formal/concurrent-vector-trace.test.mjs)" = bec984725acbd84e8a6d66c5a034654e8a667f5b
+          test "$(git hash-object --no-filters formal/concurrent-vector-trace.check.mjs)" = bec984725acbd84e8a6d66c5a034654e8a667f5b
           git init -q "$RUNNER_TEMP/provider"
           GIT_TERMINAL_PROMPT=0 git -C "$RUNNER_TEMP/provider" -c credential.helper= fetch --no-tags --depth=1 https://github.com/atto-lang/atto-source.llvm.git d6294214ce76051de70b9c5381b389df0b72a152
           git -C "$RUNNER_TEMP/provider" checkout --detach FETCH_HEAD
@@ -43,7 +48,7 @@ jobs:
             esac
             "$cxx" -std=c++20 -Wall -Wextra -Werror -pthread "${flags[@]}" -I"$h" 'formal/concurrent-vector-trace.cpp' -o "$RUNNER_TEMP/trace-$profile"
             TSAN_OPTIONS=halt_on_error=1 timeout 60 "$RUNNER_TEMP/trace-$profile" > "$RUNNER_TEMP/$profile.trace"
-            timeout 60 node 'formal/concurrent-vector-trace.test.mjs' "$RUNNER_TEMP/$profile.trace" | tee "$RUNNER_TEMP/$profile.out"
+            timeout 60 node 'formal/concurrent-vector-trace.check.mjs' "$RUNNER_TEMP/$profile.trace" | tee "$RUNNER_TEMP/$profile.out"
             grep -Fx 'CONCURRENT_VECTOR_PASS {"cases":192,"checkpoints":704,"sa":192,"sf":192,"pa":1792,"pf":1792,"denied":1408,"negative":1536}' "$RUNNER_TEMP/$profile.out"
           done
           for profile in optimized sanitize thread; do cmp "$RUNNER_TEMP/debug.trace" "$RUNNER_TEMP/$profile.trace"; done

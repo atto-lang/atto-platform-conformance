@@ -12,6 +12,11 @@ on:
       - '.github/workflows/durable-typed-scalar-wire.yml'
 permissions:
   contents: read
+# A newer push to a branch or pull request replaces the older run. Runs on main are kept.
+concurrency:
+  group: durable-typed-scalar-wire-${{ contains(fromJSON('["push","pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   host-vector:
     runs-on: ubuntu-latest

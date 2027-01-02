@@ -34,6 +34,20 @@ test('executed claims carry a non-zero-step run, exact source and named markers'
   }
 });
 
+test('evidence for migration blocks names its own run, source and markers', () => {
+  const blocks = evidence.entries.filter(e => e.migration_block_evidence);
+  assert.ok(blocks.length > 0);
+  for (const e of blocks) {
+    const b = e.migration_block_evidence;
+    assert.equal(b.status, 'TESTED');
+    assert.match(b.run_url, RUN, `${e.id}: run_url`);
+    assert.ok(Number.isInteger(b.executed_material_steps) && b.executed_material_steps > 0, `${e.id}: zero-step jobs are not evidence`);
+    assert.match(b.source_sha, /^[0-9a-f]{40}$/);
+    assert.ok(b.markers.length > 0 && b.markers.every(m => m.includes(`${e.id}`)), `${e.id}: every marker names the case`);
+    assert.ok(b.notes.trim().length > 20);
+  }
+});
+
 test('exclusions are reasoned and make no execution claim', () => {
   for (const e of evidence.entries.filter(x => x.status === 'UNSUPPORTED' || x.status === 'NOT_EXECUTED')) {
     assert.equal(e.run_url, undefined, `${e.id}: exclusion must not cite a run as proof`);
@@ -42,9 +56,16 @@ test('exclusions are reasoned and make no execution claim', () => {
 });
 
 test('partial coverage is stated, never silently promoted', () => {
-  // HU08's reverse-migrator branch is not executed.
+  // HU08's first run executed only the refusal; the way back has its own run.
   const hu08 = evidence.entries.find(e => e.id === 'HU08' && e.profile === 'llvm-native');
   assert.match(hu08.notes, /NOT_EXECUTED/);
+  assert.notEqual(hu08.migration_block_evidence.run_url, hu08.run_url);
+  // HU05 and HU06 are compile-time obligations too, and both name what was left out.
+  for (const e of evidence.entries.filter(x => (x.id === 'HU05' || x.id === 'HU06') && x.status !== 'UNSUPPORTED')) {
+    assert.equal(e.admission, 'COMPILE_TIME', e.id + '/' + e.profile);
+    assert.equal(e.diagnostic, registry.cases.find(c => c.id === e.id).expected);
+    assert.match(e.notes, /NOT_EXECUTED/);
+  }
   // HU02 and HU03 are compile-time obligations: a runtime refusal alone never counts as TESTED.
   for (const e of evidence.entries.filter(x => x.id === 'HU02' || x.id === 'HU03')) {
     assert.equal(e.status === 'TESTED', e.admission === 'COMPILE_TIME', e.id + '/' + e.profile);
@@ -52,6 +73,13 @@ test('partial coverage is stated, never silently promoted', () => {
     const code = registry.cases.find(c => c.id === e.id).expected;
     assert.equal(e.diagnostic, code, e.id + ': compiler diagnostic');
     if (e.profile === 'llvm-native') assert.ok(e.markers.some(m => m.startsWith('ATTO_UPGRADE_CHECK_REFUSED ') && m.includes(code)));
+    if (e.profile === 'rust-native') {
+      // No live actor upgrade there: a compile-time refusal must not imply a runtime one.
+      assert.equal(e.runtime_evidence.status, 'UNSUPPORTED');
+      assert.equal(e.runtime_evidence.run_url, undefined);
+      assert.ok(e.runtime_evidence.notes.trim().length > 20, 'exclusion needs a reason');
+      continue;
+    }
     assert.equal(e.runtime_evidence.status, 'RUNTIME_ENFORCED', 'runtime evidence stays separate');
     assert.notEqual(e.runtime_evidence.run_url, e.run_url);
   }
