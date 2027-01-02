@@ -1,0 +1,26 @@
+// Each item has its own time limit and retries. The first attempt for item 2
+// hangs.
+import module stream from "atto.std/stream";
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+fnc numbers(int count): Channel<int> {
+  val Channel<int> ch = Channel.new<int>(count);
+  for (let int i = 1; i <= count; set i <- i + 1) { val put = try writech ch, i; }
+  ch.close();
+  return ch;
+}
+fnc ms(int count): time.Duration { return time.milliseconds(count).unwrap(); }
+susp fnc fetch(int x, Channel<int> hangs): int {
+  val once = try readch hangs;
+  if once.is_some(); do await sleep(3600000); fi
+  return x * 10;
+}
+pub susp fnc main(): void {
+  val Channel<int> hangs = Channel.new<int>(1);
+  val Channel<int> never = Channel.new<int>(1);
+  writech hangs, 1;
+  val s = stream.map_limit<int, int>(stream.from_ch<int>(numbers(3)), 2, susp |int x| : int ->
+    await timer.retry<int>(3, ms(1), ms(1), susp || : int ->
+      await timer.within<int>(ms(1000), susp || : int -> fetch(x, if x == 2 then hangs else never fi))));
+  for await (const n of s) { stdio.stdout.write(n.to_string() + " "); }
+}

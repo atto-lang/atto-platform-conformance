@@ -1,0 +1,9 @@
+// A timer as the source: its next tick is waited for together with the work.
+import module stream from "atto.std/stream";
+import module time from "atto.std/time";
+import module timer from "atto.std/timer";
+pub susp fnc main(): void {
+  val ticks = stream.take<int>(timer.every(time.milliseconds(5).unwrap()), 4);
+  val s = stream.map_limit<int, int>(take! ticks, 2, susp |int x| : int -> { await sleep(12); return x; });
+  for await (const n of s) { stdio.stdout.write(n.to_string() + " "); }
+}
