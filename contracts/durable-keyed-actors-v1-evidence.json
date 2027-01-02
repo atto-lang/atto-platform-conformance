@@ -38,7 +38,8 @@
       "modes": [
         "CLR",
         "NativeAOT"
-      ]
+      ],
+      "note": "The job with the tests of this contract passed. The other job, the full suite, failed in two tests of code that this contract does not cover (AttoHotDeployContractV1Tests and AsyncOnlyIoPolicyTests)."
     },
     "llvm-native": {
       "run_url": "https://github.com/gha-indie-worker-test/atto-ci-public/actions/runs/53248736625",
