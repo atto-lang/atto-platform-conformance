@@ -41,14 +41,23 @@ function java() {
   const suite = 'dev.oreslang.runtime.SourceTypedActorRequestGuestTest';
   const xml = join(checkout, 'target/surefire-reports/TEST-' + suite + '.xml');
   rmSync(xml, { force: true });
-  success(run('mvn', ['-B', '-q', '-Dtest=' + suite, 'test']));
+  const goal = process.env.ATTO_PRECOMPILED_JAVA === '1' ? 'surefire:test' : 'test';
+  report.mavenGoal = goal;
+  success(run('mvn', ['-B', '-q', '-Dtest=' + suite, goal]));
+  const source = readFileSync(join(checkout, 'src/test/java/dev/oreslang/runtime/SourceTypedActorRequestGuestTest.java'), 'utf8');
   const result = readFileSync(xml, 'utf8');
   assert.doesNotMatch(result, /<(failure|error|skipped)\b/);
   for (const [cases, test] of [[positive, 'askAndReplyUseCorrelatedOwnedRequests'], [negative, 'refuseInvalidMail']]) {
     const found = [...result.matchAll(/<testcase name="([^"]+)"/g)].filter(match => match[1].startsWith(test));
     assert.equal(found.length, cases.length);
+    // Surefire uses the parameter index even with a JUnit display name.
+    const method = source.indexOf('void ' + test + '(String name)');
+    assert.ok(method > 0);
+    const annotation = source.slice(source.lastIndexOf('@org.junit.jupiter.params.provider.ValueSource', method), method);
+    const parameters = [...annotation.matchAll(/"([a-z-]+)"/g)].map(match => match[1]);
+    assert.deepEqual(parameters.toSorted(), cases.toSorted());
     for (const name of cases) {
-      const junit = test + ' ' + name;
+      const junit = test + '(String)[' + (parameters.indexOf(name) + 1) + ']';
       assert.ok(found.some(match => match[1] === junit), 'missing ' + junit);
       report.cases.push({ name, sha256: hashes[name], junit });
     }
