@@ -440,7 +440,7 @@ baseline comparisons passed against trusted common main.
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `0caa5dbd6b156edccf3c946b980ccbb1867b807c` / `ca6659fdf4c59ab45ffac2a22b8ec26fd842cbd4` | 100% (10 files) | 100% (4) | 100% (4) | 35 local tests including 18 staged guests, five C header ABIs, namespace imports and C ABI imported dependency linkage. All 36 C/reference-Wasm imported guest comparisons passed at -O0 and -O2. |
 | [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `ebdfe41a164e4a6c4df01cbda668f5be047a4b50` / `b6b4802dbd24015be661b4a7a5b710c2ba7a0010` | 100% (5 files) | n/a | n/a | 64 compiler tests, 9 library-check tests, 12 profile audit tests; 43,328 emitted ELF ABI cases each on AArch64 and RV64. Locally compiled C32 executed 823 ABI cases each on Cortex-M4, RV32IM and RV32I. |
-| [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` / `424d6c9172ac2f51134a3589e6cc458f248eff91` | 100% (2 files) | n/a | n/a | 122 applicable local tests, 20 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
+| [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `6002895bb0b9a9bb937cea914118c74d7b441efa` / `e8ace0282568218a82e0b584605b59d96bd540ee` | 100% (3 files) | n/a | n/a | Rust 1.82.0 passed 124 applicable local tests and 125 with forced synchronization fallback. 6,226 emitted x86-64 guest executions under local Unicorn across baseline, optimized, state-machine and CLI paths. |
 
 C source bytes grew from zero to 28,062 at head
 `1893106e62dd8228536e75332bbd7125dc70ec91`, then to 32,205 with the additional
@@ -478,12 +478,21 @@ guest pass markers. The [cross-linux job](https://github.com/atto-lang/atto-sour
 repeated the 1,104 AArch64/RV64 ABI cases. The [rust-quality job](https://github.com/atto-lang/atto-source.mini/actions/runs/53229633481/job/164839419116)
 passed the dependency, quality and profile checks. The Mini allocator and hosted profiles have
 no registered providers. The independent native Rust compiler grew from zero
-in-scope source bytes to 698, linking the same canonical identity function and
-probe-ID module. It ran five signed-integer boundary inputs and five probe
-expressions in both code-generation tiers with the correct eight-byte output
-and exit status. The emulator supplied only
-the write and exit system calls for those fixtures; Linux native process tests
-await origin CI. The Wasm compiler `atto-source.rs` has its own source pins.
+in-scope source bytes to 698, then to 1,642 by linking the canonical u32
+byte-lane namespace beside the identity and probe-ID units. The current head
+executed 6,164 imported byte-lane and packing cases across baseline and
+optimized compilation (3,082 vectors each, including the canonical 500-step
+sequence), 32 checked bitwise/first-fault cases, 20 previous core cases, four
+state-machine start/resume cases and six additional CLI comparisons using
+actual x86-64 ELF output under local Unicorn. Success returned eight-byte
+values, and invalid shift distances returned status 75 with empty stdout.
+The prior head `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` passed all ten origin
+checks, including [native guest execution](https://github.com/atto-lang/atto-source.rust/actions/runs/53231110588/job/164844163077),
+[source ownership](https://github.com/atto-lang/atto-source.rust/actions/runs/53231110986/job/164844165047),
+and [mixed-width execution](https://github.com/atto-lang/atto-source.rust/actions/runs/53231110986/job/164844164994).
+On the new head, the Linux integration tests typechecked with Rust 1.82.0;
+exact-head Linux execution remains pending. The Wasm compiler `atto-source.rs`
+has its own source pins.
 
 The upstream [C profile draft #704](https://github.com/atto-lang/atto-common-source/pull/704)
 head `0fe8cb4040bd2e1f52e33a774771454c67e2f765`, tree
