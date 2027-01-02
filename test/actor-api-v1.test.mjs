@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const backends = ['java', 'llvm', 'cranelift', 'net', 'rs'];
-const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox'];
+const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', 'timers', 'timer-after', 'timer-periodic', 'timer-idle'];
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
-  'reject-mailbox-duplicate', 'reject-mailbox-type'];
+  'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name'];
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const reports = backends.map(b => JSON.parse(read('evidence/actor-api-v1/' + b + '.json')));
 const hash = /^[a-f0-9]{64}$/;
@@ -41,6 +41,8 @@ function verify(results) {
         if (c.name === 'reject-mailbox-type') assert.match(c.diagnostic, /bool|message does not match/i);
         if (c.name === 'reject-mailbox-drop') assert.match(c.diagnostic, /reject|overflow/i);
         if (['reject-mailbox-zero', 'reject-mailbox-duplicate'].includes(c.name)) assert.match(c.diagnostic, /E_MAILBOX/);
+        if (c.name === 'reject-timer-type') assert.match(c.diagnostic, /bool|scalar mail/i);
+        if (c.name === 'reject-timer-name') assert.match(c.diagnostic, /string|text/i);
         if (c.name === 'reject-timeout-type') assert.match(c.diagnostic, /bool/i);
       } else {
         assert.match(c.binary, hash);
@@ -53,7 +55,7 @@ function verify(results) {
   }
 }
 
-test('five local compiler receipts agree on all fourteen actor guests', () => verify(reports));
+test('five local compiler receipts agree on all twenty actor guests', () => verify(reports));
 test('missing runs, dirty builds, stale inputs and false positives fail validation', () => {
   for (const mutate of [
     r => r.pop(), r => r[2].compiler.dirty = true, r => r[3].cases.pop(),

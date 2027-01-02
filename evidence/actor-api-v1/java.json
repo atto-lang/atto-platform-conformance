@@ -1,13 +1,13 @@
 {
   "backend": "java",
   "compiler": {
-    "commit": "118e4eb6c501f5868703b4db5ed25da3ee81a2fe",
-    "tree": "71342902a569558e744d689ed3a818d4bb964f71",
+    "commit": "70eebd4a6c5f2f9f100fd5b4bf24c1d46734ecbf",
+    "tree": "7c88446b19398b43300ec7da72ae0c27ee9258e0",
     "dirty": false
   },
   "fixtures": {
-    "commit": "1001b438bbd091558093eea9e29c2d19c3b8f50a",
-    "tree": "64fd3927f82a4fd4bd5030fe708f29b8cfecccaa",
+    "commit": "e12ebbc1b040a8e77f1320496d980ff36fdf6638",
+    "tree": "05d47c0338c875dd1703ed314cc1ca9c30c88ceb",
     "dirty": false
   },
   "cases": [
@@ -35,6 +35,26 @@
       "name": "mailbox",
       "sha256": "5f83b29aae4b465f6892dc9035a6f6cfd241ec188cc108469ab5a27a4fcf7983",
       "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[5]"
+    },
+    {
+      "name": "timers",
+      "sha256": "fff83edb3c92e7ab0a798a97ee96c5170aeb8a6d4bf23123ffa4f75bb9bf27a4",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[6]"
+    },
+    {
+      "name": "timer-after",
+      "sha256": "42cfb25f59dae1c3a905e90fa6f48f30a926ab26e1fbc5bd1e4b143c0d7f89ad",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[7]"
+    },
+    {
+      "name": "timer-periodic",
+      "sha256": "05afc8511062327bbe43637b6cee94d538c32c3120149542f2596f1eb1c53113",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[8]"
+    },
+    {
+      "name": "timer-idle",
+      "sha256": "82edfcbc662e0477e0147e8e72fee01b8f9bd91669d4f8f5ed957b23eb8076c8",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[9]"
     },
     {
       "name": "reject-bare-handler",
@@ -80,8 +100,18 @@
       "name": "reject-mailbox-type",
       "sha256": "d66ce3df5da4b49b991aa706eb698ee3957c33a23d6dfc95675be8989ad9851c",
       "junit": "refuseInvalidMail(String)[9]"
+    },
+    {
+      "name": "reject-timer-type",
+      "sha256": "f20e4d514363340e7f839c279557f979f35283811c20ad16b429721226cbec2a",
+      "junit": "refuseInvalidMail(String)[10]"
+    },
+    {
+      "name": "reject-timer-name",
+      "sha256": "ca692b6857ecf65018d1c4a369a522498969cbecc10cde020ec6af4052becbf7",
+      "junit": "refuseInvalidMail(String)[11]"
     }
   ],
   "mavenGoal": "surefire:test",
-  "surefire": "14ceee95722cf0408b42a41791c7a9b8e2bab32d3bc79bf31366476d9e7ea1d3"
+  "surefire": "11cb96d9ea7062bbcfa8367c3bb003cf48a007a671bc90e4bc01bf12198f7790"
 }
