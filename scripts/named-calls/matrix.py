@@ -90,6 +90,81 @@ def expanded_cases():
     yield from four_slot_cases()
 
 
+def context_cases():
+    """Check the user's four call forms as statements and as initializers."""
+    main = 'pub fnc main(): int { val host = "api.com"; val port = 443;\n'
+    expected = dict(kind='return-i64', decimal='443')
+    for name, host, port in [
+        ('explicit', 'host: "api.com"', 'port: 443'),
+        ('mixed', ':host', 'port: 443'),
+        ('puns', ':host', ':port'),
+        ('equals', 'host="api.com"', 'port=443'),
+    ]:
+        bare = f'connect {host} {port}\n'
+        control = f'connect({host}, {port});\n'
+        # Some profiles require statement calls to return void.
+        prefix = 'fnc connect(string host, int port): void { return; }\n' + main
+        yield dict(id='statement-' + name, source=prefix + bare + 'return port;}',
+                   control=prefix + control + 'return port;}', expected=expected)
+        prefix = ('fnc connect(string host, int port): int { '
+                  'if (host == "api.com") { return port; } return 0; }\n' + main + 'val result = ')
+        yield dict(id='initializer-' + name, source=prefix + bare + 'return result;}',
+                   control=prefix + control + 'return result;}', expected=expected)
+    prefix = ('fnc check(bool ok, int port): int { if (ok) {return port;} return 0; }\n'
+              + main + 'return check')
+    yield dict(id='equals-with-equality', source=prefix + ' ok=host == "api.com" :port\n}',
+               control=prefix + '(ok=host == "api.com", :port);}', expected=expected)
+
+
+def inference_cases():
+    prefix = ('fnc pick<T,U>(T first, U second): U { return second; } '
+              'pub fnc main(): int { val first="api.com"; val second=true; if ((pick')
+    suffix = ')) {return 42;} return 0;}'
+    for style, args, control in [
+        ('mixed', ' second: true first="api.com"', '(second: true, first="api.com")'),
+        ('puns', ' :second :first', '(:second, :first)'),
+        ('override', ' second=false :first', '(second=false, :first)'),
+    ]:
+        yield dict(id='two-types-' + style, source=prefix + args + suffix,
+                   control=prefix + control + suffix,
+                   expected=dict(kind='return-i64', decimal='0' if style == 'override' else '42'))
+
+
+def dispatch_cases(inherited=False):
+    """Exercise lookup beyond a single receiver declaration on supporting compilers."""
+    combine = 'combine(int tens, int units): bool { return tens*10 + units == 42; }'
+    base = 'define class Base as pub ' + combine + ' end '
+    counter = ('define class Counter as final int offset; constructor(int n) { self.offset=n; } '
+               'pub read(): bool { return self.offset == 42; } ')
+    factory = 'fnc make(int tens, int units): Counter { return new Counter(tens*10 + units); } '
+    overload = 'pub static fnc make(int n): Counter { return new Counter(0); } '
+    main = 'pub fnc main(): int { val units=2; val tens=4; '
+    for name, declarations, callee in [
+        ('inherited', base + 'define class Child extends Base as end ', 'c.combine'),
+        ('inherited-overload', base + 'define class Child extends Base as '
+         'pub combine(int n): int { return 0; } end ', 'c.combine'),
+        ('class-static', 'define class Box as pub static fnc ' + combine + ' end ', 'Box.combine'),
+        ('static-factory', counter + 'pub static ' + factory + 'end ', 'Counter.make'),
+        ('overloaded-static-factory', counter + 'pub static ' + factory + overload + 'end ', 'Counter.make'),
+        ('free-factory', counter + 'end ' + factory, 'make'),
+    ]:
+        if inherited != name.startswith('inherited'):
+            continue
+        prefix = declarations + main
+        if callee == 'c.combine':
+            prefix += 'val c=new Child(); '
+        if 'factory' in name:
+            prefix += 'val c=' + callee
+            suffix = '; if (c.read()) {return 42;} return 0;}'
+        else:
+            prefix += 'if ((' + callee
+            suffix = ')) {return 42;} return 0;}'
+        for style, args, control in [('mixed', ' units=2 tens:4', '(units=2,tens:4)'),
+                                     ('puns', ' :units :tens', '(:units,:tens)')]:
+            yield dict(id=name + '-' + style, source=prefix + args + suffix,
+                       control=prefix + control + suffix, expected=dict(kind='return-i64', decimal='42'))
+
+
 def default_cases():
     for kind, param, test, override in [
         ('bool', 'bool ok? = true', 'ok', 'ok=false'),
@@ -174,6 +249,18 @@ def constructor_cases():
                        expected=dict(kind='return-i64', decimal='42'))
 
 
+def shared_cases():
+    """The cross-compiler baseline. Keep IDs unique when profiles share a process."""
+    for label, generate in [
+        ('expanded', expanded_cases), ('expressions', expression_cases),
+        ('defaults', default_cases), ('diagnostics', diagnostic_cases),
+        ('bindings', binding_cases), ('constructors', constructor_cases),
+        ('methods', method_cases), ('contexts', context_cases),
+    ]:
+        for case in generate():
+            yield dict(case, id=label + '-' + case['id'])
+
+
 def run(command, **kwargs):
     return subprocess.run(command, timeout=kwargs.pop("timeout", 180), check=True, **kwargs)
 
@@ -239,7 +326,12 @@ def main():
     parser.add_argument('--classpath', help='compiler classes and dependencies')
     parser.add_argument('--jdk', type=Path, default=os.getenv('JAVA_HOME'))
     group = parser.add_mutually_exclusive_group()
+    group.add_argument('--shared', action='store_true', help='all eight common profiles in one run')
     group.add_argument('--expanded', action='store_true', help='base and four-slot coverage')
+    group.add_argument('--contexts', action='store_true', help='standalone statements, initializers and equality')
+    group.add_argument('--inference', action='store_true', help='reordered inference of two type arguments')
+    group.add_argument('--dispatch', action='store_true', help='static calls, overloads and factories')
+    group.add_argument('--inheritance', action='store_true', help='inherited methods and overloads')
     group.add_argument('--diagnostics', action='store_true', help='require a specific diagnostic code')
     group.add_argument('--defaults', action='store_true', help='bool and string default arguments')
     group.add_argument('--expressions', action='store_true', help='positional expressions and grouped calls')
@@ -249,8 +341,13 @@ def main():
     parser.add_argument('--shard', metavar='INDEX/COUNT', help='zero-based round-robin subset')
     options = parser.parse_args()
     generate = next((fn for active, fn in [
-        (options.expanded, expanded_cases), (options.expressions, expression_cases),
-        (options.diagnostics, diagnostic_cases), (options.defaults, default_cases), (options.bindings, binding_cases), (options.constructors, constructor_cases),
+        (options.shared, shared_cases), (options.expanded, expanded_cases),
+        (options.contexts, context_cases),
+        (options.inference, inference_cases), (options.dispatch, dispatch_cases),
+        (options.inheritance, lambda: dispatch_cases(inherited=True)),
+        (options.expressions, expression_cases),
+        (options.diagnostics, diagnostic_cases), (options.defaults, default_cases),
+        (options.bindings, binding_cases), (options.constructors, constructor_cases),
         (options.methods, method_cases),
     ] if active), cases)
     suite = list(generate())

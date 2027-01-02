@@ -59,7 +59,11 @@ specializations, object layouts or actor runtimes.
 
 ## Expanded qualification
 
-Use the same compiler and runtime flags shown above. Select one profile per run.
+Append `--shared` to a command above to run the current common suite.
+It has 1,106 distinct programs per compiler, including 869 paired programs
+and 237 rejections. To investigate a failure, run the individual profile
+instead. The eight constituent profiles are listed below and in the earlier
+sections on `--methods`, `--constructors` and `--bindings`.
 
 | Profile | Paired programs | Rejections | Scope |
 | --- | ---: | ---: | --- |
@@ -67,6 +71,7 @@ Use the same compiler and runtime flags shown above. Select one profile per run.
 | `--expressions` | 12 | 0 | Positional locals, arithmetic, function results, grouped nested calls |
 | `--defaults` | 6 | 0 | Boolean and string literals, omission, shorthand and overrides |
 | `--diagnostics` | 0 | 4 | Require the unknown, duplicate, missing and ordering codes |
+| `--contexts` | 9 | 0 | Standalone calls, local initializers and equality in a value |
 
 The expanded profile includes the original 194 programs. For each of 24
 argument orders, the first three label styles vary independently. The
@@ -76,13 +81,37 @@ the slot order. Each order also has three spellings of three invalid
 bindings. The unknown label has a declared lexical value so an unresolved
 variable cannot by itself explain the failure.
 
-With the four profiles above plus `--methods`, `--constructors` and
-`--bindings`, expect 1,097 cases per compiler, including 860 paired programs
-and 237 rejections. Each paired program must return its independently
-declared result. Only the diagnostics profile requires specific error codes.
-Run `python3 -B -m unittest test_matrix` from this directory to verify generation.
+In the statement examples `connect` returns `void` so the examples also run
+on compilers that forbid discarding an integer result. The initializers
+check the host string and return the port. The equality case distinguishes
+the label separator in `ok=host == "api.com"` from the comparison operator.
+Only the diagnostics profile requires specific error codes. Run
+`python3 -B -m unittest test_matrix` from this directory to verify generation.
 
 For parallel runs add `--shard INDEX/COUNT`. Run every integer index from
 zero through COUNT minus one on the same build. Shards select disjoint
 round-robin subsets. For instance, `--expanded --shard 0/4` selects the
-first quarter. A single shard cannot qualify the whole suite.
+cases numbered 0, 4, 8 and so on. A single shard cannot qualify the whole suite.
+
+## Additional compiler capabilities
+
+Run these profiles separately on compilers with the corresponding features.
+They do not contribute to the shared total.
+
+| Profile | Paired programs | Scope |
+| --- | ---: | --- |
+| `--inference` | 3 | Infer two different types after argument reordering and preserve a false value |
+| `--dispatch` | 8 | Static method, static factory with and without an overload, free factory |
+| `--inheritance` | 4 | Inherited method with and without a different-arity method on the child |
+
+The factory and inheritance checks use Boolean methods to verify that the
+argument order produces 42. Static factory overloads do not establish support
+for multiple constructor declarations.
+
+For a local JavaScript compiler timing sample run
+`node scripts/named-calls/benchmark-js.mjs "$JS"` from the repository root.
+The script checks identical output and executes the result. It alternates two
+256-call inputs, skips two warm-up rounds and reports 12 process CPU samples
+for each input. Peak memory covers the whole process. Shared machine load
+and garbage collection affect timings, so use the samples for investigation
+without inferring a speedup or setting a release threshold.
