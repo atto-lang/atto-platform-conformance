@@ -1,0 +1,8 @@
+fnc fail_with(rebind Error reason): (fnc() => int) { return || : int -> { throw! new Error(reason.message); }; }
+fnc once((fnc() => int) f): int {
+    try { return f(); } catch (e) { return if e.message == "stop" then 21 else 1 fi; }
+}
+pub fnc main(): int {
+    val f = fail_with(new Error("stop"));
+    return once(f) + once(f);
+}
