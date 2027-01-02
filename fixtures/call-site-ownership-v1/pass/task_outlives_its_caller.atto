@@ -1,11 +1,11 @@
-// `start` returns before the task runs, so the task must own the value.
+// The task can outlive start, so it must own the value it passes to later.
 define class Item as
   pub let int x;
 end
 susp fnc later(rebind Item item): int { await process.sleep_async(5); return item.x; }
 fnc start(): Future<int> {
   let mut Item a = new Item(42);
-  return later(take! a);
+  return task { return later(take! a); };
 }
 pub susp fnc main(): int {
   val int n = await start();

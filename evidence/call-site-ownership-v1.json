@@ -2,6 +2,13 @@
   "schema": "atto.call-site-ownership-evidence.v1",
   "contract": "contracts/call-site-ownership-v1.json",
   "date": "2026-12-31",
+  "historical_fixtures": {
+    "task_outlives_its_caller": {
+      "source_commit": "3ac93abda4338bd9f2cc3ca55489ae7e177173dd",
+      "source_sha256": "5085d73aee5d77abd38d30884cde4997c54870ef1831b4ef546f065c28f0ba3e",
+      "reason": "The original program returned a suspending call as a Future. The corrected case starts an explicit task. The results below apply only to the original bytes."
+    }
+  },
   "platform": "macOS arm64",
   "method": "Each pass fixture was compiled to a native executable and run. Each fail fixture was only compiled. A diagnostic is the compiler's first error, without file name and offset.",
   "not_executed": [
