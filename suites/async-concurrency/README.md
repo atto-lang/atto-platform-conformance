@@ -1,14 +1,17 @@
-> **AI agent instructions (organization-wide):** Before working on code, issues, or pull requests, read and follow the [organization `AGENTS.md`](https://github.com/ores-truffle-oreslang/.github/blob/main/AGENTS.md), including its **merge-first stealth-development policy**. Honor any repository-local `AGENTS.md`, explicit holds, and GitHub-enforced rules.
+> **AI agent instructions (organization-wide):** Before working on code, issues, or pull requests, read and follow the [organization `AGENTS.md`](https://github.com/atto-lang/.github/blob/main/AGENTS.md), including its **merge-first stealth-development policy**. Honor any repository-local `AGENTS.md`, explicit holds, and GitHub-enforced rules.
 
-# Oreslang Async / Actor / Channel Proof Harness
+# AttoLang async, actor and channel tests
 
-## AttoLang organization naming note (2026-11-18)
+Run the concurrency suite in `suites/async-concurrency` in
+[atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance).
+The tests use the pinned [AttoLang Java compiler and runtime](https://github.com/atto-lang/atto-source.java)
+as a Maven dependency. The native carrier is built from that same source tree.
+The [language specification](https://github.com/atto-lang/atto-spec) defines the language contract.
 
-This supporting tool/fork is hosted under the historical Oreslang organization. **AttoLang** is the current public name of the language (formerly Oreslang); its [language specification](https://github.com/atto-lang/atto-spec), [organization](https://github.com/atto-lang), and [portable conformance tests](https://github.com/atto-lang/atto-platform-conformance) live under `atto-lang`. This note **does not rename this independent tool, change its upstream identity, or imply a one-to-one AttoLang repository successor**. Preserve its own supported commands, scope and attribution below.
-
-This repository tests the real Oreslang compiler/runtime as a Maven dependency.
-It contains concurrency proofs only; compiler, runtime, and native carrier sources
-live in [oreslang-source.java](https://github.com/ores-truffle-oreslang/oreslang-source.java).
+The embedded select-arm, actor-wait and untrusted-actor programs use the
+assignment spelling accepted by compiler revision `3f709fbf`. They are
+compatibility inputs for that revision. When changing the pin, rerun all
+three cases with the updated grammar.
 
 ## Run
 
@@ -39,7 +42,7 @@ CI checks out the exact public [Atto Java compiler](https://github.com/atto-lang
 
 ## Updating the compiler
 
-Commit implementation fixes to `oreslang-source.java`, then update `compiler-revision.txt`, `compiler-tree.txt`, and `oreslang.version` in `pom.xml` to the full upstream
+Commit compiler fixes to `atto-source.java`, then update `compiler-revision.txt`, `compiler-tree.txt`, and `oreslang.version` in `pom.xml` to the full upstream
 commit SHA (`0.1.0-<SHA>` for the Maven version). The script checks that these pins
 agree. Confirm the pinned commit and tree are accessible to the runner, then run `./scripts/test.sh` before submitting the update.
 
@@ -103,7 +106,9 @@ For the latest 10 upstream Oreslang compiler PRs, see [docs/compiler-pr-sync.md]
 
 ## Repository ownership and migration
 
-**Public name:** AttoLang (formerly Oreslang). This harness is now hosted at [atto-lang/async-testing](https://github.com/atto-lang/async-testing). The legacy repository is archived; the destination is a separate repository identity, not evidence of an in-place GitHub transfer. Preserve established `.ores` inputs and legacy tool/package names until their compatibility is independently validated.
+The former [async-testing repository](https://github.com/atto-lang/async-testing)
+is archived. Use `.atto` for new source files. Preserve existing `.ores` fixtures,
+published identifiers and Maven coordinates when updating the AttoLang name.
 
 - **Scope:** structured-concurrency, cancellation, task/actor/channel/select test fixtures and independent receipts.
 - **Not this repo:** backend scheduler implementations or source-free guest-test claims.
