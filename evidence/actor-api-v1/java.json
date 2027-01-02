@@ -1,13 +1,13 @@
 {
   "backend": "java",
   "compiler": {
-    "commit": "9e0ad25724ec532a0d19ed7d7389be26f28d50c7",
-    "tree": "1ae2ee9e13d5feb88f5ac27d41bed4f27897d2ef",
+    "commit": "5454b6dba0decdf2d907ec9bfb07c6b46f7aedfe",
+    "tree": "625a0ddc338a15ab948a3fd371b7eba8894cbeaf",
     "dirty": false
   },
   "fixtures": {
-    "commit": "92f5ab19ff2fea7856c415a37d8fdff1ac2ecde6",
-    "tree": "4bc4a336b90ed028433c51ec81bcc4287ea7c9ca",
+    "commit": "3495540ac6d9a6e5011d3f7f6b974c00c9a81858",
+    "tree": "99b05b9b5a60594b58e66a1b0bd70a3b985a6e83",
     "dirty": false
   },
   "cases": [
@@ -70,6 +70,11 @@
       "name": "directory",
       "sha256": "8d1a4eb52825bdae09ec9d243eca670a2818c2378b96f9bc641a7047b9cd7c8f",
       "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[12]"
+    },
+    {
+      "name": "behavior",
+      "sha256": "3279771789acda9ec9dbb56d79835c69e2a0abd61cefb798816b9c46d0e3a0ec",
+      "junit": "askAndReplyUseCorrelatedOwnedRequests(String)[13]"
     },
     {
       "name": "reject-bare-handler",
@@ -145,8 +150,18 @@
       "name": "reject-directory-type",
       "sha256": "fc78a6c33c651a7c1b21855b101e9ae9d374ea8838eef25c8e6caf7e162dd6da",
       "junit": "refuseInvalidMail(String)[15]"
+    },
+    {
+      "name": "reject-behavior-type",
+      "sha256": "69d7122fef0fd379dd81c7c488b72fc6e088d2f2da108b60bda041a5112b3c49",
+      "junit": "refuseInvalidMail(String)[16]"
+    },
+    {
+      "name": "reject-behavior-family",
+      "sha256": "b497f92c4d99e50e5775147717d46297e8b4e3d2918ec29c04892baf0961791c",
+      "junit": "refuseInvalidMail(String)[17]"
     }
   ],
   "mavenGoal": "surefire:test",
-  "surefire": "2f0216f21a037731aa26876bf0a9dc8d04db78e17ec8d991aa79c7d2610df729"
+  "surefire": "542d29e664059558a2d7d18d686a958e856fd90f78bc864eed629e447700bd7b"
 }
