@@ -222,7 +222,7 @@ const RUST: &str = r###"
         let result=s.build_checked(b,false,|x|{
             @@EXEC43@@
             assert_eq!((x.compiled,x.reused),(1,@@N_MINUS@@));
-            called=true;Err("reject candidate".into())
+            set called <- true;Err("reject candidate".into())
         });
         assert!(called&&result.is_err());
         let old=s.build_checked(a,false,|x|{@@EXEC42@@ Ok(())}).unwrap();

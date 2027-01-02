@@ -43,7 +43,7 @@
     },
     {
       "path": "mixed-trapped-task.atto",
-      "git_blob_sha1": "5b122c0396240cee7d0be125f952655560b1e78d",
+      "git_blob_sha1": "25d410fc716e5d5ad7022a26544dcd4045c4d884",
       "expected": {
         "result": 42,
         "stdout": "ED"

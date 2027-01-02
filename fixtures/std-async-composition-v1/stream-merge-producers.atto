@@ -7,7 +7,7 @@ pub susp fnc main(): void {
     let mut int i = 0;
     while i < 500 {
       writech a, i;
-      i = i + 1;
+      set i <- i + 1;
     }
     a.close();
     return;
@@ -16,7 +16,7 @@ pub susp fnc main(): void {
     let mut int i = 0;
     while i < 500 {
       writech b, i;
-      i = i + 1;
+      set i <- i + 1;
     }
     b.close();
     return;

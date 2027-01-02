@@ -9,12 +9,12 @@ const pins=[
  ['stdio-direct.atto','fcb8c1b56322b1b068007513cd60791504de5918','AB'],
  ['process-direct.atto','0d4a07d1c1ccf6c9f1083816a3740091a8467641','AB'],
  ['mixed-defer.atto','7d1868164d3263bb8158c590a7ad0c36e069bb56','CBA'],
- ['mixed-trapped-task.atto','5b122c0396240cee7d0be125f952655560b1e78d','ED']
+ ['mixed-trapped-task.atto','25d410fc716e5d5ad7022a26544dcd4045c4d884','ED']
 ];
 function read(name){const url=new URL(name,root),st=lstatSync(url);assert.ok(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&st.size>0&&st.size<=65536,'unsafe fixture');const bytes=readFileSync(url);assert.equal(bytes.length,st.size);return bytes;}
 function verify(manifestBytes,readFixture,names){
  assert.ok(manifestBytes instanceof Uint8Array);
- assert.equal(blob(manifestBytes),'d4199e0995c0b173b0ae9585953ade31d65e0ab2','manifest blob drift');
+ assert.equal(blob(manifestBytes),'7569fb028e00dea9bb05e12b65f815aaa10b0598','manifest blob drift');
  assert.deepEqual(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(manifestBytes)),{
   format:'atto.canonical-stdout.v1',status:'AUTHORED_NOT_EXECUTED',required_backends:profiles,
   cases:pins.map(([path,git_blob_sha1,stdout])=>({path,git_blob_sha1,expected:{result:42,stdout}}))

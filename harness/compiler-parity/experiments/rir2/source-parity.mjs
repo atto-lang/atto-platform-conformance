@@ -29,7 +29,7 @@ try {
   const vectors=JSON.parse(readFileSync(join(spec,'proposals/rir2-vectors.json'),'utf8'));
   assert.equal(vectors.length,4);
   // Canonical explicit set with a fixed val source. No extension calls.
-  const standard='pub fnc main(): int { let int x = 43; val int y = 1; set x = x ^^ y; return x; }';
+  const standard='pub fnc main(): int { let int x = 43; val int y = 1; set x <- x ^^ y; return x; }';
   const basic=extract_rir2(standard);
   const {compileProgramV2}=await import(pathToFileURL(join(js,'src/program-v2.mjs')));
   assert.equal((await load(compileProgramV2(standard))).main(),42n);
@@ -43,9 +43,9 @@ try {
   const source=`fnc main(): int {
     let int a = 9223372036854775807;
     let int b = 1;
-    set a = a.wrapping_add(b);
-    set b = b ^^ a;
-    set a = a.wrapping_sub(b);
+    set a <- a.wrapping_add(b);
+    set b <- b ^^ a;
+    set a <- a.wrapping_sub(b);
     return a;
   }`;
   const region=extract_rir2(source);
