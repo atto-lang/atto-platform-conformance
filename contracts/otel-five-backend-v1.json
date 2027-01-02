@@ -2,11 +2,11 @@
   "schema": "oreslang-otel-five-backend/v1",
   "classification": "CANDIDATE_ONLY",
   "library": {
-    "repository": "ores-truffle-oreslang/oreslang-otel",
+    "repository": "atto-lang/atto-otel",
     "fixture": "tests/smoke.ores",
-    "fixtureGitBlob": "c22a8841b868cd89dd4cb720435d9585fbbb05cc",
+    "fixtureGitBlob": "bb9060177d40cf8908e616295d87cb1c44f4825c",
     "implementation": "src/otel.ores",
-    "implementationGitBlob": "6a1b9b940f10e4b273ae2b02be5cfff5e0572afc",
+    "implementationGitBlob": "5167b229d071da24a278a35539bfcfcf1301f96b",
     "legacyExtension": ".ores"
   },
   "signals": {
@@ -19,32 +19,32 @@
     {
       "backend": "java",
       "profile": "java-graalvm-jit",
-      "compiler": "ores-truffle-oreslang/oreslang-source.java"
+      "compiler": "atto-lang/atto-source.java"
     },
     {
       "backend": "java",
       "profile": "java-graalvm-native-aot",
-      "compiler": "ores-truffle-oreslang/oreslang-source.java"
+      "compiler": "atto-lang/atto-source.java"
     },
     {
       "backend": "llvm",
       "profile": "llvm-native",
-      "compiler": "ores-truffle-oreslang/oreslang-source.llvm"
+      "compiler": "atto-lang/atto-source.llvm"
     },
     {
       "backend": "wasm",
       "profile": "wasm-node-worker",
-      "compiler": "ores-truffle-oreslang/oreslang-source.wasm"
+      "compiler": "atto-lang/atto-runtime.wasm"
     },
     {
       "backend": "forge",
       "profile": "forge-native",
-      "compiler": "ores-truffle-oreslang/oreslang-source.forge"
+      "compiler": "atto-lang/atto-source.forge"
     },
     {
       "backend": "net",
       "profile": "net-native-aot",
-      "compiler": "ores-truffle-oreslang/oreslang-source.net"
+      "compiler": "atto-lang/atto-source.net"
     }
   ],
   "currentEvidence": [

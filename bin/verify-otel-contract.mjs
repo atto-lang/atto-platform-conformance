@@ -6,12 +6,12 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const PROFILES = Object.freeze([
-  ['java', 'java-graalvm-jit', 'ores-truffle-oreslang/oreslang-source.java'],
-  ['java', 'java-graalvm-native-aot', 'ores-truffle-oreslang/oreslang-source.java'],
-  ['llvm', 'llvm-native', 'ores-truffle-oreslang/oreslang-source.llvm'],
-  ['wasm', 'wasm-node-worker', 'ores-truffle-oreslang/oreslang-source.wasm'],
-  ['forge', 'forge-native', 'ores-truffle-oreslang/oreslang-source.forge'],
-  ['net', 'net-native-aot', 'ores-truffle-oreslang/oreslang-source.net'],
+  ['java', 'java-graalvm-jit', 'atto-lang/atto-source.java'],
+  ['java', 'java-graalvm-native-aot', 'atto-lang/atto-source.java'],
+  ['llvm', 'llvm-native', 'atto-lang/atto-source.llvm'],
+  ['wasm', 'wasm-node-worker', 'atto-lang/atto-runtime.wasm'],
+  ['forge', 'forge-native', 'atto-lang/atto-source.forge'],
+  ['net', 'net-native-aot', 'atto-lang/atto-source.net'],
 ]);
 const STATUSES = Object.freeze({
   java: 'UNVERIFIED_AT_CURRENT_HEAD',
@@ -50,11 +50,11 @@ export function validateContract(doc) {
   exact(doc.library, ['repository','fixture','fixtureGitBlob','implementation',
     'implementationGitBlob','legacyExtension'], 'source-owned OTel identity');
   demand(same(doc.library, {
-    repository: 'ores-truffle-oreslang/oreslang-otel',
+    repository: 'atto-lang/atto-otel',
     fixture: 'tests/smoke.ores',
-    fixtureGitBlob: 'c22a8841b868cd89dd4cb720435d9585fbbb05cc',
+    fixtureGitBlob: 'bb9060177d40cf8908e616295d87cb1c44f4825c',
     implementation: 'src/otel.ores',
-    implementationGitBlob: '6a1b9b940f10e4b273ae2b02be5cfff5e0572afc',
+    implementationGitBlob: '5167b229d071da24a278a35539bfcfcf1301f96b',
     legacyExtension: '.ores',
   }), 'source/library changed without a reviewed versioned contract');
   exact(doc.signals, ['logs','spans','metrics','total'], 'telemetry signal counts');
