@@ -6,27 +6,27 @@
     "dirty": false
   },
   "fixtures": {
-    "commit": "004f237b1803b95eb809d377cac808f9290da903",
-    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
+    "commit": "8f2bfb45245592087e142ec0981aca5780fccb57",
+    "tree": "ddc96469aa5042080a7397af3c6dd2d35f2c1597",
     "dirty": false
   },
   "cases": [
     {
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
-      "binary": "8e859577eab149cb1d93e8c959b67c6a1e554696db86c5e45ef88098560a527a",
+      "binary": "644ff88a640719412c59689fc90e25c1c1963a7f17439019527001b397c8a08c",
       "output": "42"
     },
     {
       "name": "supervisor-escalation",
       "sha256": "062b4604acfd020ceca664e6511a75855ecedb7fd62d73094de5c28ca09371e5",
-      "binary": "7ffdea8788e852ed48e81c26eaa8de8b0e7323db39c8cdae08f209424eb664e9",
+      "binary": "5ae98d7536df4d15ec8d3f558da67b2cb77b25cada889d98b4aa8716724e2131",
       "output": "42"
     },
     {
       "name": "supervisor-independent",
       "sha256": "27da583beab647cd453fa0d0c461d6aaf18a7a09255b3c169d5d36b333656827",
-      "binary": "7e0e95b79aec0297e3a6f77a6dd7ed355ebf24f10a8b4b0ffd49b36caf3c5e03",
+      "binary": "19f8cec4e46c46134a0ed81fb32652fbc94b12c9a7c459865754f6f218524392",
       "output": "42"
     },
     {
@@ -37,31 +37,43 @@
     {
       "name": "supervisor-budget",
       "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
-      "binary": "37eba9ed119161a4172b5fd8c6485e93fa6207488cc98f9edd6dc541dd45776f",
+      "binary": "52496918e2556d21891b6a2d3ec1c5797bbe107bab60d041a2129c224ccc0245",
       "output": "42"
     },
     {
       "name": "supervisor-expiry",
       "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
-      "binary": "d31804225d107b62e87c8cfc715ba84b103d013246b8eb03686103aae1686679",
+      "binary": "5966d2a0b128685dde2555771661558510f426d0e4e30004635c6639ef0ab594",
       "output": "42"
     },
     {
       "name": "supervisor-siblings",
       "sha256": "bb3f9b76babce63f95136009867d7caec8261ebbddb1db432132adec02be5180",
-      "binary": "b553461851bcaff4e4bdbe152e35c0cab6e211079603e686559cc3460f68ce6e",
+      "binary": "59b3841591b83c12e73e2fb27f23ea4e4faed84735d5d6e9a653142cc756780f",
       "output": "42"
     },
     {
       "name": "supervisor-group",
       "sha256": "a35ccde9b82bc7e1f64903cf9328d99a6dd1065c9a9d7f2c01b03cf4394ca256",
-      "binary": "76ab3fb91d364d536c2686eb79819a65fbb7a221dfb942bbb946c4edbb802a5e",
+      "binary": "5b7152a539a03da2e8de94be871a89acaa6aa92acec6cf35660a9929f2ddee7a",
       "output": "42"
     },
     {
       "name": "supervisor-suffix",
       "sha256": "0bd7c830dd8b24f0368b95eca07514d60c813957b2ab3e147734b2d0af93c99b",
-      "binary": "495af40b31c328d4daa7e34a133057894cb11646dfd47439e49b74a841b000a8",
+      "binary": "17586f8833b154d1326e541c6fc3304b9b51ba6bf6c9ffc54b5afc3fef107045",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-group-cycles",
+      "sha256": "9c7523789427da9518164b7d1348a932025981de112371801234f29e9370916d",
+      "binary": "75e106fcba9fa11a6f4edd0f5b642478461120c74441209e873fa73d3f9b284b",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-suffix-cycles",
+      "sha256": "ab82716bc3c5b308adc1be06b394630bc41e3ded785d31ce77c64c3e4df0bb08",
+      "binary": "1e9c801dd75815f382b306e023cdc87a62f1eb0a76292169646fe51a8b0cae62",
       "output": "42"
     }
   ],

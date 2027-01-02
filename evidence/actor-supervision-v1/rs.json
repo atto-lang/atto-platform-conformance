@@ -6,8 +6,8 @@
     "dirty": false
   },
   "fixtures": {
-    "commit": "004f237b1803b95eb809d377cac808f9290da903",
-    "tree": "a9e0abdc14fbeb6a121919a35e44679a4dd10bdb",
+    "commit": "8f2bfb45245592087e142ec0981aca5780fccb57",
+    "tree": "ddc96469aa5042080a7397af3c6dd2d35f2c1597",
     "dirty": false
   },
   "cases": [
@@ -62,6 +62,18 @@
       "name": "supervisor-suffix",
       "sha256": "0bd7c830dd8b24f0368b95eca07514d60c813957b2ab3e147734b2d0af93c99b",
       "binary": "2624ef1d6ec15e27abae28c7303f71e6615fbd466739735f6ae052dee2ce3a06",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-group-cycles",
+      "sha256": "9c7523789427da9518164b7d1348a932025981de112371801234f29e9370916d",
+      "binary": "62249d1da043629ffc57c0b477e2f0abbc3d0d361bfcc624143e7c1da7307275",
+      "output": "42"
+    },
+    {
+      "name": "supervisor-suffix-cycles",
+      "sha256": "ab82716bc3c5b308adc1be06b394630bc41e3ded785d31ce77c64c3e4df0bb08",
+      "binary": "0b1d9c7deec0be0fcd2aa809e023161290ca4e8abf9c5f1f2b38e9b0c25dfa13",
       "output": "42"
     }
   ],
