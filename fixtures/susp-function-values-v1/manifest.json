@@ -1,8 +1,17 @@
 {
   "schema": "atto.susp-function-values.v1",
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-stored-function-values.md",
-  "status": "NOT_EXECUTED",
-  "backends": {},
+  "status": "EXECUTED",
+  "backends": {
+    "llvm": {
+      "status": "EXECUTED_HOSTED",
+      "evidence": "evidence/susp-function-values-v1-llvm-20270102.json"
+    },
+    "cranelift": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/susp-function-values-v1-cranelift-20270102.json"
+    }
+  },
   "notes": "Functions that may wait, used as values. Objects in such lambdas are in objects-in-lambdas-v1. Run with bin/std-async-composition-v1.mjs --suite. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
   "requirements": {
     "SV01": "A susp fnc value can be a parameter, a local, a field, an array element, an Option and a result",

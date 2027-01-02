@@ -1,0 +1,136 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/lambda-variables-v1",
+  "backend": "cranelift",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "environment": {
+    "os": "macOS arm64"
+  },
+  "run_note": "The native hosts need a main that can wait, so each `pub fnc main` was started as `pub susp fnc main`.",
+  "compiler": {
+    "repo": "atto-lang/atto-source.cranelift",
+    "head": "9f3e7da5d4faf6ea320b60baaa9ebf98e40d4e9f"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "cranelift",
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "counter.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "every-copyable-type.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "loops-and-branches.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-a-field.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reads-when-lent.atto",
+      "plan_ids": [
+        "LV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "made-in-a-loop.atto",
+      "plan_ids": [
+        "LV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "called-while-it-runs.atto",
+      "plan_ids": [
+        "LV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "across-an-await.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "a-task-reads-it.atto",
+      "plan_ids": [
+        "LV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "inner-lambda-copies.atto",
+      "plan_ids": [
+        "LV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-used-afterwards.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-two-lambdas.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-made-twice-in-a-loop.atto",
+      "plan_ids": [
+        "LV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-a-parameter.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-a-val.atto",
+      "plan_ids": [
+        "LV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-set-by-an-inner-lambda.atto",
+      "plan_ids": [
+        "LV08"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

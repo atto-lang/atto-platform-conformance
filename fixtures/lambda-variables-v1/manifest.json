@@ -1,8 +1,25 @@
 {
   "schema": "atto.lambda-variables.v1",
   "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-objects-in-lambdas.md",
-  "status": "NOT_EXECUTED",
-  "backends": {},
+  "status": "EXECUTED",
+  "backends": {
+    "llvm": {
+      "status": "EXECUTED_HOSTED",
+      "evidence": "evidence/lambda-variables-v1-llvm-20270102.json"
+    },
+    "cranelift": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/lambda-variables-v1-cranelift-20270102.json"
+    },
+    "java": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/lambda-variables-v1-java-20270102.json"
+    },
+    "graal": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/lambda-variables-v1-graal-20270102.json"
+    }
+  },
   "notes": "Lambdas that are kept and set a variable from outside. Whether a lambda that is only lent may do this is not in the specification, so it is not tested. Run with bin/std-async-composition-v1.mjs --suite. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails.",
   "requirements": {
     "LV01": "A kept lambda that sets a variable takes it over, and every call sees what earlier calls set",
