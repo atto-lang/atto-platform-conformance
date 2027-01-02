@@ -1,0 +1,12 @@
+// expect-exit: 42
+// The original owner is writable after the last read through the forwarded view.
+define class ValueCell as pub let int value = 21; end
+fnc view(ValueCell item): Borrow<ValueCell> { return item; }
+fnc forward(ValueCell item): Borrow<ValueCell> { return view(item); }
+pub fnc main(): int {
+  let mut owner = new ValueCell();
+  val v = forward(owner);
+  val old = v.value;
+  set owner.value <- 22;
+  return old + owner.value - 1;
+}

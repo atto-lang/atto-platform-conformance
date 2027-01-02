@@ -1,0 +1,9 @@
+// expect-exit: 42
+// The lifetime of the scalar field is bounded by the containing owner.
+define class Item as pub let int value = 21; end
+fnc value_of<lt! a>(Borrow<Item, lt=a> item): Borrow<int, lt=a> { return item.value; }
+pub fnc main(): int {
+  val x = new Item();
+  val n = value_of(x);
+  return n + n;
+}

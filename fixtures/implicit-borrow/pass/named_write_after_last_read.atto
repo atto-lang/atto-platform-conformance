@@ -1,0 +1,11 @@
+// expect-exit: 42
+// A completed field read no longer prevents mutation of the source.
+define class Item as pub let int value = 21; end
+fnc view<lt! a>(Borrow<Item, lt=a> item): Borrow<Item, lt=a> { return item; }
+pub fnc main(): int {
+  let mut x = new Item();
+  val v = view(x);
+  val old = v.value;
+  set x.value <- 22;
+  return old + x.value - 1;
+}

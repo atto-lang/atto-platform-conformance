@@ -547,16 +547,23 @@ The [33 proposed collection test vectors](contracts/collection-slice-spread-v1.j
 
 ## Proposed implicit argument borrowing
 
-[Target registry](contracts/implicit-argument-borrow-v1.json): `python3 bin/validate_implicit_argument_borrow.py` validates the 30 source-only fixture expectations and registry paths against all 11 active atto-source.* repositories, including same-call borrow/move exclusions, inferred borrowed-return and named `lt!` lifetime cases. Run `python3 -O tests/implicit_argument_borrow_validator_smoke.py` to confirm invalid manifests fail closed even with assertions disabled (eight deliberate tamper variants). Neither command compiles or executes AttoLang guests. Each compiler/backend needs independent exact-head guest and no-artifact evidence; backend states remain `NOT_EXECUTED`.
+The [target registry](contracts/implicit-argument-borrow-v1.json) covers implicit loans, same-call ownership conflicts and returned views. A result forwarded through a second helper retains its original owner until the last use. Inferred and named lifetimes have the same checks. The generic binders `lt! a` and `lifetime! a` cannot be called. Both `lt!(line, result)` and `lt! (line, result)` and their long aliases require `E_LIFETIME_CONTEXT`.
+
+Run `python3 bin/validate_implicit_argument_borrow.py` to check paths, expectations and the 11 backend entries. Run `python3 -O tests/implicit_argument_borrow_validator_smoke.py` for eight tamper controls. Both checks work on source files only.
+
+Run `node tests/implicit-borrow-rust-wasm.mjs /path/to/attoc` with a Rust compiler to execute the full registry. Each positive guest must produce its expected result in isolation. Each negative case must report the expected diagnostic and leave no Wasm artifact. The runner records compiler, registry, source and guest hashes. Each backend needs independent evidence before its registry status changes.
 
 ## Ownership-bang interpretation for implicit-call fixtures
 
 Treat a normal nonprimitive call `inspect(owner)` as an implicit readonly
 `borrow!` under the target language contract. The paired spelling
 `inspect(borrow! owner)` must yield identical scoped loan rights and retain
-the original owner; neither permits mutation or an owned return. Mutable
-`update(mut owner)` and explicit `update(borrow! mut owner)` require unique
-write authority. Consuming calls must use `take!` at the formal and caller.
+the original owner. Neither permits mutation or an owned return.
+A `mut T` parameter needs unique write authority to borrow through
+`update(borrow! owner)`. Reject `update(mut owner)` with
+`E_CALLSITE_MUT_REQUIRES_BORROW`. A transfer uses `take!` at the call
+and a `mut`, `rebind` or `rebind mut` parameter. See the
+[call-site ownership decision](https://github.com/atto-lang/atto-spec/blob/78a25ce3a491718d5d0f1944e80ddce7e9635905/decisions/2026-12-31-ownership-operators-call-site-only.md).
 
 Related operations remain separate: `share!` requires frozen or guarded
 shared authority; `copy!` is a proven shallow copy and `copy!!` an

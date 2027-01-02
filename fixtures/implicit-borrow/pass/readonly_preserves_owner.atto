@@ -1,8 +1,8 @@
 // expect-exit: 42
-// Target: bare Box formal is a loan; two calls leave owner usable.
-define class Box as pub let int value = 21; end
-fnc read(Box b): int { return b.value; }
+// Target: bare ValueCell formal is a loan; two calls leave owner usable.
+define class ValueCell as pub let int value = 21; end
+fnc read(ValueCell b): int { return b.value; }
 pub fnc main(): int {
-  val b = new Box();
+  val b = new ValueCell();
   return read(b) + read(b);
 }

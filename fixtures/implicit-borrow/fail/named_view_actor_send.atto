@@ -1,0 +1,16 @@
+// expect-error: E_ACTOR_LOAN_ESCAPE
+// A returned loan cannot escape into an actor mailbox.
+define class Payload as pub let int value = 42; end
+define actor Receiver as
+  receive(ActorMail<Payload> mail): void {
+    return;
+  }
+end
+fnc get_view<lt! a>(Borrow<Payload, lt=a> item): Borrow<Payload, lt=a> { return item; }
+pub fnc main(): int {
+  val sender_graph = new Payload();
+  val view = get_view(sender_graph);
+  val receiver = spawn Receiver();
+  receiver.send(view);
+  return sender_graph.value;
+}

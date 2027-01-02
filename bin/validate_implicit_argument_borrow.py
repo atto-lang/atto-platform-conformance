@@ -79,7 +79,7 @@ def validate_manifest(data: dict, root: Path) -> int:
         require(fixture.is_relative_to(root) and fixture.is_file(),
                 f"{ident}: fixture escapes root or is not a file")
         source = fixture.read_text(encoding="utf-8")
-        require("pub fnc main()" in source, f"{ident}: missing guest main()")
+        require(re.search(r"(?m)^[ \t]*pub (?:susp )?fnc main\(\)", source) is not None, f"{ident}: missing guest main()")
         if kind == "pass":
             expected = case.get("expected_exit")
             require(type(expected) is int and 0 <= expected <= 255,

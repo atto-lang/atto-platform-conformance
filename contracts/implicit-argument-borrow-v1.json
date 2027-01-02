@@ -13,13 +13,13 @@
     "call_order": "single evaluation in lexical source order; overlapping loans across later argument evaluation",
     "breakage": "A callee requires a consuming formal and a matching take! argument to receive ownership of an existing owner. Neither its implementation nor a call marker can upgrade a read formal.",
     "cross_actor": "no raw actor-local borrow crosses actor/isolate/send/await boundaries without independently proven capability",
-    "returned_borrow": "Borrow<T> distinguishes borrowed result; infer result lifetime only when all returns originate from one provable borrowed parameter or self",
-    "named_lifetimes": "lt! a binder (lifetime! a alias), lt=a named generic lifetime; multiple candidate return sources need explicit checked relationships",
+    "returned_borrow": "Borrow<T> marks a borrowed result. A returned view retains its original owner through calls. Infer its lifetime only when all returns have one provable input origin or self.",
+    "named_lifetimes": "lt! a and lifetime! a bind generic lifetimes. lt=a supplies a named lifetime argument. Neither binder can be called in a function body, regardless of whitespace. Multiple possible origins require explicit checked relationships.",
     "nll": "lifetime last-use expiry closes loan interval but never grants the borrowed alias drop/move ownership",
     "escape": "no returned local/temporary, unproved await, actor crossing or captured escaping reference",
     "same_call_aliasing": "multiple ordinary readonly arguments to one owner create overlapping verified shared loans; no copy, move, refcount or Pointer<T> required",
     "same_call_order": "a borrow then take! of one owner in later arguments conflicts with the live loan; take! then borrow is use-after-move; diagnose before any guest output",
-    "explicit_formal_forwarding": "borrow! T and borrow! mut T formal spellings designate read and exclusive write loans; a compatible existing borrowed formal can be forwarded bare to a readonly destination without granting owner or mutable authority",
+    "explicit_formal_forwarding": "T and mut T formals accept read and exclusive write loans respectively. A compatible loan can be forwarded bare to a readonly destination without granting ownership or write authority.",
     "temporary": "A fresh, whole owned result can supply a synchronous read only with proof of distinct rooted storage, an exact call loan and cleanup on all exits. Reject an unresolved projected temporary before emission."
   },
   "required_cases": [
@@ -400,6 +400,147 @@
       "path": "fixtures/implicit-borrow/fail/named_read_then_take.atto",
       "expected_error": "E_BORROW",
       "proof": "The earlier read must remain live through later argument evaluation. Reject the transfer while the loan is active and emit no artifact."
+    },
+    {
+      "id": "IB_F_33",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lt_call_adjacent.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lt!(line, result) at the binder before name resolution or macro expansion.",
+      "expected_statement": "lt!(line, result);"
+    },
+    {
+      "id": "IB_F_34",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lt_call_spaced.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lt! (line, result) at the binder before name resolution or macro expansion.",
+      "expected_statement": "lt! (line, result);"
+    },
+    {
+      "id": "IB_F_35",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lifetime_call_adjacent.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lifetime!(line, result) at the binder before name resolution or macro expansion.",
+      "expected_statement": "lifetime!(line, result);"
+    },
+    {
+      "id": "IB_F_36",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/lifetime_call_spaced.atto",
+      "expected_error": "E_LIFETIME_CONTEXT",
+      "proof": "Reject lifetime! (line, result) at the binder before name resolution or macro expansion.",
+      "expected_statement": "lifetime! (line, result);"
+    },
+    {
+      "id": "IB_P_23",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/inferred_identity.atto",
+      "expected_exit": 42,
+      "proof": "A single input determines the returned shared loan."
+    },
+    {
+      "id": "IB_P_24",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_right_origin.atto",
+      "expected_exit": 42,
+      "proof": "Distinct values expose incorrect selection of the first parameter."
+    },
+    {
+      "id": "IB_P_25",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/inferred_field_view.atto",
+      "expected_exit": 42,
+      "proof": "Both reads through a returned field view must retain the owner."
+    },
+    {
+      "id": "IB_P_26",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_field_view.atto",
+      "expected_exit": 42,
+      "proof": "The lifetime of the scalar field is bounded by the containing owner."
+    },
+    {
+      "id": "IB_F_37",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_field_live_write.atto",
+      "expected_error": "E_BORROW",
+      "proof": "Reject a write while the returned field view is live."
+    },
+    {
+      "id": "IB_F_38",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_live_drop.atto",
+      "expected_error": "E_BORROW",
+      "proof": "The original owner must remain alive until the final view read."
+    },
+    {
+      "id": "IB_F_39",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_view_across_await.atto",
+      "expected_error": "E_LOAN_SUSPEND",
+      "proof": "A named return cannot authorize a live loan across unproved suspension."
+    },
+    {
+      "id": "IB_F_40",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_view_actor_send.atto",
+      "expected_error": "E_ACTOR_LOAN_ESCAPE",
+      "proof": "A returned loan cannot escape into an actor mailbox."
+    },
+    {
+      "id": "IB_P_27",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_write_after_last_read.atto",
+      "expected_exit": 42,
+      "proof": "End the returned class loan after its last field read and permit a subsequent write."
+    },
+    {
+      "id": "IB_F_41",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/inferred_forward_live_drop.atto",
+      "expected_error": "E_BORROW",
+      "proof": "Dropping the owner invalidates the forwarded view before its final read.",
+      "expected_statement": "drop! owner;"
+    },
+    {
+      "id": "IB_F_42",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/inferred_forward_live_write.atto",
+      "expected_error": "E_BORROW",
+      "proof": "The forwarded view keeps the original owner borrowed until its final read.",
+      "expected_statement": "set owner.value <- 22;"
+    },
+    {
+      "id": "IB_P_28",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/inferred_forward_last_read.atto",
+      "expected_exit": 42,
+      "proof": "The original owner is writable after the last read through the forwarded view."
+    },
+    {
+      "id": "IB_F_43",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_forward_live_drop.atto",
+      "expected_error": "E_BORROW",
+      "proof": "Dropping the owner invalidates the forwarded view before its final read.",
+      "expected_statement": "drop! owner;"
+    },
+    {
+      "id": "IB_F_44",
+      "kind": "fail",
+      "path": "fixtures/implicit-borrow/fail/named_forward_live_write.atto",
+      "expected_error": "E_BORROW",
+      "proof": "The forwarded view keeps the original owner borrowed until its final read.",
+      "expected_statement": "set owner.value <- 22;"
+    },
+    {
+      "id": "IB_P_29",
+      "kind": "pass",
+      "path": "fixtures/implicit-borrow/pass/named_forward_last_read.atto",
+      "expected_exit": 42,
+      "proof": "The original owner is writable after the last read through the forwarded view."
     }
   ],
   "backend_status": {

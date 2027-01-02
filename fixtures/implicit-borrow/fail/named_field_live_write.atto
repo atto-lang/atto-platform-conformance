@@ -1,0 +1,10 @@
+// expect-error: E_BORROW
+// Reject a write while the returned field view is live.
+define class Item as pub let int value = 21; end
+fnc value_of<lt! a>(Borrow<Item, lt=a> item): Borrow<int, lt=a> { return item.value; }
+pub fnc main(): int {
+  let mut x = new Item();
+  val n = value_of(x);
+  set x.value <- 1;
+  return n;
+}
