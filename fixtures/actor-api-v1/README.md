@@ -127,3 +127,18 @@ A suspending main can look up a declared direct child by literal name after
 startup. This case exercises a single shared serial actor under a one_for_one
 policy with braces, typed delivery and a normal watch result. It does not
 exercise restart budgets, nested supervisors or grouped recovery.
+
+## Supervised failure
+
+Run bin/run-actor-api-v1.mjs with ATTO_SUPERVISOR_RECOVERY=1 and the usual
+backend arguments. All five targets force division by zero during a temporary
+child's receive. The watch must complete and report failure. A direct join
+has its own error semantics.
+
+LLVM, Cranelift, .NET and Wasm use in-place restart. The budget program
+permits one restart in 60 seconds and checks that a second fault ends the
+child. The expiry program waits past a 1 ms window and verifies that the
+second fault restarts again, followed by a successful message and normal exit.
+Java replaces the reference and escalates exhaustion to its supervisor.
+Its replay tests use an injected clock at 9,999 and 10,000 ms with a 10 s
+window. Only the temporary case uses identical source across all five here.

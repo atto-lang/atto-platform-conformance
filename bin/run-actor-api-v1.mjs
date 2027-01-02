@@ -15,7 +15,11 @@ const positive = ['typed-ask', 'correlated', 'stopped', 'deadline', 'mailbox', '
 const negative = ['reject-bare-handler', 'reject-request-type', 'reject-reply-type',
   'reject-timeout-type', 'reject-timeout-positional', 'reject-mailbox-zero', 'reject-mailbox-drop',
   'reject-mailbox-duplicate', 'reject-mailbox-type', 'reject-timer-type', 'reject-timer-name', 'reject-pipe-source', 'reject-pipe-mail', 'reject-watch-arity', 'reject-directory-type', 'reject-behavior-type', 'reject-behavior-family', 'reject-supervisor-child', 'reject-policy-parens'];
-const names = [...positive, ...negative];
+const recovery = process.env.ATTO_SUPERVISOR_RECOVERY === '1';
+const extra = ['supervisor-budget', 'supervisor-expiry'];
+positive.push('supervisor-temporary');
+const names = recovery && backend !== 'java'
+  ? ['supervisor-temporary', ...extra] : [...positive, ...negative];
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'atto-ask-')));
 function run(bin, args, cwd = checkout, options = {}) {
@@ -44,7 +48,24 @@ function java() {
   rmSync(xml, { force: true });
   const goal = process.env.ATTO_PRECOMPILED_JAVA === '1' ? 'surefire:test' : 'test';
   report.mavenGoal = goal;
-  success(run('mvn', ['-B', '-q', '-Dtest=' + suite, goal]));
+  const replay = 'dev.oreslang.runtime.DeclarativeSupervisorTest';
+  const traceReport = join(checkout, 'target/surefire-reports/TEST-' + replay + '.xml');
+  if (recovery) rmSync(traceReport, { force: true });
+  success(run('mvn', ['-B', '-q', '-Dtest=' + (recovery ? suite + ',' + replay : suite), goal]));
+  if (recovery) {
+    const root = join(checkout, 'src/test/resources/supervisor-recovery-v1');
+    const traces = readFileSync(join(root, 'traces.tsv'), 'utf8').trim().split(/\r?\n/).slice(1);
+    const replayXml = readFileSync(traceReport, 'utf8');
+    assert.doesNotMatch(replayXml, /<(failure|error|skipped)\b/);
+    report.replay = digest(traceReport);
+    report.boundaries = ['single\t0,9999\t1\t2\t1\t1\tescalated', 'single\t0,10000\t1\t3\t1\t2\trunning'].map(row => {
+      const position = traces.indexOf(row) + 1;
+      assert.ok(position > 0);
+      const junit = 'replay(String)[' + position + ']';
+      assert.ok(replayXml.includes('<testcase name="' + junit + '"'));
+      return { row, junit };
+    });
+  }
   const source = readFileSync(join(checkout, 'src/test/java/dev/oreslang/runtime/SourceTypedActorRequestGuestTest.java'), 'utf8');
   const result = readFileSync(xml, 'utf8');
   assert.doesNotMatch(result, /<(failure|error|skipped)\b/);
@@ -64,6 +85,7 @@ function java() {
     }
   }
   report.surefire = digest(xml);
+  if (recovery) report.cases = report.cases.filter(c => c.name === 'supervisor-temporary');
 }
 function guest(name) {
   const path = input(name);
@@ -129,6 +151,10 @@ try {
   if (backend === 'java') java();
   else {
     report.compilerBinary = digest(backend === 'net' ? join(executable, 'oresnet.dll') : executable);
+    if (backend === 'net') {
+      report.httpRuntime = digest(join(runtime, 'Ores.Net.Runtime.Http.dll'));
+      report.compilerCore = digest(join(executable, 'Ores.Net.Compiler.Core.dll'));
+    }
     if (backend === 'llvm' || backend === 'cranelift') report.runtime = source(runtime);
     for (const name of names) guest(name);
   }
