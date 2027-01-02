@@ -14,6 +14,12 @@ LINKED CANDIDATE: tests/fixtures/escape-reserve-composition-v7.atto
 LINKED_GUEST_PASS: tests/fixtures/escape-reserve-composition-v7.atto
 LINKED CANDIDATE: tests/fixtures/html-text-width-v1.atto
 LINKED_GUEST_PASS: tests/fixtures/html-text-width-v1.atto
+ROUTER_HEAD=router-commit
+ROUTER_HISTORICAL_COMPILER=historical-compiler
+ROUTER_CANDIDATE_COMPILER=compiler-commit
+ROUTER_CANDIDATE_GOLDEN_PASS=tests/router_semantics.atto
+ROUTER_CANDIDATE_GOLDEN_PASS=tests/guest_a.atto
+ROUTER_CANDIDATE_GOLDENS_PASS=2
 SPIN_PACKAGE_CONSUMER_PASS
 SPIN_RESPONSE_OWNERSHIP_PASS transferred=1 borrowed_rejected=1 reuse_rejected=1 callsite_mut_rejected=1
 ALLOC_BUDGET_SCALAR_GUEST_PASS

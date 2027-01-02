@@ -126,6 +126,13 @@ async function check(spin, sha, name, cfg, row) {
   row.adapterHash = digest(adapter);
   const sources = git(spin,'ls-files','-z','--','*.atto').split('\0').filter(Boolean);
   row.adapterBlob = git(spin,'hash-object','--',adapter);
+  // Take the inventory from the gitlink in this Spin commit, independently of the replay log.
+  const routerRoot = resolve(spin, 'dependencies/http-routing');
+  row.router = git(spin,'rev-parse',sha+':dependencies/http-routing');
+  if (revision(routerRoot)!==row.router) throw Error('Router revision differs from Spin');
+  row.routerBaseline = git(routerRoot,'show',row.router+':SOURCE_REF');
+  const routerGuests = git(routerRoot,'ls-tree','-r','-z','--name-only',row.router,'--','tests')
+    .split('\0').filter(path=>/^tests\/(router_semantics|guest_[^/]+)\.atto$/.test(path));
   const cli = name;
   row.execution = await run(spin,'bash',['scripts/check-portable-server.sh',cli,sha,root,row.compiler,adapter],env);
   if (revision(spin)!==sha || revision(root)!==row.compiler ||
@@ -133,6 +140,7 @@ async function check(spin, sha, name, cfg, row) {
     throw Error('Source or launcher changed during execution');
   if (row.execution.exit!==0) { row.status='FAILED'; return; }
   row.expected = receipts({backend:cli,spin:sha,compiler:row.compiler,adapter:row.adapterBlob,
+    router:row.router,router_baseline:row.routerBaseline,router_guests:routerGuests,
     sources,probe:row.check.stdout,execution:row.execution.stdout});
   row.status = name==='graal' ? 'PASSED_HOSTED_SUITE' : 'PASSED_SUITE';
 }

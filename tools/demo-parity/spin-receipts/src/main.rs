@@ -17,6 +17,9 @@ struct Replay {
     compiler: String,
     adapter: String,
     sources: Vec<String>,
+    router: String,
+    router_baseline: String,
+    router_guests: Vec<String>,
     probe: String,
     execution: String,
 }
@@ -126,9 +129,22 @@ fn verify(r: &Replay) -> Result<serde_json::Value, String> {
         ("SPIN_HEAD=", &r.spin),
         ("COMPILER_HEAD=", &r.compiler),
         ("ADAPTER_GIT_BLOB=", &r.adapter),
+        ("ROUTER_HEAD=", &r.router),
+        ("ROUTER_HISTORICAL_COMPILER=", &r.router_baseline),
+        ("ROUTER_CANDIDATE_COMPILER=", &r.compiler),
     ] {
         exactly(&lines, key, &format!("{key}{value}"))?;
     }
+    let router: BTreeSet<_> = r.router_guests.iter().map(String::as_str).collect();
+    if router.len() != r.router_guests.len() || !router.contains("tests/router_semantics.atto") {
+        return Err("incomplete or repeated router inventory".into());
+    }
+    inventory(&lines, "ROUTER_CANDIDATE_GOLDEN_PASS=", &router)?;
+    exactly(
+        &lines,
+        "ROUTER_CANDIDATE_GOLDENS_PASS=",
+        &format!("ROUTER_CANDIDATE_GOLDENS_PASS={}", router.len()),
+    )?;
     inventory(&lines, "CHECK: ", &programs)?;
     inventory(&lines, "MODULE (checked through imports): ", &modules)?;
     inventory(&lines, "LINKED CANDIDATE: ", &linked)?;
@@ -191,7 +207,9 @@ fn verify(r: &Replay) -> Result<serde_json::Value, String> {
     }
     exactly(&lines, "SPIN_LOCAL_CANDIDATE_TESTS_PASS",
         &format!("SPIN_LOCAL_CANDIDATE_TESTS_PASS programs={} modules={} linked_executed={} linked_blocked_not_executed=0", programs.len(), modules.len(), linked.len()))?;
-    Ok(serde_json::json!({"programs":programs.len(),"modules":modules.len(),"linked":linked.len()}))
+    Ok(
+        serde_json::json!({"programs":programs.len(),"modules":modules.len(),"linked":linked.len(),"router":router.len()}),
+    )
 }
 
 fn main() -> ExitCode {
@@ -229,6 +247,12 @@ mod tests {
             spin: "spin-commit".into(),
             compiler: "compiler-commit".into(),
             adapter: "adapter-blob".into(),
+            router: "router-commit".into(),
+            router_baseline: "historical-compiler".into(),
+            router_guests: vec![
+                "tests/router_semantics.atto".into(),
+                "tests/guest_a.atto".into(),
+            ],
             sources: sources.into_iter().map(str::to_owned).collect(),
             probe,
             execution: include_str!("valid.txt").to_owned(),
@@ -240,7 +264,7 @@ mod tests {
         let r = sample();
         assert_eq!(
             verify(&r).unwrap(),
-            serde_json::json!({"programs":2,"modules":2,"linked":4})
+            serde_json::json!({"programs":2,"modules":2,"linked":4,"router":2})
         );
         for line in r.execution.lines() {
             let mut candidate = sample();
@@ -280,6 +304,18 @@ mod tests {
             ("modules=2", "modules=3"),
             ("linked_executed=4", "linked_executed=3"),
             ("adapter-blob", "different-blob"),
+            ("ROUTER_HEAD=router-commit", "ROUTER_HEAD=other"),
+            (
+                "ROUTER_HISTORICAL_COMPILER=historical-compiler",
+                "ROUTER_HISTORICAL_COMPILER=other",
+            ),
+            (
+                "ROUTER_CANDIDATE_COMPILER=compiler-commit",
+                "ROUTER_CANDIDATE_COMPILER=other",
+            ),
+            ("GOLDENS_PASS=2", "GOLDENS_PASS=3"),
+            ("tests/guest_a.atto", "tests/router_semantics.atto"),
+            ("tests/guest_a.atto", "tests/guest_b.atto"),
             ("compiler-commit", "a-new-compiler"),
             ("spin-commit", "another-spin"),
             ("reuse_rejected=1", "reuse_rejected=0"),

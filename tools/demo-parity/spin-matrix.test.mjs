@@ -53,8 +53,11 @@ test('the Rust checker accepts the complete portable replay and rejects contradi
   const probe = ['CONTROL java',...probes.map(p=>'PROBE java '+p),
     'COMPILE_ONLY backend=java passed=6 failed=0 guest_execution=NOT_EXECUTED'].join('\n');
   const row = {backend:'java',spin:'spin-commit',compiler:'compiler-commit',adapter:'adapter-blob',
-    sources,probe,execution};
-  assert.deepEqual(receipts(row),{programs:2,modules:2,linked:4});
+    router:'router-commit',router_baseline:'historical-compiler',
+    router_guests:['tests/router_semantics.atto','tests/guest_a.atto'],sources,probe,execution};
+  assert.deepEqual(receipts(row),{programs:2,modules:2,linked:4,router:2});
+  assert.throws(()=>receipts({...row,router_guests:[...row.router_guests,'tests/guest_b.atto']}),/missing ROUTER/);
+  assert.throws(()=>receipts({...row,router_guests:[...row.router_guests,'tests/guest_a.atto']}),/repeated router/);
   assert.throws(()=>receipts({...row,backend:'graal'}),/CONTROL/);
   assert.throws(()=>receipts({...row,execution:execution+'serial responses=8 receive_peak=2'}),/serial/);
 });
