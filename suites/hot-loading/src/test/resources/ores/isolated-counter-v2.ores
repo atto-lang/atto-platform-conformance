@@ -1,6 +1,6 @@
 // Isolated actor v2: changed implementation and state initialization.
 define isoactor Counter as
-  let int count;
+  state { let int count; }
 
   on_start(): void {
     self.count = 40;

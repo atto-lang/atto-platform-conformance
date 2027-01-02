@@ -2,7 +2,7 @@
   "schema": "oreslang.actor-isolation.evidence.v1",
   "fixture": {
     "path": "contracts/v1/actor-isolation/actor-isolation-v1.ores",
-    "gitBlobSha": "2120772dea0e55bff6af95fec059555d9f4ea99b"
+    "gitBlobSha": "afc61521a12725362499ec89ad3902506cfb7899"
   },
   "cases": [
     {

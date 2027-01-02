@@ -141,6 +141,7 @@
     "atto": "NOT_EXECUTED",
     "cranelift": "NOT_EXECUTED",
     "forge": "NOT_EXECUTED",
+    "graal": "NOT_EXECUTED",
     "hdl": "NOT_EXECUTED",
     "java": "NOT_EXECUTED",
     "js": "NOT_EXECUTED",

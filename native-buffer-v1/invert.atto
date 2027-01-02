@@ -1,0 +1,4 @@
+import transform from "native:bits_codec";
+pub fnc main(Bytes data): Bytes {
+    return transform.invert_blocking(data);
+}

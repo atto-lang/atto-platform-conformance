@@ -1,8 +1,10 @@
 // A request owns a stateful actor for two mailbox turns. Generation replacement
 // must preserve the old actor while its owning request awaits network I/O.
 define actor Counter as
-  let int count;
-  let int turns;
+  state {
+    let int count;
+    let int turns;
+  }
   on_start(): void { self.count = 10; self.turns = 0; return; }
   receive(ActorMail<int> mail): void {
     self.count = self.count + 2;

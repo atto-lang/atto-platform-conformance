@@ -1,16 +1,18 @@
 // Usage: node bin/check-file-session.mjs BACKEND COMPILER
-// Java takes a classpath. JS takes a checkout. This measures diagnostics,
+// For split JVM repositories use java/preflight or graal/preflight with a classpath.
+// These call the static compatibility API. Use check-protocol-actors.mjs for actual clients.
+// The java key retains the pre-split launcher. JS takes a checkout. This measures diagnostics,
 // never runtime conformance or successful static checking of valid sources.
 import {readFileSync, writeFileSync, mkdtempSync, rmSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {resolve, join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {resolve, join, delimiter} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const [backend, path] = process.argv.slice(2);
-assert.ok(['rs','js','java','net','cranelift','llvm','forge'].includes(backend) && path);
+assert.ok(['rs','js','java','java/preflight','graal/preflight','net','cranelift','llvm','forge'].includes(backend) && path);
 const manifest = JSON.parse(readFileSync(new URL('../contracts/par-filesession-v1.json',import.meta.url)));
 const cases = manifest.cases.map(c=>({
   id:c.id, expected:c.expected_static,
@@ -36,6 +38,15 @@ for (const [id,statement] of [
 }
 assert.equal(new Set(cases.map(c=>c.id)).size,18);
 const js = backend==='js' ? (await import(pathToFileURL(resolve(path,'src/program-v2.mjs')))).compileProgramV2 : null;
+const preflight = backend.endsWith('/preflight');
+const bridge = preflight ? mkdtempSync(join(tmpdir(),'atto-static-')) : null;
+if (preflight) {
+  process.once('exit',()=>rmSync(bridge,{recursive:true,force:true}));
+  const file=fileURLToPath(new URL('./protocol/FileSessionPreflight.java',import.meta.url));
+  const compiler=spawnSync('javac',['-proc:none','-cp',path,'-d',bridge,file],
+    {encoding:'utf8',timeout:30000});
+  assert.equal(compiler.status,0,compiler.stderr);
+}
 function diagnostic(source){
   if (backend==='js'){
     assert.equal(typeof js,'function');
@@ -46,13 +57,13 @@ function diagnostic(source){
   try {
     const file=join(dir,'input.atto');
     writeFileSync(file,source);
-    const args={
+    const args=preflight ? ['-cp',bridge+delimiter+path,'dev.oreslang.parser.FileSessionPreflight',file] : {
       rs:[file,'-o','out.wasm'],forge:[file,'-o','out.cpp'],
       java:['--enable-native-access=ALL-UNNAMED','-Dpolyglot.engine.WarnInterpreterOnly=false','-cp',path,'dev.oreslang.launcher.OresMain','--check',file],
       net:['compile',file,'--out',join(dir,'OresGenerated.dll')],
       cranelift:['emit-object',file], llvm:[file]
     }[backend];
-    const r=spawnSync(backend==='java'?'java':resolve(path),args,{cwd:dir,timeout:20000,encoding:'utf8'});
+    const r=spawnSync(preflight||backend==='java'?'java':resolve(path),args,{cwd:dir,timeout:20000,encoding:'utf8'});
     if(r.error)throw r.error;
     assert.equal(r.signal,null);
     assert.equal(r.status,backend==='forge'?2:1,r.stderr);

@@ -8,13 +8,16 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 case "$profile" in
   net)
+    readonly="E_RECEIVER_MUT: read-only receiver"
     probe=$(realpath "$3")
     reasons=('E_RECEIVER_MUT: write requires mutable receiver' 'E_PRIVATE: bump' 'E_RECEIVER_ARITY: no matching method or function: bump')
     failure=2 ;;
   forge)
+    readonly="read-only receiver"
     reasons=('immutable receiver' 'private-access' 'wrong-arity')
     failure=1 ;;
   llvm)
+    readonly="cannot mutate through shared class borrow"
     reasons=("cannot mutably borrow immutable owner 'c'" 'private instance method is not accessible' "wrong explicit call arity 'bump'")
     failure=1 ;;
   *) exit 64 ;;
@@ -27,9 +30,12 @@ compile() {
     "$compiler" "$src/$1.atto"
   fi
 }
-for case_name in updates chain; do
-  expected=42
-  if [[ $case_name == chain ]]; then expected=51; fi
+for case_name in updates chain two-fields two-instances inferred named; do
+  case "$case_name" in
+    chain|two-fields) expected=51 ;;
+    two-instances) expected=85 ;;
+    *) expected=42 ;;
+  esac
   case "$profile" in
     net)
       compile "$case_name"
@@ -50,8 +56,9 @@ for case_name in updates chain; do
   esac
   echo "PASS $profile $case_name = $expected"
 done
-cases=(immutable hidden arity)
-for i in 0 1 2; do
+cases=(immutable hidden arity inferred-immutable readonly-promise)
+reasons+=("${reasons[0]}" "$readonly")
+for i in "${!cases[@]}"; do
   name=${cases[i]}
   rc=0
   compile "$name" >out 2>err || rc=$?
