@@ -7,13 +7,19 @@ const manifest = JSON.parse(readFileSync(new URL('../contracts/v1/nio-actor-pari
 const head = 'a'.repeat(40), tree = 'b'.repeat(40);
 const compiler_sha = 'c'.repeat(40), runtime_sha = 'e'.repeat(40), fixture_sha = 'f'.repeat(40);
 const sha256 = 'sha256:'+'d'.repeat(64);
+const emptyFile = 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+const optimized = {
+  optimization_trace_sha256:'sha256:'+'1'.repeat(64),
+  optimized_actor_target:'Counter.receive'
+};
 const modes = {
   'java/jvm':['jvm','direct-bytecode'], 'java/native-image':['native-image','direct-aot'],
   'graal/truffle':['jvm','truffle-interpreted'], 'graal/jit':['jvm','truffle-optimized'],
   'graal/hybrid':['native-image','truffle-optimized']
 };
 const pin = (backend='java/jvm') => ({backend,repository:manifest.repositories[backend],head_sha:head,
-  tree_sha:tree,compiler_sha,runtime_sha,fixture_sha,required_vectors:[...nioActorRequiredVectors]});
+  tree_sha:tree,compiler_sha,runtime_sha,fixture_sha,required_vectors:[...nioActorRequiredVectors],
+  ...(modes[backend]?.[1]==='truffle-optimized' ? optimized : {})});
 const good = (backend='java/jvm') => ({
   backend,repository:manifest.repositories[backend],head_sha:head,tree_sha:tree,
   site:'source-org',scope:'private-source-compiler-runtime',host:'node',raw_tcp:'unsupported',
@@ -27,7 +33,7 @@ const good = (backend='java/jvm') => ({
   compiler:{commit:compiler_sha},artifact:{sha256,source_sha:head,profile:backend,fixture_sha},
   execution:{profile:backend,runtime_sha,artifact_sha256:sha256,job_id:456,
     host:modes[backend]?.[0] ?? backend.split('/')[1],guest:modes[backend]?.[1],
-    optimization_trace_sha256:'sha256:'+'1'.repeat(64)},
+    ...(modes[backend]?.[1]==='truffle-optimized' ? {...optimized,optimized_actor_entries:8} : {})},
   vectors:nioActorRequiredVectors.map(id => ({
     id,outcome:'pass',guest_executed:true,job_id:456,profile:backend,
     ...(id==='nio_nonblocking_syscalls' ? {trace_sha256:'sha256:'+'2'.repeat(64),blocking_data_calls:0} : {}),
@@ -64,7 +70,38 @@ test('legacy Java and cross-profile evidence never confer execution credit',()=>
 test('optimized profiles require guest compilation evidence',()=>{
   for (const b of ['graal/jit','graal/hybrid']) {
     const e=good(b);
+    assert.equal(classify(e),'EXECUTION_REVIEW_REQUIRED');
     delete e.execution.optimization_trace_sha256;
+    assert.equal(classify(e),'UNVERIFIED');
+  }
+});
+test('an empty trace, scalar loop or installed but unused code cannot qualify an actor',()=>{
+  for (const b of ['graal/jit','graal/hybrid']) {
+    for (const update of [
+      {optimization_trace_sha256:emptyFile}, {optimization_trace_sha256:'sha256:'+'4'.repeat(64)},
+      {optimized_actor_target:'ScalarLoop.for'}, {optimized_actor_target:null},
+      ...[0,-1,1.5,'1',undefined].map(optimized_actor_entries=>({optimized_actor_entries}))
+    ]) {
+      const e=good(b);
+      Object.assign(e.execution,update);
+      assert.equal(classify(e),'UNVERIFIED');
+    }
+    for (const update of [{optimization_trace_sha256:emptyFile},{optimized_actor_target:' '}]) {
+      const e=good(b);
+      Object.assign(e.execution,update);
+      assert.equal(classify(e,{...pin(b),...update}),'UNVERIFIED');
+    }
+    for (const field of Object.keys(optimized)) {
+      const p=pin(b);
+      delete p[field];
+      assert.equal(classify(good(b),p),'UNVERIFIED');
+    }
+  }
+});
+test('zero-byte syscall and progress traces cannot back a passing vector',()=>{
+  for (const id of ['nio_nonblocking_syscalls','nio_stalled_peer_progress']) {
+    const e=good();
+    e.vectors.find(v=>v.id===id).trace_sha256=emptyFile;
     assert.equal(classify(e),'UNVERIFIED');
   }
 });

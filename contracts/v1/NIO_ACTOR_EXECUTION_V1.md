@@ -161,9 +161,14 @@ reference the same profile and the job that executed the guest.
 | graal/jit | jvm | truffle-optimized |
 | graal/hybrid | native-image | truffle-optimized |
 
-Optimized execution requires `execution.optimization_trace_sha256` and
-independent verification that the relevant guest code reached that tier.
-An image build or optimizer startup alone cannot qualify a guest.
+For optimized execution, independently pin the guest receive target
+(`optimized_actor_target`) and the nonempty trace from that execution job
+(`optimization_trace_sha256`). Both values must match the execution record.
+`execution.optimized_actor_entries` must count at least one actual entry
+into the optimized guest target. Verify the target mapping and entries
+against the original trace, artifact, guest and job. A compiled host method,
+an unrelated guest loop or installed code with no observed entry cannot
+qualify the actor. The classifier checks metadata only.
 The [commit and recovery fixture](../../fixtures/actor-commit-recovery-v1/README.md)
 exercises two of these profiles.
 

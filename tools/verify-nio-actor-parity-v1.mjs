@@ -34,7 +34,8 @@ const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x) &&
   Object.keys(x).every(k => own(Object.getOwnPropertyDescriptor(x,k),'value'));
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const count = n => Number.isSafeInteger(n) && n >= 0;
-const digest = s => typeof s === 'string' && DIGEST.test(s);
+const emptyFile = 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+const digest = s => typeof s === 'string' && DIGEST.test(s) && s !== emptyFile;
 const unverified = reason => ({classification:'UNVERIFIED',reason});
 
 export function assessNioActorEvidence(e, pin) {
@@ -124,8 +125,15 @@ export function assessNioActorEvidence(e, pin) {
   const mode = MODES[pin.backend];
   if (mode && (x.host !== mode[0] || x.guest !== mode[1]))
     return unverified('wrong JVM or Native Image guest execution mode');
-  if (mode && mode[1] === 'truffle-optimized' && !digest(x.optimization_trace_sha256))
-    return unverified('missing guest optimization trace');
+  if (mode && mode[1] === 'truffle-optimized') {
+    // The host or an unrelated guest loop can compile while receive stays interpreted.
+    if (!digest(pin.optimization_trace_sha256) ||
+        x.optimization_trace_sha256 !== pin.optimization_trace_sha256 ||
+        typeof pin.optimized_actor_target !== 'string' || !pin.optimized_actor_target.trim() ||
+        x.optimized_actor_target !== pin.optimized_actor_target ||
+        !positive(x.optimized_actor_entries))
+      return unverified('missing independently pinned trace or execution of the optimized actor target');
+  }
   if (!Array.isArray(e.vectors) || e.vectors.length !== REQUIRED.length ||
       !e.vectors.every(obj)) return unverified('incomplete guest vector inventory');
   const seen = new Set();
