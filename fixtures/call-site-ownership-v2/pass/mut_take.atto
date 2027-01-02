@@ -1,0 +1,8 @@
+define class Item as
+  pub let int x;
+end
+fnc inspect(mut Item p): int { return p.x + 1; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return inspect(take! a);
+}

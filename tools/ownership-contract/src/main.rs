@@ -22,6 +22,7 @@ fn java() -> Command {
         "120s",
         "java",
         "--enable-native-access=ALL-UNNAMED",
+        "-XX:ActiveProcessorCount=2",
     ]);
     c
 }
@@ -57,8 +58,8 @@ fn refused(id: &str, code: Option<&str>, message: &str) -> bool {
 fn main() -> ExitCode {
     let args: Vec<_> = env::args().collect();
     assert!(
-        args.len() == 3 && matches!(args[1].as_str(), "java" | "graal"),
-        "usage: ownership-contract java|graal COMPILER_ROOT"
+        matches!(args.len(), 3 | 4) && matches!(args[1].as_str(), "java" | "graal"),
+        "usage: ownership-contract java|graal COMPILER_ROOT [v1|v2]"
     );
     let backend = &args[1];
     let compiler = Path::new(&args[2]).canonicalize().unwrap();
@@ -76,7 +77,11 @@ fn main() -> ExitCode {
         "native/liboresthread.{}",
         env::consts::DLL_EXTENSION
     ));
-    let contract = "contracts/call-site-ownership-v1.json";
+    let contract = match args.get(3).map(String::as_str) {
+        None | Some("v1") => "contracts/call-site-ownership-v1.json",
+        Some("v2") => "contracts/call-site-ownership-v2.json",
+        _ => panic!("expected v1 or v2"),
+    };
     let spec: Value = serde_json::from_slice(&fs::read(contract).unwrap()).unwrap();
     let mut results = json!({});
     let mut failures = 0;
@@ -215,4 +220,76 @@ fn rejects_unrelated_errors() {
         None,
         "error: E_SIGNATURE: take! belongs at the call"
     ));
+}
+
+#[test]
+fn expanded_contract_covers_all_permissions_and_signatures() {
+    use std::collections::BTreeSet;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manifest: Value = serde_json::from_slice(
+        &fs::read(root.join("contracts/call-site-ownership-v2.json")).unwrap(),
+    )
+    .unwrap();
+    let cases = manifest["required_cases"].as_array().unwrap();
+    assert!(cases.len() >= 100);
+    let mut ids = BTreeSet::new();
+    let mut files = BTreeSet::new();
+    let mut sources = BTreeSet::new();
+    for case in cases {
+        let id = case["id"].as_str().unwrap();
+        let path = case["path"].as_str().unwrap();
+        assert!(ids.insert(id) && files.insert(path), "duplicate {id}");
+        let src = fs::read_to_string(root.join(path)).unwrap();
+        assert!(sources.insert(src.clone()), "duplicate source {id}");
+        let kind = case["kind"].as_str().unwrap();
+        assert!(path.ends_with(&format!("/{kind}/{id}.atto")));
+        match kind {
+            "pass" => assert!(
+                case["expected_exit"].as_u64().unwrap() <= 255
+                    && !src.starts_with("// expect-error:")
+            ),
+            "fail" => {
+                if let Some(code) = case["expected_error"].as_str() {
+                    assert_eq!(
+                        src.lines().next().unwrap(),
+                        format!("// expect-error: {code}"),
+                        "{id}"
+                    );
+                } else {
+                    assert!(path.starts_with("fixtures/call-site-ownership-v1/"));
+                }
+            }
+            _ => panic!("bad kind {kind}"),
+        }
+    }
+    for mode in ["plain", "mut", "rebind", "both"] {
+        for op in ["read", "write", "replace", "take"] {
+            let name = format!("{mode}_{op}");
+            let case = cases.iter().find(|c| c["id"] == name).unwrap();
+            let legal = match op {
+                "read" => true,
+                "write" => matches!(mode, "mut" | "both"),
+                "replace" => matches!(mode, "rebind" | "both"),
+                _ => mode != "plain",
+            };
+            assert_eq!(case["kind"] == "pass", legal, "{name}");
+        }
+    }
+    for shape in [
+        "positional",
+        "named",
+        "generic",
+        "suspending",
+        "method",
+        "constructor",
+        "interface",
+        "callback",
+        "lambda",
+    ] {
+        for op in ["take", "share", "borrow", "copy"] {
+            let name = format!("signature_{shape}_{op}");
+            let case = cases.iter().find(|c| c["id"] == name).unwrap();
+            assert_eq!(case["expected_error"], "E_SIGNATURE");
+        }
+    }
 }

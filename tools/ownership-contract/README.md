@@ -26,3 +26,22 @@ The two [baseline reports](../../evidence/ownership-jvm/) used the original 30 f
 | Java direct JVM classes | 7629810d7f | 20/30 | Same two cases, writable transferred parameters, local constructors and interface return widths |
 
 Both conditional fixtures match on Graal. The historical task_outlives_its_caller fixture calls a suspending function from an ordinary function and assumes the call creates a Future. The [language decision](https://github.com/atto-lang/atto-spec/blob/main/decisions/2026-12-31-function-types-and-async.md) requires explicit task creation. Keep that distinction in mind when interpreting the original results.
+
+## Expanded ownership contract
+
+Version 2 exercises 116 cases. It reuses 29 v1 files and replaces the historical task case with an explicit task. It checks the returned value of each positive guest and requires the expected diagnostic for each rejection. A different parser error, missing binary or timeout fails the case. The suite covers the four permissions independently and includes both positive and negative paths for retention, control flow and interface calls.
+
+Build the two binaries using the instructions above. Build each backend in a clean checkout first. The portable runner expects debug Rust binaries, GNU timeout, Node for Wasm, and absolute paths to the published .NET compiler and runtime directories. Cranelift also needs the LLVM runtime sources. From the conformance repository root run each backend independently.
+
+```sh
+bin=tools/ownership-contract/target/debug
+"$bin/ownership-contract" java ../atto-source.java v2
+"$bin/ownership-contract" graal ../atto-source.graal v2
+"$bin/portable" llvm ../atto-source.llvm
+"$bin/portable" cranelift ../atto-source.cranelift ../atto-source.llvm
+"$bin/portable" net ../atto-source.net "$NET_COMPILER" "$NET_RUNTIME"
+"$bin/portable" rs ../atto-source.rs
+"$bin/portable" rs-browser ../atto-source.rs
+```
+
+The Rust nominal compiler and the browser compiler have separate entry points. The .NET runner checks managed execution. Native Spin HTTP probes are separate integration tests.

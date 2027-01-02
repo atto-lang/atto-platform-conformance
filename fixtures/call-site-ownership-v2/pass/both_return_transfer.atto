@@ -1,0 +1,8 @@
+define class Item as
+  pub let int x;
+end
+fnc keep(rebind mut Item p): Item { return p; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val q = keep(take! a); return q.x;
+}

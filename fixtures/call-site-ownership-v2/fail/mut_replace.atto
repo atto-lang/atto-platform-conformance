@@ -1,0 +1,9 @@
+// expect-error: E_IMMUTABLE_REBIND
+define class Item as
+  pub let int x;
+end
+fnc inspect(mut Item p): int { set p <- new Item(42); return p.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return inspect(take! a);
+}

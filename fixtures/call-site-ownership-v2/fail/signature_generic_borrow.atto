@@ -1,0 +1,6 @@
+// expect-error: E_SIGNATURE
+define class Item as
+  pub let int x;
+end
+fnc f<T>(borrow! T item): int { return 1; }
+pub fnc main(): int { return 0; }
