@@ -37,6 +37,8 @@ const MUTABLE: &[(&str, Expect)] = &[
     ("immutable", Error("E_MUTABILITY")),
 ];
 
+const INTERFACE: &[(&str, Expect)] = &[("inherited-writers", Value(42))];
+
 fn run(cmd: &mut Command, expected: &str, mode: &str) {
     let out = cmd.env_remove("CLASSPATH").output().unwrap();
     assert!(out.status.success(), "{mode} failed: {}", String::from_utf8_lossy(&out.stderr));
@@ -55,7 +57,7 @@ fn main() {
     fs::create_dir_all(&generated).unwrap();
     let mut driver = String::from("public final class ReceiverSuite { public static void main(String[] args) {\n");
     let mut expected = String::new();
-    for (group, cases) in [("implicit", IMPLICIT), ("mutable", MUTABLE)] {
+    for (group, cases) in [("implicit", IMPLICIT), ("mutable", MUTABLE), ("interface", INTERFACE)] {
         for (name, outcome) in cases {
             let case = format!("{group}/{name}");
             let input = format!("fixtures/{group}-receiver-v1/{name}.atto");
