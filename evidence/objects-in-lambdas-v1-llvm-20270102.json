@@ -1,0 +1,209 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/objects-in-lambdas-v1",
+  "backend": "llvm",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "run_note": "The native hosts need a main that can wait, so each `pub fnc main` was started as `pub susp fnc main`.",
+  "environment": {
+    "os": "macOS arm64"
+  },
+  "compiler": {
+    "repo": "atto-lang/atto-source.llvm",
+    "head": "acdddfaf04f714469c4b0c659315de1a1cbf810e"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "llvm",
+    "total": 26,
+    "passed": 23,
+    "failed": 3
+  },
+  "cases": [
+    {
+      "source": "owned-object-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "copied-value-stays-usable.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "set-variable-moves-in.atto",
+      "plan_ids": [
+        "OL01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-object-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-set-variable-used-after.atto",
+      "plan_ids": [
+        "OL02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-lent-object-kept.atto",
+      "plan_ids": [
+        "OL03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-object-is-lent.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-option-is-read.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "kept-list-gives-elements.atto",
+      "plan_ids": [
+        "OL04"
+      ],
+      "result": "FAIL",
+      "error": "E_NOMINAL_SOURCE: generic type has no nominal lowering in callable supply"
+    },
+    {
+      "source": "reject-take-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-return-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-inner-lambda-keeps.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-kept.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-kept-option.atto",
+      "plan_ids": [
+        "OL05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "throw-owned-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "FAIL",
+      "error": "E_NOMINAL_SOURCE: E_BORROW: take requires an owner without any active loans in callable check"
+    },
+    {
+      "source": "throw-copy-of-kept-message.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-field-option.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "read-field-option.atto",
+      "plan_ids": [
+        "OL06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-lent.atto",
+      "plan_ids": [
+        "OL08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "take-from-owned-object.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-from-owned-twice.atto",
+      "plan_ids": [
+        "OL09"
+      ],
+      "result": "FAIL",
+      "error": "E_NOMINAL_SOURCE: field move requires exclusive disjoint owner projection in callable main"
+    },
+    {
+      "source": "reject-take-from-lent-object.atto",
+      "plan_ids": [
+        "OL07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-take-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-throw-in-lending-match.atto",
+      "plan_ids": [
+        "OL10"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

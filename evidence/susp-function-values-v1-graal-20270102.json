@@ -1,0 +1,221 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/susp-function-values-v1",
+  "backend": "graal",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "environment": {
+    "os": "macOS arm64",
+    "jdk": "OpenJDK 27.0.1"
+  },
+  "compiler": {
+    "repo": "atto-lang/atto-source.graal",
+    "head": "35b72c4c953ccf69e7d6b4955e6f6c02bfe901a1"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "graal",
+    "total": 28,
+    "passed": 27,
+    "failed": 1
+  },
+  "cases": [
+    {
+      "source": "kept.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-an-array.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "never-made.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "chosen.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "library-stream.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "ordinary-main.atto",
+      "plan_ids": [
+        "SV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "spellings.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "named.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "lambda.atto",
+      "plan_ids": [
+        "SV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "calls-itself.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "many-waits.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nested.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "in-tasks.atto",
+      "plan_ids": [
+        "SV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "generic.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "starts-a-task.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "text-and-objects.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "void-and-trap.atto",
+      "plan_ids": [
+        "SV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-named-ordinary-for-susp.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-named-susp-for-ordinary.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-local-of-the-other-kind.atto",
+      "plan_ids": [
+        "SV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-await-in-ordinary-lambda.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-called-from-ordinary.atto",
+      "plan_ids": [
+        "SV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-not-awaited.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "result": "FAIL",
+      "error": "ran to the end"
+    },
+    {
+      "source": "reject-used-after-take.atto",
+      "plan_ids": [
+        "SV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-before-int.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-susp-twice.atto",
+      "plan_ids": [
+        "SV08"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

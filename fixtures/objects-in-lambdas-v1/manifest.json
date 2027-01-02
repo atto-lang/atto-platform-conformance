@@ -5,7 +5,23 @@
   "backends": {
     "java": {
       "status": "EXECUTED_LOCAL",
-      "evidence": "evidence/objects-in-lambdas-v1-java-single-20270101.json"
+      "evidence": "evidence/objects-in-lambdas-v1-java-20270102.json"
+    },
+    "graal": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/objects-in-lambdas-v1-graal-20270102.json"
+    },
+    "net": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/objects-in-lambdas-v1-net-20270102.json"
+    },
+    "cranelift": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/objects-in-lambdas-v1-cranelift-20270102.json"
+    },
+    "llvm": {
+      "status": "EXECUTED_LOCAL",
+      "evidence": "evidence/objects-in-lambdas-v1-llvm-20270102.json"
     }
   },
   "notes": "What a lambda may do with an object from outside, and the same rule for an object that a field or a caller holds. Run with bin/std-async-composition-v1.mjs --suite objects-in-lambdas-v1. A compiler that fails the matching positive case gets no credit for a rejection. before_guest_code: the program prints 'ran' first, so a rejection that reaches stdout came too late and fails. Drops are not counted.",
