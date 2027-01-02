@@ -1,13 +1,13 @@
 {
   "backend": "java",
   "compiler": {
-    "commit": "676d8811f8646cf13d492bee216121d69637c9d7",
-    "tree": "7e6d3c6c7e748feca80dbdae109d1d1d0d972767",
+    "commit": "cd46879e34bc99e7bfd08e7c11c85ee1d7c6cb79",
+    "tree": "71121763aab875f6de623577b211b48d50793643",
     "dirty": false
   },
   "fixtures": {
-    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
-    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "commit": "decd6c84ed6582fc08239ed23018cb0164092704",
+    "tree": "b55163dc05cfeafcb211d35e58b86b48b2facfe3",
     "dirty": false
   },
   "cases": [
@@ -18,7 +18,8 @@
     }
   ],
   "mavenGoal": "surefire:test",
-  "replay": "dd99493885bc4088fe650c8e391d12e981efab64a26785f03bb872788b8d88d3",
+  "siblingTest": "siblingsShareRestartBudget",
+  "replay": "31de5057d0367260769cc88b4ba35344ec32ebbc81f7b9c46b97ae3b52deaad9",
   "boundaries": [
     {
       "row": "single\t0,9999\t1\t2\t1\t1\tescalated",
@@ -29,5 +30,5 @@
       "junit": "replay(String)[7]"
     }
   ],
-  "surefire": "a9b1e123fcf8ee88ac59d07ab6c00a20e287cd9cbd028d3c02ba423e2c4571d6"
+  "surefire": "1f9ad83d3c05e77bedaf42e0f027ccad8c8e9b8530702a0107190fdd258dc739"
 }

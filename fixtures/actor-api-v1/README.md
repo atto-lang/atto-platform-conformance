@@ -142,3 +142,8 @@ second fault restarts again, followed by a successful message and normal exit.
 Java replaces the reference and escalates exhaustion to its supervisor.
 Its replay tests use an injected clock at 9,999 and 10,000 ms with a 10 s
 window. Only the temporary case uses identical source across all five here.
+
+The siblings case gives two transient children one restart between them.
+A failure restarts Worker and leaves Store untouched. Store then fails inside
+the same window. It must not restart. Java checks escalation to the root,
+while the other four targets check the second child's terminal watch.

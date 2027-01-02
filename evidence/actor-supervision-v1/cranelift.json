@@ -6,8 +6,8 @@
     "dirty": false
   },
   "fixtures": {
-    "commit": "7efc3f3224a32d60e76756f53bcbbce285e6f31b",
-    "tree": "5fe1ef85c464539da403661a828eed19fa173385",
+    "commit": "decd6c84ed6582fc08239ed23018cb0164092704",
+    "tree": "b55163dc05cfeafcb211d35e58b86b48b2facfe3",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
       "name": "supervisor-temporary",
       "sha256": "3c2b1098e3fb702332be0365f15ff3c98252e66129f74bf370c3e22e2971b0a3",
       "object": "b10f2617e68c4b58bc1f1e5ce521dbc6ba09487ccdb28c4c734130b9fe58578f",
-      "binary": "0868fec1b8a09cfd528f4433bac2c44aba7a9094104f74b85ffdc8ab2efb8a0e",
+      "binary": "0920043208181914c68a05c7271a27f870bfdfa35dfae68aa6576bd74f5af9f0",
       "exits": [
         {
           "carriers": 1,
@@ -35,7 +35,7 @@
       "name": "supervisor-budget",
       "sha256": "e3c87e08e846c3365f5aebeebd02fc0832ed7ec32b01eafba534f655dd35d1aa",
       "object": "ed0156f2be6b95efabc5277753fa7277a7e26d8528d9bf083cf32dc197fe4f73",
-      "binary": "1dc17faef8c0b8573263cd67f97c7ecf7987995b2b82943021ccce45dcc163f1",
+      "binary": "f8479e02ad465e75082d9d59a03074426cf98fdbbe26f035f8b3f1884f6c44b3",
       "exits": [
         {
           "carriers": 1,
@@ -55,7 +55,27 @@
       "name": "supervisor-expiry",
       "sha256": "79dc0106d5d2b21fb551d68770db55d84d5fac804ebefb9c229d3a0eb9d93b9c",
       "object": "7f016beb78ba0bc2c80ce35efe66b41b15c748d3dacebffad772520bb68aaeb2",
-      "binary": "17efa25b71a9c58ea934461992dae333625ad00ae2410b7ab776d1cb4740fa45",
+      "binary": "f4a65e5a508444f9d655349e9afe8f7161dd7810ad96db4cd1573ab2dbb5e8fd",
+      "exits": [
+        {
+          "carriers": 1,
+          "exit": 42
+        },
+        {
+          "carriers": 2,
+          "exit": 42
+        },
+        {
+          "carriers": 4,
+          "exit": 42
+        }
+      ]
+    },
+    {
+      "name": "supervisor-siblings",
+      "sha256": "a4ff8bf8de8773992d66bf9cb70c27bc19282d8a5bd196d5143855d915e7d19d",
+      "object": "79a9d2404f1bf0f658f11a0b16accfcc73e11447c118197e9a7402fc67d1dced",
+      "binary": "aa3b518d75b1fe8f551ce094520789e533ed52349124be98bf671aeed98b07f0",
       "exits": [
         {
           "carriers": 1,
@@ -74,8 +94,8 @@
   ],
   "compilerBinary": "0767e100dbde475a4ea08950519634a836b246f92f0154c4215631279ce1b622",
   "runtime": {
-    "commit": "7e13de3142493f0bf5076f19e6c6d191d36b7f59",
-    "tree": "d82e4ea1d4af02b82647cbfbd4bdf5d296d480e9",
+    "commit": "c2a9e6f175cb5c85fcf035e6d607d2f41703b40d",
+    "tree": "84333945bfa716ea152ffdf4ddffec770a262dbc",
     "dirty": false
   }
 }
