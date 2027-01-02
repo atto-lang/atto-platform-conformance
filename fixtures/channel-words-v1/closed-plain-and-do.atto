@@ -1,0 +1,11 @@
+// On a closed channel do and the plain form throw where they stand.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  ch.close();
+  let int r = 0;
+  try { do readch ch; } catch (e) { set r <- r + 1; }
+  try { do writech ch, 1; } catch (e) { set r <- r + 10; }
+  try { val int v = readch ch; set r <- r + v + 100; } catch (e) { set r <- r + 11; }
+  try { writech ch, 1; } catch (e) { set r <- r + 20; }
+  return r;
+}

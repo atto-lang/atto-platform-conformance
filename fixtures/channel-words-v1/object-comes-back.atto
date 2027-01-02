@@ -1,0 +1,17 @@
+// A refused attempt gives the object back in Full(v).
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+pub susp fnc main(): int {
+  val Channel<Box> ch = Channel<Box>.bounded(1);
+  writech ch, new Box(1);
+  val Box box = new Box(42);
+  let int r = 0;
+  do match try writech ch, take! box over
+    on Accepted -> { set r <- 1; }
+    on Full(v) -> { set r <- v.n; }
+    on Closed(v) -> { set r <- 2; }
+  end
+  return r;
+}

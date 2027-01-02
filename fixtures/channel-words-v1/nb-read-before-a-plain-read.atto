@@ -1,0 +1,9 @@
+// A started read stays first in line, also when nobody awaits it yet.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Future<int> early = nb readch ch;
+  writech ch, 4;
+  writech ch, 2;
+  val int later = readch ch;
+  return await early * 10 + later;
+}

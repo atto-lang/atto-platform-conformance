@@ -1,0 +1,18 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+// A loan that starts in a body is the same as in the statement form.
+fnc pick(int n): int {
+  let Box a = new Box(1);
+  let Box b = new Box(2);
+  let int k = try
+    set b <- a;
+    risky(n) + b.n;
+  catch (Error e)
+    b.n + 28;
+  end;
+  return k + b.n;
+}
+pub susp fnc main(): int { return pick(1) + pick(5); }

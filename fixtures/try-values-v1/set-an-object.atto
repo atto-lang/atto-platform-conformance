@@ -1,0 +1,12 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+pub susp fnc main(): int {
+  let Box a = new Box(1);
+  set a <- try new Box(risky(1)) catch (e) new Box(3) end;
+  let int n = a.n;
+  set a <- try new Box(risky(5)) catch (e) new Box(32) end;
+  return n + a.n;
+}

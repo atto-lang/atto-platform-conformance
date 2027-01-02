@@ -1,0 +1,22 @@
+// The value is computed once, before the operation, in every form.
+define class Count as
+  pub let int n = 0;
+  pub next(): int { set self.n <- self.n + 1; return self.n; }
+end
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(3);
+  val c = new Count();
+  writech ch, c.next();
+  do writech ch, c.next();
+  nb writech ch, c.next();
+  let int back = 0;
+  do match try writech ch, c.next() over
+    on Accepted -> { set back <- 100; }
+    on Full(v) -> { set back <- v; }
+    on Closed(v) -> { set back <- 200; }
+  end
+  val int a = readch ch;
+  val int b = readch ch;
+  val int d = readch ch;
+  return c.n == 4 && back == 4 && a * 100 + b * 10 + d == 123 ? 42 : 1;
+}

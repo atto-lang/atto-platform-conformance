@@ -1,0 +1,13 @@
+// Starting an operation in every round keeps one message per round.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(2);
+  let int sum = 0;
+  let int i = 0;
+  while i < 50 do
+    val Future<int> next = nb readch ch;
+    writech ch, i;
+    set sum <- sum + await next;
+    set i <- i + 1;
+  done
+  return sum == 1225 ? 42 : 1;
+}

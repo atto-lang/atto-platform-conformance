@@ -1,0 +1,280 @@
+{
+  "schema": "atto.evidence.v1",
+  "suite": "fixtures/try-values-v1",
+  "backend": "graal",
+  "status": "EXECUTED_LOCAL",
+  "not_ci_evidence": "Local run, not hosted CI or independent review.",
+  "environment": {
+    "os": "macOS arm64",
+    "jdk": "OpenJDK 27.0.1"
+  },
+  "compiler": {
+    "repo": "atto-lang/atto-source.graal",
+    "head": "1792ff65242aad611065f10c78bb89343fc77b79"
+  },
+  "date": "2027-01-02",
+  "summary": {
+    "backend": "graal",
+    "total": 36,
+    "passed": 36,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "source": "value-from-body.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "value-from-catch.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "several-statements.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "as-argument-and-result.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "text.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "nested.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "body-always-throws.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "catch-always-throws.atto",
+      "plan_ids": [
+        "TV01",
+        "TV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "finally-after-the-value.atto",
+      "plan_ids": [
+        "TV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "finally-after-catch.atto",
+      "plan_ids": [
+        "TV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "finally-without-catch.atto",
+      "plan_ids": [
+        "TV02",
+        "TV03"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "return-gives-the-value.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "object-from-each-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "owner-moves-out.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "set-an-object.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "loan-from-a-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "do-try-return.atto",
+      "plan_ids": [
+        "TV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "do-try-break-and-continue.atto",
+      "plan_ids": [
+        "TV06"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "do-try-finally.atto",
+      "plan_ids": [
+        "TV06",
+        "TV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "braces-are-a-statement.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "bodies-may-wait.atto",
+      "plan_ids": [
+        "TV01",
+        "TV02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "channel-words-first.atto",
+      "plan_ids": [
+        "TV08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "attempt-stays-an-attempt.atto",
+      "plan_ids": [
+        "TV08"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-different-types.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-catch-without-value.atto",
+      "plan_ids": [
+        "TV01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-braces-give-nothing.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-do-try-braces.atto",
+      "plan_ids": [
+        "TV07"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-early-return.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-break.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-continue.atto",
+      "plan_ids": [
+        "TV04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-moved-in-one-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-lender-moves.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-replaces-an-argument.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-name-of-the-body.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "lent-argument-before.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    },
+    {
+      "source": "reject-moves-an-argument.atto",
+      "plan_ids": [
+        "TV05"
+      ],
+      "result": "PASS"
+    }
+  ]
+}

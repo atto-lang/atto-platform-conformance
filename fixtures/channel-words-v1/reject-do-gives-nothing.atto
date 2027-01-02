@@ -1,0 +1,8 @@
+// do makes a statement, so there is no value to keep.
+pub susp fnc main(): int {
+  stdio.println("ran");
+  val Channel<int> ch = Channel<int>.bounded(1);
+  writech ch, 42;
+  val int v = do readch ch;
+  return v;
+}

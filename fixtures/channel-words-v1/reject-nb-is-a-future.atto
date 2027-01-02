@@ -1,0 +1,8 @@
+// nb gives a Future, not the message.
+pub susp fnc main(): int {
+  stdio.println("ran");
+  val Channel<int> ch = Channel<int>.bounded(1);
+  writech ch, 42;
+  val int v = nb readch ch;
+  return v;
+}

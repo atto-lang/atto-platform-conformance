@@ -1,0 +1,11 @@
+// nb! is another spelling of nb, and both can be mixed.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Future<int> first = nb! readch ch;
+  val Future<int> second = nb readch ch;
+  nb! writech ch, 4;
+  val Future<void> sent = nb! writech ch, 2;
+  await sent;
+  val int a = await first;
+  return a * 10 + await second;
+}

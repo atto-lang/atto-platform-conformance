@@ -1,0 +1,13 @@
+// An object goes through a started write and a started read, and the reader owns it.
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+pub susp fnc main(): int {
+  val Channel<Box> ch = Channel<Box>.bounded(1);
+  val Future<Box> next = nb readch ch;
+  val Box box = new Box(42);
+  nb writech ch, take! box;
+  val Box back = await next;
+  return back.n;
+}

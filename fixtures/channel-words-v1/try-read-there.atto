@@ -1,0 +1,8 @@
+// An attempt takes a message that is there.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  writech ch, 42;
+  val int got = match try readch ch over on Some(n) -> n, on None -> 1 end;
+  val int left = match try readch ch over on Some(n) -> 1, on None -> 0 end;
+  return got + left;
+}

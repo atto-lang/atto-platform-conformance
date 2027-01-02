@@ -1,0 +1,5 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+pub susp fnc main(): int {
+  let int v = try risky(5) catch (Error e) 42 end;
+  return v;
+}

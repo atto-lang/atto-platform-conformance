@@ -1,0 +1,11 @@
+// An attempt with room hands the value over.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  let int r = 0;
+  do match try writech ch, 42 over
+    on Accepted -> { set r <- 0; }
+    on Full(v) -> { set r <- 1; }
+    on Closed(v) -> { set r <- 2; }
+  end
+  return r + readch ch;
+}

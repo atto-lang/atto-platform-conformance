@@ -1,0 +1,9 @@
+// do readch takes exactly one message, and the next read gets the following one.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(3);
+  writech ch, 1;
+  do writech ch, 42;
+  writech ch, 3;
+  do readch ch;
+  return readch ch;
+}

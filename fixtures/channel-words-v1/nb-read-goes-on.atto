@@ -1,0 +1,7 @@
+// nb readch on an empty channel returns at once, and a later write completes its Future.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Future<int> next = nb readch ch;
+  writech ch, 42;
+  return await next;
+}

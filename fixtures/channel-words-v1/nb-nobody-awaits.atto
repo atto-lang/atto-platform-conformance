@@ -1,0 +1,8 @@
+// A started operation takes its message even if its Future is never used.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  nb readch ch;
+  nb writech ch, 1;
+  writech ch, 42;
+  return readch ch;
+}

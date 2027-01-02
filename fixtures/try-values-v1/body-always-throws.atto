@@ -1,0 +1,4 @@
+pub susp fnc main(): int {
+  let int v = try throw! new Error("no"); catch (e) 42 end;
+  return v;
+}

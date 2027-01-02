@@ -1,0 +1,13 @@
+// A started operation on a closed channel fails where it is awaited.
+pub susp fnc main(): int {
+  val Channel<int> ch = Channel<int>.bounded(1);
+  val Future<int> waiting = nb readch ch;
+  ch.close();
+  val Future<int> late = nb readch ch;
+  val Future<void> sent = nb writech ch, 1;
+  let int r = 0;
+  try { val int v = await waiting; set r <- v + 100; } catch (e) { set r <- r + 2; }
+  try { val int v = await late; set r <- v + 100; } catch (e) { set r <- r + 10; }
+  try { await sent; } catch (e) { set r <- r + 30; }
+  return r;
+}

@@ -1,0 +1,11 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+define class Box as
+  pub let int n;
+  constructor(int n) { self.n = n; }
+end
+fnc made(int n): Box { return try let int k = risky(n); new Box(k) catch (e) new Box(32) end; }
+pub susp fnc main(): int {
+  val Box a = made(1);
+  val Box b = made(5);
+  return a.n + b.n;
+}

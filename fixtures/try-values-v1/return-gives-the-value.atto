@@ -1,0 +1,7 @@
+fnc risky(int n): int { if n > 2 do throw! new Error("big"); fi return n * 10; }
+// return at the end of a body gives the value of the try, and the function goes on.
+pub susp fnc main(): int {
+  let int a = try let int k = risky(1); return k; catch (e) return 1; end;
+  let int b = try let int k = risky(5); return k; catch (e) return 32; end;
+  return a + b;
+}
