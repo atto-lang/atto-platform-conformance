@@ -402,10 +402,11 @@ new bases and retain the production source pins.
 | [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `0ddd7a5503d4e9ea0c528b65a22bee44b1b9a594` / `1708dc0b30c2454ea61c4db218d8652b6f596f41` | 91.33% | 96.72% | 78.10% | 26 focused JUnit tests, six executed database-pool import selectors, canonical policy and ring-buffer guests, legacy log smoke, and 19 source tests. Earlier replay qualification is recorded below. |
 | [JavaScript #1486](https://github.com/atto-lang/atto-source.js/pull/1486) | `767ee71b433be7deda99bbb5ea6a27b28d175069` / `f4efdff1da914bfb486410a0c78f793fc1c6a3ba` | 89.99% | 84.80% | 98.89% | Seven exact common fixtures returned 42. All 55 selected tests passed, with 180,306 CLI-linked guest numeric checks across the seven added modules. Previous-head full suite evidence below. |
 | [.NET #1578](https://github.com/atto-lang/atto-source.net/pull/1578) | `ced5d0d0af869dc7904b7ac3b77d8826ca95ca7b` / `9ec59c054cbf766f64f257426f9b1be7e6ae0cb2` | 96.01% | 98.64% | 95.55% | Managed and macOS ARM64 NativeAOT execution of the 65-case relative fixture and exact pinned common path fixture, 134 source vectors, nine structured import denials. |
+| [.NET #1583](https://github.com/atto-lang/atto-source.net/pull/1583) | `e91ab9dbad0a0bbfe1427234e5537a6dcebd2bbb` / `63f061d09a3676a33d08c088f20ecc53d275af4b` | 97.06% | 98.64% | 91.75% | 24 scalar guest checks and 5,929 signed bounds invocations via managed CLR, 38 generic compatibility checks via managed and NativeAOT, typed moved-value denial. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
-All seven integration committed-tree source audits and baseline comparisons passed. Origin
+All eight integration committed-tree source audits and baseline comparisons passed. Origin
 Actions started running material jobs again. The Atto bootstrap source-ownership
 [job 164821773364](https://github.com/atto-lang/atto-source.atto/actions/runs/53224195607/job/164821773364)
 passed on prior head `8dcc75db4db108ac206666610cff811a931caf6e`. Its
@@ -579,6 +580,50 @@ positive control; the nominal compiler also rejected `std/path`.
 The 134-vector source model passed all 28 signatures. The full
 standard-namespace 134-case guest and complete .NET test suite remain
 unqualified. Origin checks were queued.
+
+### .NET scalar and generic compatibility adapters
+
+[.NET #1583](https://github.com/atto-lang/atto-source.net/pull/1583) head
+`e91ab9dbad0a0bbfe1427234e5537a6dcebd2bbb`, tree
+`63f061d09a3676a33d08c088f20ecc53d275af4b`, is an independent draft
+against main `1018933913046507f8f77809deafa9da32eb66a2` and tree
+`865e4f63e62b2b1677b08fb86a87710bd20ebfd0`. Its committed-tree audit
+and baseline comparison passed. Four legacy core source files are 1,988
+bytes smaller: the scalar slice and iterator APIs use
+`atto.core/index_bounds`, and the historical relative-import Option and
+Result APIs delegate to `atto.alloc/option_with` and `atto.alloc/result_with`.
+The original 182 of 197 shared files remain pinned. The Atto-only core
+share increased from 96.01% to 97.06%, and total share from 95.29% to
+95.56%. These figures describe this separate branch; the path draft has
+its own source audit above.
+
+The SDK 10.0.405 Release compiler built without warnings or errors.
+The 24-case scalar fixture returned 42 in the actual managed CLR, and
+5,929 signed-boundary calls to emitted CIL matched an independent BigInteger
+reference. The focused interpreter suite separately passed 5,947
+assertions. Scalar graph SHA-256
+`8412501f0fdba9410262e3f71f4c2dffb251058cdfb5393425d899194693a01a`;
+CIL artifact SHA-256
+`93852c864f480ebea2e48b15880972674c6fc02f42853a079347bbb3bf3bcae4`.
+The 38-case relative compatibility guest exercised all 17 historical
+functions, inactive callback negative controls and an affine transfer.
+It returned 42 in managed CLR and macOS ARM64 NativeAOT execution.
+Graph SHA-256
+`93a400dee57fe074516394d65457a46393f7069e1c51d0e2e67badc9cc327b16`;
+native artifact SHA-256
+`c3c745b32b5ba15be87164c0f3c0a0a50bef7eb336df511f5eb4e2bae5ab3540`.
+The compiler rejected a subsequent read of a transferred owner with
+`NET_NOMINAL_MOVED` and emitted no guest. The repository's `--interfaces`
+verification completed successfully, including the source module linker,
+nominal generic tests, and all pinned library import checks.
+
+The existing canonical pin
+`126e079ff634f2f312c1483abc54b64e29d5da60` remains verified.
+Common-source #732 has since landed explicit transfer syntax in the
+alloc helpers, and #733 has added eight policy/source units. Consumer
+pin updates require their own executable integration evidence.
+The one-line scalar identity adapter retains its historical module
+selector and passthrough API while nominal imports use canonical identity.
 
 ### Common vector growth policy
 
