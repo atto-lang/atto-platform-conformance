@@ -538,8 +538,41 @@ the compiler uses the existing checked scalar-state IR for one iteration,
 including tests of assignment order, lazy fault evaluation and immutable
 binding rejection. All 55 selected tests passed. The exact committed-tree
 audit and predecessor comparison verify 49 shared files and 94.05% total
-shared Atto bytes. A full latest-head local rerun is running. Origin CI remains
-pending.
+shared Atto bytes. The exact latest-head full Node run recorded 5,223 passes,
+eight skips and 41 failures. The 40 previously reproduced base failure identities
+recurred; the additional native-buffer host timeout reproduced in independent
+runs on the exact candidate and original base. All 41 failure identities match
+the combined unchanged-base runs. Origin CI remains pending.
+
+### Common vector growth policy
+
+[Common-source #730](https://github.com/atto-lang/atto-common-source/pull/730)
+head `ee860f21149ff3fc24391f2134677b314abc9b3e`, tree
+`0a5748b50f71a348498fc06a8ce89fba4334309b`, adds the pure `core/vec_growth`
+unit and makes the canonical `alloc/policy/vec` adapter delegate with minimum
+capacity 4. The legacy JavaScript and .NET vector policies use minimum 16.
+The same pure helper supports both values, preserving each geometric growth
+rule and inclusive limit. Source SHA-256
+`64b8910a3b49d04921b0c357dccb53ecb7a889fdd20ec643b24964c8d7e95309`,
+fixture SHA-256 `4fb692306d6a8b2431068a4ce1000b4d05413a3abab5bb694db98f0ed93c5b78`.
+The exact final fixture returned 42 on the JavaScript CLI, Rust Wasm and
+Java launcher. The Rust and Java staged guest records share source digest
+`e8e00b19da103494` and guest digest `e6648f28d2dc6164`. The canonical Vec
+scalar adapter projection returned 42 through Rust Wasm and Java. The JS
+scalar adapter projection executed 11,664 numeric checks across seeds 4 and
+16. The actual generic Vec fixture was rejected by the tested Rust, LLVM
+and Java compiler snapshots; the unchanged base generic fixture was also
+rejected on all three. The tested older LLVM native compiler rejected the
+new core fixture's loop profile even with its experimental scalar-loop flag.
+Full generic vector execution and LLVM core execution remain unqualified.
+
+The host evaluator passed 104,983 core-growth checks and 5,832 scalar
+adapter checks, all 18 shared-policy tests, 37 layer/canonical source tests,
+27 catalog checks, both Rust tool suites, strict formatting and Clippy.
+The committed Mini and LLVM profile selections contain both the core helper
+and its canonical alloc consumer. Guest coverage is 185 of 186 units.
+Production consumer pins await independent review and trusted common-source
+landing. The profile and guest results confer no physical allocator authority.
 
 The realtime alloc gap is its preallocated trace-ring admission policy. The
 candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
