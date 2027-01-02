@@ -48,6 +48,17 @@ The runner exits 0 when every case passes, 1 when a case fails and 2 when a comp
 
 `node --test tests/actor-heap-v1.test.mjs` checks the case file and the runner. It does not compile Atto.
 
+## Results of the five S-67 programs, 2027-01-02
+
+| Backend | Commit | Pass | Fail | Not executed |
+| --- | --- | --- | --- | --- |
+| .NET, Linux arm64 | `931fb49a` | 4 | 0 | `commit-select-value` |
+| LLVM, Linux arm64 | `dd58f71b` | 3 | 0 | `commit-await-kept`, `commit-select-value` |
+| Cranelift, macOS arm64 | `2ebe58e3` | 3 | 0 | `commit-await-kept`, `commit-select-value` |
+| Java, direct compiler, Linux arm64 | `cf6cb7f0` | 1 | 0 | all but `commit-await-finished` |
+
+Linux ran each program 3 times, macOS once.
+
 ## Historical results, 2027-01-01
 
 | Backend | Commit | Pass | Fail | Not executed |
