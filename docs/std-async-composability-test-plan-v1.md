@@ -71,20 +71,20 @@ REJECTS_UNSUPPORTED is conformant fail-closed behaviour, not a pass. A06, A07, A
 
 ### Expanded qualification matrix
 
-The runner now covers 176 cases. Nine cover the channel stage
+The runner now covers 177 cases. Nine cover the channel stage
 `future.map_limit(input, limit, worker, output)` (A14, A15) twelve cover
 `stream.from_ch`, thirty-one cover stream operators, and thirty cover
 `stream.merge`, `stream.zip` and `stream.zip_all` (A14, A18). They import the shared
 `atto.std/stream` module, so they test the library and the compiler together.
 Four check that a caught error can be thrown again with its class and message.
-Twelve cover `timer.within` and `timer.retry` from the shared `atto.std/timer` module. A01-TASK covers ordered task inputs only.
+Thirteen cover `timer.within` and `timer.retry` from the shared `atto.std/timer` module. A01-TASK covers ordered task inputs only.
 Actor replies still require a separate guest. The first 14 cases retain
 their historical local receipts. Unsupported rejection may happen before
 resolution of Future members and cannot demonstrate operation coverage.
 
-| Backend | Historical 14 | 176 single | 176 multi |
+| Backend | Historical 14 | 177 single | 177 multi |
 | --- | --- | --- | --- |
-| Java | local 14/14 | local 176/176, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20270101.json)) | NOT_EXECUTED |
+| Java | local 14/14 | local 177/177, awaiting review ([receipt](../evidence/std-async-composition-v1-java-single-20270101.json)) | NOT_EXECUTED |
 | rs (browser) | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | LLVM | rejected | NOT_EXECUTED | NOT_EXECUTED |
 | Rust native, .NET, Cranelift, Forge, JS, Wasmtime, Wasm, realtime | NOT_EXECUTED | NOT_EXECUTED | NOT_EXECUTED |

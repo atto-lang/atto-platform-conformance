@@ -1422,6 +1422,14 @@
       ],
       "expect": "stdout",
       "text": "try\ntry\nE_TIMEOUT\n"
+    },
+    {
+      "source": "retry-panic.atto",
+      "plan_ids": [
+        "RETRY"
+      ],
+      "expect": "fail",
+      "text": "kaboom in run 1"
     }
   ],
   "backends": {
