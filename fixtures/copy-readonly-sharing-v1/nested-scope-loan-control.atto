@@ -13,7 +13,7 @@ pub fnc main(): int {
         let mut Person b = copy! a;
         block {
             let mut Person c = copy! b;
-            before = c.scores.n;
+            set before <- c.scores.n;
         }
         b.age = 2;
     }

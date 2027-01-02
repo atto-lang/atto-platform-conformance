@@ -1,5 +1,5 @@
 pub fnc main(): infer {
     let value = 5;
-    value = "wrong type";
+    set value <- "wrong type";
     return value;
 }

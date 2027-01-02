@@ -31,9 +31,9 @@ define actor TransportProbe as
         while true {
           val chunk = await body.read_chunk(8192);
           if chunk.size == 0; then break; fi
-          count = count + chunk.size;
+          set count <- count + chunk.size;
           if count > 131072; then
-            oversized = true;
+            set oversized <- true;
             break;
           fi
         }

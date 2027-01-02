@@ -11,7 +11,7 @@ pub susp fnc main(): void {
   let mut int i = 0;
   while i < 300 {
     rt cooperate;
-    i = i + 1;
+    set i <- i + 1;
   }
   t.cancel();
   stdio.stdout.write(await t.get_done());

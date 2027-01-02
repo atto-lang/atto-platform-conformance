@@ -675,14 +675,14 @@ fnc batch_case_25(): int {
 // 4096-key-input
 fnc batch_case_26(): int {
   let mut Array<int> base = new Array<int>();
-  for (let int base_i = 0; base_i < 4096; base_i = base_i + 1) {
+  for (let int base_i = 0; base_i < 4096; set base_i <- base_i + 1) {
     base.add(base_i);
     base.add(1);
   }
   let mut Array<int> delta = new Array<int>();
   val Result<Array<int>, String> result = zset_int.apply_batch(base, delta, 4096);
   if base.size != 8192; do return 1; fi
-  for (let int check_i = 0; check_i < 4096; check_i = check_i + 1) {
+  for (let int check_i = 0; check_i < 4096; set check_i <- check_i + 1) {
     if base.get(check_i * 2) != check_i; do return 1; fi
     if base.get(check_i * 2 + 1) != 1; do return 1; fi
   }
@@ -690,7 +690,7 @@ fnc batch_case_26(): int {
   match result over
     on Ok(output) -> {
       if output.size != 8192; do return 1; fi
-      for (let int check_i = 0; check_i < 4096; check_i = check_i + 1) {
+      for (let int check_i = 0; check_i < 4096; set check_i <- check_i + 1) {
         if output.get(check_i * 2) != check_i; do return 1; fi
         if output.get(check_i * 2 + 1) != 1; do return 1; fi
       }
@@ -705,14 +705,14 @@ fnc batch_case_26(): int {
 // 4097-key-input
 fnc batch_case_27(): int {
   let mut Array<int> base = new Array<int>();
-  for (let int base_i = 0; base_i < 4097; base_i = base_i + 1) {
+  for (let int base_i = 0; base_i < 4097; set base_i <- base_i + 1) {
     base.add(base_i);
     base.add(1);
   }
   let mut Array<int> delta = new Array<int>();
   val Result<Array<int>, String> result = zset_int.apply_batch(base, delta, 4096);
   if base.size != 8194; do return 1; fi
-  for (let int check_i = 0; check_i < 4097; check_i = check_i + 1) {
+  for (let int check_i = 0; check_i < 4097; set check_i <- check_i + 1) {
     if base.get(check_i * 2) != check_i; do return 1; fi
     if base.get(check_i * 2 + 1) != 1; do return 1; fi
   }
@@ -731,23 +731,23 @@ fnc batch_case_27(): int {
 // all-cancel-at-zero-budget
 fnc batch_case_28(): int {
   let mut Array<int> base = new Array<int>();
-  for (let int base_i = 0; base_i < 4096; base_i = base_i + 1) {
+  for (let int base_i = 0; base_i < 4096; set base_i <- base_i + 1) {
     base.add(base_i);
     base.add(1);
   }
   let mut Array<int> delta = new Array<int>();
-  for (let int delta_i = 0; delta_i < 4096; delta_i = delta_i + 1) {
+  for (let int delta_i = 0; delta_i < 4096; set delta_i <- delta_i + 1) {
     delta.add(delta_i);
     delta.add(-1);
   }
   val Result<Array<int>, String> result = zset_int.apply_batch(base, delta, 0);
   if base.size != 8192; do return 1; fi
-  for (let int check_i = 0; check_i < 4096; check_i = check_i + 1) {
+  for (let int check_i = 0; check_i < 4096; set check_i <- check_i + 1) {
     if base.get(check_i * 2) != check_i; do return 1; fi
     if base.get(check_i * 2 + 1) != 1; do return 1; fi
   }
   if delta.size != 8192; do return 1; fi
-  for (let int check_i = 0; check_i < 4096; check_i = check_i + 1) {
+  for (let int check_i = 0; check_i < 4096; set check_i <- check_i + 1) {
     if delta.get(check_i * 2) != check_i; do return 1; fi
     if delta.get(check_i * 2 + 1) != -1; do return 1; fi
   }

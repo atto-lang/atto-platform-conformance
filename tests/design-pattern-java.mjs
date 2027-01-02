@@ -93,7 +93,7 @@ try{
     assert.equal(p.stderr,'',id+': unexpected stderr');
   }
   const bad=join(scratch,'immutable-rebind.atto');
-  writeFileSync(bad,'pub fnc main(): int { const x = 1; set x = 42; return x; }');
+  writeFileSync(bad,'pub fnc main(): int { const x = 1; set x <- 42; return x; }');
   const neg=invoke(bad,true,'negative');
   observe(neg,'negative control');
   assert.equal(neg.status,1,'immutable rebind must fail source check');

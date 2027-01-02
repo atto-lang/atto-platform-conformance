@@ -10,10 +10,10 @@ pub fnc main(): int {
     val mut Cell anchored = new Cell();
     anchored.value = 3;
     let Cell replaceable = new Cell();
-    replaceable = new Cell();
+    set replaceable <- new Cell();
     let mut Cell both = new Cell();
     both.value = 5;
-    both = new Cell();
+    set both <- new Cell();
     both.value = 7;
     return frozen.value + anchored.value + replaceable.value + both.value;
 }
