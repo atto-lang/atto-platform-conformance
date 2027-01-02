@@ -97,6 +97,12 @@ sources here. The separate release replay remains the place for pre-sync
 integration trials.
 
 The caller grants read-only access and supplies one backend. A successful
-run requires a clean checkout, matching compiler identity, all 200 required
-case names, zero failures and the expected contract blob. Use a required
+run requires a clean checkout, matching compiler and runtime
+identities, all 200 v3 cases and all nine escaping-closure cases. Each report
+must match the pinned contract and fixture blobs and contain zero failures.
+The job runs both profiles even if the first one fails. Run
+`bash tools/ownership-contract/test-check-report.sh` from the repository root
+to exercise the report checker against the six archived compiler paths and
+deliberately altered reports.
+Use a required
 check only after confirming the emitted check name on a real pull request.

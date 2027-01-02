@@ -8,6 +8,7 @@ on:
       - 'evidence/ownership-v3/**'
       - 'evidence/ownership-escapes/**'
       - '.github/workflows/ownership-release.yml'
+      - '.github/workflows/compiler-ownership.yml'
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -23,6 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
+      - run: bash tools/ownership-contract/test-check-report.sh
   replay:
     needs: inventory
     runs-on: ubuntu-latest
@@ -102,7 +104,7 @@ jobs:
         if: matrix.backend == 'net'
         with:
           dotnet-version: '10.0.x'
-      - name: Build and execute all 200 fixtures
+      - name: Build and execute all 209 fixtures
         shell: bash
         run: |
           set -euo pipefail
@@ -112,7 +114,7 @@ jobs:
           case "$BACKEND" in
             java|graal)
               (cd compiler && mvn -B -ntp -Dmaven.test.skip=true clean package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt && sh scripts/build-native-thread.sh)
-              runner=("$bin/ownership-contract" "$BACKEND" compiler v3)
+              runner=("$bin/ownership-contract" "$BACKEND" compiler)
               ;;
             net)
               dotnet build compiler/compiler/Ores.Net.Compiler -c Release -o "$RUNNER_TEMP/driver"
@@ -133,20 +135,17 @@ jobs:
             rs) (cd compiler && cargo build --locked --manifest-path nominal/wasm/Cargo.toml) ;;
             *) exit 2 ;;
           esac
-          if [[ $BACKEND != java && $BACKEND != graal ]]; then runner+=(v3); fi
-          test "$(git -C compiler rev-parse 'HEAD^{tree}')" = "${{ matrix.tree }}"
+          # The historical Graal trial creates a local integration commit
+          # with a fixed tree. Its commit ID contains the local timestamp.
+          revision=$(git -C compiler rev-parse HEAD)
+          if [[ $BACKEND != graal ]]; then test "$revision" = "${{ matrix.revision }}"; fi
+          tree=$(git -C compiler rev-parse 'HEAD^{tree}')
+          test "$tree" = "${{ matrix.tree }}"
           status=0
-          "${runner[@]}" > report.json || status=$?
-          jq -r '.results | to_entries[] | select(.value.matched == false) | .key' report.json
-          jq -e --arg backend "$BACKEND" --arg tree "${{ matrix.tree }}" --arg blob "$(git hash-object contracts/call-site-ownership-v3.json)" '
-            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
-            .contract_blob == $blob and (.results | length == 200) and
-            .failures == 0 and all(.results[]; .matched == true)' report.json
-          if [[ $status != 0 ]]; then exit "$status"; fi
-          runner[-1]=escapes
-          "${runner[@]}" > escapes.json
-          jq -e --arg backend "$BACKEND" --arg tree "${{ matrix.tree }}" --arg blob "$(git hash-object contracts/call-site-ownership-escapes.json)" --slurpfile spec contracts/call-site-ownership-escapes.json '
-            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
-            .contract_blob == $blob and (.results | length == 9) and
-            (.results | keys) == ($spec[0].required_cases | map(.id) | sort) and
-            .failures == 0 and all(.results[]; .matched == true)' escapes.json
+          for profile in v3 escapes; do
+            report="ownership-$profile.json"
+            "${runner[@]}" "$profile" > "$report" || status=$?
+            jq -r '.results | to_entries[] | select(.value.matched != true) | .key' "$report" || status=1
+            bash tools/ownership-contract/check-report.sh "$BACKEND" "$revision" "$tree" "$profile" "$report" || status=1
+          done
+          exit "$status"

@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   contract:
-    name: Verify all 200 programs
+    name: Verify all 209 programs
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: atto-lang/atto-platform-conformance
-          ref: 2ac58e47ed95dac41b05fb24d1f6d0c0027c8cbc
+          ref: 13b98f0981f4ea064947e1ac7a84371fa24cda92
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -49,7 +49,7 @@ jobs:
         if: inputs.backend == 'net'
         with:
           dotnet-version: '10.0.x'
-      - name: Build and execute all 200 fixtures
+      - name: Build and execute all 209 fixtures
         shell: bash
         run: |
           set -euo pipefail
@@ -59,7 +59,7 @@ jobs:
           case "$BACKEND" in
             java|graal)
               (cd compiler && mvn -B -ntp -Dmaven.test.skip=true clean package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt && sh scripts/build-native-thread.sh)
-              runner=("$bin/ownership-contract" "$BACKEND" compiler v3)
+              runner=("$bin/ownership-contract" "$BACKEND" compiler)
               ;;
             net)
               dotnet build compiler/compiler/Ores.Net.Compiler -c Release -o "$RUNNER_TEMP/driver"
@@ -80,18 +80,14 @@ jobs:
             rs) (cd compiler && cargo build --locked --manifest-path nominal/wasm/Cargo.toml) ;;
             *) exit 2 ;;
           esac
-          if [[ $BACKEND != java && $BACKEND != graal ]]; then runner+=(v3); fi
           test "$(git -C compiler rev-parse HEAD)" = "$REVISION"
           tree=$(git -C compiler rev-parse 'HEAD^{tree}')
           echo "Testing $BACKEND $REVISION tree $tree"
           status=0
-          "${runner[@]}" > report.json || status=$?
-          jq -r '.results | to_entries[] | select(.value.matched == false) | .key' report.json
-          jq -e --arg backend "$BACKEND" --arg tree "$tree" --arg blob "$(git hash-object contracts/call-site-ownership-v3.json)" '
-            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
-            .contract_blob == $blob and (.results | length == 200) and
-            .failures == 0 and all(.results[]; .matched == true)' report.json
-          jq -e --arg revision "$REVISION" --slurpfile contract contracts/call-site-ownership-v3.json '
-            (.compiler_commit // .compiler.commit) == $revision and
-            (.results | keys) == ($contract[0].required_cases | map(.id) | sort)' report.json
+          for profile in v3 escapes; do
+            report="ownership-$profile.json"
+            "${runner[@]}" "$profile" > "$report" || status=$?
+            jq -r '.results | to_entries[] | select(.value.matched != true) | .key' "$report" || status=1
+            bash tools/ownership-contract/check-report.sh "$BACKEND" "$REVISION" "$tree" "$profile" "$report" || status=1
+          done
           exit "$status"
