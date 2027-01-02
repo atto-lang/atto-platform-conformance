@@ -1,0 +1,23 @@
+// With 0 no other error is on its way, and catch takes the one from finally. With 1 it is a panic: no catch and no cleanup.
+define serial actor Worker as
+  susp receive(ActorMail<int> mail): void {
+    val int n = mail.value;
+    try {
+      try { await process.sleep_async(1); if n > 0 do throw! new Error("first"); fi } finally { throw! new Error("second"); }
+    } catch (e) { stdio.println("caught"); } finally { if n > 0 do stdio.println("WRONG cleanup"); fi }
+    stdio.println("went on");
+  }
+end
+susp fnc one(int n): void {
+  val w = await spawn Worker();
+  w.send(n);
+  stop! w;
+  await w.get_done();
+  return;
+}
+pub susp fnc main(): int {
+  await one(0);
+  await one(1);
+  stdio.println("end");
+  return 0;
+}

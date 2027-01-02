@@ -65,6 +65,10 @@ node bin/std-async-composition-v1.mjs --backend <name> --suite parameter-order-v
 
 Reading or writing `items[i]` with an index at or above `items.size` is a panic, so `catch` does not handle it ([write rule](https://github.com/atto-lang/atto-spec/blob/main/language/array-slot-replacement-v1.md), [panic target](https://github.com/atto-lang/atto-spec/blob/main/spec/17-primitives-and-core-types.md)). The [thirteen fixtures](fixtures/array-elements-v1/manifest.json) cover good and bad indexes, and writes through a `mut` parameter. Negative indexes are still an open question in the spec and are not covered. Run them with `--suite array-elements-v1`, as above.
 
+## Functions and `finally` in actors
+
+An actor may call the plain functions of its own file ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-actors-call-functions-of-their-file.md), [programs](fixtures/functions-in-actors-v1/manifest.json)). When `finally` throws while another error is on its way, that is a panic inside an actor, and outside one the new error replaces the first ([rule](https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-error-from-finally.md), [programs](fixtures/error-from-finally-v1/manifest.json)). Run them with `--suite functions-in-actors-v1` and `--suite error-from-finally-v1`, as above.
+
 ## Programs every compiler must refuse
 
 [`fixtures/must-refuse-v1`](fixtures/must-refuse-v1/manifest.json) holds small programs that each break one settled rule, next to a control program that follows it. Run one compiler with:

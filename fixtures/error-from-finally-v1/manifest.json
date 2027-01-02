@@ -1,0 +1,21 @@
+{
+  "schema": "atto.error-from-finally.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-error-from-finally.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Run with bin/std-async-composition-v1.mjs --suite error-from-finally-v1. Each actor program sends 0 to one actor and 1 to another. With 0 nothing else is on its way, so a compiler that makes every error from finally a panic fails too. Not covered: suppressed causes, raise, and a task scope in an actor.",
+  "requirements": {
+    "R01": "Outside an actor the second error replaces the first, and catch takes it as an ordinary one",
+    "R02": "Inside an actor the second error is a panic: no catch takes it and no more cleanup runs",
+    "R03": "A function that an actor calls is inside the actor",
+    "R04": "With no other error on its way, an error from finally is an ordinary one, inside and outside actors",
+    "R05": "An error that finally catches itself leaves the first one unchanged"
+  },
+  "cases": [
+    { "source": "outside-an-actor.atto", "plan_ids": ["R01", "R04", "R05"], "expect": "stdout", "text": "second\ncleanup\nonly\nfirst\n" },
+    { "source": "in-a-receive.atto", "plan_ids": ["R02", "R04"], "expect": "stdout", "text": "caught\nwent on\nend\n" },
+    { "source": "after-a-wait.atto", "plan_ids": ["R02", "R04"], "expect": "stdout", "text": "caught\nwent on\nend\n" },
+    { "source": "in-a-called-function.atto", "plan_ids": ["R02", "R03", "R04"], "expect": "stdout", "text": "caught\nwent on\nend\n" },
+    { "source": "in-a-suspending-function.atto", "plan_ids": ["R02", "R03", "R04"], "expect": "stdout", "text": "caught\nwent on\nend\n" },
+    { "source": "caught-inside.atto", "plan_ids": ["R05"], "expect": "stdout", "text": "first\nwent on\nfirst\nwent on\nend\n" }
+  ]
+}

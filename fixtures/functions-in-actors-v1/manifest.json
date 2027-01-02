@@ -1,0 +1,17 @@
+{
+  "schema": "atto.functions-in-actors.v1",
+  "contract": "https://github.com/atto-lang/atto-spec/blob/main/decisions/2027-01-01-actors-call-functions-of-their-file.md",
+  "status": "NOT_EXECUTED",
+  "notes": "Run with bin/std-async-composition-v1.mjs --suite functions-in-actors-v1. Not covered: untrusted actors, which run only inside a tenant VM and not as a program of their own.",
+  "requirements": {
+    "R01": "A general actor may call a function of its file",
+    "R02": "A serial actor may call a function of its file",
+    "R03": "Such a function may call another one",
+    "R04": "A panic in the function fails only the actor that called it"
+  },
+  "cases": [
+    { "source": "general.atto", "plan_ids": ["R01", "R03"], "expect": "stdout", "text": "21\n" },
+    { "source": "serial.atto", "plan_ids": ["R02", "R03"], "expect": "stdout", "text": "21\n" },
+    { "source": "panic-fails-the-actor.atto", "plan_ids": ["R02", "R04"], "expect": "stdout", "text": "took 2\nend\n" }
+  ]
+}
