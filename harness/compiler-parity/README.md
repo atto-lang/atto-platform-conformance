@@ -24,6 +24,8 @@ cd atto-platform-conformance/harness/compiler-parity
 
 [atto-spec](https://github.com/atto-lang/atto-spec) defines the language contract. Use `.atto` for new source. The parity runner follows single- and double-quoted relative imports. A path without an extension inherits the importing file's `.atto` or `.ores` suffix. A missing `.atto` dependency fails even if a legacy sibling exists. Keep pinned `.ores` fixtures and published wire identifiers intact.
 
+For the import graph, a local symlink that preserves the source suffix resolves to the same file as a direct import. A link outside the corpus or across source suffixes fails. On Unix the runner also rejects files with multiple hard links because no single path identifies the source.
+
 ## Purpose
 
 Compare same-program semantics across independent compiler/runtime backends.
