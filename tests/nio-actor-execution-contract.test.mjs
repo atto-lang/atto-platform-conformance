@@ -1,9 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const contractPath = new URL('../contracts/v1/NIO_ACTOR_EXECUTION_V1.md', import.meta.url);
 const statusPath = new URL('../docs/NIO_ACTOR_EXECUTION_STATUS_2026-10-26.md', import.meta.url);
+
+test('the actor recovery observations belong to these exact guest bytes', async () => {
+  const root = new URL('../fixtures/actor-commit-recovery-v1/', import.meta.url);
+  const bytes = await readFile(new URL('ledger.atto', root));
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  assert.equal(sha, '31396b488f449630ce143ff7f9dff1defaa782edad1e16455e2db177d57b6942',
+    'rerun the guest on each claimed profile before recording a new source digest');
+  assert.ok((await readFile(new URL('README.md', root), 'utf8')).includes(sha));
+});
 
 test('NIO actor execution contract is normative and backend-neutral', async () => {
   const text = await readFile(contractPath, 'utf8');

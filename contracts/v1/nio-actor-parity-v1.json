@@ -2,18 +2,50 @@
   "schema": "oreslang.nio-actor-parity/1",
   "status": "normative_target_not_execution_evidence",
   "backends": [
-    "java",
-    "llvm",
-    "wasm",
-    "cranelift",
-    "net"
+    "java/jvm",
+    "java/native-image",
+    "graal/truffle",
+    "graal/jit",
+    "graal/hybrid",
+    "net/native-aot",
+    "rs/wasm",
+    "rs/native",
+    "llvm/native",
+    "cranelift/native",
+    "forge/jit",
+    "forge/aot",
+    "js/node",
+    "js/browser",
+    "wasm/node",
+    "wasm/browser",
+    "wasmtime/host",
+    "rust/native",
+    "atto/bootstrap",
+    "realtime/bounded",
+    "hdl/simulation"
   ],
   "repositories": {
-    "java": "ores-truffle-oreslang/oreslang-source.java",
-    "llvm": "ores-truffle-oreslang/oreslang-source.llvm",
-    "wasm": "ores-truffle-oreslang/oreslang-source.wasm",
-    "cranelift": "ores-truffle-oreslang/oreslang-source.cranelift",
-    "net": "ores-truffle-oreslang/oreslang-source.net"
+    "java/jvm": "atto-lang/atto-source.java",
+    "java/native-image": "atto-lang/atto-source.java",
+    "graal/truffle": "atto-lang/atto-source.graal",
+    "graal/jit": "atto-lang/atto-source.graal",
+    "graal/hybrid": "atto-lang/atto-source.graal",
+    "net/native-aot": "atto-lang/atto-source.net",
+    "rs/wasm": "atto-lang/atto-source.rs",
+    "rs/native": "atto-lang/atto-source.rs",
+    "llvm/native": "atto-lang/atto-source.llvm",
+    "cranelift/native": "atto-lang/atto-source.cranelift",
+    "forge/jit": "atto-lang/atto-source.forge",
+    "forge/aot": "atto-lang/atto-source.forge",
+    "js/node": "atto-lang/atto-source.js",
+    "js/browser": "atto-lang/atto-source.js",
+    "wasm/node": "atto-lang/atto-source.wasm",
+    "wasm/browser": "atto-lang/atto-source.wasm",
+    "wasmtime/host": "atto-lang/atto-source.wasmtime",
+    "rust/native": "atto-lang/atto-source.rust",
+    "atto/bootstrap": "atto-lang/atto-source.atto",
+    "realtime/bounded": "atto-lang/atto-source.realtime",
+    "hdl/simulation": "atto-lang/atto-source.hdl"
   },
   "requiredVectors": [
     "nio_ready_once",
@@ -43,9 +75,12 @@
   "evidenceBoundary": {
     "passingSourceFreeOraclesNeverProvesGuestExecution": true,
     "zeroExecutedStepsAreAdmissionFailures": true,
-    "allFiveRequireCompilerBackedGuestExecution": true,
     "independentReviewRequired": true,
     "alternativeOrgPrivateSourceWithoutApprovedDestinationDenied": true,
-    "browserWasmRawTcpCannotBeAssumed": true
+    "browserWasmRawTcpCannotBeAssumed": true,
+    "allProfilesRequireCompilerBackedGuestExecution": true
+  },
+  "excludedProfiles": {
+    "mini/native": "Actor-free compiler profile"
   }
 }
