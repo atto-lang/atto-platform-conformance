@@ -11,7 +11,7 @@
     "SV04": "Such a function can return any type, throw, start tasks and take text and objects",
     "SV05": "An ordinary function is not a susp fnc value, and a susp fnc is not an ordinary one",
     "SV06": "Only a function that may wait can await such a call",
-    "SV07": "A call borrows the function until it ends, so it is awaited where it is written",
+    "SV07": "A call borrows the function until it ends, and without await it does not give the result",
     "SV08": "susp belongs before a function type, once"
   },
   "cases": [
