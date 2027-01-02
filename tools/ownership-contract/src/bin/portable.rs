@@ -19,6 +19,7 @@ fn root_program(
     runtime: &Path,
     source: &Path,
     directory: &Path,
+    runtime_objects: &Path,
 ) -> std::process::Output {
     let object = directory.join("guest.o");
     let emitted = if backend == "llvm" {
@@ -55,7 +56,11 @@ fn root_program(
     if !emitted.status.success() {
         return emitted;
     }
-    tool(Path::new("bash"))
+    // The CLI includes the C++ scheduler and runtime. Give this build a
+    // separate budget without extending guest or compiler time limits.
+    Command::new("timeout")
+        .args(["--kill-after=10s", "900s", "bash"])
+        .env("ATTO_RUNTIME_OBJECTS", runtime_objects)
         .arg(runtime.join("scripts/build-native-source-cli.sh"))
         .arg(object)
         .arg(directory)
@@ -108,7 +113,11 @@ fn main() -> ExitCode {
         root.clone()
     };
     let runtime_revision = identity(&runtime);
-    let contract = "contracts/call-site-ownership-v2.json";
+    let contract = if a.last().is_some_and(|arg| arg == "v3") {
+        "contracts/call-site-ownership-v3.json"
+    } else {
+        "contracts/call-site-ownership-v2.json"
+    };
     let spec: Value = serde_json::from_slice(&fs::read(contract).unwrap()).unwrap();
     let mut results = json!({});
     let mut failures = 0;
@@ -154,7 +163,14 @@ fn main() -> ExitCode {
             cmd.arg(&source).arg(&output);
         }
         let out = if root_entry {
-            root_program(backend, &root.join(binary), &runtime, &source, dir.path())
+            root_program(
+                backend,
+                &root.join(binary),
+                &runtime,
+                &source,
+                dir.path(),
+                work.path(),
+            )
         } else {
             cmd.output().unwrap()
         };

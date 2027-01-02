@@ -51,3 +51,38 @@ The Rust nominal compiler and the browser compiler have separate entry points. T
 The [matrix](../../evidence/ownership-v2/README.md) distinguishes baseline compiler builds and local trials. Each backend has a sorted list of existing mismatches under baseline/. CI checks each list against the corresponding report, contract and fixture blobs. Pull requests replay the pinned compilers and fail when a new case mismatches. A manual workflow dispatch requires every case to match. Use a new report when updating a compiler pin. Never treat a pre-existing mismatch as proof that an invalid declaration was rejected.
 
 Intentional invalid signatures live under fail/ and their cases require rejection. The inventory test checks their error annotations and the expanded declaration matrix. The tests run each negative source independently so a failure in one file cannot hide a second issue.
+
+## Strict release replay
+
+Version 3 preserves the 116 original v2 cases in order and adds 84 distinct
+sources. It requires 70 successful executions and 130 expected rejections.
+The additional programs exercise forwarding across all nine combinations of
+ownership-capable parameters, use after transfer, consecutive loans, cleanup,
+loops, early returns, exceptions and invalid mixed modifiers in six signature
+forms. The [release workflow](../../.github/workflows/ownership-release.yml)
+checks the compiler tree and contract blob, requires 200 matches and has no
+baseline exemptions. The browser profile stays in the separate v2 replay.
+
+Use the exact commits in the workflow and the build commands above. The
+pre-merge Graal run uses a disposable detached checkout at the Graal revision
+and a full Java checkout containing the PR stack. Run
+`bash tools/ownership-contract/integrate-graal.sh ../atto-source.java ../atto-source.graal`
+before packaging Graal. This creates one local commit and checks its tree
+against the recorded integration. It excludes the direct AOT width logic.
+After the shared changes land in Graal, replace the trial with the verified
+Graal merge revision and remove the integration step.
+
+```sh
+bin=tools/ownership-contract/target/debug
+"$bin/ownership-contract" java ../atto-source.java v3 >java-v3.json
+"$bin/ownership-contract" graal ../atto-source.graal v3 >graal-v3.json
+"$bin/portable" llvm ../atto-source.llvm v3 >llvm-v3.json
+"$bin/portable" cranelift ../atto-source.cranelift ../runtime v3 >cranelift-v3.json
+"$bin/portable" net ../atto-source.net "$NET_COMPILER" "$NET_RUNTIME" v3 >net-v3.json
+"$bin/portable" rs ../atto-source.rs v3 >rs-v3.json
+```
+
+Use the separate pinned LLVM runtime checkout for Cranelift. The nominal
+Wasm host needs Node with WebAssembly JSPI support. The native CLI linker
+has a 900-second limit and shares C++ runtime objects within one run. The
+compiler and guest process deadlines remain unchanged.

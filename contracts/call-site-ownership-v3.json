@@ -1,0 +1,1391 @@
+{
+  "schema": "atto.call-site-ownership.v3",
+  "version": 3,
+  "status": "CANDIDATE",
+  "spec": {
+    "repository": "atto-lang/atto-spec",
+    "path": "decisions/2026-12-31-ownership-operators-call-site-only.md",
+    "commit": "6a98f5216b9d7345cc2169e0c0cba56c86814b88"
+  },
+  "rules": {
+    "signature": "borrow!, take!, share! and copy! never appear in a signature; a parameter that can receive ownership is mut, rebind or rebind mut",
+    "keeping": "when the body stores, returns or moves a mut or rebind parameter on any path, every call transfers it",
+    "borrowing": "when the body only reads or writes it, a call may lend or transfer, and a transfer still ends the caller's use",
+    "without_a_body": "rebind always needs a transfer; mut can be lent, so an implementation may not keep it"
+  },
+  "expected_error": "The canonical code. null means that every backend must reject the program but the code is not decided.",
+  "required_cases": [
+    {
+      "id": "each_parameter_alone",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/each_parameter_alone.atto",
+      "expected_exit": 81
+    },
+    {
+      "id": "interface_known_class_lends",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_known_class_lends.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_mut_lent_and_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_mut_lent_and_transferred.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_rebind_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/interface_rebind_transferred.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "kept_on_one_path",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/kept_on_one_path.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_lent",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_lent.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_transferred_to_writer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_transferred_to_writer.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_written_and_kept",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/mut_written_and_kept.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "new_object_is_a_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/new_object_is_a_transfer.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_kept",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_kept.atto",
+      "expected_exit": 41
+    },
+    {
+      "id": "rebind_lent_to_reader",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_lent_to_reader.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_mut_lent_and_transferred",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/rebind_mut_lent_and_transferred.atto",
+      "expected_exit": 71
+    },
+    {
+      "id": "transfer_across_suspension",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v1/pass/transfer_across_suspension.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "interface_mut_kept_by_implementation",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/interface_mut_kept_by_implementation.atto",
+      "expected_error": null
+    },
+    {
+      "id": "interface_rebind_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/interface_rebind_lent.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "kept_on_one_path_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/kept_on_one_path_lent.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loan_forwarded_as_transfer",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/loan_forwarded_as_transfer.atto",
+      "expected_error": null
+    },
+    {
+      "id": "mut_at_the_call",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_at_the_call.atto",
+      "expected_error": "E_CALLSITE_MUT_REQUIRES_BORROW"
+    },
+    {
+      "id": "mut_kept_borrowed",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_kept_borrowed.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "mut_lent_across_suspension",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/mut_lent_across_suspension.atto",
+      "expected_error": null
+    },
+    {
+      "id": "operator_after_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/operator_after_rebind.atto",
+      "expected_error": null
+    },
+    {
+      "id": "plain_argument_to_mut",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/plain_argument_to_mut.atto",
+      "expected_error": "E_BORROW_MUT_REQUIRED"
+    },
+    {
+      "id": "rebind_kept_borrowed",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/rebind_kept_borrowed.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "rebind_kept_plain_argument",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/rebind_kept_plain_argument.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "take_in_signature",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/take_in_signature.atto",
+      "expected_error": null,
+      "required_from": "when the shared libraries no longer write take! in signatures"
+    },
+    {
+      "id": "transfer_to_plain_parameter",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/transfer_to_plain_parameter.atto",
+      "expected_error": "E_BORROW"
+    },
+    {
+      "id": "transfer_while_lent",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/transfer_while_lent.atto",
+      "expected_error": null
+    },
+    {
+      "id": "use_after_transfer_to_reader",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/use_after_transfer_to_reader.atto",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "write_through_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v1/fail/write_through_rebind.atto",
+      "expected_error": null
+    },
+    {
+      "id": "task_outlives_its_caller",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/task_outlives_its_caller.atto",
+      "feature": "task",
+      "expected_exit": 42
+    },
+    {
+      "id": "task_parent_reuses_capture",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/task_parent_reuses_capture.atto",
+      "feature": "task",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "signature_positional_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_positional_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_named_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_named_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_generic_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_generic_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_suspending_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_suspending_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_method_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_method_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_constructor_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_constructor_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_interface_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_interface_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_callback_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_callback_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_lambda_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_lambda_borrow.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_positional_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_positional_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_named_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_named_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_generic_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_generic_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_suspending_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_suspending_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_method_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_method_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_constructor_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_constructor_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_interface_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_interface_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_callback_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_callback_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_lambda_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_lambda_take.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_positional_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_positional_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_named_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_named_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_generic_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_generic_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_suspending_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_suspending_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_method_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_method_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_constructor_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_constructor_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_interface_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_interface_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_callback_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_callback_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_lambda_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_lambda_share.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_positional_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_positional_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_named_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_named_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_generic_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_generic_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_suspending_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_suspending_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_method_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_method_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_constructor_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_constructor_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_interface_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_interface_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_callback_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_callback_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "signature_lambda_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/signature_lambda_copy.atto",
+      "feature": "signature",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "plain_read",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/plain_read.atto",
+      "feature": "permissions",
+      "expected_exit": 41
+    },
+    {
+      "id": "plain_write",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/plain_write.atto",
+      "feature": "permissions",
+      "expected_error": "E_MUTABILITY"
+    },
+    {
+      "id": "plain_replace",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/plain_replace.atto",
+      "feature": "permissions",
+      "expected_error": "E_IMMUTABLE_REBIND"
+    },
+    {
+      "id": "plain_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/plain_take.atto",
+      "feature": "permissions",
+      "expected_error": "E_BORROW"
+    },
+    {
+      "id": "mut_read",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_read.atto",
+      "feature": "permissions",
+      "expected_exit": 41
+    },
+    {
+      "id": "mut_write",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_write.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_replace",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/mut_replace.atto",
+      "feature": "permissions",
+      "expected_error": "E_IMMUTABLE_REBIND"
+    },
+    {
+      "id": "mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_take.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "mut_stale",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/mut_stale.atto",
+      "feature": "transfer",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "mut_return_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_return_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "mut_return_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/mut_return_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "mut_forward_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_forward_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "mut_forward_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/mut_forward_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "mut_branch_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/mut_branch_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 7
+    },
+    {
+      "id": "mut_branch_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/mut_branch_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "rebind_read",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_read.atto",
+      "feature": "permissions",
+      "expected_exit": 41
+    },
+    {
+      "id": "rebind_write",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/rebind_write.atto",
+      "feature": "permissions",
+      "expected_error": "E_MUTABILITY"
+    },
+    {
+      "id": "rebind_replace",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_replace.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_take.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "rebind_stale",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/rebind_stale.atto",
+      "feature": "transfer",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "rebind_return_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_return_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "rebind_return_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/rebind_return_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "rebind_forward_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_forward_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "rebind_forward_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/rebind_forward_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "rebind_branch_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/rebind_branch_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 7
+    },
+    {
+      "id": "rebind_branch_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/rebind_branch_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "both_read",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_read.atto",
+      "feature": "permissions",
+      "expected_exit": 41
+    },
+    {
+      "id": "both_write",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_write.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "both_replace",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_replace.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_take.atto",
+      "feature": "permissions",
+      "expected_exit": 42
+    },
+    {
+      "id": "both_stale",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/both_stale.atto",
+      "feature": "transfer",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "both_return_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_return_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "both_return_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/both_return_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "both_forward_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_forward_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "both_forward_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/both_forward_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "both_branch_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/both_branch_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 7
+    },
+    {
+      "id": "both_branch_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/both_branch_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "collection_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/collection_transfer.atto",
+      "feature": "control_flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "collection_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/collection_loan.atto",
+      "feature": "control_flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "cleanup_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/cleanup_transfer.atto",
+      "feature": "control_flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/cleanup_loan.atto",
+      "feature": "control_flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loop_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/loop_transfer.atto",
+      "feature": "control_flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "loop_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/loop_loan.atto",
+      "feature": "control_flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "catch_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/catch_transfer.atto",
+      "feature": "control_flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "catch_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/catch_loan.atto",
+      "feature": "control_flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "early_return_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/early_return_transfer.atto",
+      "feature": "control_flow",
+      "expected_exit": 7
+    },
+    {
+      "id": "early_return_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/early_return_loan.atto",
+      "feature": "control_flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "closure_transfer",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v2/pass/closure_transfer.atto",
+      "feature": "retention",
+      "expected_exit": 42
+    },
+    {
+      "id": "closure_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v2/fail/closure_loan.atto",
+      "feature": "retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_mut_into_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_mut_into_mut_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_mut_into_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_mut_into_mut_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_rebind_into_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_rebind_into_mut_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_rebind_into_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_rebind_into_mut_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_both_into_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_both_into_mut_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_both_into_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_both_into_mut_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/cleanup_read_mut_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/cleanup_read_mut_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "catch_move_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/catch_move_mut_take.atto",
+      "feature": "control flow",
+      "expected_exit": 42
+    },
+    {
+      "id": "catch_move_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/catch_move_mut_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loop_exit_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/loop_exit_mut_take.atto",
+      "feature": "control flow",
+      "expected_exit": 43
+    },
+    {
+      "id": "loop_exit_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/loop_exit_mut_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_skip_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_skip_mut_take.atto",
+      "feature": "control flow",
+      "expected_exit": 8
+    },
+    {
+      "id": "branch_skip_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_skip_mut_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_move_mut_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_move_mut_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "branch_move_mut_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_move_mut_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "read_mut",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/read_mut.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "borrow_then_move_mut",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/borrow_then_move_mut.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "move_twice_mut",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_twice_mut.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "move_then_borrow_mut",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_then_borrow_mut.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "relay_mut_into_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_mut_into_rebind_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_mut_into_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_mut_into_rebind_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_rebind_into_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_rebind_into_rebind_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_rebind_into_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_rebind_into_rebind_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_both_into_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_both_into_rebind_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_both_into_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_both_into_rebind_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/cleanup_read_rebind_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/cleanup_read_rebind_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "catch_move_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/catch_move_rebind_take.atto",
+      "feature": "control flow",
+      "expected_exit": 42
+    },
+    {
+      "id": "catch_move_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/catch_move_rebind_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loop_exit_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/loop_exit_rebind_take.atto",
+      "feature": "control flow",
+      "expected_exit": 43
+    },
+    {
+      "id": "loop_exit_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/loop_exit_rebind_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_skip_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_skip_rebind_take.atto",
+      "feature": "control flow",
+      "expected_exit": 8
+    },
+    {
+      "id": "branch_skip_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_skip_rebind_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_move_rebind_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_move_rebind_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "branch_move_rebind_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_move_rebind_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "read_rebind",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/read_rebind.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "borrow_then_move_rebind",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/borrow_then_move_rebind.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "move_twice_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_twice_rebind.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "move_then_borrow_rebind",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_then_borrow_rebind.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "relay_mut_into_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_mut_into_both_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_mut_into_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_mut_into_both_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_rebind_into_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_rebind_into_both_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_rebind_into_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_rebind_into_both_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "relay_both_into_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/relay_both_into_both_borrow.atto",
+      "feature": "nested retention",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "relay_both_into_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/relay_both_into_both_take.atto",
+      "feature": "nested retention",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/cleanup_read_both_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "cleanup_read_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/cleanup_read_both_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "catch_move_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/catch_move_both_take.atto",
+      "feature": "control flow",
+      "expected_exit": 42
+    },
+    {
+      "id": "catch_move_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/catch_move_both_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "loop_exit_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/loop_exit_both_take.atto",
+      "feature": "control flow",
+      "expected_exit": 43
+    },
+    {
+      "id": "loop_exit_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/loop_exit_both_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_skip_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_skip_both_take.atto",
+      "feature": "control flow",
+      "expected_exit": 8
+    },
+    {
+      "id": "branch_skip_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_skip_both_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "branch_move_both_take",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/branch_move_both_take.atto",
+      "feature": "control flow",
+      "expected_exit": 41
+    },
+    {
+      "id": "branch_move_both_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/branch_move_both_borrow.atto",
+      "feature": "control flow",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "read_both",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/read_both.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "borrow_then_move_both",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-v3/pass/borrow_then_move_both.atto",
+      "feature": "loan lifetime",
+      "expected_exit": 82
+    },
+    {
+      "id": "move_twice_both",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_twice_both.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "move_then_borrow_both",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/move_then_borrow_both.atto",
+      "feature": "loan lifetime",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "mixed_generic_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_generic_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_generic_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_generic_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_generic_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_generic_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_generic_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_generic_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_method_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_method_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_method_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_method_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_method_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_method_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_method_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_method_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_constructor_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_constructor_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_constructor_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_constructor_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_constructor_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_constructor_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_constructor_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_constructor_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_suspending_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_suspending_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_suspending_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_suspending_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_suspending_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_suspending_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_suspending_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_suspending_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_interface_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_interface_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_interface_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_interface_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_interface_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_interface_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_interface_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_interface_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_positional_borrow",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_positional_borrow.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_positional_take",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_positional_take.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_positional_share",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_positional_share.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    },
+    {
+      "id": "mixed_positional_copy",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-v3/fail/mixed_positional_copy.atto",
+      "feature": "mixed parameter modifiers",
+      "expected_error": "E_SIGNATURE"
+    }
+  ]
+}

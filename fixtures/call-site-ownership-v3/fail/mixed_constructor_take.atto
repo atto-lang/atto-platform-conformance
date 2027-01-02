@@ -1,0 +1,8 @@
+// expect-error: E_SIGNATURE
+define class Item as
+  pub let int x;
+end
+define class Reader as
+  constructor(rebind take! Item item) { }
+end
+pub fnc main(): int { return 0; }

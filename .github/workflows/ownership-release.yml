@@ -1,0 +1,144 @@
+name: Ownership release replay
+on:
+  pull_request:
+    paths:
+      - 'contracts/call-site-ownership-*.json'
+      - 'fixtures/call-site-ownership-*/**'
+      - 'tools/ownership-contract/**'
+      - 'evidence/ownership-v3/**'
+      - '.github/workflows/ownership-release.yml'
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ownership-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --manifest-path tools/ownership-contract/Cargo.toml
+  replay:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - backend: java
+            repository: atto-lang/atto-source.java
+            revision: d6699fcd7e4dd8c8b4ba75a3434a05415c112780
+            tree: aeea1e90a6d6fe55b38b3903a8ca706be34160c3
+          - backend: graal
+            repository: atto-lang/atto-source.graal
+            revision: eb276dc8dc44afeaa3dd87a07e48d53e9a50dd1e
+            tree: 22ed2f0430eec46e48e06bd25583ba6c7bc641e6
+          - backend: net
+            repository: atto-lang/atto-source.net
+            revision: 0b314290b0c2227c27bff3e2d6328e8532eca6cc
+            tree: 811a372ab7eb5d4471cea1b847ffdc2401fc37cb
+          - backend: llvm
+            repository: atto-lang/atto-source.llvm
+            revision: 3acd215a95a545b6da7c1f52d6480a47241738c6
+            tree: a820c1576a386039f5d655d4c8fc84b0ef720807
+          - backend: cranelift
+            repository: atto-lang/atto-source.cranelift
+            revision: 660443e65e4f2bbd10ff48899d4a1ce3ee14f230
+            tree: c47fd6c7d2c4e44d3066ef961835d3cd050906eb
+          - backend: rs
+            repository: atto-lang/atto-source.rs
+            revision: ea057bc0dcfa152e4eb6e146b4e47792055ceee5
+            tree: 58c7c9fb20b0441a901f6d30e934564ef5b51c2b
+
+    env:
+      BACKEND: ${{ matrix.backend }}
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.revision }}
+          path: compiler
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'cranelift'
+        with:
+          repository: atto-lang/atto-source.llvm
+          ref: a1d5eca267b0afbccda186815b5e03d2f16c7f65
+          path: runtime
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.backend == 'graal'
+        with:
+          repository: atto-lang/atto-source.java
+          ref: 938decd21c157f162283f290fffb5fb2379caea6
+          path: shared
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Apply the shared Java subset to the detached Graal snapshot
+        if: matrix.backend == 'graal'
+        run: bash tools/ownership-contract/integrate-graal.sh shared compiler
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: matrix.backend == 'rs'
+        with:
+          node-version: '24.21.0'
+      - uses: graalvm/setup-graalvm@27b360dbb857524eaf0b4c4cef364d38e5b4f173
+        if: matrix.backend == 'java' || matrix.backend == 'graal'
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        if: matrix.backend == 'net'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and execute all 200 fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --manifest-path tools/ownership-contract/Cargo.toml
+          bin=tools/ownership-contract/target/debug
+          runner=("$bin/portable" "$BACKEND" compiler)
+          case "$BACKEND" in
+            java|graal)
+              (cd compiler && mvn -B -ntp -Dmaven.test.skip=true clean package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt && sh scripts/build-native-thread.sh)
+              runner=("$bin/ownership-contract" "$BACKEND" compiler v3)
+              ;;
+            net)
+              dotnet build compiler/compiler/Ores.Net.Compiler -c Release -o "$RUNNER_TEMP/driver"
+              dotnet build compiler/runtime/Ores.Net.Runtime.Http -c Release -o "$RUNNER_TEMP/runtime"
+              runner+=("$RUNNER_TEMP/driver" "$RUNNER_TEMP/runtime")
+              ;;
+            llvm|cranelift)
+              sudo apt-get update
+              sudo apt-get install -y clang-22 libsqlite3-dev zlib1g-dev
+              export CC=clang-22 CLANG=clang-22 CXX=clang++-22
+              if [[ $BACKEND == llvm ]]; then
+                (cd compiler && cargo build --locked --manifest-path nominal-compiler/Cargo.toml --bin atto-llvm)
+              else
+                (cd compiler && cargo build --locked --bin orescranelift)
+                runner+=(runtime)
+              fi
+              ;;
+            rs) (cd compiler && cargo build --locked --manifest-path nominal/wasm/Cargo.toml) ;;
+            *) exit 2 ;;
+          esac
+          if [[ $BACKEND != java && $BACKEND != graal ]]; then runner+=(v3); fi
+          test "$(git -C compiler rev-parse 'HEAD^{tree}')" = "${{ matrix.tree }}"
+          status=0
+          "${runner[@]}" > report.json || status=$?
+          jq -r '.results | to_entries[] | select(.value.matched == false) | .key' report.json
+          jq -e --arg backend "$BACKEND" --arg tree "${{ matrix.tree }}" --arg blob "$(git hash-object contracts/call-site-ownership-v3.json)" '
+            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
+            .contract_blob == $blob and (.results | length == 200) and
+            .failures == 0 and all(.results[]; .matched == true)' report.json
+          exit "$status"

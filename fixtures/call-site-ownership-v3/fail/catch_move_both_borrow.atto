@@ -1,0 +1,9 @@
+// expect-error: E_OWNERSHIP
+define class Item as
+  pub let int x;
+end
+fnc keep(rebind mut Item p): int { try { throw! new Error("move"); } catch (Error e) { val q = take! p; return q.x + 1; } }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  return keep(borrow! a);
+}

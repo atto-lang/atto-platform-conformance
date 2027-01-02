@@ -1,0 +1,9 @@
+// expect-error: E_MOVED
+define class Item as
+  pub let int x;
+end
+fnc see(rebind mut Item p): int { return p.x; }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val n = see(take! a); return n + see(borrow! a);
+}

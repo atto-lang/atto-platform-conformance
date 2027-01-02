@@ -1,0 +1,10 @@
+// expect-error: E_OWNERSHIP
+define class Item as
+  pub let int x;
+end
+fnc store(mut Item p): Item { return take! p; }
+fnc relay(mut Item q): Item { return store(take! q); }
+pub fnc main(): int {
+  let mut Item a = new Item(41);
+  val r = relay(borrow! a); return r.x;
+}
