@@ -113,7 +113,9 @@ fn main() -> ExitCode {
         root.clone()
     };
     let runtime_revision = identity(&runtime);
-    let contract = if a.last().is_some_and(|arg| arg == "v3") {
+    let contract = if a.last().is_some_and(|arg| arg == "escapes") {
+        "contracts/call-site-ownership-escapes.json"
+    } else if a.last().is_some_and(|arg| arg == "v3") {
         "contracts/call-site-ownership-v3.json"
     } else {
         "contracts/call-site-ownership-v2.json"

@@ -1,0 +1,60 @@
+{
+  "schema": "atto.call-site-ownership.escapes.v1",
+  "status": "CANDIDATE",
+  "required_cases": [
+    {
+      "id": "forwarded_closure_rebind",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_rebind.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "forwarded_closure_rebind_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_rebind_loan.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "forwarded_closure_rebind_reuse",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_rebind_reuse.atto",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "forwarded_closure_mut",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_mut.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "forwarded_closure_mut_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_mut_loan.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "forwarded_closure_mut_reuse",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_mut_reuse.atto",
+      "expected_error": "E_MOVED"
+    },
+    {
+      "id": "forwarded_closure_both",
+      "kind": "pass",
+      "path": "fixtures/call-site-ownership-escapes/pass/forwarded_closure_both.atto",
+      "expected_exit": 42
+    },
+    {
+      "id": "forwarded_closure_both_loan",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_both_loan.atto",
+      "expected_error": "E_OWNERSHIP"
+    },
+    {
+      "id": "forwarded_closure_both_reuse",
+      "kind": "fail",
+      "path": "fixtures/call-site-ownership-escapes/fail/forwarded_closure_both_reuse.atto",
+      "expected_error": "E_MOVED"
+    }
+  ]
+}

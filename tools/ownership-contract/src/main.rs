@@ -59,7 +59,7 @@ fn main() -> ExitCode {
     let args: Vec<_> = env::args().collect();
     assert!(
         matches!(args.len(), 3 | 4) && matches!(args[1].as_str(), "java" | "graal"),
-        "usage: ownership-contract java|graal COMPILER_ROOT [v1|v2|v3]"
+        "usage: ownership-contract java|graal COMPILER_ROOT [v1|v2|v3|escapes]"
     );
     let backend = &args[1];
     let compiler = Path::new(&args[2]).canonicalize().unwrap();
@@ -79,9 +79,10 @@ fn main() -> ExitCode {
     ));
     let contract = match args.get(3).map(String::as_str) {
         None | Some("v1") => "contracts/call-site-ownership-v1.json",
+        Some("escapes") => "contracts/call-site-ownership-escapes.json",
         Some("v3") => "contracts/call-site-ownership-v3.json",
         Some("v2") => "contracts/call-site-ownership-v2.json",
-        _ => panic!("expected v1, v2 or v3"),
+        _ => panic!("expected v1, v2, v3 or escapes"),
     };
     let spec: Value = serde_json::from_slice(&fs::read(contract).unwrap()).unwrap();
     let mut results = json!({});
@@ -451,6 +452,79 @@ fn v3_keeps_v2_and_tests_nested_retention_and_control_flow() {
                 indexed[format!("{edge}_{outer}_borrow").as_str()]["expected_error"],
                 "E_OWNERSHIP"
             );
+        }
+    }
+}
+
+#[test]
+fn release_reports_match_their_sources_and_observed_results() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for (profile, count) in [("v3", 200), ("escapes", 9)] {
+        let contract = format!("contracts/call-site-ownership-{profile}.json");
+        let spec: Value = serde_json::from_slice(&fs::read(root.join(&contract)).unwrap()).unwrap();
+        let blob = git(&root, &["hash-object", "--no-filters", &contract]);
+        let mut cases = std::collections::BTreeMap::new();
+        for case in spec["required_cases"].as_array().unwrap() {
+            let path = case["path"].as_str().unwrap();
+            let source = git(&root, &["hash-object", "--no-filters", path]);
+            assert!(cases
+                .insert(case["id"].as_str().unwrap(), (case, source))
+                .is_none());
+        }
+        assert_eq!(cases.len(), count);
+        for backend in ["java", "graal", "net", "llvm", "cranelift", "rs"] {
+            let path = root.join(format!("evidence/ownership-{profile}/{backend}.json"));
+            let report: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            assert_eq!(report["backend"], backend);
+            assert_eq!(report["contract_blob"], blob);
+            assert_eq!(report["failures"], 0);
+            let results = report["results"].as_object().unwrap();
+            assert_eq!(results.len(), count);
+            for (&id, (case, source)) in &cases {
+                let r = &results[id];
+                assert_eq!(r["matched"], true, "{backend} {id}");
+                assert_eq!(r["source_blob"], source.as_str(), "{backend} {id}");
+                let pass = case["kind"] == "pass";
+                let jvm = matches!(backend, "java" | "graal");
+                if jvm {
+                    let exit = if !pass {
+                        1
+                    } else if backend == "java" {
+                        0
+                    } else {
+                        case["expected_exit"].as_i64().unwrap()
+                    };
+                    assert_eq!(r["launcher_exit"], exit, "{backend} {id}");
+                } else {
+                    assert_eq!(r["compile_exit"], i32::from(!pass), "{backend} {id}");
+                    assert_eq!(r["artifact"], pass, "{backend} {id}");
+                }
+                if pass {
+                    let expected = case["expected_exit"].as_i64().unwrap();
+                    let cli = r["native_cli"] == true;
+                    if !jvm && !cli {
+                        assert_eq!(r["printed"], expected, "{backend} {id}");
+                    }
+                    let status = if jvm || cli || backend == "net" {
+                        expected
+                    } else {
+                        0
+                    };
+                    assert_eq!(r["guest_exit"], status, "{backend} {id}");
+                } else {
+                    assert!(r["guest_exit"].is_null() && r["printed"].is_null());
+                    let message = r["diagnostic"].as_str().unwrap();
+                    assert!(!message.is_empty());
+                    if let Some(code) = case["expected_error"].as_str() {
+                        assert!(
+                            message
+                                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                                .any(|word| word == code),
+                            "{backend} {id}"
+                        );
+                    }
+                }
+            }
         }
     }
 }

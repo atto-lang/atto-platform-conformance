@@ -6,6 +6,7 @@ on:
       - 'fixtures/call-site-ownership-*/**'
       - 'tools/ownership-contract/**'
       - 'evidence/ownership-v3/**'
+      - 'evidence/ownership-escapes/**'
       - '.github/workflows/ownership-release.yml'
   workflow_call:
   workflow_dispatch:
@@ -141,4 +142,11 @@ jobs:
             .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
             .contract_blob == $blob and (.results | length == 200) and
             .failures == 0 and all(.results[]; .matched == true)' report.json
-          exit "$status"
+          if [[ $status != 0 ]]; then exit "$status"; fi
+          runner[-1]=escapes
+          "${runner[@]}" > escapes.json
+          jq -e --arg backend "$BACKEND" --arg tree "${{ matrix.tree }}" --arg blob "$(git hash-object contracts/call-site-ownership-escapes.json)" --slurpfile spec contracts/call-site-ownership-escapes.json '
+            .backend == $backend and (.compiler_tree // .compiler.tree) == $tree and
+            .contract_blob == $blob and (.results | length == 9) and
+            (.results | keys) == ($spec[0].required_cases | map(.id) | sort) and
+            .failures == 0 and all(.results[]; .matched == true)' escapes.json
