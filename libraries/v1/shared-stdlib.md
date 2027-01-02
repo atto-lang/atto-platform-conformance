@@ -417,7 +417,7 @@ baseline comparisons passed against trusted common main.
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | [C #27](https://github.com/atto-lang/atto-source.c/pull/27) | `9f787de7ff1cb71ac8b028acdaff8dc6411e5c13` / `2239bf72f20515f8d37ffc5cf76d8d48f6426105` | 100% (5 files) | 100% (4) | 100% (4) | 13 staged upstream guests executed through strict native C11, one linked client against all five canonical core header ABIs, 31 host tests total. |
 | [Mini #55](https://github.com/atto-lang/atto-source.mini/pull/55) | `04a664e25691b2715d9793a58ee01f524c3b22b7` / `bcdfb392ec03e6dadf3261bebfb9e4222a568b52` | 100% (2 files) | n/a | n/a | 59 compiler tests, 9 library-check tests, 12 profile audit tests; 552 emitted ELF ABI cases on AArch64 and 552 on RV64, including the new imported probe IDs. |
-| [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `ebd821e1bc1fc8bfc8fc27090d1f655fb6dfc176` / `f9ded9664a532dd36991d75f313663d233f1bc26` | 100% (1 file) | n/a | n/a | 121 applicable local tests, 10 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
+| [Native Rust #56](https://github.com/atto-lang/atto-source.rust/pull/56) | `73e418e39cfb41f2a3e83db9667bedf9de6dcafb` / `424d6c9172ac2f51134a3589e6cc458f248eff91` | 100% (2 files) | n/a | n/a | 122 applicable local tests, 20 CLI-produced x86-64 ELF guests executed through the two code-generation tiers under local Unicorn. |
 
 C source bytes grew from zero to 28,062 overall. The thirteen shared
 portable units are pure policy implementations. Its real guest tests execute
@@ -430,9 +430,10 @@ using Unicorn 2.1.4 and LLD on macOS with local pyelftools 0.32. The two probe
 cases returned 42 and 110 on both targets. Linux stage-0 native process and
 origin checks remain pending. The Mini allocator and hosted profiles have
 no registered providers. The independent native Rust compiler grew from zero
-in-scope source bytes to 55, linking the same canonical scalar identity function.
-It ran the five signed-integer boundary inputs in both code-generation tiers
-with the correct eight-byte output and exit status. The emulator supplied only
+in-scope source bytes to 698, linking the same canonical identity function and
+probe-ID module. It ran five signed-integer boundary inputs and five probe
+expressions in both code-generation tiers with the correct eight-byte output
+and exit status. The emulator supplied only
 the write and exit system calls for those fixtures; Linux native process tests
 await origin CI. The Wasm compiler `atto-source.rs` has its own source pins.
 
