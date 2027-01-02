@@ -65,8 +65,19 @@ unwind continuations may execute after STOP. `Future.isDone` is not proof
 of quiescence. Panic goes to supervisor CONTROL as a *notice*, never as
 execution of the failed child.
 
-`task scope` inside an actor remains a separate feature; reject until its
-physical lifecycle, quotas, and hot-reload generation integration is proven.
+`task scope` is allowed inside an actor (decided by the language owner on
+2027-01-01; this contract used to require a rejection). The scope's tasks are
+children of the turn and follow every rule above: the same incarnation, the
+same carrier pool and the same census. In addition:
+- the turn goes on only when every task of the scope has ended, also when one
+  fails or the scope is cancelled, so no task of the scope outlives the turn;
+- STOP cancels the open scope, and `get_done()` waits for its tasks;
+- a hot upgrade replaces the actor only after the scope has closed, and the
+  tasks of the scope finish on the code that started them;
+- in an UNTRUSTED actor the tasks use the actor's own budget. A backend that
+  cannot count them must reject the scope there.
+
+A backend that does not support it yet must reject it by name.
 
 ## Acceptance fixtures
 
