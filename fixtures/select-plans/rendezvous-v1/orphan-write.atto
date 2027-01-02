@@ -1,0 +1,9 @@
+pub susp fnc main(): int {
+  val Channel<int> a = Channel.new<int>(1);
+  val SelectPlan<int> p = SelectPlan.new<int>();
+  val Channel<int> z = Channel.new<int>(0);
+  writech z,42;
+  p.put(1,z);
+  await select from p;
+  return 0;
+}
