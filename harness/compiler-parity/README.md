@@ -2,6 +2,8 @@
 
 # atto-compilers-parity-testing
 
+[Typed actor startup and recovery](actor-init/README.md) covers the direct backend tests and historical compiler comparisons.
+
 ## Guest execution requirements
 
 Every supported Atto deployment requires **full guest AOT**, including development, tests and debugging. OresVM hosts compiled code and owns scheduling, isolation and lifecycle. It must never interpret Atto source, AST, IR or bytecode. Every reachable path must work with JIT disabled. Reject unsupported programs before executable output.

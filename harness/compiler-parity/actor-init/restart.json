@@ -1,0 +1,18 @@
+{
+  "fixture": "restart.atto",
+  "supervision": { "strategy": "one_for_one", "restart": "permanent" },
+  "inputs": { "seed": 40 },
+  "caller_seed_after_capture": 99,
+  "committed_mail": 4,
+  "failing_mail": 0,
+  "queued_before_failure": [2, 3],
+  "sent_after_recovery": 1,
+  "expected": {
+    "replies": [44, 46, 49, 50],
+    "failed_deliveries": 1,
+    "restarts": 1,
+    "state_at_recovery": 44,
+    "same_logical_reference": true,
+    "new_generation": true
+  }
+}
