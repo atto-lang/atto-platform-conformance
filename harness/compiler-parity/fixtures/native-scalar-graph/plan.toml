@@ -1,0 +1,18 @@
+version = 1
+entry = "app.atto"
+
+[[library]]
+package = "@acme.math.base"
+source = "base.atto"
+
+[[library]]
+package = "@acme.compute.arms"
+source = "left.atto"
+
+[[library]]
+package = "@acme.compute.arms"
+source = "right.atto"
+
+[[library]]
+package = "@acme.compute.root"
+source = "root.atto"

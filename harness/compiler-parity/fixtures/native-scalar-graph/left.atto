@@ -1,0 +1,5 @@
+define module sides.left {
+    import module common.math as m from pkg '@acme.math.base';
+    fnc helper(int x): int { return m.a(x); }
+    pub fnc value(): int { return helper(21); }
+}

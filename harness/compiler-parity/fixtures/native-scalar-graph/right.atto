@@ -1,0 +1,4 @@
+define module sides.right {
+    import module common.math from pkg:zed '@acme.math.base';
+    pub fnc value(): int { return math.b(10); }
+}
