@@ -1,0 +1,4 @@
+import octets from "native:rotate_codec";
+pub fnc main(Bytes input): Bytes {
+    return octets.rotate_left_blocking(input);
+}
