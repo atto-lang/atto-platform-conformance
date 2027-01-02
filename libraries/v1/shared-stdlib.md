@@ -399,10 +399,11 @@ new base and retain its production source pins.
 | --- | --- | ---: | ---: | ---: | --- |
 | [Atto bootstrap #95](https://github.com/atto-lang/atto-source.atto/pull/95) | `4574af30c47af6e2578ed33ab6b5b35331eb675f` / `3bbd65506ea1ce65505a9d9712b3f16415245f5b` | 84.99% | 100% | 76.18% | 1,540 external Stage-0 scalar cases and a 31-check math/hash/cell guest returned 42. The host-projected source driver passed 187 programs, 346 denials and the imported guest linked with Clang returned 42. Latest origin jobs pending. |
 | [Java #4019](https://github.com/atto-lang/atto-source.java/pull/4019) | `0ddd7a5503d4e9ea0c528b65a22bee44b1b9a594` / `1708dc0b30c2454ea61c4db218d8652b6f596f41` | 91.33% | 96.72% | 78.10% | 26 focused JUnit tests, six executed database-pool import selectors, canonical policy and ring-buffer guests, legacy log smoke, and 19 source tests. Earlier replay qualification is recorded below. |
+| [JavaScript #1486](https://github.com/atto-lang/atto-source.js/pull/1486) | `b688d119b233fa21c6da5b7dbfde98f2ba8dc267` / `6e33c2dbd645b6b71ce21b6f784a2f923ce58417` | 88.22% | 84.80% | 98.89% | 15 static-link tests passed, with 75,669 checks on actual CLI-linked ESM guest entrypoints across four new modules. Full suite: 5,206 passed, eight skipped, 39 failed in eight existing test files; all 39 reproduced on the unchanged exact base. |
 | [Rust #2613](https://github.com/atto-lang/atto-source.rs/pull/2613) | `ecf75df90b3e37ad4e0816254b1989344d5b5187` / `150a011a8ad4ac0a16cf2d11e482af56778f4128` | 97.71% | 97.89% | 92.28% | 175-unit profile, 36 library cases, seven source tests; 56 arena checks, 352 differential cases and wrong-oracle rejection. |
 | [Realtime #74](https://github.com/atto-lang/atto-source.realtime/pull/74) | `68877bd80da01be287799bc043b73586b6881f23` / `f406a638d03b44fef841fce99c82fe6777a70b04` | 73.00% | 0.00% | 75.46% | 18 source tests, six host-oracle tests and 11 actual closed-kernel tests. Imported library execution on this target is unqualified. |
 
-All four draft committed-tree audits and baseline comparisons passed. Origin
+All five draft committed-tree source audits and baseline comparisons passed. Origin
 Actions started running material jobs again. The Atto bootstrap source-ownership
 [job 164821773364](https://github.com/atto-lang/atto-source.atto/actions/runs/53224195607/job/164821773364)
 passed on prior head `8dcc75db4db108ac206666610cff811a931caf6e`. Its
@@ -460,7 +461,30 @@ for byte. All 26 focused JUnit tests executed against the candidate classes
 and resources, with six database-pool selector receipts and successful
 canonical log-policy, 1,000-record ring-buffer and legacy log smoke guests.
 All 19 JavaScript source-contract tests passed. The normal Maven lifecycle
-was still compiling its full test tree at this evidence checkpoint.
+subsequently completed compilation of its full test tree and executed all 26
+selected tests with zero failures, errors or skips. The six database-pool and
+two canonical logging guest receipts were reproduced on JDK 27 with the
+interpreter-only Truffle runtime. Origin checks remain pending.
+
+JavaScript #1486 adopts `core/arena_plan`, `core/capacity_plan`,
+`core/html_text_width_v1` and `core/u32_endian` at its existing common pin
+`bfb40d8f4447bff8c635a0e767f08365ca557e4e`, tree
+`db6e5c03489d60a934d08ea52f8d0df56562a6f2`. Both production and vendored
+copies have identical bytes. Its static linker authenticates the bundled
+sources by SHA-256 and admits one dependency-free unit through a qualified
+module import. Flat sources are wrapped only during linkage. The exact-head
+audit reports 46 pinned files and 93.79% shared total Atto bytes. The four
+new CLI-linked guest APIs passed 17,474 capacity, 23,409 arena, 31,720 HTML
+width and 3,066 byte-lane numeric checks under Node 24.21.0 on macOS. These
+exercise actual compiled ESM functions with independent host-side oracles.
+The unmodified common counted-loop fixture syntax is still unsupported by
+the restricted JS frontend. The local full suite recorded 5,206 passes,
+eight skips and 39 failures in eight existing test files. The failures include
+Linux-only storage, no-follow and GNU-stat checks, temporary-path
+canonicalization and borrow-harness admission. The exact base
+`7460ed6f003e7e2741f052304f22d2bd98fca399` reproduced all 39 failures
+in the eight-file run (19 passed), with identical failing file, line and test
+name sets. Origin CI remains pending.
 
 The realtime alloc gap is its preallocated trace-ring admission policy. The
 candidate [common-source #702](https://github.com/atto-lang/atto-common-source/pull/702)
