@@ -272,20 +272,22 @@ try {
   build();
   const modules = [
     modulePin('reverse','reverse_blocking','reverse.atto',join(abi,'build/reverse.so'),x=>Buffer.from(x).reverse()),
-    modulePin('bits_codec','invert_blocking','invert.atto',file('invert.so'),x=>x.map(b=>b^255))
+    modulePin('bits_codec','invert_blocking','invert.atto',file('invert.so'),x=>x.map(b=>b^255)),
+    modulePin('rotate_codec','rotate_left_blocking','rotate.atto',join(abi,'build/rotate.so'),
+      x=>x.map(b=>((b<<1)|(b>>>7))&255))
   ];
   const declared = base+'[native]\n'+modules.map(m=>m.pkg+'="'+m.digest+'"\n').join('');
   const approved = 'schema_version="1"\n'+modules.map(m=>'[[modules]]\n'+m.pin).join('');
-  for (const [i,mod] of modules.entries()) await exercise(mod,modules[1-i],declared,approved);
+  for (const [i,mod] of modules.entries()) await exercise(mod,modules[(i+1)%modules.length],declared,approved);
   const executed=new Set();
   for (const [label,n] of counts) {
-    assert.equal(n,6);
+    assert.equal(n,3*modules.length);
     const repo='atto-source.'+(label==='java-image'?'java':label);
     assert(names.has(repo));
     executed.add(repo);
   }
   const notExecuted=[...names].filter(name=>!executed.has(name));
-  console.log(JSON.stringify({profile:'native-buffer-v1',machine,counts:Object.fromEntries(counts),
+  console.log(JSON.stringify({profile:'native-buffer-v1',machine,packages:modules.map(m=>m.pkg),counts:Object.fromEntries(counts),
     truffle:[...identities],executed:[...executed],notExecuted}));
   if (process.env.ATTO_REQUIRE_ALL==='1' && notExecuted.length) process.exitCode=1;
 } finally {rmSync(tmp,{recursive:true,force:true});}
